@@ -53,3 +53,5 @@
 &pllclk {
 	/delete-property/ bootph-pre-ram;
 };
+
+#include "starfive-visionfive2-binman.dtsi"
