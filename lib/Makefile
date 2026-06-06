@@ -165,7 +165,7 @@ else
 obj-$(CONFIG_SPRINTF) += vsprintf.o
 endif
 obj-$(CONFIG_STRTO) += strto.o
-obj-$(CONFIG_UFS_SUPPORT) += charset.o
+obj-$(CONFIG_UFS) += charset.o
 else
 # Main U-Boot always uses the full printf support
 obj-y += vsprintf.o strto.o
