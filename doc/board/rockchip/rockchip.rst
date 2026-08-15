@@ -606,13 +606,6 @@ VBE uses internal SRAM (IRAM) for the TPL, VPL and early SPL phases. The stack
 stop is near the top of this (0xff8eff00) with the 256-byte bloblist immediately
 following.
 
-TODO
-----
-
-- Add Rockchip idbloader image building
-- Add Rockchip TPL image building
-- Document SPI flash boot
-- Add missing SoC's with it boards list
 
 .. Jagan Teki <jagan@amarulasolutions.com>
 .. Wednesday 28 October 2020 06:47:26 PM IST
