@@ -59,6 +59,18 @@ void fs_set_type(int type);
 int fs_set_blk_dev_with_part(struct blk_desc *desc, int part);
 
 /**
+ * fs_uuid() - Get the UUID of the current filesystem
+ *
+ * The filesystem must have been selected first, e.g. with fs_set_blk_dev() or
+ * fs_set_blk_dev_with_part().
+ *
+ * @uuid_str: Buffer to hold the UUID as a string, at least UUID_STR_LEN + 1
+ *	bytes
+ * Return: 0 if OK, -ve if the filesystem has no UUID or cannot report one
+ */
+int fs_uuid(char *uuid_str);
+
+/**
  * fs_close() - Unset current block device and partition
  *
  * fs_close() closes the connection to a file system opened with either
