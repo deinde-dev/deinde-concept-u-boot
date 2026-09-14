@@ -944,6 +944,25 @@ config MMU_PGPROT
 	  code that violates read-only permissions for example. Use this
 	  feature with caution.
 
+config FDT_ROOT_UUID
+	bool "Resolve root=UUID= in the kernel command line"
+	depends on PARTITION_UUIDS
+	help
+	  Linux cannot look up a filesystem UUID on its own: doing so needs
+	  udev, which means an initramfs, even when the kernel already has
+	  every driver required to mount the root filesystem. That forces a
+	  distro to ship an initramfs purely to translate its own root=
+	  argument.
+
+	  With this option U-Boot reads the filesystem UUID of each partition
+	  it can see, finds the one named by root=UUID= and rewrites the
+	  argument to root=PARTUUID=, which the kernel resolves by itself. A
+	  stock distro command line then boots with no initramfs at all.
+
+	  The rewrite happens as /chosen/bootargs is written, so it applies to
+	  every direct boot: bootm, booti and the extlinux and BLS bootmeths.
+	  A command line with no root=UUID= argument is left alone.
+
 config FDT_RNG_SEED
 	bool "Provide /chosen/rng-seed property to the linux kernel"
 	help
