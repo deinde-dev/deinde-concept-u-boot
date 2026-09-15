@@ -19,6 +19,7 @@
 #include <asm/cache.h>
 #include <asm/global_data.h>
 #include <asm/sections.h>
+#include <linux/build_bug.h>
 #include <linux/list_sort.h>
 #include <linux/sizes.h>
 
@@ -57,13 +58,17 @@ struct mem_node {
 /**
  * struct efi_pool_allocation - memory block allocated from pool
  *
- * @num_pages:	number of pages allocated
+ * @num_pages:	number of pages allocated, or 0 for a block from an arena
  * @checksum:	checksum
+ * @size:	number of bytes requested, when @num_pages is 0
+ * @mem_type:	memory type of the block, when @num_pages is 0
+ * @class:	size class of the block, when @num_pages is 0
  * @data:	allocated pool memory
  *
- * U-Boot services each UEFI AllocatePool() request as a separate
- * (multiple) page allocation. We have to track the number of pages
- * to be able to free the correct amount later.
+ * A request too large for an arena is served as a separate (multiple) page
+ * allocation, so the number of pages has to be tracked to free the correct
+ * amount later. Smaller requests come from an arena, where the memory type
+ * and size class say which free list the block returns to.
  *
  * The checksum calculated in function checksum() is used in FreePool() to avoid
  * freeing memory not allocated by AllocatePool() and duplicate freeing.
@@ -74,8 +79,25 @@ struct mem_node {
 struct efi_pool_allocation {
 	u64 num_pages;
 	u64 checksum;
+	u64 size;
+	u32 mem_type;
+	u32 class;
 	char data[] __aligned(ARCH_DMA_MINALIGN);
 };
+
+/**
+ * Sizes of the blocks which arenas hand out, in bytes, smallest first
+ *
+ * These include the header, so the largest request an arena can serve is the
+ * last one less sizeof(struct efi_pool_allocation). Each size divides the
+ * arena exactly, so no space is left over at the end of one.
+ */
+static const u16 pool_block_size[] = { 128, 256, 512, 1024 };
+
+static_assert(ARRAY_SIZE(pool_block_size) == EFI_POOL_CLASSES);
+
+/** Number of pages in an arena */
+#define EFI_POOL_ARENA_PAGES	16
 
 /**
  * checksum() - calculate checksum for memory allocated from pool
@@ -88,9 +110,125 @@ static u64 checksum(struct efi_pool_allocation *alloc)
 	u64 addr = (uintptr_t)alloc;
 	u64 ret = (addr >> 32) ^ (addr << 32) ^ alloc->num_pages ^
 		  EFI_ALLOC_POOL_MAGIC;
+
+	if (!alloc->num_pages)
+		ret ^= alloc->size ^ ((u64)alloc->mem_type << 32) ^ alloc->class;
 	if (!ret)
 		++ret;
 	return ret;
+}
+
+/**
+ * pool_class() - find the size class which can serve a pool request
+ *
+ * @mem_type:	type of memory requested
+ * @size:	number of bytes requested
+ * Return:	size class, or -1 if no arena can serve the request
+ */
+static int pool_class(enum efi_memory_type mem_type, efi_uintn_t size)
+{
+	u64 need = size + sizeof(struct efi_pool_allocation);
+	int i;
+
+	if ((uint)mem_type >= EFI_MAX_MEMORY_TYPE)
+		return -1;
+
+	for (i = 0; i < EFI_POOL_CLASSES; i++) {
+		/* the block must also have room for the free-list link */
+		if (pool_block_size[i] >= need &&
+		    pool_block_size[i] >= sizeof(struct efi_pool_allocation) +
+					  sizeof(u64))
+			return i;
+	}
+
+	return -1;
+}
+
+/**
+ * pool_hdr_ok() - check that a header was written by efi_allocate_pool()
+ *
+ * @alloc:	allocation header
+ * Return:	true if the header is one of ours
+ */
+static bool pool_hdr_ok(struct efi_pool_allocation *alloc)
+{
+	if (alloc->checksum != checksum(alloc))
+		return false;
+	if (alloc->num_pages)
+		return !((uintptr_t)alloc & EFI_PAGE_MASK);
+	if (alloc->class >= EFI_POOL_CLASSES ||
+	    alloc->mem_type >= EFI_MAX_MEMORY_TYPE)
+		return false;
+
+	return !((uintptr_t)alloc & (pool_block_size[alloc->class] - 1));
+}
+
+/**
+ * pool_link() - get a pointer to a free block's free-list link
+ *
+ * @alloc:	allocation header of the block
+ * Return:	pointer to the link, which lies in the block's data area
+ */
+static u64 *pool_link(struct efi_pool_allocation *alloc)
+{
+	return (u64 *)((char *)alloc + sizeof(*alloc));
+}
+
+/**
+ * pool_alloc_block() - obtain a block of the given class
+ *
+ * @mem_type:	type of memory to allocate
+ * @class:	size class to allocate from
+ * @addrp:	returns the address of the block
+ * Return:	status code
+ */
+static efi_status_t pool_alloc_block(enum efi_memory_type mem_type, int class,
+				     u64 *addrp)
+{
+	struct efi_pool_class *cls = &efis->mem.pool[mem_type][class];
+	uint bsize = pool_block_size[class];
+	efi_status_t ret;
+	u64 addr;
+
+	/* reuse a block which was freed earlier */
+	if (cls->free) {
+		struct efi_pool_allocation *alloc;
+
+		addr = cls->free;
+		alloc = map_sysmem(addr, bsize);
+		cls->free = *pool_link(alloc);
+		*addrp = addr;
+
+		return EFI_SUCCESS;
+	}
+
+	/* start a new arena when the one in use is full */
+	if (cls->next + bsize > cls->end) {
+		ret = efi_allocate_pages(EFI_ALLOCATE_ANY_PAGES, mem_type,
+					 EFI_POOL_ARENA_PAGES, &addr);
+		if (ret != EFI_SUCCESS)
+			return ret;
+		cls->next = addr;
+		cls->end = addr + (EFI_POOL_ARENA_PAGES << EFI_PAGE_SHIFT);
+	}
+
+	*addrp = cls->next;
+	cls->next += bsize;
+
+	return EFI_SUCCESS;
+}
+
+/**
+ * pool_free_block() - return a block to its class's free list
+ *
+ * @alloc:	allocation header of the block
+ */
+static void pool_free_block(struct efi_pool_allocation *alloc)
+{
+	struct efi_pool_class *cls = &efis->mem.pool[alloc->mem_type][alloc->class];
+
+	*pool_link(alloc) = cls->free;
+	cls->free = map_to_sysmem(alloc);
 }
 
 /**
@@ -584,12 +722,30 @@ static efi_status_t efi_allocate_pool_(enum efi_memory_type pool_type,
 	struct efi_pool_allocation *alloc;
 	u64 num_pages = efi_size_in_pages(size +
 					  sizeof(struct efi_pool_allocation));
+	int class;
 
 	if (!buffer)
 		return EFI_INVALID_PARAMETER;
 
 	if (size == 0) {
 		*buffer = NULL;
+		return EFI_SUCCESS;
+	}
+
+	/* serve a small request from an arena, to avoid taking a whole page */
+	class = pool_class(pool_type, size);
+	if (class >= 0) {
+		r = pool_alloc_block(pool_type, class, &addr);
+		if (r != EFI_SUCCESS)
+			return r;
+		alloc = map_sysmem(addr, pool_block_size[class]);
+		alloc->num_pages = 0;
+		alloc->size = size;
+		alloc->mem_type = pool_type;
+		alloc->class = class;
+		alloc->checksum = checksum(alloc);
+		*buffer = alloc->data;
+
 		return EFI_SUCCESS;
 	}
 
@@ -655,18 +811,28 @@ efi_status_t efi_realloc(void **ptr, size_t size)
 	alloc = container_of(*ptr, struct efi_pool_allocation, data);
 
 	/* Check that this memory was allocated by efi_allocate_pool() */
-	if (((uintptr_t)alloc & EFI_PAGE_MASK) ||
-	    alloc->checksum != checksum(alloc)) {
+	if (!pool_hdr_ok(alloc)) {
 		printf("%s: illegal realloc 0x%p\n", __func__, *ptr);
 		return EFI_INVALID_PARAMETER;
 	}
 
-	/* Don't realloc. The actual size in pages is the same. */
-	if (alloc->num_pages == num_pages)
-		return EFI_SUCCESS;
+	if (!alloc->num_pages) {
+		/* Don't realloc. The block's size class is the same. */
+		if (pool_class(alloc->mem_type, size) == alloc->class) {
+			alloc->size = size;
+			alloc->checksum = checksum(alloc);
 
-	old_size = alloc->num_pages * EFI_PAGE_SIZE -
-		sizeof(struct efi_pool_allocation);
+			return EFI_SUCCESS;
+		}
+		old_size = alloc->size;
+	} else {
+		/* Don't realloc. The actual size in pages is the same. */
+		if (alloc->num_pages == num_pages)
+			return EFI_SUCCESS;
+
+		old_size = alloc->num_pages * EFI_PAGE_SIZE -
+			sizeof(struct efi_pool_allocation);
+	}
 
 	new_ptr = efi_alloc(size);
 	if (!new_ptr)
@@ -698,13 +864,18 @@ static efi_status_t efi_free_pool_(void *buffer)
 	alloc = container_of(buffer, struct efi_pool_allocation, data);
 
 	/* Check that this memory was allocated by efi_allocate_pool() */
-	if (((uintptr_t)alloc & EFI_PAGE_MASK) ||
-	    alloc->checksum != checksum(alloc)) {
+	if (!pool_hdr_ok(alloc)) {
 		printf("%s: illegal free 0x%p\n", __func__, buffer);
 		return EFI_INVALID_PARAMETER;
 	}
 	/* Avoid double free */
 	alloc->checksum = 0;
+
+	if (!alloc->num_pages) {
+		pool_free_block(alloc);
+
+		return EFI_SUCCESS;
+	}
 
 	ret = efi_free_pages(map_to_sysmem(alloc), alloc->num_pages);
 
@@ -924,6 +1095,7 @@ void efi_mem_init_state(struct efi_mem *mem)
 {
 	INIT_LIST_HEAD(&mem->map);
 	mem->map_key = 0;
+	memset(mem->pool, 0, sizeof(mem->pool));
 }
 
 int efi_memory_init(void)
@@ -984,4 +1156,7 @@ void efi_mem_uninit_state(struct efi_mem *mem)
 	list_for_each_entry_safe(lmem, next, &mem->map, link)
 		free(lmem);
 	INIT_LIST_HEAD(&mem->map);
+
+	/* the arenas were in the memory map, so are gone too */
+	memset(mem->pool, 0, sizeof(mem->pool));
 }

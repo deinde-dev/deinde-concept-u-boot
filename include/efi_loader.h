@@ -635,6 +635,27 @@ struct efi_bs {
 	bool keep_devices;
 };
 
+/* Number of block sizes which the EFI pool allocator serves from arenas */
+#define EFI_POOL_CLASSES	4
+
+/**
+ * struct efi_pool_class - blocks of one size, of one memory type
+ *
+ * Blocks are carved from the arena in use and never merged or split, so a
+ * freed block can always serve another request of the same class. Arenas
+ * themselves are not freed: the memory stays on the free list, ready for
+ * reuse, and boot-services types are reclaimed by the OS in any case.
+ *
+ * @free:	address of the first free block, 0 if there is none
+ * @next:	address of the next block to carve from the arena in use
+ * @end:	address just past the arena in use
+ */
+struct efi_pool_class {
+	u64 free;
+	u64 next;
+	u64 end;
+};
+
 /**
  * struct efi_mem - state of the memory map
  *
@@ -643,11 +664,14 @@ struct efi_bs {
  *	CONFIG_EFI_LOADER_BOUNCE_BUFFER, of EFI_LOADER_BOUNCE_BUFFER_SIZE bytes
  * @map_key: Key of the current memory map, which changes with every
  *	allocation and is checked by ExitBootServices()
+ * @pool: Arenas for small pool allocations, for each memory type and size
+ *	class
  */
 struct efi_mem {
 	struct list_head map;
 	void *bounce_buffer;
 	efi_uintn_t map_key;
+	struct efi_pool_class pool[EFI_MAX_MEMORY_TYPE][EFI_POOL_CLASSES];
 };
 
 /**
