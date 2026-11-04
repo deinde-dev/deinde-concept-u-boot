@@ -1435,6 +1435,13 @@ F:	cmd/mtd.c
 F:	doc/usage/cmd/mtd.rst
 F:	test/cmd/mtd.c
 
+MTD VIRTUAL CONCAT
+M:	Padmarao Begari <padmarao.begari@amd.com>
+M:	Amit Kumar Mahapatra <amit.kumar-mahapatra@amd.com>
+S:	Maintained
+F:	drivers/mtd/mtd_virt_concat.c
+F:	include/linux/mtd/concat.h
+
 NETWORK
 M:	Jerome Forissier <jerome.forissier@arm.com>
 S:	Maintained
