@@ -141,8 +141,8 @@ static int cmd_test_mtd_base(struct unit_test_state *uts)
 		ut_assert_nextline("  - min I/O: 0x1 bytes");
 		ut_assert_nextline("  - 0x000000000000-0x000000200000 : \"nor0\"");
 		ut_assert_nextline("\t  - 0x000000000000-0x000000100000 : \"nor-fit\"");
-		ut_assert_nextline("\t  - 0x000000100000-0x000000200000 : \"nor-spare\"");
 
+		/* nor1 has no partitions of its own, as all are concatenated */
 		ut_assert_nextline("* nor1");
 		ut_assert_nextline("  - device: spi.bin@1");
 		ut_assert_nextline("  - parent: spi@0");
@@ -152,6 +152,20 @@ static int cmd_test_mtd_base(struct unit_test_state *uts)
 		ut_assert_nextline("  - block size: 0x10000 bytes");
 		ut_assert_nextline("  - min I/O: 0x1 bytes");
 		ut_assert_nextline("  - 0x000000000000-0x000000200000 : \"nor1\"");
+
+		ut_assert_nextline("* nor-spare-nor1-spare-concat");
+		ut_assert_nextline("  - type: NOR flash");
+		ut_assert_nextline("  - block size: 0x10000 bytes");
+		ut_assert_nextline("  - min I/O: 0x1 bytes");
+		ut_assert_nextline("  - 0x000000000000-0x000000200000 : \"%s\"",
+				   "nor-spare-nor1-spare-concat");
+
+		ut_assert_nextline("* nor1-b1-nor1-b2-concat");
+		ut_assert_nextline("  - type: NOR flash");
+		ut_assert_nextline("  - block size: 0x10000 bytes");
+		ut_assert_nextline("  - min I/O: 0x1 bytes");
+		ut_assert_nextline("  - 0x000000000000-0x000000100000 : \"%s\"",
+				   "nor1-b1-nor1-b2-concat");
 	}
 	ut_assert_console_end();
 
