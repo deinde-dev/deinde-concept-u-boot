@@ -87,6 +87,7 @@ static int cmd_test_virtio_base(struct unit_test_state *uts)
 	ut_assert_nextline("sandbox-virtio-blk     0: (unknown)   (none)");
 	ut_assert_nextline(LIST_EMUL_OFF);
 	ut_assert_nextline("sandbox-virtio-fs      0: (unknown)   (none)");
+	ut_assert_nextline("sandbox-virtio-rtc     0: (unknown)   (none)");
 	ut_assert_console_end();
 
 	/* the emulated device shows its type and the driver bound to it */
@@ -94,6 +95,7 @@ static int cmd_test_virtio_base(struct unit_test_state *uts)
 	ut_assertok(run_command("virtio list", 0));
 	ut_assert_skip_to_line(LIST_EMUL_ON);
 	ut_assert_nextline("sandbox-virtio-fs      0: (unknown)   (none)");
+	ut_assert_nextline("sandbox-virtio-rtc     0: (unknown)   (none)");
 	ut_assert_console_end();
 
 	return 0;
