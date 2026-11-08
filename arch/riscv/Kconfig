@@ -339,6 +339,13 @@ config RISCV_ACLINT
 	  The RISC-V ACLINT block holds memory-mapped control and status registers
 	  associated with software and timer interrupts.
 
+config RISCV_ACLINT_IPI
+	bool
+	phases ppl spl
+	depends on RISCV_ACLINT
+	help
+	  Use the MSWI block in ACLINT for IPI in M-Mode U-boot.
+
 config SIFIVE_CACHE
 	bool
 	help
