@@ -16,6 +16,7 @@ obj-$(CONFIG_SIFIVE_CACHE) += sifive_cache.o
 obj-$(CONFIG_SYS_CACHE_THEAD_CMO) += thead_cmo.o
 ifeq ($(CONFIG_RISCV_MMODE),y)
 obj-$(CONFIG_RISCV_ACLINT_IPI) += aclint_ipi.o
+obj-$(CONFIG_RISCV_MIMSIC_IPI) += mimsic_ipi.o
 obj-$(CONFIG_ANDES_PLICSW) += andes_plicsw.o
 else
 obj-$(CONFIG_SBI) += sbi.o
