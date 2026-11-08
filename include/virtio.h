@@ -47,6 +47,7 @@
 #define VIRTIO_VIDEO_ENC_DRV_NAME	"virtio-videnc"
 #define VIRTIO_VIDEO_DEC_DRV_NAME	"virtio-viddec"
 #define VIRTIO_SND_DRV_NAME		"virtio-sound"
+#define VIRTIO_RTC_DRV_NAME		"virtio-rtc"
 
 /* Feature bits for virtio 9P */
 #define VIRTIO_9P_MOUNT_TAG	0
