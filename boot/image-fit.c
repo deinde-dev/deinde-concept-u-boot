@@ -2226,6 +2226,7 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 		 ulong *loadp, ulong load_end)
 {
 	ulong load = *loadp;
+	bool loadbuf_owned = false;
 	void *loadbuf;
 	uint8_t comp;
 
@@ -2245,6 +2246,7 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 			loadbuf = aligned_alloc(8, max_decomp_len);
 			if (!loadbuf)
 				return -ENOMEM;
+			loadbuf_owned = true;
 			load = map_to_sysmem(loadbuf);
 		} else {
 			loadbuf = map_sysmem(load, max_decomp_len);
@@ -2252,7 +2254,8 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 		if (image_decomp(comp, load, data, image_type, loadbuf, buf,
 				 size, max_decomp_len, &load_end)) {
 			printf("Error decompressing %s\n", prop_name);
-
+			if (loadbuf_owned)
+				free(loadbuf);
 			return -ENOEXEC;
 		}
 		size = load_end - load;
@@ -2261,6 +2264,7 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 		loadbuf = aligned_alloc(8, size);
 		if (!loadbuf)
 			return -ENOMEM;
+		loadbuf_owned = true;
 		load = map_to_sysmem(loadbuf);
 		memcpy(loadbuf, buf, size);
 	} else if (load != data) {
@@ -2279,6 +2283,8 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 	if (load_op != FIT_LOAD_IGNORED && image_type == IH_TYPE_FLATDT &&
 	    fdt_check_header(loadbuf)) {
 		puts("Subimage data is not a FDT\n");
+		if (loadbuf_owned)
+			free(loadbuf);
 		return -ENOEXEC;
 	}
 
