@@ -2211,20 +2211,24 @@ static int obtain_data(const void *fit, int noffset, const char *prop_name,
  * @prop_name: Property name (in the configuration node) indicating the image
  * that was loaded
  * @buf: Pointer to image (within the FIT)
- * @size: Size of the image in bytes
+ * @sizep: On entry, the size of the image in bytes; on exit, its size once
+ * decompressed
  * @image_type: Type of the image
  * @load_op: Load operation to process
  * @bootstage_id: ID of starting bootstage to use for progress updates
  * @data: Data buffer
  * @load: Address to which the data should be loaded
  * @load_end: End address of the data-loading location
+ * @ownedp: Returns true if the image was placed in a newly allocated buffer,
+ * which the caller must free, else false
  * Return: 0 if OK, -ve on error
  */
 int decomp_image(const void *fit, int noffset, const char *prop_name,
-		 void *buf, ulong size, enum image_type_t image_type,
+		 void *buf, ulong *sizep, enum image_type_t image_type,
 		 enum fit_load_op load_op, int bootstage_id, ulong data,
-		 ulong *loadp, ulong load_end)
+		 ulong *loadp, ulong load_end, bool *ownedp)
 {
+	ulong size = *sizep;
 	ulong load = *loadp;
 	bool loadbuf_owned = false;
 	void *loadbuf;
@@ -2274,6 +2278,7 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 	}
 
 	*loadp = load;
+	*sizep = size;
 
 	if (image_type == IH_TYPE_RAMDISK && comp != IH_COMP_NONE)
 		puts("WARNING: 'compression' nodes for ramdisks are deprecated,"
@@ -2289,6 +2294,7 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
 	}
 
 	bootstage_mark(bootstage_id + BOOTSTAGE_SUB_LOAD);
+	*ownedp = loadbuf_owned;
 
 	return 0;
 }
@@ -2306,20 +2312,24 @@ int decomp_image(const void *fit, int noffset, const char *prop_name,
  * @prop_name: Property name (in the configuration node) indicating the image
  * that was loaded
  * @buf: Pointer to image (within the FIT)
- * @size: Size of the image in bytes
+ * @sizep: On entry, the size of the image in bytes; on exit, its size once
+ * decompressed
  * @image_type: Type of the image
  * @load_op: Load operation to process
  * @bootstage_id: ID of starting bootstage to use for progress updates
  * @loadp: Returns the address to which the data should be loaded
+ * @ownedp: Returns true if the image was placed in a newly allocated buffer,
+ * which the caller must free, else false
  * Return: 0 if OK, -ve on error
  */
 static int handle_load_op(struct bootm_headers *images, const void *fit,
 			  int noffset, const char *prop_name, void *buf,
-			  ulong size, enum image_type_t image_type,
+			  ulong *sizep, enum image_type_t image_type,
 			  enum fit_load_op load_op, int bootstage_id,
-			  ulong *loadp)
+			  ulong *loadp, bool *ownedp)
 {
 	ulong data, load, load_end;
+	ulong size = *sizep;
 	int ret;
 
 	data = map_to_sysmem(buf);
@@ -2361,8 +2371,9 @@ static int handle_load_op(struct bootm_headers *images, const void *fit,
 		log_debug("No load\n");
 	}
 
-	ret = decomp_image(fit, noffset, prop_name, buf, size, image_type,
-			   load_op, bootstage_id, data, &load, load_end);
+	ret = decomp_image(fit, noffset, prop_name, buf, sizep, image_type,
+			   load_op, bootstage_id, data, &load, load_end,
+			   ownedp);
 	log_debug("Decomp ret %d\n", ret);
 	if (ret)
 		return ret;
@@ -2372,14 +2383,19 @@ static int handle_load_op(struct bootm_headers *images, const void *fit,
 	return 0;
 }
 
-int fit_image_load(struct bootm_headers *images, ulong addr,
-		   const char **fit_unamep, const char **fit_uname_configp,
-		   enum image_arch_t arch, int ph_type, int bootstage_id,
-		   enum fit_load_op load_op, ulong *datap, ulong *lenp)
+/* Track load-time copies without changing the public fit_image_load() API. */
+static int fit_image_load_alloc(struct bootm_headers *images, ulong addr,
+				const char **fit_unamep,
+				const char **fit_uname_configp,
+				enum image_arch_t arch, int ph_type,
+				int bootstage_id, enum fit_load_op load_op,
+				ulong *datap, ulong *lenp,
+				bool *caller_must_free_datap)
 {
 	int image_type = image_ph_type(ph_type);
 	const char *fit_base_uname_config;
 	const char *fit_uname_config;
+	bool loadbuf_owned = false;
 	const char *fit_uname;
 	const char *prop_name;
 	bool early = false;
@@ -2388,6 +2404,8 @@ int fit_image_load(struct bootm_headers *images, ulong addr,
 	ulong load, len;
 	void *buf;
 
+	if (caller_must_free_datap)
+		*caller_must_free_datap = false;
 	fit = map_sysmem(addr, 0);
 	prop_name = fit_get_image_type_property(ph_type);
 	printf("## Loading %s (%s) from FIT Image at %08lx ...\n",
@@ -2411,8 +2429,9 @@ int fit_image_load(struct bootm_headers *images, ulong addr,
 		if (ret)
 			return ret;
 
-		ret = handle_load_op(images, fit, noffset, prop_name, buf, len,
-				     image_type, load_op, bootstage_id, &load);
+		ret = handle_load_op(images, fit, noffset, prop_name, buf, &len,
+				     image_type, load_op, bootstage_id, &load,
+				     &loadbuf_owned);
 		log_debug("handle_load_op() returned %d\n", ret);
 		if (ret)
 			return ret;
@@ -2421,6 +2440,8 @@ int fit_image_load(struct bootm_headers *images, ulong addr,
 
 		*datap = load;
 		*lenp = len;
+		if (caller_must_free_datap)
+			*caller_must_free_datap = loadbuf_owned;
 	}
 
 	/* note that fit_uname will always be NULL if noffset == -ENOPKG */
@@ -2434,6 +2455,16 @@ int fit_image_load(struct bootm_headers *images, ulong addr,
 	}
 
 	return noffset;
+}
+
+int fit_image_load(struct bootm_headers *images, ulong addr,
+		   const char **fit_unamep, const char **fit_uname_configp,
+		   enum image_arch_t arch, int ph_type, int bootstage_id,
+		   enum fit_load_op load_op, ulong *datap, ulong *lenp)
+{
+	return fit_image_load_alloc(images, addr, fit_unamep, fit_uname_configp,
+				    arch, ph_type, bootstage_id, load_op, datap,
+				    lenp, NULL);
 }
 
 int boot_get_setup_fit(struct bootm_headers *images, uint8_t arch,
@@ -2532,7 +2563,8 @@ out:
 
 int boot_get_fdt_fit(struct bootm_headers *images, ulong addr,
 		     const char **fit_unamep, const char **fit_uname_configp,
-		     int arch, ulong *datap, ulong *lenp)
+		     int arch, ulong *datap, ulong *lenp,
+		     bool *caller_must_free_datap)
 {
 	int fdt_noffset, cfg_noffset, count;
 	const void *fit;
@@ -2540,7 +2572,8 @@ int boot_get_fdt_fit(struct bootm_headers *images, ulong addr,
 	const char *fit_uname_config = NULL;
 	char *fit_uname_config_copy = NULL;
 	char *next_config = NULL;
-	ulong load, len;
+	ulong load = 0, len = 0;
+	bool caller_must_free_data = false;
 #ifdef CONFIG_OF_LIBFDT_OVERLAY
 	ulong ovload, ovlen, ovcopylen, need;
 	const char *uconfig;
@@ -2552,6 +2585,8 @@ int boot_get_fdt_fit(struct bootm_headers *images, ulong addr,
 #endif
 
 	fit_uname = fit_unamep ? *fit_unamep : NULL;
+	if (caller_must_free_datap)
+		*caller_must_free_datap = false;
 
 	if (fit_uname_configp && *fit_uname_configp) {
 		fit_uname_config_copy = strdup(*fit_uname_configp);
@@ -2565,11 +2600,11 @@ int boot_get_fdt_fit(struct bootm_headers *images, ulong addr,
 			fit_uname_config = fit_uname_config_copy;
 	}
 
-	fdt_noffset = fit_image_load(images,
-		addr, &fit_uname, &fit_uname_config,
-		arch, IH_TYPE_FLATDT,
-		BOOTSTAGE_ID_FIT_FDT_START,
-		FIT_LOAD_OPTIONAL, &load, &len);
+	fdt_noffset = fit_image_load_alloc(images, addr, &fit_uname,
+					   &fit_uname_config, arch, IH_TYPE_FLATDT,
+					   BOOTSTAGE_ID_FIT_FDT_START,
+					   FIT_LOAD_OPTIONAL, &load, &len,
+					   &caller_must_free_data);
 
 	if (fdt_noffset < 0)
 		goto out;
@@ -2600,6 +2635,10 @@ int boot_get_fdt_fit(struct bootm_headers *images, ulong addr,
 	err = boot_get_fdt_fit_into_buffer(map_sysmem(load, len), len,
 					   CONFIG_SYS_FDT_PAD, 0, &base_buf,
 					   &base_buf_size);
+	if (caller_must_free_data) {
+		free(map_sysmem(load, len));
+		caller_must_free_data = false;
+	}
 	if (err < 0) {
 		if (err != -ENOMEM)
 			printf("Required FDT copy for applying DTOs failed: %s\n",
@@ -2710,9 +2749,17 @@ int boot_get_fdt_fit(struct bootm_headers *images, ulong addr,
 
 out:
 #ifdef CONFIG_OF_LIBFDT_OVERLAY
-	if (fdt_noffset >= 0 && base_buf)
+	if (fdt_noffset >= 0 && base_buf) {
 		load = map_to_sysmem(base_buf);
+		caller_must_free_data = true;
+	}
 #endif
+	if (fdt_noffset < 0 && caller_must_free_data) {
+		free(map_sysmem(load, len));
+		caller_must_free_data = false;
+	}
+	if (caller_must_free_datap)
+		*caller_must_free_datap = caller_must_free_data;
 	if (datap)
 		*datap = load;
 	if (lenp)
