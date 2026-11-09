@@ -171,6 +171,10 @@ ifeq ($(CONFIG_CMD_UBI)$(CONFIG_NAND_SANDBOX),yy)
 obj-y += ubi.o
 endif
 obj-$(CONFIG_DM_USB) += usb.o
+obj-$(CONFIG_CMD_WOL) += wol.o
+ifeq ($(CONFIG_NET_LWIP)$(CONFIG_CMD_WOL),yy)
+obj-y += lwip_wol.o
+endif
 obj-$(CONFIG_VIDEO_SANDBOX_SDL) += video.o
 obj-$(CONFIG_VIDEO_SANDBOX_SDL) += vidimg.o
 ifeq ($(CONFIG_VIRTIO_SANDBOX),y)
