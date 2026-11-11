@@ -2221,12 +2221,12 @@ config CMD_BOOTP
 	help
 	  bootp - boot image via network using BOOTP/TFTP protocol
 
-if NET_LEGACY
-
 config CMD_DHCP6
 	bool "dhcp6"
 	depends on IPV6
 	select GETOPT
+	select PROT_UDP_LWIP if NET_LWIP
+	select IPV6_ROUTER_DISCOVERY if NET_LWIP
 	help
 	  Boot image via network using DHCPv6/TFTP protocol using IPv6.
 
@@ -2251,8 +2251,6 @@ config DHCP6_RAPID_COMMIT
 	  than the default 4-message exchange.
 
 endif
-
-endif  # NET_LEGACY
 
 config BOOTP_MAY_FAIL
 	bool "Allow for the BOOTP/DHCP server to not be found"
