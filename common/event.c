@@ -58,6 +58,7 @@ const char *const type_name[] = {
 
 	/* booting */
 	"boot_os_addr",
+	"boot_os_prep",
 	"bootm_final",
 
 	/* livetree has been built */
