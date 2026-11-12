@@ -264,8 +264,9 @@ static int fit_config_add_node(const void *fit, int noffset, char **node_inc,
 /**
  * fit_config_add_hash() - Add hash nodes for one image to the node list
  *
- * Adds the image path, all its hash-* subnode paths, and its cipher and
- * dm-verity subnode paths (each if present) to the packed buffer.
+ * Adds the image path, all its hash-* subnode paths, its cipher and
+ * dm-verity subnode paths (each if present) and the paths of its OS-request
+ * subnodes to the packed buffer.
  *
  * @fit:		FIT blob
  * @image_noffset:	Image node offset (e.g. /images/kernel-1)
@@ -331,6 +332,19 @@ static int fit_config_add_hash(const void *fit, int image_noffset,
 	if (noffset != -FDT_ERR_NOTFOUND) {
 		if (noffset < 0)
 			return -EIO;
+		ret = fit_config_add_node(fit, noffset, node_inc, count,
+					  max_nodes, buf, buf_used, buf_len);
+		if (ret)
+			return ret;
+	}
+
+	/*
+	 * Add this image's OS-request nodes, so that their properties, such
+	 * as vbe,required, are covered by the configuration signature
+	 */
+	fdt_for_each_subnode(noffset, fit, image_noffset) {
+		if (!fit_image_is_os_request(fit, noffset))
+			continue;
 		ret = fit_config_add_node(fit, noffset, node_inc, count,
 					  max_nodes, buf, buf_used, buf_len);
 		if (ret)

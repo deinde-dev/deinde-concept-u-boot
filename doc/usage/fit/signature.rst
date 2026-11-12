@@ -358,7 +358,10 @@ however, U-Boot does not read 'hashed-nodes'. Instead it rebuilds the node
 list from the configuration's own image references (kernel, fdt, ramdisk,
 firmware, loadables, etc.), since 'hashed-nodes' is not itself covered by the
 signature. The rebuilt list always includes the root node, the configuration
-node, each referenced image node and its hash, cipher and dm-verity subnodes.
+node, each referenced image node and its hash, cipher and dm-verity subnodes,
+and any OS-request subnodes, i.e. those with a compatible string starting with
+'vbe,'. A FIT signed by an older mkimage, which leaves out the OS-request
+subnodes, fails to verify and must be signed again.
 Current mkimage uses the same rule when signing configurations. The older
 'sign-images' property is not required and is not used to limit the signed
 image list. Every referenced image must have at least one hash subnode.

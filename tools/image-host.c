@@ -1306,6 +1306,20 @@ static int fit_config_add_hash(const void *fit, int image_noffset,
 			return ret;
 	}
 
+	/*
+	 * Add this image's OS-request nodes, so that their properties, such
+	 * as vbe,required, are covered by the configuration signature. This
+	 * must match fit_config_add_hash() in boot/image-fit-sig.c
+	 */
+	fdt_for_each_subnode(noffset, fit, image_noffset) {
+		if (!fit_image_is_os_request(fit, noffset))
+			continue;
+		ret = fit_config_add_node(fit, noffset, node_inc, conf_name,
+					  sig_name, iname);
+		if (ret)
+			return ret;
+	}
+
 	return 0;
 }
 
