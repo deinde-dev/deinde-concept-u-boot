@@ -257,6 +257,35 @@ static int cannot_handle(const char *name, bool required, const char *msg,
 }
 
 /**
+ * get_os_image() - Get the OS image which can hold requests
+ *
+ * @images: Images being booted
+ * @fitp: Returns the FIT holding the OS image
+ * Return: offset of the OS image node, -ENOENT if there is no OS image which
+ *	can hold requests, -EINVAL if the OS image offset is not valid
+ */
+static int get_os_image(const struct bootm_headers *images, const void **fitp)
+{
+	const void *fit;
+	u8 type;
+
+	if (!images || !images->fit_hdr_os)
+		return -ENOENT;
+	fit = images->fit_hdr_os;
+	log_debug("fit=%p, noffset=%d\n", fit, images->fit_noffset_os);
+	if (images->fit_noffset_os < 0)
+		return log_msg_ret("img", -EINVAL);
+
+	/* only a kernel can make requests */
+	if (fit_image_get_type(fit, images->fit_noffset_os, &type) ||
+	    (type != IH_TYPE_KERNEL && type != IH_TYPE_KERNEL_NOLOAD))
+		return -ENOENT;
+	*fitp = fit;
+
+	return images->fit_noffset_os;
+}
+
+/**
  * bootmeth_vbe_ft_fixup() - Process VBE OS requests and do device tree fixups
  *
  * If there are no images provided, this does nothing and returns 0.
@@ -268,25 +297,16 @@ static int cannot_handle(const char *name, bool required, const char *msg,
 static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 {
 	const struct event_ft_fixup *fixup = &event->data.ft_fixup;
-	const struct bootm_headers *images = fixup->images;
 	const void *fit;
 	ofnode chosen;
-	int node;
-	u8 type;
-
-	if (!images || !images->fit_hdr_os)
-		return 0;
+	int image, node;
 
 	/* Get the image node with requests in it */
-	fit = images->fit_hdr_os;
-	log_debug("fit=%p, noffset=%d\n", fit, images->fit_noffset_os);
-	if (images->fit_noffset_os < 0)
-		return log_msg_ret("img", -EINVAL);
-
-	/* only a kernel can make requests */
-	if (fit_image_get_type(fit, images->fit_noffset_os, &type) ||
-	    (type != IH_TYPE_KERNEL && type != IH_TYPE_KERNEL_NOLOAD))
+	image = get_os_image(fixup->images, &fit);
+	if (image == -ENOENT)
 		return 0;
+	if (image < 0)
+		return log_msg_ret("img", image);
 	chosen = oftree_path(fixup->tree, "/chosen");
 	if (!ofnode_valid(chosen))
 		return log_msg_ret("dst", -EINVAL);
@@ -296,7 +316,7 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	 * control devicetree is live, and the node is known only by its flat
 	 * offset, so read it with libfdt
 	 */
-	fdt_for_each_subnode(node, fit, images->fit_noffset_os) {
+	fdt_for_each_subnode(node, fit, image) {
 		const char *name = fdt_get_name(fit, node, NULL);
 		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
 		char msg[VBE_MSG_LEN];
@@ -311,7 +331,7 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 		if (!func) {
 			ret = cannot_handle(name, required, "unsupported",
 					    -EOPNOTSUPP);
-		} else if (count_nodes(fit, images->fit_noffset_os, node, func,
+		} else if (count_nodes(fit, image, node, func,
 				       &required, &first) > 1) {
 			/* report a duplicate request once, at its first node */
 			ret = first ? cannot_handle(name, required,
