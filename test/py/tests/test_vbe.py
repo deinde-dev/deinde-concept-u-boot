@@ -4,6 +4,7 @@
 # Test addition of VBE
 
 import os
+import re
 
 import pytest
 
@@ -228,6 +229,25 @@ def test_vbe_os_request_fail(ubman, name, requests, expect, boots):
     output = run_requests(ubman, requests, 'test-vbe-%s.fit' % name)
     assert expect in output
     assert ('prep_rc=0' in output) == boots
+
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.requiredtool('dtc')
+@pytest.mark.parametrize('size,expect', [(16, 64), (0x60, 0x60)])
+def test_vbe_os_request_seed_size(ubman, size, expect):
+    """Test that vbe,size is a minimum for the random seed
+
+    U-Boot provides a 64-byte seed itself, so a smaller request gets that
+    """
+    requests = """
+                seed {
+                    compatible = "vbe,random-seed";
+                    vbe,size = <%#x>;
+                    vbe,required;
+                };""" % size
+    output = run_requests(ubman, requests, 'test-vbe-size.fit')
+    seed = re.search(r'rng-seed = <([^>]*)>', output)
+    assert seed
+    assert len(seed.group(1).split()) * 4 == expect
 
 @pytest.mark.boardspec('sandbox')
 def test_vbe_extlinux_fit_no_oem(ubman):

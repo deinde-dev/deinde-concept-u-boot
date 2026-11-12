@@ -10,6 +10,7 @@
 
 #include <dm.h>
 #include <event.h>
+#include <fdt_support.h>
 #include <image.h>
 #include <malloc.h>
 #include <rng.h>
@@ -114,6 +115,9 @@ static int vbe_req_random_seed(const void *fit, int node, ofnode chosen,
 			 size, VBE_MAX_RAND_SIZE);
 		return -E2BIG;
 	}
+
+	/* vbe,size is a minimum, so keep a longer seed that U-Boot provides */
+	size = max_t(ulong, size, fdt_rng_seed_size());
 
 	return write_random(chosen, "rng-seed", size, msg);
 }
