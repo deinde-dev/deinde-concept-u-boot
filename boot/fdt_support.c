@@ -336,6 +336,14 @@ __weak const char *board_fdt_chosen_bootargs(const struct fdt_property *fdt_ba)
 	return env_get("bootargs");
 }
 
+ulong fdt_rng_seed_size(void)
+{
+	if (!IS_ENABLED(CONFIG_FDT_RNG_SEED) || !IS_ENABLED(CONFIG_DM_RNG))
+		return 0;
+
+	return env_get_ulong("rng_seed_size", 10, 64);
+}
+
 /**
  * get_rng_seed() - Obtain a seed for /chosen/rng-seed
  *
@@ -362,7 +370,7 @@ static int get_rng_seed(struct abuf *buf)
 	if (abuf_size(buf) || !IS_ENABLED(CONFIG_DM_RNG))
 		return 0;
 
-	len = env_get_ulong("rng_seed_size", 10, 64);
+	len = fdt_rng_seed_size();
 	if (len < 64) {
 		/*
 		 * rng_seed_size should be at least 32 bytes for Linux 5.19+,

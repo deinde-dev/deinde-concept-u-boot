@@ -56,6 +56,17 @@ int fdt_root(void *fdt);
 int fdt_chosen(void *fdt);
 
 /**
+ * fdt_rng_seed_size() - Get the size of the seed which U-Boot provides itself
+ *
+ * With CONFIG_FDT_RNG_SEED, fdt_chosen() puts a seed read from the RNG into
+ * /chosen/rng-seed. Its size is set by the rng_seed_size environment variable,
+ * defaulting to 64 bytes.
+ *
+ * Return: size of the seed in bytes, or 0 if U-Boot does not provide one
+ */
+ulong fdt_rng_seed_size(void);
+
+/**
  * fdt_initrd() - add initrd information to the FDT before booting the OS
  *
  * @fdt: Pointer to FDT in memory
