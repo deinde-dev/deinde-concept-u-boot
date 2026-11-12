@@ -31,73 +31,55 @@
 typedef int (*vbe_req_func)(ofnode node, char *msg);
 
 /**
- * handle_random_req() - Provide random data for a request
+ * write_random() - Write random data to a property of /chosen
  *
- * @node: Request node in /chosen
- * @default_size: Number of bytes to provide if the request has no vbe,size
- *	property, or 0 if it must have one
- * @prop: Property of /chosen to hold the data
+ * This replaces any existing value, which is not fresh. With a flat tree,
+ * writing can move the nodes in /chosen, so the caller must not use any node
+ * offset in /chosen afterwards.
+ *
+ * @chosen: /chosen node
+ * @prop: Property to write
+ * @size: Number of bytes of random data to write
  * @msg: Returns a message saying why the data cannot be provided
  * Return: 0 if OK, -ve on error
  */
-static int handle_random_req(ofnode node, int default_size, const char *prop,
-			     char *msg)
+static int write_random(ofnode chosen, const char *prop, uint size, char *msg)
 {
-	char buf[VBE_MAX_RAND_SIZE];
 	struct udevice *dev;
-	u32 size;
+	void *buf;
 	int ret;
 
 	if (!IS_ENABLED(CONFIG_DM_RNG)) {
 		snprintf(msg, VBE_MSG_LEN, "no random-number generator");
 		return -ENOTSUPP;
 	}
-
-	if (ofnode_read_u32(node, "vbe,size", &size)) {
-		if (!default_size) {
-			snprintf(msg, VBE_MSG_LEN, "missing vbe,size");
-			return log_msg_ret("byt", -EINVAL);
-		}
-		size = default_size;
-	}
-	if (size > VBE_MAX_RAND_SIZE) {
-		snprintf(msg, VBE_MSG_LEN, "vbe,size %u exceeds maximum %u",
-			 size, VBE_MAX_RAND_SIZE);
-		return log_msg_ret("siz", -E2BIG);
-	}
 	ret = uclass_first_device_err(UCLASS_RNG, &dev);
 	if (ret) {
 		snprintf(msg, VBE_MSG_LEN,
 			 "no random-number generator (err=%d)", ret);
-		return log_msg_ret("wr", ret);
+		return log_msg_ret("dev", ret);
+	}
+	buf = malloc(size);
+	if (!buf) {
+		snprintf(msg, VBE_MSG_LEN, "out of memory");
+		return -ENOMEM;
 	}
 	ret = dm_rng_read(dev, buf, size);
 	if (ret) {
 		snprintf(msg, VBE_MSG_LEN,
 			 "cannot read random-number generator (err=%d)", ret);
-		return log_msg_ret("rd", ret);
+	} else {
+		ret = ofnode_write_prop(chosen, prop, buf, size, true);
+		if (ret)
+			snprintf(msg, VBE_MSG_LEN, "cannot write %s (err=%d)",
+				 prop, ret);
 	}
-	/*
-	 * In a flat tree this moves the request node, but it is not used after
-	 * a successful write
-	 */
-	ret = ofnode_write_prop(ofnode_get_parent(node), prop, buf, size,
-				true);
-	if (ret) {
-		snprintf(msg, VBE_MSG_LEN, "cannot write %s (err=%d)", prop,
-			 ret);
-		return log_msg_ret("wr", -EINVAL);
-	}
+	free(buf);
 
-	return 0;
+	return ret;
 }
 
-/* the OS already reads its seeds from these standard properties of /chosen */
-static int vbe_req_random_seed(ofnode node, char *msg)
-{
-	return handle_random_req(node, 0, "rng-seed", msg);
-}
-
+/* the OS reads its seeds from the standard properties of /chosen */
 static int vbe_req_aslr_rand(ofnode node, char *msg)
 {
 	u32 size;
@@ -106,25 +88,42 @@ static int vbe_req_aslr_rand(ofnode node, char *msg)
 	if (!ofnode_read_u32(node, "vbe,size", &size) && size != sizeof(u64)) {
 		snprintf(msg, VBE_MSG_LEN, "vbe,size must be %zu",
 			 sizeof(u64));
-		return log_msg_ret("asl", -EINVAL);
+		return -EINVAL;
 	}
 
-	return handle_random_req(node, sizeof(u64), "kaslr-seed", msg);
+	return write_random(ofnode_get_parent(node), "kaslr-seed",
+			    sizeof(u64), msg);
 }
 
-static struct vbe_req {
+static int vbe_req_random_seed(ofnode node, char *msg)
+{
+	u32 size;
+
+	if (ofnode_read_u32(node, "vbe,size", &size)) {
+		snprintf(msg, VBE_MSG_LEN, "missing vbe,size");
+		return -EINVAL;
+	}
+	if (size > VBE_MAX_RAND_SIZE) {
+		snprintf(msg, VBE_MSG_LEN, "vbe,size %u exceeds maximum %u",
+			 size, VBE_MAX_RAND_SIZE);
+		return -E2BIG;
+	}
+
+	return write_random(ofnode_get_parent(node), "rng-seed", size, msg);
+}
+
+static const struct {
 	const char *compat;
 	vbe_req_func func;
 } vbe_reqs[] = {
-	/* provide random data for address space layout randomization */
+	/* random data for the OS's address-space-layout randomisation */
 	{ "aslr-rand", vbe_req_aslr_rand },
 
-	/* generate random data bytes to seed the OS's rand generator */
+	/* random data to seed the OS's random-number generator */
 	{ "random-seed", vbe_req_random_seed },
 
-	/* old name for random-seed */
+	/* older name for random-seed */
 	{ "random-rand", vbe_req_random_seed },
-
 };
 
 static int vbe_process_request(ofnode node, char *msg)
@@ -144,14 +143,8 @@ static int vbe_process_request(ofnode node, char *msg)
 
 	req_name = compat + VBE_PREFIX_LEN; /* drop "vbe," prefix */
 	for (i = 0; i < ARRAY_SIZE(vbe_reqs); i++) {
-		if (!strcmp(vbe_reqs[i].compat, req_name)) {
-			int ret;
-
-			ret = vbe_reqs[i].func(node, msg);
-			if (ret)
-				return log_msg_ret("req", ret);
-			return 0;
-		}
+		if (!strcmp(vbe_reqs[i].compat, req_name))
+			return vbe_reqs[i].func(node, msg);
 	}
 	snprintf(msg, VBE_MSG_LEN, "unsupported");
 
