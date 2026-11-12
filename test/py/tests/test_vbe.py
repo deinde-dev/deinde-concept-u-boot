@@ -26,6 +26,32 @@ base_its = '''
                 entry = <0x8>;
                 compression = "%(compression)s";
 
+%(requests)s
+            };
+
+            fdt-1 {
+                description = "snow";
+                data = /incbin/("%(fdt)s");
+                type = "flat_dt";
+                arch = "sandbox";
+                load = <%(fdt_addr)#x>;
+                compression = "%(compression)s";
+            };
+        };
+        configurations {
+            default = "conf-1";
+            conf-1 {
+                kernel = "kernel-1";
+                fdt = "fdt-1";
+            };
+        };
+};
+'''
+
+# OS requests for the main test. U-Boot does not support aslr-move,
+# efi-runtime-rand or wibble, but they are optional, so it skips them. It
+# ignores 'notes', which is not a request.
+base_requests = '''
                 random {
                     compatible = "vbe,random-rand";
                     vbe,size = <0x40>;
@@ -48,25 +74,10 @@ base_its = '''
                 wibble {
                     compatible = "vbe,wibble";
                 };
-            };
-
-            fdt-1 {
-                description = "snow";
-                data = /incbin/("%(fdt)s");
-                type = "flat_dt";
-                arch = "sandbox";
-                load = <%(fdt_addr)#x>;
-                compression = "%(compression)s";
-            };
-        };
-        configurations {
-            default = "conf-1";
-            conf-1 {
-                kernel = "kernel-1";
-                fdt = "fdt-1";
-            };
-        };
-};
+                notes {
+                    compatible = "vendor,notes";
+                    vbe,required;
+                };
 '''
 
 # Define a base FDT - currently we don't use anything in this
@@ -89,14 +100,22 @@ fdt addr %(fit_addr)x
 bootm start %(fit_addr)x
 bootm loados
 bootm prep
+echo prep_rc=$?
 fdt addr
 fdt print
 '''
 
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.requiredtool('dtc')
-def test_vbe_os_request(ubman):
-    """Test loading an OS and dealing with requests"""
+def run_requests(ubman, requests, fname):
+    """Build a FIT with the given OS requests and prepare to boot it
+
+    Args:
+        ubman (ConsoleBase): U-Boot console
+        requests (str): Request nodes to put in the kernel image
+        fname (str): Leafname of the FIT to create
+
+    Returns:
+        str: Output from preparing to boot the FIT
+    """
     kernel = fit_util.make_kernel(ubman, 'vbe-kernel.bin', 'kernel')
     fdt = fit_util.make_dtb(ubman, base_fdt, 'vbe-fdt')
     fdt_out = fit_util.make_fname(ubman, 'fdt-out.dtb')
@@ -112,9 +131,10 @@ def test_vbe_os_request(ubman):
         'fdt_size' : 0x1000,
 
         'compression' : 'none',
+        'requests' : requests,
     }
     mkimage = ubman.config.build_dir + '/tools/mkimage'
-    fit = fit_util.make_fit(ubman, mkimage, base_its, params, 'test-vbe.fit',
+    fit = fit_util.make_fit(ubman, mkimage, base_its, params, fname,
                             base_fdt)
     params['fit'] = fit
     cmd = base_script % params
@@ -122,7 +142,16 @@ def test_vbe_os_request(ubman):
     # The fwupd node holds the U-Boot version, which looks like a sign-on
     with ubman.log.section('Kernel load'), \
             ubman.disable_check('main_signon'):
-        ubman.run_command_list(cmd.splitlines())
+        output = ubman.run_command_list(cmd.splitlines())
+    return '\n'.join(output)
+
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.requiredtool('dtc')
+def test_vbe_os_request(ubman):
+    """Test loading an OS and dealing with requests"""
+    output = run_requests(ubman, base_requests, 'test-vbe.fit')
+    assert 'notes' not in output
+    assert 'prep_rc=0' in output
 
     ubman.run_ut('bootstd', 'vbe_test_fixup')
 

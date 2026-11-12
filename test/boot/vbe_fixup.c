@@ -44,6 +44,7 @@ static int vbe_test_fixup_norun(struct unit_test_state *uts)
 	/* the request nodes are not copied */
 	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "random")));
 	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "seed")));
+	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "notes")));
 
 	return 0;
 }

@@ -16,8 +16,6 @@
 #include <dm/ofnode.h>
 #include <linux/libfdt.h>
 
-#define VBE_PREFIX		"vbe,"
-#define VBE_PREFIX_LEN		(sizeof(VBE_PREFIX) - 1)
 #define VBE_MSG_LEN		80
 #define VBE_MAX_RAND_SIZE	256
 
@@ -123,34 +121,23 @@ static const struct {
 	vbe_req_func func;
 } vbe_reqs[] = {
 	/* random data for the OS's address-space-layout randomisation */
-	{ "aslr-rand", vbe_req_aslr_rand },
+	{ "vbe,aslr-rand", vbe_req_aslr_rand },
 
 	/* random data to seed the OS's random-number generator */
-	{ "random-seed", vbe_req_random_seed },
+	{ "vbe,random-seed", vbe_req_random_seed },
 
-	/* older name for random-seed */
-	{ "random-rand", vbe_req_random_seed },
+	/* older name for vbe,random-seed */
+	{ "vbe,random-rand", vbe_req_random_seed },
 };
 
 static int vbe_process_request(const void *fit, int node, ofnode chosen,
 			       char *msg)
 {
-	const char *compat, *req_name;
+	const char *compat = fdt_getprop(fit, node, "compatible", NULL);
 	int i;
 
-	compat = fdt_getprop(fit, node, "compatible", NULL);
-	if (!compat)
-		return 0;
-
-	if (strlen(compat) <= VBE_PREFIX_LEN ||
-	    strncmp(compat, VBE_PREFIX, VBE_PREFIX_LEN)) {
-		snprintf(msg, VBE_MSG_LEN, "not a request");
-		return -EINVAL;
-	}
-
-	req_name = compat + VBE_PREFIX_LEN; /* drop "vbe," prefix */
 	for (i = 0; i < ARRAY_SIZE(vbe_reqs); i++) {
-		if (!strcmp(vbe_reqs[i].compat, req_name))
+		if (!strcmp(vbe_reqs[i].compat, compat))
 			return vbe_reqs[i].func(fit, node, chosen, msg);
 	}
 	snprintf(msg, VBE_MSG_LEN, "unsupported");
@@ -174,6 +161,7 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	const void *fit;
 	ofnode chosen;
 	int node;
+	u8 type;
 
 	if (!images || !images->fit_hdr_os)
 		return 0;
@@ -183,6 +171,11 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	log_debug("fit=%p, noffset=%d\n", fit, images->fit_noffset_os);
 	if (images->fit_noffset_os < 0)
 		return log_msg_ret("img", -EINVAL);
+
+	/* only a kernel can make requests */
+	if (fit_image_get_type(fit, images->fit_noffset_os, &type) ||
+	    (type != IH_TYPE_KERNEL && type != IH_TYPE_KERNEL_NOLOAD))
+		return 0;
 	chosen = oftree_path(fixup->tree, "/chosen");
 	if (!ofnode_valid(chosen))
 		return log_msg_ret("dst", -EINVAL);
@@ -197,6 +190,8 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 		char msg[VBE_MSG_LEN];
 		int ret;
 
+		if (!fit_image_is_os_request(fit, node))
+			continue;
 		ret = vbe_process_request(fit, node, chosen, msg);
 		if (!ret)
 			continue;
