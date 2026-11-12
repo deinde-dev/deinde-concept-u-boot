@@ -356,24 +356,20 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 EVENT_SPY_FULL(EVT_FT_FIXUP, bootmeth_vbe_ft_fixup);
 
 /**
- * vbe_req_os_prep() - Check the OS requests before the OS is prepared
+ * check_unhandled() - Deal with requests which a boot path cannot handle
  *
- * The requests are answered in the devicetree fixup, so when no devicetree is
- * passed to the OS, none of them can be handled. This stops the boot if any of
- * them is required and warns about the others.
- *
- * @ctx: Context for event
- * @event: Event to process
+ * @images: Images being booted
+ * @msg: Message saying why the requests cannot be handled
+ * @skip_random: true to ignore the optional requests for random data, since
+ *	the OS obtains it another way
  * Return: 0 if OK, -ENOENT if a required request cannot be handled
  */
-static int vbe_req_os_prep(void *ctx, struct event *event)
+static int check_unhandled(const struct bootm_headers *images, const char *msg,
+			   bool skip_random)
 {
-	const struct bootm_headers *images = event->data.boot_os_prep.images;
 	const void *fit;
 	int image, node;
 
-	if (images->ft_len)
-		return 0;
 	image = get_os_image(images, &fit);
 	if (image == -ENOENT)
 		return 0;
@@ -383,17 +379,59 @@ static int vbe_req_os_prep(void *ctx, struct event *event)
 	fdt_for_each_subnode(node, fit, image) {
 		const char *name = fdt_get_name(fit, node, NULL);
 		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
+		vbe_req_func func;
 		int ret;
 
 		if (!fit_image_is_os_request(fit, node))
 			continue;
-		ret = cannot_handle(name, required,
-				    "no devicetree is passed to the OS",
+		func = find_handler(fit, node);
+
+		/* every request which U-Boot supports is for random data */
+		if (func && skip_random && !required) {
+			log_debug("Ignoring OS request '%s'\n", name);
+			continue;
+		}
+		ret = cannot_handle(name, required, func ? msg : "unsupported",
 				    -ENOENT);
 		if (ret)
 			return log_msg_ret("req", ret);
 	}
 
 	return 0;
+}
+
+/**
+ * vbe_req_os_prep() - Check the OS requests before the OS is prepared
+ *
+ * The requests are answered in the devicetree fixup, so when no devicetree is
+ * passed to the OS, none of them can be handled. The fixup does not handle
+ * them for an EFI application either, but when U-Boot provides
+ * EFI_RNG_PROTOCOL the OS obtains random data through that, so the optional
+ * requests for random data are ignored. This stops the boot if any request
+ * which cannot be handled is required and warns about the others.
+ *
+ * @ctx: Context for event
+ * @event: Event to process
+ * Return: 0 if OK, -ENOENT if a required request cannot be handled
+ */
+static int vbe_req_os_prep(void *ctx, struct event *event)
+{
+	const struct bootm_headers *images = event->data.boot_os_prep.images;
+	struct udevice *dev;
+	bool have_rng;
+
+	if (images->os.os == IH_OS_EFI) {
+		have_rng = IS_ENABLED(CONFIG_EFI_RNG_PROTOCOL) &&
+			!uclass_first_device_err(UCLASS_RNG, &dev);
+
+		return check_unhandled(images,
+				       "not handled for an EFI application",
+				       have_rng);
+	}
+	if (images->ft_len)
+		return 0;
+
+	return check_unhandled(images, "no devicetree is passed to the OS",
+			       false);
 }
 EVENT_SPY_FULL(EVT_BOOT_OS_PREP, vbe_req_os_prep);

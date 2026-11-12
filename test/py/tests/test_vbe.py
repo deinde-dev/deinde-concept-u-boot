@@ -314,6 +314,71 @@ def test_vbe_os_request_no_fdt(ubman, required):
         assert 'Skipping ' + msg in output
         assert 'prep_rc=0' in output
 
+# An EFI application with OS requests, booted without a devicetree
+efi_its = '''
+/dts-v1/;
+
+/ {
+        description = "EFI application with OS requests";
+
+        images {
+            efi {
+                data = /incbin/("%(efi)s");
+                type = "kernel";
+                arch = "sandbox";
+                os = "efi";
+                compression = "none";
+                load = <0x0>;
+                entry = <0x0>;
+%(requests)s
+            };
+        };
+        configurations {
+            default = "conf-1";
+            conf-1 {
+                kernel = "efi";
+            };
+        };
+};
+'''
+
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.buildconfigspec('bootm_efi')
+@pytest.mark.buildconfigspec('efi_rng_protocol')
+@pytest.mark.requiredtool('dtc')
+@pytest.mark.parametrize('compat,required,expect', [
+    ('vbe,random-seed', False, None),
+    ('vbe,random-seed', True, 'not handled for an EFI application'),
+    ('vbe,wibble', True, 'unsupported')])
+def test_vbe_os_request_efi(ubman, compat, required, expect):
+    """Test requests in an EFI application
+
+    Sandbox provides EFI_RNG_PROTOCOL, so the OS obtains its random data
+    through that and an optional request for random data is ignored. A
+    required request cannot be handled, so it stops the boot.
+    """
+    requests = """
+                req {
+                    compatible = "%s";
+                    vbe,size = <0x20>;
+                    %s
+                };""" % (compat, 'vbe,required;' if required else '')
+    params = {
+        'efi' : ubman.config.build_dir + '/lib/efi_loader/helloworld.efi',
+        'requests' : requests,
+    }
+    mkimage = ubman.config.build_dir + '/tools/mkimage'
+    fit = fit_util.make_fit(ubman, mkimage, efi_its, params,
+                            'test-vbe-efi.fit')
+    ubman.restart_uboot()
+    output = '\n'.join(ubman.run_command_list([
+        'host load hostfs 0 1000000 %s' % fit,
+        'bootm 1000000']))
+    assert ('Hello, world' in output) == (not expect)
+    if expect:
+        assert ("Cannot handle required OS request 'req': %s" % expect in
+                output)
+
 @pytest.mark.boardspec('sandbox')
 def test_vbe_extlinux_fit_no_oem(ubman):
     """Test reading a FIT from an extlinux.conf file"""
