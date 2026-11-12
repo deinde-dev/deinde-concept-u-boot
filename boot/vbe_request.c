@@ -50,7 +50,7 @@ static int write_random(ofnode chosen, const char *prop, uint size, char *msg)
 
 	if (!IS_ENABLED(CONFIG_DM_RNG)) {
 		snprintf(msg, VBE_MSG_LEN, "no random-number generator");
-		return -ENOTSUPP;
+		return -ENODEV;
 	}
 	ret = uclass_first_device_err(UCLASS_RNG, &dev);
 	if (ret) {
@@ -83,10 +83,11 @@ static int vbe_req_aslr_rand(const void *fit, int node, ofnode chosen,
 			     char *msg)
 {
 	const fdt32_t *val;
+	int len;
 
 	/* kaslr-seed is always 64 bits */
-	val = fdt_getprop(fit, node, "vbe,size", NULL);
-	if (val && fdt32_to_cpu(*val) != sizeof(u64)) {
+	val = fdt_getprop(fit, node, "vbe,size", &len);
+	if (val && (len != sizeof(*val) || fdt32_to_cpu(*val) != sizeof(u64))) {
 		snprintf(msg, VBE_MSG_LEN, "vbe,size must be %zu",
 			 sizeof(u64));
 		return -EINVAL;
@@ -100,13 +101,14 @@ static int vbe_req_random_seed(const void *fit, int node, ofnode chosen,
 {
 	const fdt32_t *val;
 	u32 size;
+	int len;
 
-	val = fdt_getprop(fit, node, "vbe,size", NULL);
-	if (!val) {
-		snprintf(msg, VBE_MSG_LEN, "missing vbe,size");
+	val = fdt_getprop(fit, node, "vbe,size", &len);
+	size = val && len == sizeof(*val) ? fdt32_to_cpu(*val) : 0;
+	if (!size) {
+		snprintf(msg, VBE_MSG_LEN, "vbe,size must be at least 1");
 		return -EINVAL;
 	}
-	size = fdt32_to_cpu(*val);
 	if (size > VBE_MAX_RAND_SIZE) {
 		snprintf(msg, VBE_MSG_LEN, "vbe,size %u exceeds maximum %u",
 			 size, VBE_MAX_RAND_SIZE);
@@ -142,7 +144,31 @@ static int vbe_process_request(const void *fit, int node, ofnode chosen,
 	}
 	snprintf(msg, VBE_MSG_LEN, "unsupported");
 
-	return -ENOTSUPP;
+	return -EOPNOTSUPP;
+}
+
+/**
+ * cannot_handle() - Deal with a request which cannot be handled
+ *
+ * A required request stops the boot. Otherwise the request is skipped.
+ *
+ * @name: Name of the request node
+ * @required: true if the request is required
+ * @msg: Message saying why the request cannot be handled
+ * @err: Error number, -ve
+ * Return: @err if the request is required, else 0
+ */
+static int cannot_handle(const char *name, bool required, const char *msg,
+			 int err)
+{
+	if (required) {
+		log_err("Cannot handle required OS request '%s': %s\n", name,
+			msg);
+		return err;
+	}
+	log_warning("Skipping OS request '%s': %s\n", name, msg);
+
+	return 0;
 }
 
 /**
@@ -187,21 +213,17 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	 */
 	fdt_for_each_subnode(node, fit, images->fit_noffset_os) {
 		const char *name = fdt_get_name(fit, node, NULL);
+		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
 		char msg[VBE_MSG_LEN];
 		int ret;
 
 		if (!fit_image_is_os_request(fit, node))
 			continue;
 		ret = vbe_process_request(fit, node, chosen, msg);
-		if (!ret)
-			continue;
-		log_warning("Failed to process VBE request %s: %s (err=%d)\n",
-			    name, msg, ret);
-		if (ret != -ENOTSUPP)
-			return log_msg_ret("pro", ret);
-		if (fdt_getprop(fit, node, "vbe,required", NULL)) {
-			log_err("Cannot handle required request: %s\n", name);
-			return log_msg_ret("req", ret);
+		if (ret) {
+			ret = cannot_handle(name, required, msg, ret);
+			if (ret)
+				return log_msg_ret("req", ret);
 		}
 	}
 

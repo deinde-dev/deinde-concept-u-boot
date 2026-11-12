@@ -150,10 +150,69 @@ def run_requests(ubman, requests, fname):
 def test_vbe_os_request(ubman):
     """Test loading an OS and dealing with requests"""
     output = run_requests(ubman, base_requests, 'test-vbe.fit')
+    for name in ['aslr1', 'efi-runtime', 'wibble']:
+        assert "Skipping OS request '%s': unsupported" % name in output
     assert 'notes' not in output
     assert 'prep_rc=0' in output
 
     ubman.run_ut('bootstd', 'vbe_test_fixup')
+
+# Each has a name, the request nodes, a message expected from U-Boot and
+# whether the boot continues
+REQUEST_CASES = [
+    ['unsupported', '''
+                wibble {
+                    compatible = "vbe,wibble";
+                    vbe,required;
+                };''',
+     "Cannot handle required OS request 'wibble': unsupported", False],
+    ['no-size', '''
+                seed {
+                    compatible = "vbe,random-seed";
+                };''',
+     "Skipping OS request 'seed': vbe,size must be at least 1", True],
+    ['no-size-required', '''
+                seed {
+                    compatible = "vbe,random-seed";
+                    vbe,required;
+                };''',
+     "Cannot handle required OS request 'seed': vbe,size must be at least 1",
+     False],
+    ['zero-size', '''
+                seed {
+                    compatible = "vbe,random-seed";
+                    vbe,size = <0>;
+                    vbe,required;
+                };''',
+     "Cannot handle required OS request 'seed': vbe,size must be at least 1",
+     False],
+    ['too-big', '''
+                seed {
+                    compatible = "vbe,random-seed";
+                    vbe,size = <0x1000>;
+                };''',
+     "Skipping OS request 'seed': vbe,size 4096 exceeds maximum 256", True],
+    ['aslr-size', '''
+                aslr {
+                    compatible = "vbe,aslr-rand";
+                    vbe,size = <4>;
+                    vbe,required;
+                };''',
+     "Cannot handle required OS request 'aslr': vbe,size must be 8", False],
+]
+
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.requiredtool('dtc')
+@pytest.mark.parametrize('name,requests,expect,boots', REQUEST_CASES,
+                         ids=[case[0] for case in REQUEST_CASES])
+def test_vbe_os_request_fail(ubman, name, requests, expect, boots):
+    """Test requests which cannot be handled
+
+    A required request stops the boot. An optional one is skipped.
+    """
+    output = run_requests(ubman, requests, 'test-vbe-%s.fit' % name)
+    assert expect in output
+    assert ('prep_rc=0' in output) == boots
 
 @pytest.mark.boardspec('sandbox')
 def test_vbe_extlinux_fit_no_oem(ubman):
