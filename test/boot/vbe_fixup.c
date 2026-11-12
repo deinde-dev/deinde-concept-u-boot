@@ -20,7 +20,6 @@
 static int vbe_test_fixup_norun(struct unit_test_state *uts)
 {
 	ofnode chosen, node;
-	const char *data;
 	oftree tree;
 	int size;
 
@@ -53,11 +52,6 @@ static int vbe_test_fixup_norun(struct unit_test_state *uts)
 	ut_assertnull(ofnode_read_prop(node, "data", NULL));
 	ut_assertnonnull(ofnode_read_prop(chosen, "kaslr-seed", &size));
 	ut_asserteq(8, size);
-
-	node = ofnode_find_subnode(chosen, "efi-runtime");
-	ut_assert(ofnode_valid(node));
-	data = ofnode_read_prop(node, "data", &size);
-	ut_asserteq(4, size);
 
 	return 0;
 }

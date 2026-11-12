@@ -22,7 +22,6 @@
 #define VBE_MAX_RAND_SIZE	256
 
 struct vbe_result {
-	int errnum;
 	char err_str[VBE_ERR_STR_LEN];
 };
 
@@ -34,8 +33,7 @@ typedef int (*vbe_req_func)(ofnode node, struct vbe_result *result);
  * @node: Request node in /chosen
  * @default_size: Number of bytes to provide if the request has no vbe,size
  *	property, or 0 if it must have one
- * @prop: Property of /chosen to hold the data, or NULL to put it in a 'data'
- *	property of the request node
+ * @prop: Property of /chosen to hold the data
  * @result: Returns an error message, on failure
  * Return: 0 if OK, -ve on error
  */
@@ -80,11 +78,8 @@ static int handle_random_req(ofnode node, int default_size, const char *prop,
 	 * In a flat tree this moves the request node, but it is not used after
 	 * a successful write
 	 */
-	if (prop)
-		ret = ofnode_write_prop(ofnode_get_parent(node), prop, buf,
-					size, true);
-	else
-		ret = ofnode_write_prop(node, "data", buf, size, true);
+	ret = ofnode_write_prop(ofnode_get_parent(node), prop, buf, size,
+				true);
 	if (ret)
 		return log_msg_ret("wr", -EINVAL);
 
@@ -95,11 +90,6 @@ static int handle_random_req(ofnode node, int default_size, const char *prop,
 static int vbe_req_random_seed(ofnode node, struct vbe_result *result)
 {
 	return handle_random_req(node, 0, "rng-seed", result);
-}
-
-static int vbe_req_aslr_move(ofnode node, struct vbe_result *result)
-{
-	return -ENOTSUPP;
 }
 
 static int vbe_req_aslr_rand(ofnode node, struct vbe_result *result)
@@ -116,23 +106,12 @@ static int vbe_req_aslr_rand(ofnode node, struct vbe_result *result)
 	return handle_random_req(node, sizeof(u64), "kaslr-seed", result);
 }
 
-static int vbe_req_efi_runtime_rand(ofnode node, struct vbe_result *result)
-{
-	return handle_random_req(node, 4, NULL, result);
-}
-
 static struct vbe_req {
 	const char *compat;
 	vbe_req_func func;
 } vbe_reqs[] = {
-	/* address space layout randomization - move the OS in memory */
-	{ "aslr-move", vbe_req_aslr_move },
-
 	/* provide random data for address space layout randomization */
 	{ "aslr-rand", vbe_req_aslr_rand },
-
-	/* provide random data for EFI-runtime-services address */
-	{ "efi-runtime-rand", vbe_req_efi_runtime_rand },
 
 	/* generate random data bytes to seed the OS's rand generator */
 	{ "random-seed", vbe_req_random_seed },
@@ -222,38 +201,15 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 
 		*result.err_str = '\0';
 		ret = vbe_process_request(dest, &result);
-		if (ret) {
-			result.errnum = ret;
-			log_warning("Failed to process VBE request %s (err=%d)\n",
-				    ofnode_get_name(dest), ret);
-			if (*result.err_str) {
-				char *msg = strdup(result.err_str);
-
-				if (!msg)
-					return log_msg_ret("msg", -ENOMEM);
-				ret = ofnode_write_string(dest, "vbe,error",
-							  msg);
-				if (ret) {
-					free(msg);
-					return log_msg_ret("str", -ENOMEM);
-				}
-			}
-			if (result.errnum) {
-				ret = ofnode_write_u32(dest, "vbe,errnum",
-						       result.errnum);
-				if (ret)
-					return log_msg_ret("num", -ENOMEM);
-				if (result.errnum != -ENOTSUPP)
-					return log_msg_ret("pro",
-							   result.errnum);
-				if (result.errnum == -ENOTSUPP &&
-				    ofnode_read_bool(dest, "vbe,required")) {
-					log_err("Cannot handle required request: %s\n",
-						ofnode_get_name(dest));
-					return log_msg_ret("req",
-							   result.errnum);
-				}
-			}
+		if (!ret)
+			continue;
+		log_warning("Failed to process VBE request %s: %s (err=%d)\n",
+			    name, result.err_str, ret);
+		if (ret != -ENOTSUPP)
+			return log_msg_ret("pro", ret);
+		if (ofnode_read_bool(dest, "vbe,required")) {
+			log_err("Cannot handle required request: %s\n", name);
+			return log_msg_ret("req", ret);
 		}
 	}
 
