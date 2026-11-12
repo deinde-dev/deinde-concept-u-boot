@@ -33,16 +33,12 @@ static int vbe_test_fixup_norun(struct unit_test_state *uts)
 	if (!ofnode_read_prop(chosen, "rng-seed", &size))
 		return 0;
 
-	/*
-	 * check the things set up for the FIT in test_vbe.py: the 'seed'
-	 * request comes after 'random', so its size is used
-	 */
-	ut_asserteq(0x20, size);
+	/* check the things set up for the FIT in test_vbe.py */
+	ut_asserteq(0x80, size);
 	ut_assertnonnull(ofnode_read_prop(chosen, "kaslr-seed", &size));
 	ut_asserteq(8, size);
 
 	/* the request nodes are not copied */
-	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "random")));
 	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "seed")));
 	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "notes")));
 

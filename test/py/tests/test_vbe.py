@@ -52,14 +52,10 @@ base_its = '''
 # efi-runtime-rand or wibble, but they are optional, so it skips them. It
 # ignores 'notes', which is not a request.
 base_requests = '''
-                random {
-                    compatible = "vbe,random-rand";
-                    vbe,size = <0x40>;
-                    vbe,required;
-                };
                 seed {
                     compatible = "vbe,random-seed";
-                    vbe,size = <0x20>;
+                    vbe,size = <0x80>;
+                    vbe,required;
                 };
                 aslr1 {
                     compatible = "vbe,aslr-move";
@@ -199,6 +195,25 @@ REQUEST_CASES = [
                     vbe,required;
                 };''',
      "Cannot handle required OS request 'aslr': vbe,size must be 8", False],
+    ['duplicate-required', '''
+                seed {
+                    compatible = "vbe,random-seed";
+                    vbe,size = <0x20>;
+                };
+                random {
+                    compatible = "vbe,random-rand";
+                    vbe,size = <0x40>;
+                    vbe,required;
+                };''',
+     "Cannot handle required OS request 'seed': duplicate request", False],
+    ['duplicate', '''
+                aslr {
+                    compatible = "vbe,aslr-rand";
+                };
+                aslr-again {
+                    compatible = "vbe,aslr-rand";
+                };''',
+     "Skipping OS request 'aslr': duplicate request", True],
 ]
 
 @pytest.mark.boardspec('sandbox')

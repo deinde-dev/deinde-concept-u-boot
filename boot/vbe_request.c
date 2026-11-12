@@ -132,19 +132,60 @@ static const struct {
 	{ "vbe,random-rand", vbe_req_random_seed },
 };
 
-static int vbe_process_request(const void *fit, int node, ofnode chosen,
-			       char *msg)
+/**
+ * find_handler() - Find the handler for a request
+ *
+ * @fit: FIT holding the request
+ * @node: Offset of the request node
+ * Return: handler, or NULL if the request is not supported
+ */
+static vbe_req_func find_handler(const void *fit, int node)
 {
 	const char *compat = fdt_getprop(fit, node, "compatible", NULL);
 	int i;
 
 	for (i = 0; i < ARRAY_SIZE(vbe_reqs); i++) {
 		if (!strcmp(vbe_reqs[i].compat, compat))
-			return vbe_reqs[i].func(fit, node, chosen, msg);
+			return vbe_reqs[i].func;
 	}
-	snprintf(msg, VBE_MSG_LEN, "unsupported");
 
-	return -EOPNOTSUPP;
+	return NULL;
+}
+
+/**
+ * count_nodes() - Count the nodes which make a request
+ *
+ * The specification allows at most one node for each request, treating
+ * vbe,random-rand as vbe,random-seed, so nodes with the same handler make the
+ * same request
+ *
+ * @fit: FIT holding the OS image
+ * @image: Offset of the OS image node
+ * @node: Offset of a node which makes the request
+ * @func: Handler for the request
+ * @requiredp: Set to true if any of the nodes has vbe,required, else left
+ *	unchanged
+ * @firstp: Returns true if @node is the first node to make the request
+ * Return: number of nodes which make the request
+ */
+static int count_nodes(const void *fit, int image, int node, vbe_req_func func,
+		       bool *requiredp, bool *firstp)
+{
+	int other, count = 0;
+
+	*firstp = true;
+	fdt_for_each_subnode(other, fit, image) {
+		if (!fit_image_is_os_request(fit, other) ||
+		    find_handler(fit, other) != func)
+			continue;
+		count++;
+		if (other < node)
+			*firstp = false;
+		if (fdt_getprop(fit, other, "vbe,required", NULL))
+			*requiredp = true;
+	}
+
+	return count;
 }
 
 /**
@@ -215,16 +256,29 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 		const char *name = fdt_get_name(fit, node, NULL);
 		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
 		char msg[VBE_MSG_LEN];
+		vbe_req_func func;
+		bool first;
 		int ret;
 
 		if (!fit_image_is_os_request(fit, node))
 			continue;
-		ret = vbe_process_request(fit, node, chosen, msg);
-		if (ret) {
-			ret = cannot_handle(name, required, msg, ret);
+		func = find_handler(fit, node);
+		if (!func) {
+			ret = cannot_handle(name, required, "unsupported",
+					    -EOPNOTSUPP);
+		} else if (count_nodes(fit, images->fit_noffset_os, node, func,
+				       &required, &first) > 1) {
+			/* report a duplicate request once, at its first node */
+			ret = first ? cannot_handle(name, required,
+						    "duplicate request",
+						    -EINVAL) : 0;
+		} else {
+			ret = func(fit, node, chosen, msg);
 			if (ret)
-				return log_msg_ret("req", ret);
+				ret = cannot_handle(name, required, msg, ret);
 		}
+		if (ret)
+			return log_msg_ret("req", ret);
 	}
 
 	return 0;
