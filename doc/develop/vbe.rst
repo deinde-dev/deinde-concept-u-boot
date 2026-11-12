@@ -19,7 +19,9 @@ listing methods and getting the status for a method.
 
 For a detailed overview of VBE, see vbe-intro_. A fuller description of
 bootflows is at vbe-bootflows_ and the firmware-update mechanism is described at
-vbe-fwupdate_. VBE OS requests are described at  vbe-osrequests_.
+vbe-fwupdate_. VBE OS requests are described in the
+`Flat Image Tree specification <https://fitspec.osfw.foundation/>`_, which
+revises the earlier definitions at vbe-osrequests_.
 
 See also :doc:`bootstd/vbe_os`.
 
