@@ -354,3 +354,46 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	return 0;
 }
 EVENT_SPY_FULL(EVT_FT_FIXUP, bootmeth_vbe_ft_fixup);
+
+/**
+ * vbe_req_os_prep() - Check the OS requests before the OS is prepared
+ *
+ * The requests are answered in the devicetree fixup, so when no devicetree is
+ * passed to the OS, none of them can be handled. This stops the boot if any of
+ * them is required and warns about the others.
+ *
+ * @ctx: Context for event
+ * @event: Event to process
+ * Return: 0 if OK, -ENOENT if a required request cannot be handled
+ */
+static int vbe_req_os_prep(void *ctx, struct event *event)
+{
+	const struct bootm_headers *images = event->data.boot_os_prep.images;
+	const void *fit;
+	int image, node;
+
+	if (images->ft_len)
+		return 0;
+	image = get_os_image(images, &fit);
+	if (image == -ENOENT)
+		return 0;
+	if (image < 0)
+		return log_msg_ret("img", image);
+
+	fdt_for_each_subnode(node, fit, image) {
+		const char *name = fdt_get_name(fit, node, NULL);
+		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
+		int ret;
+
+		if (!fit_image_is_os_request(fit, node))
+			continue;
+		ret = cannot_handle(name, required,
+				    "no devicetree is passed to the OS",
+				    -ENOENT);
+		if (ret)
+			return log_msg_ret("req", ret);
+	}
+
+	return 0;
+}
+EVENT_SPY_FULL(EVT_BOOT_OS_PREP, vbe_req_os_prep);

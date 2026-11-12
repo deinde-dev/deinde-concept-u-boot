@@ -43,7 +43,7 @@ base_its = '''
             default = "conf-1";
             conf-1 {
                 kernel = "kernel-1";
-                fdt = "fdt-1";
+                %(conf_fdt)s
             };
         };
 };
@@ -114,7 +114,8 @@ stale_fdt = '''
 };
 '''
 
-def run_requests(ubman, requests, fname, fdt_src=base_fdt):
+def run_requests(ubman, requests, fname, fdt_src=base_fdt,
+                 with_fdt=True):
     """Build a FIT with the given OS requests and prepare to boot it
 
     Args:
@@ -122,6 +123,7 @@ def run_requests(ubman, requests, fname, fdt_src=base_fdt):
         requests (str): Request nodes to put in the kernel image
         fname (str): Leafname of the FIT to create
         fdt_src (str): Source for the devicetree to pass to the OS
+        with_fdt (bool): True to include a devicetree in the configuration
 
     Returns:
         str: Output from preparing to boot the FIT
@@ -142,6 +144,7 @@ def run_requests(ubman, requests, fname, fdt_src=base_fdt):
 
         'compression' : 'none',
         'requests' : requests,
+        'conf_fdt' : 'fdt = "fdt-1";' if with_fdt else '',
     }
     mkimage = ubman.config.build_dir + '/tools/mkimage'
     fit = fit_util.make_fit(ubman, mkimage, base_its, params, fname,
@@ -286,6 +289,30 @@ def test_vbe_os_request_stale(ubman, compat, size, prop, stale, expect):
     seed = re.search(r'%s = <([^>]*)>' % prop, output)
     assert seed
     assert len(seed.group(1).split()) * 4 == expect
+
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.requiredtool('dtc')
+@pytest.mark.parametrize('required', [False, True])
+def test_vbe_os_request_no_fdt(ubman, required):
+    """Test requests when no devicetree is passed to the OS
+
+    They cannot be handled, so a required one stops the boot
+    """
+    requests = """
+                seed {
+                    compatible = "vbe,random-seed";
+                    vbe,size = <0x20>;
+                    %s
+                };""" % ('vbe,required;' if required else '')
+    output = run_requests(ubman, requests, 'test-vbe-nofdt.fit',
+                          with_fdt=False)
+    msg = "OS request 'seed': no devicetree is passed to the OS"
+    if required:
+        assert 'Cannot handle required ' + msg in output
+        assert 'prep_rc=0' not in output
+    else:
+        assert 'Skipping ' + msg in output
+        assert 'prep_rc=0' in output
 
 @pytest.mark.boardspec('sandbox')
 def test_vbe_extlinux_fit_no_oem(ubman):
