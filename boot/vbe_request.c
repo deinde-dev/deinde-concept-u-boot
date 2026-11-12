@@ -24,18 +24,19 @@
 /**
  * typedef vbe_req_func - Handle a request
  *
- * @node: Request node
+ * @fit: FIT holding the request
+ * @node: Offset of the request node
+ * @chosen: /chosen node of the devicetree to pass to the OS
  * @msg: Returns a message saying why the request cannot be handled
  * Return: 0 if OK, -ve if the request cannot be handled
  */
-typedef int (*vbe_req_func)(ofnode node, char *msg);
+typedef int (*vbe_req_func)(const void *fit, int node, ofnode chosen,
+			    char *msg);
 
 /**
  * write_random() - Write random data to a property of /chosen
  *
- * This replaces any existing value, which is not fresh. With a flat tree,
- * writing can move the nodes in /chosen, so the caller must not use any node
- * offset in /chosen afterwards.
+ * This replaces any existing value, which is not fresh
  *
  * @chosen: /chosen node
  * @prop: Property to write
@@ -80,36 +81,41 @@ static int write_random(ofnode chosen, const char *prop, uint size, char *msg)
 }
 
 /* the OS reads its seeds from the standard properties of /chosen */
-static int vbe_req_aslr_rand(ofnode node, char *msg)
+static int vbe_req_aslr_rand(const void *fit, int node, ofnode chosen,
+			     char *msg)
 {
-	u32 size;
+	const fdt32_t *val;
 
 	/* kaslr-seed is always 64 bits */
-	if (!ofnode_read_u32(node, "vbe,size", &size) && size != sizeof(u64)) {
+	val = fdt_getprop(fit, node, "vbe,size", NULL);
+	if (val && fdt32_to_cpu(*val) != sizeof(u64)) {
 		snprintf(msg, VBE_MSG_LEN, "vbe,size must be %zu",
 			 sizeof(u64));
 		return -EINVAL;
 	}
 
-	return write_random(ofnode_get_parent(node), "kaslr-seed",
-			    sizeof(u64), msg);
+	return write_random(chosen, "kaslr-seed", sizeof(u64), msg);
 }
 
-static int vbe_req_random_seed(ofnode node, char *msg)
+static int vbe_req_random_seed(const void *fit, int node, ofnode chosen,
+			       char *msg)
 {
+	const fdt32_t *val;
 	u32 size;
 
-	if (ofnode_read_u32(node, "vbe,size", &size)) {
+	val = fdt_getprop(fit, node, "vbe,size", NULL);
+	if (!val) {
 		snprintf(msg, VBE_MSG_LEN, "missing vbe,size");
 		return -EINVAL;
 	}
+	size = fdt32_to_cpu(*val);
 	if (size > VBE_MAX_RAND_SIZE) {
 		snprintf(msg, VBE_MSG_LEN, "vbe,size %u exceeds maximum %u",
 			 size, VBE_MAX_RAND_SIZE);
 		return -E2BIG;
 	}
 
-	return write_random(ofnode_get_parent(node), "rng-seed", size, msg);
+	return write_random(chosen, "rng-seed", size, msg);
 }
 
 static const struct {
@@ -126,12 +132,13 @@ static const struct {
 	{ "random-rand", vbe_req_random_seed },
 };
 
-static int vbe_process_request(ofnode node, char *msg)
+static int vbe_process_request(const void *fit, int node, ofnode chosen,
+			       char *msg)
 {
 	const char *compat, *req_name;
 	int i;
 
-	compat = ofnode_read_string(node, "compatible");
+	compat = fdt_getprop(fit, node, "compatible", NULL);
 	if (!compat)
 		return 0;
 
@@ -144,7 +151,7 @@ static int vbe_process_request(ofnode node, char *msg)
 	req_name = compat + VBE_PREFIX_LEN; /* drop "vbe," prefix */
 	for (i = 0; i < ARRAY_SIZE(vbe_reqs); i++) {
 		if (!strcmp(vbe_reqs[i].compat, req_name))
-			return vbe_reqs[i].func(node, msg);
+			return vbe_reqs[i].func(fit, node, chosen, msg);
 	}
 	snprintf(msg, VBE_MSG_LEN, "unsupported");
 
@@ -165,7 +172,7 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	const struct event_ft_fixup *fixup = &event->data.ft_fixup;
 	const struct bootm_headers *images = fixup->images;
 	const void *fit;
-	ofnode dest_parent;
+	ofnode chosen;
 	int node;
 
 	if (!images || !images->fit_hdr_os)
@@ -176,8 +183,8 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	log_debug("fit=%p, noffset=%d\n", fit, images->fit_noffset_os);
 	if (images->fit_noffset_os < 0)
 		return log_msg_ret("img", -EINVAL);
-	dest_parent = oftree_path(fixup->tree, "/chosen");
-	if (!ofnode_valid(dest_parent))
+	chosen = oftree_path(fixup->tree, "/chosen");
+	if (!ofnode_valid(chosen))
 		return log_msg_ret("dst", -EINVAL);
 
 	/*
@@ -188,25 +195,16 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	fdt_for_each_subnode(node, fit, images->fit_noffset_os) {
 		const char *name = fdt_get_name(fit, node, NULL);
 		char msg[VBE_MSG_LEN];
-		ofnode dest;
 		int ret;
 
-		log_debug("copy subnode: %s\n", name);
-		ret = ofnode_add_subnode(dest_parent, name, &dest);
-		if (ret && ret != -EEXIST)
-			return log_msg_ret("add", ret);
-		ret = ofnode_copy_props_from_fdt(dest, fit, node);
-		if (ret)
-			return log_msg_ret("cp", ret);
-
-		ret = vbe_process_request(dest, msg);
+		ret = vbe_process_request(fit, node, chosen, msg);
 		if (!ret)
 			continue;
 		log_warning("Failed to process VBE request %s: %s (err=%d)\n",
 			    name, msg, ret);
 		if (ret != -ENOTSUPP)
 			return log_msg_ret("pro", ret);
-		if (ofnode_read_bool(dest, "vbe,required")) {
+		if (fdt_getprop(fit, node, "vbe,required", NULL)) {
 			log_err("Cannot handle required request: %s\n", name);
 			return log_msg_ret("req", ret);
 		}

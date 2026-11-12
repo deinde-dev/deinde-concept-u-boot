@@ -19,7 +19,7 @@
  */
 static int vbe_test_fixup_norun(struct unit_test_state *uts)
 {
-	ofnode chosen, node;
+	ofnode chosen;
 	oftree tree;
 	int size;
 
@@ -29,29 +29,21 @@ static int vbe_test_fixup_norun(struct unit_test_state *uts)
 	chosen = oftree_path(tree, "/chosen");
 	ut_assert(ofnode_valid(chosen));
 
-	/* check the things set up for the FIT in test_vbe.py */
-	node = ofnode_find_subnode(chosen, "random");
-
 	/* ignore if this test is run on its own */
-	if (!ofnode_valid(node))
+	if (!ofnode_read_prop(chosen, "rng-seed", &size))
 		return 0;
-	ut_assertnull(ofnode_read_prop(node, "data", NULL));
 
 	/*
-	 * The seeds go in the standard properties, so 'seed' replaces the one
-	 * which fdt_chosen() and the 'random' request put in rng-seed
+	 * check the things set up for the FIT in test_vbe.py: the 'seed'
+	 * request comes after 'random', so its size is used
 	 */
-	node = ofnode_find_subnode(chosen, "seed");
-	ut_assert(ofnode_valid(node));
-	ut_assertnull(ofnode_read_prop(node, "data", NULL));
-	ut_assertnonnull(ofnode_read_prop(chosen, "rng-seed", &size));
 	ut_asserteq(0x20, size);
-
-	node = ofnode_find_subnode(chosen, "aslr2");
-	ut_assert(ofnode_valid(node));
-	ut_assertnull(ofnode_read_prop(node, "data", NULL));
 	ut_assertnonnull(ofnode_read_prop(chosen, "kaslr-seed", &size));
 	ut_asserteq(8, size);
+
+	/* the request nodes are not copied */
+	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "random")));
+	ut_assert(!ofnode_valid(ofnode_find_subnode(chosen, "seed")));
 
 	return 0;
 }
