@@ -19,6 +19,9 @@
 /* the last SCMI clock, which comes after everything else */
 #define CLK_SCMI_LAST	" 1000                 0        |-- scmi-2"
 
+/* the last RPMI clock, which the RPMI driver dumps after the tree */
+#define CLK_RPMI_LAST	"          50000000    ON    3 CLK3"
+
 /* Test 'clk dump' listing the clock tree */
 static int cmd_test_clk_base(struct unit_test_state *uts)
 {
@@ -37,10 +40,16 @@ static int cmd_test_clk_base(struct unit_test_state *uts)
 	/*
 	 * the SCMI clocks come after everything else, but only
 	 * sandbox_defconfig has an SCMI agent, so with any other config the
-	 * dump stops short of them
+	 * dump stops short of them. The RPMI clock driver then dumps its own
+	 * table
 	 */
 	if (IS_ENABLED(CONFIG_CLK_SCMI)) {
 		ut_assert_skip_to_line(CLK_SCMI_LAST);
+		if (IS_ENABLED(CONFIG_CLK_RPMI)) {
+			ut_assert_nextline_empty();
+			ut_assert_nextline("rpmi-clk rpmi-clock:");
+			ut_assert_skip_to_line(CLK_RPMI_LAST);
+		}
 		ut_assert_console_end();
 	} else {
 		ut_assert_skip_to_line(CLK_DEEPEST);
