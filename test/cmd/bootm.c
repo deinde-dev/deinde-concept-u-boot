@@ -225,9 +225,15 @@ static int cmd_test_bootm_states(struct unit_test_state *uts)
 	ut_assert_console_end();
 	ut_asserteq_mem(hdr + 1, load, KERN_LEN);
 
-	/* these states set things up for the OS and show nothing */
-	ut_assertok(run_command("bootm cmdline", 0));
-	ut_assertok(run_command("bootm bdt", 0));
+	/* sandbox does not support these states */
+	ut_asserteq(1, run_command("bootm cmdline", 0));
+	ut_assert_nextline("subcommand failed (err=%d)", -ENOSYS);
+	ut_assert_console_end();
+	ut_asserteq(1, run_command("bootm bdt", 0));
+	ut_assert_nextline("subcommand failed (err=%d)", -ENOSYS);
+	ut_assert_console_end();
+
+	/* this state sets things up for the OS and shows nothing */
 	ut_assertok(run_command("bootm prep", 0));
 	ut_assert_console_end();
 
