@@ -15,6 +15,7 @@
 #include <cpu_func.h>
 #include <display_options.h>
 #include <env.h>
+#include <errno.h>
 #include <fpga.h>
 #include <image.h>
 #include <init.h>
@@ -551,7 +552,7 @@ err:
  *
  * returns:
  *      0 - success
- *     -1 - failure
+ *     -ENOMEM - allocation failure
  */
 int boot_ramdisk_high(ulong rd_data, ulong rd_len, ulong *initrd_start,
 		      ulong *initrd_end)
@@ -632,7 +633,7 @@ int boot_ramdisk_high(ulong rd_data, ulong rd_len, ulong *initrd_start,
 	return 0;
 
 error:
-	return -1;
+	return -ENOMEM;
 }
 
 int boot_get_setup(struct bootm_headers *images, u8 arch,
@@ -854,7 +855,7 @@ int boot_get_loadable(struct bootm_headers *images)
  *
  * returns:
  *      0 - success
- *     -1 - failure
+ *     -ENOMEM - allocation failure
  */
 int boot_get_cmdline(ulong *cmd_start, ulong *cmd_end)
 {
@@ -875,7 +876,7 @@ int boot_get_cmdline(ulong *cmd_start, ulong *cmd_end)
 
 	err = lmb_alloc_mem(LMB_MEM_ALLOC_MAX, 0xf, &addr, barg, LMB_NONE);
 	if (err)
-		return -1;
+		return -ENOMEM;
 
 	cmdline = (char *)(uintptr_t)addr;
 
@@ -903,7 +904,7 @@ int boot_get_cmdline(ulong *cmd_start, ulong *cmd_end)
  *
  * returns:
  *      0 - success
- *     -1 - failure
+ *     -ENOMEM - allocation failure
  */
 int boot_get_kbd(struct bd_info **kbd)
 {
@@ -914,7 +915,7 @@ int boot_get_kbd(struct bd_info **kbd)
 	err = lmb_alloc_mem(LMB_MEM_ALLOC_MAX, 0xf, &addr,
 			    sizeof(struct bd_info), LMB_NONE);
 	if (err)
-		return -1;
+		return -ENOMEM;
 
 	*kbd = (struct bd_info *)(uintptr_t)addr;
 	**kbd = *gd->bd;
