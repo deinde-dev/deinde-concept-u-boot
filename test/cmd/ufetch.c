@@ -41,26 +41,30 @@
  * not the same as its LUN. The size depends on whether an image is attached,
  * which the test harness decides, so only the start of the line is checked.
  *
+ * Earlier tests may unbind block devices, leaving gaps in the sequence
+ * numbers. The command skips these, so do the same here.
+ *
  * Return: 0 if OK, other value on error
  */
 static int check_storage(struct unit_test_state *uts)
 {
-	int i;
+	int i, count = 0;
 
 	for (i = 0; i < STORAGE_LINES; i++) {
 		struct blk_desc *desc;
 		struct udevice *dev;
 
 		if (uclass_find_device_by_seq(UCLASS_BLK, i, &dev))
-			break;
+			continue;
 		desc = dev_get_uclass_plat(dev);
 		ut_assert_nextlinen("%4s %d: " RESET,
 				    blk_get_uclass_name(desc->uclass_id),
 				    desc->devnum);
+		count++;
 	}
 
 	/* sandbox has three mmc devices, so the report cannot be empty */
-	ut_assert(i > 0);
+	ut_assert(count > 0);
 
 	return 0;
 }
