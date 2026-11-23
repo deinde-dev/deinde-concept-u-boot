@@ -231,6 +231,9 @@ int do_wget(struct getopt_state *gs)
 
 	if (wget_do_request(dst_addr, nurl))
 		return CMD_RET_FAILURE;
+	if (!wget_info->file_size)
+		return CMD_RET_SUCCESS;
 
-	return CMD_RET_SUCCESS;
+	image_load_addr = dst_addr;
+	return bootm_maybe_autostart();
 }
