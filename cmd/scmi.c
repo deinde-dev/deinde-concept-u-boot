@@ -7,6 +7,7 @@
  */
 
 #include <command.h>
+#include <env.h>
 #include <exports.h>
 #include <getopt.h>
 #include <scmi_agent.h>
@@ -430,6 +431,31 @@ static int do_scmi_info(struct getopt_state *gs)
 }
 
 /**
+ * do_scmi_impl() - get the implementation version of SCMI
+ *
+ * @gs:		getopt state
+ *
+ * Get the implementation version of SCMI and store it into environment variable.
+ *
+ * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
+ */
+static int do_scmi_impl(struct getopt_state *gs)
+{
+	struct udevice *agent;
+
+	if (gs->argc != 2)
+		return CMD_RET_USAGE;
+
+	agent = get_agent();
+	if (!agent)
+		return CMD_RET_FAILURE;
+
+	env_set_hex(cmd_arg1(gs->argc, gs->argv), scmi_impl_version(agent));
+
+	return CMD_RET_SUCCESS;
+}
+
+/**
  * do_scmi_set_dev() - set access permission to device
  *
  * @gs:		getopt state
@@ -590,6 +616,8 @@ static int do_scmi_reset(struct getopt_state *gs)
 static struct cmd_tbl cmd_scmi_sub[] = {
 	U_BOOT_CMD_MKENT_GETOPT(info, CONFIG_SYS_MAXARGS, 1,
 				do_scmi_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(impl, CONFIG_SYS_MAXARGS, 1,
+				do_scmi_impl, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(perm_dev, CONFIG_SYS_MAXARGS, 1,
 				do_scmi_set_dev, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(perm_proto, CONFIG_SYS_MAXARGS, 1,
@@ -617,6 +645,7 @@ U_BOOT_LONGHELP(scmi,
 	" - SCMI utility\n"
 	" info [-v] - get the info of SCMI services\n"
 	"   - -v ... print verbose information\n"
+	" impl <varname> - store implementation version in variable\n"
 	" perm_dev <agent-id in hex> <device-id in hex> <flags in hex>\n"
 	"   - set access permission to device\n"
 	" perm_proto <agent-id in hex> <device-id in hex> <protocol-id in hex> <flags in hex>\n"

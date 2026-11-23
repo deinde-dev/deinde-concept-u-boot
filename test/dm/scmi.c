@@ -232,6 +232,7 @@ static int check_usage(struct unit_test_state *uts)
 		ut_assert_nextline("scmi  - SCMI utility");
 		ut_assert_nextline(" info [-v] - get the info of SCMI services");
 		ut_assert_nextline("   - -v ... print verbose information");
+		ut_assert_nextline(" impl <varname> - store implementation version in variable");
 		ut_assert_nextline(HELP_PERM_DEV);
 		ut_assert_nextline("   - set access permission to device");
 		ut_assert_nextline(HELP_PERM_PROTO);
