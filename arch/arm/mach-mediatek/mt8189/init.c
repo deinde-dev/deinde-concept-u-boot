@@ -38,7 +38,7 @@ void reset_cpu(void)
 
 	if (IS_ENABLED(CONFIG_PSCI_RESET)) {
 		psci_system_reset();
-	} else {
+	} else if (IS_ENABLED(CONFIG_WDT)) {
 		uclass_first_device(UCLASS_WDT, &wdt);
 		if (wdt)
 			wdt_expire_now(wdt, 0);
