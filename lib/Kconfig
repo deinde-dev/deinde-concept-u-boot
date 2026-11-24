@@ -783,10 +783,15 @@ config SM3
 
 config SHA_HW_ACCEL
 	bool "Enable hardware acceleration for SHA hash functions"
+	phases ppl spl
 	help
 	  This option enables hardware acceleration for the SHA1 and SHA256
 	  hashing algorithms. This affects the 'hash' command and also the
 	  hash_lookup_algo() function.
+
+config SHA_HW_ACCEL
+	phases spl
+	default y if PPL_SHA_HW_ACCEL
 
 if SPL
 
@@ -800,14 +805,6 @@ config SPL_CRC32
 	  images, this is the least secure type of checksum, suitable for
 	  detected accidental image corruption. For secure applications you
 	  should consider SHA256 or SHA384.
-
-config SPL_SHA_HW_ACCEL
-	bool "Enable hardware acceleration for SHA hash functions"
-	default y if SHA_HW_ACCEL
-	help
-	  This option enables hardware acceleration for the SHA1 and SHA256
-	  hashing algorithms. This affects the 'hash' command and also the
-	  hash_lookup_algo() function.
 
 config SPL_SHA_PROG_HW_ACCEL
 	bool "Enable Progressive hashing support using hardware in SPL"
