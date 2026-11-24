@@ -19,20 +19,16 @@ if ASYMMETRIC_KEY_TYPE
 
 config ASYMMETRIC_PUBLIC_KEY_SUBTYPE
 	bool "Asymmetric public-key crypto algorithm subtype"
+	phases ppl spl
 	help
 	  This option provides support for asymmetric public key type handling.
 	  If signature generation and/or verification are to be used,
 	  appropriate hash algorithms (such as SHA-1) must be available.
 	  ENOPKG will be reported if the requisite algorithm is unavailable.
 
-config SPL_ASYMMETRIC_PUBLIC_KEY_SUBTYPE
-	bool "Asymmetric public-key crypto algorithm subtype within SPL"
-	depends on ASYMMETRIC_PUBLIC_KEY_SUBTYPE && SPL
-	help
-	  This option provides support for asymmetric public key type handling in the SPL.
-	  If signature generation and/or verification are to be used,
-	  appropriate hash algorithms (such as SHA-1) must be available.
-	  ENOPKG will be reported if the requisite algorithm is unavailable.
+config ASYMMETRIC_PUBLIC_KEY_SUBTYPE
+	phases spl
+	depends on PPL_ASYMMETRIC_PUBLIC_KEY_SUBTYPE
 
 config RSA_PUBLIC_KEY_PARSER
 	bool "RSA public key parser"
