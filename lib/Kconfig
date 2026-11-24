@@ -712,11 +712,16 @@ config SHA1
 
 config SHA256
 	bool "Enable SHA256 support"
+	phases ppl spl vpl
 	help
 	  This option enables support of hashing using SHA256 algorithm.
 	  The hash is calculated in software.
 	  The SHA256 algorithm produces a 256-bit (32-byte) hash value
 	  (digest).
+
+config SHA256
+	phases spl vpl
+	default y if PPL_SHA256
 
 config SHA256_SMALLER
 	bool "Use a smaller implementation of SHA256"
@@ -775,15 +780,6 @@ config SPL_CRC32
 	  detected accidental image corruption. For secure applications you
 	  should consider SHA256 or SHA384.
 
-config SPL_SHA256
-	bool "Enable SHA256 support in SPL"
-	default y if SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm.
-	  The hash is calculated in software.
-	  The SHA256 algorithm produces a 256-bit (32-byte) hash value
-	  (digest).
-
 config SPL_SHA256_SMALLER
 	bool "Use a smaller implementation of SHA256 in SPL"
 	depends on SPL_SHA256
@@ -834,16 +830,6 @@ config SPL_SHA_PROG_HW_ACCEL
 	  performed in hardware.
 
 endif
-
-config VPL_SHA256
-	bool "Enable SHA256 support in VPL"
-	depends on VPL
-	default y if SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm.
-	  The hash is calculated in software.
-	  The SHA256 algorithm produces a 256-bit (32-byte) hash value
-	  (digest).
 
 config VPL_SHA256_SMALLER
 	bool "Use a smaller implementation of SHA256 in VPL"
