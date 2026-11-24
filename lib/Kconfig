@@ -695,11 +695,20 @@ config BLAKE2
 
 config SHA1
 	bool "Enable SHA1 support"
+	phases ppl spl vpl
 	help
 	  This option enables support of hashing using SHA1 algorithm.
 	  The hash is calculated in software.
 	  The SHA1 algorithm produces a 160-bit (20-byte) hash value
 	  (digest).
+
+config SHA1
+	phases spl
+	default n if ARCH_ROCKCHIP
+
+config SHA1
+	phases spl vpl
+	default y if PPL_SHA1
 
 config SHA256
 	bool "Enable SHA256 support"
@@ -766,16 +775,6 @@ config SPL_CRC32
 	  detected accidental image corruption. For secure applications you
 	  should consider SHA256 or SHA384.
 
-config SPL_SHA1
-	bool "Enable SHA1 support in SPL"
-	default n if ARCH_ROCKCHIP
-	default y if SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm.
-	  The hash is calculated in software.
-	  The SHA1 algorithm produces a 160-bit (20-byte) hash value
-	  (digest).
-
 config SPL_SHA256
 	bool "Enable SHA256 support in SPL"
 	default y if SHA256
@@ -835,16 +834,6 @@ config SPL_SHA_PROG_HW_ACCEL
 	  performed in hardware.
 
 endif
-
-config VPL_SHA1
-	bool "Enable SHA1 support in VPL"
-	depends on VPL
-	default y if SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm.
-	  The hash is calculated in software.
-	  The SHA1 algorithm produces a 160-bit (20-byte) hash value
-	  (digest).
 
 config VPL_SHA256
 	bool "Enable SHA256 support in VPL"
