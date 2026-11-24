@@ -24,14 +24,9 @@ config RSA
 
 if RSA
 
-config SPL_RSA_VERIFY
-	bool
-	depends on SPL_RSA
-	help
-	  Add RSA signature verification support in SPL.
-
 config RSA_VERIFY
 	bool
+	phases ppl spl
 	help
 	  Add RSA signature verification support.
 
