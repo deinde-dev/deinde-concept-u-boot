@@ -725,14 +725,22 @@ config SHA256
 
 config SHA256_SMALLER
 	bool "Use a smaller implementation of SHA256"
+	phases ppl spl vpl
 	depends on SHA256
-	default y if SHA256_MBEDTLS
 	help
 	  Use an implementation of SHA256 which processes each block with a
 	  loop, instead of writing out all 64 rounds. This saves about 8KB of
 	  code on 32-bit ARM, but hashing is slower, by about 13% with the
 	  legacy implementation. It applies to the software implementations,
 	  both the legacy one and MbedTLS.
+
+config SHA256_SMALLER
+	phases ppl
+	default y if SHA256_MBEDTLS
+
+config SHA256_SMALLER
+	phases spl vpl
+	default y
 
 config SHA512
 	bool "Enable SHA512 support"
@@ -780,17 +788,6 @@ config SPL_CRC32
 	  detected accidental image corruption. For secure applications you
 	  should consider SHA256 or SHA384.
 
-config SPL_SHA256_SMALLER
-	bool "Use a smaller implementation of SHA256 in SPL"
-	depends on SPL_SHA256
-	default y
-	help
-	  Use an implementation of SHA256 which processes each block with a
-	  loop, instead of writing out all 64 rounds. This saves about 8KB of
-	  code on 32-bit ARM, but hashing is slower, by about 13% with the
-	  legacy implementation. It applies to the software implementations,
-	  both the legacy one and MbedTLS.
-
 config SPL_SHA512
 	bool "Enable SHA512 support in SPL"
 	default y if SHA512
@@ -830,17 +827,6 @@ config SPL_SHA_PROG_HW_ACCEL
 	  performed in hardware.
 
 endif
-
-config VPL_SHA256_SMALLER
-	bool "Use a smaller implementation of SHA256 in VPL"
-	depends on VPL_SHA256
-	default y
-	help
-	  Use an implementation of SHA256 which processes each block with a
-	  loop, instead of writing out all 64 rounds. This saves about 8KB of
-	  code on 32-bit ARM, but hashing is slower, by about 13% with the
-	  legacy implementation. It applies to the software implementations,
-	  both the legacy one and MbedTLS.
 
 if SHA_HW_ACCEL
 
