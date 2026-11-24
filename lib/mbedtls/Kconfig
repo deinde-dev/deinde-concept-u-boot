@@ -155,6 +155,7 @@ if MBEDTLS_LIB
 
 config MBEDTLS_LIB_HASHING_ALT
 	bool "Replace MbedTLS native hashing with U-Boot legacy libraries"
+	phases all
 	depends on MBEDTLS_LIB && !MBEDTLS_LIB_CRYPTO
 	select LEGACY_HASHING
 	default y if MBEDTLS_LIB && !MBEDTLS_LIB_CRYPTO
@@ -167,6 +168,7 @@ config MBEDTLS_LIB_HASHING_ALT
 
 config MBEDTLS_LIB_CRYPTO
 	bool "Use MbedTLS native crypto libraries for hashing"
+	phases all
 	default y if MBEDTLS_LIB
 	select MD5_MBEDTLS if MD5
 	select SHA1_MBEDTLS if SHA1
@@ -366,29 +368,6 @@ endchoice
 
 if SPL_MBEDTLS_LIB
 
-config SPL_MBEDTLS_LIB_HASHING_ALT
-	bool "Replace MbedTLS native hashing with U-Boot legacy libraries (SPL)"
-	depends on SPL_MBEDTLS_LIB && !SPL_MBEDTLS_LIB_CRYPTO
-	select SPL_LEGACY_HASHING
-	default y if SPL_MBEDTLS_LIB && !SPL_MBEDTLS_LIB_CRYPTO
-	help
-	  Enable MbedTLS hashing alternatives and replace them with legacy hashing
-	  libraries in SPL.
-	  This allows user to use U-Boot legacy hashing algorithms together with
-	  other MbedTLS modules.
-	  Mutually incompatible with SPL_MBEDTLS_LIB_CRYPTO.
-
-config SPL_MBEDTLS_LIB_CRYPTO
-	bool "Use MbedTLS native crypto libraries for hashing (SPL)"
-	default y if SPL_MBEDTLS_LIB
-	select SPL_MD5_MBEDTLS if SPL_MD5
-	select SPL_SHA1_MBEDTLS if SPL_SHA1
-	select SPL_SHA256_MBEDTLS if SPL_SHA256
-	select SPL_SHA512_MBEDTLS if SPL_SHA512
-	select SPL_SHA384_MBEDTLS if SPL_SHA384
-	help
-	  Enable MbedTLS native crypto libraries in SPL.
-
 if SPL_MBEDTLS_LIB_CRYPTO
 
 config SPL_SHA1_MBEDTLS
@@ -517,29 +496,6 @@ endchoice
 
 if TPL_MBEDTLS_LIB
 
-config TPL_MBEDTLS_LIB_HASHING_ALT
-	bool "Replace MbedTLS native hashing with U-Boot legacy libraries (TPL)"
-	depends on TPL_MBEDTLS_LIB && !TPL_MBEDTLS_LIB_CRYPTO
-	select TPL_LEGACY_HASHING
-	default y if TPL_MBEDTLS_LIB && !TPL_MBEDTLS_LIB_CRYPTO
-	help
-	  Enable MbedTLS hashing alternatives and replace them with legacy hashing
-	  libraries in TPL.
-	  This allows user to use U-Boot legacy hashing algorithms together with
-	  other MbedTLS modules.
-	  Mutually incompatible with TPL_MBEDTLS_LIB_CRYPTO.
-
-config TPL_MBEDTLS_LIB_CRYPTO
-	bool "Use MbedTLS native crypto libraries for hashing (TPL)"
-	default y if TPL_MBEDTLS_LIB
-	select TPL_MD5_MBEDTLS if TPL_MD5
-	select TPL_SHA1_MBEDTLS if TPL_SHA1
-	select TPL_SHA256_MBEDTLS if TPL_SHA256
-	select TPL_SHA512_MBEDTLS if TPL_SHA512
-	select TPL_SHA384_MBEDTLS if TPL_SHA384
-	help
-	  Enable MbedTLS native crypto libraries in TPL.
-
 if TPL_MBEDTLS_LIB_CRYPTO
 
 config TPL_SHA1_MBEDTLS
@@ -613,29 +569,6 @@ config VPL_MBEDTLS_LIB
 endchoice
 
 if VPL_MBEDTLS_LIB
-
-config VPL_MBEDTLS_LIB_HASHING_ALT
-	bool "Replace MbedTLS native hashing with U-Boot legacy libraries (VPL)"
-	depends on VPL_MBEDTLS_LIB && !VPL_MBEDTLS_LIB_CRYPTO
-	select VPL_LEGACY_HASHING
-	default y if VPL_MBEDTLS_LIB && !VPL_MBEDTLS_LIB_CRYPTO
-	help
-	  Enable MbedTLS hashing alternatives and replace them with legacy hashing
-	  libraries in VPL.
-	  This allows user to use U-Boot legacy hashing algorithms together with
-	  other MbedTLS modules.
-	  Mutually incompatible with VPL_MBEDTLS_LIB_CRYPTO.
-
-config VPL_MBEDTLS_LIB_CRYPTO
-	bool "Use MbedTLS native crypto libraries for hashing (VPL)"
-	default y if VPL_MBEDTLS_LIB
-	select VPL_MD5_MBEDTLS if VPL_MD5
-	select VPL_SHA1_MBEDTLS if VPL_SHA1
-	select VPL_SHA256_MBEDTLS if VPL_SHA256
-	select VPL_SHA512_MBEDTLS if VPL_SHA512
-	select VPL_SHA384_MBEDTLS if VPL_SHA384
-	help
-	  Enable MbedTLS native crypto libraries in VPL.
 
 if VPL_MBEDTLS_LIB_CRYPTO
 
