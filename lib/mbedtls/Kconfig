@@ -22,6 +22,7 @@ if LEGACY_HASHING_AND_CRYPTO || MBEDTLS_LIB_HASHING_ALT
 
 config LEGACY_HASHING
 	bool "Use U-Boot legacy hashing libraries"
+	phases all
 	select MD5_LEGACY if MD5
 	select SHA1_LEGACY if SHA1
 	select SHA256_LEGACY if SHA256
@@ -350,16 +351,6 @@ endchoice
 
 if SPL_LEGACY_HASHING_AND_CRYPTO || SPL_MBEDTLS_LIB_HASHING_ALT
 
-config SPL_LEGACY_HASHING
-	bool "Use U-Boot legacy hashing libraries (SPL)"
-	select SPL_MD5_LEGACY if SPL_MD5
-	select SPL_SHA1_LEGACY if SPL_SHA1
-	select SPL_SHA256_LEGACY if SPL_SHA256
-	select SPL_SHA512_LEGACY if SPL_SHA512
-	select SPL_SHA384_LEGACY if SPL_SHA384
-	help
-	  Enable U-Boot legacy hashing libraries in SPL.
-
 if SPL_LEGACY_HASHING
 
 config SPL_SHA1_LEGACY
@@ -591,16 +582,6 @@ endchoice
 
 if TPL_LEGACY_HASHING_AND_CRYPTO || TPL_MBEDTLS_LIB_HASHING_ALT
 
-config TPL_LEGACY_HASHING
-	bool "Use U-Boot legacy hashing libraries (TPL)"
-	select TPL_MD5_LEGACY if TPL_MD5
-	select TPL_SHA1_LEGACY if TPL_SHA1
-	select TPL_SHA256_LEGACY if TPL_SHA256
-	select TPL_SHA512_LEGACY if TPL_SHA512
-	select TPL_SHA384_LEGACY if TPL_SHA384
-	help
-	  Enable U-Boot legacy hashing libraries in TPL.
-
 if TPL_LEGACY_HASHING
 
 config TPL_SHA1_LEGACY
@@ -741,16 +722,6 @@ config VPL_MBEDTLS_LIB
 endchoice
 
 if VPL_LEGACY_HASHING_AND_CRYPTO || VPL_MBEDTLS_LIB_HASHING_ALT
-
-config VPL_LEGACY_HASHING
-	bool "Use U-Boot legacy hashing libraries (VPL)"
-	select VPL_MD5_LEGACY if VPL_MD5
-	select VPL_SHA1_LEGACY if VPL_SHA1
-	select VPL_SHA256_LEGACY if VPL_SHA256
-	select VPL_SHA512_LEGACY if VPL_SHA512
-	select VPL_SHA384_LEGACY if VPL_SHA384
-	help
-	  Enable U-Boot legacy hashing libraries in VPL.
 
 if VPL_LEGACY_HASHING
 
