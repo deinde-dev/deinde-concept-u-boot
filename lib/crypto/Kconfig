@@ -32,25 +32,15 @@ config ASYMMETRIC_PUBLIC_KEY_SUBTYPE
 
 config RSA_PUBLIC_KEY_PARSER
 	bool "RSA public key parser"
+	phases ppl spl
 	depends on ASYMMETRIC_PUBLIC_KEY_SUBTYPE
 	select ASN1_DECODER
-	select ASN1_COMPILER
+	select PPL_ASN1_COMPILER
 	select OID_REGISTRY
 	help
 	  This option provides support for parsing a blob containing RSA
 	  public key data and provides the ability to instantiate a public
 	  key.
-
-config SPL_RSA_PUBLIC_KEY_PARSER
-	bool "RSA public key parser within SPL"
-	depends on ASYMMETRIC_PUBLIC_KEY_SUBTYPE && SPL
-	select SPL_ASN1_DECODER
-	select ASN1_COMPILER
-	select SPL_OID_REGISTRY
-	help
-	  This option provides support for parsing a blob containing RSA
-	  public key data and provides the ability to instantiate a public
-	  key in the SPL.
 
 config X509_CERTIFICATE_PARSER
 	bool "X.509 certificate parser"
