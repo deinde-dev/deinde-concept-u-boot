@@ -342,6 +342,7 @@ endif # MBEDTLS_LIB_X509
 
 config MBEDTLS_LIB_TLS
 	bool "MbedTLS TLS library"
+	phases ppl
 	depends on RSA_PUBLIC_KEY_PARSER_MBEDTLS
 	depends on X509_CERTIFICATE_PARSER_MBEDTLS
 	depends on ASYMMETRIC_PUBLIC_KEY_MBEDTLS
@@ -412,17 +413,6 @@ config SPL_RSA_PUBLIC_KEY_PARSER_MBEDTLS
 	  parser in SPL.
 
 endif # SPL_MBEDTLS_LIB_X509
-
-config SPL_MBEDTLS_LIB_TLS
-	bool "MbedTLS TLS library (SPL)"
-	depends on SPL_RSA_PUBLIC_KEY_PARSER_MBEDTLS
-	depends on SPL_X509_CERTIFICATE_PARSER_MBEDTLS
-	depends on SPL_ASYMMETRIC_PUBLIC_KEY_MBEDTLS
-	depends on SPL_ASN1_DECODER_MBEDTLS
-	depends on SPL_MBEDTLS_LIB
-	help
-	  Enable MbedTLS TLS library in SPL. Required for HTTPs support
-	  in wget
 
 endif # SPL_MBEDTLS_LIB
 
