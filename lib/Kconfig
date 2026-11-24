@@ -744,12 +744,20 @@ config SHA256_SMALLER
 
 config SHA512
 	bool "Enable SHA512 support"
-	default y if TI_SECURE_DEVICE && FIT_SIGNATURE
+	phases ppl spl
 	help
 	  This option enables support of hashing using SHA512 algorithm.
 	  The hash is calculated in software.
 	  The SHA512 algorithm produces a 512-bit (64-byte) hash value
 	  (digest).
+
+config SHA512
+	phases ppl
+	default y if TI_SECURE_DEVICE && FIT_SIGNATURE
+
+config SHA512
+	phases spl
+	default y if PPL_SHA512
 
 config SHA384
 	bool "Enable SHA384 support"
@@ -787,15 +795,6 @@ config SPL_CRC32
 	  images, this is the least secure type of checksum, suitable for
 	  detected accidental image corruption. For secure applications you
 	  should consider SHA256 or SHA384.
-
-config SPL_SHA512
-	bool "Enable SHA512 support in SPL"
-	default y if SHA512
-	help
-	  This option enables support of hashing using SHA512 algorithm.
-	  The hash is calculated in software.
-	  The SHA512 algorithm produces a 512-bit (64-byte) hash value
-	  (digest).
 
 config SPL_SHA384
 	bool "Enable SHA384 support in SPL"
