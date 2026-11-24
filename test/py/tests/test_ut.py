@@ -13,6 +13,7 @@ import hashlib
 import os
 import os.path
 import re
+import filelock
 import pytest
 
 import utils
@@ -31,6 +32,9 @@ from img.efi import setup_efi_image
 from img.cedit import setup_cedit_file
 from img.localboot import setup_localboot_image
 from img.rauc import setup_rauc_image
+
+# Set once this process has set up the disk images used by the bootstd tests
+bootstd_images_done = False
 
 
 def setup_dm_images(config, log):
@@ -88,10 +92,8 @@ def test_ut_dm_init(ubman):
     setup_dm_images(ubman.config, ubman.log)
 
 
-@pytest.mark.buildconfigspec('cmd_bootflow')
-@pytest.mark.buildconfigspec('sandbox')
-def test_ut_dm_init_bootstd(u_boot_config, u_boot_log):
-    """Initialise data for bootflow tests
+def setup_bootstd_images(u_boot_config, u_boot_log):
+    """Create the disk images used by the bootstd tests
 
     Args:
         u_boot_config (ArbitraryAttributeContainer): Configuration
@@ -149,15 +151,77 @@ def test_ut_dm_init_bootstd(u_boot_config, u_boot_log):
                        luks_kdf='argon2id', encrypt_keyfile=keyfile,
                        master_keyfile=master_keyfile)
 
+def ensure_bootstd_images(config, log, required):
+    """Create the disk images used by the bootstd tests, once per run
+
+    Parallel workers share the image files: the first one creates them and
+    the others wait for it, so that no worker overwrites images that another
+    one is using.
+
+    Args:
+        config (ArbitraryAttributeContainer): Configuration
+        log (multiplexed_log.Logfile): Log to write to
+        required (bool): True to raise an exception if the images cannot be
+            created, False to only log it
+
+    Return:
+        bool: True if this call created the images
+    """
+    global bootstd_images_done
+
+    created = False
+    if bootstd_images_done:
+        return created
+    try:
+        if not os.environ.get('PYTEST_XDIST_WORKER'):
+            setup_bootstd_images(config, log)
+            created = True
+        else:
+            # conftest.py removes the done file when a parallel run starts
+            build_dir = config.build_dir
+            done = os.path.join(build_dir, 'bootstd-images.done')
+            with filelock.FileLock(os.path.join(build_dir,
+                                                'bootstd-images.lock')):
+                if not os.path.exists(done):
+                    setup_bootstd_images(config, log)
+                    created = True
+                    open(done, 'w').close()
+    except Exception as exc:  # pylint: disable=W0703
+        if required:
+            raise
+        log.warning(f'Cannot create the bootstd images: {exc}')
+    bootstd_images_done = True
+    return created
+
+@pytest.mark.buildconfigspec('cmd_bootflow')
+@pytest.mark.buildconfigspec('sandbox')
+def test_ut_dm_init_bootstd(u_boot_config, u_boot_log):
+    """Initialise data for bootflow tests
+
+    Args:
+        u_boot_config (ArbitraryAttributeContainer): Configuration
+        u_boot_log (multiplexed_log.Logfile): Log to write to
+    """
+    ensure_bootstd_images(u_boot_config, u_boot_log, True)
+
 @pytest.fixture(name="ut_ubman")
 def ut_ubman_fixture(ubman, ut_subtest):
-    """Fixture to restart the sandbox after known problematic tests.
+    """Fixture to create the images a test needs and to restart the sandbox
+    after known problematic tests.
 
     Args:
         ubman (ConsoleBase): U-Boot console
         ut_subtest (str): test to be executed via command ut, e.g 'foo bar' to
             execute command 'ut foo bar'
     """
+
+    # test_ut_dm_init_bootstd() is not selected when a test is run on its own
+    # with -k. Most bootstd tests don't use the images, so if they cannot be
+    # created (e.g. a host tool is missing), let the test run anyway. Restart
+    # so that the new images are picked up
+    if ut_subtest.startswith('bootstd '):
+        if ensure_bootstd_images(ubman.config, ubman.log, False):
+            ubman.restart_uboot()
 
     yield ubman
 
