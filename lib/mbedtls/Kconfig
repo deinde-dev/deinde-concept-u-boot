@@ -258,15 +258,19 @@ endif # MBEDTLS_LIB_CRYPTO
 
 config MBEDTLS_LIB_X509
 	bool "MbedTLS certificate libraries"
+	phases ppl spl
 	select ASN1_DECODER_MBEDTLS if ASN1_DECODER
 	select ASYMMETRIC_PUBLIC_KEY_MBEDTLS if \
 		ASYMMETRIC_PUBLIC_KEY_SUBTYPE
 	select RSA_PUBLIC_KEY_PARSER_MBEDTLS if RSA_PUBLIC_KEY_PARSER
+	help
+	  Enable MbedTLS certificate libraries.
+
+config MBEDTLS_LIB_X509
+	phases ppl
 	select X509_CERTIFICATE_PARSER_MBEDTLS if X509_CERTIFICATE_PARSER
 	select PKCS7_MESSAGE_PARSER_MBEDTLS if PKCS7_MESSAGE_PARSER
 	select MSCODE_PARSER_MBEDTLS if MSCODE_PARSER
-	help
-	  Enable MbedTLS certificate libraries.
 
 if MBEDTLS_LIB_X509
 
@@ -278,12 +282,14 @@ config ECC_MBEDTLS
 
 config ASN1_DECODER_MBEDTLS
 	bool "ASN1 decoder with MbedTLS certificate library"
+	phases ppl spl
 	depends on MBEDTLS_LIB_X509 && ASN1_DECODER
 	help
 	  This option chooses MbedTLS certificate library for ASN1 decoder.
 
 config ASYMMETRIC_PUBLIC_KEY_MBEDTLS
 	bool "Asymmetric public key crypto with MbedTLS certificate library"
+	phases ppl spl
 	depends on MBEDTLS_LIB_X509 && ASYMMETRIC_PUBLIC_KEY_SUBTYPE
 	help
 	  This option chooses MbedTLS certificate library for asymmetric public
@@ -291,12 +297,16 @@ config ASYMMETRIC_PUBLIC_KEY_MBEDTLS
 
 config RSA_PUBLIC_KEY_PARSER_MBEDTLS
 	bool "RSA public key parser with MbedTLS certificate library"
+	phases ppl spl
 	depends on ASYMMETRIC_PUBLIC_KEY_MBEDTLS
 	select ASN1_DECODER_MBEDTLS
-	select BIGNUM_MBEDTLS
 	help
 	  This option chooses MbedTLS certificate library for RSA public key
 	  parser.
+
+config RSA_PUBLIC_KEY_PARSER_MBEDTLS
+	phases ppl
+	select BIGNUM_MBEDTLS
 
 config X509_CERTIFICATE_PARSER_MBEDTLS
 	bool "X.509 certificate parser with MbedTLS certificate library"
@@ -376,45 +386,6 @@ config SPL_MBEDTLS_LIB
 	bool "MbedTLS libraries"
 	select SPL_MBEDTLS_LIB_X509
 endchoice
-
-if SPL_MBEDTLS_LIB
-
-config SPL_MBEDTLS_LIB_X509
-	bool "MbedTLS certificate libraries (SPL)"
-	select SPL_ASN1_DECODER_MBEDTLS if SPL_ASN1_DECODER
-	select SPL_ASYMMETRIC_PUBLIC_KEY_MBEDTLS if \
-		SPL_ASYMMETRIC_PUBLIC_KEY_SUBTYPE
-	select SPL_RSA_PUBLIC_KEY_PARSER_MBEDTLS if SPL_RSA_PUBLIC_KEY_PARSER
-	help
-	  Enable MbedTLS certificate libraries in SPL.
-
-if SPL_MBEDTLS_LIB_X509
-
-config SPL_ASN1_DECODER_MBEDTLS
-	bool "ASN1 decoder with MbedTLS certificate library (SPL)"
-	depends on SPL_MBEDTLS_LIB_X509 && SPL_ASN1_DECODER
-	help
-	  This option chooses MbedTLS certificate library for ASN1 decoder in
-	  SPL.
-
-config SPL_ASYMMETRIC_PUBLIC_KEY_MBEDTLS
-	bool "Asymmetric public key crypto with MbedTLS certificate library (SPL)"
-	depends on SPL_MBEDTLS_LIB_X509 && SPL_ASYMMETRIC_PUBLIC_KEY_SUBTYPE
-	help
-	  This option chooses MbedTLS certificate library for asymmetric public
-	  key crypto algorithm in SPL.
-
-config SPL_RSA_PUBLIC_KEY_PARSER_MBEDTLS
-	bool "RSA public key parser with MbedTLS certificate library (SPL)"
-	depends on SPL_ASYMMETRIC_PUBLIC_KEY_MBEDTLS
-	select SPL_ASN1_DECODER_MBEDTLS
-	help
-	  This option chooses MbedTLS certificate library for RSA public key
-	  parser in SPL.
-
-endif # SPL_MBEDTLS_LIB_X509
-
-endif # SPL_MBEDTLS_LIB
 
 endif # SPL
 
