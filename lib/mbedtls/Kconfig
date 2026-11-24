@@ -35,6 +35,7 @@ if LEGACY_HASHING
 
 config SHA1_LEGACY
 	bool "Enable SHA1 support with legacy crypto library"
+	phases all
 	depends on LEGACY_HASHING && SHA1
 	help
 	  This option enables support of hashing using SHA1 algorithm
@@ -42,6 +43,7 @@ config SHA1_LEGACY
 
 config SHA256_LEGACY
 	bool "Enable SHA256 support with legacy crypto library"
+	phases all
 	depends on LEGACY_HASHING && SHA256
 	help
 	  This option enables support of hashing using SHA256 algorithm
@@ -49,14 +51,19 @@ config SHA256_LEGACY
 
 config SHA512_LEGACY
 	bool "Enable SHA512 support with legacy crypto library"
+	phases all
 	depends on LEGACY_HASHING && SHA512
-	default y if TI_SECURE_DEVICE && FIT_SIGNATURE
 	help
 	  This option enables support of hashing using SHA512 algorithm
 	  with legacy crypto library.
 
+config SHA512_LEGACY
+	phases ppl
+	default y if TI_SECURE_DEVICE && FIT_SIGNATURE
+
 config SHA384_LEGACY
 	bool "Enable SHA384 support with legacy crypto library"
+	phases all
 	depends on LEGACY_HASHING && SHA384
 	select SHA512_LEGACY
 	help
@@ -65,6 +72,7 @@ config SHA384_LEGACY
 
 config MD5_LEGACY
 	bool "Enable MD5 support with legacy crypto library"
+	phases all
 	depends on LEGACY_HASHING && MD5
 	help
 	  This option enables support of hashing using MD5 algorithm
@@ -351,46 +359,6 @@ endchoice
 
 if SPL_LEGACY_HASHING_AND_CRYPTO || SPL_MBEDTLS_LIB_HASHING_ALT
 
-if SPL_LEGACY_HASHING
-
-config SPL_SHA1_LEGACY
-	bool "Enable SHA1 support with legacy crypto library (SPL)"
-	depends on SPL_LEGACY_HASHING && SPL_SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm
-	  with legacy crypto library in SPL.
-
-config SPL_SHA256_LEGACY
-	bool "Enable SHA256 support with legacy crypto library (SPL)"
-	depends on SPL_LEGACY_HASHING && SPL_SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm
-	  with legacy crypto library in SPL.
-
-config SPL_SHA512_LEGACY
-	bool "Enable SHA512 support with legacy crypto library (SPL)"
-	depends on SPL_LEGACY_HASHING && SPL_SHA512
-	help
-	  This option enables support of hashing using SHA512 algorithm
-	  with legacy crypto library in SPL.
-
-config SPL_SHA384_LEGACY
-	bool "Enable SHA384 support with legacy crypto library (SPL)"
-	depends on SPL_LEGACY_HASHING && SPL_SHA384
-	select SPL_SHA512_LEGACY
-	help
-	  This option enables support of hashing using SHA384 algorithm
-	  with legacy crypto library in SPL.
-
-config SPL_MD5_LEGACY
-	bool "Enable MD5 support with legacy crypto library (SPL)"
-	depends on SPL_LEGACY_HASHING && SPL_MD5
-	help
-	  This option enables support of hashing using MD5 algorithm
-	  with legacy crypto library in SPL.
-
-endif # SPL_LEGACY_HASHING
-
 config SPL_LEGACY_CRYPTO
 	bool "legacy certificate libraries (SPL)"
 	depends on SPL_LEGACY_HASHING_AND_CRYPTO
@@ -580,50 +548,6 @@ config TPL_MBEDTLS_LIB
 
 endchoice
 
-if TPL_LEGACY_HASHING_AND_CRYPTO || TPL_MBEDTLS_LIB_HASHING_ALT
-
-if TPL_LEGACY_HASHING
-
-config TPL_SHA1_LEGACY
-	bool "Enable SHA1 support with legacy crypto library (TPL)"
-	depends on TPL_LEGACY_HASHING && TPL_SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm
-	  with legacy crypto library in TPL.
-
-config TPL_SHA256_LEGACY
-	bool "Enable SHA256 support with legacy crypto library (TPL)"
-	depends on TPL_LEGACY_HASHING && TPL_SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm
-	  with legacy crypto library in TPL.
-
-config TPL_SHA512_LEGACY
-	bool "Enable SHA512 support with legacy crypto library (TPL)"
-	depends on TPL_LEGACY_HASHING && TPL_SHA512
-	help
-	  This option enables support of hashing using SHA512 algorithm
-	  with legacy crypto library in TPL.
-
-config TPL_SHA384_LEGACY
-	bool "Enable SHA384 support with legacy crypto library (TPL)"
-	depends on TPL_LEGACY_HASHING && TPL_SHA384
-	select TPL_SHA512_LEGACY
-	help
-	  This option enables support of hashing using SHA384 algorithm
-	  with legacy crypto library in TPL.
-
-config TPL_MD5_LEGACY
-	bool "Enable MD5 support with legacy crypto library (TPL)"
-	depends on TPL_LEGACY_HASHING && TPL_MD5
-	help
-	  This option enables support of hashing using MD5 algorithm
-	  with legacy crypto library in TPL.
-
-endif # TPL_LEGACY_HASHING
-
-endif # TPL_LEGACY_HASHING_AND_CRYPTO || TPL_MBEDTLS_LIB_HASHING_ALT
-
 if TPL_MBEDTLS_LIB
 
 config TPL_MBEDTLS_LIB_HASHING_ALT
@@ -720,50 +644,6 @@ config VPL_MBEDTLS_LIB
 	bool "MbedTLS libraries"
 
 endchoice
-
-if VPL_LEGACY_HASHING_AND_CRYPTO || VPL_MBEDTLS_LIB_HASHING_ALT
-
-if VPL_LEGACY_HASHING
-
-config VPL_SHA1_LEGACY
-	bool "Enable SHA1 support with legacy crypto library (VPL)"
-	depends on VPL_LEGACY_HASHING && VPL_SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm
-	  with legacy crypto library in VPL.
-
-config VPL_SHA256_LEGACY
-	bool "Enable SHA256 support with legacy crypto library (VPL)"
-	depends on VPL_LEGACY_HASHING && VPL_SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm
-	  with legacy crypto library in VPL.
-
-config VPL_SHA512_LEGACY
-	bool "Enable SHA512 support with legacy crypto library (VPL)"
-	depends on VPL_LEGACY_HASHING && VPL_SHA512
-	help
-	  This option enables support of hashing using SHA512 algorithm
-	  with legacy crypto library in VPL.
-
-config VPL_SHA384_LEGACY
-	bool "Enable SHA384 support with legacy crypto library (VPL)"
-	depends on VPL_LEGACY_HASHING && VPL_SHA384
-	select VPL_SHA512_LEGACY
-	help
-	  This option enables support of hashing using SHA384 algorithm
-	  with legacy crypto library in VPL.
-
-config VPL_MD5_LEGACY
-	bool "Enable MD5 support with legacy crypto library (VPL)"
-	depends on VPL_LEGACY_HASHING && VPL_MD5
-	help
-	  This option enables support of hashing using MD5 algorithm
-	  with legacy crypto library in VPL.
-
-endif # VPL_LEGACY_HASHING
-
-endif # VPL_LEGACY_HASHING_AND_CRYPTO || VPL_MBEDTLS_LIB_HASHING_ALT
 
 if VPL_MBEDTLS_LIB
 
