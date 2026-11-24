@@ -889,18 +889,9 @@ endif
 
 config MD5
 	bool "Support MD5 algorithm"
+	phases ppl spl
 	help
 	  This option enables MD5 support. MD5 is an algorithm designed
-	  in 1991 that produces a 16-byte digest (or checksum) from its input
-	  data. It has a number of vulnerabilities which preclude its use in
-	  security applications, but it can be useful for providing a quick
-	  checksum of a block of data.
-
-config SPL_MD5
-	bool "Support MD5 algorithm in SPL"
-	depends on SPL
-	help
-	  This option enables MD5 support in SPL. MD5 is an algorithm designed
 	  in 1991 that produces a 16-byte digest (or checksum) from its input
 	  data. It has a number of vulnerabilities which preclude its use in
 	  security applications, but it can be useful for providing a quick
