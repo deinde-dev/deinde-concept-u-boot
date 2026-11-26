@@ -1250,21 +1250,8 @@ void net_process_received_packet(uchar *in_packet, int len)
 #endif
 
 #if defined(CONFIG_CMD_CDP)
-	/*
-	 * CDP is handled here, before the protocol is looked at, since
-	 * cdp_receive() reads the 802.2 SNAP header itself and so needs a
-	 * pointer to the start of it, whatever the packet carries
-	 */
 	if (is_cdp_packet(et->et_dest)) {
-		int hdr_size = ETHER_HDR_SIZE;
-
-		if (ntohs(et->et_protlen) == PROT_VLAN) {
-			if (len < VLAN_ETHER_HDR_SIZE)
-				return;
-			hdr_size = VLAN_ETHER_HDR_SIZE;
-		}
-		cdp_receive(in_packet + hdr_size, len - hdr_size);
-
+		cdp_receive(in_packet, len);
 		return;
 	}
 #endif

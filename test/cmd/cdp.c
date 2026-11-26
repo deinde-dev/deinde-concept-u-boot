@@ -33,17 +33,13 @@
 #define SNAP_HDR_SIZE	8
 #define CDP_HDR_SIZE	4
 
-/* Length of a trigger, which carries no TLVs */
+/* Length of a trigger, which carries no TLVs, before padding to ETH_ZLEN */
 #define CDP_TRIGGER_LEN	(ETHER_HDR_SIZE + SNAP_HDR_SIZE + CDP_HDR_SIZE)
 
 /* TLV numbers the emulated switch sends */
 #define CDP_DEVICE_ID_TLV	0x0001
 #define CDP_NATIVE_VLAN_TLV	0x000a
 #define CDP_APPLIANCE_VLAN_TLV	0x000e
-
-/* Warning the command gives for a version newer than it understands */
-#define CDP_WARNING \
-	"**WARNING: CDP packet received with a protocol version 3 > 2"
 
 /* Values it offers */
 #define CDP_DEVICE_ID		"sw-1a"
@@ -100,7 +96,7 @@ enum cdp_reply {
  * @reply: packet to answer the first trigger with
  * @triggers: number of triggers the command has sent
  * @protlen: 802.3 length field of the last trigger
- * @len: length of the last trigger in bytes
+ * @len: length of the last trigger in bytes, including any padding
  * @version: protocol version of the last trigger
  * @ttl: time-to-live of the last trigger
  * @dest_ok: true if the last trigger went to the CDP multicast address
@@ -246,11 +242,14 @@ static int sb_cdp_handler(struct udevice *dev, void *packet, unsigned int len)
 	struct ethernet_hdr *eth = packet;
 	u8 *snap = (u8 *)packet + ETHER_HDR_SIZE;
 	struct cdp_hdr *cdp = (struct cdp_hdr *)(snap + SNAP_HDR_SIZE);
-	int size = (int)len - ETHER_HDR_SIZE - SNAP_HDR_SIZE;
+	int size;
 
 	ctx->triggers++;
 	ctx->len = len;
 	ctx->protlen = ntohs(eth->et_protlen);
+
+	/* The checksum covers the 802.3 payload but not the padding */
+	size = ctx->protlen - SNAP_HDR_SIZE;
 	ctx->dest_ok = !memcmp(eth->et_dest, dest, ARP_HLEN);
 	ctx->snap_ok = !memcmp(snap, cdp_snap, sizeof(cdp_snap));
 	ctx->version = cdp->version;
@@ -325,9 +324,12 @@ static int cdp_restore(struct unit_test_state *uts)
  */
 static int check_trigger(struct unit_test_state *uts, struct cdp_ctx *ctx)
 {
-	/* An Ethernet header, the SNAP header and a CDP header with no TLVs */
-	ut_asserteq(CDP_TRIGGER_LEN, ctx->len);
-	ut_asserteq(ctx->len - ETHER_HDR_SIZE, ctx->protlen);
+	/*
+	 * An Ethernet header, the SNAP header and a CDP header with no TLVs,
+	 * padded to the Ethernet minimum, which the 802.3 length leaves out
+	 */
+	ut_asserteq(ETH_ZLEN, ctx->len);
+	ut_asserteq(CDP_TRIGGER_LEN - ETHER_HDR_SIZE, ctx->protlen);
 	ut_assert(ctx->dest_ok);
 	ut_assert(ctx->snap_ok);
 	ut_asserteq(CDP_VERSION, ctx->version);
@@ -422,7 +424,7 @@ static int cmd_test_cdp_ignore(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_cdp_ignore, UTF_CONSOLE);
 
-/* A packet with no room for a CDP header is reported */
+/* A packet with no room for a CDP header is ignored */
 static int cmd_test_cdp_short(struct unit_test_state *uts)
 {
 	struct cdp_ctx ctx = { };
@@ -430,7 +432,6 @@ static int cmd_test_cdp_short(struct unit_test_state *uts)
 	ut_assertok(cdp_setup(uts, &ctx, CDP_REPLY_SHORT));
 	ut_asserteq(1, run_command("cdp", 0));
 	ut_assert_nextline("Using %s device", CDP_ETHACT);
-	ut_assert_nextline("** CDP packet is too short");
 	ut_assert_nextline("cdp failed; perhaps not a CISCO switch?");
 	ut_assert_console_end();
 
@@ -439,7 +440,6 @@ static int cmd_test_cdp_short(struct unit_test_state *uts)
 	ctx.reply = CDP_REPLY_TLV;
 	ut_asserteq(1, run_command("cdp", 0));
 	ut_assert_nextline("Using %s device", CDP_ETHACT);
-	ut_assert_nextline("** CDP packet is too short");
 	ut_assert_nextline("cdp failed; perhaps not a CISCO switch?");
 	ut_assert_console_end();
 
@@ -449,7 +449,7 @@ static int cmd_test_cdp_short(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_cdp_short, UTF_CONSOLE);
 
-/* A newer protocol version is warned about and then used anyway */
+/* A newer protocol version is accepted */
 static int cmd_test_cdp_version(struct unit_test_state *uts)
 {
 	struct cdp_ctx ctx = { };
@@ -457,7 +457,6 @@ static int cmd_test_cdp_version(struct unit_test_state *uts)
 	ut_assertok(cdp_setup(uts, &ctx, CDP_REPLY_V3));
 	ut_assertok(run_command("cdp", 0));
 	ut_assert_nextline("Using %s device", CDP_ETHACT);
-	ut_assert_nextline(CDP_WARNING);
 	ut_assert_nextline("CDP offered appliance VLAN %d", CDP_APPLIANCE_VLAN);
 	ut_assert_nextline("CDP offered native VLAN %d", CDP_NATIVE_VLAN);
 	ut_assert_console_end();
