@@ -67,6 +67,19 @@ int fdt_chosen(void *fdt);
 ulong fdt_rng_seed_size(void);
 
 /**
+ * fdt_get_rng_seed() - Obtain a seed for /chosen/rng-seed
+ *
+ * A board with its own source of entropy can provide the seed by handling
+ * EVT_RNG_SEED; otherwise it is read from the first RNG device. The size of
+ * the seed read from the RNG can be set with the rng_seed_size environment
+ * variable and defaults to 64 bytes.
+ *
+ * @buf: Returns the seed, or an empty buffer if none is available
+ * Return: 0 if OK (even with no seed), -ve on error
+ */
+int fdt_get_rng_seed(struct abuf *buf);
+
+/**
  * fdt_initrd() - add initrd information to the FDT before booting the OS
  *
  * @fdt: Pointer to FDT in memory
