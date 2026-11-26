@@ -8,6 +8,7 @@
 
 #define LOG_CATEGORY LOGC_BOOT
 
+#include <abuf.h>
 #include <dm.h>
 #include <event.h>
 #include <fdt_support.h>
@@ -125,15 +126,16 @@ static int vbe_req_random_seed(const void *fit, int node, ofnode chosen,
 static const struct {
 	const char *compat;
 	vbe_req_func func;
+	const char *prop;
 } vbe_reqs[] = {
 	/* random data for the OS's address-space-layout randomisation */
-	{ "vbe,aslr-rand", vbe_req_aslr_rand },
+	{ "vbe,aslr-rand", vbe_req_aslr_rand, "kaslr-seed" },
 
 	/* random data to seed the OS's random-number generator */
-	{ "vbe,random-seed", vbe_req_random_seed },
+	{ "vbe,random-seed", vbe_req_random_seed, "rng-seed" },
 
 	/* older name for vbe,random-seed */
-	{ "vbe,random-rand", vbe_req_random_seed },
+	{ "vbe,random-rand", vbe_req_random_seed, "rng-seed" },
 };
 
 /**
@@ -154,6 +156,44 @@ static vbe_req_func find_handler(const void *fit, int node)
 	}
 
 	return NULL;
+}
+
+/**
+ * drop_stale() - Deal with the value which a skipped request would replace
+ *
+ * A value which came with the devicetree is not fresh, so it must not reach
+ * the OS when the request which would have replaced it is skipped. It cannot
+ * be told apart from one which U-Boot wrote, so provide what U-Boot does
+ * without the request: a fresh seed if it has one, else nothing.
+ *
+ * @chosen: /chosen node of the devicetree to pass to the OS
+ * @func: Handler for the request
+ */
+static void drop_stale(ofnode chosen, vbe_req_func func)
+{
+	char msg[VBE_MSG_LEN];
+	const char *prop = NULL;
+	struct abuf buf;
+	int ret = -ENOENT;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(vbe_reqs) && !prop; i++) {
+		if (vbe_reqs[i].func == func)
+			prop = vbe_reqs[i].prop;
+	}
+	if (func == vbe_req_aslr_rand) {
+		ret = write_random(chosen, prop, sizeof(u64), msg);
+	} else if (IS_ENABLED(CONFIG_FDT_RNG_SEED) &&
+		   !fdt_get_rng_seed(&buf) && abuf_size(&buf)) {
+		/* use the same source as fdt_chosen(), e.g. the board's own */
+		ret = ofnode_write_prop(chosen, prop, abuf_data(&buf),
+					abuf_size(&buf), true);
+		abuf_uninit(&buf);
+	}
+
+	/* the delete fails if there is no such property */
+	if (ret)
+		ofnode_delete_prop(chosen, prop);
 }
 
 /**
@@ -260,6 +300,7 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 		const char *name = fdt_get_name(fit, node, NULL);
 		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
 		char msg[VBE_MSG_LEN];
+		bool skipped = false;
 		vbe_req_func func;
 		bool first;
 		int ret;
@@ -276,13 +317,18 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 			ret = first ? cannot_handle(name, required,
 						    "duplicate request",
 						    -EINVAL) : 0;
+			skipped = true;
 		} else {
 			ret = func(fit, node, chosen, msg);
-			if (ret)
+			if (ret) {
 				ret = cannot_handle(name, required, msg, ret);
+				skipped = true;
+			}
 		}
 		if (ret)
 			return log_msg_ret("req", ret);
+		if (skipped)
+			drop_stale(chosen, func);
 	}
 
 	return 0;

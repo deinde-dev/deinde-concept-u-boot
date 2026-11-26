@@ -102,19 +102,32 @@ fdt addr
 fdt print
 '''
 
-def run_requests(ubman, requests, fname):
+# An FDT which already holds seeds, which are not fresh
+stale_fdt = '''
+/dts-v1/;
+
+/ {
+    chosen {
+        kaslr-seed = <0x11111111 0x22222222>;
+        rng-seed = <0x33333333 0x44444444>;
+    };
+};
+'''
+
+def run_requests(ubman, requests, fname, fdt_src=base_fdt):
     """Build a FIT with the given OS requests and prepare to boot it
 
     Args:
         ubman (ConsoleBase): U-Boot console
         requests (str): Request nodes to put in the kernel image
         fname (str): Leafname of the FIT to create
+        fdt_src (str): Source for the devicetree to pass to the OS
 
     Returns:
         str: Output from preparing to boot the FIT
     """
     kernel = fit_util.make_kernel(ubman, 'vbe-kernel.bin', 'kernel')
-    fdt = fit_util.make_dtb(ubman, base_fdt, 'vbe-fdt')
+    fdt = fit_util.make_dtb(ubman, fdt_src, 'vbe-fdt')
     fdt_out = fit_util.make_fname(ubman, 'fdt-out.dtb')
 
     params = {
@@ -246,6 +259,31 @@ def test_vbe_os_request_seed_size(ubman, size, expect):
                 };""" % size
     output = run_requests(ubman, requests, 'test-vbe-size.fit')
     seed = re.search(r'rng-seed = <([^>]*)>', output)
+    assert seed
+    assert len(seed.group(1).split()) * 4 == expect
+
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.requiredtool('dtc')
+@pytest.mark.parametrize('compat,size,prop,stale,expect', [
+    ('vbe,aslr-rand', 4, 'kaslr-seed', '0x11111111', 8),
+    ('vbe,random-seed', 0x1000, 'rng-seed', '0x33333333', 64)])
+def test_vbe_os_request_stale(ubman, compat, size, prop, stale, expect):
+    """Test that a skipped request does not leave a stale value
+
+    The devicetree already holds seeds, which are not fresh. The request
+    cannot be handled, but the value must not reach the OS, so U-Boot
+    provides fresh data of the size it uses without the request.
+    """
+    requests = """
+                req {
+                    compatible = "%s";
+                    vbe,size = <%#x>;
+                };""" % (compat, size)
+    output = run_requests(ubman, requests, 'test-vbe-stale.fit', stale_fdt)
+    assert "Skipping OS request 'req'" in output
+    assert 'prep_rc=0' in output
+    assert stale not in output
+    seed = re.search(r'%s = <([^>]*)>' % prop, output)
     assert seed
     assert len(seed.group(1).split()) * 4 == expect
 
