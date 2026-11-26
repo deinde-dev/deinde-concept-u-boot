@@ -931,7 +931,7 @@ out:
 	return ret;
 }
 
-static int bootp_run(struct getopt_state *gs, bool bootp)
+static int bootp_run(struct getopt_state *gs, bool bootp, bool download_only)
 {
 	char *const *argv = gs->argv;
 	struct net_lwip_ctx net = {};
@@ -966,7 +966,14 @@ static int bootp_run(struct getopt_state *gs, bool bootp)
 		      sizeof(net_boot_file_name));
 
 	hostname = IS_ENABLED(CONFIG_BOOTP_SEND_HOSTNAME) ? env_get("hostname") : NULL;
-	vendor = env_get("bootp_vci") ?: CONFIG_BOOTP_VCI_STRING;
+	vendor = env_get("bootp_vci");
+	if (!vendor) {
+#ifdef CONFIG_SPL_BUILD
+		vendor = CONFIG_SPL_NET_VCI_STRING;
+#else
+		vendor = CONFIG_BOOTP_VCI_STRING;
+#endif
+	}
 	if ((hostname && strlen(hostname) > 255) || strlen(vendor) > 255) {
 		log_err("BOOTP/DHCP hostname/vendor class exceeds 255 bytes\n");
 		return CMD_RET_FAILURE;
@@ -1016,8 +1023,8 @@ static int bootp_run(struct getopt_state *gs, bool bootp)
 		acquisition_timeout = ret == -ETIMEDOUT;
 		if (!ret) {
 			autoload = env_get("autoload");
-			if ((autoload && !strcmp(autoload, "NFS")) ||
-			    env_get_yesno("autoload") == 0)
+			if (!download_only && ((autoload && !strcmp(autoload, "NFS")) ||
+					       env_get_yesno("autoload") == 0))
 				break;
 			if (!IS_ENABLED(CONFIG_CMD_TFTPBOOT)) {
 				log_err("Cannot autoload with TFTP: command is disabled\n");
@@ -1058,6 +1065,8 @@ static int bootp_run(struct getopt_state *gs, bool bootp)
 
 	if (ret)
 		return CMD_RET_FAILURE;
+	if (IS_ENABLED(CONFIG_SPL_BUILD) || download_only)
+		return downloaded && net_boot_file_size ? CMD_RET_SUCCESS : CMD_RET_FAILURE;
 	if (!downloaded) {
 		autoload = env_get("autoload");
 		if (!autoload || strcmp(autoload, "NFS"))
@@ -1075,10 +1084,20 @@ static int bootp_run(struct getopt_state *gs, bool bootp)
 
 int do_dhcp(struct getopt_state *gs)
 {
-	return bootp_run(gs, false);
+	return bootp_run(gs, false, IS_ENABLED(CONFIG_SPL_BUILD));
 }
 
 int do_bootp(struct getopt_state *gs)
 {
-	return bootp_run(gs, true);
+	return bootp_run(gs, true, IS_ENABLED(CONFIG_SPL_BUILD));
+}
+
+int net_lwip_load_bootfile(void)
+{
+	char *const argv[] = { "bootp", NULL };
+	struct getopt_state gs;
+
+	getopt_init_state(&gs, 1, argv);
+
+	return bootp_run(&gs, !IS_ENABLED(CONFIG_CMD_DHCP), true) ? -EIO : 0;
 }
