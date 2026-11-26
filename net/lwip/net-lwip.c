@@ -28,6 +28,7 @@
 #include <lwip/timeouts.h>
 #include <lwip-hooks.h>
 #include <net.h>
+#include <net/ncsi.h>
 #include <net/pcap.h>
 #include <net/wol.h>
 #include <timer.h>
@@ -37,6 +38,9 @@
 
 /* xx:xx:xx:xx:xx:xx\0 */
 #define MAC_ADDR_STRLEN 18
+
+/* The PHY driver uses a global option but is linked with this phase's MACs. */
+#define LWIP_HAS_NCSI (IS_ENABLED(CONFIG_ETH) && IS_ENABLED(CONFIG_PHY_NCSI))
 
 static void net_lwip_keep_serveraddr(const u8 *frame, unsigned int len)
 {
@@ -97,6 +101,7 @@ static struct {
 	bool accept_untagged;
 #endif
 	bool polling;
+	bool ncsi_configuring;
 #if IS_ENABLED(CONFIG_IPV6)
 	bool ip6_configured;
 	u64 ip6_lifetime_time;
@@ -457,8 +462,6 @@ static struct netif *new_netif(struct udevice *udev, bool with_ip)
 		return NULL;
 	}
 
-	netif_set_up(netif);
-	netif_set_link_up(netif);
 	/* Routing: use this interface to reach the default gateway */
 	netif_set_default(netif);
 
@@ -901,6 +904,28 @@ static int net_lwip_configure(enum net_lwip_addr_mode addr_mode)
 	return 0;
 }
 
+static int net_lwip_ensure_ncsi(void)
+{
+	int ret;
+
+	if (!LWIP_HAS_NCSI || !phy_interface_is_ncsi())
+		return 0;
+	/* Do not re-enter synchronous NC-SI configuration from a callback. */
+	if (net_lwip_runtime.ncsi_configuring)
+		return -EBUSY;
+	if (ncsi_active())
+		return 0;
+	/* Discovery needs to poll for replies; defer it while polling. */
+	if (net_lwip_runtime.polling)
+		return -EBUSY;
+
+	net_lwip_runtime.ncsi_configuring = true;
+	ret = ncsi_lwip_configure();
+	net_lwip_runtime.ncsi_configuring = false;
+
+	return ret;
+}
+
 static int net_lwip_start_ctx(struct net_lwip_ctx *ctx,
 			      enum net_lwip_addr_mode addr_mode,
 			      bool eth_started)
@@ -911,6 +936,8 @@ static int net_lwip_start_ctx(struct net_lwip_ctx *ctx,
 	if (!ctx)
 		return -EINVAL;
 	if (ctx->netif || ctx->dev)
+		return -EBUSY;
+	if (net_lwip_runtime.users && !netif_is_up(net_lwip_runtime.netif))
 		return -EBUSY;
 	if (addr_mode != NET_LWIP_ADDR_ENV_STRICT &&
 	    addr_mode != NET_LWIP_ADDR_ENV_FLEXIBLE &&
@@ -947,16 +974,16 @@ static int net_lwip_start_ctx(struct net_lwip_ctx *ctx,
 #if IS_ENABLED(CONFIG_IPV6)
 		net_lwip_runtime.ip6_lifetime_time = get_timer_us(0);
 #endif
-	} else if (addr_mode == NET_LWIP_ADDR_NONE &&
-		   !net_lwip_runtime.no_addr_users) {
-		ret = net_lwip_configure(NET_LWIP_ADDR_NONE);
+	} else {
+		/* The controller can request reconfiguration while clients are attached. */
+		ret = net_lwip_ensure_ncsi();
 		if (ret)
 			return ret;
-	} else if (addr_mode != NET_LWIP_ADDR_NONE &&
-		   !net_lwip_runtime.no_addr_users) {
-		ret = net_lwip_configure(addr_mode);
-		if (ret)
-			return ret;
+		if (!net_lwip_runtime.no_addr_users) {
+			ret = net_lwip_configure(addr_mode);
+			if (ret)
+				return ret;
+		}
 	}
 
 	net_lwip_runtime.users++;
@@ -971,6 +998,15 @@ static int net_lwip_start_ctx(struct net_lwip_ctx *ctx,
 	ctx->dev = net_lwip_runtime.dev;
 	ctx->netif = net_lwip_runtime.netif;
 	ctx->addr_mode = addr_mode;
+
+	if (net_lwip_runtime.users == 1) {
+		ret = net_lwip_ensure_ncsi();
+		if (ret) {
+			net_lwip_stop(ctx);
+			return ret;
+		}
+		netif_set_up(ctx->netif);
+	}
 
 	return 0;
 }
@@ -1194,7 +1230,14 @@ static int net_lwip_rx(struct udevice *udev, struct netif *netif)
 					       packet, len, true);
 			}
 
-			if (!net_lwip_accept_vlan(packet, len))
+			if (LWIP_HAS_NCSI && len >= ETHER_HDR_SIZE &&
+			    get_unaligned_be16(packet + 2 * ETH_ALEN) == PROT_NCSI &&
+			    phy_interface_is_ncsi()) {
+				ncsi_receive(packet + ETHER_HDR_SIZE, len - ETHER_HDR_SIZE);
+				goto release;
+			}
+
+			if (!netif_is_up(netif) || !net_lwip_accept_vlan(packet, len))
 				goto release;
 
 			if (IS_ENABLED(CONFIG_CMD_WOL))
@@ -1243,6 +1286,8 @@ int net_lwip_poll(void)
 	net_lwip_dhcp6_poll();
 #endif
 	ret = net_lwip_rx(net_lwip_runtime.dev, net_lwip_runtime.netif);
+	if (LWIP_HAS_NCSI && phy_interface_is_ncsi())
+		ncsi_poll_timeout();
 	net_lwip_runtime.polling = false;
 
 	return ret;
@@ -1318,6 +1363,9 @@ int net_start_again(void)
 	char *nretry;
 	int retry_forever = 0;
 	unsigned long retrycnt = 0;
+
+	if (net_lwip_runtime.users)
+		return -EBUSY;
 
 	nretry = env_get("netretry");
 	if (nretry) {
