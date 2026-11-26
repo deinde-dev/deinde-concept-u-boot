@@ -931,27 +931,6 @@ out:
 	return ret;
 }
 
-static int dhcp_nfs_autoload(struct getopt_state *gs)
-{
-	const char *server = env_get("tftpserverip");
-	int ret;
-
-	/*
-	 * DHCP's siaddr is a boot server, not necessarily the address server
-	 * stored in serverip. Supply it only for this download, preserving an
-	 * explicit nfsserverip and the NFS command's filename-prefix priority.
-	 */
-	if (!server || env_get("nfsserverip"))
-		return do_nfs(gs);
-	if (env_set("nfsserverip", server))
-		return CMD_RET_FAILURE;
-	ret = do_nfs(gs);
-	if (env_set("nfsserverip", NULL))
-		return CMD_RET_FAILURE;
-
-	return ret;
-}
-
 static int bootp_run(struct getopt_state *gs, bool bootp)
 {
 	char *const *argv = gs->argv;
@@ -1079,16 +1058,19 @@ static int bootp_run(struct getopt_state *gs, bool bootp)
 
 	if (ret)
 		return CMD_RET_FAILURE;
-	if (downloaded)
-		return net_boot_file_size ? bootm_maybe_autostart() : 0;
-	autoload = env_get("autoload");
-	if (autoload && !strcmp(autoload, "NFS")) {
-		if (IS_ENABLED(CONFIG_CMD_NFS))
-			return dhcp_nfs_autoload(gs);
-		log_err("Cannot autoload with NFS: command is disabled\n");
-		return CMD_RET_FAILURE;
+	if (!downloaded) {
+		autoload = env_get("autoload");
+		if (!autoload || strcmp(autoload, "NFS"))
+			return CMD_RET_SUCCESS;
+		if (!IS_ENABLED(CONFIG_CMD_NFS)) {
+			log_err("Cannot autoload with NFS: command is disabled\n");
+			return CMD_RET_FAILURE;
+		}
+		ret = net_lwip_nfs_download(gs, env_get("tftpserverip"));
+		if (ret)
+			return ret;
 	}
-	return CMD_RET_SUCCESS;
+	return net_boot_file_size ? bootm_maybe_autostart() : 0;
 }
 
 int do_dhcp(struct getopt_state *gs)

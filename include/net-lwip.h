@@ -119,6 +119,7 @@ bool wget_validate_uri(char *uri);
 int do_bootp(struct getopt_state *gs);
 int do_dns(struct getopt_state *gs);
 int do_nfs(struct getopt_state *gs);
+int net_lwip_nfs_download(struct getopt_state *gs, const char *bootserver);
 int do_tftpput(struct getopt_state *gs);
 int do_tftpsrv(struct getopt_state *gs);
 int do_wget(struct getopt_state *gs);
