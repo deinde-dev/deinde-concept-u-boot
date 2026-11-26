@@ -10,6 +10,7 @@
 
 #include <net.h>
 #include <asm/unaligned.h>
+#include <linux/string.h>
 
 #include "cdp.h"
 
