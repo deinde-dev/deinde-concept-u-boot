@@ -2397,13 +2397,13 @@ config CMD_PCAP
 	  them in physical memory in a PCAP formated file,
 	  later to be analyzed by PCAP reader application (IE. WireShark).
 
+endif
+
 config CMD_RARP
 	bool "rarpboot"
 	select GETOPT
 	help
 	  Boot image via network using RARP/TFTP protocol
-
-endif
 
 config SYS_DISABLE_AUTOLOAD
 	bool "Disable automatically loading files over the network"
