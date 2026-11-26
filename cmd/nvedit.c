@@ -830,6 +830,7 @@ static int do_env_import(struct getopt_state *gs)
 	int	del = 0;
 	int	crlf_is_lf = 0;
 	int	wl = 0;
+	int ret;
 	size_t	size;
 	int	argc;
 	char	*const *argv;
@@ -923,8 +924,10 @@ static int do_env_import(struct getopt_state *gs)
 		ptr = (char *)ep->data;
 	}
 
-	if (!himport_r(&env_htab, ptr, size, sep, del ? 0 : H_NOCLEAR,
-		       crlf_is_lf, wl ? argc - 2 : 0, wl ? &argv[2] : NULL)) {
+	ret = himport_r(&env_htab, ptr, size, sep, del ? 0 : H_NOCLEAR,
+			crlf_is_lf, wl ? argc - 2 : 0, wl ? &argv[2] : NULL);
+	env_inc_id();
+	if (!ret) {
 		pr_err("## Error: Environment import failed: errno = %d\n",
 		       errno);
 		return 1;

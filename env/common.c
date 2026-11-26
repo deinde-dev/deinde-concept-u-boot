@@ -389,6 +389,8 @@ static int env_update_fdt_addr_from_bloblist(void)
 
 void env_set_default(const char *s, int flags)
 {
+	int ret;
+
 	if (s) {
 		if ((flags & H_INTERACTIVE) == 0) {
 			printf("*** Warning - %s, "
@@ -401,9 +403,10 @@ void env_set_default(const char *s, int flags)
 	}
 
 	flags |= H_DEFAULT;
-	if (himport_r(&env_htab, default_environment,
-			sizeof(default_environment), '\0', flags, 0,
-			0, NULL) == 0) {
+	ret = himport_r(&env_htab, default_environment,
+			sizeof(default_environment), '\0', flags, 0, 0, NULL);
+	env_inc_id();
+	if (!ret) {
 		pr_err("## Error: Environment import failed: errno = %d\n",
 		       errno);
 		return;
@@ -420,6 +423,8 @@ void env_set_default(const char *s, int flags)
 /* [re]set individual variables to their value in the default environment */
 int env_set_default_vars(int nvars, char * const vars[], int flags)
 {
+	int ret;
+
 	/*
 	 * Special use-case: import from default environment
 	 * (and use \0 as a separator)
@@ -433,9 +438,10 @@ int env_set_default_vars(int nvars, char * const vars[], int flags)
 		flags |= H_NOCLEAR;
 
 	flags |= H_DEFAULT;
-	return himport_r(&env_htab, default_environment,
-				sizeof(default_environment), '\0',
-				flags, 0, nvars, vars);
+	ret = himport_r(&env_htab, default_environment,
+			sizeof(default_environment), '\0', flags, 0, nvars, vars);
+	env_inc_id();
+	return ret;
 }
 
 /*
@@ -445,6 +451,7 @@ int env_set_default_vars(int nvars, char * const vars[], int flags)
 int env_import(const char *buf, int check, int flags)
 {
 	env_t *ep = (env_t *)buf;
+	int ret;
 
 	if (check) {
 		uint32_t crc;
@@ -457,8 +464,10 @@ int env_import(const char *buf, int check, int flags)
 		}
 	}
 
-	if (himport_r(&env_htab, (char *)ep->data, ENV_SIZE, '\0', flags, 0,
-			0, NULL)) {
+	ret = himport_r(&env_htab, (char *)ep->data, ENV_SIZE, '\0', flags, 0,
+			0, NULL);
+	env_inc_id();
+	if (ret) {
 		gd->flags |= GD_FLG_ENV_READY;
 
 		/* This has to be done after GD_FLG_ENV_READY is set */
