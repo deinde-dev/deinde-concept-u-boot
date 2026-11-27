@@ -1639,8 +1639,16 @@ static int do_efi_show_media(struct cmd_tbl *cmdtp, int flag,
 	uclass_foreach_dev(dev, uc) {
 		struct efi_media_plat *plat = dev_get_plat(dev);
 		enum uclass_id id;
-		const char *name = efi_dp_guess_uclass(plat->device_path, &id);
+		const char *name;
 
+		/*
+		 * a device bound from the devicetree, as on sandbox, carries no
+		 * platform data and so has no device path to show
+		 */
+		if (!plat)
+			continue;
+
+		name = efi_dp_guess_uclass(plat->device_path, &id);
 		printf("%-20s %-15s  %pD\n", dev->name, name,
 		       plat->device_path);
 	}
