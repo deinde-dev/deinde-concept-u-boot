@@ -18,15 +18,31 @@ Synopsis
     efidebug boot dump
     efidebug boot next <bootid>
     efidebug boot order [<bootid> ...]
+    efidebug capsule update [-v] <addr>
+    efidebug capsule show <addr>
+    efidebug capsule esrt
+    efidebug capsule disk-update
+    efidebug capsule result [<number>]
+    efidebug defaults
+    efidebug dh
+    efidebug drivers
+    efidebug ecpt
+    efidebug images
     efidebug log
     efidebug media
     efidebug memmap [-s]
+    efidebug query [-nv][-bs][-rt][-at]
+    efidebug tables
+    efidebug test bootmgr
 
 Description
 -----------
 
-The *efidebug* command provides access some EFI features, including boot
+The *efidebug* command provides access to some EFI features, including boot
 management, memory mapping, and system information.
+
+The sub-command may be abbreviated, so long as the abbreviation is unique:
+*efidebug mem* is *efidebug memmap*.
 
 efidebug boot
 ~~~~~~~~~~~~~
@@ -64,6 +80,68 @@ order.
     Show the current boot order when called without arguments, or sets a new
     boot order when given a list of boot IDs.
 
+efidebug capsule
+~~~~~~~~~~~~~~~~
+
+The capsule subcommands handle UEFI capsules, which carry a firmware update.
+They are available only with CONFIG_EFI_HAVE_CAPSULE_SUPPORT.
+
+**efidebug capsule update**
+    Process the capsule at the given address. With ``-v`` the capsule's GUID,
+    flags and sizes are shown first.
+
+**efidebug capsule show**
+    Show the GUID, the flags and the sizes of the capsule at the given
+    address, without processing it.
+
+**efidebug capsule esrt**
+    Show the EFI System Resource Table, which lists the firmware resources
+    which a capsule may update. This needs CONFIG_EFI_ESRT.
+
+**efidebug capsule disk-update**
+    Process the capsules which are waiting in the EFI system partition. This
+    needs CONFIG_EFI_CAPSULE_ON_DISK.
+
+**efidebug capsule result**
+    Show the result of a capsule update, taken from the CapsuleXXXX variable
+    of the given number. Without a number the variable named by CapsuleLast
+    is shown.
+
+efidebug defaults
+~~~~~~~~~~~~~~~~~
+
+This shows the default filename which the boot manager looks for on a
+removable device, and the PXE architecture number which the network boot
+methods send. Both depend on the architecture U-Boot is built for.
+
+efidebug dh
+~~~~~~~~~~~
+
+This shows every UEFI handle, with the U-Boot device it belongs to where there
+is one, its device path and the GUID of each protocol installed on it other
+than the device path itself.
+
+efidebug drivers
+~~~~~~~~~~~~~~~~
+
+This shows the UEFI drivers, as a table of the handle, the driver name and the
+image path. All drivers are built into U-Boot, so the image path is shown as
+'<built-in>'.
+
+efidebug ecpt
+~~~~~~~~~~~~~
+
+This shows the UEFI conformance profiles which U-Boot claims, from the EFI
+Conformance Profiles Table, each as its GUID and its name. It needs
+CONFIG_EFI_ECPT.
+
+efidebug images
+~~~~~~~~~~~~~~~
+
+This shows the UEFI images which have been loaded, each as the range of
+memory it occupies and the path it was loaded from. Nothing is shown where no
+image has been loaded.
+
 efidebug log
 ~~~~~~~~~~~~
 
@@ -71,13 +149,16 @@ This shows a log of EFI boot-services calls which have been handled since U-Boot
 started. This can be useful to see what the app is doing, or even what U-Boot
 itself has called.
 
+Unlike the other sub-commands this one does not bring the EFI subsystem up
+first, since doing so would add records of its own to the log.
+
 efidebug media
 ~~~~~~~~~~~~~~
 
 This shows a list of all EFI media devices, their likely U-Boot uclass, and
 their corresponding device paths. Each EFI media device represents a block
 device that was discovered through EFI boot services, such as hard drives, USB
-storage, or other bootable media. The U-Boot Class column shows which U-Boot
+storage, or other bootable media. The Media type column shows which U-Boot
 driver subsystem would likely handle the device (e.g., "ahci" for SATA drives,
 "usb" for USB storage). The device path shows the EFI device path for each
 device, which can be useful for debugging boot issues or understanding the
@@ -90,8 +171,32 @@ This shows the UEFI memory map, which displays all memory regions and their
 types as known to the EFI loader subsystem. This includes information about
 memory allocation, reserved regions, and available memory.
 
-The command supports an optional '-s' flag to sort the memory map entries by
-address, making it easier to visualize the memory layout in ascending order.
+The entries come out in the order the firmware holds them, which need not be
+the order of their addresses. The '-s' option sorts them by address, making
+it easier to see the memory layout.
+
+efidebug query
+~~~~~~~~~~~~~~
+
+This shows how much room the UEFI variable store has, for variables with the
+given attributes: ``-nv`` for non-volatile, ``-bs`` for boot-service access,
+``-rt`` for runtime access and ``-at`` for time-based authenticated write
+access. At least one attribute is needed, since no variable can be stored
+without one.
+
+efidebug tables
+~~~~~~~~~~~~~~~
+
+This shows the UEFI configuration tables, each as its address, its GUID and
+its name. Which tables are present depends on the board and on the options
+U-Boot is built with.
+
+efidebug test bootmgr
+~~~~~~~~~~~~~~~~~~~~~
+
+This runs the UEFI boot manager and starts the image it selects, reporting
+what each step returned rather than leaving U-Boot. It is intended for
+testing and needs CONFIG_EFI_BOOTMGR.
 
 Example
 -------
@@ -107,7 +212,7 @@ This shows managing UEFI boot options::
     file_path: /VenHw(e61d73b9-a384-4acc-aeab-82e828f3628b)/SD(0)/
                HD(2,GPT,dfae5a37-e8d5-4a2e-aab6-6b6e8c8cb8a3,0x100800,
                0x5dc1800)/\EFI\ubuntu\grubx64.efi
-    data: 
+    data:
     Boot0002:
     attributes: A-- (0x00000001)
     label: Windows
@@ -121,6 +226,19 @@ This shows managing UEFI boot options::
     => efidebug boot next 2
     => efidebug boot rm 1
 
+This shows the defaults, the conformance profiles and the room left in the
+variable store::
+
+    => efidebug defaults
+    Default boot path: EFI\BOOT\BOOTSBOX.EFI
+    PXE arch: 0xffffffea
+    => efidebug ecpt
+    cce33c35-74ac-4087-bce7-8b29b02eeb27  EFI EBBR 2.1 Conformance Profile
+    => efidebug query -bs
+    Max storage size 131048
+    Remaining storage size 129856
+    Max variable size 131016
+
 This shows checking the EFI media devices::
 
     => efidebug media
@@ -130,86 +248,14 @@ This shows checking the EFI media devices::
                                           Sata(0x0,0xFFFF,0x0)
     efi_media_2          pci              PciRoot(0x0)/Pci(0x5,0x0)
 
-This shows checking the UEFI memory map, first unsorted and then sorted by
-address::
+This shows the start of the UEFI memory map::
 
-    => efidebug mem
-    Type             Start            End              Attributes
-    ================ ================ ================ ==========
-    CONVENTIONAL     0000000040000000-0000000044000000 WB
-    BOOT DATA        0000000044000000-0000000044020000 WB
-    CONVENTIONAL     0000000044020000-00000000475ee000 WB
-    BOOT DATA        00000000475ee000-0000000047610000 WB
-    BOOT CODE        0000000047610000-0000000047647000 WB
-    BOOT DATA        0000000047647000-0000000047ef2000 WB
-    BOOT CODE        0000000047ef2000-0000000047ef6000 WB
-    BOOT DATA        0000000047ef6000-0000000047ff7000 WB
-    BOOT CODE        0000000047ff7000-0000000047ffa000 WB
-    BOOT DATA        0000000047ffa000-0000000048000000 WB
-    CONVENTIONAL     0000000048000000-00000000e0000000 WB
-    LOADER DATA      00000000e0000000-0000000100000000 WB
-    CONVENTIONAL     0000000100000000-000000013c278000 WB
-    LOADER DATA      000000013c278000-000000013c27c000 WB
-    LOADER CODE      000000013c27c000-000000013c3e0000 WB
-    ACPI RECLAIM MEM 000000013c3e0000-000000013c3f0000 WB
-    RUNTIME CODE     000000013c3f0000-000000013c470000 WB|RT
-    RUNTIME DATA     000000013c470000-000000013c630000 WB|RT
-    RUNTIME CODE     000000013c630000-000000013c730000 WB|RT
-    CONVENTIONAL     000000013c730000-000000013dc2a000 WB
-    BOOT DATA        000000013dc2a000-000000013e9f1000 WB
-    CONVENTIONAL     000000013e9f1000-000000013e9fe000 WB
-    BOOT DATA        000000013e9fe000-000000013ea1c000 WB
-    CONVENTIONAL     000000013ea1c000-000000013ea1e000 WB
-    BOOT DATA        000000013ea1e000-000000013ea47000 WB
-    CONVENTIONAL     000000013ea47000-000000013ea48000 WB
-    BOOT DATA        000000013ea48000-000000013f624000 WB
-    CONVENTIONAL     000000013f624000-000000013f731000 WB
-    BOOT CODE        000000013f731000-000000013fc00000 WB
-    RUNTIME CODE     000000013fc00000-000000013fd90000 WB|RT
-    RUNTIME DATA     000000013fd90000-000000013ffe0000 WB|RT
-    CONVENTIONAL     000000013ffe0000-000000013ffff000 WB
-    BOOT DATA        000000013ffff000-0000000140000000 WB
-    IO               0000000004000000-0000000008000000 UC|RT
-    IO               0000000009010000-0000000009011000 UC|RT
-    => efidebug mem -s
-    Type             Start            End              Attributes
-    ================ ================ ================ ==========
-    IO               0000000004000000-0000000008000000 UC|RT
-    IO               0000000009010000-0000000009011000 UC|RT
-    CONVENTIONAL     0000000040000000-0000000044000000 WB
-    BOOT DATA        0000000044000000-0000000044020000 WB
-    CONVENTIONAL     0000000044020000-00000000475ee000 WB
-    BOOT DATA        00000000475ee000-0000000047610000 WB
-    BOOT CODE        0000000047610000-0000000047647000 WB
-    BOOT DATA        0000000047647000-0000000047ef2000 WB
-    BOOT CODE        0000000047ef2000-0000000047ef6000 WB
-    BOOT DATA        0000000047ef6000-0000000047ff7000 WB
-    BOOT CODE        0000000047ff7000-0000000047ffa000 WB
-    BOOT DATA        0000000047ffa000-0000000048000000 WB
-    CONVENTIONAL     0000000048000000-00000000e0000000 WB
-    LOADER DATA      00000000e0000000-0000000100000000 WB
-    CONVENTIONAL     0000000100000000-000000013c278000 WB
-    LOADER DATA      000000013c278000-000000013c27c000 WB
-    LOADER CODE      000000013c27c000-000000013c3e0000 WB
-    ACPI RECLAIM MEM 000000013c3e0000-000000013c3f0000 WB
-    RUNTIME CODE     000000013c3f0000-000000013c470000 WB|RT
-    RUNTIME DATA     000000013c470000-000000013c630000 WB|RT
-    RUNTIME CODE     000000013c630000-000000013c730000 WB|RT
-    CONVENTIONAL     000000013c730000-000000013dc2a000 WB
-    BOOT DATA        000000013dc2a000-000000013e9f1000 WB
-    CONVENTIONAL     000000013e9f1000-000000013e9fe000 WB
-    BOOT DATA        000000013e9fe000-000000013ea1c000 WB
-    CONVENTIONAL     000000013ea1c000-000000013ea1e000 WB
-    BOOT DATA        000000013ea1e000-000000013ea47000 WB
-    CONVENTIONAL     000000013ea47000-000000013ea48000 WB
-    BOOT DATA        000000013ea48000-000000013f624000 WB
-    CONVENTIONAL     000000013f624000-000000013f731000 WB
-    BOOT CODE        000000013f731000-000000013fc00000 WB
-    RUNTIME CODE     000000013fc00000-000000013fd90000 WB|RT
-    RUNTIME DATA     000000013fd90000-000000013ffe0000 WB|RT
-    CONVENTIONAL     000000013ffe0000-000000013ffff000 WB
-    BOOT DATA        000000013ffff000-0000000140000000 WB
-    =>
+    => efidebug memmap
+    Type                    Start            End              Attributes
+    ======================= ================ ================ ==========
+    ConventionalMemory      0000000000000000-0000000000100000 WB
+    BootServicesData        0000000000100000-0000000000102000 WB
+    ...
 
 This shows checking the log, then using 'efidebug tables' to fully set up the
 EFI-loader subsystem, then checking the log again::
@@ -284,3 +330,20 @@ EFI-loader subsystem, then checking the log again::
     48  alloc_pages any-pages bt-data pgs 1 mem 7fffd84487b0 *mem 7bd1000 ret OK
     49 records
     =>
+
+Return value
+------------
+
+The return value $? is 0 (true) if the sub-command succeeded and 1 (false) if
+it failed or if the sub-command is missing or unknown, in which case the usage
+message is shown as well.
+
+See also
+--------
+
+* :doc:`bootefi<bootefi>` for starting a UEFI binary, using the boot options
+  which this command sets up
+* :doc:`eficonfig<eficonfig>` for managing the same boot options through a
+  menu
+* :doc:`efi<efi>` for the EFI information available when U-Boot itself is
+  started by EFI
