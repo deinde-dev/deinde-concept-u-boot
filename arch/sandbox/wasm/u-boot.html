@@ -42,7 +42,8 @@
   <p>This is U-Boot's sandbox, built as WebAssembly and running in your
   browser: nothing runs on a server. Try <code>help</code>,
   <code>dm tree</code>, <code>date</code>, <code>version</code> or
-  <code>ut hush</code>.</p>
+  <code>ut hush</code>. To run the driver-model tests with
+  <code>ut dm</code>, use the <a href="?test">test devicetree</a>.</p>
   <p>It is experimental: there is no display, EFI, SPL or networking, and
   <code>reset</code> cannot restart it, so use Restart.</p>
   <p>Built from <a id="source"
@@ -91,6 +92,9 @@ function output(ch) {
 document.getElementById('restart').addEventListener('click',
                                                    () => location.reload());
 
+/* '?test' in the URL selects the test devicetree, for 'ut dm' */
+const testFdt = new URLSearchParams(location.search).has('test');
+
 /* link to the exact source, using the commit in the U-Boot release */
 const SOURCE_URL = 'https://concept.deinde.dev/u-boot/u-boot';
 function showSource() {
@@ -105,13 +109,15 @@ function showSource() {
 }
 
 var Module = {
-  arguments: ['-d', '/u-boot.dtb'],
+  arguments: testFdt ? ['-T'] : ['-d', '/u-boot.dtb'],
   preRun: [showSource],
   /* undefined means no data yet, so the read fails with EAGAIN */
   stdin: () => (input.length ? input.shift() : undefined),
   stdout: output,
   stderr: output,
-  onRuntimeInitialized: () => { statusEl.textContent = 'running'; },
+  onRuntimeInitialized: () => {
+    statusEl.textContent = testFdt ? 'running with test.dtb' : 'running';
+  },
   onExit: code => {
     flush();
     statusEl.textContent = `exited (${code}): press Restart`;

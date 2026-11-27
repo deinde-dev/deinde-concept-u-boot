@@ -95,13 +95,17 @@ u-boot-web-release.js: include/config/uboot.release FORCE
 	$(call if_changed,wasm_release)
 
 # This produces u-boot-web.js and u-boot-web.wasm for use in a web page. The
-# devicetree is included, as /u-boot.dtb in the virtual filesystem.
+# devicetree is included, as /u-boot.dtb in the virtual filesystem. If the
+# driver-model tests are enabled, so are the devicetrees which they use, at the
+# paths where the -T option and the tests look for them
 quiet_cmd_u-boot-web = WASMLD  $@
 cmd_u-boot-web = \
 	$(CC) -o $@ u-boot-sorted.o \
 	$(WASM_LDFLAGS) -sENVIRONMENT=web \
 	--pre-js u-boot-web-release.js \
-	--embed-file u-boot.dtb@/u-boot.dtb
+	--embed-file u-boot.dtb@/u-boot.dtb \
+	$(if $(CONFIG_UT_DM),--embed-file arch/sandbox/dts/test.dtb \
+		--embed-file arch/sandbox/dts/other.dtb)
 
 u-boot-web.js: u-boot u-boot.dtb u-boot-web-release.js FORCE
 	$(call if_changed,u-boot-web)
