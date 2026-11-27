@@ -390,17 +390,13 @@ static int efi_get_driver_handle_info(efi_handle_t handle, u16 **driver_name,
 /**
  * do_efi_show_drivers() - show UEFI drivers
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "drivers" sub-command.
  * Show all UEFI drivers and their information.
  */
-static int do_efi_show_drivers(struct cmd_tbl *cmdtp, int flag,
-			       int argc, char *const argv[])
+static int do_efi_show_drivers(struct getopt_state *gs)
 {
 	struct efi_boot_services *boot = efi_get_boot();
 	efi_handle_t *handles;
@@ -443,18 +439,14 @@ static int do_efi_show_drivers(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_show_handles() - show UEFI handles
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "dh" sub-command.
  * Show all UEFI handles and their information, currently all protocols
  * added to handle.
  */
-static int do_efi_show_handles(struct cmd_tbl *cmdtp, int flag,
-			       int argc, char *const argv[])
+static int do_efi_show_handles(struct getopt_state *gs)
 {
 	struct efi_boot_services *boot = efi_get_boot();
 	efi_handle_t *handles;
@@ -528,17 +520,13 @@ static int do_efi_show_handles(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_show_images() - show UEFI images
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "images" sub-command.
  * Show all UEFI loaded images and their information.
  */
-static int do_efi_show_images(struct cmd_tbl *cmdtp, int flag,
-			      int argc, char *const argv[])
+static int do_efi_show_images(struct getopt_state *gs)
 {
 	efi_print_image_infos(NULL);
 
@@ -548,17 +536,13 @@ static int do_efi_show_images(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_show_defaults() - show UEFI default filename and PXE architecture
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "defaults" sub-command.
  * Shows the default EFI filename and PXE architecture
  */
-static int do_efi_show_defaults(struct cmd_tbl *cmdtp, int flag,
-				int argc, char *const argv[])
+static int do_efi_show_defaults(struct getopt_state *gs)
 {
 	printf("Default boot path: EFI\\BOOT\\%s\n", efi_get_basename());
 	printf("PXE arch: 0x%02x\n", efi_get_pxe_arch());
@@ -570,10 +554,7 @@ static int do_efi_show_defaults(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_show_ecpt() - show UEFI conformance profiles in ECPT
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_FAILURE on failure
  *
@@ -581,13 +562,12 @@ static int do_efi_show_defaults(struct cmd_tbl *cmdtp, int flag,
  * Show all the UEFI Conformance Profiles listed in the EFI Conformance Profiles
  * Table (ECPT).
  */
-static int do_efi_show_ecpt(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_efi_show_ecpt(struct getopt_state *gs)
 {
 	const struct efi_conformance_profiles_table *ecpt;
 	u16 n;
 
-	if (argc != 1)
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 1)
 		return CMD_RET_USAGE;
 
 	ecpt = efi_get_configuration_table(&efi_ecpt_guid);
@@ -610,17 +590,13 @@ static int do_efi_show_ecpt(struct cmd_tbl *cmdtp, int flag, int argc,
 /**
  * do_efi_show_log() - show UEFI log of boot-services calls
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "log" sub-command.
  * Show UEFI log records.
  */
-static int do_efi_show_log(struct cmd_tbl *cmdtp, int flag,
-			   int argc, char *const argv[])
+static int do_efi_show_log(struct getopt_state *gs)
 {
 	if (!IS_ENABLED(CONFIG_EFI_LOG)) {
 		printf("Please enable CONFIG_EFI_LOG to use the log\n");
@@ -657,17 +633,13 @@ static int efi_memmap_sort_by_addr(const void *a, const void *b)
 /**
  * do_efi_show_memmap() - show UEFI memory map
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "memmap" sub-command.
  * Show UEFI memory map.
  */
-static int do_efi_show_memmap(struct cmd_tbl *cmdtp, int flag,
-			      int argc, char *const argv[])
+static int do_efi_show_memmap(struct getopt_state *gs)
 {
 	struct efi_mem_desc *memmap;
 	efi_uintn_t map_size;
@@ -676,20 +648,20 @@ static int do_efi_show_memmap(struct cmd_tbl *cmdtp, int flag,
 	int ret;
 	bool sort_by_addr = false;
 	int num_entries;
+	int opt;
 
-	argc--;
-	argv++;
-	while (argc > 0 && *argv[0] == '-') {
-		if (!strcmp(argv[0], "-s")) {
+	while ((opt = getopt(gs, "+s")) > 0) {
+		switch (opt) {
+		case 's':
 			sort_by_addr = true;
-		} else {
-			printf("Unknown option: %s\n", argv[0]);
+			break;
+		default:
+			printf("Unknown option: -%c\n", gs->opt);
 			return CMD_RET_USAGE;
 		}
-		argc--;
 	}
 
-	if (argc > 0) {
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index < gs->argc) {
 		printf("Too many arguments\n");
 		return CMD_RET_USAGE;
 	}
@@ -725,17 +697,13 @@ static int do_efi_show_memmap(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_show_tables() - show UEFI configuration tables
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "tables" sub-command.
  * Show UEFI configuration tables.
  */
-static int do_efi_show_tables(struct cmd_tbl *cmdtp, int flag,
-			      int argc, char *const argv[])
+static int do_efi_show_tables(struct getopt_state *gs)
 {
 	efi_show_tables(efi_get_sys_table());
 
@@ -1612,17 +1580,13 @@ static int do_efi_test(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_show_media() - show EFI media devices
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_FAILURE on failure
  *
  * Implement efidebug "media" sub-command.
  * Show all EFI media devices and their device paths.
  */
-static int do_efi_show_media(struct cmd_tbl *cmdtp, int flag,
-			     int argc, char *const argv[])
+static int do_efi_show_media(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	struct uclass *uc;
@@ -1660,19 +1624,19 @@ static int do_efi_show_media(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_query_info() - QueryVariableInfo EFI service
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_FAILURE on failure
  *
- * Implement efidebug "test" sub-command.
+ * Implement efidebug "query" sub-command. Its options are more than one
+ * character long, which getopt() cannot parse, so they are read from the
+ * arguments as before.
  */
 
-static int do_efi_query_info(struct cmd_tbl *cmdtp, int flag,
-			     int argc, char * const argv[])
+static int do_efi_query_info(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	efi_status_t ret;
 	u32 attr = 0;
 	u64 max_variable_storage_size;
@@ -1714,29 +1678,30 @@ static struct cmd_tbl cmd_efidebug_sub[] = {
 	U_BOOT_CMD_MKENT(capsule, CONFIG_SYS_MAXARGS, 1, do_efi_capsule,
 			 "", ""),
 #endif
-	U_BOOT_CMD_MKENT(drivers, CONFIG_SYS_MAXARGS, 1, do_efi_show_drivers,
-			 "", ""),
-	U_BOOT_CMD_MKENT(dh, CONFIG_SYS_MAXARGS, 1, do_efi_show_handles,
-			 "", ""),
-	U_BOOT_CMD_MKENT(defaults, CONFIG_SYS_MAXARGS, 1, do_efi_show_defaults,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(drivers, CONFIG_SYS_MAXARGS, 1,
+				do_efi_show_drivers, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dh, CONFIG_SYS_MAXARGS, 1, do_efi_show_handles,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(defaults, CONFIG_SYS_MAXARGS, 1,
+				do_efi_show_defaults, "", ""),
 #if IS_ENABLED(CONFIG_EFI_ECPT)
-	U_BOOT_CMD_MKENT(ecpt, CONFIG_SYS_MAXARGS, 1, do_efi_show_ecpt,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(ecpt, CONFIG_SYS_MAXARGS, 1, do_efi_show_ecpt,
+				"", ""),
 #endif
-	U_BOOT_CMD_MKENT(images, CONFIG_SYS_MAXARGS, 1, do_efi_show_images,
-			 "", ""),
-	U_BOOT_CMD_MKENT(log, CONFIG_SYS_MAXARGS, 1, do_efi_show_log, "", ""),
-	U_BOOT_CMD_MKENT(media, CONFIG_SYS_MAXARGS, 1, do_efi_show_media,
-			 "", ""),
-	U_BOOT_CMD_MKENT(memmap, CONFIG_SYS_MAXARGS, 1, do_efi_show_memmap,
-			 "", ""),
-	U_BOOT_CMD_MKENT(tables, CONFIG_SYS_MAXARGS, 1, do_efi_show_tables,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(images, CONFIG_SYS_MAXARGS, 1,
+				do_efi_show_images, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(log, CONFIG_SYS_MAXARGS, 1, do_efi_show_log,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(media, CONFIG_SYS_MAXARGS, 1, do_efi_show_media,
+				"", ""),
+	U_BOOT_CMD_MKENT_GETOPT(memmap, CONFIG_SYS_MAXARGS, 1,
+				do_efi_show_memmap, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(tables, CONFIG_SYS_MAXARGS, 1,
+				do_efi_show_tables, "", ""),
 	U_BOOT_CMD_MKENT(test, CONFIG_SYS_MAXARGS, 1, do_efi_test,
 			 "", ""),
-	U_BOOT_CMD_MKENT(query, CONFIG_SYS_MAXARGS, 1, do_efi_query_info,
-			 "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(query, CONFIG_SYS_MAXARGS, 1,
+				do_efi_query_info, "", ""),
 };
 
 /**

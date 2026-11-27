@@ -124,6 +124,12 @@ static int cmd_test_efidebug_memmap_err(struct unit_test_state *uts)
 	ut_assert_nextline("efidebug - Configure UEFI environment");
 	console_record_reset();
 
+	/* an option after the first one is checked as well */
+	ut_asserteq(1, run_command("efidebug memmap -s -x", 0));
+	ut_assert_nextline("Unknown option: -x");
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
 	ut_asserteq(1, run_command("efidebug memmap fred", 0));
 	ut_assert_nextline("Too many arguments");
 	ut_assert_nextline("efidebug - Configure UEFI environment");
