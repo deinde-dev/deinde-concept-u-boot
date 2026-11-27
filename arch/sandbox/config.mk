@@ -86,15 +86,24 @@ cmd_u-boot__ = \
 	$(WASM_LDFLAGS) -sNODERAWFS=1 -sENVIRONMENT=node \
 	-Wl,-Map -Wl,u-boot.map
 
+# The web page shows the release and links to its source, so put the release
+# in the loader, as Module.ubootRelease
+quiet_cmd_wasm_release = GEN     $@
+cmd_wasm_release = echo "Module.ubootRelease = '$(UBOOTRELEASE)';" > $@
+
+u-boot-web-release.js: include/config/uboot.release FORCE
+	$(call if_changed,wasm_release)
+
 # This produces u-boot-web.js and u-boot-web.wasm for use in a web page. The
 # devicetree is included, as /u-boot.dtb in the virtual filesystem.
 quiet_cmd_u-boot-web = WASMLD  $@
 cmd_u-boot-web = \
 	$(CC) -o $@ u-boot-sorted.o \
 	$(WASM_LDFLAGS) -sENVIRONMENT=web \
+	--pre-js u-boot-web-release.js \
 	--embed-file u-boot.dtb@/u-boot.dtb
 
-u-boot-web.js: u-boot u-boot.dtb FORCE
+u-boot-web.js: u-boot u-boot.dtb u-boot-web-release.js FORCE
 	$(call if_changed,u-boot-web)
 
 # objdump cannot read the loader, so take the symbols from the object which

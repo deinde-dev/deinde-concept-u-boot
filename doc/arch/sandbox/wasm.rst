@@ -61,6 +61,10 @@ WebAssembly from a file:// URL, so serve the files over HTTP::
 
 Then open http://localhost:8000/u-boot.html
 
+The page explains what it is and links to the source of the build. The build
+puts the U-Boot release in u-boot-web.js and the page takes the commit from
+that, so the link is correct wherever the files are served.
+
 How it works
 ------------
 
