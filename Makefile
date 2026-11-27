@@ -1076,7 +1076,9 @@ UBOOTINCLUDE    := \
 	$(if $(CONFIG_NET_LWIP), -I$(srctree)/lib/lwip/lwip/src/include \
 		-I$(srctree)/lib/lwip/u-boot)
 
-NOSTDINC_FLAGS += -nostdinc -isystem $(shell $(CC) -print-file-name=include)
+# The arch can set CC_INCLUDE_DIR if the compiler does not report it this way
+CC_INCLUDE_DIR ?= $(shell $(CC) -print-file-name=include)
+NOSTDINC_FLAGS += -nostdinc -isystem $(CC_INCLUDE_DIR)
 
 # FIX ME
 cpp_flags := $(KBUILD_CPPFLAGS) $(PLATFORM_CPPFLAGS) $(UBOOTINCLUDE) \

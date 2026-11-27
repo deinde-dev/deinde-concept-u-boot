@@ -11,7 +11,7 @@ KBUILD_CFLAGS := $(filter-out -no-integrated-as,$(KBUILD_CFLAGS))
 KBUILD_AFLAGS := $(filter-out -no-integrated-as,$(KBUILD_AFLAGS))
 
 # emcc does not report where the compiler's own headers are in the usual way
-NOSTDINC_FLAGS := -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include
+CC_INCLUDE_DIR := $(shell $(CC) -print-resource-dir)/include
 else
 PLATFORM_CPPFLAGS += -fPIC -ffunction-sections -fdata-sections
 endif
