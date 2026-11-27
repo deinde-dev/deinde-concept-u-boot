@@ -598,14 +598,14 @@ static int do_efi_show_ecpt(struct getopt_state *gs)
  */
 static int do_efi_show_log(struct getopt_state *gs)
 {
-	if (!IS_ENABLED(CONFIG_EFI_LOG)) {
-		printf("Please enable CONFIG_EFI_LOG to use the log\n");
-		return CMD_RET_FAILURE;
-	}
-	if (efi_log_show()) {
-		printf("Failed\n");
-		return CMD_RET_FAILURE;
-	}
+	int ret;
+
+	if (!IS_ENABLED(CONFIG_EFI_LOG))
+		return cmd_fail(0,
+				"Please enable CONFIG_EFI_LOG to use the log\n");
+	ret = efi_log_show();
+	if (ret)
+		return cmd_fail(ret, "Failed\n");
 
 	return CMD_RET_SUCCESS;
 }
@@ -656,13 +656,13 @@ static int do_efi_show_memmap(struct getopt_state *gs)
 			sort_by_addr = true;
 			break;
 		default:
-			printf("Unknown option: -%c\n", gs->opt);
+			cmd_err("Unknown option: -%c\n", gs->opt);
 			return CMD_RET_USAGE;
 		}
 	}
 
 	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index < gs->argc) {
-		printf("Too many arguments\n");
+		cmd_err("Too many arguments\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -1593,10 +1593,9 @@ static int do_efi_show_media(struct getopt_state *gs)
 	int ret;
 
 	ret = uclass_get(UCLASS_EFI_MEDIA, &uc);
-	if (ret) {
-		printf("Cannot get EFI media uclass: (err=%dE)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Cannot get EFI media uclass: (err=%dE)\n",
+				ret);
 
 	printf("Device               Media type       Device Path\n");
 	printf("-------------------  ---------------  -----------\n");
@@ -1659,11 +1658,10 @@ static int do_efi_query_info(struct getopt_state *gs)
 	ret = efi_query_variable_info_int(attr, &max_variable_storage_size,
 					  &remain_variable_storage_size,
 					  &max_variable_size);
-	if (ret != EFI_SUCCESS) {
-		printf("Error: Cannot query UEFI variables, r = %lu\n",
-		       ret & ~EFI_ERROR_MASK);
-		return CMD_RET_FAILURE;
-	}
+	if (ret != EFI_SUCCESS)
+		return cmd_fail(0,
+				"Error: Cannot query UEFI variables, r = %lu\n",
+				ret & ~EFI_ERROR_MASK);
 
 	printf("Max storage size %llu\n", max_variable_storage_size);
 	printf("Remaining storage size %llu\n", remain_variable_storage_size);
