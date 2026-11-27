@@ -18,6 +18,7 @@
 #include <efi_rng.h>
 #include <efi_variable.h>
 #include <exports.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <log.h>
 #include <malloc.h>
@@ -1741,19 +1742,17 @@ static struct cmd_tbl cmd_efidebug_sub[] = {
 /**
  * do_efidebug() - display and configure UEFI environment
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state; argv[1] names the sub-command
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug command which allows us to display and
  * configure UEFI environment.
  */
-static int do_efidebug(struct cmd_tbl *cmdtp, int flag,
-		       int argc, char *const argv[])
+static int do_efidebug(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct cmd_tbl *cp;
 	efi_status_t r;
 
@@ -1771,14 +1770,14 @@ static int do_efidebug(struct cmd_tbl *cmdtp, int flag,
 	 * Calling efi_init_obj_list() can add log records, so avoid it if just
 	 * showing the log
 	 */
-	if (cp->cmd != do_efi_show_log) {
+	if (strcmp(cp->name, "log")) {
 		/* Initialize UEFI drivers */
 		r = efi_init_obj_list();
 		if (r != EFI_SUCCESS)
 			return CMD_RET_FAILURE;
 	}
 
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_invoke(cp, gs->cmd_flag, argc, argv);
 }
 
 U_BOOT_LONGHELP(efidebug,
@@ -1844,7 +1843,7 @@ U_BOOT_LONGHELP(efidebug,
 	"efidebug query [-nv][-bs][-rt][-at]\n"
 	"  - show size of UEFI variables store\n");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	efidebug, CONFIG_SYS_MAXARGS, 0, do_efidebug,
 	"Configure UEFI environment",
 	efidebug_help_text
