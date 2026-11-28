@@ -73,3 +73,5 @@ See also
 
 * :doc:`panic<panic>` for stopping U-Boot with a message of your own
 * :doc:`reset<reset>` for restarting the board without reporting a problem
+* :doc:`backtrace<backtrace>` for the call stack at a point of your own
+  choosing, without causing a fault
