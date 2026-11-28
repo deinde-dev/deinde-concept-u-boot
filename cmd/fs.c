@@ -1007,6 +1007,90 @@ U_BOOT_CMD_GETOPT_COMPLETE(
 	vfs_cmd_complete
 );
 
+/**
+ * path_split() - Find the last component of a path
+ *
+ * Trailing '/' characters are ignored, as with the shell commands, so the
+ * last component of "/a/b/" is "b". The root "/" is its own last component.
+ *
+ * @path: Path to split, which is updated to drop any trailing '/'
+ * @basep: Returns the last component, within @path
+ * Return: length of the directory part, which is 0 if there is none
+ */
+static int path_split(char *path, char **basep)
+{
+	char *slash;
+	int len;
+
+	len = strlen(path);
+	while (len > 1 && path[len - 1] == '/')
+		path[--len] = '\0';
+	slash = strrchr(path, '/');
+	if (!slash || !slash[1]) {
+		*basep = path;
+		return 0;
+	}
+	*basep = slash + 1;
+
+	return slash - path;
+}
+
+static int do_basename(struct getopt_state *gs)
+{
+	char path[FILE_MAX_PATH_LEN], *base;
+	const char *arg;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	arg = getopt_pop(gs);
+	if (!arg)
+		return CMD_RET_USAGE;
+	strlcpy(path, arg, sizeof(path));
+	path_split(path, &base);
+
+	return show_or_set(getopt_pop(gs), base);
+}
+
+U_BOOT_CMD_GETOPT(
+	basename,	3,	1,	do_basename,
+	"show the last component of a path",
+	"<path> [<var>]\n"
+	"    - Show 'path' without its directory, or put that in 'var'"
+);
+
+static int do_dirname(struct getopt_state *gs)
+{
+	char path[FILE_MAX_PATH_LEN], *base;
+	const char *arg;
+	int len;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	arg = getopt_pop(gs);
+	if (!arg)
+		return CMD_RET_USAGE;
+	strlcpy(path, arg, sizeof(path));
+	len = path_split(path, &base);
+
+	/* With no directory, the path is relative to the current one */
+	if (base == path && *path != '/') {
+		strcpy(path, ".");
+	} else {
+		while (len > 1 && path[len - 1] == '/')
+			len--;
+		path[len ?: 1] = '\0';
+	}
+
+	return show_or_set(getopt_pop(gs), path);
+}
+
+U_BOOT_CMD_GETOPT(
+	dirname,	3,	1,	do_dirname,
+	"show the directory part of a path",
+	"<path> [<var>]\n"
+	"    - Show 'path' without its last component, or put that in 'var'"
+);
+
 static int do_tree_recurse(const char *path, int depth, int max_depth)
 {
 	struct udevice *mnt_dev, *dir;

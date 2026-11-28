@@ -887,6 +887,47 @@ static int dm_test_vfs_readlink(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_readlink, UTF_SCAN_FDT);
 
+/* Test the basename and dirname commands */
+static int dm_test_vfs_basename(struct unit_test_state *uts)
+{
+	static const struct {
+		const char *path, *base, *dir;
+	} cases[] = {
+		{ "/a/b/c", "c", "/a/b" },
+		{ "/a/b/", "b", "/a" },
+		{ "/a//b", "b", "/a" },
+		{ "/a", "a", "/" },
+		{ "a/b", "b", "a" },
+		{ "a", "a", "." },
+		{ "/", "/", "/" },
+	};
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(cases); i++) {
+		ut_assertok(run_commandf("basename %s", cases[i].path));
+		ut_assert_nextline("%s", cases[i].base);
+		ut_assertok(run_commandf("dirname %s", cases[i].path));
+		ut_assert_nextline("%s", cases[i].dir);
+		ut_assert_console_end();
+	}
+
+	ut_assertok(run_command("basename /mnt/boot/ name", 0));
+	ut_asserteq_str("boot", env_get("name"));
+	ut_assertok(run_command("dirname /mnt/boot/ name", 0));
+	ut_asserteq_str("/mnt", env_get("name"));
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("basename", 0));
+	ut_assert_nextline("basename - show the last component of a path");
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("dirname", 0));
+	ut_assert_nextline("dirname - show the directory part of a path");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_basename, UTF_SCAN_FDT);
+
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {
