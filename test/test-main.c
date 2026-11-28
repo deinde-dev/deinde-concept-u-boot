@@ -353,6 +353,15 @@ static int dm_test_post_run(struct unit_test_state *uts)
 	gd->uclass_root = uts->saved_uclass_root_ptr;
 	uts->saved_dm_root = NULL;
 
+	/*
+	 * The saved devices were bound with the live tree, if there is one,
+	 * so put that back too. Otherwise, after a test runs with the flat
+	 * tree, a following test which is not a UTF_DM test would treat the
+	 * live-tree nodes of those devices as flat-tree offsets.
+	 */
+	gd_set_of_root(uts->of_root);
+	oftree_reset();
+
 	return 0;
 }
 
