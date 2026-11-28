@@ -785,6 +785,43 @@ static int dm_test_vfs_cp_dirs(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_cp_dirs, UTF_SCAN_FDT);
 
+/* Test the cp command with paths, which copies files */
+static int dm_test_vfs_cp_cmd(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir /d", 0));
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /d/f 5", 0));
+	console_record_reset_enable();
+
+	ut_assertok(run_command("cp /d/f /d/copy", 0));
+	ut_assert_nextline("5 bytes copied");
+	ut_assertok(run_command("cp -r /d /e", 0));
+	ut_assert_nextline("10 bytes copied");
+	ut_assertok(run_command("ls /e", 0));
+	ut_assert_nextline("copy    f");
+	ut_assert_console_end();
+
+	/* a name which is a hex number needs a directory to be a path */
+	ut_assertok(run_command("cd /d", 0));
+	ut_assertok(run_command("cp f ./cafe", 0));
+	ut_assert_nextline("5 bytes copied");
+	ut_assertok(run_command("cat /d/cafe", 0));
+	ut_assert_nextline("hello");
+	ut_assertok(run_command("cd /", 0));
+	ut_assert_console_end();
+
+	/* hex numbers still copy memory */
+	memset(map_sysmem(0x2000, 5), '\0', 5);
+	ut_assertok(run_command("cp.b 1000 2000 5", 0));
+	ut_asserteq_mem("hello", map_sysmem(0x2000, 5), 5);
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cp_cmd, UTF_SCAN_FDT);
+
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {

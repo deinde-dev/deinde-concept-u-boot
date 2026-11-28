@@ -17,6 +17,7 @@
 #include <command.h>
 #include <compiler.h>
 #include <console.h>
+#include <ctype.h>
 #include <display_options.h>
 #include <env.h>
 #ifdef CONFIG_MTD_NOR_FLASH
@@ -27,6 +28,7 @@
 #include <mapmem.h>
 #include <rand.h>
 #include <time.h>
+#include <vfs.h>
 #include <vsprintf.h>
 #include <watchdog.h>
 #include <asm/io.h>
@@ -41,7 +43,52 @@
 #define HELP_Q ""
 #endif
 
+/* Help for the forms of cp and cmp which work on files */
+#if IS_ENABLED(CONFIG_CMD_VFS)
+#define HELP_CP_FILES "\ncp [-r] <src>... <dest>\n    - Copy files in the VFS"
+#else
+#define HELP_CP_FILES ""
+#endif
+
 static int mod_mem(struct getopt_state *, int);
+
+/**
+ * mem_cmd_on_files() - Check whether cp or cmp is working on files
+ *
+ * The memory forms take hex numbers: addresses and a count. Any other argument
+ * is a path, or an option, which only the file forms have, so means that the
+ * command is working on files.
+ *
+ * @gs: getopt state, holding the arguments
+ * Return: true to work on files, false to work on memory
+ */
+static bool mem_cmd_on_files(struct getopt_state *gs)
+{
+	int i;
+
+	if (!IS_ENABLED(CONFIG_CMD_VFS))
+		return false;
+
+	/* A size, as in cp.b, is only for memory */
+	if (strchr(gs->argv[0], '.'))
+		return false;
+
+	for (i = 1; i < gs->argc; i++) {
+		const char *arg = gs->argv[i];
+		char *end;
+
+		if (*arg == '-') {
+			if (!isdigit(arg[1]))
+				return true;
+			continue;
+		}
+		hextoul(arg, &end);
+		if (end == arg || *end)
+			return true;
+	}
+
+	return false;
+}
 
 /* Display values from last command.
  * Memory modify remembered values are different from display memory.
@@ -332,7 +379,11 @@ static int do_mem_cp(struct getopt_state *gs)
 	void	*src, *dst;
 	int	size;
 
-	if (argc != 4)
+	if (mem_cmd_on_files(gs))
+		return do_cp(gs);
+
+	/* Copying memory takes no options */
+	if (argc != 4 || getopt(gs, "+") > 0)
 		return CMD_RET_USAGE;
 
 	/* Check for size specification.
@@ -1361,10 +1412,10 @@ U_BOOT_CMD_NOOPTS(
 	"[.b, .w, .l" HELP_Q "] address value [count]"
 );
 
-U_BOOT_CMD_NOOPTS(
-	cp,	4,	1,	do_mem_cp,
-	"memory copy",
-	"[.b, .w, .l" HELP_Q "] source target count"
+U_BOOT_CMD_GETOPT(
+	cp,	CONFIG_SYS_MAXARGS,	1,	do_mem_cp,
+	"copy memory or files",
+	"[.b, .w, .l" HELP_Q "] source target count" HELP_CP_FILES
 );
 
 U_BOOT_CMD_NOOPTS(

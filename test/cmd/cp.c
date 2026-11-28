@@ -102,6 +102,18 @@ static int cmd_test_cp_count(struct unit_test_state *uts)
 CMD_TEST(cmd_test_cp_count, UTF_CONSOLE);
 
 /* Test 'cp' with a bad command line */
+/* Check the end of the usage message, which describes copying files too */
+static int check_file_usage(struct unit_test_state *uts)
+{
+	if (IS_ENABLED(CONFIG_CMD_VFS)) {
+		ut_assert_nextline("cp [-r] <src>... <dest>");
+		ut_assert_nextline("    - Copy files in the VFS");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+
 static int cmd_test_cp_usage(struct unit_test_state *uts)
 {
 	u32 *buf;
@@ -114,11 +126,11 @@ static int cmd_test_cp_usage(struct unit_test_state *uts)
 
 	/* the count is required */
 	ut_asserteq(1, run_commandf("cp %lx %lx", CP_ADDR, CP_DEST));
-	ut_assert_nextline("cp - memory copy");
+	ut_assert_nextline("cp - copy memory or files");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cp [.b, .w, .l");
-	ut_assert_console_end();
+	ut_assertok(check_file_usage(uts));
 
 	/* there is nothing to do for a count of zero, so it is refused */
 	ut_asserteq(1, run_commandf("cp %lx %lx 0", CP_ADDR, CP_DEST));
@@ -130,15 +142,15 @@ static int cmd_test_cp_usage(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	/*
-	 * the command has no options, so one is refused rather than read as an
-	 * address, which is what it meant before the getopt conversion
+	 * copying memory takes no options, so one is refused rather than read
+	 * as an address, which is what it meant before the getopt conversion
 	 */
 	ut_asserteq(1, run_commandf("cp -1 %lx 4", CP_DEST));
-	ut_assert_nextline("cp - memory copy");
+	ut_assert_nextline("cp - copy memory or files");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cp [.b, .w, .l");
-	ut_assert_console_end();
+	ut_assertok(check_file_usage(uts));
 
 	/* the target is untouched by any of them */
 	ut_asserteq(CP_FILL, buf[0x10]);
