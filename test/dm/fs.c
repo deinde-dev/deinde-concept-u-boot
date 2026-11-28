@@ -699,6 +699,28 @@ static int dm_test_vfs_ls(struct unit_test_state *uts)
 	ut_assertok(run_command("ls /dir", 0));
 	ut_assert_console_end();
 
+	/* -R lists each directory within, each with its path */
+	ut_assertok(run_command("mkdir /dir/sub", 0));
+	ut_assertok(run_command("save 1000 /dir/sub/inner 5", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("ls -R /dir", 0));
+	ut_assert_nextline("/dir:");
+	ut_assert_nextline("sub/");
+	ut_assert_nextline("/dir/sub:");
+	ut_assert_nextline("inner");
+	ut_assert_console_end();
+
+	/* several paths are listed in turn, carrying on after a failure */
+	ut_asserteq(1, run_command("ls /dir /nowhere /file2 /dir/sub", 0));
+	ut_assert_nextline("/dir:");
+	ut_assert_nextline("sub/");
+	ut_assert_nextline(
+		"Cannot list '/nowhere': -2: No such file or directory");
+	ut_assert_nextline("/file2");
+	ut_assert_nextline("/dir/sub:");
+	ut_assert_nextline("inner");
+	ut_assert_console_end();
+
 	ut_asserteq(1, run_command("ls /nowhere", 0));
 	ut_assert_nextline(
 		"Cannot list '/nowhere': -2: No such file or directory");

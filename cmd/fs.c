@@ -264,9 +264,13 @@ enum {
  * enum ls_flags_t - Options for the ls command
  *
  * @LS_LONG: Show each entry on a line of its own, with its type and size
+ * @LS_RECURSIVE: List each directory within, and so on
+ * @LS_SHOWARG: Show the path of each directory before listing it
  */
 enum ls_flags_t {
 	LS_LONG		= BIT(0),
+	LS_RECURSIVE	= BIT(1),
+	LS_SHOWARG	= BIT(2),
 };
 
 /**
@@ -418,6 +422,8 @@ static int ls_path(const char *path, uint flags)
 	ret = ls_read_dir(path, &ents);
 	if (ret)
 		return ret;
+	if (flags & LS_SHOWARG)
+		printf("%s:\n", path);
 	if (flags & LS_LONG) {
 		alist_for_each(ent, &ents) {
 			char *full = vfs_join(path, ent->name);
@@ -432,6 +438,28 @@ static int ls_path(const char *path, uint flags)
 	} else {
 		ls_show_columns(&ents);
 	}
+
+	/* A directory which cannot be listed does not stop the others */
+	if (flags & LS_RECURSIVE) {
+		alist_for_each(ent, &ents) {
+			char *full;
+			int err;
+
+			if (ent->type != FS_DT_DIR)
+				continue;
+			full = vfs_join(path, ent->name);
+			if (!full) {
+				ret = -ENOMEM;
+				break;
+			}
+			err = ls_path(full, flags);
+			if (err) {
+				cmd_err("Cannot list '%s': %dE\n", full, err);
+				ret = ret ?: err;
+			}
+			free(full);
+		}
+	}
 	alist_uninit(&ents);
 
 	return ret;
@@ -440,13 +468,16 @@ static int ls_path(const char *path, uint flags)
 int do_vfs_ls(struct getopt_state *gs)
 {
 	const char *path;
+	int opt, ret, err;
 	uint flags = 0;
-	int opt, ret;
 
-	while ((opt = getopt(gs, "+l")) > 0) {
+	while ((opt = getopt(gs, "+lR")) > 0) {
 		switch (opt) {
 		case 'l':
 			flags |= LS_LONG;
+			break;
+		case 'R':
+			flags |= LS_RECURSIVE | LS_SHOWARG;
 			break;
 		default:
 			return CMD_RET_USAGE;
@@ -456,24 +487,33 @@ int do_vfs_ls(struct getopt_state *gs)
 	if (ret)
 		return cmd_fail(ret, "Error: %dE\n", ret);
 
+	if (gs->argc - gs->index > 1)
+		flags |= LS_SHOWARG;
 	path = getopt_pop(gs);
 	if (!path)
 		path = vfs_getcwd();
-	ret = ls_path(path, flags);
+	do {
+		err = ls_path(path, flags);
+		if (err) {
+			cmd_err("Cannot list '%s': %dE\n", path, err);
+			ret = ret ?: err;
+		}
+	} while ((path = getopt_pop(gs)));
 	if (ret)
-		return cmd_fail(ret, "Cannot list '%s': %dE\n", path, ret);
+		return CMD_RET_FAILURE;
 
 	return CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD_GETOPT_COMPLETE(
-	ls,	3,	1,	do_vfs_ls,
+	ls,	CONFIG_SYS_MAXARGS,	1,	do_vfs_ls,
 	"list files in a directory (default cwd)",
-	"[-l] [<path>]\n"
-	"    - List the files in 'path' in the VFS, or show a file\n"
+	"[-lR] [<path>...]\n"
+	"    - List the files in each 'path' in the VFS, or show a file\n"
 	"      Directories end in '/' and symbolic links in '@'\n"
 	"      -l  Show each file on a line, with its type, size and the\n"
-	"          target of a link",
+	"          target of a link\n"
+	"      -R  List the directories within each directory, and so on",
 	vfs_cmd_complete
 );
 

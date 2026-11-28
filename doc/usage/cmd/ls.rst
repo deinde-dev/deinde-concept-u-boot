@@ -11,7 +11,7 @@ Synopsis
 
 ::
 
-    ls [-l] [<path>]
+    ls [-lR] [<path>...]
     ls <interface> [<dev[:part]> [directory]]
 
 Description
@@ -27,19 +27,26 @@ entries are shown in columns, sorted alphabetically, with each directory
 ending in ``/`` and each symbolic link in ``@``. The ``.`` and ``..``
 entries are not shown. If no path is given, the current working
 directory is listed. If the path is a file rather than a directory, the
-path is shown.
+path is shown. With more than one path, each is listed in turn, with the
+path of each directory shown before its listing. A path which cannot be
+listed is reported and the others are still listed.
 
 -l
     Show each entry on a line of its own: its type (``d`` for a
     directory, ``l`` for a symbolic link and ``-`` for a file), its size
     in bytes and its name, followed by ``->`` and the target for a link.
 
-The filesystem must be mounted first using ``mount``.
-
-The ``ls`` command is also available as ``fs ls``; see :doc:`fs`.
+-R
+    List each directory within the directory, and each directory within
+    those, and so on, showing the path of each directory before its
+    listing. Symbolic links are not followed.
 
 path
     absolute or relative path to list (default: current working directory)
+
+The filesystem must be mounted first using ``mount``.
+
+The ``ls`` command is also available as ``fs ls``; see :doc:`fs`.
 
 Legacy form
 ~~~~~~~~~~~
@@ -84,6 +91,10 @@ VFS::
     l          6 link -> Kbuild
     d      16384 lost+found
     -       4096 testing
+    => ls -R /mnt
+    /mnt:
+    Kbuild         link@          lost+found/    testing
+    /mnt/lost+found:
 
 Legacy, here with a FAT image attached to sandbox's host device::
 
