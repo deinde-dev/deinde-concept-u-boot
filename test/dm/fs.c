@@ -497,13 +497,13 @@ static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 	ut_assertnonnull(vfs);
 
 	ut_asserteq(-ENOENT, vfs_stat("/nothere", &dent));
-	/* the root holds no directories of its own */
-	ut_asserteq(-ENOSYS, vfs_mkdir("/tmp"));
-
-	/* the root itself has no statistics or link to read */
-	ut_asserteq(-ENOSYS, vfs_statfs("/", &stats));
-	ut_asserteq(-ENOSYS, vfs_readlink("/", buf, sizeof(buf)));
+	ut_asserteq(-ENOENT, vfs_rmdir("/nothere"));
+	ut_asserteq(-ENOENT, vfs_mkdir("/nothere/tmp"));
 	ut_asserteq(-ENOENT, vfs_chdir("/nothere"));
+
+	/* the root has no statistics and is not a link */
+	ut_asserteq(-ENOSYS, vfs_statfs("/", &stats));
+	ut_asserteq(-EINVAL, vfs_readlink("/", buf, sizeof(buf)));
 
 	/* The root must still be empty */
 	ut_assertok(vfs_opendir("/", &vdir));
@@ -527,6 +527,72 @@ static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vfs_root_lookup, UTF_SCAN_FDT);
+
+/* Test files and directories in the VFS root */
+static int dm_test_vfs_root_files(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir /tmp /tmp/sub", 0));
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /tmp/sub/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("save 1000 /top 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("ls /", 0));
+	ut_assert_nextline("DIR          0 tmp");
+	ut_assert_nextline("             5 top");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("cat /tmp/sub/file", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	/* a link to a file in the root */
+	ut_assertok(run_command("ln tmp/sub/file /link", 0));
+	ut_assertok(run_command("cat /link", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("mv /top /tmp/top", 0));
+	ut_assertok(run_command("cd /tmp; pwd", 0));
+	ut_assert_nextline("/tmp");
+	ut_assertok(run_command("ls", 0));
+	ut_assert_nextline("DIR          0 sub");
+	ut_assert_nextline("             5 top");
+	ut_assert_console_end();
+	ut_assertok(run_command("cd /", 0));
+
+	/* a filesystem mounted on a directory hides what is in it */
+	ut_assertok(run_command("mkdir /mnt", 0));
+	ut_assertok(run_command("save 1000 /mnt/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("mount hostfs /mnt", 0));
+	ut_assertok(run_command("stat /mnt/Kbuild", 0));
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("stat /mnt/file", 0));
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("rm -r /mnt", 0));
+	ut_assert_nextline(
+		"Cannot remove '/mnt': -16: Device or resource busy");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /mnt", 0));
+
+	/* the file is still there once unmounted */
+	ut_assertok(run_command("cat /mnt/file", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("rm -r /tmp /mnt", 0));
+	ut_assertok(run_command("rm /link", 0));
+	ut_assertok(run_command("ls /", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_root_files, UTF_SCAN_FDT);
 
 /* Test the mount command with the filesystem type given */
 static int dm_test_vfs_mount_type(struct unit_test_state *uts)

@@ -86,10 +86,10 @@ struct udevice *vfs_root(void);
 /**
  * vfs_resolve() - Resolve a path to a directory
  *
- * Walks the path, following mount points along the way. For each
- * component, looks up the directory in the current filesystem. If the
- * directory does not exist in the VFS rootfs, it is created, so that a
- * filesystem can be mounted on it.
+ * Walks the path, following mount points along the way, then looks up the
+ * rest of the path as a directory in the filesystem reached. If the
+ * directory does not exist in the VFS root, it is created, so that a
+ * filesystem can be mounted on it, though its parent must exist.
  *
  * For "/host", looks up (or creates) "host" in the VFS rootfs.
  * For "/mnt/data", follows the mount at /mnt, then looks up "data"

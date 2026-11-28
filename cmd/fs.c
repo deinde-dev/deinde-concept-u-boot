@@ -514,28 +514,10 @@ static int do_tree_recurse(const char *path, int depth, int max_depth)
 	struct fs_dir_stream *strm;
 	const char *subpath;
 	struct fs_dirent dent;
-	struct vfsmount *mnt;
 	int ret;
 
 	if (max_depth && depth >= max_depth)
 		return 0;
-
-	if (!strcmp(path, "/")) {
-		/* List root mount points */
-		struct udevice *dev;
-
-		uclass_foreach_dev_probe(UCLASS_MOUNT, dev) {
-			struct dir_uc_priv *uc_priv;
-			char mpath[FILE_MAX_PATH_LEN];
-
-			mnt = dev_get_uclass_priv(dev);
-			uc_priv = dev_get_uclass_priv(mnt->dir);
-			printf("%*s%s/\n", depth * 4, "", uc_priv->path);
-			snprintf(mpath, sizeof(mpath), "/%s", uc_priv->path);
-			do_tree_recurse(mpath, depth + 1, max_depth);
-		}
-		return 0;
-	}
 
 	{
 		struct udevice *vfs;

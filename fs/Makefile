@@ -9,7 +9,7 @@ obj-$(CONFIG_FS_LINUX) += linux_fs.o
 obj-$(CONFIG_FS) += fs-uclass.o
 obj-$(CONFIG_DIR) += dir-uclass.o
 obj-$(CONFIG_FILE) += file-uclass.o
-obj-$(CONFIG_VFS) += fs_mount.o mount-uclass.o vfs.o vfs_dir.o
+obj-$(CONFIG_VFS) += fs_mount.o mount-uclass.o vfs.o
 
 ifdef CONFIG_XPL_BUILD
 obj-$(CONFIG_SPL_FS_FAT) += fat/

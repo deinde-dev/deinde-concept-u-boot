@@ -325,7 +325,29 @@ static int vfs_mount_path(struct udevice *mnt_dev, char *buf, int size)
 	return 0;
 }
 
-/* VFS root filesystem - provides an empty root directory */
+/*
+ * VFS root filesystem - this holds a ramfs, so that files and directories can
+ * be created in the root, as well as the directories which other filesystems
+ * are mounted on
+ */
+
+static int vfs_rootfs_probe(struct udevice *dev)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	ramfs_init(&priv->rfs);
+
+	return 0;
+}
+
+static int vfs_rootfs_remove(struct udevice *dev)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	ramfs_free(&priv->rfs);
+
+	return 0;
+}
 
 static int vfs_rootfs_mount(struct udevice *dev)
 {
@@ -347,42 +369,57 @@ static int vfs_rootfs_unmount(struct udevice *dev)
 	return log_msg_ret("rfu", -EBUSY);
 }
 
-/**
- * vfs_rootfs_add_dir() - Add a directory to the VFS root
- *
- * @dev: VFS root FS device
- * @path: Name of the directory, or "" for the root directory itself
- * @dirp: Returns the new UCLASS_DIR device
- * Return: 0 if OK, -ve on error
- */
-static int vfs_rootfs_add_dir(struct udevice *dev, const char *path,
-			      struct udevice **dirp)
-{
-	struct udevice *dir;
-	int ret;
-
-	ret = dir_add_probe(dev, DM_DRIVER_GET(vfs_rootfs_dir), path, &dir);
-	if (ret)
-		return log_msg_ret("rfD", ret);
-
-	*dirp = dir;
-
-	return 0;
-}
-
 static int vfs_rootfs_lookup_dir(struct udevice *dev, const char *path,
 				 struct udevice **dirp)
 {
-	/*
-	 * fs_lookup_dir() has already checked for an existing directory. Only
-	 * the root directory is created here: a directory in the root is
-	 * created by vfs_resolve() when something is mounted on it, so that
-	 * looking up a path which does not exist leaves nothing behind
-	 */
-	if (*path)
-		return -ENOENT;
+	struct vfs_priv *priv = dev_get_priv(dev);
 
-	return vfs_rootfs_add_dir(dev, path, dirp);
+	return ramfs_lookup_dir(dev, &priv->rfs, path, dirp);
+}
+
+static int vfs_rootfs_mkdir(struct udevice *dev, const char *path)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_mkdir(&priv->rfs, path);
+}
+
+static int vfs_rootfs_rmdir(struct udevice *dev, const char *path)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_rmdir(&priv->rfs, path);
+}
+
+static int vfs_rootfs_unlink(struct udevice *dev, const char *path)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_unlink(&priv->rfs, path);
+}
+
+static int vfs_rootfs_rename(struct udevice *dev, const char *old_path,
+			     const char *new_path)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_rename(&priv->rfs, old_path, new_path);
+}
+
+static int vfs_rootfs_ln(struct udevice *dev, const char *path,
+			 const char *target)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_ln(&priv->rfs, path, target);
+}
+
+static int vfs_rootfs_readlink(struct udevice *dev, const char *path,
+			       char *buf, int size)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_readlink(&priv->rfs, path, buf, size);
 }
 
 /* Exported functions */
@@ -497,16 +534,14 @@ int vfs_resolve(struct udevice *vfs, const char *path, struct udevice **dirp)
 		return log_msg_ret("vrp", -EINVAL);
 
 	cur_fs = walk_path(path + 1, vfs, &best, &remain);
-
-	/* Remaining path must be at most one component (the target dir) */
-	if (strchr(remain, '/'))
-		return log_msg_ret("vrm", -ENOENT);
-
 	ret = fs_lookup_dir(cur_fs, remain, dirp);
 
-	/* The VFS root has no storage, so create a mount point as needed */
-	if (ret == -ENOENT && cur_fs == vfs && *remain)
-		ret = vfs_rootfs_add_dir(vfs, remain, dirp);
+	/* Create a mount point in the VFS root as needed */
+	if (ret == -ENOENT && cur_fs == vfs && *remain) {
+		ret = fs_do_mkdir(vfs, remain);
+		if (!ret)
+			ret = fs_lookup_dir(vfs, remain, dirp);
+	}
 	if (ret)
 		return log_msg_ret("vrl", ret);
 
@@ -1185,7 +1220,6 @@ int vfs_complete(char *buf, const char *path, int maxv, char *cmdv[])
 	struct udevice *vfs, *mnt_dev, *dir;
 	struct fs_dir_stream *strm;
 	const char *subpath, *prefix;
-	struct vfsmount *mnt;
 	struct fs_dirent dent;
 	int n = 0;
 
@@ -1208,20 +1242,21 @@ int vfs_complete(char *buf, const char *path, int maxv, char *cmdv[])
 		return 0;
 	prefix++;	/* skip the '/' */
 
-	/* Complete from root mount points */
+	/* Complete from the root directory, giving the full path */
 	if (prefix == path + 1) {
-		struct dir_uc_priv *uc_priv;
-
-		vfs_foreach_mount(mnt, mnt_dev) {
-			uc_priv = dev_get_uclass_priv(mnt->dir);
-			if (!strncmp(uc_priv->path, prefix, strlen(prefix))) {
-				if (n >= maxv - 1)
-					break;
-				sprintf(buf, "/%s/", uc_priv->path);
-				cmdv[n++] = buf;
-				buf += strlen(buf) + 1;
-			}
+		if (fs_lookup_dir(vfs, "", &dir) || dir_open(dir, &strm))
+			return 0;
+		while (!dir_read(dir, strm, &dent)) {
+			if (strncmp(dent.name, prefix, strlen(prefix)))
+				continue;
+			if (n >= maxv - 1)
+				break;
+			sprintf(buf, "/%s%s", dent.name,
+				dent.type == FS_DT_DIR ? "/" : "");
+			cmdv[n++] = buf;
+			buf += strlen(buf) + 1;
 		}
+		dir_close(dir, strm);
 		cmdv[n] = NULL;
 		return n;
 	}
@@ -1323,12 +1358,20 @@ static const struct fs_ops vfs_rootfs_ops = {
 	.mount		= vfs_rootfs_mount,
 	.unmount	= vfs_rootfs_unmount,
 	.lookup_dir	= vfs_rootfs_lookup_dir,
+	.mkdir		= vfs_rootfs_mkdir,
+	.rmdir		= vfs_rootfs_rmdir,
+	.unlink		= vfs_rootfs_unlink,
+	.rename		= vfs_rootfs_rename,
+	.ln		= vfs_rootfs_ln,
+	.readlink	= vfs_rootfs_readlink,
 };
 
 U_BOOT_DRIVER(vfs_rootfs) = {
 	.name		= "vfs_rootfs",
 	.id		= UCLASS_FS,
 	.ops		= &vfs_rootfs_ops,
+	.probe		= vfs_rootfs_probe,
+	.remove		= vfs_rootfs_remove,
 	.priv_auto	= sizeof(struct vfs_priv),
 };
 
