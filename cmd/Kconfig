@@ -232,6 +232,7 @@ config CMD_ADDRMAP
 	bool "addrmap"
 	depends on ADDR_MAP
 	default y
+	select GETOPT
 	help
 	  List non-identity virtual-physical memory mappings for 32-bit CPUs.
 
