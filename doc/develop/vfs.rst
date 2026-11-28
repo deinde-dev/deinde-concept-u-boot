@@ -15,12 +15,15 @@ Without the VFS, each filesystem device (UCLASS_FS) is accessed
 independently using the legacy ``<interface> <dev:part>`` syntax. The VFS
 adds:
 
-- A VFS root directory at ``/``
-- A mount tree where UCLASS_MOUNT devices are children of the directory
-  they are mounted on
-- Path resolution that walks the mount tree following each component
+- A root directory at ``/``, held in memory, where files, directories and
+  symbolic links can be created as well as the directories which other
+  filesystems are mounted on
+- A mount table which records the directory each filesystem is mounted
+  on, at any depth
+- Path resolution that walks the mount table following each component
 - Current working directory with ``.`` and ``..`` support
 - Filesystem auto-detection from block devices
+- A filesystem held in memory (ramfs), which can also be mounted anywhere
 - Commands for working with files and directories, listed below
 - Tab completion for all path arguments
 - Boot integration with standard boot (bootflow)
@@ -31,28 +34,35 @@ Architecture
 
 The VFS is built on the U-Boot driver model:
 
+VFS root (UCLASS_FS, ``vfs_rootfs``)
+    The filesystem at ``/``, created automatically by ``vfs_init()``. It
+    holds a ramfs, so it can hold files and directories of its own, and
+    keeps the current working directory.
+
 UCLASS_MOUNT
-    Each mount point is a DM device whose uclass-private data is a
-    ``struct vfsmount``. Mount devices are children of the UCLASS_DIR
-    device they are mounted on (or the VFS root directory).
+    Each mount is a DM device whose uclass-private data is a
+    ``struct vfsmount``, which records the directory (a UCLASS_DIR device
+    in the filesystem holding the mount point) and the filesystem mounted
+    on it. Mount devices are children of the VFS root.
 
-VFS root (UCLASS_DIR)
-    A special standalone directory device at the top of the mount tree.
-    Created automatically by ``vfs_init()``. Has no parent filesystem -
-    mount points appear as its children.
-
-The device hierarchy after mounting looks like this::
+The device hierarchy after mounting hostfs at ``/host`` and an ext4
+partition at ``/host/data`` looks like this::
 
     dm_root()
-    ├── vfs_root         (UCLASS_DIR, created by vfs_init)
-    │   └── mount.0      (UCLASS_MOUNT, name="host") → hostfs
+    ├── vfs_rootfs        (UCLASS_FS, created by vfs_init)
+    │   ├── vfs_rootfs.dir (UCLASS_DIR, "host" in the root)
+    │   ├── mount.0       (UCLASS_MOUNT) vfs_rootfs.dir → hostfs
+    │   └── mount.1       (UCLASS_MOUNT) hostfs.dir → ext4_fs.0
     ├── hostfs            (UCLASS_FS, from device tree)
-    │   └── hostfs.dir    (UCLASS_DIR)
-    │       └── mount.1   (UCLASS_MOUNT, name="data") → ext4_fs.0
-    ├── ext4_fs.0         (UCLASS_FS, from fs_mount_blkdev)
+    │   └── hostfs.dir    (UCLASS_DIR, "data" in hostfs)
+    └── ext4_fs.0         (UCLASS_FS, from fs_mount_blkdev)
 
-Nested mounts are supported: mounting at ``/host/data`` creates a mount
-device as a child of the hostfs root DIR.
+A mount point in the root is created when something is mounted on a path
+which does not exist, and stays after the filesystem is unmounted, as
+with Linux. A filesystem device which ``mount`` created for a block
+device, or for a filesystem such as ramfs which needs no device, is
+removed when it is unmounted. A filesystem cannot be unmounted while
+another is mounted within it.
 
 
 Linux naming
@@ -74,15 +84,18 @@ Linux                      U-Boot
 Path resolution
 ~~~~~~~~~~~~~~~
 
-``vfs_find_mount()`` walks the mount tree from the VFS root, checking each
-path component for a child mount. When a mount is found, resolution
-continues into the mounted filesystem's root directory.
+``vfs_find_mount()`` walks a path from the VFS root a component at a time,
+using the mount table to find a mount on each directory, and crosses into
+the mounted filesystem when it finds one. A path which crosses no mount is
+in the root itself, so the mount is NULL and the root filesystem holds the
+rest of the path. ``vfs_mount_target()`` gives the filesystem for a mount,
+or the root when there is none.
 
 For example, with mounts at ``/host`` and ``/host/data``::
 
     /host/data/file.txt
-    ├── vfs_root → "host" mount → hostfs root DIR
-    ├── hostfs root DIR → "data" mount → ext4 root DIR
+    ├── root → "host" mount → hostfs
+    ├── hostfs → "data" mount → ext4
     └── "file.txt" → resolved within ext4
 
 Relative paths are resolved against the current working directory.
@@ -99,6 +112,9 @@ Filesystem      Driver                      Write   Other operations
 ==============  ==========================  ======  ===========================
 Sandbox hostfs  ``fs/sandbox/sandboxfs.c``  yes     mkdir, rmdir, unlink,
                                                     rename, ln, readlink
+ramfs           ``fs/ramfs/ramfs.c``        yes     mkdir, rmdir, unlink,
+                                                    rename, ln, readlink,
+                                                    statfs
 ext4l           ``fs/ext4l/fs.c``           yes     mkdir, rmdir, unlink,
                                                     rename, ln, statfs
 ext4            ``fs/ext4/fs.c``            [1]_    unlink, ln [1]_
@@ -114,6 +130,9 @@ virtio-fs       ``drivers/virtio/fs.c``     no
 An operation which a filesystem does not provide fails with ``-ENOSYS``.
 
 Sandbox hostfs gives access to the host's files and is used for testing.
+ramfs holds its files in memory, so they are lost on reset; the VFS root
+uses the same code, declared in ``include/ramfs.h``. Its statfs reports the
+space used by files and links, with the spare heap as the space free.
 ext4l is the ext4 implementation based on Linux, which follows symbolic
 links itself. The ext4 driver uses the original implementation, for
 boards which do not use ext4l. virtio-fs accesses a directory which the
@@ -192,11 +211,18 @@ Initialisation and mounting
 ``fs_mount_blkdev_auto(desc, part_num, part, mountpoint)``
     Auto-detect filesystem type and mount.
 
+``fs_mount_nodev(type, mountpoint)``
+    Create and mount a filesystem which needs no device, such as ramfs.
+
 Path resolution
 ~~~~~~~~~~~~~~~
 
 ``vfs_find_mount(path, &mnt, &subpath)``
-    Walk the mount tree to find the deepest mount covering a path.
+    Walk the mount table to find the deepest mount covering a path, or
+    NULL if the path is in the root.
+
+``vfs_mount_target(mnt)``
+    Get the filesystem for a mount, or the root if ``mnt`` is NULL.
 
 ``vfs_open_file(path, oflags, &fil)``
     Open a file by VFS path. Returns a UCLASS_FILE device that can
@@ -252,8 +278,12 @@ Configuration
 -------------
 
 CONFIG_VFS
-    Enable the VFS layer. Depends on CONFIG_FS and CONFIG_DIR.
-    Default ``y`` for sandbox.
+    Enable the VFS layer. Depends on CONFIG_FS, CONFIG_DIR and CONFIG_FILE,
+    and selects CONFIG_FS_RAMFS for the root. Default ``y`` for sandbox.
+
+CONFIG_FS_RAMFS
+    The filesystem held in memory, used for the root and available to
+    mount with ``mount -t ramfs <path>``.
 
 CONFIG_CMD_VFS
     Enable VFS commands (mount, ls, cat, etc.) and the ``fs``
