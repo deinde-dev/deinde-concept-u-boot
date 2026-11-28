@@ -29,6 +29,14 @@ static struct test_data echo_data[] = {
 	 */
 	{"echo 1 -n 2",
 	 "1 -n 2"},
+	/* An option letter may be repeated */
+	{"echo -nn 1 2 3; echo a b c",
+	 "1 2 3a b c"},
+	/* Anything else which starts with a dash is printed */
+	{"echo --- section ---",
+	 "--- section ---"},
+	{"echo -- -x - -nx",
+	 "-- -x - -nx"},
 	/*
 	 * Test handling of environment variables.
 	 *
