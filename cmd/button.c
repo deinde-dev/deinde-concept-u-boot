@@ -8,6 +8,7 @@
 #include <command.h>
 #include <dm.h>
 #include <button.h>
+#include <getopt.h>
 #include <dm/uclass-internal.h>
 
 static const char *const state_label[] = {
@@ -53,8 +54,10 @@ static int list_buttons(void)
 	return 0;
 }
 
-int do_button(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_button(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *button_label;
 	struct udevice *dev;
 	int ret;
@@ -77,7 +80,7 @@ int do_button(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return !ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	button, 2, 1, do_button,
 	"manage buttons",
 	"<button_label> \tGet button state\n"
