@@ -29,10 +29,13 @@ struct udevice;
  *
  * @dir: UCLASS_DIR device that is the mount point
  * @target: UCLASS_FS device that is mounted here
+ * @owned: true if @target was created for this mount, so is removed when it
+ *	is unmounted
  */
 struct vfsmount {
 	struct udevice *dir;
 	struct udevice *target;
+	bool owned;
 };
 
 /**

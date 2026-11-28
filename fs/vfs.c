@@ -602,9 +602,9 @@ int vfs_mount(struct udevice *vfs, struct udevice *dir, struct udevice *fsdev)
 int vfs_umount(struct udevice *mnt_dev)
 {
 	struct vfsmount *mnt = dev_get_uclass_priv(mnt_dev);
+	struct udevice *dev, *target;
+	bool shared = false, owned;
 	struct vfsmount *other;
-	bool shared = false;
-	struct udevice *dev;
 	int ret;
 
 	vfs_foreach_mount(other, dev) {
@@ -626,9 +626,21 @@ int vfs_umount(struct udevice *mnt_dev)
 			return log_msg_ret("vuu", ret);
 	}
 
+	/* the mount device holds these, so take them first */
+	target = mnt->target;
+	owned = mnt->owned;
 	ret = fs_mount_uninit(mnt_dev);
 	if (ret)
 		return log_msg_ret("vud", ret);
+
+	/* Drop a filesystem which was created just for this mount */
+	if (owned) {
+		ret = device_remove(target, DM_REMOVE_NORMAL);
+		if (!ret)
+			ret = device_unbind(target);
+		if (ret)
+			return log_msg_ret("vur", ret);
+	}
 
 	return 0;
 }
@@ -1275,6 +1287,12 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 		return log_msg_ret("fmm", ret);
 	}
 
+	/* The device exists only for this mount, so goes when it does */
+	if (!find_mount_by_target(dev, &mnt)) {
+		struct vfsmount *mnt_priv = dev_get_uclass_priv(mnt);
+
+		mnt_priv->owned = true;
+	}
 	blkfs_count++;
 
 	return 0;

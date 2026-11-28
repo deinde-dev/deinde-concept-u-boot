@@ -647,6 +647,23 @@ static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_nested, UTF_SCAN_FDT);
 
+/* Count the filesystem devices which use a driver */
+static int count_fs_devs(const char *drv_name)
+{
+	struct udevice *dev;
+	struct uclass *uc;
+	int count = 0;
+
+	if (uclass_get(UCLASS_FS, &uc))
+		return -1;
+	uclass_foreach_dev(dev, uc) {
+		if (!strcmp(drv_name, dev->driver->name))
+			count++;
+	}
+
+	return count;
+}
+
 /* Test the mount command with the filesystem type given */
 static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 {
@@ -686,7 +703,16 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 	ut_assert_nextline("mount failed: -22: Invalid argument");
 	ut_assert_console_end();
 
+	ut_asserteq(1, count_fs_devs("ext4_fs"));
 	ut_assertok(run_command("umount /mnt", 0));
+	ut_assert_console_end();
+
+	/* the device which the mount created goes with it */
+	ut_asserteq(0, count_fs_devs("ext4_fs"));
+	ut_assertok(run_commandf("mount host %x:0 /mnt", desc->devnum));
+	ut_asserteq(1, count_fs_devs("ext4_fs"));
+	ut_assertok(run_command("umount /mnt", 0));
+	ut_asserteq(0, count_fs_devs("ext4_fs"));
 	ut_assert_console_end();
 
 	ut_assertok(host_detach_file(dev));
