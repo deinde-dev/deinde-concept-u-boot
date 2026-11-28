@@ -5,9 +5,9 @@
 
 #include <command.h>
 #include <addr_map.h>
+#include <getopt.h>
 
-static int do_addrmap(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_addrmap(struct getopt_state *gs)
 {
 	int i;
 
@@ -27,7 +27,7 @@ static int do_addrmap(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	addrmap,	1,	1,	do_addrmap,
 	"List non-identity virtual-physical memory mappings for 32-bit CPUs",
 	""

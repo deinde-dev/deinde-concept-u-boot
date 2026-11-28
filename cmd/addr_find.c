@@ -8,17 +8,23 @@
 #include <command.h>
 #include <env.h>
 #include <fs_legacy.h>
+#include <getopt.h>
 #include <lmb.h>
 #include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int do_addr_find(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_addr_find(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *filename;
 	phys_addr_t start;
 	loff_t size;
 	int ret;
+
+	if (argc < 2)
+		return CMD_RET_USAGE;
 
 	if (fs_set_blk_dev(argv[1], argc >= 3 ? argv[2] : NULL, FS_TYPE_ANY)) {
 		log_err("Can't set block device\n");
@@ -53,7 +59,7 @@ int do_addr_find(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	addr_find, 4, 1, do_addr_find,
 	"find a load address suitable for a file",
 	"<interface> [<dev[:part]>] <filename>\n"
