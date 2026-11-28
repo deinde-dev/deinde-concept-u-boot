@@ -15,10 +15,8 @@ static int do_backtrace(struct getopt_state *gs)
 	int ret;
 
 	ret = backtrace_show();
-	if (ret) {
-		printf("backtrace failed: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "backtrace failed: %d\n", ret);
 
 	return 0;
 }
