@@ -585,6 +585,12 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assert_nextline("hello");
 	ut_assert_console_end();
 
+	/* and on a directory within a directory */
+	ut_assertok(run_command("mount hostfs /tmp//sub/", 0));
+	ut_assertok(run_command("stat /tmp/sub/Kbuild", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("umount /tmp/sub", 0));
+
 	ut_assertok(run_command("rm -r /tmp /mnt", 0));
 	ut_assertok(run_command("rm /link", 0));
 	ut_assertok(run_command("ls /", 0));
@@ -593,6 +599,33 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vfs_root_files, UTF_SCAN_FDT);
+
+/* Test a mount on a directory below one which is not a mount point */
+static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mount hostfs /host", 0));
+	ut_asserteq(1, run_command("stat /host/test/py/Kbuild", 0));
+	console_record_reset_enable();
+
+	/* hostfs again, two directories down within itself */
+	ut_assertok(run_command("mount hostfs /host/test/py", 0));
+	ut_assertok(run_command("stat /host/test/py/Kbuild", 0));
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("mount hostfs /host/test/py", 0));
+	ut_assert_nextline("mount failed: -16: Device or resource busy");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /host/test/py", 0));
+	ut_asserteq(1, run_command("stat /host/test/py/Kbuild", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("umount /host", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_nested, UTF_SCAN_FDT);
 
 /* Test the mount command with the filesystem type given */
 static int dm_test_vfs_mount_type(struct unit_test_state *uts)

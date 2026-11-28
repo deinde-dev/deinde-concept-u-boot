@@ -231,59 +231,87 @@ static int find_mount_by_target(struct udevice *fsdev, struct udevice **mntp)
 }
 
 /**
+ * find_mount_at() - Find a mount on a directory of a filesystem
+ *
+ * @fs: Filesystem device which holds the directory
+ * @path: Path of the directory within @fs, which need not be nul-terminated
+ * @len: Length of @path
+ * @below: false to look for a mount on the directory itself, true to look for
+ *	one on a directory within it
+ * Return: UCLASS_MOUNT device, or NULL if there is none
+ */
+static struct udevice *find_mount_at(struct udevice *fs, const char *path,
+				     int len, bool below)
+{
+	struct vfsmount *mnt;
+	struct udevice *dev;
+
+	vfs_foreach_mount(mnt, dev) {
+		struct dir_uc_priv *uc_priv;
+
+		if (dev_get_parent(mnt->dir) != fs)
+			continue;
+		uc_priv = dev_get_uclass_priv(mnt->dir);
+		if (strncmp(uc_priv->path, path, len))
+			continue;
+		if (below ? uc_priv->path[len] == '/' : !uc_priv->path[len])
+			return dev;
+	}
+
+	return NULL;
+}
+
+/**
  * walk_path() - Walk a path following mount points
  *
- * For each path component, looks up the directory in the current
- * filesystem and checks if it is a mount point. Stops when a component
- * cannot be looked up or is not a mount point.
+ * Goes through the path a component at a time, crossing into the mounted
+ * filesystem at each mount point. This uses the list of mounts rather than
+ * looking up directories, so nothing is created along the way. It stops
+ * when no mount point remains further along the path.
  *
  * @path: Path to walk (without leading '/')
  * @start: Starting FS device
  * @mntp: Returns the deepest mount found, or NULL if none
- * @remainp: Returns pointer to the remaining unresolved path
+ * @remainp: Returns pointer to the rest of the path, within the filesystem
+ *	which is returned
  * Return: The FS after the deepest mount crossed (same as @start if none)
  */
 static struct udevice *walk_path(const char *path, struct udevice *start,
 				 struct udevice **mntp, const char **remainp)
 {
 	struct udevice *best = NULL, *cur_fs = start;
-	const char *best_remain = path;
+	const char *fs_path = path;
 	const char *p = path;
 
 	while (*p) {
-		char component[FS_DIRENT_NAME_LEN];
-		struct udevice *comp_dir, *mnt_dev;
+		struct udevice *mnt_dev;
 		struct vfsmount *mnt;
-		const char *slash;
-		int len;
+		const char *end;
 
-		slash = strchr(p, '/');
-		len = slash ? slash - p : strlen(p);
-		if (len >= sizeof(component))
+		p += strspn(p, "/");
+		if (!*p)
 			break;
+		end = strchrnul(p, '/');
 
-		memcpy(component, p, len);
-		component[len] = '\0';
-
-		if (fs_lookup_dir(cur_fs, component, &comp_dir))
-			break;
-
-		if (find_mount(comp_dir, &mnt_dev))
-			break;
+		mnt_dev = find_mount_at(cur_fs, fs_path, end - fs_path, false);
+		if (!mnt_dev) {
+			/* keep going if something is mounted further along */
+			if (!find_mount_at(cur_fs, fs_path, end - fs_path, true))
+				break;
+			p = end;
+			continue;
+		}
 
 		/* Found a mount - record it and cross into the FS */
 		best = mnt_dev;
-		p += len;
-		if (*p == '/')
-			p++;
-		best_remain = p;
-
+		p = end + strspn(end, "/");
+		fs_path = p;
 		mnt = dev_get_uclass_priv(mnt_dev);
 		cur_fs = mnt->target;
 	}
 
 	*mntp = best;
-	*remainp = best_remain;
+	*remainp = fs_path;
 
 	return cur_fs;
 }
@@ -526,6 +554,7 @@ static int vfs_resolve_dir(const char *path, struct udevice **dirp,
 
 int vfs_resolve(struct udevice *vfs, const char *path, struct udevice **dirp)
 {
+	char canon[FILE_MAX_PATH_LEN];
 	struct udevice *cur_fs, *best;
 	const char *remain;
 	int ret;
@@ -533,7 +562,12 @@ int vfs_resolve(struct udevice *vfs, const char *path, struct udevice **dirp)
 	if (!path || *path != '/')
 		return log_msg_ret("vrp", -EINVAL);
 
-	cur_fs = walk_path(path + 1, vfs, &best, &remain);
+	/* Mount points are found by their path, so use a consistent form */
+	if (strlcpy(canon, path, sizeof(canon)) >= sizeof(canon) ||
+	    canonicalise_path(canon))
+		return log_msg_ret("vrc", -ENAMETOOLONG);
+
+	cur_fs = walk_path(canon + 1, vfs, &best, &remain);
 	ret = fs_lookup_dir(cur_fs, remain, dirp);
 
 	/* Create a mount point in the VFS root as needed */
