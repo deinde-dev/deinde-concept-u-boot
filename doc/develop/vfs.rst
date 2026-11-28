@@ -111,12 +111,14 @@ These filesystems can be mounted in the VFS:
 Filesystem      Driver                      Write   Other operations
 ==============  ==========================  ======  ===========================
 Sandbox hostfs  ``fs/sandbox/sandboxfs.c``  yes     mkdir, rmdir, unlink,
-                                                    rename, ln, readlink
+                                                    rename, ln, readlink,
+                                                    statfs
 ramfs           ``fs/ramfs/ramfs.c``        yes     mkdir, rmdir, unlink,
                                                     rename, ln, readlink,
                                                     statfs
 ext4l           ``fs/ext4l/fs.c``           yes     mkdir, rmdir, unlink,
-                                                    rename, ln, statfs
+                                                    rename, ln, readlink,
+                                                    statfs
 ext4            ``fs/ext4/fs.c``            [1]_    unlink, ln [1]_
 FAT             ``fs/fat/fs.c``             yes     mkdir, rmdir, unlink,
                                                     rename, statfs
@@ -154,7 +156,7 @@ Command              Description
 ===================  ================================================
 ``mount``            List mounts, or mount a filesystem
 ``umount``           Unmount a filesystem (``-a`` for all)
-``ls``               List directory contents
+``ls``               List directory contents (``-l`` long, ``-R`` recursive)
 ``cd``               Change working directory
 ``pwd``              Print working directory
 ``cat``              Print file contents
@@ -167,11 +169,19 @@ Command              Description
 ``rm``               Delete files (``-r`` for directories too)
 ``mv``               Rename/move a file or directory
 ``ln``               Create a symbolic link
+``readlink``         Show the target of a symbolic link
 ``tree``             Show a directory tree
 ``df``               Show filesystem usage statistics
 ``fstypes``          List the supported filesystem types
-``fs cp``            Copy a file (cross-filesystem supported)
+``cp``               Copy files (``-r`` for directories), given paths
+``cmp``              Compare two files, given paths
+``basename``         Show the last component of a path
+``dirname``          Show the directory part of a path
+``fs cp``            Copy files, as ``cp`` does with paths
 ===================  ================================================
+
+The ``cp`` and ``cmp`` commands work on memory when all their arguments are
+hexadecimal numbers, as they always have, and on files otherwise.
 
 All path-taking commands support tab completion and relative paths. The
 ``source`` command and the ``-e``, ``-f``, ``-d``, ``-L`` and ``-s``
