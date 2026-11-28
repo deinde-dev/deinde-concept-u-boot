@@ -171,6 +171,8 @@ See also
   than of individual functions
 * :doc:`log<log>` for the messages U-Boot produces as it runs, rather than the
   calls it makes
+* :doc:`backtrace<backtrace>` for the call stack at one moment, rather than a
+  recording of every call
 * :doc:`/develop/trace` for the tracing system behind this command
 
 

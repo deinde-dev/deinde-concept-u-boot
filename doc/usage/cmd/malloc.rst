@@ -138,3 +138,5 @@ See also
 * :doc:`meminfo<meminfo>` for the region of memory the heap sits in
 * :doc:`bdinfo<bdinfo>` for the early malloc pool, which is used before
   relocation
+* :doc:`backtrace<backtrace>` for the call stack in full, of which the caller
+  shown here is a summary

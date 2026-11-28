@@ -8,23 +8,21 @@
 
 #include <backtrace.h>
 #include <command.h>
+#include <getopt.h>
 
-static int do_backtrace(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_backtrace(struct getopt_state *gs)
 {
 	int ret;
 
 	ret = backtrace_show();
-	if (ret) {
-		printf("backtrace failed: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "backtrace failed: %d\n", ret);
 
 	return 0;
 }
 
-U_BOOT_CMD(backtrace, 1, 1, do_backtrace,
-	   "Print backtrace",
-	   "\n"
-	   "    - Print a backtrace of the current call stack"
+U_BOOT_CMD_NOOPTS(backtrace, 1, 1, do_backtrace,
+		  "Print backtrace",
+		  "\n"
+		  "    - Print a backtrace of the current call stack"
 );
