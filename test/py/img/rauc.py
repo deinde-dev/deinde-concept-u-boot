@@ -24,7 +24,7 @@ def setup_rauc_image(config, log, mmc_dev, part_names=None):
         part_names (tuple of str): GPT names of the boot A, root A, boot B
             and root B partitions, or None to use MBR
     """
-    fname = os.path.join(config.source_dir, f'mmc{mmc_dev}.img')
+    fname = os.path.join(config.persistent_data_dir, f'mmc{mmc_dev}.img')
     mnt = config.persistent_data_dir
 
     if part_names:

@@ -30,7 +30,7 @@ def create_gpt_image(config, log, mmc_dev, required_parts, images):
     """
     Partition = collections.namedtuple('part', 'start,size,name')
     parts = {}
-    fname = os.path.join(config.source_dir, f'mmc{mmc_dev}.img')
+    fname = os.path.join(config.persistent_data_dir, f'mmc{mmc_dev}.img')
     utils.run_and_log_no_ubman(log, f'qemu-img create {fname} 20M')
     utils.run_and_log_no_ubman(log, f'cgpt create {fname}')
 

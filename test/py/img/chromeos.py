@@ -62,7 +62,7 @@ def setup_cros_image(config, log):
         disk_data = disk_data[:start] + data + disk_data[start + len(data):]
 
     mmc_dev = 5
-    fname = os.path.join(config.source_dir, f'mmc{mmc_dev}.img')
+    fname = os.path.join(config.persistent_data_dir, f'mmc{mmc_dev}.img')
     utils.run_and_log_no_ubman(log, f'qemu-img create {fname} 20M')
     utils.run_and_log_no_ubman(log, f'cgpt create {fname}')
 
