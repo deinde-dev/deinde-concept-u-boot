@@ -21,9 +21,7 @@ adds:
 - Path resolution that walks the mount tree following each component
 - Current working directory with ``.`` and ``..`` support
 - Filesystem auto-detection from block devices
-- A full set of commands: ``mount``, ``umount``, ``ls``, ``cd``, ``pwd``,
-  ``cat``, ``load``, ``save``, ``size``, ``stat``, ``mkdir``, ``rm``,
-  ``mv``, ``df``, and ``fs cp``
+- Commands for working with files and directories, listed below
 - Tab completion for all path arguments
 - Boot integration with standard boot (bootflow)
 
@@ -94,26 +92,32 @@ Relative paths are resolved against the current working directory.
 Filesystem drivers
 ~~~~~~~~~~~~~~~~~~
 
-Four filesystem drivers are included:
+These filesystems can be mounted in the VFS:
 
-**Sandbox hostfs** (``fs/sandbox/sandboxfs.c``)
-    Provides access to the host filesystem. Supports the full FILE
-    uclass (read_iter, write_iter) and all fs_ops (mkdir, unlink,
-    rename, readlink). Used for testing.
+==============  ==========================  ======  ===========================
+Filesystem      Driver                      Write   Other operations
+==============  ==========================  ======  ===========================
+Sandbox hostfs  ``fs/sandbox/sandboxfs.c``  yes     mkdir, rmdir, unlink,
+                                                    rename, ln, readlink
+ext4l           ``fs/ext4l/fs.c``           yes     mkdir, rmdir, unlink,
+                                                    rename, ln, statfs
+ext4            ``fs/ext4/fs.c``            [1]_    unlink, ln [1]_
+FAT             ``fs/fat/fs.c``             yes     mkdir, rmdir, unlink,
+                                                    rename, statfs
+ISO 9660        ``fs/isofs/fs.c``           no
+CBFS            ``fs/cbfs/vfs.c``           no
+virtio-fs       ``drivers/virtio/fs.c``     no
+==============  ==========================  ======  ===========================
 
-**ext4l** (``fs/ext4l/fs.c``)
-    Wraps the Linux-ported ext4 implementation. Supports path-level
-    read/write (read_file, write_file), mkdir, unlink, rename, statfs,
-    and directory listing. Follows symlinks internally.
+.. [1] Only with ``CONFIG_EXT4_WRITE``
 
-**ext4** (``fs/ext4/fs.c``)
-    Wraps the original ext4 implementation. Supports read/write,
-    unlink and symlink creation. Available on boards that do not use
-    the ext4l driver.
+An operation which a filesystem does not provide fails with ``-ENOSYS``.
 
-**FAT** (``fs/fat/fs.c``)
-    Wraps the existing FAT implementation. Supports path-level
-    read/write, mkdir, unlink, rename and statfs.
+Sandbox hostfs gives access to the host's files and is used for testing.
+ext4l is the ext4 implementation based on Linux, which follows symbolic
+links itself. The ext4 driver uses the original implementation, for
+boards which do not use ext4l. virtio-fs accesses a directory which the
+host shares with a QEMU guest.
 
 Block-backed drivers are auto-detected by iterating all ``UCLASS_FS``
 drivers whose name ends in ``_fs``.
@@ -143,11 +147,16 @@ Command              Description
 ``rmdir``            Remove empty directories
 ``rm``               Delete files (``-r`` for directories too)
 ``mv``               Rename/move a file or directory
+``ln``               Create a symbolic link
+``tree``             Show a directory tree
 ``df``               Show filesystem usage statistics
+``fstypes``          List the supported filesystem types
 ``fs cp``            Copy a file (cross-filesystem supported)
 ===================  ================================================
 
-All path-taking commands support tab completion and relative paths.
+All path-taking commands support tab completion and relative paths. The
+``source`` command and the ``-e``, ``-f``, ``-d``, ``-L`` and ``-s``
+operators of the ``test`` command also accept VFS paths.
 
 
 API
@@ -162,12 +171,17 @@ Initialisation and mounting
     Initialise the VFS. Creates the root directory device. Safe to call
     multiple times.
 
-``vfs_mount(path, dev)``
-    Mount a UCLASS_FS device at a path. Creates a UCLASS_MOUNT device
-    as a child of the parent directory.
+``vfs_resolve(vfs, path, &dir)``
+    Look up the directory for a path, following mounts. A directory in
+    the VFS root is created if needed, so that something can be mounted
+    on it.
 
-``vfs_umount(path)``
-    Unmount and clean up the FS device and its children.
+``vfs_mount(vfs, dir, fsdev)``
+    Mount a UCLASS_FS device on a directory. Creates a UCLASS_MOUNT device
+    as a child of the directory.
+
+``vfs_umount(mnt_dev)``, ``vfs_umount_path(vfs, path)``
+    Unmount a filesystem, given its mount device or its path.
 
 ``vfs_umount_all()``
     Unmount all filesystems.
@@ -200,6 +214,9 @@ Directory and working directory
 ``vfs_ls(path)``
     List directory contents including child mount points.
 
+``vfs_opendir(path, &dir)``, ``vfs_readdir(&dir, &dent)``, ``vfs_closedir(&dir)``
+    Read the entries of a directory one at a time.
+
 ``vfs_chdir(path)``
     Change the current working directory.
 
@@ -209,11 +226,20 @@ Directory and working directory
 ``vfs_mkdir(path)``
     Create a directory.
 
+``vfs_mkdir_parents(path)``
+    Create a directory, along with any parents which are missing.
+
 ``vfs_rmdir(path)``
     Remove an empty directory.
 
 ``vfs_unlink(path)``
     Delete a file.
+
+``vfs_unlink_recursive(path)``
+    Delete a file, or a directory and everything in it.
+
+``vfs_ln(path, target)``
+    Create a symbolic link at ``path``. The target is stored as given.
 
 ``vfs_rename(old, new)``
     Rename/move (must be on same mount).
@@ -260,32 +286,15 @@ To include VFS-mounted filesystems in the boot order::
 Testing
 -------
 
-The VFS has extensive tests in ``test/dm/fs.c``:
+The driver-model tests in ``test/dm/fs.c`` cover the C API and each
+command, mostly using sandbox hostfs. Their names start with
+``dm_test_vfs_``, or ``dm_test_fs_`` for the uclasses.
 
-============================  =========================================
-Test                          What it covers
-============================  =========================================
-``dm_test_vfs_ls``            C API: init, mount, ls, umount
-``dm_test_vfs_cmd``           Same flow via ``fs`` command
-``dm_test_vfs_cd``            cd, pwd, relative paths, ``.`` and ``..``
-``dm_test_vfs_path``          Multi-component paths (subdirectories)
-``dm_test_vfs_cat``           cat command
-``dm_test_vfs_save``          save + load round-trip
-``dm_test_vfs_cp``            fs cp (same filesystem)
-``dm_test_vfs_cross_cp``      fs cp between hostfs and ext4
-``dm_test_vfs_rm``            rm command
-``dm_test_vfs_mv``            mv command
-``dm_test_vfs_mkdir``         mkdir command
-``dm_test_vfs_stat``          stat command
-``dm_test_vfs_symlink``       Symlink following and readlink
-``dm_test_vfs_df``            df command (ext4)
-``dm_test_vfs_ext4``          ext4 mount with explicit type
-``dm_test_vfs_fat``           FAT mount and auto-detect
-``dm_test_vfs_auto``          Filesystem auto-detection
-``dm_test_vfs_bootdev``       Boot device creation on mount
-``dm_test_vfs_umount_all``    umount -a
-============================  =========================================
+The tests in ``test/fs/vfs.c`` and ``test/fs/vfs_iso.c`` run the commands
+on ext4, FAT and ISO 9660 images. ``test/py/tests/test_fs/test_vfs.py``
+creates the images and runs these tests on each one.
 
-Run all VFS tests::
+Run the driver-model tests, then the image tests::
 
-    /tmp/b/sandbox/u-boot -T -c "ut dm vfs_"
+    /tmp/b/sandbox/u-boot -T -c "ut dm vfs_*"
+    test/py/test.py -B sandbox -k test_vfs

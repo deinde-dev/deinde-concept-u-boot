@@ -19,6 +19,10 @@ The echo command prints its arguments to the console separated by spaces.
 -n
     Do not print a line feed after the last argument.
 
+As with the shell's echo, an argument is an option only if it comes before
+the others and is made up of option letters, such as -n or -nn. Any other
+argument which starts with a dash, such as -- or -x, is printed.
+
 args
     Arguments to be printed. The arguments are evaluated before being passed to
     the command.

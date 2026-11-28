@@ -22,7 +22,8 @@ created pointing to *target*. The target string is stored as-is in the
 symlink and is not resolved at creation time.
 
 The filesystem must support symbolic links (e.g. ext4). FAT filesystems do
-not support symlinks, nor does sandbox's own filesystem.
+not support symlinks. Sandbox's host filesystem supports them with the VFS,
+but not in the legacy form.
 
 VFS form
 ~~~~~~~~

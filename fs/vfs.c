@@ -343,25 +343,20 @@ static int vfs_rootfs_unmount(struct udevice *dev)
 	return log_msg_ret("rfu", -EBUSY);
 }
 
-static int vfs_rootfs_lookup_dir(struct udevice *dev, const char *path,
-				 struct udevice **dirp)
+/**
+ * vfs_rootfs_add_dir() - Add a directory to the VFS root
+ *
+ * @dev: VFS root FS device
+ * @path: Name of the directory, or "" for the root directory itself
+ * @dirp: Returns the new UCLASS_DIR device
+ * Return: 0 if OK, -ve on error
+ */
+static int vfs_rootfs_add_dir(struct udevice *dev, const char *path,
+			      struct udevice **dirp)
 {
-	struct dir_uc_priv *uc_priv;
-	struct udevice *child, *dir;
+	struct udevice *dir;
 	int ret;
 
-	/* Check for an existing dir with this path */
-	device_foreach_child(child, dev) {
-		if (device_get_uclass_id(child) == UCLASS_DIR) {
-			uc_priv = dev_get_uclass_priv(child);
-			if (uc_priv->path && !strcmp(uc_priv->path, path)) {
-				*dirp = child;
-				return 0;
-			}
-		}
-	}
-
-	/* Create a new dir */
 	ret = dir_add_probe(dev, DM_DRIVER_GET(vfs_rootfs_dir), path, &dir);
 	if (ret)
 		return log_msg_ret("rfD", ret);
@@ -369,6 +364,21 @@ static int vfs_rootfs_lookup_dir(struct udevice *dev, const char *path,
 	*dirp = dir;
 
 	return 0;
+}
+
+static int vfs_rootfs_lookup_dir(struct udevice *dev, const char *path,
+				 struct udevice **dirp)
+{
+	/*
+	 * fs_lookup_dir() has already checked for an existing directory. Only
+	 * the root directory is created here: a directory in the root is
+	 * created by vfs_resolve() when something is mounted on it, so that
+	 * looking up a path which does not exist leaves nothing behind
+	 */
+	if (*path)
+		return -ENOENT;
+
+	return vfs_rootfs_add_dir(dev, path, dirp);
 }
 
 /* Exported functions */
@@ -480,6 +490,7 @@ int vfs_resolve(struct udevice *vfs, const char *path, struct udevice **dirp)
 {
 	struct udevice *cur_fs, *best;
 	const char *remain;
+	int ret;
 
 	if (!path || *path != '/')
 		return log_msg_ret("vrp", -EINVAL);
@@ -490,7 +501,15 @@ int vfs_resolve(struct udevice *vfs, const char *path, struct udevice **dirp)
 	if (strchr(remain, '/'))
 		return log_msg_ret("vrm", -ENOENT);
 
-	return fs_lookup_dir(cur_fs, remain, dirp);
+	ret = fs_lookup_dir(cur_fs, remain, dirp);
+
+	/* The VFS root has no storage, so create a mount point as needed */
+	if (ret == -ENOENT && cur_fs == vfs && *remain)
+		ret = vfs_rootfs_add_dir(vfs, remain, dirp);
+	if (ret)
+		return log_msg_ret("vrl", ret);
+
+	return 0;
 }
 
 int vfs_mount(struct udevice *vfs, struct udevice *dir, struct udevice *fsdev)

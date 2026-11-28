@@ -399,6 +399,44 @@ static int dm_test_vfs_mount(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount, UTF_SCAN_FDT);
 
+/* Test that looking up a missing path in the VFS root adds nothing to it */
+static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
+{
+	struct udevice *vfs, *fsdev, *dir;
+	struct fs_dirent dent;
+	struct vfs_dir vdir;
+
+	ut_assertok(vfs_init());
+	vfs = vfs_root();
+	ut_assertnonnull(vfs);
+
+	ut_asserteq(-ENOENT, vfs_stat("/nothere", &dent));
+	ut_asserteq(-ENOENT, vfs_mkdir("/tmp"));
+	ut_asserteq(-ENOENT, vfs_chdir("/nothere"));
+
+	/* The root must still be empty */
+	ut_assertok(vfs_opendir("/", &vdir));
+	ut_asserteq(-ENOENT, vfs_readdir(&vdir, &dent));
+	ut_assertok(vfs_closedir(&vdir));
+
+	/* Mounting creates the mount point, which is then the only entry */
+	ut_assertok(uclass_get_device_by_name(UCLASS_FS, "hostfs", &fsdev));
+	ut_assertok(vfs_resolve(vfs, "/host", &dir));
+	ut_assertok(vfs_mount(vfs, dir, fsdev));
+
+	ut_assertok(vfs_opendir("/", &vdir));
+	ut_assertok(vfs_readdir(&vdir, &dent));
+	ut_asserteq_str("host", dent.name);
+	ut_asserteq(FS_DT_DIR, dent.type);
+	ut_asserteq(-ENOENT, vfs_readdir(&vdir, &dent));
+	ut_assertok(vfs_closedir(&vdir));
+
+	ut_assertok(vfs_umount_path(vfs, "/host"));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_root_lookup, UTF_SCAN_FDT);
+
 /* Test the mount command with the filesystem type given */
 static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 {

@@ -6,22 +6,25 @@
 
 #include <command.h>
 #include <getopt.h>
+#include <linux/string.h>
 
 static int do_echo(struct getopt_state *gs)
 {
 	bool space = false;
 	bool newline = true;
 	const char *arg;
-	int opt;
 
-	while ((opt = getopt(gs, "+n")) > 0) {
-		switch (opt) {
-		case 'n':
-			newline = false;
+	/*
+	 * As with the shell's echo, an argument is an option only if it is
+	 * made up of option letters, so that one such as '--' or '-x' is
+	 * printed. Options stop at the first argument which is not one.
+	 */
+	while (gs->index < gs->argc) {
+		arg = gs->argv[gs->index];
+		if (*arg != '-' || !arg[1] || arg[1 + strspn(arg + 1, "n")])
 			break;
-		default:
-			return CMD_RET_USAGE;
-		}
+		newline = false;
+		gs->index++;
 	}
 
 	while ((arg = getopt_pop(gs))) {
