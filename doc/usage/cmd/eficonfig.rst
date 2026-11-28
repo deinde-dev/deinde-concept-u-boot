@@ -104,3 +104,5 @@ See also
 
 * :doc:`bootmenu<bootmenu>` provides a simple mechanism for creating menus with
   different boot items
+* :doc:`efidebug<efidebug>` manages the same UEFI variables from the command
+  line

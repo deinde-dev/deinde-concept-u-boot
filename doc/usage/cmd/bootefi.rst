@@ -108,7 +108,7 @@ option to execute next. If no binary can be loaded via *BootNext* the variable
 *BootOrder* specifies in which sequence boot options shalled be tried.
 
 The values of these variables can be managed using the U-Boot command
-*efidebug*.
+:doc:`efidebug<efidebug>`.
 
 When using a device-tree rather than ACPI, the boot manager selects it in
 the following order, from highest to lowest priority:
@@ -191,5 +191,5 @@ See also
 * *bootm* for launching UEFI binaries packed in FIT images
 * :doc:`booti<booti>`, *bootm*, *bootz* for launching a Linux kernel without
   using the UEFI sub-system
-* *efidebug* for setting UEFI boot variables and boot options
+* :doc:`efidebug<efidebug>` for setting UEFI boot variables and boot options
 * :doc:`shim<shim>` for the settings which Shim reads when it starts

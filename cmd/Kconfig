@@ -2736,6 +2736,7 @@ config CMD_EFIDEBUG
 	depends on EFI_LOADER || EFI_APP
 	default y if EFI_APP
 	select EFI_DEVICE_PATH_TO_TEXT if EFI_LOADER
+	select GETOPT
 	help
 	  Enable the 'efidebug' command which provides a subset of UEFI
 	  shell utility with simplified functionality. It will be useful
