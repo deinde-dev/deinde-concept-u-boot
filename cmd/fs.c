@@ -955,6 +955,58 @@ U_BOOT_CMD_COMPLETE(
 	vfs_cmd_complete
 );
 
+/**
+ * show_or_set() - Show a string, or set an environment variable to it
+ *
+ * @var: Name of the variable to set, or NULL to print @str
+ * @str: String to use
+ * Return: CMD_RET_... value
+ */
+static int show_or_set(const char *var, const char *str)
+{
+	int ret;
+
+	if (!var) {
+		printf("%s\n", str);
+		return CMD_RET_SUCCESS;
+	}
+	ret = env_set(var, str);
+	if (ret)
+		return cmd_fail(ret, "Cannot set '%s': %dE\n", var, ret);
+
+	return CMD_RET_SUCCESS;
+}
+
+static int do_readlink(struct getopt_state *gs)
+{
+	char target[FILE_MAX_PATH_LEN];
+	const char *path;
+	int ret;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	path = getopt_pop(gs);
+	if (!path)
+		return CMD_RET_USAGE;
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	ret = vfs_readlink(path, target, sizeof(target));
+	if (ret < 0)
+		return cmd_fail(ret, "Cannot read link '%s': %dE\n", path, ret);
+
+	return show_or_set(getopt_pop(gs), target);
+}
+
+U_BOOT_CMD_GETOPT_COMPLETE(
+	readlink,	3,	1,	do_readlink,
+	"show the target of a symbolic link",
+	"<path> [<var>]\n"
+	"    - Show the target of the link at 'path', or put it in 'var'",
+	vfs_cmd_complete
+);
+
 static int do_tree_recurse(const char *path, int depth, int max_depth)
 {
 	struct udevice *mnt_dev, *dir;

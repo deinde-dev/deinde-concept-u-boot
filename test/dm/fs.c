@@ -857,6 +857,36 @@ static int dm_test_vfs_cmp_cmd(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_cmp_cmd, UTF_SCAN_FDT);
 
+/* Test the readlink command */
+static int dm_test_vfs_readlink(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("ln ../some/where /link", 0));
+	ut_assertok(run_command("mkdir /dir", 0));
+	ut_assertok(run_command("readlink /link", 0));
+	ut_assert_nextline("../some/where");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("readlink /link target", 0));
+	ut_assert_console_end();
+	ut_asserteq_str("../some/where", env_get("target"));
+
+	ut_asserteq(1, run_command("readlink /dir", 0));
+	ut_assert_nextline("Cannot read link '/dir': -22: Invalid argument");
+	ut_asserteq(1, run_command("readlink /nowhere", 0));
+	ut_assert_nextline(
+		"Cannot read link '/nowhere': -2: No such file or directory");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("readlink", 0));
+	ut_assert_nextline("readlink - show the target of a symbolic link");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_readlink, UTF_SCAN_FDT);
+
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {
