@@ -386,9 +386,17 @@ void relocate_code(ulong start_addr_sp, struct global_data *new_gd,
 /* Show arch-specific information for the 'bd' command */
 void arch_print_bdinfo(void);
 
-struct cmd_tbl;
+struct bd_info;
 
-int do_bdinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[]);
+/**
+ * bdinfo_print_all() - Show all the board information
+ *
+ * This prints the same listing as the 'bdinfo' command with no option.
+ *
+ * @bd: Board information to show
+ * Return: 0 (always succeeds)
+ */
+int bdinfo_print_all(struct bd_info *bd);
 
 /**
  * ulib_init_with_data() - set up the U-Boot library

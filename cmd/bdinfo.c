@@ -11,6 +11,7 @@
 #include <dm.h>
 #include <env.h>
 #include <getopt.h>
+#include <init.h>
 #include <lmb.h>
 #include <mapmem.h>
 #include <net.h>
@@ -119,7 +120,7 @@ static void print_serial(struct udevice *dev)
 	lprint_num_l(" clock", info.clock);
 }
 
-static int bdinfo_print_all(struct bd_info *bd)
+int bdinfo_print_all(struct bd_info *bd)
 {
 #ifdef DEBUG
 	lprint_num_l("bd address", (ulong)bd);
