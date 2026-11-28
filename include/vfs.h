@@ -118,8 +118,11 @@ int vfs_mount(struct udevice *vfs, struct udevice *dir, struct udevice *fsdev);
 /**
  * vfs_umount() - Unmount a filesystem
  *
+ * The filesystem stays mounted if it is mounted somewhere else as well
+ *
  * @mnt_dev: UCLASS_MOUNT device to unmount
- * Return: 0 if OK, -ve on error
+ * Return: 0 if OK, -EBUSY if another filesystem is mounted within this one,
+ *	other -ve on error
  */
 int vfs_umount(struct udevice *mnt_dev);
 
@@ -135,7 +138,8 @@ int vfs_umount_path(struct udevice *vfs, const char *path);
 /**
  * vfs_umount_all() - Unmount all filesystems
  *
- * Unmounts all mounted filesystems. Returns an error if any unmount fails.
+ * Unmounts all mounted filesystems, each one after any which are mounted
+ * within it. Returns an error if any unmount fails.
  *
  * Return: 0 if OK, -ve on error
  */

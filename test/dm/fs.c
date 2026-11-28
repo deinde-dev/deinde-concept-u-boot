@@ -622,10 +622,25 @@ static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 	ut_assert_nextline("mount failed: -16: Device or resource busy");
 	ut_assert_console_end();
 
+	/* the outer filesystem cannot go first */
+	ut_asserteq(1, run_command("umount /host", 0));
+	ut_assert_nextline("umount failed: -16: Device or resource busy");
+	ut_assert_console_end();
+
+	/* hostfs stays mounted at /host after the inner one goes */
 	ut_assertok(run_command("umount /host/test/py", 0));
 	ut_asserteq(1, run_command("stat /host/test/py/Kbuild", 0));
 	console_record_reset_enable();
+	ut_assertok(run_command("stat /host/Kbuild", 0));
+	console_record_reset_enable();
 	ut_assertok(run_command("umount /host", 0));
+	ut_assert_console_end();
+
+	/* umount -a takes them in the right order */
+	ut_assertok(run_command("mount hostfs /host", 0));
+	ut_assertok(run_command("mount hostfs /host/test/py", 0));
+	ut_assertok(run_command("umount -a", 0));
+	ut_assertok(run_command("mount", 0));
 	ut_assert_console_end();
 
 	return 0;

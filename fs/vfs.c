@@ -602,11 +602,29 @@ int vfs_mount(struct udevice *vfs, struct udevice *dir, struct udevice *fsdev)
 int vfs_umount(struct udevice *mnt_dev)
 {
 	struct vfsmount *mnt = dev_get_uclass_priv(mnt_dev);
+	struct vfsmount *other;
+	bool shared = false;
+	struct udevice *dev;
 	int ret;
 
-	ret = fs_unmount(mnt->target);
-	if (ret && ret != -ENOTCONN)
-		return log_msg_ret("vuu", ret);
+	vfs_foreach_mount(other, dev) {
+		if (dev == mnt_dev)
+			continue;
+
+		/* Something is mounted on a directory in this filesystem */
+		if (dev_get_parent(other->dir) == mnt->target)
+			return log_msg_ret("vub", -EBUSY);
+
+		/* The filesystem is mounted somewhere else as well */
+		if (other->target == mnt->target)
+			shared = true;
+	}
+
+	if (!shared) {
+		ret = fs_unmount(mnt->target);
+		if (ret && ret != -ENOTCONN)
+			return log_msg_ret("vuu", ret);
+	}
 
 	ret = fs_mount_uninit(mnt_dev);
 	if (ret)
@@ -651,22 +669,27 @@ int vfs_umount_all(void)
 	if (ret)
 		return ret;
 
-	uclass_foreach_dev_safe(dev, next, uc) {
-		struct vfsmount *mnt = dev_get_uclass_priv(dev);
+	/*
+	 * A filesystem with another mounted within it cannot be unmounted
+	 * until that one is, so keep going while there is progress
+	 */
+	do {
+		bool progress = false;
 
-		if (!device_active(dev))
-			continue;
+		err = 0;
+		uclass_foreach_dev_safe(dev, next, uc) {
+			if (!device_active(dev))
+				continue;
 
-		ret = fs_unmount(mnt->target);
-		if (ret && ret != -ENOTCONN) {
-			err = ret;
-			continue;
+			ret = vfs_umount(dev);
+			if (ret)
+				err = ret;
+			else
+				progress = true;
 		}
-
-		ret = fs_mount_uninit(dev);
-		if (ret)
-			err = ret;
-	}
+		if (!progress)
+			break;
+	} while (err);
 
 	return err;
 }
