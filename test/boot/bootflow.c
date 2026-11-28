@@ -2020,6 +2020,8 @@ static int bootflow_rauc_run_env_fat(struct unit_test_state *uts,
 				     int (*check)(struct unit_test_state *uts,
 						  struct distro_rauc_plat *rplat))
 {
+	ulong old_default = gd->flags & GD_FLG_ENV_DEFAULT;
+	int old_valid = gd->env_valid;
 	int ret;
 
 	if (!IS_ENABLED(CONFIG_BOOTMETH_RAUC) ||
@@ -2032,6 +2034,14 @@ static int bootflow_rauc_run_env_fat(struct unit_test_state *uts,
 
 	ret = bootflow_rauc_run(uts, "mmc16", check);
 	run_command("env select nowhere", 0);
+
+	/*
+	 * Selecting a location marks the environment as neither valid nor the
+	 * default, though it is still the one which was there before, so put
+	 * that back for the tests which follow
+	 */
+	gd->env_valid = old_valid;
+	gd->flags = (gd->flags & ~GD_FLG_ENV_DEFAULT) | old_default;
 	if (ret)
 		return ret;
 	ut_assert_nextline("Select Environment on nowhere: OK");
