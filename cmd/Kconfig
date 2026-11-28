@@ -3329,8 +3329,8 @@ config CMD_VFS
 	default VFS
 	select GETOPT
 	help
-	  Provides the 'fs' command with mount, umount and ls subcommands
-	  for the virtual filesystem layer.
+	  Provides commands for the virtual filesystem layer, such as mount,
+	  ls, cd, load and save, along with the 'fs' command.
 
 config CMD_FS_UUID
 	bool "fsuuid command"
