@@ -2477,7 +2477,7 @@ static int do_eficonfig(struct cmd_tbl *cmdtp, int flag, int argc, char *const a
 
 	ret = efi_bootmgr_update_media_device_boot_option();
 	if (ret != EFI_SUCCESS)
-		return ret;
+		return CMD_RET_FAILURE;
 
 	while (1) {
 		efi_menu = eficonfig_create_fixed_menu(maintenance_menu_items,
