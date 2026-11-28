@@ -77,8 +77,11 @@ image_size
     protocol.
 
 initrd_addr
-    Address of the Linux initial RAM disk or '-'. If no address is specified,
-    no RAM disk is used when booting.
+    Address of the Linux initial RAM disk. If no address is specified, no RAM
+    disk is used when booting. The argument is recognised by the colon which
+    separates it from *initrd_size*, so both must be given: a '-' in its place
+    is read as *fdt_addr* instead and a device-tree address after it is then
+    one argument too many, which shows the usage message.
 
 initrd_size
     Size of the Linux initial RAM disk.
@@ -105,7 +108,7 @@ execute as well as the load options passed in the loaded image protocol.
 
 If the UEFI variable *BootNext* is defined, it specifies the number of the boot
 option to execute next. If no binary can be loaded via *BootNext* the variable
-*BootOrder* specifies in which sequence boot options shalled be tried.
+*BootOrder* specifies in which sequence boot options shall be tried.
 
 The values of these variables can be managed using the U-Boot command
 :doc:`efidebug<efidebug>`.
@@ -136,12 +139,20 @@ the *bootefi hello* sub-command. A session might look like
 
     => env set bootargs 'Greetings to the world'
     => bootefi hello
-    Booting /MemoryMapped(0x0,0x10001000,0x1000)
+    Booting <NULL>
     Hello, world!
-    Running on UEFI 2.8
-    Have SMBIOS table
-    Have device tree
+    Running on UEFI 2.11
+    Firmware vendor: Deinde Concept U-Boot
+    Firmware revision: 20261200
+    Have ACPI 2.0 table
     Load options: Greetings to the world
+    File path: <none>
+    Boot device: /MemoryMapped(0x0,0x611c2df98bc0,0x611c2df9a3c0)
+
+The application is built into U-Boot rather than loaded from a file, so it
+has no image file path and the device path it is booted from describes the
+memory holding it. Which configuration tables it finds depends on the board;
+this example is from sandbox, which provides ACPI tables.
 
 UEFI selftest
 '''''''''''''
@@ -181,15 +192,26 @@ Configuration
 -------------
 
 To use the *bootefi* command you must specify CONFIG_CMD_BOOTEFI=y.
-The *bootefi bootmgr* sub-command requries CMD_BOOTEFI_BOOTMGR=y.
-The *bootefi hello* sub-command requries CMD_BOOTEFI_HELLO=y.
+Booting a binary from memory requires CMD_BOOTEFI_BINARY=y.
+The *bootefi bootmgr* sub-command requires CMD_BOOTEFI_BOOTMGR=y.
+The *bootefi hello* sub-command requires CMD_BOOTEFI_HELLO=y.
 The *bootefi selftest* sub-command depends on CMD_BOOTEFI_SELFTEST=y.
+
+Return value
+------------
+
+The return value $? is 0 (true) if the payload runs and returns successfully
+and 1 (false) if it cannot be run. An image address which is not a hexadecimal
+number, a size or an initial RAM disk address of zero, or more arguments than
+the command accepts show the usage message. Where the address holds no binary
+which U-Boot has loaded, the command reports that no UEFI binary is known at
+it.
 
 See also
 --------
 
-* *bootm* for launching UEFI binaries packed in FIT images
-* :doc:`booti<booti>`, *bootm*, *bootz* for launching a Linux kernel without
-  using the UEFI sub-system
+* :doc:`bootm<bootm>` for launching UEFI binaries packed in FIT images
+* :doc:`booti<booti>`, :doc:`bootm<bootm>`, :doc:`bootz<bootz>` for launching
+  a Linux kernel without using the UEFI sub-system
 * :doc:`efidebug<efidebug>` for setting UEFI boot variables and boot options
 * :doc:`shim<shim>` for the settings which Shim reads when it starts
