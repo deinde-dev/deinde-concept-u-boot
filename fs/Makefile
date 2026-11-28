@@ -28,6 +28,7 @@ obj-$(CONFIG_EXT4_JOURNAL) += jbd2/
 obj-$(CONFIG_FS_FAT) += fat/
 obj-$(CONFIG_FS_ISOFS) += isofs/
 obj-$(CONFIG_FS_JFFS2) += jffs2/
+obj-$(CONFIG_FS_RAMFS) += ramfs/
 obj-$(CONFIG_SANDBOX) += sandbox/
 obj-$(CONFIG_SEMIHOSTING) += semihostingfs.o
 obj-$(CONFIG_CMD_UBIFS) += ubifs/

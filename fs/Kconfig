@@ -48,6 +48,15 @@ config VFS
 	  Provides a virtual filesystem layer with a mount table and
 	  unified path namespace. Includes a root filesystem at "/".
 
+config FS_RAMFS
+	bool "Filesystem held in memory (ramfs)"
+	depends on FS && DIR && FILE
+	default y if SANDBOX
+	help
+	  Provides a filesystem which holds files, directories and symbolic
+	  links in memory. It suits files which are only needed until the
+	  next reset, since nothing is kept anywhere else.
+
 config FS_LINUX
 	bool
 	help
