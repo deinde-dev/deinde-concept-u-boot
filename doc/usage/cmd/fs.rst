@@ -13,7 +13,7 @@ Synopsis
 
     fs mount [<dev> <mountpoint>]   - list or create mounts
     fs umount <mountpoint> | -a     - unmount one or all filesystems
-    fs ls [<path>]                  - list a directory (default cwd)
+    fs ls [-l] [<path>]             - list a directory (default cwd)
     fs cp <source> <dest>           - copy a file
 
 Description

@@ -1018,14 +1018,7 @@ int vfs_closedir(struct vfs_dir *dir)
 	return dir_close(dir->dev, dir->strm);
 }
 
-/**
- * vfs_join() - Join a directory and a name into a new path
- *
- * @dir: Path of the directory
- * @name: Name within the directory
- * Return: allocated path, or NULL if out of memory
- */
-static char *vfs_join(const char *dir, const char *name)
+char *vfs_join(const char *dir, const char *name)
 {
 	int len = strlen(dir);
 	char *path;

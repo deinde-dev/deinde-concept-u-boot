@@ -261,6 +261,15 @@ enum {
 };
 
 /**
+ * enum ls_flags_t - Options for the ls command
+ *
+ * @LS_LONG: Show each entry on a line of its own, with its type and size
+ */
+enum ls_flags_t {
+	LS_LONG		= BIT(0),
+};
+
+/**
  * ls_mark() - Get the mark which shows the type of an entry
  *
  * @dent: Entry to check
@@ -355,13 +364,42 @@ static void ls_show_columns(struct alist *ents)
 }
 
 /**
+ * ls_show_long() - Show an entry on a line of its own
+ *
+ * This shows the type ('d' for a directory, 'l' for a symbolic link, '-' for
+ * a file), the size and the name, followed by the target of a link
+ *
+ * @path: VFS path of the entry, used to read a link
+ * @name: Name to show
+ * @dent: Entry to show
+ */
+static void ls_show_long(const char *path, const char *name,
+			 const struct fs_dirent *dent)
+{
+	char target[FILE_MAX_PATH_LEN];
+	char type = '-';
+
+	if (dent->type == FS_DT_DIR)
+		type = 'd';
+	else if (dent->type == FS_DT_LNK)
+		type = 'l';
+	printf("%c %10llu %s", type, dent->size, name);
+	if (dent->type == FS_DT_LNK &&
+	    vfs_readlink(path, target, sizeof(target)) >= 0)
+		printf(" -> %s", target);
+	printf("\n");
+}
+
+/**
  * ls_path() - List a directory, or show a file
  *
  * @path: VFS path to list
+ * @flags: Options to use (enum ls_flags_t)
  * Return: 0 if OK, -ve on error
  */
-static int ls_path(const char *path)
+static int ls_path(const char *path, uint flags)
 {
+	const struct fs_dirent *ent;
 	struct fs_dirent dent;
 	struct alist ents;
 	int ret;
@@ -370,26 +408,50 @@ static int ls_path(const char *path)
 	if (ret)
 		return ret;
 	if (dent.type != FS_DT_DIR) {
-		printf("%s%s\n", path, ls_mark(&dent));
+		if (flags & LS_LONG)
+			ls_show_long(path, path, &dent);
+		else
+			printf("%s%s\n", path, ls_mark(&dent));
 		return 0;
 	}
 
 	ret = ls_read_dir(path, &ents);
 	if (ret)
 		return ret;
-	ls_show_columns(&ents);
+	if (flags & LS_LONG) {
+		alist_for_each(ent, &ents) {
+			char *full = vfs_join(path, ent->name);
+
+			if (!full) {
+				ret = -ENOMEM;
+				break;
+			}
+			ls_show_long(full, ent->name, ent);
+			free(full);
+		}
+	} else {
+		ls_show_columns(&ents);
+	}
 	alist_uninit(&ents);
 
-	return 0;
+	return ret;
 }
 
 int do_vfs_ls(struct getopt_state *gs)
 {
 	const char *path;
-	int ret;
+	uint flags = 0;
+	int opt, ret;
 
-	if (getopt(gs, "+") > 0)
-		return CMD_RET_USAGE;
+	while ((opt = getopt(gs, "+l")) > 0) {
+		switch (opt) {
+		case 'l':
+			flags |= LS_LONG;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
 	ret = vfs_init();
 	if (ret)
 		return cmd_fail(ret, "Error: %dE\n", ret);
@@ -397,7 +459,7 @@ int do_vfs_ls(struct getopt_state *gs)
 	path = getopt_pop(gs);
 	if (!path)
 		path = vfs_getcwd();
-	ret = ls_path(path);
+	ret = ls_path(path, flags);
 	if (ret)
 		return cmd_fail(ret, "Cannot list '%s': %dE\n", path, ret);
 
@@ -405,11 +467,13 @@ int do_vfs_ls(struct getopt_state *gs)
 }
 
 U_BOOT_CMD_GETOPT_COMPLETE(
-	ls,	2,	1,	do_vfs_ls,
+	ls,	3,	1,	do_vfs_ls,
 	"list files in a directory (default cwd)",
-	"[<path>]\n"
+	"[-l] [<path>]\n"
 	"    - List the files in 'path' in the VFS, or show a file\n"
-	"      Directories end in '/' and symbolic links in '@'",
+	"      Directories end in '/' and symbolic links in '@'\n"
+	"      -l  Show each file on a line, with its type, size and the\n"
+	"          target of a link",
 	vfs_cmd_complete
 );
 

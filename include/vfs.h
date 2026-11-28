@@ -307,6 +307,15 @@ int vfs_unlink(const char *path);
 int vfs_unlink_recursive(const char *path);
 
 /**
+ * vfs_join() - Join a directory and a name into a new path
+ *
+ * @dir: Path of the directory
+ * @name: Name within the directory
+ * Return: allocated path, or NULL if out of memory
+ */
+char *vfs_join(const char *dir, const char *name);
+
+/**
  * vfs_rename() - Rename or move a file or directory
  *
  * Both paths must be on the same mounted filesystem.

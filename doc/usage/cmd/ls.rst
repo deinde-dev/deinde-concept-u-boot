@@ -11,7 +11,7 @@ Synopsis
 
 ::
 
-    ls [<path>]
+    ls [-l] [<path>]
     ls <interface> [<dev[:part]> [directory]]
 
 Description
@@ -28,6 +28,11 @@ ending in ``/`` and each symbolic link in ``@``. The ``.`` and ``..``
 entries are not shown. If no path is given, the current working
 directory is listed. If the path is a file rather than a directory, the
 path is shown.
+
+-l
+    Show each entry on a line of its own: its type (``d`` for a
+    directory, ``l`` for a symbolic link and ``-`` for a file), its size
+    in bytes and its name, followed by ``->`` and the target for a link.
 
 The filesystem must be mounted first using ``mount``.
 
@@ -70,9 +75,15 @@ VFS::
 
     => mount host 0:0 /mnt
     => ls /mnt
-    lost+found/     subdir/         testfile.txt
-    => ls /mnt/testfile.txt
-    /mnt/testfile.txt
+    Kbuild         lost+found/    testing
+    => ls /mnt/Kbuild
+    /mnt/Kbuild
+    => ln Kbuild /mnt/link
+    => ls -l /mnt
+    -        913 Kbuild
+    l          6 link -> Kbuild
+    d      16384 lost+found
+    -       4096 testing
 
 Legacy, here with a FAT image attached to sandbox's host device::
 

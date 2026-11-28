@@ -652,6 +652,66 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_root_files, UTF_SCAN_FDT);
 
+/* Test the ls command */
+static int dm_test_vfs_ls(struct unit_test_state *uts)
+{
+	char expect[100];
+	int i;
+
+	ut_assertok(vfs_init());
+
+	/* each column fits the longest name, with as many as fit across */
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	for (i = 0; i < 10; i++)
+		ut_assertok(run_commandf("save 1000 /file%d 5", i));
+	ut_assertok(run_command("mkdir /dir", 0));
+	ut_assertok(run_command("ln file1 /link", 0));
+	console_record_reset_enable();
+
+	ut_assertok(run_command("ls /", 0));
+	*expect = '\0';
+	strcat(expect, "dir/     ");
+	for (i = 0; i < 7; i++)
+		sprintf(expect + strlen(expect), "file%d    ", i);
+	expect[strlen(expect) - 4] = '\0';
+	ut_assert_nextline("%s", expect);
+	ut_assert_nextline("file7    file8    file9    link@");
+	ut_assert_console_end();
+
+	/* a long listing shows the type, size and target of a link */
+	ut_assertok(run_command("ls -l /", 0));
+	ut_assert_nextline("d          0 dir");
+	for (i = 0; i < 10; i++)
+		ut_assert_nextline("-          5 file%d", i);
+	ut_assert_nextline("l          5 link -> file1");
+	ut_assert_console_end();
+
+	/* a file, or a link, is shown by itself */
+	ut_assertok(run_command("ls /file3", 0));
+	ut_assert_nextline("/file3");
+	ut_assertok(run_command("ls /link", 0));
+	ut_assert_nextline("/link@");
+	ut_assertok(run_command("ls -l /link", 0));
+	ut_assert_nextline("l          5 /link -> file1");
+	ut_assert_console_end();
+
+	/* an empty directory shows nothing */
+	ut_assertok(run_command("ls /dir", 0));
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("ls /nowhere", 0));
+	ut_assert_nextline(
+		"Cannot list '/nowhere': -2: No such file or directory");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("ls -x", 0));
+	ut_assert_nextline("ls - list files in a directory (default cwd)");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_ls, UTF_SCAN_FDT);
+
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {
