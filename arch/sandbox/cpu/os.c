@@ -372,29 +372,21 @@ int os_unmap(void *buf, int size)
 int os_persistent_file(char *buf, int maxsize, const char *fname)
 {
 	const char *dirname = getenv("U_BOOT_PERSISTENT_DATA_DIR");
-	char *ptr;
-	int len;
 
-	len = strlen(fname) + (dirname ? strlen(dirname) + 1 : 0) + 1;
-	if (len > maxsize)
-		return -ENOSPC;
-
-	ptr = buf;
 	if (dirname) {
-		strcpy(ptr, dirname);
-		ptr += strlen(dirname);
-		*ptr++ = '/';
-	}
-	strcpy(ptr, fname);
+		if (snprintf(buf, maxsize, "%s/%s", dirname, fname) >= maxsize)
+			return -ENOSPC;
 
-	if (access(buf, F_OK) == 0)
-		return 0;
+		return access(buf, F_OK) ? -ENOENT : 0;
+	}
 
 	/*
-	 * If no directory was specified and the file wasn't found, try the
-	 * executable's directory with "persistent-data" appended.
+	 * With no directory given, look in the executable's directory with
+	 * "persistent-data" appended, where test.py puts the files, before
+	 * trying the filename as given. Otherwise a stale file with the same
+	 * name in the current directory hides the right one.
 	 */
-	if (!dirname) {
+	if (*fname != '/') {
 		struct sandbox_state *state = state_get_current();
 		const char *prog;
 		char *slash;
@@ -403,14 +395,18 @@ int os_persistent_file(char *buf, int maxsize, const char *fname)
 		assert(prog);
 		slash = strrchr(prog, '/');
 		if (slash) {
-			snprintf(buf, maxsize, "%.*s/persistent-data/%s",
-				 (int)(slash - prog), prog, fname);
-			if (access(buf, F_OK) == 0)
+			if (snprintf(buf, maxsize, "%.*s/persistent-data/%s",
+				     (int)(slash - prog), prog, fname) >= maxsize)
+				return -ENOSPC;
+			if (!access(buf, F_OK))
 				return 0;
 		}
 	}
 
-	return -ENOENT;
+	if (snprintf(buf, maxsize, "%s", fname) >= maxsize)
+		return -ENOSPC;
+
+	return access(buf, F_OK) ? -ENOENT : 0;
 }
 
 int os_mktemp(char *fname, off_t size)

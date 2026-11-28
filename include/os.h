@@ -167,7 +167,12 @@ int os_rename(const char *old_path, const char *new_path);
  */
 char *os_fgets(char *str, int size, int fd);
 
-/** os_persistent_fname() - Find the path to a test file
+/** os_persistent_file() - Find the path to a test file
+ *
+ * If the U_BOOT_PERSISTENT_DATA_DIR environment variable is set, the file is
+ * looked for there. Otherwise it is looked for in the persistent-data
+ * directory beside the executable, then as given, i.e. in the current directory
+ * for a relative path.
  *
  * @buf: Buffer to hold path
  * @maxsize: Maximum size of buffer
