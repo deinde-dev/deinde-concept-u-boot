@@ -240,6 +240,7 @@ config CMD_ADDRMAP
 config CMD_BDI
 	bool "bdinfo"
 	default y
+	select GETOPT
 	help
 	  Print board info
 

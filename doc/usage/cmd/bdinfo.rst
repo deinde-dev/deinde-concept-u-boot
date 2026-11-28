@@ -218,11 +218,10 @@ case the command shows its usage message.
 Configuration
 -------------
 
-The bdinfo command is available if CONFIG_CMD_BDI=y.
+The bdinfo command is available if CONFIG_CMD_BDI=y, which selects
+CONFIG_GETOPT for the option parsing.
 
-The options to bdinfo are only available if CONFIG_GETOPT=y.
-
-The ``-e`` option is additionally only available if CONFIG_NET=y.
+The ``-e`` option is only available if CONFIG_NET=y.
 
 The last three fields of the full listing are shown only if
 CONFIG_CMD_BDINFO_EXTRA=y.
