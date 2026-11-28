@@ -74,7 +74,8 @@ def setup_dm_images(config, log):
     with open(fn, 'wb') as fh:
         fh.write(data)
 
-    mmc_dev = 9
+    # This is used by test/cmd/unzip.c
+    mmc_dev = 19
     fn = os.path.join(config.persistent_data_dir, f'mmc{mmc_dev}.img')
     data = b'\x00' * (32 * 1024 * 1024)
     with open(fn, 'wb') as fh:
