@@ -146,6 +146,73 @@ static int dm_test_fs_file_write(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_fs_file_write, UTF_SCAN_FDT);
 
+/* Check whether a filesystem has a directory device for a path */
+static bool fs_has_dir(struct udevice *fsdev, const char *path)
+{
+	struct udevice *dir;
+
+	device_foreach_child(dir, fsdev) {
+		struct dir_uc_priv *uc_priv;
+
+		if (device_get_uclass_id(dir) != UCLASS_DIR)
+			continue;
+		uc_priv = dev_get_uclass_priv(dir);
+		if (uc_priv->path && !strcmp(path, uc_priv->path))
+			return true;
+	}
+
+	return false;
+}
+
+/* Test that removing or renaming a directory drops its directory device */
+static int dm_test_fs_forget_dirs(struct unit_test_state *uts)
+{
+	struct udevice *fsdev, *dir;
+
+	os_rmdir(".fs_forget1/sub");
+	os_rmdir(".fs_forget1");
+	os_rmdir(".fs_forget2/sub");
+	os_rmdir(".fs_forget2");
+
+	ut_assertok(uclass_get_device_by_name(UCLASS_FS, "hostfs", &fsdev));
+	ut_assertok(fs_mount(fsdev));
+
+	ut_assertok(fs_do_mkdir(fsdev, ".fs_forget1"));
+	ut_assertok(fs_do_mkdir(fsdev, ".fs_forget1/sub"));
+	ut_assertok(fs_lookup_dir(fsdev, ".fs_forget1", &dir));
+	ut_assertok(fs_lookup_dir(fsdev, ".fs_forget1/sub", &dir));
+
+	/* Renaming drops the directory and the one within it */
+	ut_assertok(fs_do_rename(fsdev, ".fs_forget1", ".fs_forget2"));
+	ut_assert(!fs_has_dir(fsdev, ".fs_forget1"));
+	ut_assert(!fs_has_dir(fsdev, ".fs_forget1/sub"));
+
+	ut_assertok(fs_lookup_dir(fsdev, ".fs_forget2/sub", &dir));
+	ut_assertok(fs_do_rmdir(fsdev, ".fs_forget2/sub"));
+	ut_assert(!fs_has_dir(fsdev, ".fs_forget2/sub"));
+
+	/* A directory with something mounted on it stays where it is */
+	if (IS_ENABLED(CONFIG_VFS)) {
+		struct udevice *vfs;
+
+		ut_assertok(vfs_init());
+		vfs = vfs_root();
+		ut_assertok(fs_lookup_dir(fsdev, ".fs_forget2", &dir));
+		ut_assertok(vfs_mount(vfs, dir, fsdev));
+		ut_asserteq(-EBUSY, fs_do_rename(fsdev, ".fs_forget2",
+						 ".fs_forget1"));
+		ut_asserteq(-EBUSY, fs_do_rmdir(fsdev, ".fs_forget2"));
+		ut_assert(fs_has_dir(fsdev, ".fs_forget2"));
+
+		ut_assertok(vfs_umount_all());
+		ut_assertok(fs_mount(fsdev));
+	}
+	ut_assertok(fs_do_rmdir(fsdev, ".fs_forget2"));
+
+	return 0;
+}
+DM_TEST(dm_test_fs_forget_dirs, UTF_SCAN_FDT);
+
 #if IS_ENABLED(CONFIG_VFS)
 /* Helper: resolve and compare */
 static int check_resolve(struct unit_test_state *uts, const char *cwd,
