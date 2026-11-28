@@ -70,10 +70,9 @@ int do_button(struct getopt_state *gs)
 		return list_buttons();
 
 	ret = button_get_by_label(button_label, &dev);
-	if (ret) {
-		printf("Button '%s' not found (err=%d)\n", button_label, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Button '%s' not found (err=%d)\n",
+				button_label, ret);
 
 	ret = show_button_state(dev);
 

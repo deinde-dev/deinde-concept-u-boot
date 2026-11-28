@@ -142,7 +142,13 @@ CMD_TEST(cmd_test_button_list, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);
 static int cmd_test_button_missing(struct unit_test_state *uts)
 {
 	ut_asserteq(1, run_command("button nobutton", 0));
-	ut_assert_nextline("Button 'nobutton' not found (err=%d)", -ENODEV);
+
+	/* without the messages, cmd_process() reports the error instead */
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextline("Button 'nobutton' not found (err=%d)",
+				   -ENODEV);
+	else
+		ut_assert_nextline("button: failed, err %d", -ENODEV);
 	ut_assert_console_end();
 
 	return 0;
