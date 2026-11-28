@@ -389,6 +389,21 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 		    struct disk_partition *part, const char *mountpoint);
 
 /**
+ * fs_mount_nodev() - Create and mount a filesystem which needs no device
+ *
+ * This is for a filesystem such as ramfs, which keeps its contents somewhere
+ * other than a block device. A new filesystem device is created each time and
+ * is removed again when it is unmounted.
+ *
+ * @type: Name of the filesystem driver (e.g. "ramfs")
+ * @mountpoint: Path to mount at
+ * Return: 0 if OK, -ENOENT if there is no driver of that name, -EINVAL if it
+ *	is not a filesystem, -EBUSY if something is mounted there already,
+ *	other -ve on error
+ */
+int fs_mount_nodev(const char *type, const char *mountpoint);
+
+/**
  * vfs_print_mounts() - Print all current mounts
  */
 void vfs_print_mounts(void);

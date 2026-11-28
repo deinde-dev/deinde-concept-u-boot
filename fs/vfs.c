@@ -1298,6 +1298,68 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 	return 0;
 }
 
+int fs_mount_nodev(const char *type, const char *mountpoint)
+{
+	char resolved[FILE_MAX_PATH_LEN], dev_name[30];
+	struct udevice *vfs, *mnt, *dir, *dev;
+	static int nodev_count;
+	const char *subpath;
+	struct driver *drv;
+	char *str;
+	int ret;
+
+	vfs = vfs_root();
+	if (!vfs)
+		return log_msg_ret("fni", -ENXIO);
+
+	drv = lists_driver_lookup_name(type);
+	if (!drv)
+		return log_msg_ret("fnd", -ENOENT);
+	if (drv->id != UCLASS_FS)
+		return log_msg_ret("fnu", -EINVAL);
+
+	mountpoint = vfs_path_resolve(vfs_getcwd(), mountpoint, resolved,
+				      sizeof(resolved));
+	if (!mountpoint)
+		return log_msg_ret("fnp", -ENAMETOOLONG);
+	ret = vfs_find_mount(vfs, mountpoint, &mnt, &subpath);
+	if (!ret && mnt && !*subpath)
+		return log_msg_ret("fne", -EBUSY);
+
+	snprintf(dev_name, sizeof(dev_name), "%s.%d", type, nodev_count);
+	str = strdup(dev_name);
+	if (!str)
+		return -ENOMEM;
+	ret = device_bind_with_driver_data(dm_root(), drv, str, 0,
+					   ofnode_null(), &dev);
+	if (ret) {
+		free(str);
+		return log_msg_ret("fnb", ret);
+	}
+	device_set_name_alloced(dev);
+
+	ret = device_probe(dev);
+	if (!ret)
+		ret = vfs_resolve(vfs, mountpoint, &dir);
+	if (!ret)
+		ret = vfs_mount(vfs, dir, dev);
+	if (ret) {
+		device_remove(dev, DM_REMOVE_NORMAL);
+		device_unbind(dev);
+		return log_msg_ret("fnm", ret);
+	}
+
+	/* The device exists only for this mount, so goes when it does */
+	if (!find_mount_by_target(dev, &mnt)) {
+		struct vfsmount *mnt_priv = dev_get_uclass_priv(mnt);
+
+		mnt_priv->owned = true;
+	}
+	nodev_count++;
+
+	return 0;
+}
+
 #ifdef CONFIG_AUTO_COMPLETE
 int vfs_complete(char *buf, const char *path, int maxv, char *cmdv[])
 {

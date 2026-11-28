@@ -68,6 +68,10 @@ static int mount_handler(bool all, const char *type, int argc,
 		return 0;
 	}
 
+	/* mount -t <type> <mountpoint> - a filesystem with no device */
+	if (type && argc == 1)
+		return fs_mount_nodev(type, argv[0]);
+
 	/* mount -t <type> <interface> <dev:part> <mountpoint> */
 	if (type) {
 		struct disk_partition info;
@@ -160,6 +164,8 @@ U_BOOT_CMD_GETOPT(
 	"    - Auto-detect and mount a filesystem\n"
 	"mount -t <type> <iface> <dev:part> <mountpoint>\n"
 	"    - Mount a specific filesystem type\n"
+	"mount -t <type> <mountpoint>\n"
+	"    - Mount a new filesystem which needs no device, e.g. ramfs\n"
 	"mount -a\n"
 	"    - Mount everything listed in the 'fstab' variable"
 );

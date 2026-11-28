@@ -722,6 +722,56 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_type, UTF_SCAN_FDT);
 
+/* Test mounting a new ramfs */
+static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir /mnt", 0));
+	ut_assertok(run_command("mount -t ramfs /mnt/a", 0));
+	ut_assertok(run_command("mount -t ramfs /mnt/b", 0));
+	ut_assert_console_end();
+	ut_asserteq(2, count_fs_devs("ramfs"));
+
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/b");
+	ut_assert_console_end();
+
+	/* each one is a filesystem of its own */
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /mnt/a/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("ls /mnt/a", 0));
+	ut_assert_nextline("             5 file");
+	ut_assert_console_end();
+	ut_assertok(run_command("ls /mnt/b", 0));
+	ut_assert_console_end();
+	ut_asserteq(1, run_command("mv /mnt/a/file /mnt/b/file", 0));
+	ut_assert_nextline("Error: -18: Cross-device link");
+	ut_assert_console_end();
+
+	/* a name which is not a filesystem driver, or not a driver at all */
+	ut_asserteq(1, run_command("mount -t sandbox_serial /mnt/c", 0));
+	ut_assert_nextline("mount failed: -22: Invalid argument");
+	ut_asserteq(1, run_command("mount -t nosuch /mnt/c", 0));
+	ut_assert_nextline("mount failed: -2: No such file or directory");
+	ut_asserteq(1, run_command("mount -t ramfs /mnt/a", 0));
+	ut_assert_nextline("mount failed: -16: Device or resource busy");
+	ut_assert_console_end();
+
+	/* unmounting removes the ramfs, with what is in it */
+	ut_assertok(run_command("umount /mnt/a", 0));
+	ut_assertok(run_command("umount /mnt/b", 0));
+	ut_assert_console_end();
+	ut_asserteq(0, count_fs_devs("ramfs"));
+	ut_assertok(run_command("ls /mnt/a", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_ramfs, UTF_SCAN_FDT);
+
 /* Test the failures which the mount command reports */
 static int dm_test_vfs_mount_err(struct unit_test_state *uts)
 {
