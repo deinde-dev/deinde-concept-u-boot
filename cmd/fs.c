@@ -519,66 +519,183 @@ U_BOOT_CMD_GETOPT_COMPLETE(
 
 #define COPY_BUF_SIZE	0x1000
 
-int do_cp(struct getopt_state *gs)
+/**
+ * cp_file() - Copy a file
+ *
+ * @src: VFS path of the file to copy
+ * @dst: VFS path of the copy, which is replaced if it exists
+ * @totalp: Updated with the number of bytes copied
+ * Return: 0 if OK, -ve on error
+ */
+static int cp_file(const char *src, const char *dst, long *totalp)
 {
 	struct file_uc_priv *uc_priv;
-	struct udevice *src, *dst;
+	struct udevice *sfil, *dfil;
 	char buf[COPY_BUF_SIZE];
 	loff_t remaining, pos;
-	long total = 0;
 	int ret;
 
-	if (gs->argc < 3)
-		return CMD_RET_USAGE;
-
-	ret = vfs_open_file(gs->argv[1], DIR_O_RDONLY, &src);
-	if (ret)
-		return cmd_fail(ret, "Source '%s' not found: %dE\n",
-				gs->argv[1], ret);
-
-	ret = vfs_open_file(gs->argv[2], DIR_O_WRONLY, &dst);
+	ret = vfs_open_file(src, DIR_O_RDONLY, &sfil);
 	if (ret) {
-		file_close(src);
-		return cmd_fail(ret, "Dest '%s' failed: %dE\n", gs->argv[2],
-				ret);
+		cmd_err("Cannot open '%s': %dE\n", src, ret);
+		return ret;
 	}
 
-	uc_priv = dev_get_uclass_priv(src);
-	remaining = uc_priv->size;
-	pos = 0;
+	ret = vfs_open_file(dst, DIR_O_WRONLY, &dfil);
+	if (ret) {
+		cmd_err("Cannot create '%s': %dE\n", dst, ret);
+		file_close(sfil);
+		return ret;
+	}
 
-	while (remaining > 0) {
+	uc_priv = dev_get_uclass_priv(sfil);
+	remaining = uc_priv->size;
+	for (pos = 0; remaining > 0; ) {
 		long chunk = min((loff_t)COPY_BUF_SIZE, remaining);
 		long nread, nwritten;
 
-		nread = file_read_at(src, buf, pos, chunk);
-		if (nread < 0) {
-			ret = cmd_fail(nread, "Read failed: %ldE\n", nread);
-			goto done;
-		}
-		if (!nread)
+		nread = file_read_at(sfil, buf, pos, chunk);
+		if (nread <= 0) {
+			ret = nread;
+			cmd_err("Cannot read '%s': %dE\n", src, ret);
 			break;
+		}
 
-		nwritten = file_write_at(dst, buf, pos, nread);
+		nwritten = file_write_at(dfil, buf, pos, nread);
 		if (nwritten < 0) {
-			ret = cmd_fail(nwritten, "Write failed: %ldE\n",
-				       nwritten);
-			goto done;
+			ret = nwritten;
+			cmd_err("Cannot write '%s': %dE\n", dst, ret);
+			break;
 		}
 
 		pos += nread;
 		remaining -= nread;
-		total += nwritten;
+		*totalp += nwritten;
 	}
-
-	printf("%ld bytes copied\n", total);
-	ret = CMD_RET_SUCCESS;
-
-done:
-	file_close(src);
-	file_close(dst);
+	file_close(sfil);
+	file_close(dfil);
 
 	return ret;
+}
+
+/**
+ * cp_path() - Copy a file, or a directory and what is in it
+ *
+ * @src: VFS path to copy
+ * @dst: VFS path of the copy
+ * @recursive: true to copy a directory, false to refuse
+ * @totalp: Updated with the number of bytes copied
+ * Return: 0 if OK, -ve on error
+ */
+static int cp_path(const char *src, const char *dst, bool recursive,
+		   long *totalp)
+{
+	char rsrc[FILE_MAX_PATH_LEN], rdst[FILE_MAX_PATH_LEN];
+	const struct fs_dirent *ent;
+	struct fs_dirent dent;
+	struct alist ents;
+	int len, ret;
+
+	ret = vfs_stat(src, &dent);
+	if (ret) {
+		cmd_err("Cannot open '%s': %dE\n", src, ret);
+		return ret;
+	}
+
+	/* Copying something onto itself, or into itself, would destroy it */
+	if (!vfs_path_resolve(vfs_getcwd(), src, rsrc, sizeof(rsrc)) ||
+	    !vfs_path_resolve(vfs_getcwd(), dst, rdst, sizeof(rdst)))
+		return -ENAMETOOLONG;
+	len = strlen(rsrc);
+	if (!strcmp(rsrc, rdst) ||
+	    (dent.type == FS_DT_DIR && !strncmp(rsrc, rdst, len) &&
+	     rdst[len] == '/')) {
+		cmd_err("Cannot copy '%s' to '%s'\n", src, dst);
+		return -EINVAL;
+	}
+
+	if (dent.type != FS_DT_DIR)
+		return cp_file(src, dst, totalp);
+	if (!recursive) {
+		cmd_err("Cannot copy directory '%s' without -r\n", src);
+		return -EISDIR;
+	}
+
+	ret = vfs_mkdir(dst);
+	if (ret && ret != -EEXIST) {
+		cmd_err("Cannot create '%s': %dE\n", dst, ret);
+		return ret;
+	}
+	ret = ls_read_dir(src, &ents);
+	if (ret) {
+		cmd_err("Cannot read '%s': %dE\n", src, ret);
+		return ret;
+	}
+	alist_for_each(ent, &ents) {
+		char *from = vfs_join(src, ent->name);
+		char *to = vfs_join(dst, ent->name);
+
+		ret = from && to ? cp_path(from, to, true, totalp) : -ENOMEM;
+		free(from);
+		free(to);
+		if (ret)
+			break;
+	}
+	alist_uninit(&ents);
+
+	return ret;
+}
+
+int do_cp(struct getopt_state *gs)
+{
+	struct fs_dirent dent;
+	bool recursive = false;
+	const char *dst;
+	int opt, ret, count;
+	long total = 0;
+	bool into;
+
+	while ((opt = getopt(gs, "+r")) > 0) {
+		switch (opt) {
+		case 'r':
+			recursive = true;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
+	count = gs->argc - gs->index;
+	if (count < 2)
+		return CMD_RET_USAGE;
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	/* With several sources, or a directory to copy into, use its name */
+	dst = gs->argv[gs->argc - 1];
+	into = !vfs_stat(dst, &dent) && dent.type == FS_DT_DIR;
+	if (count > 2 && !into)
+		return cmd_fail(-ENOTDIR, "Cannot copy into '%s': %dE\n", dst,
+				-ENOTDIR);
+
+	for (; gs->index < gs->argc - 1; gs->index++) {
+		const char *src = gs->argv[gs->index];
+		const char *leaf = strrchr(src, '/');
+		char *to = NULL;
+
+		if (into) {
+			to = vfs_join(dst, leaf ? leaf + 1 : src);
+			if (!to)
+				return cmd_fail(-ENOMEM, "Out of memory\n");
+		}
+		ret = cp_path(src, to ?: dst, recursive, &total);
+		free(to);
+		if (ret)
+			return cmd_err_note(ret);
+	}
+	printf("%ld bytes copied\n", total);
+
+	return CMD_RET_SUCCESS;
 }
 
 static int do_rm(struct getopt_state *gs)

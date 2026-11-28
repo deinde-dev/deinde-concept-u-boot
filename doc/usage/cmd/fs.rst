@@ -14,7 +14,7 @@ Synopsis
     fs mount [<dev> <mountpoint>]   - list or create mounts
     fs umount <mountpoint> | -a     - unmount one or all filesystems
     fs ls [-lR] [<path>...]         - list directories (default cwd)
-    fs cp <source> <dest>           - copy a file
+    fs cp [-r] <src>... <dest>      - copy files
 
 Description
 -----------
@@ -82,16 +82,23 @@ path
 fs cp
 ~~~~~
 
-Copies a file from *source* to *dest*. Both paths can be on different
-mounted filesystems, enabling cross-filesystem copies. The file is copied
-in chunks of 4KB and the number of bytes copied is reported.
+Copies a file from *src* to *dest*. The paths can be on different mounted
+filesystems, enabling cross-filesystem copies. The file is copied in
+chunks of 4KB and the total number of bytes copied is reported.
 
-source
-    Absolute or relative path to the source file
+If *dest* is a directory, each *src* is copied into it, keeping its name.
+With more than one *src*, *dest* must be a directory. Copying a file onto
+itself, or a directory into itself, is refused.
+
+-r
+    Copy a directory, along with everything in it
+
+src
+    Absolute or relative path to a file, or a directory with ``-r``
 
 dest
-    Absolute or relative path to the destination file (created if it does
-    not exist)
+    Absolute or relative path to the copy (created if it does not exist),
+    or to a directory to copy into
 
 
 Example

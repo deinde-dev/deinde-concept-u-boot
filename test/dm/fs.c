@@ -734,6 +734,57 @@ static int dm_test_vfs_ls(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_ls, UTF_SCAN_FDT);
 
+/* Test copying several files, and directories */
+static int dm_test_vfs_cp_dirs(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir -p /a/b /into", 0));
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /a/f 5", 0));
+	ut_assertok(run_command("save 1000 /a/b/g 3", 0));
+	console_record_reset_enable();
+
+	/* files go into a directory, keeping their names */
+	ut_assertok(run_command("fs cp /a/f /a/b/g /into", 0));
+	ut_assert_nextline("8 bytes copied");
+	ut_assertok(run_command("ls -l /into", 0));
+	ut_assert_nextline("-          5 f");
+	ut_assert_nextline("-          3 g");
+	ut_assert_console_end();
+
+	/* a directory needs -r, then comes with what is in it */
+	ut_asserteq(1, run_command("fs cp /a /copy", 0));
+	ut_assert_nextline("Cannot copy directory '/a' without -r");
+	ut_assert_console_end();
+	ut_assertok(run_command("fs cp -r /a /copy", 0));
+	ut_assert_nextline("8 bytes copied");
+	ut_assertok(run_command("ls -R /copy", 0));
+	ut_assert_nextline("/copy:");
+	ut_assert_nextline("b/    f");
+	ut_assert_nextline("/copy/b:");
+	ut_assert_nextline("g");
+	ut_assert_console_end();
+
+	/* several sources need a directory to go into */
+	ut_asserteq(1, run_command("fs cp /a/f /a/b/g /a/f2", 0));
+	ut_assert_nextline("Cannot copy into '/a/f2': -20: Not a directory");
+	ut_assert_console_end();
+
+	/* nothing is copied onto itself or into itself */
+	ut_asserteq(1, run_command("fs cp /a/f /a/../a/f", 0));
+	ut_assert_nextline("Cannot copy '/a/f' to '/a/../a/f'");
+	ut_asserteq(1, run_command("fs cp -r /a /a/b", 0));
+	ut_assert_nextline("Cannot copy '/a' to '/a/b/a'");
+	ut_assert_console_end();
+	ut_assertok(run_command("cat /a/f", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cp_dirs, UTF_SCAN_FDT);
+
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {
@@ -1006,21 +1057,21 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 	ut_assert_nextline(
 		"fs mount [<dev> <mountpoint>]  - list or create mounts");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* a sub-command which does not exist shows the same message */
 	ut_asserteq(1, run_command("fs nosuch", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* mount needs a mount point as well as a device */
 	ut_asserteq(1, run_command("fs mount hostfs", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* the mount point must be an absolute path */
@@ -1045,7 +1096,7 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("fs umount", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* a path which is not a mount point */
@@ -1068,45 +1119,45 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("fs cp /host/Kbuild", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* a source which is not there */
 	ut_asserteq(1, run_command("fs cp /nosuch /host/.cp_err", 0));
 	ut_assert_nextline(
-		"Source '/nosuch' not found: -2: No such file or directory");
+		"Cannot open '/nosuch': -2: No such file or directory");
 	ut_assert_console_end();
 
 	/* a destination which cannot be created */
 	ut_asserteq(1, run_command("fs cp /host/Kbuild /nodir/.cp_err", 0));
 	ut_assert_nextline(
-		"Dest '/nodir/.cp_err' failed: -2: No such file or directory");
+		"Cannot create '/nodir/.cp_err': -2: No such file or directory");
 	ut_assert_console_end();
 
-	/* only umount has an option, so the rest refuse one */
+	/* an option which a sub-command does not have */
 	ut_asserteq(1, run_command("fs mount -t ext4", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	ut_asserteq(1, run_command("fs ls -x", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	ut_asserteq(1, run_command("fs cp -x /host/Kbuild", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* umount takes -a and nothing else */
 	ut_asserteq(1, run_command("fs umount -z", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("fs umount /host", 0));
