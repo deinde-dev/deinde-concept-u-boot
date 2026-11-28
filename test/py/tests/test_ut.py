@@ -33,49 +33,58 @@ from img.localboot import setup_localboot_image
 from img.rauc import setup_rauc_image
 
 
-@pytest.mark.buildconfigspec('ut_dm')
-def test_ut_dm_init(ubman):
-    """Initialize data for ut dm tests."""
+def setup_dm_images(config, log):
+    """Create the images used by the driver-model tests
+
+    Args:
+        config (ArbitraryAttributeContainer): Configuration
+        log (multiplexed_log.Logfile): Log to write to
+    """
 
     # This is used by flash-stick@0 in test.py
-    fn = ubman.config.persistent_data_dir + '/testflash.bin'
+    fn = config.persistent_data_dir + '/testflash.bin'
     if not os.path.exists(fn):
         data = b'this is a test'
         data += b'\x00' * ((4 * 1024 * 1024) - len(data))
         with open(fn, 'wb') as fh:
             fh.write(data)
 
-    fn = ubman.config.persistent_data_dir + '/spi.bin'
+    fn = config.persistent_data_dir + '/spi.bin'
     if not os.path.exists(fn):
         data = b'\x00' * (2 * 1024 * 1024)
         with open(fn, 'wb') as fh:
             fh.write(data)
 
     # Create a file with a single partition (used by /scsi in test.dts) */
-    fn = ubman.config.persistent_data_dir + '/scsi.img'
+    fn = config.persistent_data_dir + '/scsi.img'
     if not os.path.exists(fn):
         data = b'\x00' * (2 * 1024 * 1024)
         with open(fn, 'wb') as fh:
             fh.write(data)
-        utils.run_and_log(
-            ubman, f'sfdisk {fn}', stdin=b'type=83')
+        utils.run_and_log_no_ubman(log, f'sfdisk {fn}', stdin=b'type=83')
 
     # These two are used by test/dm/host.c
-    FsHelper(ubman.config, 'ext2', 2, '2MB').mk_fs()
-    FsHelper(ubman.config, 'fat32', 1, '1MB').mk_fs()
+    FsHelper(config, 'ext2', 2, '2MB').mk_fs()
+    FsHelper(config, 'fat32', 1, '1MB').mk_fs()
 
     # This is used by test/cmd/mbr.c
     mmc_dev = 6
-    fn = os.path.join(ubman.config.persistent_data_dir, f'mmc{mmc_dev}.img')
+    fn = os.path.join(config.persistent_data_dir, f'mmc{mmc_dev}.img')
     data = b'\x00' * (12 * 1024 * 1024)
     with open(fn, 'wb') as fh:
         fh.write(data)
 
     mmc_dev = 9
-    fn = os.path.join(ubman.config.persistent_data_dir, f'mmc{mmc_dev}.img')
+    fn = os.path.join(config.persistent_data_dir, f'mmc{mmc_dev}.img')
     data = b'\x00' * (32 * 1024 * 1024)
     with open(fn, 'wb') as fh:
         fh.write(data)
+
+
+@pytest.mark.buildconfigspec('ut_dm')
+def test_ut_dm_init(ubman):
+    """Initialize data for ut dm tests."""
+    setup_dm_images(ubman.config, ubman.log)
 
 
 @pytest.mark.buildconfigspec('cmd_bootflow')
@@ -87,6 +96,10 @@ def test_ut_dm_init_bootstd(u_boot_config, u_boot_log):
         u_boot_config (ArbitraryAttributeContainer): Configuration
         u_boot_log (multiplexed_log.Logfile): Log to write to
     """
+    # Create the images for the driver-model tests too, so that this one
+    # test is enough to run all the unit tests by hand afterwards
+    setup_dm_images(u_boot_config, u_boot_log)
+
     setup_fedora_image(u_boot_config, u_boot_log, 1, 'mmc')
     setup_bls_image(u_boot_config, u_boot_log, 15, 'mmc')
     setup_bootmenu_image(u_boot_config, u_boot_log)
