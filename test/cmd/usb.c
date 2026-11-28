@@ -76,6 +76,10 @@ static int stop_usb(struct unit_test_state *uts)
 /* Test starting and stopping the bus */
 static int cmd_test_usb_base(struct unit_test_state *uts)
 {
+	/* an earlier test may have started the bus, e.g. to look for bootdevs */
+	run_command("usb stop", 0);
+	console_record_reset_enable();
+
 	/* nothing works until the bus is enumerated */
 	ut_asserteq(1, run_command("usb tree", 0));
 	ut_assert_nextline("USB is stopped. Please issue 'usb start' first.");
