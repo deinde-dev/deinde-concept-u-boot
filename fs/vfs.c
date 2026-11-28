@@ -72,15 +72,19 @@ static int canonicalise_path(char *buf)
 
 	/*
 	 * Rebuild the path from the stack. This always fits in buf since
-	 * removing . and .. components can only shorten the path.
+	 * removing . and .. components can only shorten the path. Each
+	 * component is moved towards the start of buf, perhaps overlapping
+	 * where it was, so use memmove()
 	 */
 	p = buf;
 	*p++ = '/';
 	for (int i = 0; i < depth; i++) {
+		int len = strlen(stack[i]);
+
 		if (i > 0)
 			*p++ = '/';
-		strcpy(p, stack[i]);
-		p += strlen(stack[i]);
+		memmove(p, stack[i], len);
+		p += len;
 	}
 	*p = '\0';
 

@@ -201,6 +201,15 @@ static int dm_test_vfs_path_resolve(struct unit_test_state *uts)
 	/* Trailing slash */
 	ut_assertok(check_resolve(uts, "/", "/host/", "/host"));
 
+	/*
+	 * Components which move back by less than their own length, after an
+	 * empty or '.' component
+	 */
+	ut_assertok(check_resolve(uts, "/", "/host//sub", "/host/sub"));
+	ut_assertok(check_resolve(uts, "/", "/a/./bcdef", "/a/bcdef"));
+	ut_assertok(check_resolve(uts, "/host", "./sub/./file",
+				  "/host/sub/file"));
+
 	/* Stack overflow returns NULL (path with >64 components) */
 	strcpy(buf, "/");
 	for (i = 0; i < 65; i++) {
