@@ -305,6 +305,28 @@ static int bdinfo_test_full(struct unit_test_state *uts)
 }
 BDINFO_TEST(bdinfo_test_full, UTF_CONSOLE);
 
+/* Check the usage message, which every bad argument shows */
+static int bdinfo_check_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextlinen("bdinfo - print Board Info structure");
+	ut_assert_nextline_empty();
+	ut_assert_nextlinen("Usage:");
+	ut_assert_nextlinen("bdinfo");
+	if (IS_ENABLED(CONFIG_GETOPT))
+		ut_assert_nextlinen("bdinfo -a");
+	ut_assert_nextlinen("  - print all Board Info structure");
+	if (IS_ENABLED(CONFIG_GETOPT)) {
+		if (IS_ENABLED(CONFIG_NET)) {
+			ut_assert_nextlinen("bdinfo -e");
+			ut_assert_nextlinen("  - print Board Info related to network");
+		}
+		ut_assert_nextlinen("bdinfo -m");
+		ut_assert_nextlinen("  - print Board Info related to DRAM");
+	}
+
+	return 0;
+}
+
 static int bdinfo_test_help(struct unit_test_state *uts)
 {
 	/* Test BDINFO unknown option help text print */
@@ -313,27 +335,31 @@ static int bdinfo_test_help(struct unit_test_state *uts)
 		ut_assertok(bdinfo_test_all(uts));
 	} else {
 		ut_asserteq(1, run_commandf("bdinfo -h"));
-		ut_assert_nextlinen("bdinfo - print Board Info structure");
-		ut_assert_nextline_empty();
-		ut_assert_nextlinen("Usage:");
-		ut_assert_nextlinen("bdinfo");
-		if (IS_ENABLED(CONFIG_GETOPT))
-			ut_assert_nextlinen("bdinfo -a");
-		ut_assert_nextlinen("  - print all Board Info structure");
-		if (IS_ENABLED(CONFIG_GETOPT)) {
-			if (IS_ENABLED(CONFIG_NET)) {
-				ut_assert_nextlinen("bdinfo -e");
-				ut_assert_nextlinen("  - print Board Info related to network");
-			}
-			ut_assert_nextlinen("bdinfo -m");
-			ut_assert_nextlinen("  - print Board Info related to DRAM");
-		}
+		ut_assertok(bdinfo_check_usage(uts));
 	}
 	ut_assert_console_end();
 
 	return 0;
 }
 BDINFO_TEST(bdinfo_test_help, UTF_CONSOLE);
+
+/* Check that an argument which is not an option shows the usage message */
+static int bdinfo_test_arg(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_GETOPT))
+		return -EAGAIN;
+
+	ut_asserteq(1, run_commandf("bdinfo xyz"));
+	ut_assertok(bdinfo_check_usage(uts));
+
+	/* The command takes one argument at most, so two show it as well */
+	ut_asserteq(1, run_commandf("bdinfo -m extra"));
+	ut_assertok(bdinfo_check_usage(uts));
+	ut_assert_console_end();
+
+	return 0;
+}
+BDINFO_TEST(bdinfo_test_arg, UTF_CONSOLE);
 
 static int bdinfo_test_memory(struct unit_test_state *uts)
 {
