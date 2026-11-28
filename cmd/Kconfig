@@ -214,6 +214,7 @@ config CMD_ACPI
 config CMD_ADDR_FIND
         bool "addr_find"
         default y if SANDBOX || EFI_APP
+	select GETOPT
 	help
 	  This command searches for an unused region of address space
 	  sufficiently large to hold a file. If successful, it sets the
