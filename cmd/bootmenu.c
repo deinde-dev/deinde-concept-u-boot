@@ -10,6 +10,7 @@
 #include <efi_config.h>
 #include <efi_variable.h>
 #include <env.h>
+#include <getopt.h>
 #include <log.h>
 #include <menu.h>
 #include <watchdog.h>
@@ -675,25 +676,32 @@ int menu_show(int bootdelay)
 }
 #endif
 
-int do_bootmenu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_bootmenu(struct getopt_state *gs)
 {
-	char *delay_str = NULL;
+	const char *delay_str = NULL;
 	int delay = 10;
 	int uefi = 0;
+	int opt;
 
 #if defined(CONFIG_BOOTDELAY) && (CONFIG_BOOTDELAY >= 0)
 	delay = CONFIG_BOOTDELAY;
 #endif
 
-	if (argc >= 2) {
-		if (!strcmp("-e", argv[1])) {
+	while ((opt = getopt(gs, "+e")) > 0) {
+		switch (opt) {
+		case 'e':
 			uefi = 1;
-			--argc;
-			++argv;
+			break;
+		default:
+			return CMD_RET_USAGE;
 		}
 	}
-	if (argc >= 2)
-		delay_str = argv[1];
+
+	delay_str = getopt_pop(gs);
+
+	/* a stray argument would otherwise be ignored */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index != gs->argc)
+		return CMD_RET_USAGE;
 
 	if (!delay_str)
 		delay_str = env_get("bootmenu_delay");
@@ -705,7 +713,7 @@ int do_bootmenu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	bootmenu, 3, 1, do_bootmenu,
 	"ANSI terminal bootmenu",
 	"[-e] [delay]\n"

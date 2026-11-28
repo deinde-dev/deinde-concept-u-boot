@@ -186,6 +186,45 @@ static int cmd_test_bootmenu_missing(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_bootmenu_missing, UTF_CONSOLE);
 
+/**
+ * expect_usage() - Check that a command line shows the usage message
+ *
+ * @uts: Test state
+ * @cmd: Command line to run
+ */
+static int expect_usage(struct unit_test_state *uts, const char *cmd)
+{
+	ut_asserteq(1, run_command(cmd, 0));
+	ut_assert_nextline("bootmenu - ANSI terminal bootmenu");
+	ut_assert_nextline_empty();
+
+	/* the rest of the message is there only where the long help is */
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+		ut_assert_nextline("bootmenu [-e] [delay]");
+		ut_assert_nextline("-e    - show UEFI entries");
+		ut_assert_nextline(
+			"delay - show ANSI terminal bootmenu with autoboot delay");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test the command lines which show the usage message */
+static int cmd_test_bootmenu_usage(struct unit_test_state *uts)
+{
+	/* -e is the only option the command has */
+	ut_assertok(expect_usage(uts, "bootmenu -x"));
+
+	/* a stray argument is refused only with CONFIG_CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assertok(expect_usage(uts, "bootmenu 0 extra"));
+
+	return 0;
+}
+CMD_TEST(cmd_test_bootmenu_usage, UTF_CONSOLE);
+
 /* Test the message an entry with no command gives */
 static int cmd_test_bootmenu_invalid(struct unit_test_state *uts)
 {
