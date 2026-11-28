@@ -24,7 +24,7 @@ status of a button with name 'button1' you would issue the command
 
     button button1
 
-The status of the button is both written to the console as *ON* or *OFF* and
+The status of the button is both written to the console as *on* or *off* and
 set in the return value variable *$?* as 0 (true) or 1 (false). To retrieve
 the status of a button with name *button1* and to write it to environment
 variable *status1* you would execute the commands
@@ -40,8 +40,41 @@ A list of all available buttons and their status can be displayed using
 
     button list
 
-If a button device has not been probed yet, its status will be shown as
-*<inactive>* in the list.
+A button appears in the list only if it has a label, which is read from the
+*label* property of its devicetree node. The list does not probe anything, so
+a button which nothing has asked for yet has its status shown as *<inactive>*.
+Asking for the status of a button probes it, so the list shows that button's
+status from then on.
+
+Examples
+--------
+
+This shows the five buttons of the sandbox devicetree, two of them driven by
+GPIOs and three by an ADC. None has been probed, so none has a status to
+show. Asking for the status of *button1* probes it, after which the list has
+its status too::
+
+    => button list
+    button1         <inactive>
+    button2         <inactive>
+    button3         <inactive>
+    button4         <inactive>
+    button5         <inactive>
+    => button button1
+    off
+    => echo $?
+    1
+    => button list
+    button1         off
+    button2         <inactive>
+    button3         <inactive>
+    button4         <inactive>
+    button5         <inactive>
+
+A label which no button has is reported::
+
+    => button button9
+    Button 'button9' not found (err=-19)
 
 Configuration
 -------------
@@ -55,11 +88,11 @@ Return value
 The variable *$?* takes the following values
 
 +---+-----------------------------+
-| 0 | ON, the button is pressed   |
+| 0 | on, the button is pressed   |
 +---+-----------------------------+
-| 1 | OFF, the button is released |
+| 1 | off, the button is released |
 +---+-----------------------------+
-| 0 | button list was shown       |
+| 0 | the list is shown           |
 +---+-----------------------------+
 | 1 | button not found            |
 +---+-----------------------------+
