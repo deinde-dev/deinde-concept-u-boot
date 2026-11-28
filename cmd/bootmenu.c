@@ -214,7 +214,7 @@ static int prepare_bootmenu_entry(struct bootmenu_data *menu,
 		/* bootmenu_[num] format is "[title]=[commands]" */
 		sep = strchr(option, '=');
 		if (!sep) {
-			printf("Invalid bootmenu entry: %s\n", option);
+			cmd_err("Invalid bootmenu entry: %s\n", option);
 			break;
 		}
 
@@ -460,7 +460,8 @@ static struct bootmenu_data *bootmenu_create(int uefi, int delay)
 	menu->count = i;
 
 	if ((menu->active >= menu->count)||(menu->active < 0)) { //ensure active menuitem is inside menu
-		printf("active menuitem (%d) is outside menu (0..%d)\n",menu->active,menu->count-1);
+		cmd_err("active menuitem (%d) is outside menu (0..%d)\n",
+			menu->active, menu->count - 1);
 		menu->active=0;
 	}
 
@@ -547,12 +548,12 @@ static enum bootmenu_ret bootmenu_show(int uefi, int delay)
 	if (delay == 0) {
 		option = bootmenu_getoption(0);
 		if (!option) {
-			puts("bootmenu option 0 was not found\n");
+			cmd_err("bootmenu option 0 was not found\n");
 			return BOOTMENU_RET_FAIL;
 		}
 		sep = strchr(option, '=');
 		if (!sep) {
-			puts("bootmenu option 0 is invalid\n");
+			cmd_err("bootmenu option 0 is invalid\n");
 			return BOOTMENU_RET_FAIL;
 		}
 		cmd_ret = run_command(sep + 1, 0);
