@@ -121,14 +121,10 @@ static int fs_test_vfs_ls_norun(struct unit_test_state *uts)
 
 	ut_assertok(run_command("ls /mnt", 0));
 	if (!vfs_is_fat()) {
-		ut_assert_nextline("DIR          0 .");
-		ut_assert_nextline("DIR          0 ..");
-		ut_assert_nextline("DIR          0 lost+found");
-		ut_assert_nextline("DIR          0 subdir");
-		ut_assert_nextline("            12 testfile.txt");
+		ut_assert_nextline("%-16s%-16s%s", "lost+found/", "subdir/",
+				   "testfile.txt");
 	} else {
-		ut_assert_nextline("DIR          0 subdir");
-		ut_assert_nextline("            12 testfile.txt");
+		ut_assert_nextline("%-16s%s", "subdir/", "testfile.txt");
 	}
 	ut_assert_console_end();
 
@@ -535,14 +531,10 @@ static int fs_test_vfs_cd_norun(struct unit_test_state *uts)
 	/* ls without path should list cwd */
 	ut_assertok(run_command("ls", 0));
 	if (!vfs_is_fat()) {
-		ut_assert_nextline("DIR          0 .");
-		ut_assert_nextline("DIR          0 ..");
-		ut_assert_nextline("DIR          0 lost+found");
-		ut_assert_nextline("DIR          0 subdir");
-		ut_assert_nextline("            12 testfile.txt");
+		ut_assert_nextline("%-16s%-16s%s", "lost+found/", "subdir/",
+				   "testfile.txt");
 	} else {
-		ut_assert_nextline("DIR          0 subdir");
-		ut_assert_nextline("            12 testfile.txt");
+		ut_assert_nextline("%-16s%s", "subdir/", "testfile.txt");
 	}
 	ut_assert_console_end();
 

@@ -189,17 +189,6 @@ bool vfs_is_mount_point(struct udevice *dir);
 void vfs_print_mounts(void);
 
 /**
- * vfs_ls() - List directory contents
- *
- * Resolves the path through the mount table and lists directory entries
- * using dir_open(), dir_read() and dir_close().
- *
- * @path: Absolute path to list, or "/" for root
- * Return: 0 if OK, -ve on error
- */
-int vfs_ls(const char *path);
-
-/**
  * struct vfs_dir - A directory which is open for reading its entries
  *
  * This is set up by vfs_opendir() and must be passed to vfs_closedir() when
@@ -426,6 +415,17 @@ void vfs_print_df(void);
  * Return: CMD_RET_... value
  */
 int do_cp(struct getopt_state *gs);
+
+/**
+ * do_vfs_ls() - List a directory, or show a file
+ *
+ * Implements the 'ls' command and the 'fs ls' subcommand. Defined in
+ * cmd/fs.c, declared here so that cmd/vfs.c can reference it.
+ *
+ * @gs: getopt state, holding the path to list
+ * Return: CMD_RET_... value
+ */
+int do_vfs_ls(struct getopt_state *gs);
 
 #ifdef CONFIG_AUTO_COMPLETE
 /**

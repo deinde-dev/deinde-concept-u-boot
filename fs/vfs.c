@@ -23,7 +23,6 @@
 #include <fs_legacy.h>
 #include <malloc.h>
 #include <part.h>
-#include <sort.h>
 #include <vfs.h>
 #include "vfs_internal.h"
 #include <dm/device-internal.h>
@@ -986,14 +985,6 @@ int vfs_stat(const char *path, struct fs_dirent *dent)
 	return log_msg_ret("vsn", -ENOENT);
 }
 
-static int dirent_cmp(const void *a, const void *b)
-{
-	const struct fs_dirent *da = a;
-	const struct fs_dirent *db = b;
-
-	return strcmp(da->name, db->name);
-}
-
 int vfs_opendir(const char *path, struct vfs_dir *dir)
 {
 	char resolved[FILE_MAX_PATH_LEN];
@@ -1133,56 +1124,6 @@ int vfs_mkdir_parents(const char *path)
 	free(copy);
 	if (ret)
 		return log_msg_ret("vpm", ret);
-
-	return 0;
-}
-
-int vfs_ls(const char *path)
-{
-	struct fs_dirent *entries;
-	struct fs_dirent dent;
-	struct vfs_dir dir;
-	int count = 0;
-	int max = 64;
-	int ret, i;
-
-	ret = vfs_opendir(path, &dir);
-	if (ret)
-		return ret;
-
-	entries = malloc(max * sizeof(*entries));
-	if (!entries) {
-		vfs_closedir(&dir);
-		return -ENOMEM;
-	}
-
-	while (!vfs_readdir(&dir, &dent)) {
-		if (count == max) {
-			struct fs_dirent *tmp;
-
-			max *= 2;
-			tmp = realloc(entries, max * sizeof(*entries));
-			if (!tmp) {
-				free(entries);
-				vfs_closedir(&dir);
-				return -ENOMEM;
-			}
-			entries = tmp;
-		}
-		entries[count++] = dent;
-	}
-	vfs_closedir(&dir);
-
-	qsort(entries, count, sizeof(*entries), dirent_cmp);
-
-	for (i = 0; i < count; i++) {
-		if (entries[i].type == FS_DT_DIR)
-			printf("DIR %10u %s\n", 0, entries[i].name);
-		else
-			printf("    %10llu %s\n", entries[i].size,
-			       entries[i].name);
-	}
-	free(entries);
 
 	return 0;
 }

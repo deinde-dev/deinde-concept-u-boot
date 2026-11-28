@@ -596,8 +596,7 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("DIR          0 tmp");
-	ut_assert_nextline("             5 top");
+	ut_assert_nextline("tmp/    top");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("cat /tmp/sub/file", 0));
@@ -614,8 +613,7 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assertok(run_command("cd /tmp; pwd", 0));
 	ut_assert_nextline("/tmp");
 	ut_assertok(run_command("ls", 0));
-	ut_assert_nextline("DIR          0 sub");
-	ut_assert_nextline("             5 top");
+	ut_assert_nextline("sub/    top");
 	ut_assert_console_end();
 	ut_assertok(run_command("cd /", 0));
 
@@ -792,7 +790,7 @@ static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 	ut_assertok(run_command("save 1000 /mnt/a/file 5", 0));
 	ut_assert_nextline("5 bytes written");
 	ut_assertok(run_command("ls /mnt/a", 0));
-	ut_assert_nextline("             5 file");
+	ut_assert_nextline("file");
 	ut_assert_console_end();
 	ut_assertok(run_command("ls /mnt/b", 0));
 	ut_assert_console_end();
@@ -883,12 +881,12 @@ static int dm_test_vfs_cmd(struct unit_test_state *uts)
 
 	/* Root should show the "host" mount point */
 	ut_assertok(run_command("fs ls /", 0));
-	ut_assert_nextline("DIR %10u host", 0);
+	ut_assert_nextline("host/");
 	ut_assert_console_end();
 
 	/* Listing /host should show sandbox directory contents */
 	ut_assertok(run_command("fs ls /host", 0));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assert_skip_to_linen("Kbuild");
 	console_record_reset_enable();
 
 	/* Unmount */
@@ -975,12 +973,13 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 
 	/* ls on a path which is not there */
 	ut_asserteq(1, run_command("fs ls /nosuch", 0));
-	ut_assert_nextline("fs ls failed: -2: No such file or directory");
+	ut_assert_nextline(
+		"Cannot list '/nosuch': -2: No such file or directory");
 	ut_assert_console_end();
 
 	/* ls on a file rather than a directory */
-	ut_asserteq(1, run_command("fs ls /host/Kbuild", 0));
-	ut_assert_nextline("fs ls failed: -20: Not a directory");
+	ut_assertok(run_command("fs ls /host/Kbuild", 0));
+	ut_assert_nextline("/host/Kbuild");
 	ut_assert_console_end();
 
 	/* cp needs both paths */
@@ -1056,10 +1055,10 @@ static int dm_test_vfs_cwd(struct unit_test_state *uts)
 	ut_assertok(vfs_chdir("/host"));
 	ut_asserteq_str("/host", vfs_getcwd());
 
-	/* ls with NULL should list cwd (i.e. /host) */
+	/* ls with no path lists cwd (i.e. /host) */
 	console_record_reset_enable();
-	ut_assertok(vfs_ls(NULL));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assertok(run_command("ls", 0));
+	ut_assert_skip_to_linen("Kbuild");
 	console_record_reset_enable();
 
 	/* cd back to root */
@@ -1101,8 +1100,7 @@ static int dm_test_vfs_umount_all(struct unit_test_state *uts)
 
 	/* Verify both mounts are there */
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("DIR %10u host", 0);
-	ut_assert_nextline("DIR %10u other", 0);
+	ut_assert_nextline("host/     other/");
 	ut_assert_console_end();
 
 	/* Unmount all */
@@ -1194,7 +1192,7 @@ static int dm_test_vfs_cd(struct unit_test_state *uts)
 
 	/* ls without a path should list cwd */
 	ut_assertok(run_command("ls", 0));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assert_skip_to_linen("Kbuild");
 	console_record_reset_enable();
 
 	/* Test relative file access from cwd */
@@ -1330,7 +1328,7 @@ static int dm_test_vfs_path(struct unit_test_state *uts)
 
 	/* ls a nested subdirectory */
 	ut_assertok(run_command("ls /host/arch", 0));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assert_skip_to_linen("arm/");
 	console_record_reset_enable();
 
 	ut_assertok(run_command("umount /host", 0));
@@ -1941,7 +1939,7 @@ static int dm_test_vfs_fstab(struct unit_test_state *uts)
 
 	/* Verify mount worked */
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("DIR %10u host", 0);
+	ut_assert_nextline("host/");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("umount /host", 0));

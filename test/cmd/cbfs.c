@@ -576,9 +576,8 @@ static int cmd_test_cbfs_vfs(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	ut_assertok(run_command("ls /cbfs", 0));
-	ut_assert_skip_to_line("%14d %s", HELLO_SIZE, "hello");
-	ut_assert_nextline("%14d %s", UBOOT_SIZE, "u-boot");
-	console_record_reset();
+	ut_assert_nextline("hello     u-boot");
+	ut_assert_console_end();
 
 	/* size finds a file through the VFS too */
 	ut_assertok(run_command("size /cbfs/hello", 0));

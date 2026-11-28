@@ -8,6 +8,7 @@
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
+#include <alist.h>
 #include <blk.h>
 #include <command.h>
 #include <dm.h>
@@ -19,6 +20,7 @@
 #include <malloc.h>
 #include <mapmem.h>
 #include <part.h>
+#include <sort.h>
 #include <vfs.h>
 #include <dm/uclass.h>
 
@@ -253,26 +255,161 @@ U_BOOT_CMD_NOOPTS(
 	"\n    - Print the current VFS working directory"
 );
 
-static int do_ls(struct cmd_tbl *cmdtp, int flag, int argc,
-		 char *const argv[])
+enum {
+	/* Width of the listing, in characters */
+	LS_WIDTH	= 80,
+};
+
+/**
+ * ls_mark() - Get the mark which shows the type of an entry
+ *
+ * @dent: Entry to check
+ * Return: "/" for a directory, "@" for a symbolic link, otherwise ""
+ */
+static const char *ls_mark(const struct fs_dirent *dent)
 {
-	const char *path = argc >= 2 ? argv[1] : NULL;
+	if (dent->type == FS_DT_DIR)
+		return "/";
+	if (dent->type == FS_DT_LNK)
+		return "@";
+
+	return "";
+}
+
+static int ls_cmp(const void *a, const void *b)
+{
+	const struct fs_dirent *da = a, *db = b;
+
+	return strcmp(da->name, db->name);
+}
+
+/**
+ * ls_read_dir() - Read the entries of a directory, sorted by name
+ *
+ * The '.' and '..' entries are left out
+ *
+ * @path: VFS path of the directory
+ * @ents: Returns the entries, as an alist of struct fs_dirent, which the
+ *	caller must uninit
+ * Return: 0 if OK, -ve on error
+ */
+static int ls_read_dir(const char *path, struct alist *ents)
+{
+	struct fs_dirent dent;
+	struct vfs_dir dir;
 	int ret;
 
-	ret = vfs_ls(path);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
+	alist_init_struct(ents, struct fs_dirent);
+	ret = vfs_opendir(path, &dir);
+	if (ret)
+		return ret;
+	while (!vfs_readdir(&dir, &dent)) {
+		if (!strcmp(dent.name, ".") || !strcmp(dent.name, ".."))
+			continue;
+		if (!alist_add(ents, dent)) {
+			ret = -ENOMEM;
+			break;
+		}
 	}
+	vfs_closedir(&dir);
+	if (ret) {
+		alist_uninit(ents);
+		return ret;
+	}
+	qsort(ents->data, ents->count, sizeof(struct fs_dirent), ls_cmp);
+
+	return 0;
+}
+
+/**
+ * ls_show_columns() - Show the names of some entries in columns
+ *
+ * Each column is wide enough for the longest name, with a gap, and as many
+ * fit across the listing as possible. Entries go across, then down.
+ *
+ * @ents: Entries to show, as an alist of struct fs_dirent
+ */
+static void ls_show_columns(struct alist *ents)
+{
+	const struct fs_dirent *dent;
+	int width = 0, num, i = 0;
+
+	alist_for_each(dent, ents) {
+		int len = strlen(dent->name) + strlen(ls_mark(dent)) + 4;
+
+		width = max(width, len);
+	}
+	num = max(LS_WIDTH / (width + 1), 1);
+
+	alist_for_each(dent, ents) {
+		char name[FS_DIRENT_NAME_LEN + 2];
+		bool eol = i % num == num - 1 || i == ents->count - 1;
+
+		snprintf(name, sizeof(name), "%s%s", dent->name, ls_mark(dent));
+		if (eol)
+			printf("%s\n", name);
+		else
+			printf("%-*s", width, name);
+		i++;
+	}
+}
+
+/**
+ * ls_path() - List a directory, or show a file
+ *
+ * @path: VFS path to list
+ * Return: 0 if OK, -ve on error
+ */
+static int ls_path(const char *path)
+{
+	struct fs_dirent dent;
+	struct alist ents;
+	int ret;
+
+	ret = vfs_stat(path, &dent);
+	if (ret)
+		return ret;
+	if (dent.type != FS_DT_DIR) {
+		printf("%s%s\n", path, ls_mark(&dent));
+		return 0;
+	}
+
+	ret = ls_read_dir(path, &ents);
+	if (ret)
+		return ret;
+	ls_show_columns(&ents);
+	alist_uninit(&ents);
+
+	return 0;
+}
+
+int do_vfs_ls(struct getopt_state *gs)
+{
+	const char *path;
+	int ret;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	path = getopt_pop(gs);
+	if (!path)
+		path = vfs_getcwd();
+	ret = ls_path(path);
+	if (ret)
+		return cmd_fail(ret, "Cannot list '%s': %dE\n", path, ret);
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
-	ls,	2,	1,	do_ls,
+U_BOOT_CMD_GETOPT_COMPLETE(
+	ls,	2,	1,	do_vfs_ls,
 	"list files in a directory (default cwd)",
 	"[<path>]\n"
-	"    - List files at 'path' in the VFS (default cwd)",
+	"    - List the files in 'path' in the VFS, or show a file\n"
+	"      Directories end in '/' and symbolic links in '@'",
 	vfs_cmd_complete
 );
 

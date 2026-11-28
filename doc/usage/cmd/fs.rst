@@ -13,7 +13,7 @@ Synopsis
 
     fs mount [<dev> <mountpoint>]   - list or create mounts
     fs umount <mountpoint> | -a     - unmount one or all filesystems
-    fs ls [<path>]                  - list a directory (default /)
+    fs ls [<path>]                  - list a directory (default cwd)
     fs cp <source> <dest>           - copy a file
 
 Description
@@ -67,13 +67,12 @@ mountpoint
 fs ls
 ~~~~~
 
-Lists the contents of a directory. If no path is given, lists the root
-directory ``/``.
+Lists the contents of a directory, in the same way as :doc:`ls`. If no
+path is given, lists the current working directory.
 
-At the root level, mount points appear as directories. Within a mounted
-filesystem, actual directory entries are shown along with any child mount
-points. Each line gives ``DIR`` for a directory, the size in bytes and the
-name; the sandbox host filesystem reports no size for a directory.
+Mount points appear as directories, along with the other entries. The
+names are shown in columns, with each directory ending in ``/`` and each
+symbolic link in ``@``.
 
 path
     Path to list, absolute or relative to the current directory
@@ -104,12 +103,9 @@ Mount the sandbox host filesystem, look around in it and copy a file::
     => fs mount
     /host                hostfs
     => fs ls /
-    DIR          0 host
+    host/
     => fs ls /host/test/ulib
-    DIR          0 .
-    DIR          0 ..
-               305 Makefile
-              1400 ulib_test.c
+    Makefile       ulib_test.c
     => fs cp /host/Kbuild /host/copy
     913 bytes copied
     => fs umount /host

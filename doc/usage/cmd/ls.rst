@@ -22,12 +22,12 @@ The ls command lists the contents of a directory.
 VFS form
 ~~~~~~~~
 
-When the VFS is enabled, the first form is used. Entries are sorted
-alphabetically. If no path is given, the current working directory is
-listed.
-
-Directories are shown with the ``DIR`` prefix. Regular files show their
-size in bytes.
+When the VFS is enabled, the first form is used. The names of the
+entries are shown in columns, sorted alphabetically, with each directory
+ending in ``/`` and each symbolic link in ``@``. The ``.`` and ``..``
+entries are not shown. If no path is given, the current working
+directory is listed. If the path is a file rather than a directory, the
+path is shown.
 
 The filesystem must be mounted first using ``mount``.
 
@@ -70,10 +70,9 @@ VFS::
 
     => mount host 0:0 /mnt
     => ls /mnt
-    DIR          0 .
-    DIR          0 ..
-    DIR          0 subdir
-                12 testfile.txt
+    lost+found/     subdir/         testfile.txt
+    => ls /mnt/testfile.txt
+    /mnt/testfile.txt
 
 Legacy, here with a FAT image attached to sandbox's host device::
 
