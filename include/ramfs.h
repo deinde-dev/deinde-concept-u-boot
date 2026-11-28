@@ -12,6 +12,7 @@
 #include <linux/list.h>
 #include <linux/types.h>
 
+struct fs_statfs;
 struct udevice;
 
 /**
@@ -161,5 +162,17 @@ int ramfs_ln(struct ramfs *rfs, const char *path, const char *target);
  * Return: length of the target, -EINVAL if not a link, other -ve on error
  */
 int ramfs_readlink(struct ramfs *rfs, const char *path, char *buf, int size);
+
+/**
+ * ramfs_statfs() - Get the usage of a ramfs
+ *
+ * The space used is the size of the files and links. The total adds the space
+ * which is free in the heap, since that is all that limits the ramfs.
+ *
+ * @rfs: ramfs to check
+ * @stats: Returns the usage, in blocks of 1KiB
+ * Return: 0 if OK
+ */
+int ramfs_statfs(struct ramfs *rfs, struct fs_statfs *stats);
 
 #endif

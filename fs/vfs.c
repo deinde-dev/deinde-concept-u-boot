@@ -703,31 +703,41 @@ int vfs_open_file(const char *path, enum dir_open_flags_t oflags,
 	return 0;
 }
 
+/**
+ * print_df_entry() - Show the usage of a filesystem
+ *
+ * @path: Path which the filesystem is mounted on
+ * @fsdev: Filesystem device
+ */
+static void print_df_entry(const char *path, struct udevice *fsdev)
+{
+	struct fs_statfs stats;
+
+	if (!fs_do_statfs(fsdev, &stats)) {
+		u64 used = stats.blocks - stats.bfree;
+
+		printf("%-16s %6lu %10llu %10llu %10llu\n", path, stats.bsize,
+		       stats.blocks * stats.bsize, used * stats.bsize,
+		       stats.bfree * stats.bsize);
+	} else {
+		printf("%-16s %6s %10s %10s %10s\n", path, "-", "-", "-", "-");
+	}
+}
+
 void vfs_print_df(void)
 {
 	struct vfsmount *mnt;
 	struct udevice *dev;
 
+	/* The root holds files too */
+	print_df_entry("/", vfs_root());
+
 	vfs_foreach_mount(mnt, dev) {
 		char path[FILE_MAX_PATH_LEN];
-		struct fs_statfs stats;
-		int ret;
 
 		if (vfs_mount_path(dev, path, sizeof(path)))
 			continue;
-
-		ret = fs_do_statfs(mnt->target, &stats);
-		if (!ret) {
-			u64 used = stats.blocks - stats.bfree;
-
-			printf("%-16s %6lu %10llu %10llu %10llu\n", path,
-			       stats.bsize, stats.blocks * stats.bsize,
-			       used * stats.bsize,
-			       stats.bfree * stats.bsize);
-		} else {
-			printf("%-16s %6s %10s %10s %10s\n", path,
-			       "-", "-", "-", "-");
-		}
+		print_df_entry(path, mnt->target);
 	}
 }
 
@@ -1388,6 +1398,13 @@ int vfs_init(void)
 	return 0;
 }
 
+static int vfs_rootfs_statfs(struct udevice *dev, struct fs_statfs *stats)
+{
+	struct vfs_priv *priv = dev_get_priv(dev);
+
+	return ramfs_statfs(&priv->rfs, stats);
+}
+
 static const struct fs_ops vfs_rootfs_ops = {
 	.mount		= vfs_rootfs_mount,
 	.unmount	= vfs_rootfs_unmount,
@@ -1398,6 +1415,7 @@ static const struct fs_ops vfs_rootfs_ops = {
 	.rename		= vfs_rootfs_rename,
 	.ln		= vfs_rootfs_ln,
 	.readlink	= vfs_rootfs_readlink,
+	.statfs		= vfs_rootfs_statfs,
 };
 
 U_BOOT_DRIVER(vfs_rootfs) = {

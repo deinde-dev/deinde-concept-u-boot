@@ -17,17 +17,19 @@ Description
 -----------
 
 The df command displays filesystem usage statistics. With no arguments
-it shows all mounts. With a path, it shows the filesystem containing
-that path.
+it shows the root and then all mounts. With a path, it shows the
+filesystem containing that path.
 
 The columns are the mount point, the block size of the filesystem and
 the total, used and free space in bytes. The *Size* column repeats the
 total in units of KiB, MiB or GiB and appears only when a path is given,
 since it describes a single filesystem.
 
-Not all filesystems report their usage. ext4 provides full statistics;
-FAT and sandbox hostfs do not, so they show dashes in the listing of all
-mounts, and naming one reports that the filesystem has no such function.
+Not all filesystems report their usage. ext4, FAT and ramfs provide full
+statistics; sandbox hostfs does not, so it shows dashes in the listing of
+all mounts, and naming it reports that the filesystem has no such function.
+The root, like any ramfs, reports the space its files use, with the space
+free in the heap as the space it has left.
 
 path
     absolute or relative path within a mounted filesystem (optional)
@@ -40,6 +42,7 @@ filesystem at ``/host``::
 
     => df
     Filesystem        Blksz      Total       Used       Free  Size
+    /                  1024  133107712          0  133107712
     /mnt               4096    2097152     114688    1982464
     /host                 -          -          -          -
     => df /mnt

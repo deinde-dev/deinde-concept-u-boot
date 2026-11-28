@@ -66,6 +66,7 @@ static int dm_test_ramfs_base(struct unit_test_state *uts)
 {
 	struct fs_dir_stream *strm;
 	struct udevice *dev, *dir;
+	struct fs_statfs stats;
 	struct fs_dirent dent;
 	struct udevice *fil;
 	struct ramfs *rfs;
@@ -88,6 +89,11 @@ static int dm_test_ramfs_base(struct unit_test_state *uts)
 	ut_assertok(write_file(uts, dir, "file", "hello"));
 	ut_assertok(check_file(uts, dir, "file", "hello"));
 	ut_asserteq(5, rfs->used);
+
+	/* a partly used block counts as used */
+	ut_assertok(fs_do_statfs(dev, &stats));
+	ut_asserteq(1024, stats.bsize);
+	ut_asserteq(1, stats.blocks - stats.bfree);
 
 	/* Writing again replaces the contents */
 	ut_assertok(write_file(uts, dir, "file", "bye"));

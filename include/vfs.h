@@ -389,7 +389,7 @@ void vfs_print_mounts(void);
 /**
  * vfs_print_df() - Print filesystem usage for all mounts
  *
- * Iterates all mounts and prints statfs info for those that support it.
+ * Prints statfs info for the VFS root, then for each mount which supports it.
  * Mounts that do not support statfs are listed with dashes.
  */
 void vfs_print_df(void);

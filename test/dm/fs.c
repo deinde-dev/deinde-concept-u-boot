@@ -501,8 +501,13 @@ static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 	ut_asserteq(-ENOENT, vfs_mkdir("/nothere/tmp"));
 	ut_asserteq(-ENOENT, vfs_chdir("/nothere"));
 
-	/* the root has no statistics and is not a link */
-	ut_asserteq(-ENOSYS, vfs_statfs("/", &stats));
+	/* the root reports its usage, with nothing in it yet */
+	ut_assertok(vfs_statfs("/", &stats));
+	ut_asserteq(1024, stats.bsize);
+	ut_asserteq(stats.blocks, stats.bfree);
+	ut_assert(stats.bfree > 0);
+
+	/* and it is not a link */
 	ut_asserteq(-EINVAL, vfs_readlink("/", buf, sizeof(buf)));
 
 	/* The root must still be empty */
@@ -1833,9 +1838,10 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assert_nextlinen("/df");
 	ut_assert_console_end();
 
-	/* df with no args should list all mounts */
+	/* df with no args should list the root and then all mounts */
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
+	ut_assert_nextlinen("/                  1024");
 	ut_assert_skip_to_linen("/df");
 	console_record_reset_enable();
 
@@ -1844,6 +1850,7 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assert_console_end();
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
+	ut_assert_nextlinen("/                  1024");
 	ut_assert_nextlinen("/df");
 	ut_assert_nextline("%-16s %6s %10s %10s %10s", "/host", "-", "-", "-",
 			   "-");

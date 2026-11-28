@@ -14,6 +14,7 @@
 #include <dm.h>
 #include <file.h>
 #include <fs.h>
+#include <fs_legacy.h>
 #include <malloc.h>
 #include <ramfs.h>
 #include <linux/string.h>
@@ -24,6 +25,9 @@ enum {
 
 	/* Smallest allocation for the contents of a file */
 	RAMFS_MIN_ALLOC		= 64,
+
+	/* Block size reported by statfs() */
+	RAMFS_BLOCK_SIZE	= 1024,
 };
 
 /**
@@ -422,6 +426,21 @@ int ramfs_readlink(struct ramfs *rfs, const char *path, char *buf, int size)
 	return len;
 }
 
+int ramfs_statfs(struct ramfs *rfs, struct fs_statfs *stats)
+{
+	struct malloc_info info;
+	ulong spare = 0;
+
+	if (!malloc_get_info(&info) && info.total_bytes > info.in_use_bytes)
+		spare = info.total_bytes - info.in_use_bytes;
+	stats->bsize = RAMFS_BLOCK_SIZE;
+	stats->bfree = spare / RAMFS_BLOCK_SIZE;
+	stats->blocks = stats->bfree + DIV_ROUND_UP(rfs->used,
+						    RAMFS_BLOCK_SIZE);
+
+	return 0;
+}
+
 static ssize_t ramfs_read_iter(struct udevice *dev, struct iov_iter *iter,
 			       loff_t pos)
 {
@@ -703,6 +722,11 @@ static int ramfs_fs_readlink(struct udevice *dev, const char *path, char *buf,
 	return ramfs_readlink(dev_get_priv(dev), path, buf, size);
 }
 
+static int ramfs_fs_statfs(struct udevice *dev, struct fs_statfs *stats)
+{
+	return ramfs_statfs(dev_get_priv(dev), stats);
+}
+
 static const struct fs_ops ramfs_fs_ops = {
 	.mount		= ramfs_fs_mount,
 	.unmount	= ramfs_fs_unmount,
@@ -713,6 +737,7 @@ static const struct fs_ops ramfs_fs_ops = {
 	.rename		= ramfs_fs_rename,
 	.ln		= ramfs_fs_ln,
 	.readlink	= ramfs_fs_readlink,
+	.statfs		= ramfs_fs_statfs,
 };
 
 U_BOOT_DRIVER(ramfs) = {
