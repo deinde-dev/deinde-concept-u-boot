@@ -706,7 +706,7 @@ int do_bootmenu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 
 U_BOOT_CMD(
-	bootmenu, 2, 1, do_bootmenu,
+	bootmenu, 3, 1, do_bootmenu,
 	"ANSI terminal bootmenu",
 	"[-e] [delay]\n"
 	"-e    - show UEFI entries\n"

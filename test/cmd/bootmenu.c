@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <console.h>
+#include <efi_loader.h>
 #include <env.h>
 #include <errno.h>
 #include <malloc.h>
@@ -133,6 +134,39 @@ static int cmd_test_bootmenu_result(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_bootmenu_result, UTF_CONSOLE);
+
+/* Test that the -e option can be given along with a delay */
+static int cmd_test_bootmenu_uefi(struct unit_test_state *uts)
+{
+	struct bootmenu_env save;
+
+	/* the entry below boots an 'echo', so the command must be present */
+	if (!IS_ENABLED(CONFIG_CMD_ECHO))
+		return -EAGAIN;
+
+	/*
+	 * the EFI console asks the terminal for its size, which nothing
+	 * answers here, so turn that query off
+	 */
+	if (IS_ENABLED(CONFIG_EFI_LOADER))
+		efi_console_set_ansi(false);
+
+	ut_assertok(save_env(uts, &save));
+	ut_assertok(env_set("bootmenu_0", "Boot 1. kernel=echo booting one"));
+
+	/*
+	 * with UEFI entries asked for, the command brings the EFI subsystem
+	 * up before it looks at the delay, so skip whatever that reports
+	 */
+	ut_assertok(run_command("bootmenu -e 0", 0));
+	ut_assert_skip_to_line("booting one");
+	ut_assert_console_end();
+
+	ut_assertok(restore_env(uts, &save));
+
+	return 0;
+}
+CMD_TEST(cmd_test_bootmenu_uefi, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
 
 /* Test the message a zero delay gives when there is no first entry */
 static int cmd_test_bootmenu_missing(struct unit_test_state *uts)
