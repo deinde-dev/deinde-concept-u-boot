@@ -150,11 +150,20 @@ static int ext4l_vfs_rmdir(struct udevice *dev, const char *path)
 	return ext4l_rmdir(&priv->state, path);
 }
 
+static int ext4l_vfs_readlink(struct udevice *dev, const char *path,
+			      char *buf, int size)
+{
+	struct ext4l_fs_priv *priv = dev_get_priv(dev);
+
+	return ext4l_readlink(&priv->state, path, buf, size);
+}
+
 static const struct fs_ops ext4l_vfs_ops = {
 	.mount		= ext4l_vfs_mount,
 	.unmount	= ext4l_vfs_unmount,
 	.lookup_dir	= ext4l_vfs_lookup_dir,
 	.ln		= ext4l_vfs_ln,
+	.readlink	= ext4l_vfs_readlink,
 	.rename		= ext4l_vfs_rename,
 	.statfs		= ext4l_vfs_statfs,
 	.unlink		= ext4l_vfs_unlink,

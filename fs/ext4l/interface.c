@@ -906,21 +906,22 @@ int ext4l_read_legacy(const char *filename, void *buf, loff_t offset,
 }
 
 /**
- * ext4l_resolve_file() - Resolve a file path for write operations
+ * ext4l_lookup_leaf() - Look up the last component of a path
  * @path: Path to process
  * @dir_dentryp: Returns parent directory dentry (caller must kfree)
  * @dentryp: Returns file dentry after lookup (caller must kfree)
  * @path_copyp: Returns path copy (caller must free)
  *
- * Common setup for write operations. Validates inputs, checks read-write
- * mount, parses path, resolves parent directory, creates dentries, and
- * performs lookup.
+ * Parses the path, resolves the parent directory, following any symbolic
+ * links, creates dentries and looks up the last component, which is not
+ * followed if it is a symbolic link. The dentry has no inode if there is
+ * nothing by that name.
  *
  * Return: 0 on success, negative on error
  */
-static int ext4l_resolve_file(struct ext4l_state *state, const char *path,
-			      struct dentry **dir_dentryp,
-			      struct dentry **dentryp, char **path_copyp)
+static int ext4l_lookup_leaf(struct ext4l_state *state, const char *path,
+			     struct dentry **dir_dentryp,
+			     struct dentry **dentryp, char **path_copyp)
 {
 	char *path_copy, *dir_path, *last_slash;
 	struct dentry *dir_dentry, *dentry, *result;
@@ -933,10 +934,6 @@ static int ext4l_resolve_file(struct ext4l_state *state, const char *path,
 
 	if (!path)
 		return -EINVAL;
-
-	/* Check if filesystem is mounted read-write */
-	if (state->sb->s_flags & SB_RDONLY)
-		return -EROFS;
 
 	/* Parse path to get parent directory and basename */
 	path_copy = strdup(path);
@@ -1002,6 +999,59 @@ static int ext4l_resolve_file(struct ext4l_state *state, const char *path,
 	*path_copyp = path_copy;
 
 	return 0;
+}
+
+/**
+ * ext4l_resolve_file() - Resolve a file path for write operations
+ * @path: Path to process
+ * @dir_dentryp: Returns parent directory dentry (caller must kfree)
+ * @dentryp: Returns file dentry after lookup (caller must kfree)
+ * @path_copyp: Returns path copy (caller must free)
+ *
+ * Common setup for write operations. Checks that the filesystem is mounted
+ * read-write, then looks up the file with ext4l_lookup_leaf()
+ *
+ * Return: 0 on success, negative on error
+ */
+static int ext4l_resolve_file(struct ext4l_state *state, const char *path,
+			      struct dentry **dir_dentryp,
+			      struct dentry **dentryp, char **path_copyp)
+{
+	if (!state->sb)
+		return -ENODEV;
+
+	/* Check if filesystem is mounted read-write */
+	if (state->sb->s_flags & SB_RDONLY)
+		return -EROFS;
+
+	return ext4l_lookup_leaf(state, path, dir_dentryp, dentryp,
+				 path_copyp);
+}
+
+int ext4l_readlink(struct ext4l_state *state, const char *path, char *buf,
+		   int size)
+{
+	struct dentry *dentry, *dir_dentry;
+	char *path_copy;
+	int ret;
+
+	if (size < 1)
+		return -ENOSPC;
+	ret = ext4l_lookup_leaf(state, path, &dir_dentry, &dentry, &path_copy);
+	if (ret)
+		return ret;
+
+	if (dentry->d_inode) {
+		ret = ext4l_read_symlink(dentry->d_inode, buf, size);
+		iput(dentry->d_inode);
+	} else {
+		ret = -ENOENT;
+	}
+	kfree(dentry);
+	kfree(dir_dentry);
+	free(path_copy);
+
+	return ret;
 }
 
 static int ext4l_write_file(struct dentry *dir_dentry, struct dentry *dentry,

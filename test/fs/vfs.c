@@ -563,6 +563,7 @@ static int fs_test_vfs_ext4_ln_norun(struct unit_test_state *uts)
 {
 	const char *fs_image = ut_str(VFS_ARG_IMAGE);
 	struct udevice *dev;
+	char buf[40];
 
 	ut_assertok(vfs_mount_image(uts, fs_image, &dev));
 
@@ -575,7 +576,15 @@ static int fs_test_vfs_ext4_ln_norun(struct unit_test_state *uts)
 	ut_assert_nextline("  File: link.txt");
 	ut_assert_nextline("  Size: 12");
 	ut_assert_nextline("  Type: symbolic link");
+	ut_assert_nextline("  Link: testfile.txt");
 	ut_assertok(vfs_check_stat_end(uts));
+
+	/* The target can be read back, but a file is not a link */
+	ut_asserteq(12, vfs_readlink("/mnt/link.txt", buf, sizeof(buf)));
+	ut_asserteq_str("testfile.txt", buf);
+	ut_asserteq(-EINVAL, vfs_readlink("/mnt/testfile.txt", buf,
+					  sizeof(buf)));
+	ut_asserteq(-ENOENT, vfs_readlink("/mnt/nolink", buf, sizeof(buf)));
 
 	ut_assertok(vfs_umount_image(uts, dev));
 
