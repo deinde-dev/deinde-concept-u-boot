@@ -2390,6 +2390,12 @@ static int bootflow_scan_extlinux(struct unit_test_state *uts)
 	ut_assertok(env_set("ramdisk_addr_r", "2000000"));
 	ut_assertok(env_set("fdt_addr_r", "c00000"));
 
+	/*
+	 * The console is silent while a test runs, unless sandbox has -v,
+	 * which would add console=ttynull to the command line when booting
+	 */
+	ut_assertok(env_set("silent_linux", "no"));
+
 	ut_assertok(run_command("bootflow scan", 0));
 	ut_assert_console_end();
 	ut_assertok(bootstd_get_priv(&std));
@@ -2445,6 +2451,7 @@ static int bootflow_scan_extlinux(struct unit_test_state *uts)
 	ut_asserteq_str(
 		"ro root=/dev/mmc2 rhgb quiet LANG=en_US.UTF-8 cma=192MB cma=256MB",
 		bflow->cmdline);
+	ut_assertok(env_set("silent_linux", NULL));
 
 	return 0;
 }
