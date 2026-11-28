@@ -462,6 +462,11 @@ static int sandbox_fs_rmdir(struct udevice *dev, const char *path)
 	return os_rmdir(path);
 }
 
+static int sandbox_fs_statfs(struct udevice *dev, struct fs_statfs *stats)
+{
+	return os_statfs(".", &stats->bsize, &stats->blocks, &stats->bfree);
+}
+
 static int sandbox_fs_remove(struct udevice *dev)
 {
 	return 0;
@@ -477,6 +482,7 @@ static const struct fs_ops sandbox_fs_ops = {
 	.unlink		= sandbox_fs_unlink,
 	.mkdir		= sandbox_fs_mkdir,
 	.rmdir		= sandbox_fs_rmdir,
+	.statfs		= sandbox_fs_statfs,
 };
 
 static const struct udevice_id sandbox_fs_ids[] = {

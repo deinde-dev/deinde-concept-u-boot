@@ -126,6 +126,18 @@ int os_mkdir(const char *pathname, int mode);
 int os_rmdir(const char *pathname);
 
 /**
+ * os_statfs() - Get the usage of the host filesystem holding a path
+ *
+ * @pathname:	Path of a file or directory on the filesystem
+ * @bsizep:	Returns the size of a block in bytes
+ * @blocksp:	Returns the total number of blocks
+ * @bfreep:	Returns the number of blocks available to the user
+ * Return:	0 for success, -errno on error
+ */
+int os_statfs(const char *pathname, ulong *bsizep, unsigned long long *blocksp,
+	      unsigned long long *bfreep);
+
+/**
  * os_readlink() - Read the target of a symbolic link
  *
  * @pathname:	Path of the symbolic link

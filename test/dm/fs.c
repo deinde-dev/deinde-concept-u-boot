@@ -1985,20 +1985,19 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assert_skip_to_linen("/df");
 	console_record_reset_enable();
 
-	/* a filesystem which does not report its usage shows dashes */
+	/* the host filesystem reports the usage of the host's own one */
 	ut_assertok(run_command("mount hostfs /host", 0));
 	ut_assert_console_end();
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
 	ut_assert_nextlinen("/                  1024");
 	ut_assert_nextlinen("/df");
-	ut_assert_nextline("%-16s %6s %10s %10s %10s", "/host", "-", "-", "-",
-			   "-");
+	ut_assert_nextline_regex("^/host +[0-9]+ +[0-9]+ +[0-9]+ +[0-9]+$");
 	ut_assert_console_end();
 
-	/* naming that filesystem fails, since it has no statfs function */
-	ut_asserteq(1, run_command("df /host", 0));
-	ut_assert_nextline("Error: -38: Function not implemented");
+	ut_assertok(run_command("df /host", 0));
+	ut_assert_nextline(DF_HEADER);
+	ut_assert_nextline_regex("^/host +[0-9]+ +[0-9]+ +[0-9]+ +[0-9]+  ");
 	ut_assert_console_end();
 
 	/* so does a path with no filesystem mounted behind it */

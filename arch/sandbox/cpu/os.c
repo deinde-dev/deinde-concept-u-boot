@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <sys/time.h>
 #include <sys/types.h>
 #include <linux/compiler_attributes.h>
@@ -159,6 +160,20 @@ int os_mkdir(const char *pathname, int mode)
 {
 	if (mkdir(pathname, mode))
 		return -errno;
+
+	return 0;
+}
+
+int os_statfs(const char *pathname, ulong *bsizep, unsigned long long *blocksp,
+	      unsigned long long *bfreep)
+{
+	struct statvfs st;
+
+	if (statvfs(pathname, &st))
+		return -errno;
+	*bsizep = st.f_frsize;
+	*blocksp = st.f_blocks;
+	*bfreep = st.f_bavail;
 
 	return 0;
 }
