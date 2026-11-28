@@ -403,8 +403,8 @@ static int sandbox_nvme_probe(struct udevice *dev)
 		/* keep the data with the other sandbox state where possible */
 		if (!os_persistent_file(buf, sizeof(buf), fname))
 			fname = buf;
-		ret = os_map_file(fname, OS_O_RDWR | OS_O_CREAT,
-				  (void **)&priv->buf, &priv->size);
+		ret = os_map_file(fname, OS_O_RDWR, (void **)&priv->buf,
+				  &priv->size);
 		priv->mapped = true;
 		if (ret) {
 			log_err("%s: Unable to map file '%s'\n", dev->name,

@@ -179,8 +179,8 @@ static int sandbox_mmc_probe(struct udevice *dev)
 		 */
 		if (!os_persistent_file(buf, sizeof(buf), plat->fname))
 			fname = buf;
-		ret = os_map_file(fname, OS_O_RDWR | OS_O_CREAT,
-				  (void **)&priv->buf, &priv->size);
+		ret = os_map_file(fname, OS_O_RDWR, (void **)&priv->buf,
+				  &priv->size);
 		if (ret) {
 			log_err("%s: Unable to map file '%s'\n", dev->name,
 				fname);
