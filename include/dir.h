@@ -134,7 +134,8 @@ int dir_add_probe(struct udevice *fsdev, struct driver *drv, const char *path,
  * @leaf: Filename within the directory
  * @flags: Open-mode flags to use
  * @filp: Returns the UCLASS_FILE device
- * Return: 0 if OK, -ve on error
+ * Return: 0 if OK, -ENOSYS if the directory cannot hold files, other -ve on
+ *	error
  */
 int dir_open_file(struct udevice *dev, const char *leaf,
 		  enum dir_open_flags_t oflags, struct udevice **filp);

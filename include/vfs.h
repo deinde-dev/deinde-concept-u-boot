@@ -146,18 +146,27 @@ int vfs_umount_all(void);
  *
  * Walks the mount tree from the VFS root, following mount points for
  * each path component. Returns the deepest mount and the remaining
- * subpath.
+ * subpath. A path which does not cross a mount point is in the VFS root, so
+ * @mntp is set to NULL and @subpathp to the path within the root. Whether
+ * anything exists at the path is up to the filesystem which holds it.
  *
  * @vfs: VFS root FS device
  * @path: Absolute path to resolve
- * @mntp: Returns the UCLASS_MOUNT device
+ * @mntp: Returns the UCLASS_MOUNT device, or NULL for the VFS root
  * @subpathp: Returns pointer into @path for the remaining path within the
  *	mounted filesystem
- * Return: 0 if OK (with @mntp set to NULL if path is the VFS root),
- *	-ENOENT if no mount covers this path
+ * Return: 0 if OK, -ve on error
  */
 int vfs_find_mount(struct udevice *vfs, const char *path,
 		   struct udevice **mntp, const char **subpathp);
+
+/**
+ * vfs_mount_target() - Get the filesystem which a mount gives access to
+ *
+ * @mnt: UCLASS_MOUNT device, or NULL for the VFS root
+ * Return: UCLASS_FS device: the mounted filesystem, or the VFS root
+ */
+struct udevice *vfs_mount_target(struct udevice *mnt);
 
 /**
  * vfs_is_mount_point() - Check whether a directory is a mount point

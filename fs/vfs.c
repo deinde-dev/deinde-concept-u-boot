@@ -397,19 +397,22 @@ int vfs_find_mount(struct udevice *vfs, const char *path, struct udevice **mntp,
 	if (*p == '/')
 		p++;
 
+	/* With no mount on the way, the path is in the VFS root */
 	walk_path(p, vfs, &best, subpathp);
-
-	if (!best) {
-		if (!*p) {
-			*mntp = NULL;
-			return 0;
-		}
-		return log_msg_ret("vfn", -ENOENT);
-	}
-
 	*mntp = best;
 
 	return 0;
+}
+
+struct udevice *vfs_mount_target(struct udevice *mnt)
+{
+	struct vfsmount *mnt_priv;
+
+	if (!mnt)
+		return vfs_root();
+	mnt_priv = dev_get_uclass_priv(mnt);
+
+	return mnt_priv->target;
 }
 
 /**
@@ -455,9 +458,8 @@ static int vfs_resolve_dir(const char *path, struct udevice **dirp,
 			   char **leafp)
 {
 	char resolved[FILE_MAX_PATH_LEN];
-	struct udevice *mnt;
-	struct vfsmount *mnt_priv;
 	const char *subpath, *dirpart, *leaf;
+	struct udevice *mnt;
 	char *sub;
 	int ret;
 
@@ -465,11 +467,6 @@ static int vfs_resolve_dir(const char *path, struct udevice **dirp,
 				sizeof(resolved), &mnt, &subpath);
 	if (ret)
 		return log_msg_ret("vdm", ret);
-
-	if (!mnt)
-		return log_msg_ret("vdr", -ENOENT);
-
-	mnt_priv = dev_get_uclass_priv(mnt);
 
 	/*
 	 * Split in place - subpath points into resolved[], so we can
@@ -479,7 +476,7 @@ static int vfs_resolve_dir(const char *path, struct udevice **dirp,
 	sub = (char *)subpath;
 	fs_split_path_inplace(sub, &dirpart, &leaf);
 
-	ret = fs_lookup_dir(mnt_priv->target, dirpart, dirp);
+	ret = fs_lookup_dir(vfs_mount_target(mnt), dirpart, dirp);
 	if (ret)
 		return log_msg_ret("vdd", ret);
 
@@ -681,7 +678,6 @@ void vfs_print_df(void)
 static int vfs_find_fs(const char *path, char *resolved, struct udevice **fsp,
 		       const char **subpathp)
 {
-	struct vfsmount *mnt_priv;
 	struct udevice *vfs, *mnt;
 	int ret;
 
@@ -697,9 +693,7 @@ static int vfs_find_fs(const char *path, char *resolved, struct udevice **fsp,
 	ret = vfs_find_mount(vfs, path, &mnt, subpathp);
 	if (ret)
 		return log_msg_ret("vfm", ret);
-
-	mnt_priv = dev_get_uclass_priv(mnt);
-	*fsp = mnt_priv->target;
+	*fsp = vfs_mount_target(mnt);
 
 	return 0;
 }
@@ -724,7 +718,6 @@ int vfs_rename(const char *old_path, const char *new_path)
 	char resolved_new[FILE_MAX_PATH_LEN];
 	struct udevice *mnt_old, *mnt_new;
 	const char *sub_old, *sub_new;
-	struct vfsmount *mnt_priv;
 	int ret;
 
 	ret = vfs_resolve_mount(old_path, resolved_old,
@@ -743,16 +736,13 @@ int vfs_rename(const char *old_path, const char *new_path)
 	if (mnt_old != mnt_new)
 		return log_msg_ret("vrx", -EXDEV);
 
-	mnt_priv = dev_get_uclass_priv(mnt_old);
-
-	return fs_do_rename(mnt_priv->target, sub_old, sub_new);
+	return fs_do_rename(vfs_mount_target(mnt_old), sub_old, sub_new);
 }
 
 int vfs_readlink(const char *path, char *buf, int size)
 {
 	char resolved[FILE_MAX_PATH_LEN];
 	struct udevice *mnt;
-	struct vfsmount *mnt_priv;
 	const char *subpath;
 	int ret;
 
@@ -761,16 +751,14 @@ int vfs_readlink(const char *path, char *buf, int size)
 	if (ret)
 		return log_msg_ret("rlm", ret);
 
-	mnt_priv = dev_get_uclass_priv(mnt);
-
-	return fs_readlink(mnt_priv->target, subpath, buf, size);
+	return fs_readlink(vfs_mount_target(mnt), subpath, buf, size);
 }
 
 int vfs_statfs(const char *path, struct fs_statfs *stats)
 {
 	char resolved[FILE_MAX_PATH_LEN];
+	struct fs_dirent dent;
 	struct udevice *mnt;
-	struct vfsmount *mnt_priv;
 	const char *subpath;
 	int ret;
 
@@ -779,9 +767,12 @@ int vfs_statfs(const char *path, struct fs_statfs *stats)
 	if (ret)
 		return log_msg_ret("dfm", ret);
 
-	mnt_priv = dev_get_uclass_priv(mnt);
+	/* The path must exist, as well as the filesystem which holds it */
+	ret = vfs_stat(path, &dent);
+	if (ret)
+		return log_msg_ret("dfs", ret);
 
-	return fs_do_statfs(mnt_priv->target, stats);
+	return fs_do_statfs(vfs_mount_target(mnt), stats);
 }
 
 int vfs_unlink(const char *path)
@@ -844,7 +835,7 @@ int vfs_stat(const char *path, struct fs_dirent *dent)
 				&subpath);
 	if (ret)
 		return log_msg_ret("vsm", ret);
-	if (!mnt || !*subpath || !strcmp("/", subpath)) {
+	if (!*subpath || !strcmp("/", subpath)) {
 		const char *name = strrchr(resolved, '/');
 
 		memset(dent, '\0', sizeof(*dent));
@@ -901,14 +892,7 @@ int vfs_opendir(const char *path, struct vfs_dir *dir)
 	if (ret)
 		return log_msg_ret("vom", ret);
 
-	if (mnt) {
-		struct vfsmount *m = dev_get_uclass_priv(mnt);
-
-		ret = fs_lookup_dir(m->target, subpath, &dir->dev);
-	} else {
-		/* Root "/" - use the VFS root dir */
-		ret = fs_lookup_dir(vfs_root(), "", &dir->dev);
-	}
+	ret = fs_lookup_dir(vfs_mount_target(mnt), subpath, &dir->dev);
 	if (ret)
 		return log_msg_ret("vol", ret);
 
@@ -966,7 +950,7 @@ int vfs_unlink_recursive(const char *path)
 				&subpath);
 	if (ret)
 		return log_msg_ret("vrm", ret);
-	if (!mnt || !*subpath || !strcmp("/", subpath))
+	if (!*subpath || !strcmp("/", subpath))
 		return log_msg_ret("vrb", -EBUSY);
 
 	ret = vfs_stat(path, &dent);
@@ -1246,8 +1230,6 @@ int vfs_complete(char *buf, const char *path, int maxv, char *cmdv[])
 	if (vfs_find_mount(vfs, path, &mnt_dev, &subpath))
 		return 0;
 
-	mnt = dev_get_uclass_priv(mnt_dev);
-
 	/* Get the directory part of subpath (everything before prefix) */
 	{
 		char dirpath[FILE_MAX_PATH_LEN];
@@ -1259,7 +1241,7 @@ int vfs_complete(char *buf, const char *path, int maxv, char *cmdv[])
 		memcpy(dirpath, subpath, dir_len);
 		dirpath[dir_len] = '\0';
 
-		if (fs_lookup_dir(mnt->target, dirpath, &dir))
+		if (fs_lookup_dir(vfs_mount_target(mnt_dev), dirpath, &dir))
 			return 0;
 	}
 

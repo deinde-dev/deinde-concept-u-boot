@@ -76,10 +76,19 @@ static int vfs_rootfs_dir_close(struct udevice *dev,
 	return 0;
 }
 
+/* The VFS root holds only the directories which filesystems are mounted on */
+static int vfs_rootfs_dir_open_file(struct udevice *dev, const char *leaf,
+				    enum dir_open_flags_t oflags,
+				    struct udevice **filp)
+{
+	return -ENOENT;
+}
+
 static struct dir_ops vfs_rootfs_dir_ops = {
-	.open	= vfs_rootfs_dir_open,
-	.read	= vfs_rootfs_dir_read,
-	.close	= vfs_rootfs_dir_close,
+	.open		= vfs_rootfs_dir_open,
+	.read		= vfs_rootfs_dir_read,
+	.close		= vfs_rootfs_dir_close,
+	.open_file	= vfs_rootfs_dir_open_file,
 };
 
 static int vfs_rootfs_dir_remove(struct udevice *dev)

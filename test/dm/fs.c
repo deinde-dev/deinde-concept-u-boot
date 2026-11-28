@@ -11,6 +11,7 @@
 #include <dm.h>
 #include <file.h>
 #include <fs.h>
+#include <fs_legacy.h>
 #include <mapmem.h>
 #include <os.h>
 #include <sandbox_host.h>
@@ -445,16 +446,22 @@ static int dm_test_vfs_mount(struct unit_test_state *uts)
 	/* find_mount should strip mount prefix from subpath */
 	ut_assertok(vfs_find_mount(vfs, "/host/some/path", &mnt, &subpath));
 	ut_asserteq_str("some/path", subpath);
+	ut_asserteq_ptr(fsdev, vfs_mount_target(mnt));
 
 	/* find_mount should handle trailing component */
 	ut_assertok(vfs_find_mount(vfs, "/host/file.txt", &mnt, &subpath));
 	ut_asserteq_str("file.txt", subpath);
 
-	/* find_mount should fail for unmounted path */
-	ut_asserteq(-ENOENT, vfs_find_mount(vfs, "/nowhere", &mnt, &subpath));
+	/* an unmounted path is in the VFS root */
+	ut_assertok(vfs_find_mount(vfs, "/nowhere", &mnt, &subpath));
+	ut_assertnull(mnt);
+	ut_asserteq_str("nowhere", subpath);
+	ut_asserteq_ptr(vfs, vfs_mount_target(mnt));
 
 	/* find_mount with partial prefix should not match */
-	ut_asserteq(-ENOENT, vfs_find_mount(vfs, "/hostal", &mnt, &subpath));
+	ut_assertok(vfs_find_mount(vfs, "/hostal", &mnt, &subpath));
+	ut_assertnull(mnt);
+	ut_asserteq_str("hostal", subpath);
 
 	/* vfs_resolve with intermediate non-mount should fail */
 	ut_asserteq(-ENOENT, vfs_resolve(vfs, "/bogus/sub", &dir));
@@ -463,7 +470,8 @@ static int dm_test_vfs_mount(struct unit_test_state *uts)
 	ut_assertok(vfs_umount_path(vfs, "/host"));
 
 	/* Should not be mounted any more */
-	ut_asserteq(-ENOENT, vfs_find_mount(vfs, "/host", &mnt, &subpath));
+	ut_assertok(vfs_find_mount(vfs, "/host", &mnt, &subpath));
+	ut_assertnull(mnt);
 
 	/* Double umount should fail */
 	ut_asserteq(-ENOENT, vfs_umount_path(vfs, "/host"));
@@ -479,15 +487,22 @@ DM_TEST(dm_test_vfs_mount, UTF_SCAN_FDT);
 static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 {
 	struct udevice *vfs, *fsdev, *dir;
+	struct fs_statfs stats;
 	struct fs_dirent dent;
 	struct vfs_dir vdir;
+	char buf[20];
 
 	ut_assertok(vfs_init());
 	vfs = vfs_root();
 	ut_assertnonnull(vfs);
 
 	ut_asserteq(-ENOENT, vfs_stat("/nothere", &dent));
-	ut_asserteq(-ENOENT, vfs_mkdir("/tmp"));
+	/* the root holds no directories of its own */
+	ut_asserteq(-ENOSYS, vfs_mkdir("/tmp"));
+
+	/* the root itself has no statistics or link to read */
+	ut_asserteq(-ENOSYS, vfs_statfs("/", &stats));
+	ut_asserteq(-ENOSYS, vfs_readlink("/", buf, sizeof(buf)));
 	ut_asserteq(-ENOENT, vfs_chdir("/nothere"));
 
 	/* The root must still be empty */

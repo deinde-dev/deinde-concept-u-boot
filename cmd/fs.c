@@ -548,8 +548,7 @@ static int do_tree_recurse(const char *path, int depth, int max_depth)
 	if (ret)
 		return ret;
 
-	mnt = dev_get_uclass_priv(mnt_dev);
-	ret = fs_lookup_dir(mnt->target, subpath, &dir);
+	ret = fs_lookup_dir(vfs_mount_target(mnt_dev), subpath, &dir);
 	if (ret)
 		return ret;
 
