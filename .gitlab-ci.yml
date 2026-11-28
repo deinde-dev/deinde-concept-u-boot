@@ -496,6 +496,24 @@ sandbox test.py:
     TEST_PY_TEST_SPEC: "not event_dump"
   <<: *buildman_and_testpy_dfn
 
+# Run all the C tests in one U-Boot, to catch tests which upset later ones.
+# test.py creates the disk images first.
+sandbox ut all:
+  <<: *buildman_and_testpy_dfn
+  variables:
+    TEST_PY_BD: "sandbox"
+    TEST_PY_TEST_SPEC: "test_ut_dm_init"
+  script:
+    - export UBOOT_TRAVIS_BUILD_DIR=/tmp/${TEST_PY_BD}
+    - buildman -o ${UBOOT_TRAVIS_BUILD_DIR} -w -E -W -e
+        --board ${TEST_PY_BD}
+    - export PATH=/opt/qemu/bin:test/hooks/bin:${PATH};
+      export PYTHONPATH=test/hooks/py/travis-ci;
+      ./test/py/test.py -ra --bd ${TEST_PY_BD} -k "${TEST_PY_TEST_SPEC}"
+        --build-dir "$UBOOT_TRAVIS_BUILD_DIR"
+        --junitxml=/tmp/${TEST_PY_BD}/results.xml
+    - ${UBOOT_TRAVIS_BUILD_DIR}/u-boot -T -c "ut all" </dev/null
+
 sandbox with clang test.py:
   variables:
     TEST_PY_BD: "sandbox"
