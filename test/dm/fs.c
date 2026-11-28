@@ -822,6 +822,41 @@ static int dm_test_vfs_cp_cmd(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_cp_cmd, UTF_SCAN_FDT);
 
+/* Test the cmp command with paths, which compares files */
+static int dm_test_vfs_cmp_cmd(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	memset(map_sysmem(0x1000, 0x10), 'A', 0x10);
+	ut_assertok(run_command("save 1000 /a 10", 0));
+	ut_assertok(run_command("save 1000 /b 10", 0));
+	ut_assertok(run_command("save 1000 /short 8", 0));
+	*(char *)map_sysmem(0x1005, 1) = 'B';
+	ut_assertok(run_command("save 1000 /diff 10", 0));
+	console_record_reset_enable();
+
+	/* nothing is printed when the files are the same */
+	ut_assertok(run_command("cmp /a /b", 0));
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("cmp /a /diff", 0));
+	ut_assert_nextline("'/a' and '/diff' differ at offset 0x5");
+	ut_asserteq(1, run_command("cmp /a /short", 0));
+	ut_assert_nextline("'/a' and '/short' differ in size");
+	ut_asserteq(1, run_command("cmp /a /nowhere", 0));
+	ut_assert_nextline(
+		"Cannot open '/nowhere': -2: No such file or directory");
+	ut_assert_console_end();
+
+	/* it takes exactly two paths */
+	ut_asserteq(1, run_command("cmp /a", 0));
+	ut_assert_nextline("cmp - compare memory or files");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cmp_cmd, UTF_SCAN_FDT);
+
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {

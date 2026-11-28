@@ -698,6 +698,89 @@ int do_cp(struct getopt_state *gs)
 	return CMD_RET_SUCCESS;
 }
 
+/**
+ * cmp_open() - Open a file to compare
+ *
+ * @path: VFS path of the file
+ * @filp: Returns the open file
+ * @sizep: Returns the size of the file
+ * Return: 0 if OK, -ve on error
+ */
+static int cmp_open(const char *path, struct udevice **filp, loff_t *sizep)
+{
+	struct file_uc_priv *uc_priv;
+	int ret;
+
+	ret = vfs_open_file(path, DIR_O_RDONLY, filp);
+	if (ret) {
+		cmd_err("Cannot open '%s': %dE\n", path, ret);
+		return ret;
+	}
+	uc_priv = dev_get_uclass_priv(*filp);
+	*sizep = uc_priv->size;
+
+	return 0;
+}
+
+int do_vfs_cmp(struct getopt_state *gs)
+{
+	char buf1[COPY_BUF_SIZE], buf2[COPY_BUF_SIZE];
+	const char *path1, *path2;
+	struct udevice *fil1, *fil2;
+	loff_t size1, size2, pos;
+	int ret, i;
+
+	if (getopt(gs, "+") > 0 || gs->argc - gs->index != 2)
+		return CMD_RET_USAGE;
+	path1 = gs->argv[gs->index];
+	path2 = gs->argv[gs->index + 1];
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	ret = cmp_open(path1, &fil1, &size1);
+	if (ret)
+		return cmd_err_note(ret);
+	ret = cmp_open(path2, &fil2, &size2);
+	if (ret) {
+		file_close(fil1);
+		return cmd_err_note(ret);
+	}
+
+	/* Find the first byte which differs, within the shorter file */
+	ret = 0;
+	for (pos = 0; !ret && pos < min(size1, size2); ) {
+		long len = min((loff_t)COPY_BUF_SIZE, min(size1, size2) - pos);
+		long len1, len2;
+
+		len1 = file_read_at(fil1, buf1, pos, len);
+		len2 = file_read_at(fil2, buf2, pos, len);
+		if (len1 < 0 || len2 < 0 || len1 != len2 || !len1) {
+			ret = len1 < 0 ? len1 : len2 < 0 ? len2 : -EIO;
+			cmd_err("Cannot read: %dE\n", ret);
+			break;
+		}
+		for (i = 0; i < len1 && buf1[i] == buf2[i]; i++)
+			;
+		if (i < len1) {
+			printf("'%s' and '%s' differ at offset 0x%llx\n", path1,
+			       path2, pos + i);
+			ret = 1;
+		}
+		pos += len1;
+	}
+	if (!ret && size1 != size2) {
+		printf("'%s' and '%s' differ in size\n", path1, path2);
+		ret = 1;
+	}
+	file_close(fil1);
+	file_close(fil2);
+	if (ret < 0)
+		return cmd_err_note(ret);
+
+	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
+}
+
 static int do_rm(struct getopt_state *gs)
 {
 	bool recursive = false, force = false;

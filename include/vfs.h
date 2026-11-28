@@ -436,6 +436,17 @@ int do_cp(struct getopt_state *gs);
  */
 int do_vfs_ls(struct getopt_state *gs);
 
+/**
+ * do_vfs_cmp() - Compare two files
+ *
+ * Implements the file form of the 'cmp' command. This prints nothing if the
+ * files are the same, otherwise it shows where they first differ.
+ *
+ * @gs: getopt state, holding the two paths
+ * Return: CMD_RET_SUCCESS if the files are the same, else CMD_RET_FAILURE
+ */
+int do_vfs_cmp(struct getopt_state *gs);
+
 #ifdef CONFIG_AUTO_COMPLETE
 /**
  * vfs_complete() - Complete a partial VFS path

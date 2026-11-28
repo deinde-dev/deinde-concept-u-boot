@@ -46,8 +46,10 @@
 /* Help for the forms of cp and cmp which work on files */
 #if IS_ENABLED(CONFIG_CMD_VFS)
 #define HELP_CP_FILES "\ncp [-r] <src>... <dest>\n    - Copy files in the VFS"
+#define HELP_CMP_FILES "\ncmp <path1> <path2>\n    - Compare two files in the VFS"
 #else
 #define HELP_CP_FILES ""
+#define HELP_CMP_FILES ""
 #endif
 
 static int mod_mem(struct getopt_state *, int);
@@ -312,7 +314,11 @@ static int do_mem_cmp(struct getopt_state *gs)
 	const void *buf1, *buf2, *base, *ptr1, *ptr2;
 	ulong word1, word2;  /* 64-bit if MEM_SUPPORT_64BIT_DATA */
 
-	if (argc != 4)
+	if (mem_cmd_on_files(gs))
+		return do_vfs_cmp(gs);
+
+	/* Comparing memory takes no options */
+	if (argc != 4 || getopt(gs, "+") > 0)
 		return CMD_RET_USAGE;
 
 	/* Check for size specification.
@@ -1418,10 +1424,10 @@ U_BOOT_CMD_GETOPT(
 	"[.b, .w, .l" HELP_Q "] source target count" HELP_CP_FILES
 );
 
-U_BOOT_CMD_NOOPTS(
+U_BOOT_CMD_GETOPT(
 	cmp,	4,	1,	do_mem_cmp,
-	"memory compare",
-	"[.b, .w, .l" HELP_Q "] addr1 addr2 count"
+	"compare memory or files",
+	"[.b, .w, .l" HELP_Q "] addr1 addr2 count" HELP_CMP_FILES
 );
 
 #ifdef CONFIG_CMD_MEM_SEARCH
