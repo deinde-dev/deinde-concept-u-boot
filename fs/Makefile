@@ -9,7 +9,7 @@ obj-$(CONFIG_FS_LINUX) += linux_fs.o
 obj-$(CONFIG_FS) += fs-uclass.o
 obj-$(CONFIG_DIR) += dir-uclass.o
 obj-$(CONFIG_FILE) += file-uclass.o
-obj-$(CONFIG_VFS) += fs_mount.o mount-uclass.o vfs.o vfs_dir.o
+obj-$(CONFIG_VFS) += fs_mount.o mount-uclass.o vfs.o
 
 ifdef CONFIG_XPL_BUILD
 obj-$(CONFIG_SPL_FS_FAT) += fat/
@@ -28,6 +28,7 @@ obj-$(CONFIG_EXT4_JOURNAL) += jbd2/
 obj-$(CONFIG_FS_FAT) += fat/
 obj-$(CONFIG_FS_ISOFS) += isofs/
 obj-$(CONFIG_FS_JFFS2) += jffs2/
+obj-$(CONFIG_FS_RAMFS) += ramfs/
 obj-$(CONFIG_SANDBOX) += sandbox/
 obj-$(CONFIG_SEMIHOSTING) += semihostingfs.o
 obj-$(CONFIG_CMD_UBIFS) += ubifs/

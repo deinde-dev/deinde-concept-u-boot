@@ -1133,9 +1133,12 @@ FILESYSTEM LAYER
 M:	Simon Glass <sjg@chromium.org>
 S:	Maintained
 F:	fs/fs-uclass.c
+F:	fs/ramfs/
 F:	fs/sandbox/sandboxfs.c
 F:	include/fs.h
+F:	include/ramfs.h
 F:	test/dm/fs.c
+F:	test/dm/ramfs.c
 
 FPGA
 M:	Michal Simek <michal.simek@amd.com>

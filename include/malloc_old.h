@@ -1039,6 +1039,26 @@ static inline int malloc_leak_check_count(struct malloc_leak_snap *snap)
 
 static inline void malloc_leak_check_free(struct malloc_leak_snap *snap) {}
 
+/*
+ * The legacy allocator does not keep statistics either. Provide the same
+ * structure as common/dlmalloc.c and report that there are none, so that a
+ * caller such as ramfs can do without them.
+ */
+#include <linux/errno.h>
+
+struct malloc_info {
+	ulong total_bytes;
+	ulong in_use_bytes;
+	ulong malloc_count;
+	ulong free_count;
+	ulong realloc_count;
+};
+
+static inline int malloc_get_info(struct malloc_info *info)
+{
+	return -ENOSYS;
+}
+
 #ifdef __cplusplus
 };  /* end of extern "C" */
 #endif

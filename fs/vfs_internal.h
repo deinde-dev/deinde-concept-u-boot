@@ -9,6 +9,7 @@
 #define __VFS_INTERNAL_H
 
 #include <file.h>
+#include <ramfs.h>
 
 struct udevice;
 
@@ -17,10 +18,12 @@ struct udevice;
  *
  * @mount_count: Counter for unique mount device names
  * @cwd: Current working directory (absolute path)
+ * @rfs: Files and directories in the root, including the mount points
  */
 struct vfs_priv {
 	int mount_count;
 	char cwd[FILE_MAX_PATH_LEN];
+	struct ramfs rfs;
 };
 
 /**

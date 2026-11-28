@@ -11,6 +11,7 @@
 #include <dm.h>
 #include <file.h>
 #include <fs.h>
+#include <fs_legacy.h>
 #include <mapmem.h>
 #include <os.h>
 #include <sandbox_host.h>
@@ -146,6 +147,73 @@ static int dm_test_fs_file_write(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_fs_file_write, UTF_SCAN_FDT);
 
+/* Check whether a filesystem has a directory device for a path */
+static bool fs_has_dir(struct udevice *fsdev, const char *path)
+{
+	struct udevice *dir;
+
+	device_foreach_child(dir, fsdev) {
+		struct dir_uc_priv *uc_priv;
+
+		if (device_get_uclass_id(dir) != UCLASS_DIR)
+			continue;
+		uc_priv = dev_get_uclass_priv(dir);
+		if (uc_priv->path && !strcmp(path, uc_priv->path))
+			return true;
+	}
+
+	return false;
+}
+
+/* Test that removing or renaming a directory drops its directory device */
+static int dm_test_fs_forget_dirs(struct unit_test_state *uts)
+{
+	struct udevice *fsdev, *dir;
+
+	os_rmdir(".fs_forget1/sub");
+	os_rmdir(".fs_forget1");
+	os_rmdir(".fs_forget2/sub");
+	os_rmdir(".fs_forget2");
+
+	ut_assertok(uclass_get_device_by_name(UCLASS_FS, "hostfs", &fsdev));
+	ut_assertok(fs_mount(fsdev));
+
+	ut_assertok(fs_do_mkdir(fsdev, ".fs_forget1"));
+	ut_assertok(fs_do_mkdir(fsdev, ".fs_forget1/sub"));
+	ut_assertok(fs_lookup_dir(fsdev, ".fs_forget1", &dir));
+	ut_assertok(fs_lookup_dir(fsdev, ".fs_forget1/sub", &dir));
+
+	/* Renaming drops the directory and the one within it */
+	ut_assertok(fs_do_rename(fsdev, ".fs_forget1", ".fs_forget2"));
+	ut_assert(!fs_has_dir(fsdev, ".fs_forget1"));
+	ut_assert(!fs_has_dir(fsdev, ".fs_forget1/sub"));
+
+	ut_assertok(fs_lookup_dir(fsdev, ".fs_forget2/sub", &dir));
+	ut_assertok(fs_do_rmdir(fsdev, ".fs_forget2/sub"));
+	ut_assert(!fs_has_dir(fsdev, ".fs_forget2/sub"));
+
+	/* A directory with something mounted on it stays where it is */
+	if (IS_ENABLED(CONFIG_VFS)) {
+		struct udevice *vfs;
+
+		ut_assertok(vfs_init());
+		vfs = vfs_root();
+		ut_assertok(fs_lookup_dir(fsdev, ".fs_forget2", &dir));
+		ut_assertok(vfs_mount(vfs, dir, fsdev));
+		ut_asserteq(-EBUSY, fs_do_rename(fsdev, ".fs_forget2",
+						 ".fs_forget1"));
+		ut_asserteq(-EBUSY, fs_do_rmdir(fsdev, ".fs_forget2"));
+		ut_assert(fs_has_dir(fsdev, ".fs_forget2"));
+
+		ut_assertok(vfs_umount_all());
+		ut_assertok(fs_mount(fsdev));
+	}
+	ut_assertok(fs_do_rmdir(fsdev, ".fs_forget2"));
+
+	return 0;
+}
+DM_TEST(dm_test_fs_forget_dirs, UTF_SCAN_FDT);
+
 #if IS_ENABLED(CONFIG_VFS)
 /* Helper: resolve and compare */
 static int check_resolve(struct unit_test_state *uts, const char *cwd,
@@ -200,6 +268,15 @@ static int dm_test_vfs_path_resolve(struct unit_test_state *uts)
 
 	/* Trailing slash */
 	ut_assertok(check_resolve(uts, "/", "/host/", "/host"));
+
+	/*
+	 * Components which move back by less than their own length, after an
+	 * empty or '.' component
+	 */
+	ut_assertok(check_resolve(uts, "/", "/host//sub", "/host/sub"));
+	ut_assertok(check_resolve(uts, "/", "/a/./bcdef", "/a/bcdef"));
+	ut_assertok(check_resolve(uts, "/host", "./sub/./file",
+				  "/host/sub/file"));
 
 	/* Stack overflow returns NULL (path with >64 components) */
 	strcpy(buf, "/");
@@ -369,16 +446,22 @@ static int dm_test_vfs_mount(struct unit_test_state *uts)
 	/* find_mount should strip mount prefix from subpath */
 	ut_assertok(vfs_find_mount(vfs, "/host/some/path", &mnt, &subpath));
 	ut_asserteq_str("some/path", subpath);
+	ut_asserteq_ptr(fsdev, vfs_mount_target(mnt));
 
 	/* find_mount should handle trailing component */
 	ut_assertok(vfs_find_mount(vfs, "/host/file.txt", &mnt, &subpath));
 	ut_asserteq_str("file.txt", subpath);
 
-	/* find_mount should fail for unmounted path */
-	ut_asserteq(-ENOENT, vfs_find_mount(vfs, "/nowhere", &mnt, &subpath));
+	/* an unmounted path is in the VFS root */
+	ut_assertok(vfs_find_mount(vfs, "/nowhere", &mnt, &subpath));
+	ut_assertnull(mnt);
+	ut_asserteq_str("nowhere", subpath);
+	ut_asserteq_ptr(vfs, vfs_mount_target(mnt));
 
 	/* find_mount with partial prefix should not match */
-	ut_asserteq(-ENOENT, vfs_find_mount(vfs, "/hostal", &mnt, &subpath));
+	ut_assertok(vfs_find_mount(vfs, "/hostal", &mnt, &subpath));
+	ut_assertnull(mnt);
+	ut_asserteq_str("hostal", subpath);
 
 	/* vfs_resolve with intermediate non-mount should fail */
 	ut_asserteq(-ENOENT, vfs_resolve(vfs, "/bogus/sub", &dir));
@@ -387,7 +470,8 @@ static int dm_test_vfs_mount(struct unit_test_state *uts)
 	ut_assertok(vfs_umount_path(vfs, "/host"));
 
 	/* Should not be mounted any more */
-	ut_asserteq(-ENOENT, vfs_find_mount(vfs, "/host", &mnt, &subpath));
+	ut_assertok(vfs_find_mount(vfs, "/host", &mnt, &subpath));
+	ut_assertnull(mnt);
 
 	/* Double umount should fail */
 	ut_asserteq(-ENOENT, vfs_umount_path(vfs, "/host"));
@@ -403,16 +487,28 @@ DM_TEST(dm_test_vfs_mount, UTF_SCAN_FDT);
 static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 {
 	struct udevice *vfs, *fsdev, *dir;
+	struct fs_statfs stats;
 	struct fs_dirent dent;
 	struct vfs_dir vdir;
+	char buf[20];
 
 	ut_assertok(vfs_init());
 	vfs = vfs_root();
 	ut_assertnonnull(vfs);
 
 	ut_asserteq(-ENOENT, vfs_stat("/nothere", &dent));
-	ut_asserteq(-ENOENT, vfs_mkdir("/tmp"));
+	ut_asserteq(-ENOENT, vfs_rmdir("/nothere"));
+	ut_asserteq(-ENOENT, vfs_mkdir("/nothere/tmp"));
 	ut_asserteq(-ENOENT, vfs_chdir("/nothere"));
+
+	/* the root reports its usage, with nothing in it yet */
+	ut_assertok(vfs_statfs("/", &stats));
+	ut_asserteq(1024, stats.bsize);
+	ut_asserteq(stats.blocks, stats.bfree);
+	ut_assert(stats.bfree > 0);
+
+	/* and it is not a link */
+	ut_asserteq(-EINVAL, vfs_readlink("/", buf, sizeof(buf)));
 
 	/* The root must still be empty */
 	ut_assertok(vfs_opendir("/", &vdir));
@@ -436,6 +532,137 @@ static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vfs_root_lookup, UTF_SCAN_FDT);
+
+/* Test files and directories in the VFS root */
+static int dm_test_vfs_root_files(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir /tmp /tmp/sub", 0));
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /tmp/sub/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("save 1000 /top 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("ls /", 0));
+	ut_assert_nextline("DIR          0 tmp");
+	ut_assert_nextline("             5 top");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("cat /tmp/sub/file", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	/* a link to a file in the root */
+	ut_assertok(run_command("ln tmp/sub/file /link", 0));
+	ut_assertok(run_command("cat /link", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("mv /top /tmp/top", 0));
+	ut_assertok(run_command("cd /tmp; pwd", 0));
+	ut_assert_nextline("/tmp");
+	ut_assertok(run_command("ls", 0));
+	ut_assert_nextline("DIR          0 sub");
+	ut_assert_nextline("             5 top");
+	ut_assert_console_end();
+	ut_assertok(run_command("cd /", 0));
+
+	/* a filesystem mounted on a directory hides what is in it */
+	ut_assertok(run_command("mkdir /mnt", 0));
+	ut_assertok(run_command("save 1000 /mnt/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("mount hostfs /mnt", 0));
+	ut_assertok(run_command("stat /mnt/Kbuild", 0));
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("stat /mnt/file", 0));
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("rm -r /mnt", 0));
+	ut_assert_nextline(
+		"Cannot remove '/mnt': -16: Device or resource busy");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /mnt", 0));
+
+	/* the file is still there once unmounted */
+	ut_assertok(run_command("cat /mnt/file", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	/* and on a directory within a directory */
+	ut_assertok(run_command("mount hostfs /tmp//sub/", 0));
+	ut_assertok(run_command("stat /tmp/sub/Kbuild", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("umount /tmp/sub", 0));
+
+	ut_assertok(run_command("rm -r /tmp /mnt", 0));
+	ut_assertok(run_command("rm /link", 0));
+	ut_assertok(run_command("ls /", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_root_files, UTF_SCAN_FDT);
+
+/* Test a mount on a directory below one which is not a mount point */
+static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mount hostfs /host", 0));
+	ut_asserteq(1, run_command("stat /host/test/py/Kbuild", 0));
+	console_record_reset_enable();
+
+	/* hostfs again, two directories down within itself */
+	ut_assertok(run_command("mount hostfs /host/test/py", 0));
+	ut_assertok(run_command("stat /host/test/py/Kbuild", 0));
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("mount hostfs /host/test/py", 0));
+	ut_assert_nextline("mount failed: -16: Device or resource busy");
+	ut_assert_console_end();
+
+	/* the outer filesystem cannot go first */
+	ut_asserteq(1, run_command("umount /host", 0));
+	ut_assert_nextline("umount failed: -16: Device or resource busy");
+	ut_assert_console_end();
+
+	/* hostfs stays mounted at /host after the inner one goes */
+	ut_assertok(run_command("umount /host/test/py", 0));
+	ut_asserteq(1, run_command("stat /host/test/py/Kbuild", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("stat /host/Kbuild", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("umount /host", 0));
+	ut_assert_console_end();
+
+	/* umount -a takes them in the right order */
+	ut_assertok(run_command("mount hostfs /host", 0));
+	ut_assertok(run_command("mount hostfs /host/test/py", 0));
+	ut_assertok(run_command("umount -a", 0));
+	ut_assertok(run_command("mount", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_nested, UTF_SCAN_FDT);
+
+/* Count the filesystem devices which use a driver */
+static int count_fs_devs(const char *drv_name)
+{
+	struct udevice *dev;
+	struct uclass *uc;
+	int count = 0;
+
+	if (uclass_get(UCLASS_FS, &uc))
+		return -1;
+	uclass_foreach_dev(dev, uc) {
+		if (!strcmp(drv_name, dev->driver->name))
+			count++;
+	}
+
+	return count;
+}
 
 /* Test the mount command with the filesystem type given */
 static int dm_test_vfs_mount_type(struct unit_test_state *uts)
@@ -476,7 +703,16 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 	ut_assert_nextline("mount failed: -22: Invalid argument");
 	ut_assert_console_end();
 
+	ut_asserteq(1, count_fs_devs("ext4_fs"));
 	ut_assertok(run_command("umount /mnt", 0));
+	ut_assert_console_end();
+
+	/* the device which the mount created goes with it */
+	ut_asserteq(0, count_fs_devs("ext4_fs"));
+	ut_assertok(run_commandf("mount host %x:0 /mnt", desc->devnum));
+	ut_asserteq(1, count_fs_devs("ext4_fs"));
+	ut_assertok(run_command("umount /mnt", 0));
+	ut_asserteq(0, count_fs_devs("ext4_fs"));
 	ut_assert_console_end();
 
 	ut_assertok(host_detach_file(dev));
@@ -485,6 +721,56 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vfs_mount_type, UTF_SCAN_FDT);
+
+/* Test mounting a new ramfs */
+static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir /mnt", 0));
+	ut_assertok(run_command("mount -t ramfs /mnt/a", 0));
+	ut_assertok(run_command("mount -t ramfs /mnt/b", 0));
+	ut_assert_console_end();
+	ut_asserteq(2, count_fs_devs("ramfs"));
+
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/b");
+	ut_assert_console_end();
+
+	/* each one is a filesystem of its own */
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /mnt/a/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("ls /mnt/a", 0));
+	ut_assert_nextline("             5 file");
+	ut_assert_console_end();
+	ut_assertok(run_command("ls /mnt/b", 0));
+	ut_assert_console_end();
+	ut_asserteq(1, run_command("mv /mnt/a/file /mnt/b/file", 0));
+	ut_assert_nextline("Error: -18: Cross-device link");
+	ut_assert_console_end();
+
+	/* a name which is not a filesystem driver, or not a driver at all */
+	ut_asserteq(1, run_command("mount -t sandbox_serial /mnt/c", 0));
+	ut_assert_nextline("mount failed: -22: Invalid argument");
+	ut_asserteq(1, run_command("mount -t nosuch /mnt/c", 0));
+	ut_assert_nextline("mount failed: -2: No such file or directory");
+	ut_asserteq(1, run_command("mount -t ramfs /mnt/a", 0));
+	ut_assert_nextline("mount failed: -16: Device or resource busy");
+	ut_assert_console_end();
+
+	/* unmounting removes the ramfs, with what is in it */
+	ut_assertok(run_command("umount /mnt/a", 0));
+	ut_assertok(run_command("umount /mnt/b", 0));
+	ut_assert_console_end();
+	ut_asserteq(0, count_fs_devs("ramfs"));
+	ut_assertok(run_command("ls /mnt/a", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_ramfs, UTF_SCAN_FDT);
 
 /* Test the failures which the mount command reports */
 static int dm_test_vfs_mount_err(struct unit_test_state *uts)
@@ -1643,9 +1929,10 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assert_nextlinen("/df");
 	ut_assert_console_end();
 
-	/* df with no args should list all mounts */
+	/* df with no args should list the root and then all mounts */
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
+	ut_assert_nextlinen("/                  1024");
 	ut_assert_skip_to_linen("/df");
 	console_record_reset_enable();
 
@@ -1654,6 +1941,7 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assert_console_end();
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
+	ut_assert_nextlinen("/                  1024");
 	ut_assert_nextlinen("/df");
 	ut_assert_nextline("%-16s %6s %10s %10s %10s", "/host", "-", "-", "-",
 			   "-");

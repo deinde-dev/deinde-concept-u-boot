@@ -114,6 +114,8 @@ int dir_open_file(struct udevice *dev, const char *leaf,
 	struct dir_ops *ops = dir_get_ops(dev);
 
 	log_debug("start %s\n", dev->name);
+	if (!ops->open_file)
+		return log_msg_ret("dof", -ENOSYS);
 
 	return ops->open_file(dev, leaf, oflags, filp);
 }

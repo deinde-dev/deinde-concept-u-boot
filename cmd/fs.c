@@ -68,6 +68,10 @@ static int mount_handler(bool all, const char *type, int argc,
 		return 0;
 	}
 
+	/* mount -t <type> <mountpoint> - a filesystem with no device */
+	if (type && argc == 1)
+		return fs_mount_nodev(type, argv[0]);
+
 	/* mount -t <type> <interface> <dev:part> <mountpoint> */
 	if (type) {
 		struct disk_partition info;
@@ -160,6 +164,8 @@ U_BOOT_CMD_GETOPT(
 	"    - Auto-detect and mount a filesystem\n"
 	"mount -t <type> <iface> <dev:part> <mountpoint>\n"
 	"    - Mount a specific filesystem type\n"
+	"mount -t <type> <mountpoint>\n"
+	"    - Mount a new filesystem which needs no device, e.g. ramfs\n"
 	"mount -a\n"
 	"    - Mount everything listed in the 'fstab' variable"
 );
@@ -514,28 +520,10 @@ static int do_tree_recurse(const char *path, int depth, int max_depth)
 	struct fs_dir_stream *strm;
 	const char *subpath;
 	struct fs_dirent dent;
-	struct vfsmount *mnt;
 	int ret;
 
 	if (max_depth && depth >= max_depth)
 		return 0;
-
-	if (!strcmp(path, "/")) {
-		/* List root mount points */
-		struct udevice *dev;
-
-		uclass_foreach_dev_probe(UCLASS_MOUNT, dev) {
-			struct dir_uc_priv *uc_priv;
-			char mpath[FILE_MAX_PATH_LEN];
-
-			mnt = dev_get_uclass_priv(dev);
-			uc_priv = dev_get_uclass_priv(mnt->dir);
-			printf("%*s%s/\n", depth * 4, "", uc_priv->path);
-			snprintf(mpath, sizeof(mpath), "/%s", uc_priv->path);
-			do_tree_recurse(mpath, depth + 1, max_depth);
-		}
-		return 0;
-	}
 
 	{
 		struct udevice *vfs;
@@ -548,8 +536,7 @@ static int do_tree_recurse(const char *path, int depth, int max_depth)
 	if (ret)
 		return ret;
 
-	mnt = dev_get_uclass_priv(mnt_dev);
-	ret = fs_lookup_dir(mnt->target, subpath, &dir);
+	ret = fs_lookup_dir(vfs_mount_target(mnt_dev), subpath, &dir);
 	if (ret)
 		return ret;
 

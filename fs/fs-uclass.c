@@ -15,6 +15,7 @@
 #include <dm.h>
 #include <fs.h>
 #include <malloc.h>
+#include <vfs.h>
 #include <dm/device-internal.h>
 
 int fs_split_path(const char *fname, char **subdirp, const char **leafp)
@@ -125,15 +126,99 @@ int fs_do_ln(struct udevice *dev, const char *path, const char *target)
 	return ops->ln(dev, path, target);
 }
 
+/**
+ * fs_dir_under() - Check whether a directory is at or below a path
+ *
+ * @dir: Directory device (UCLASS_DIR)
+ * @path: Path within the filesystem, with no leading or trailing '/'
+ * @len: Length of @path
+ * Return: true if @dir is the directory at @path or is within it
+ */
+static bool fs_dir_under(struct udevice *dir, const char *path, int len)
+{
+	struct dir_uc_priv *uc_priv;
+
+	if (device_get_uclass_id(dir) != UCLASS_DIR)
+		return false;
+	uc_priv = dev_get_uclass_priv(dir);
+	if (!uc_priv->path || strncmp(uc_priv->path, path, len))
+		return false;
+
+	return !uc_priv->path[len] || uc_priv->path[len] == '/';
+}
+
+/**
+ * fs_forget_dirs() - Drop the cached directories at or below a path
+ *
+ * Once a directory is removed or renamed, any directory device for it, or for
+ * a directory within it, refers to a path which is not there any more. When
+ * @check is true, nothing is dropped, but -EBUSY is returned if one of these
+ * directories has something mounted on it.
+ *
+ * @dev: Filesystem device
+ * @path: Path of the directory within the filesystem
+ * @check: true to check whether the directories are in use, false to drop them
+ * Return: 0 if OK, -EBUSY if @check and a directory is a mount point, other -ve
+ *	on error
+ */
+static int fs_forget_dirs(struct udevice *dev, const char *path, bool check)
+{
+	struct udevice *dir, *next;
+	int len, ret;
+
+	while (*path == '/')
+		path++;
+	len = strlen(path);
+	while (len && path[len - 1] == '/')
+		len--;
+	if (!len)
+		return 0;
+
+	device_foreach_child_safe(dir, next, dev) {
+		if (!fs_dir_under(dir, path, len))
+			continue;
+
+		if (check) {
+			if (IS_ENABLED(CONFIG_VFS) && vfs_is_mount_point(dir))
+				return log_msg_ret("ffb", -EBUSY);
+			continue;
+		}
+
+		ret = device_remove(dir, DM_REMOVE_NORMAL);
+		if (!ret)
+			ret = device_unbind(dir);
+		if (ret)
+			return log_msg_ret("ffd", ret);
+	}
+
+	return 0;
+}
+
 int fs_do_rename(struct udevice *dev, const char *old_path,
 		 const char *new_path)
 {
 	struct fs_ops *ops = fs_get_ops(dev);
+	int ret;
 
 	if (!ops->rename)
 		return log_msg_ret("frn", -ENOSYS);
 
-	return ops->rename(dev, old_path, new_path);
+	/* An empty directory at @new_path is replaced, so check it too */
+	ret = fs_forget_dirs(dev, old_path, true);
+	if (!ret)
+		ret = fs_forget_dirs(dev, new_path, true);
+	if (ret)
+		return ret;
+
+	ret = ops->rename(dev, old_path, new_path);
+	if (ret)
+		return ret;
+
+	ret = fs_forget_dirs(dev, old_path, false);
+	if (ret)
+		return ret;
+
+	return fs_forget_dirs(dev, new_path, false);
 }
 
 int fs_readlink(struct udevice *dev, const char *path, char *buf, int size)
@@ -179,11 +264,20 @@ int fs_do_mkdir(struct udevice *dev, const char *path)
 int fs_do_rmdir(struct udevice *dev, const char *path)
 {
 	struct fs_ops *ops = fs_get_ops(dev);
+	int ret;
 
 	if (!ops->rmdir)
 		return log_msg_ret("fsr", -ENOSYS);
 
-	return ops->rmdir(dev, path);
+	ret = fs_forget_dirs(dev, path, true);
+	if (ret)
+		return ret;
+
+	ret = ops->rmdir(dev, path);
+	if (ret)
+		return ret;
+
+	return fs_forget_dirs(dev, path, false);
 }
 
 int fs_unmount(struct udevice *dev)

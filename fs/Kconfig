@@ -42,11 +42,23 @@ config FILE
 
 config VFS
 	bool "Virtual filesystem support"
-	depends on FS && DIR
+	depends on FS && DIR && FILE
 	select EVENT
+	select FS_RAMFS
 	help
 	  Provides a virtual filesystem layer with a mount table and
-	  unified path namespace. Includes a root filesystem at "/".
+	  unified path namespace. Includes a root filesystem at "/", held in
+	  memory, where files and directories can be created as well as the
+	  directories which other filesystems are mounted on.
+
+config FS_RAMFS
+	bool "Filesystem held in memory (ramfs)"
+	depends on FS && DIR && FILE
+	default y if SANDBOX
+	help
+	  Provides a filesystem which holds files, directories and symbolic
+	  links in memory. It suits files which are only needed until the
+	  next reset, since nothing is kept anywhere else.
 
 config FS_LINUX
 	bool

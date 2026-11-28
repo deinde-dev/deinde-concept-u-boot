@@ -14,6 +14,7 @@ Synopsis
     mount [<dev> <mountpoint>]
     mount <iface> <dev:part> <mountpoint>
     mount -t <type> <iface> <dev:part> <mountpoint>
+    mount -t <type> <mountpoint>
     mount -a
 
 Description
@@ -21,7 +22,7 @@ Description
 
 The mount command attaches a filesystem to the VFS namespace at the given
 mount point. On first use the VFS is automatically initialised with an
-empty root filesystem at ``/``.
+empty root filesystem at ``/``, held in memory.
 
 Without arguments, lists all current mounts showing the mount point and
 the name of the UCLASS_FS device.
@@ -35,9 +36,14 @@ turn until one succeeds.
 With ``-t``, specifies the filesystem type explicitly instead of
 auto-detecting.
 
+With ``-t`` and only a mount point, creates a new filesystem which needs
+no device, such as ``ramfs``, and mounts it. Each one is separate, and
+its contents are lost when it is unmounted.
+
 A filesystem mounted from a block device gets a device of its own, named
 after the driver and numbered in the order the filesystems are mounted,
 so the first ext4 image mounted in a session appears as ``ext4_fs.0``.
+Unmounting removes the device again.
 
 With ``-a``, mounts each filesystem named in the ``fstab`` environment
 variable. The variable holds a list of entries separated by ``;``, each
@@ -62,7 +68,8 @@ dev\:part
     device and partition number (e.g. ``0:0``, ``0:1``)
 
 type
-    filesystem type (e.g. ``ext4``, ``fat``)
+    filesystem type (e.g. ``ext4``, ``fat``), or the name of the driver
+    for a filesystem which needs no device (e.g. ``ramfs``)
 
 Example
 -------
@@ -95,6 +102,15 @@ Mount the same image a second time, with its type given::
     /host                hostfs
     /mnt                 ext4_fs.0
     /data                ext4_fs.1
+
+Mount a new ramfs, which holds its files in memory::
+
+    => mount -t ramfs /scratch
+    => mount
+    /host                hostfs
+    /mnt                 ext4_fs.0
+    /data                ext4_fs.1
+    /scratch             ramfs.0
 
 Mount everything listed in ``fstab``::
 

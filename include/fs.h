@@ -196,12 +196,14 @@ int fs_do_ln(struct udevice *dev, const char *path, const char *target);
 /**
  * fs_do_rename() - Rename or move a file on a filesystem
  *
- * Both paths must be within the same filesystem.
+ * Both paths must be within the same filesystem. Any directory device for
+ * either path, or for a directory within one, is dropped afterwards.
  *
  * @dev: Filesystem device
  * @old_path: Current path (within the filesystem)
  * @new_path: New path (within the filesystem)
- * Return: 0 if OK, -ENOSYS if not supported, other -ve on error
+ * Return: 0 if OK, -ENOSYS if not supported, -EBUSY if something is mounted
+ * on the directory or within it, other -ve on error
  */
 int fs_do_rename(struct udevice *dev, const char *old_path,
 		 const char *new_path);
@@ -247,10 +249,13 @@ int fs_do_mkdir(struct udevice *dev, const char *path);
 /**
  * fs_do_rmdir() - Remove an empty directory
  *
+ * Any directory device for @path is dropped afterwards.
+ *
  * @dev: Filesystem device
  * @path: Path of the directory to remove
  * Return 0 if OK, -ENOSYS if not supported, -ENOTDIR if @path is not a
- * directory, -ENOTEMPTY if it has anything in it, other -ve on error
+ * directory, -ENOTEMPTY if it has anything in it, -EBUSY if something is
+ * mounted on it, other -ve on error
  */
 int fs_do_rmdir(struct udevice *dev, const char *path);
 

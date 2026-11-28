@@ -29,10 +29,13 @@ struct udevice;
  *
  * @dir: UCLASS_DIR device that is the mount point
  * @target: UCLASS_FS device that is mounted here
+ * @owned: true if @target was created for this mount, so is removed when it
+ *	is unmounted
  */
 struct vfsmount {
 	struct udevice *dir;
 	struct udevice *target;
+	bool owned;
 };
 
 /**
@@ -86,10 +89,10 @@ struct udevice *vfs_root(void);
 /**
  * vfs_resolve() - Resolve a path to a directory
  *
- * Walks the path, following mount points along the way. For each
- * component, looks up the directory in the current filesystem. If the
- * directory does not exist in the VFS rootfs, it is created, so that a
- * filesystem can be mounted on it.
+ * Walks the path, following mount points along the way, then looks up the
+ * rest of the path as a directory in the filesystem reached. If the
+ * directory does not exist in the VFS root, it is created, so that a
+ * filesystem can be mounted on it, though its parent must exist.
  *
  * For "/host", looks up (or creates) "host" in the VFS rootfs.
  * For "/mnt/data", follows the mount at /mnt, then looks up "data"
@@ -118,8 +121,11 @@ int vfs_mount(struct udevice *vfs, struct udevice *dir, struct udevice *fsdev);
 /**
  * vfs_umount() - Unmount a filesystem
  *
+ * The filesystem stays mounted if it is mounted somewhere else as well
+ *
  * @mnt_dev: UCLASS_MOUNT device to unmount
- * Return: 0 if OK, -ve on error
+ * Return: 0 if OK, -EBUSY if another filesystem is mounted within this one,
+ *	other -ve on error
  */
 int vfs_umount(struct udevice *mnt_dev);
 
@@ -135,7 +141,8 @@ int vfs_umount_path(struct udevice *vfs, const char *path);
 /**
  * vfs_umount_all() - Unmount all filesystems
  *
- * Unmounts all mounted filesystems. Returns an error if any unmount fails.
+ * Unmounts all mounted filesystems, each one after any which are mounted
+ * within it. Returns an error if any unmount fails.
  *
  * Return: 0 if OK, -ve on error
  */
@@ -146,18 +153,27 @@ int vfs_umount_all(void);
  *
  * Walks the mount tree from the VFS root, following mount points for
  * each path component. Returns the deepest mount and the remaining
- * subpath.
+ * subpath. A path which does not cross a mount point is in the VFS root, so
+ * @mntp is set to NULL and @subpathp to the path within the root. Whether
+ * anything exists at the path is up to the filesystem which holds it.
  *
  * @vfs: VFS root FS device
  * @path: Absolute path to resolve
- * @mntp: Returns the UCLASS_MOUNT device
+ * @mntp: Returns the UCLASS_MOUNT device, or NULL for the VFS root
  * @subpathp: Returns pointer into @path for the remaining path within the
  *	mounted filesystem
- * Return: 0 if OK (with @mntp set to NULL if path is the VFS root),
- *	-ENOENT if no mount covers this path
+ * Return: 0 if OK, -ve on error
  */
 int vfs_find_mount(struct udevice *vfs, const char *path,
 		   struct udevice **mntp, const char **subpathp);
+
+/**
+ * vfs_mount_target() - Get the filesystem which a mount gives access to
+ *
+ * @mnt: UCLASS_MOUNT device, or NULL for the VFS root
+ * Return: UCLASS_FS device: the mounted filesystem, or the VFS root
+ */
+struct udevice *vfs_mount_target(struct udevice *mnt);
 
 /**
  * vfs_is_mount_point() - Check whether a directory is a mount point
@@ -373,6 +389,21 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 		    struct disk_partition *part, const char *mountpoint);
 
 /**
+ * fs_mount_nodev() - Create and mount a filesystem which needs no device
+ *
+ * This is for a filesystem such as ramfs, which keeps its contents somewhere
+ * other than a block device. A new filesystem device is created each time and
+ * is removed again when it is unmounted.
+ *
+ * @type: Name of the filesystem driver (e.g. "ramfs")
+ * @mountpoint: Path to mount at
+ * Return: 0 if OK, -ENOENT if there is no driver of that name, -EINVAL if it
+ *	is not a filesystem, -EBUSY if something is mounted there already,
+ *	other -ve on error
+ */
+int fs_mount_nodev(const char *type, const char *mountpoint);
+
+/**
  * vfs_print_mounts() - Print all current mounts
  */
 void vfs_print_mounts(void);
@@ -380,7 +411,7 @@ void vfs_print_mounts(void);
 /**
  * vfs_print_df() - Print filesystem usage for all mounts
  *
- * Iterates all mounts and prints statfs info for those that support it.
+ * Prints statfs info for the VFS root, then for each mount which supports it.
  * Mounts that do not support statfs are listed with dashes.
  */
 void vfs_print_df(void);
