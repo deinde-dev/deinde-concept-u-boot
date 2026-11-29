@@ -80,6 +80,15 @@ static int cmd_test_config_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("config a b", 0));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * The command takes no options, so one is refused before it runs,
+	 * rather than being looked for in the .config
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("config -x", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_config_usage, UTF_CONSOLE);

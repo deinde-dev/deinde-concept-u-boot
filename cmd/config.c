@@ -4,6 +4,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <gzip.h>
 #include <malloc.h>
 #include <linux/string.h>
@@ -11,8 +12,7 @@
 #include "config_data_gz.h"
 #include "config_data_size.h"
 
-static int do_config(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_config(struct getopt_state *gs)
 {
 	char *dst;
 	unsigned long len = data_size;
@@ -30,8 +30,8 @@ static int do_config(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	dst[data_size] = 0;
-	if (argc > 1) {
-		const char *s = argv[1];
+	if (gs->argc > 1) {
+		const char *s = gs->argv[1];
 		char *b = dst, *e = dst + data_size, *n;
 
 		while (b < e) {
@@ -54,7 +54,7 @@ free:
 	return ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	config, 2, 1, do_config,
 	"print .config",
 	"[str]\n"
