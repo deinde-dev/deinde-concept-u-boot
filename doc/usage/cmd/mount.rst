@@ -146,6 +146,7 @@ See also
   has attached
 * :doc:`df<df>` for the space used and free in each mount
 * :doc:`ls<ls>` for listing a directory of a mounted filesystem
+* :doc:`cat<cat>` for printing a file of one
 * :doc:`cd<cd>` for changing into one, so that later paths can be
   relative
 * :doc:`fs<fs>` for mounting, unmounting, listing and copying under a
