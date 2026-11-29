@@ -89,5 +89,6 @@ See also
 * :doc:`fstypes<fstypes>` for the filesystem types this command can read
 * :doc:`load<load>` for reading a file into memory, which also sets filesize
 * :doc:`save<save>` for writing memory out to a file
+* :doc:`cat<cat>` for printing a file, whatever its size
 * :doc:`mount<mount>` for making a filesystem available to the VFS form
 * :doc:`host<host>` for the sandbox form which sizes a file on the host

@@ -9,6 +9,7 @@
 #include <dm.h>
 #include <file.h>
 #include <fs_legacy.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <mapmem.h>
 #include <vfs.h>
@@ -18,8 +19,7 @@
 
 #define CAT_BUF_SIZE	0x1000
 
-static int do_cat(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_cat(struct getopt_state *gs)
 {
 	struct file_uc_priv *uc_priv;
 	struct udevice *fil;
@@ -27,14 +27,12 @@ static int do_cat(struct cmd_tbl *cmdtp, int flag, int argc,
 	loff_t remaining;
 	int ret;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	ret = vfs_open_file(argv[1], DIR_O_RDONLY, &fil);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	ret = vfs_open_file(gs->argv[1], DIR_O_RDONLY, &fil);
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	uc_priv = dev_get_uclass_priv(fil);
 	remaining = uc_priv->size;
@@ -45,9 +43,8 @@ static int do_cat(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		nread = file_read(fil, buf, chunk);
 		if (nread < 0) {
-			printf("Read failed: %ldE\n", nread);
 			file_close(fil);
-			return CMD_RET_FAILURE;
+			return cmd_fail(nread, "Read failed: %ldE\n", nread);
 		}
 		if (!nread)
 			break;
@@ -65,7 +62,7 @@ U_BOOT_LONGHELP(cat,
 	"<path>\n"
 	"    - Print the contents of a file in the VFS");
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	cat,	2,	1,	do_cat,
 	"print file to standard output",
 	cat_help_text,
@@ -74,8 +71,7 @@ U_BOOT_CMD_COMPLETE(
 
 #else /* !CONFIG_VFS */
 
-static int do_cat(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_cat(struct getopt_state *gs)
 {
 	struct abuf buf;
 	char *ifname;
@@ -83,12 +79,12 @@ static int do_cat(struct cmd_tbl *cmdtp, int flag, int argc,
 	char *file;
 	int ret;
 
-	if (argc < 4)
+	if (gs->argc < 4)
 		return CMD_RET_USAGE;
 
-	ifname = argv[1];
-	dev = argv[2];
-	file = argv[3];
+	ifname = gs->argv[1];
+	dev = gs->argv[2];
+	file = gs->argv[3];
 
 	ret = fs_load_alloc(ifname, dev, file, 0, 0, &buf);
 
@@ -130,8 +126,8 @@ U_BOOT_LONGHELP(cat,
 	"<interface> <dev[:part]> <file>\n"
 	"  - Print file from 'dev' on 'interface' to standard output\n");
 
-U_BOOT_CMD(cat, 4, 1, do_cat,
-	   "Print file to standard output",
-	   cat_help_text
+U_BOOT_CMD_NOOPTS(cat, 4, 1, do_cat,
+		  "Print file to standard output",
+		  cat_help_text
 );
 #endif /* CONFIG_VFS */

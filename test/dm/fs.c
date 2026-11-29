@@ -27,6 +27,12 @@
 #define DF_HEADER	\
 	"Filesystem        Blksz      Total       Used       Free  Size"
 
+/* length of each line of the file the cat tests build, with its newline */
+#define CAT_LINE_LEN	64
+
+/* lines needed to take that file past the 0x1000 bytes cat reads at a time */
+#define CAT_LINES	65
+
 /* Test basic filesystem access */
 static int dm_test_fs_base(struct unit_test_state *uts)
 {
@@ -213,6 +219,49 @@ static int dm_test_fs_forget_dirs(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_fs_forget_dirs, UTF_SCAN_FDT);
+
+/* Test the cat command where there is no VFS, so it takes a device */
+static int dm_test_fs_cat_legacy(struct unit_test_state *uts)
+{
+	const char *text = "hello world\n";
+	int len = strlen(text);
+	int fd;
+
+	/* with the VFS the command takes a path; the vfs_cat tests cover it */
+	if (IS_ENABLED(CONFIG_VFS) || !IS_ENABLED(CONFIG_CMD_CAT) ||
+	    !IS_ENABLED(CONFIG_SANDBOX))
+		return -EAGAIN;
+
+	/* nothing tidies up after a test which stops part-way */
+	os_unlink(".cat_legacy");
+	fd = os_open(".cat_legacy", OS_O_WRONLY | OS_O_CREAT | OS_O_TRUNC);
+	ut_assert(fd >= 0);
+	ut_asserteq(len, os_write(fd, text, len));
+	os_close(fd);
+
+	/* sandboxfs reads a file of the host, so no image is needed */
+	ut_assertok(run_command("cat sandbox - .cat_legacy", 0));
+	ut_assert_nextline("hello world");
+	ut_assert_console_end();
+
+	os_unlink(".cat_legacy");
+
+	/* the command needs all three of its arguments */
+	ut_asserteq(1, run_command("cat sandbox -", 0));
+	ut_assert_nextline("cat - Print file to standard output");
+	ut_assert_nextline_empty();
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+		ut_assert_nextline("cat <interface> <dev[:part]> <file>");
+		ut_assert_nextline(
+			"  - Print file from 'dev' on 'interface' to standard output");
+		ut_assert_nextline_empty();
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_fs_cat_legacy, UTF_SCAN_FDT);
 
 #if IS_ENABLED(CONFIG_VFS)
 /* Helper: resolve and compare */
@@ -2156,8 +2205,31 @@ static int dm_test_vfs_test_fd(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_test_fd, UTF_SCAN_FDT);
 
+/**
+ * check_cat_usage() - Check the usage message the cat command shows
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int check_cat_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("cat - print file to standard output");
+	ut_assert_nextline_empty();
+
+	/* the rest of the message is there only where the long help is */
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+		ut_assert_nextline("cat <path>");
+		ut_assert_nextline(
+			"    - Print the contents of a file in the VFS");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+
 /* Test the cat command via VFS */
-static int dm_test_vfs_cat(struct unit_test_state *uts)
+static int dm_test_vfs_cat_base(struct unit_test_state *uts)
 {
 	ut_assertok(vfs_init());
 
@@ -2181,7 +2253,113 @@ static int dm_test_vfs_cat(struct unit_test_state *uts)
 
 	return 0;
 }
-DM_TEST(dm_test_vfs_cat, UTF_SCAN_FDT);
+DM_TEST(dm_test_vfs_cat_base, UTF_SCAN_FDT);
+
+/* Test the cat command on a file larger than the buffer it reads through */
+static int dm_test_vfs_cat_chunks(struct unit_test_state *uts)
+{
+	int size = CAT_LINE_LEN * CAT_LINES;
+	char *buf;
+	int i;
+
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mount hostfs /host", 0));
+	ut_assert_console_end();
+
+	/* fill each line out to CAT_LINE_LEN, so every line is the same shape */
+	buf = map_sysmem(0x1000, size + 1);
+	for (i = 0; i < CAT_LINES; i++)
+		sprintf(buf + i * CAT_LINE_LEN, "%-*s%03d\n",
+			CAT_LINE_LEN - 4, "line", i);
+	unmap_sysmem(buf);
+
+	ut_assertok(run_commandf("save 1000 /host/.cat_chunks %x", size));
+	ut_assert_nextline("%d bytes written", size);
+	ut_assert_console_end();
+
+	/*
+	 * The command prints 0xfff bytes at a time, so a line falls across two
+	 * of its chunks and the output shows they are joined
+	 */
+	ut_assertok(run_command("cat /host/.cat_chunks", 0));
+	for (i = 0; i < CAT_LINES; i++)
+		ut_assert_nextline("%-*s%03d", CAT_LINE_LEN - 4, "line", i);
+	ut_assert_console_end();
+
+	os_unlink(".cat_chunks");
+
+	ut_assertok(run_command("umount /host", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cat_chunks, UTF_SCAN_FDT);
+
+/**
+ * check_cat_error() - Check how the cat command reports a failure
+ *
+ * Without the error messages, cmd_process() reports the error instead
+ *
+ * @uts: Test state
+ * @err: Error number the command meets
+ * Return: 0 if OK, other value on error
+ */
+static int check_cat_error(struct unit_test_state *uts, int err)
+{
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextline("Error: %dE", err);
+	else
+		ut_assert_nextline("cat: failed, err %d", err);
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test the cat command where the path names nothing it can print */
+static int dm_test_vfs_cat_missing(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_asserteq(1, run_command("cat /nosuchfile", 0));
+	ut_assertok(check_cat_error(uts, -ENOENT));
+
+	/* a directory is not a file, so the command refuses it */
+	ut_assertok(run_command("mkdir /cat_dir", 0));
+	ut_asserteq(1, run_command("cat /cat_dir", 0));
+	ut_assertok(check_cat_error(uts, -EISDIR));
+
+	ut_assertok(run_command("rmdir /cat_dir", 0));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cat_missing, UTF_SCAN_FDT);
+
+/* Test the arguments the cat command refuses */
+static int dm_test_vfs_cat_usage(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	/* the command needs a path to print */
+	ut_asserteq(1, run_command("cat", 0));
+	ut_assertok(check_cat_usage(uts));
+
+	/* it takes only the one path */
+	ut_asserteq(1, run_command("cat /one /two", 0));
+	ut_assertok(check_cat_usage(uts));
+
+	/*
+	 * The command takes no options, so one is refused before it runs,
+	 * rather than being opened as a path
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("cat -x", 0));
+		ut_assertok(check_cat_usage(uts));
+	}
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cat_usage, UTF_SCAN_FDT);
 
 /* Test save and load round-trip via VFS */
 static int dm_test_vfs_save(struct unit_test_state *uts)
