@@ -2130,6 +2130,7 @@ config CMD_C5_PL330_DMA
 
 config CMD_CAT
 	bool "cat"
+	select GETOPT
 	help
 	  Print file to standard output
 

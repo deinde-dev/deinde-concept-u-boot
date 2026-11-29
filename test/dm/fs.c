@@ -2330,6 +2330,15 @@ static int dm_test_vfs_cat_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("cat /one /two", 0));
 	ut_assertok(check_cat_usage(uts));
 
+	/*
+	 * The command takes no options, so one is refused before it runs,
+	 * rather than being opened as a path
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("cat -x", 0));
+		ut_assertok(check_cat_usage(uts));
+	}
+
 	return 0;
 }
 DM_TEST(dm_test_vfs_cat_usage, UTF_SCAN_FDT);
