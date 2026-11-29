@@ -24,8 +24,7 @@ static int do_config(struct getopt_state *gs)
 
 	ret = gunzip(dst, data_size, (unsigned char *)data_gz, &len);
 	if (ret) {
-		printf("failed to uncompress .config data\n");
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(ret, "failed to uncompress .config data\n");
 		goto free;
 	}
 
