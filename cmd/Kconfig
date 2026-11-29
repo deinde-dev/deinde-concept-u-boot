@@ -2709,6 +2709,7 @@ config CMD_BUTTON
 	bool "button"
 	depends on BUTTON
 	default y if BUTTON
+	select GETOPT
 	help
 	  Enable the 'button' command which allows to get the status of
 	  buttons supported by the board. The buttonss can be listed with
