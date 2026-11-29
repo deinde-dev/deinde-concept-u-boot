@@ -11,6 +11,7 @@
 #include <dm.h>
 #include <env.h>
 #include <getopt.h>
+#include <init.h>
 #include <lmb.h>
 #include <mapmem.h>
 #include <net.h>
@@ -119,7 +120,7 @@ static void print_serial(struct udevice *dev)
 	lprint_num_l(" clock", info.clock);
 }
 
-static int bdinfo_print_all(struct bd_info *bd)
+int bdinfo_print_all(struct bd_info *bd)
 {
 #ifdef DEBUG
 	lprint_num_l("bd address", (ulong)bd);
@@ -163,17 +164,12 @@ static int bdinfo_print_all(struct bd_info *bd)
 	return 0;
 }
 
-int do_bdinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_bdinfo(struct getopt_state *gs)
 {
 	struct bd_info *bd = gd->bd;
-	struct getopt_state gs;
 	int opt;
 
-	if (!IS_ENABLED(CONFIG_GETOPT) || argc == 1)
-		return bdinfo_print_all(bd);
-
-	getopt_init_state(&gs, argc, argv);
-	while ((opt = getopt(&gs, "aem")) > 0) {
+	while ((opt = getopt(gs, "+aem")) > 0) {
 		switch (opt) {
 		case 'a':
 			return bdinfo_print_all(bd);
@@ -190,25 +186,24 @@ int do_bdinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		}
 	}
 
-	return CMD_RET_USAGE;
+	/* the command takes no arguments of its own */
+	if (gs->index != gs->argc)
+		return CMD_RET_USAGE;
+
+	return bdinfo_print_all(bd);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	bdinfo,	2,	1,	do_bdinfo,
 	"print Board Info structure",
 // Long help prepended with command's name, and `bdinfo` is a valid command
 	"\n"
-#if IS_ENABLED(CONFIG_GETOPT)
 	"bdinfo -a\n"
-#endif
-	"  - print all Board Info structure"
-#if IS_ENABLED(CONFIG_GETOPT)
-	"\n"
+	"  - print all Board Info structure\n"
 #if IS_ENABLED(CONFIG_NET)
 	"bdinfo -e\n"
 	"  - print Board Info related to network\n"
 #endif
 	"bdinfo -m\n"
 	"  - print Board Info related to DRAM"
-#endif
 );

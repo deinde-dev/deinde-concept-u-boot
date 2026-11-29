@@ -922,7 +922,7 @@ int boot_get_kbd(struct bd_info **kbd)
 	debug("## kernel board info at 0x%08lx\n", (ulong)*kbd);
 
 	if (_DEBUG && IS_ENABLED(CONFIG_CMD_BDI))
-		do_bdinfo(NULL, 0, 0, NULL);
+		bdinfo_print_all(gd->bd);
 
 	return 0;
 }
