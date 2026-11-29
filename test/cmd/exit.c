@@ -12,8 +12,8 @@
 /* Declare a new exit test */
 #define EXIT_TEST(_name, _flags)	UNIT_TEST(_name, _flags, exit)
 
-/* Test 'exit addr' getting/setting address */
-static int cmd_exit_test(struct unit_test_state *uts)
+/* Test 'exit' leaving a script, with and without a value */
+static int cmd_test_exit_base(struct unit_test_state *uts)
 {
 	int i;
 
@@ -105,4 +105,65 @@ static int cmd_exit_test(struct unit_test_state *uts)
 
 	return 0;
 }
-EXIT_TEST(cmd_exit_test, UTF_CONSOLE);
+EXIT_TEST(cmd_test_exit_base, UTF_CONSOLE);
+
+/* Test that 'exit' leaves only the innermost script */
+static int cmd_test_exit_nested(struct unit_test_state *uts)
+{
+	ut_assertok(run_commandf(
+		"setenv exit_inner 'echo entry inner ; exit ; echo inner done' ; "
+		"setenv exit_outer 'echo entry outer ; run exit_inner ; echo outer done' ; "
+		"run exit_outer ; echo $?"));
+	ut_assert_nextline("entry outer");
+	ut_assert_nextline("entry inner");
+	ut_assert_nextline("outer done");
+	ut_assert_nextline("0");
+	ut_assert_console_end();
+
+	/* leave nothing behind for other tests */
+	ut_assertok(run_command("setenv exit_inner ; setenv exit_outer", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+EXIT_TEST(cmd_test_exit_nested, UTF_CONSOLE);
+
+/* Test how 'exit' reads its value */
+static int cmd_test_exit_value(struct unit_test_state *uts)
+{
+	/* a value of more than a byte comes through as it is */
+	ut_assertok(run_commandf("setenv foo 'exit 300' ; run foo ; echo $?"));
+	ut_assert_nextline("300");
+	ut_assert_console_end();
+
+	/* the value is read as an ordinary U-Boot number */
+	ut_assertok(run_commandf("setenv foo 'exit 0x10' ; run foo ; echo $?"));
+	ut_assert_nextline("16");
+	ut_assert_console_end();
+
+	/* anything which is not a number gives 0 */
+	ut_assertok(run_commandf("setenv foo 'exit abc' ; run foo ; echo $?"));
+	ut_assert_nextline("0");
+	ut_assert_console_end();
+
+	return 0;
+}
+EXIT_TEST(cmd_test_exit_value, UTF_CONSOLE);
+
+/* Test that 'exit' shows its usage message when given too many arguments */
+static int cmd_test_exit_usage(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("exit 1 2", 0));
+	ut_assert_nextline("exit - exit script");
+	ut_assert_nextline_empty();
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+
+		/* the command has no help text, so the line ends with a space */
+		ut_assert_nextline("exit ");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+EXIT_TEST(cmd_test_exit_usage, UTF_CONSOLE);
