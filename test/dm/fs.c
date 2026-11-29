@@ -2296,20 +2296,38 @@ static int dm_test_vfs_cat_chunks(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_cat_chunks, UTF_SCAN_FDT);
 
+/**
+ * check_cat_error() - Check how the cat command reports a failure
+ *
+ * Without the error messages, cmd_process() reports the error instead
+ *
+ * @uts: Test state
+ * @err: Error number the command meets
+ * Return: 0 if OK, other value on error
+ */
+static int check_cat_error(struct unit_test_state *uts, int err)
+{
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextline("Error: %dE", err);
+	else
+		ut_assert_nextline("cat: failed, err %d", err);
+	ut_assert_console_end();
+
+	return 0;
+}
+
 /* Test the cat command where the path names nothing it can print */
 static int dm_test_vfs_cat_missing(struct unit_test_state *uts)
 {
 	ut_assertok(vfs_init());
 
 	ut_asserteq(1, run_command("cat /nosuchfile", 0));
-	ut_assert_nextline("Error: %dE", -ENOENT);
-	ut_assert_console_end();
+	ut_assertok(check_cat_error(uts, -ENOENT));
 
 	/* a directory is not a file, so the command refuses it */
 	ut_assertok(run_command("mkdir /cat_dir", 0));
 	ut_asserteq(1, run_command("cat /cat_dir", 0));
-	ut_assert_nextline("Error: %dE", -EISDIR);
-	ut_assert_console_end();
+	ut_assertok(check_cat_error(uts, -EISDIR));
 
 	ut_assertok(run_command("rmdir /cat_dir", 0));
 

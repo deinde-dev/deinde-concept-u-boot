@@ -31,10 +31,8 @@ static int do_cat(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	ret = vfs_open_file(gs->argv[1], DIR_O_RDONLY, &fil);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	uc_priv = dev_get_uclass_priv(fil);
 	remaining = uc_priv->size;
@@ -45,9 +43,8 @@ static int do_cat(struct getopt_state *gs)
 
 		nread = file_read(fil, buf, chunk);
 		if (nread < 0) {
-			printf("Read failed: %ldE\n", nread);
 			file_close(fil);
-			return CMD_RET_FAILURE;
+			return cmd_fail(nread, "Read failed: %ldE\n", nread);
 		}
 		if (!nread)
 			break;
