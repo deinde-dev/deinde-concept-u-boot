@@ -39,7 +39,8 @@ def avb_device_id(ubman):
                 pytest.skip(f'tool "{tool}" not in $PATH')
 
         mmc_dev = 0x11
-        fname = os.path.join(ubman.config.source_dir, f'mmc{mmc_dev}.img')
+        fname = os.path.join(ubman.config.persistent_data_dir,
+                             f'mmc{mmc_dev}.img')
         if not os.path.exists(fname):
             setup_android_avb_image(ubman.config, ubman.log)
 

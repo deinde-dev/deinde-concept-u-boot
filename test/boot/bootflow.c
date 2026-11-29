@@ -2020,6 +2020,8 @@ static int bootflow_rauc_run_env_fat(struct unit_test_state *uts,
 				     int (*check)(struct unit_test_state *uts,
 						  struct distro_rauc_plat *rplat))
 {
+	ulong old_default = gd->flags & GD_FLG_ENV_DEFAULT;
+	int old_valid = gd->env_valid;
 	int ret;
 
 	if (!IS_ENABLED(CONFIG_BOOTMETH_RAUC) ||
@@ -2032,6 +2034,14 @@ static int bootflow_rauc_run_env_fat(struct unit_test_state *uts,
 
 	ret = bootflow_rauc_run(uts, "mmc16", check);
 	run_command("env select nowhere", 0);
+
+	/*
+	 * Selecting a location marks the environment as neither valid nor the
+	 * default, though it is still the one which was there before, so put
+	 * that back for the tests which follow
+	 */
+	gd->env_valid = old_valid;
+	gd->flags = (gd->flags & ~GD_FLG_ENV_DEFAULT) | old_default;
 	if (ret)
 		return ret;
 	ut_assert_nextline("Select Environment on nowhere: OK");
@@ -2390,6 +2400,12 @@ static int bootflow_scan_extlinux(struct unit_test_state *uts)
 	ut_assertok(env_set("ramdisk_addr_r", "2000000"));
 	ut_assertok(env_set("fdt_addr_r", "c00000"));
 
+	/*
+	 * The console is silent while a test runs, unless sandbox has -v,
+	 * which would add console=ttynull to the command line when booting
+	 */
+	ut_assertok(env_set("silent_linux", "no"));
+
 	ut_assertok(run_command("bootflow scan", 0));
 	ut_assert_console_end();
 	ut_assertok(bootstd_get_priv(&std));
@@ -2445,6 +2461,7 @@ static int bootflow_scan_extlinux(struct unit_test_state *uts)
 	ut_asserteq_str(
 		"ro root=/dev/mmc2 rhgb quiet LANG=en_US.UTF-8 cma=192MB cma=256MB",
 		bflow->cmdline);
+	ut_assertok(env_set("silent_linux", NULL));
 
 	return 0;
 }

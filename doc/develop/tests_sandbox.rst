@@ -264,11 +264,17 @@ A fast way to run all sandbox tests is::
 
    ./u-boot -T -c "ut all"
 
-It typically runs single-thread in 6 seconds on 2021 hardware, with 2s of that
-to the delays in the time test.
+Many tests need disk images, which test.py creates in the persistent-data
+directory within the build directory. Create them first with::
+
+   test/py/test.py -B sandbox --build-dir /tmp/b/sandbox -k test_ut_dm_init
+
+Then run U-Boot from the source directory, since some tests read files there.
+It takes about two minutes on 2026 hardware, running single-thread.
 
 This should not be considered a substitute for 'make check', but can be helpful
-for git bisect, etc.
+for git bisect, etc. CI runs it in the 'sandbox ut all' job, to catch a test
+which leaves something behind that upsets a later one.
 
 
 What tests are built in?

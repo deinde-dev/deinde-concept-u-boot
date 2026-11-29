@@ -564,7 +564,8 @@ def setup_image(ubman, devnum, part_type, img_size=20, second_part=False,
             str: Filename of MMC image
             str: Directory name of scratch directory
     """
-    fname = os.path.join(ubman.config.source_dir, f'{basename}{devnum}.img')
+    fname = os.path.join(ubman.config.persistent_data_dir,
+                         f'{basename}{devnum}.img')
     mnt = os.path.join(ubman.config.persistent_data_dir, 'scratch')
 
     spec = f'type={part_type:x}, size={img_size - 2}M, start=1M, bootable'

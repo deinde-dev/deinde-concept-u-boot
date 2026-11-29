@@ -41,6 +41,15 @@ static int test_boot_fdt_add_mem_rsv_regions(struct unit_test_state *uts)
 	int nodeoffset;
 	void *new_blob;
 
+	/*
+	 * Booting with another devicetree, as some earlier tests do, replaces
+	 * the reservations, so add those from the control devicetree if needed
+	 */
+	if (!lmb_is_reserved_flags(start, LMB_NOMAP)) {
+		boot_fdt_add_mem_rsv_regions(gd->fdt_blob);
+		ut_assert_console_end();
+	}
+
 	/* Default reservation should exist */
 	ut_asserteq(1, lmb_is_reserved_flags(start, LMB_NOMAP));
 

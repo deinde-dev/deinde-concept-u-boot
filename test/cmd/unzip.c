@@ -18,6 +18,13 @@
 #include <test/ut.h>
 #include <u-boot/crc.h>
 
+/*
+ * MMC device used for the gzwrite tests. Most commands take the device number
+ * in hex, while 'mmc dev' takes it in decimal, as it is shown
+ */
+#define GZ_MMC_DEV	19
+#define GZ_MMC_STR	"13"
+
 /* sys/random.h is not accessible */
 extern ssize_t getrandom(void *buf, size_t size, unsigned int flags);
 
@@ -58,16 +65,18 @@ static int do_test_cmd_zip_unzip(struct unit_test_state *uts, ssize_t size,
 		u32 crc = crc32(0, loadmap, size);
 		struct blk_desc *mmc_dev_desc;
 
-		ut_assertok(run_commandf("gzwrite mmc 9 %zx $filesize", encaddr));
+		ut_assertok(run_commandf("gzwrite mmc " GZ_MMC_STR
+					 " %zx $filesize", encaddr));
 		ut_assert_skip_to_line("\t%zu bytes, crc 0x%08x", size, crc);
 
-		ut_asserteq(9, blk_get_device_by_str("mmc", "9", &mmc_dev_desc));
-		ut_assertok(run_commandf("mmc dev 9"));
+		ut_asserteq(GZ_MMC_DEV, blk_get_device_by_str("mmc", GZ_MMC_STR,
+							      &mmc_dev_desc));
+		ut_assertok(run_commandf("mmc dev %d", GZ_MMC_DEV));
 		ut_assert_nextline("switch to partitions #0, OK");
-		ut_assert_nextline("mmc9 is current device");
+		ut_assert_nextline("mmc19 is current device");
 
 		ut_assertok(run_commandf("mmc read %zx 0 %x", decaddr, sectsize));
-		ut_assert_nextline("MMC read: dev # 9, block # 0, count %u ... %u blocks read: OK",
+		ut_assert_nextline("MMC read: dev # 19, block # 0, count %u ... %u blocks read: OK",
 				   sectsize, sectsize);
 	} else {
 		/* Decompress data in $encaddr into $decaddr */
@@ -101,14 +110,14 @@ static int dm_test_cmd_zip_unzip(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_cmd_zip_unzip, UTF_CONSOLE);
 
-static int bind_mmc9(struct unit_test_state *uts)
+static int bind_mmc19(struct unit_test_state *uts)
 {
 	struct udevice *dev;
 	ofnode root, node;
 
-	/* Enable the mmc9 node for this test */
+	/* Enable the mmc19 node for this test */
 	root = oftree_root(oftree_default());
-	node = ofnode_find_subnode(root, "mmc9");
+	node = ofnode_find_subnode(root, "mmc19");
 	ut_assert(ofnode_valid(node));
 	ut_assertok(lists_bind_fdt(gd->dm_root, node, &dev, NULL, false));
 
@@ -119,7 +128,7 @@ static int dm_test_cmd_zip_gzwrite(struct unit_test_state *uts)
 {
 	int i, j, ret;
 
-	ut_assertok(bind_mmc9(uts));
+	ut_assertok(bind_mmc19(uts));
 
 	for (i = 0; i < ARRAY_SIZE(sizes); i++) {
 		ret = do_test_cmd_zip_unzip(uts, sizes[i], true);
@@ -182,7 +191,7 @@ static int gzwrite_chunk_boundary(struct unit_test_state *uts)
 	u32 crc;
 	int i;
 
-	ut_assertok(bind_mmc9(uts));
+	ut_assertok(bind_mmc19(uts));
 
 	for (i = 0; i < rawsize; i++)
 		raw[i] = (i * 251) & 0xff;
@@ -209,18 +218,19 @@ static int gzwrite_chunk_boundary(struct unit_test_state *uts)
 	*p++ = (rawsize >> 24) & 0xff;
 	gzlen = p - gzmap;
 
-	ut_assertok(run_commandf("gzwrite mmc 9 %lx %zx %x", loadaddr,
-				 gzlen, STORED_BLK_LEN));
+	ut_assertok(run_commandf("gzwrite mmc " GZ_MMC_STR " %lx %zx %x",
+				 loadaddr, gzlen, STORED_BLK_LEN));
 	ut_assert_skip_to_line("\t%zu bytes, crc 0x%08x", rawsize, crc);
 
-	ut_asserteq(9, blk_get_device_by_str("mmc", "9", &mmc_dev_desc));
+	ut_asserteq(GZ_MMC_DEV, blk_get_device_by_str("mmc", GZ_MMC_STR,
+						      &mmc_dev_desc));
 	cnt = rawsize / mmc_dev_desc->blksz;
-	ut_assertok(run_commandf("mmc dev 9"));
+	ut_assertok(run_commandf("mmc dev %d", GZ_MMC_DEV));
 	ut_assert_nextline("switch to partitions #0, OK");
-	ut_assert_nextline("mmc9 is current device");
+	ut_assert_nextline("mmc19 is current device");
 
 	ut_assertok(run_commandf("mmc read %lx 0 %zx", decaddr, cnt));
-	ut_assert_nextline("MMC read: dev # 9, block # 0, count %zu ... %zu blocks read: OK",
+	ut_assert_nextline("MMC read: dev # 19, block # 0, count %zu ... %zu blocks read: OK",
 			   cnt, cnt);
 
 	ut_asserteq_mem(raw, decmap, rawsize);

@@ -58,6 +58,7 @@
 		mmc16 = "/mmc16";
 		mmc17 = "/mmc17";
 		mmc18 = "/mmc18";
+		mmc19 = "/mmc19";
 		pci0 = &pci0;
 		pci1 = &pci1;
 		pci2 = &pci2;
@@ -1429,7 +1430,7 @@
 		filename = "mmc8.img";
 	};
 
-	/* This is used for extlinux localboot and zip/unzip/gzwrite tests */
+	/* This is used for extlinux localboot tests */
 	mmc9 {
 		status = "disabled";
 		compatible = "sandbox,mmc";
@@ -1497,6 +1498,13 @@
 		status = "disabled";
 		compatible = "sandbox,mmc";
 		filename = "mmc18.img";
+	};
+
+	/* This is used for zip/unzip/gzwrite tests */
+	mmc19 {
+		status = "disabled";
+		compatible = "sandbox,mmc";
+		filename = "mmc19.img";
 	};
 
 	pch {
