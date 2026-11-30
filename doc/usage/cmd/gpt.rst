@@ -152,7 +152,7 @@ gpt transpose
 
 Swaps the order of two partition table entries with indexes 'part1' and 'part2'
 in the partition table, but otherwise leaves the actual partition data
-untouched.
+untouched. CONFIG_CMD_GPT_RENAME=y is required.
 
 gpt verify
 ~~~~~~~~~~
@@ -168,14 +168,58 @@ gpt write
 (Re)writes the partition table on the disk to match the provided
 partition string. It returns 0 on success or 1 on failure.
 
-Configuration
--------------
+Example
+-------
 
-To use the 'gpt' command you must specify CONFIG_CMD_GPT=y. To enable 'gpt
-read', 'gpt swap' and 'gpt rename', you must specify CONFIG_CMD_GPT_RENAME=y.
+This writes a table with two partitions to the first MMC device on sandbox,
+whose card is 1MiB, then reads it back::
 
-Examples
-~~~~~~~~
+    => env set parts 'uuid_disk=2e5f4e2a-0000-4000-8000-000000000000;\
+    name=part1,start=0x10000,size=0x20000,uuid=2e5f4e2a-0000-4000-8000-000000000001;\
+    name=part2,size=0x40000,bootable,uuid=2e5f4e2a-0000-4000-8000-000000000002'
+    => gpt write mmc 0 $parts
+    Writing GPT: success!
+    => gpt verify mmc 0 $parts
+    Verify GPT: success!
+    => gpt read mmc 0
+    Partition 1:
+    Start 0MiB, size 0MiB
+    Block size 512, name part1
+    Type data, bootable 0
+    UUID 2e5f4e2a-0000-4000-8000-000000000001
+    Type GUID ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+
+    Partition 2:
+    Start 0MiB, size 0MiB
+    Block size 512, name part2
+    Type data, bootable 1
+    UUID 2e5f4e2a-0000-4000-8000-000000000002
+    Type GUID ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+
+    success!
+
+The start and the size are rounded down to a whole megabyte in that listing,
+so both read as 0MiB here. The layout string which 'gpt read' stores in a
+variable carries the real values.
+
+The variables which 'gpt setenv' and 'gpt enumerate' set, for the same table::
+
+    => gpt setenv mmc 0 part2
+    success!
+    => printenv gpt_partition_addr gpt_partition_size gpt_partition_name \
+    gpt_partition_entry gpt_partition_bootable
+    gpt_partition_addr=180
+    gpt_partition_size=200
+    gpt_partition_name=part2
+    gpt_partition_entry=2
+    gpt_partition_bootable=1
+    => gpt enumerate mmc 0
+    success!
+    => printenv gpt_partition_list
+    gpt_partition_list=part1 part2
+    => gpt guid mmc 0
+    2e5f4e2a-0000-4000-8000-000000000000
+    success!
 
 Create 6 partitions on a disk::
 
@@ -213,7 +257,7 @@ Get the information about the partition named 'rootfs'::
 
 Get the list of partition names on the disk::
 
-    => gpt enumerate
+    => gpt enumerate mmc 0
     => echo ${gpt_partition_list}
     boot rootfs system-data [ext] user modules ramdisk
 
@@ -221,7 +265,7 @@ Get the GUID for a disk::
 
     => gpt guid mmc 0
     bec9fc2a-86c1-483d-8a0e-0109732277d7
-    => gpt guid mmc gpt_disk_uuid
+    => gpt guid mmc 0 gpt_disk_uuid
     => echo ${gpt_disk_uuid}
     bec9fc2a-86c1-483d-8a0e-0109732277d7
 
@@ -303,3 +347,33 @@ Modifying GPT partition layout from U-Boot::
 
     => gpt write mmc 0 $current_partitions
     => gpt verify mmc 0 $current_partitions
+
+Configuration
+-------------
+
+To use the 'gpt' command you must specify CONFIG_CMD_GPT=y. To enable 'gpt
+read', 'gpt swap', 'gpt rename', 'gpt transpose' and 'gpt set-bootable', you
+must specify CONFIG_CMD_GPT_RENAME=y. The UUID of each partition is reported
+only with CONFIG_PARTITION_UUIDS=y and its type GUID only with
+CONFIG_PARTITION_TYPE_GUID=y.
+
+Return value
+------------
+
+The return value $? is 0 (true) if the sub-command succeeds and 1 (false) if
+it fails, which includes a layout the device does not match, a device which is
+not present and a device number which is not a number. The command shows its
+usage message where the sub-command is not one it knows, or has the wrong
+number of arguments.
+
+See also
+--------
+
+* :doc:`mbr<mbr>` for the older partition table, whose layout uses nearly the
+  same syntax
+* :doc:`part<part>` for listing the partitions this command has written, with
+  the type GUID of each
+* :doc:`blkmap<blkmap>` for building a device out of memory to write a table
+  to
+* :doc:`read<read>` and :doc:`write<write>` for reading and writing the blocks
+  a partition holds
