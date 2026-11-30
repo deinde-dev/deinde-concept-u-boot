@@ -7,10 +7,17 @@
 #  $1:         Test name
 #  $2 onwards: command line to run
 run_test() {
-	echo -n "$1: "
+	local name="$1"
+
+	echo "${name}:"
 	shift
-	"$@"
-	[ $? -ne 0 ] && failures=$((failures+1))
+	if "$@"; then
+		echo "${name}: passed"
+	else
+		echo "${name}: FAILED"
+		failures=$((failures+1))
+		failed="${failed} ${name}"
+	fi
 }
 
 quiet=-q
@@ -51,6 +58,7 @@ if [ "$1" = "parallel" ]; then
 fi
 
 failures=0
+failed=
 
 # Disable LTO as it messed up event_dump.py (fails to get some line numbers)
 export NO_LTO=1
@@ -110,6 +118,6 @@ run_test "hwids_to_dtsi" python3 ./test/scripts/test_hwids_to_dtsi.py
 if [ $failures == 0 ]; then
 	echo "Tests passed!"
 else
-	echo "Tests FAILED"
+	echo "Tests FAILED:${failed}"
 	exit 1
 fi
