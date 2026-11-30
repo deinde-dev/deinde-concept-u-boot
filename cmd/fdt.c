@@ -10,6 +10,7 @@
 #include <command.h>
 #include <env.h>
 #include <fdt_support.h>
+#include <getopt.h>
 #include <image.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -146,8 +147,11 @@ static int fdt_get_header_value(int argc, char *const argv[])
 /*
  * Flattened Device Tree command, see the help for parameter definitions.
  */
-static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_fdt(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
+
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
@@ -215,14 +219,14 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			len = hextoul(argv[1], NULL);
 			if (len < fdt_totalsize(blob)) {
 				if (!quiet)
-					printf("New length %d < existing length %d, ignoring\n",
-					       len, fdt_totalsize(blob));
+					cmd_err("New length %d < existing length %d, ignoring\n",
+						len, fdt_totalsize(blob));
 			} else {
 				/* Open in place with a new length */
 				err = fdt_open_into(blob, blob, len);
 				if (!quiet && err != 0) {
-					printf("libfdt fdt_open_into(): %s\n",
-					       fdt_strerror(err));
+					cmd_err("libfdt fdt_open_into(): %s\n",
+						fdt_strerror(err));
 				}
 			}
 		}
@@ -258,10 +262,10 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		} else {
 			len = hextoul(argv[4], NULL);
 			if (len < fdt_totalsize(working_fdt)) {
-				printf ("New length 0x%X < existing length "
-					"0x%X, aborting.\n",
-					len, fdt_totalsize(working_fdt));
-				return 1;
+				return cmd_fail(0,
+						"New length 0x%X < existing length 0x%X, aborting.\n",
+						len,
+						fdt_totalsize(working_fdt));
 			}
 		}
 
@@ -270,9 +274,8 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		 */
 		err = fdt_open_into(working_fdt, newaddr, len);
 		if (err != 0) {
-			printf ("libfdt fdt_open_into(): %s\n",
-				fdt_strerror(err));
-			return 1;
+			return cmd_fail(err, "libfdt fdt_open_into(): %s\n",
+					fdt_strerror(err));
 		}
 		set_working_fdt_addr(map_to_sysmem(newaddr));
 
@@ -280,10 +283,10 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	}
 
 	if (!working_fdt) {
-		puts("No FDT memory address configured. Please configure\n"
-		     "the FDT address via \"fdt addr <address>\" command.\n"
-		     "Aborting!\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(0,
+				"No FDT memory address configured. Please configure\n"
+				"the FDT address via \"fdt addr <address>\" command.\n"
+				"Aborting!\n");
 	}
 
 #ifdef CONFIG_OF_SYSTEM_SETUP
@@ -292,9 +295,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		int err = ft_system_setup(working_fdt, gd->bd);
 
 		if (err) {
-			printf("Failed to add system information to FDT: %s\n",
-			       fdt_strerror(err));
-			return CMD_RET_FAILURE;
+			return cmd_fail(err,
+					"Failed to add system information to FDT: %s\n",
+					fdt_strerror(err));
 		}
 
 		return CMD_RET_SUCCESS;
@@ -323,15 +326,14 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			/*
 			 * Not found or something else bad happened.
 			 */
-			printf ("libfdt fdt_path_offset() returned %s\n",
-				fdt_strerror(nodeoffset));
-			return 1;
+			return cmd_fail(nodeoffset,
+					"libfdt fdt_path_offset() returned %s\n",
+					fdt_strerror(nodeoffset));
 		}
 		err = fdt_add_subnode(working_fdt, nodeoffset, nodep);
 		if (err < 0) {
-			printf ("libfdt fdt_add_subnode(): %s\n",
-				fdt_strerror(err));
-			return 1;
+			return cmd_fail(err, "libfdt fdt_add_subnode(): %s\n",
+					fdt_strerror(err));
 		}
 
 	/*
@@ -360,9 +362,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			/*
 			 * Not found or something else bad happened.
 			 */
-			printf ("libfdt fdt_path_offset() returned %s\n",
-				fdt_strerror(nodeoffset));
-			return 1;
+			return cmd_fail(nodeoffset,
+					"libfdt fdt_path_offset() returned %s\n",
+					fdt_strerror(nodeoffset));
 		}
 
 		if (argc == 4) {
@@ -370,9 +372,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		} else {
 			ptmp = fdt_getprop(working_fdt, nodeoffset, prop, &len);
 			if (len > SCRATCHPAD) {
-				printf("prop (%d) doesn't fit in scratchpad!\n",
-				       len);
-				return 1;
+				return cmd_fail(0,
+						"prop (%d) doesn't fit in scratchpad!\n",
+						len);
 			}
 			if (ptmp != NULL)
 				memcpy(data, ptmp, len);
@@ -384,8 +386,8 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 		ret = fdt_setprop(working_fdt, nodeoffset, prop, data, len);
 		if (ret < 0) {
-			printf ("libfdt fdt_setprop(): %s\n", fdt_strerror(ret));
-			return 1;
+			return cmd_fail(ret, "libfdt fdt_setprop(): %s\n",
+					fdt_strerror(ret));
 		}
 
 	/********************************************************************
@@ -420,9 +422,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			/*
 			 * Not found or something else bad happened.
 			 */
-			printf("libfdt fdt_path_offset() returned %s\n",
-				fdt_strerror(nodeoffset));
-			return 1;
+			return cmd_fail(nodeoffset,
+					"libfdt fdt_path_offset() returned %s\n",
+					fdt_strerror(nodeoffset));
 		}
 
 		if (subcmd[0] == 'n' || (subcmd[0] == 's' && argc == 5)) {
@@ -460,8 +462,7 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 				env_set_ulong(var, cur_index + 1);
 			} else {
 				/* node index not found */
-				printf("libfdt node not found\n");
-				return 1;
+				return cmd_fail(0, "libfdt node not found\n");
 			}
 		} else {
 			nodep = fdt_getprop(
@@ -492,9 +493,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 					return CMD_RET_USAGE;
 				return 0;
 			} else {
-				printf("libfdt fdt_getprop(): %s\n",
-					fdt_strerror(len));
-				return 1;
+				return cmd_fail(len,
+						"libfdt fdt_getprop(): %s\n",
+						fdt_strerror(len));
 			}
 		}
 
@@ -548,9 +549,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			/*
 			 * Not found or something else bad happened.
 			 */
-			printf ("libfdt fdt_path_offset() returned %s\n",
-				fdt_strerror(nodeoffset));
-			return 1;
+			return cmd_fail(nodeoffset,
+					"libfdt fdt_path_offset() returned %s\n",
+					fdt_strerror(nodeoffset));
 		}
 		/*
 		 * Do the delete.  A fourth parameter means delete a property,
@@ -559,16 +560,16 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		if (argc > 3) {
 			err = fdt_delprop(working_fdt, nodeoffset, argv[3]);
 			if (err < 0) {
-				printf("libfdt fdt_delprop(): %s\n",
-					fdt_strerror(err));
-				return CMD_RET_FAILURE;
+				return cmd_fail(err,
+						"libfdt fdt_delprop(): %s\n",
+						fdt_strerror(err));
 			}
 		} else {
 			err = fdt_del_node(working_fdt, nodeoffset);
 			if (err < 0) {
-				printf("libfdt fdt_del_node(): %s\n",
-					fdt_strerror(err));
-				return CMD_RET_FAILURE;
+				return cmd_fail(err,
+						"libfdt fdt_del_node(): %s\n",
+						fdt_strerror(err));
 			}
 		}
 
@@ -647,8 +648,8 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			for (j = 0; j < total; j++) {
 				err = fdt_get_mem_rsv(working_fdt, j, &addr, &size);
 				if (err < 0) {
-					printf("libfdt fdt_get_mem_rsv():  %s\n",
-							fdt_strerror(err));
+					cmd_err("libfdt fdt_get_mem_rsv():  %s\n",
+						fdt_strerror(err));
 					return err;
 				}
 				printf("    %x\t%08x%08x\t%08x%08x\n", j,
@@ -665,18 +666,18 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			err = fdt_add_mem_rsv(working_fdt, addr, size);
 
 			if (err < 0) {
-				printf("libfdt fdt_add_mem_rsv(): %s\n",
-					fdt_strerror(err));
-				return CMD_RET_FAILURE;
+				return cmd_fail(err,
+						"libfdt fdt_add_mem_rsv(): %s\n",
+						fdt_strerror(err));
 			}
 		} else if (argv[2][0] == 'd') {
 			unsigned long idx = hextoul(argv[3], NULL);
 			int err = fdt_del_mem_rsv(working_fdt, idx);
 
 			if (err < 0) {
-				printf("libfdt fdt_del_mem_rsv(): %s\n",
-					fdt_strerror(err));
-				return CMD_RET_FAILURE;
+				return cmd_fail(err,
+						"libfdt fdt_del_mem_rsv(): %s\n",
+						fdt_strerror(err));
 			}
 		} else {
 			/* Unrecognized command */
@@ -689,9 +690,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		int err = ft_board_setup(working_fdt, gd->bd);
 
 		if (err) {
-			printf("Failed to update board information in FDT: %s\n",
-			       fdt_strerror(err));
-			return CMD_RET_FAILURE;
+			return cmd_fail(err,
+					"Failed to update board information in FDT: %s\n",
+					fdt_strerror(err));
 		}
 
 		if (IS_ENABLED(CONFIG_OF_BOARD_SETUP_EXTENDED))
@@ -732,9 +733,9 @@ static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 		cfg_noffset = fit_conf_get_node(working_fdt, NULL);
 		if (cfg_noffset < 0) {
-			printf("Could not find configuration node: %s\n",
-			       fdt_strerror(cfg_noffset));
-			return CMD_RET_FAILURE;
+			return cmd_fail(cfg_noffset,
+					"Could not find configuration node: %s\n",
+					fdt_strerror(cfg_noffset));
 		}
 
 		ret = fit_config_verify_with_key_blob(working_fdt, cfg_noffset,
@@ -843,9 +844,9 @@ static int fdt_parse_prop(char * const *newval, int count, char *data, int *len)
 
 			/* If the ptr didn't advance, something went wrong */
 			if ((newp - cp) <= 0) {
-				printf("Sorry, I could not convert \"%s\"\n",
-					cp);
-				return 1;
+				return cmd_fail(0,
+						"Sorry, I could not convert \"%s\"\n",
+						cp);
 			}
 
 			while (*newp == ' ')
@@ -853,8 +854,8 @@ static int fdt_parse_prop(char * const *newval, int count, char *data, int *len)
 		}
 
 		if (*newp != '>') {
-			printf("Unexpected character '%c'\n", *newp);
-			return 1;
+			return cmd_fail(0, "Unexpected character '%c'\n",
+					*newp);
 		}
 	} else if (*newp == '[') {
 		/*
@@ -875,8 +876,8 @@ static int fdt_parse_prop(char * const *newval, int count, char *data, int *len)
 			*len    = *len + 1;
 		}
 		if (*newp != ']') {
-			printf("Unexpected character '%c'\n", *newp);
-			return 1;
+			return cmd_fail(0, "Unexpected character '%c'\n",
+					*newp);
 		}
 	} else {
 		/*
@@ -940,7 +941,7 @@ U_BOOT_LONGHELP(fdt,
 	"NOTE: Dereference aliases by omitting the leading '/', "
 		"e.g. fdt print ethernet0.");
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	fdt,	255,	0,	do_fdt,
 	"flattened device tree utility commands", fdt_help_text
 );

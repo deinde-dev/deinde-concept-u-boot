@@ -11,14 +11,37 @@ Synopsis
 
 ::
 
-    fdt addr [-cq] [addr [len]]
+    fdt addr [-cq] [<addr> [<len>]]
+    fdt move <fdt> <newaddr> [<len>]
+    fdt resize [<extrasize>]
+    fdt print [<path> [<prop>]]
+    fdt list [<path> [<prop>]]
+    fdt get value <var> <path> <prop> [<index>]
+    fdt get name <var> <path> <index>
+    fdt get addr <var> <path> <prop>
+    fdt get size <var> <path> [<prop>]
+    fdt set <path> <prop> [<val>]
+    fdt mknode <path> <node>
+    fdt rm <path> [<prop>]
+    fdt header [get <var> <member>]
+    fdt bootcpu <id>
+    fdt memory <addr> <size>
+    fdt rsvmem print
+    fdt rsvmem add <addr> <size>
+    fdt rsvmem delete <index>
     fdt reserved
+    fdt chosen [<start> <size>]
+    fdt apply <addr>
+    fdt boardsetup
+    fdt systemsetup
+    fdt checksign [<addr>]
 
 Description
 -----------
 
-The fdt command provides access to flat device tree blobs in memory. It has
-many subcommands, some of which are not documented here.
+The fdt command provides access to flat device tree blobs in memory. A
+sub-command name can be shortened, so long as enough characters are given to
+tell it from the others: `fdt pri` and `fdt p` both mean `fdt print`.
 
 Flags:
 
@@ -36,6 +59,13 @@ The working FDT is the one passed to the Operating System when booting. This
 can be freely modified, so far as U-Boot is concerned, since it does not affect
 U-Boot's operation.
 
+Every sub-command apart from `fdt addr` and `fdt move` needs the working FDT to
+be set, and reports an error if it is not.
+
+A path argument names a node, as in `/chosen`. An alias is accepted in place of
+a path if the leading `/` is omitted, so where `/aliases` has an `ethernet0`
+property, `fdt print ethernet0` prints the node it names.
+
 fdt addr
 ~~~~~~~~
 
@@ -47,7 +77,90 @@ control FDT to the provided address.
 
 If the `len` argument is provided, then the device tree is expanded to that
 size. This can be used to make space for more nodes and properties. It is
-assumed that there is enough space in memory for this expansion.
+assumed that there is enough space in memory for this expansion. A `len` smaller
+than the device tree's current size is reported and ignored.
+
+fdt move
+~~~~~~~~
+
+This copies the device tree at `fdt` to `newaddr` and makes the copy the working
+FDT. The `len` argument gives the size of the new copy, which must be at least
+the size of the original; without it the original size is used.
+
+fdt resize
+~~~~~~~~~~
+
+This shrinks the working FDT to the space it actually needs, adds `extrasize`
+bytes of padding and room for a few memory reservations, then pads further so
+that the device tree ends on a 4KB boundary. The padding leaves room for nodes
+and properties to be added afterwards.
+
+fdt print, fdt list
+~~~~~~~~~~~~~~~~~~~
+
+These show the node at `path`, in device-tree source form. The `print` form
+descends into subnodes, while `list` shows only one level. With a `prop`
+argument only that property is shown. With no arguments the root node is used.
+
+fdt get
+~~~~~~~
+
+These read part of the tree into the environment variable `var`:
+
+value
+    the value of property `prop`. For a string list, `index` selects one string
+    of the list, counting from 0; for an array of cells it selects one cell.
+name
+    the name of subnode number `index` of node `path`
+addr
+    the address in memory of the value of property `prop`
+size
+    the size in bytes of property `prop`, or the number of subnodes of `path`
+    if no property is given
+
+fdt set, fdt mknode, fdt rm
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+`fdt set` sets property `prop` of node `path` to `val`, creating the property if
+it does not exist. With no `val` the property is created empty. A value in
+angle brackets is a list of cells (`'<0x100 0x20>'`), one in square brackets is
+a byte stream (`'[01 02 03]'`) and anything else is one or more strings. The
+shell removes quotes before the command sees them, so a value containing spaces
+needs quoting.
+
+`fdt mknode` creates a new empty subnode `node` of node `path`.
+
+`fdt rm` deletes property `prop` of node `path`, or the whole node if no
+property is given.
+
+fdt header
+~~~~~~~~~~
+
+With no arguments this shows the fields of the device-tree header. The `get`
+form instead reads one header member into the environment variable `var`. The
+member names are the field names of `struct fdt_header` without the `fdt_`
+prefix: `magic`, `totalsize`, `off_dt_struct`, `off_dt_strings`,
+`off_mem_rsvmap`, `version`, `last_comp_version`, `boot_cpuid_phys`,
+`size_dt_strings` and `size_dt_struct`.
+
+fdt bootcpu
+~~~~~~~~~~~
+
+This sets the `boot_cpuid_phys` field of the header to `id`.
+
+fdt memory
+~~~~~~~~~~
+
+This adds or updates the `/memory` node, giving it a single region starting at
+`addr` and `size` bytes long.
+
+fdt rsvmem
+~~~~~~~~~~
+
+These work on the memory-reservation block of the device tree, which is
+separate from the `/reserved-memory` node. The `print` form lists the entries
+with their index, the `add` form adds a region and the `delete` form removes the
+entry with index `index`.
 
 fdt reserved
 ~~~~~~~~~~~~
@@ -65,7 +178,37 @@ If no `/reserved-memory` node exists in the device tree, the command will
 display an appropriate message. This command is useful for debugging memory
 layout issues and verifying that reserved memory regions are properly defined.
 
-This subcommand is only present is `CONFIG_CMD_FDT_RESERVED` is enabled.
+This subcommand is only present if `CONFIG_CMD_FDT_RESERVED` is enabled.
+
+fdt chosen
+~~~~~~~~~~
+
+This adds or updates the `/chosen` node, which tells the Operating System how it
+was started: the console, the kernel command line, a random seed and the like.
+The `start` and `size` arguments give the location of an initial ramdisk, which
+is recorded there too.
+
+fdt apply
+~~~~~~~~~
+
+This applies the device-tree overlay at `addr` to the working FDT. The working
+FDT must have room for the result, so `fdt resize` is usually needed first.
+This subcommand is only present if `CONFIG_OF_LIBFDT_OVERLAY` is enabled.
+
+fdt boardsetup, fdt systemsetup
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+These run the board-specific and system-specific fix-ups which U-Boot normally
+applies to the device tree just before booting, so that their result can be
+inspected. They are only present if `CONFIG_OF_BOARD_SETUP` and
+`CONFIG_OF_SYSTEM_SETUP` respectively are enabled.
+
+fdt checksign
+~~~~~~~~~~~~~
+
+This checks the signature of the FIT at the working FDT address, using the
+public keys in the device tree at `addr`, or in the control FDT if no address is
+given. This subcommand is only present if `CONFIG_FIT_SIGNATURE` is enabled.
 
 Example
 -------
@@ -73,24 +216,116 @@ Example
 Get the control address and copy that FDT to free memory::
 
     => fdt addr -c
-    Control fdt: 0aff9fd0
-    => cp.b 0aff9fd0 10000 10000
-    => md 10000 4
-    00010000: edfe0dd0 5b3d0000 78000000 7c270000  ......=[...x..'|
+    Control fdt: 0659c250
+    => cp.b 659c250 1000000 20000
+    => md 1000000 4
+    01000000: edfe0dd0 1ffb0000 78000000 78d00000  ...........x...x
 
-The second word shows the size of the FDT. Now set the working FDT to that
-address and expand it to 0xf000 in size::
+The second word shows the size of the FDT, as a big-endian value. Now set the
+working FDT to that address and expand it to 0x30000 in size::
 
-    => fdt addr 10000 f000
-    Working FDT set to 10000
-    => md 10000 4
-    00010000: edfe0dd0 00f00000 78000000 7c270000  ...........x..'|
+    => fdt addr 1000000 30000
+    Working FDT set to 1000000
+    => md 1000000 4
+    01000000: edfe0dd0 00000300 78000000 78d00000  ...........x...x
+
+Show the header of the working FDT::
+
+    => fdt header
+    magic:			0xd00dfeed
+    totalsize:		0x30000 (196608)
+    off_dt_struct:		0x78
+    off_dt_strings:		0xd078
+    off_mem_rsvmap:		0x28
+    version:		17
+    last_comp_version:	16
+    boot_cpuid_phys:	0x0
+    size_dt_strings:	0x1aa7
+    size_dt_struct:		0xd000
+    number mem_rsv:		0x0
+
+Print a node and one of its properties::
+
+    => fdt print /reserved-memory
+    reserved-memory {
+    	#address-cells = <0x00000001>;
+    	#size-cells = <0x00000001>;
+    	ranges;
+    	tcg_event_log {
+    		no-map;
+    		reg = <0x00100000 0x00002000>;
+    		phandle = <0x0000004c>;
+    	};
+    };
+    => fdt list /chosen stdout-path
+    stdout-path = "serial0:115200n8"
+
+Read parts of the tree into the environment::
+
+    => fdt get value mod / model
+    => echo $mod
+    sandbox
+    => fdt get name nm /reserved-memory 0
+    => echo $nm
+    tcg_event_log
+    => fdt get size sz /reserved-memory/tcg_event_log reg
+    => echo $sz
+    8
+
+Add a node, give it two properties and take them away again::
+
+    => fdt mknode / mynode
+    => fdt set /mynode compatible 'my,thing'
+    => fdt set /mynode reg '<0x100 0x20>'
+    => fdt list /mynode
+    mynode {
+    	reg = <0x00000100 0x00000020>;
+    	compatible = "my,thing";
+    };
+    => fdt rm /mynode reg
+    => fdt list /mynode
+    mynode {
+    	compatible = "my,thing";
+    };
+    => fdt rm /mynode
+    => fdt list /mynode
+    libfdt fdt_path_offset() returned FDT_ERR_NOTFOUND
+
+Reserve a region of memory and release it again::
+
+    => fdt rsvmem add 20000000 1000
+    => fdt rsvmem print
+    index		   start		    size
+    ------------------------------------------------
+        0	0000000020000000	0000000000001000
+    => fdt rsvmem delete 0
+    => fdt rsvmem print
+    index		   start		    size
+    ------------------------------------------------
 
 Print all reserved memory regions::
 
     => fdt reserved
-    ID   Name                 Start              Size
+    ID   Name                 Start            Size
     ----------------------------------------------------------------
-    0    secmon@1f000000      0x000000001f000000 0x0000000001000000
-    1    atf@40000000         0x0000000040000000 0x0000000000200000
-    2    linux,cma            0x0000000050000000 0x0000000008000000
+    0    tcg_event_log        100000           2000
+
+Return value
+------------
+
+The return value $? is set to 0 (true) if the command succeeds. It is set to 1
+(false) if the FDT is invalid, if no working FDT is set, if a path or property
+cannot be found, or if the arguments are wrong, in which case the usage message
+is shown as well. `fdt memory` and `fdt rsvmem print` pass on the negative error
+number which libfdt returns, which the shell also treats as false.
+
+See also
+--------
+
+* :doc:`bootm<bootm>` for booting an image, which passes the working FDT to the
+  Operating System
+* :doc:`booti<booti>` and :doc:`bootz<bootz>` for booting a Linux image, which
+  pass it on in the same way
+* :doc:`bdinfo<bdinfo>` for the address of the control FDT, among the rest of
+  the board's data
+* :doc:`cp<cp>` for copying a device tree to memory which can be written to

@@ -152,3 +152,5 @@ See also
 * :doc:`bootefi<bootefi>` for booting a kernel through the UEFI sub-system
 * :doc:`load<load>` for reading the Image, the device tree and the initial RAM
   disk into memory in the first place
+* :doc:`fdt<fdt>` for examining and changing the device tree before it is
+  passed to the kernel

@@ -1586,3 +1586,69 @@ static int fdt_test_reserved(struct unit_test_state *uts)
 	return 0;
 }
 FDT_TEST(fdt_test_reserved, UTF_CONSOLE);
+
+/**
+ * check_usage() - Check that the command shows its usage message
+ *
+ * The sub-commands in the middle of the message depend on the configuration,
+ * so only the first and the last line are checked in full.
+ *
+ * @uts: Test state
+ */
+static int check_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("fdt - flattened device tree utility commands");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextlinen("fdt addr [-c] [-q] <addr> [<size>]");
+	ut_assert_skip_to_line(
+		"NOTE: Dereference aliases by omitting the leading '/', e.g. fdt print ethernet0.");
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test that 'fdt' shows its usage message */
+static int fdt_test_usage(struct unit_test_state *uts)
+{
+	struct fdt_header *old_working_fdt = working_fdt;
+	char fdt[256];
+	ulong addr;
+
+	/* No sub-command */
+	ut_asserteq(1, run_command("fdt", 0));
+	ut_assertok(check_usage(uts));
+
+	/* An option which 'fdt addr' does not have */
+	ut_asserteq(1, run_command("fdt addr -x 100", 0));
+	ut_assertok(check_usage(uts));
+
+	/* Too few arguments for 'fdt move' */
+	ut_asserteq(1, run_command("fdt move 100", 0));
+	ut_assertok(check_usage(uts));
+
+	/*
+	 * An unknown sub-command, which is reported only once a working FDT is
+	 * set, since the command checks for one first
+	 */
+	ut_assertok(make_test_fdt(uts, fdt, sizeof(fdt), &addr));
+	ut_asserteq(1, run_command("fdt bogus", 0));
+	ut_assertok(check_usage(uts));
+
+	working_fdt = old_working_fdt;
+
+	return 0;
+}
+FDT_TEST(fdt_test_usage, UTF_CONSOLE);
+
+/* Test 'fdt addr' with both options at once */
+static int fdt_test_addr_flags(struct unit_test_state *uts)
+{
+	ut_assertok(run_command("fdt addr -cq", 0));
+	ut_assert_nextline("Control fdt: %08lx",
+			   (ulong)map_to_sysmem(gd->fdt_blob));
+	ut_assert_console_end();
+
+	return 0;
+}
+FDT_TEST(fdt_test_addr_flags, UTF_CONSOLE);
