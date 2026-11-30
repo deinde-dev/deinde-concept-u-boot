@@ -733,13 +733,15 @@ static int gpt_enumerate(struct blk_desc *desc)
 			str_len += tmp_len;
 			/* +1 for space */
 			str_len++;
-			if (str_len > sizeof(part_list)) {
+			/* and one more for the terminator */
+			if (str_len + 1 > sizeof(part_list)) {
 				printf("Error insufficient memory\n");
 				return -ENOMEM;
 			}
 			strcpy(ptr, (const char *)pinfo.name);
 			/* One byte for space(" ") delimiter */
 			ptr[tmp_len] = ' ';
+			ptr[tmp_len + 1] = '\0';
 		}
 		if (*part_list)
 			part_list[strlen(part_list) - 1] = 0;
