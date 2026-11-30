@@ -364,7 +364,7 @@ static int get_gpt_info(struct blk_desc *dev_desc)
 		valid_parts++;
 	}
 	if (valid_parts == 0) {
-		printf("** No valid partitions found **\n");
+		cmd_err("** No valid partitions found **\n");
 		goto out;
 	}
 	return valid_parts;
@@ -403,7 +403,7 @@ static int do_get_gpt_info(struct blk_desc *dev_desc, char * const namestr)
 			ret = create_gpt_partitions_list(numparts, disk_guid,
 							 partitions_list);
 			if (ret < 0)
-				printf("Error: Could not create partition list string!\n");
+				cmd_err("Error: Could not create partition list string!\n");
 			else
 				env_set(namestr, partitions_list);
 
@@ -480,7 +480,7 @@ static int set_gpt_info(struct blk_desc *dev_desc,
 		strsep(&s, ";");
 	}
 	if (s == NULL) {
-		printf("Error: is the partitions string NULL-terminated?\n");
+		cmd_err("Error: is the partitions string NULL-terminated?\n");
 		return -EINVAL;
 	}
 	if (strnlen(s, max_str_part) == 0)
@@ -524,7 +524,7 @@ static int set_gpt_info(struct blk_desc *dev_desc,
 			if (extract_env(val, &p))
 				p = val;
 			if (strnlen(p, max_str_part) >= sizeof(parts[i].uuid)) {
-				printf("Wrong uuid format for partition %d\n", i);
+				cmd_err("Wrong uuid format for partition %d\n", i);
 				errno = -4;
 				goto err;
 			}
@@ -539,8 +539,8 @@ static int set_gpt_info(struct blk_desc *dev_desc,
 			if (extract_env(val, &p))
 				p = val;
 			if (strnlen(p, max_str_part) >= sizeof(parts[i].type_guid)) {
-				printf("Wrong type guid format for partition %d\n",
-				       i);
+				cmd_err("Wrong type guid format for partition %d\n",
+					i);
 				errno = -4;
 				goto err;
 			}
@@ -632,11 +632,11 @@ static int gpt_default(struct blk_desc *blk_dev_desc, const char *str_part)
 			&str_disk_guid, &partitions, &part_count);
 	if (ret) {
 		if (ret == -1)
-			printf("No partition list provided\n");
+			cmd_err("No partition list provided\n");
 		if (ret == -2)
-			printf("Missing disk guid\n");
+			cmd_err("Missing disk guid\n");
 		if ((ret == -3) || (ret == -4))
-			printf("Partition list incomplete\n");
+			cmd_err("Partition list incomplete\n");
 		return -1;
 	}
 
@@ -673,9 +673,9 @@ static int gpt_verify(struct blk_desc *blk_dev_desc, const char *str_part)
 			goto out;
 		}
 		if (ret == -2)
-			printf("Missing disk guid\n");
+			cmd_err("Missing disk guid\n");
 		if ((ret == -3) || (ret == -4))
-			printf("Partition list incomplete\n");
+			cmd_err("Partition list incomplete\n");
 		return -1;
 	}
 
@@ -711,7 +711,7 @@ static int gpt_enumerate(struct blk_desc *desc)
 	part_list[0] = 0;
 	n_drvs = part_driver_get_count();
 	if (!n_drvs) {
-		printf("Failed to get partition driver count\n");
+		cmd_err("Failed to get partition driver count\n");
 		return -ENOENT;
 	}
 
@@ -736,7 +736,7 @@ static int gpt_enumerate(struct blk_desc *desc)
 			str_len++;
 			/* and one more for the terminator */
 			if (str_len + 1 > sizeof(part_list)) {
-				printf("Error insufficient memory\n");
+				cmd_err("Error insufficient memory\n");
 				return -ENOMEM;
 			}
 			strcpy(ptr, (const char *)pinfo.name);
@@ -813,7 +813,7 @@ static int gpt_setenv(struct blk_desc *desc, const char *name)
 
 	n_drvs = part_driver_get_count();
 	if (!n_drvs) {
-		printf("Failed to get partition driver count\n");
+		cmd_err("Failed to get partition driver count\n");
 		goto fail;
 	}
 
@@ -915,8 +915,8 @@ static int do_rename_gpt_parts(struct blk_desc *dev_desc, char *subcomm,
 
 	if (!strcmp(subcomm, "swap")) {
 		if ((strlen(name1) >= PART_NAME_LEN) || (strlen(name2) >= PART_NAME_LEN)) {
-			printf("Names longer than %d characters are truncated.\n",
-			       PART_NAME_LEN - 1);
+			cmd_err("Names longer than %d characters are truncated.\n",
+				PART_NAME_LEN - 1);
 			ret = -EINVAL;
 			goto out;
 		}
@@ -931,7 +931,7 @@ static int do_rename_gpt_parts(struct blk_desc *dev_desc, char *subcomm,
 			}
 		}
 		if ((ctr1 + ctr2 < 2) || (ctr1 != ctr2)) {
-			printf("Cannot swap partition names except in pairs.\n");
+			cmd_err("Cannot swap partition names except in pairs.\n");
 			ret = -EINVAL;
 			goto out;
 		}
@@ -944,7 +944,7 @@ static int do_rename_gpt_parts(struct blk_desc *dev_desc, char *subcomm,
 		idx1 = simple_strtoul(name1, NULL, 10);
 		idx2 = simple_strtoul(name2, NULL, 10);
 		if (idx1 == idx2) {
-			printf("Cannot swap partition with itself\n");
+			cmd_err("Cannot swap partition with itself\n");
 			ret = -EINVAL;
 			goto out;
 		}
@@ -957,12 +957,12 @@ static int do_rename_gpt_parts(struct blk_desc *dev_desc, char *subcomm,
 				second = &curr->gpt_part_info;
 		}
 		if (!first) {
-			printf("Illegal partition number %s\n", name1);
+			cmd_err("Illegal partition number %s\n", name1);
 			ret = -EINVAL;
 			goto out;
 		}
 		if (!second) {
-			printf("Illegal partition number %s\n", name2);
+			cmd_err("Illegal partition number %s\n", name2);
 			ret = -EINVAL;
 			goto out;
 		}
@@ -972,14 +972,14 @@ static int do_rename_gpt_parts(struct blk_desc *dev_desc, char *subcomm,
 		*second = tmp_part;
 	} else { /* rename */
 		if (strlen(name2) >= PART_NAME_LEN) {
-			printf("Names longer than %d characters are truncated.\n",
-			       PART_NAME_LEN - 1);
+			cmd_err("Names longer than %d characters are truncated.\n",
+				PART_NAME_LEN - 1);
 			ret = -EINVAL;
 			goto out;
 		}
 		partnum = (int)simple_strtol(name1, NULL, 10);
 		if ((partnum < 0) || (partnum > numparts)) {
-			printf("Illegal partition number %s\n", name1);
+			cmd_err("Illegal partition number %s\n", name1);
 			ret = -EINVAL;
 			goto out;
 		}
@@ -1016,7 +1016,7 @@ static int do_rename_gpt_parts(struct blk_desc *dev_desc, char *subcomm,
 	debug("Writing new partition table\n");
 	ret = gpt_restore(dev_desc, disk_guid, new_partitions, numparts);
 	if (ret < 0) {
-		printf("Writing new partition table failed\n");
+		cmd_err("Writing new partition table failed\n");
 		goto out;
 	}
 
@@ -1144,15 +1144,13 @@ static int do_gpt(struct getopt_state *gs)
 
 	dev = (int)dectoul(argv[3], &ep);
 	if (!ep || ep[0] != '\0') {
-		printf("'%s' is not a number\n", argv[3]);
+		cmd_err("'%s' is not a number\n", argv[3]);
 		return CMD_RET_USAGE;
 	}
 	blk_dev_desc = blk_get_dev(argv[2], dev);
-	if (!blk_dev_desc) {
-		printf("%s: %s dev %d NOT available\n",
-		       __func__, argv[2], dev);
-		return CMD_RET_FAILURE;
-	}
+	if (!blk_dev_desc)
+		return cmd_fail(0, "%s: %s dev %d NOT available\n",
+				__func__, argv[2], dev);
 
 	if (strcmp(argv[1], "repair") == 0) {
 		printf("Repairing GPT: ");
