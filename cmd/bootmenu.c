@@ -10,6 +10,7 @@
 #include <efi_config.h>
 #include <efi_variable.h>
 #include <env.h>
+#include <getopt.h>
 #include <log.h>
 #include <menu.h>
 #include <watchdog.h>
@@ -213,7 +214,7 @@ static int prepare_bootmenu_entry(struct bootmenu_data *menu,
 		/* bootmenu_[num] format is "[title]=[commands]" */
 		sep = strchr(option, '=');
 		if (!sep) {
-			printf("Invalid bootmenu entry: %s\n", option);
+			cmd_err("Invalid bootmenu entry: %s\n", option);
 			break;
 		}
 
@@ -459,7 +460,8 @@ static struct bootmenu_data *bootmenu_create(int uefi, int delay)
 	menu->count = i;
 
 	if ((menu->active >= menu->count)||(menu->active < 0)) { //ensure active menuitem is inside menu
-		printf("active menuitem (%d) is outside menu (0..%d)\n",menu->active,menu->count-1);
+		cmd_err("active menuitem (%d) is outside menu (0..%d)\n",
+			menu->active, menu->count - 1);
 		menu->active=0;
 	}
 
@@ -546,12 +548,12 @@ static enum bootmenu_ret bootmenu_show(int uefi, int delay)
 	if (delay == 0) {
 		option = bootmenu_getoption(0);
 		if (!option) {
-			puts("bootmenu option 0 was not found\n");
+			cmd_err("bootmenu option 0 was not found\n");
 			return BOOTMENU_RET_FAIL;
 		}
 		sep = strchr(option, '=');
 		if (!sep) {
-			puts("bootmenu option 0 is invalid\n");
+			cmd_err("bootmenu option 0 is invalid\n");
 			return BOOTMENU_RET_FAIL;
 		}
 		cmd_ret = run_command(sep + 1, 0);
@@ -675,25 +677,32 @@ int menu_show(int bootdelay)
 }
 #endif
 
-int do_bootmenu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_bootmenu(struct getopt_state *gs)
 {
-	char *delay_str = NULL;
+	const char *delay_str = NULL;
 	int delay = 10;
 	int uefi = 0;
+	int opt;
 
 #if defined(CONFIG_BOOTDELAY) && (CONFIG_BOOTDELAY >= 0)
 	delay = CONFIG_BOOTDELAY;
 #endif
 
-	if (argc >= 2) {
-		if (!strcmp("-e", argv[1])) {
+	while ((opt = getopt(gs, "+e")) > 0) {
+		switch (opt) {
+		case 'e':
 			uefi = 1;
-			--argc;
-			++argv;
+			break;
+		default:
+			return CMD_RET_USAGE;
 		}
 	}
-	if (argc >= 2)
-		delay_str = argv[1];
+
+	delay_str = getopt_pop(gs);
+
+	/* a stray argument would otherwise be ignored */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index != gs->argc)
+		return CMD_RET_USAGE;
 
 	if (!delay_str)
 		delay_str = env_get("bootmenu_delay");
@@ -705,8 +714,8 @@ int do_bootmenu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-U_BOOT_CMD(
-	bootmenu, 2, 1, do_bootmenu,
+U_BOOT_CMD_GETOPT(
+	bootmenu, 3, 1, do_bootmenu,
 	"ANSI terminal bootmenu",
 	"[-e] [delay]\n"
 	"-e    - show UEFI entries\n"

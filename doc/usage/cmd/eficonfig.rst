@@ -23,7 +23,7 @@ entries:
 Add Boot Option
     Add a new UEFI Boot Option.
     The user can edit description, file path, and optional_data.
-    The new boot opiton is appended to the boot order in the *BootOrder*
+    The new boot option is appended to the boot order in the *BootOrder*
     variable. The user may want to update the boot order using the
     *Change Boot Order* menu entry.
 
@@ -38,7 +38,12 @@ Delete Boot Option
     Delete a UEFI Boot Option
 
 Secure Boot Configuration
-    Edit the UEFI Secure Boot Configuration
+    Edit the UEFI Secure Boot Configuration.
+    This entry is present only with the options listed under
+    Configuration below.
+
+Quit
+    Leave the menu, as the "Esc" key does
 
 How to boot the system with a newly added UEFI Boot Option
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -98,6 +103,33 @@ options are enabled::
 
     CONFIG_EFI_SECURE_BOOT=y
     CONFIG_EFI_MM_COMM_TEE=y
+
+Example
+-------
+
+The command draws the top level menu, with the current entry
+highlighted::
+
+      ** UEFI Maintenance Menu **
+
+          Add Boot Option
+          Edit Boot Option
+          Change Boot Order
+          Delete Boot Option
+          Quit
+
+      Press UP/DOWN to move, ENTER to select, ESC to quit
+
+The status line sits at the foot of the screen. The menu is redrawn
+after each key, so the command holds the console until the user leaves
+it.
+
+Return value
+------------
+
+The return value $? is 0 once the user leaves the menu. It is non-zero
+where the UEFI subsystem cannot be started or the menu cannot be
+built, which happens before anything is drawn.
 
 See also
 --------

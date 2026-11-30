@@ -14,6 +14,7 @@
 #include <efi_load_initrd.h>
 #include <efi_config.h>
 #include <efi_variable.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #include <menu.h>
@@ -2453,19 +2454,13 @@ static const struct eficonfig_item maintenance_menu_items[] = {
 /**
  * do_eficonfig() - execute `eficonfig` command
  *
- * @cmdtp:	table entry describing command
- * @flag:	bitmap indicating how the command was invoked
- * @argc:	number of arguments
- * @argv:	command line arguments
+ * @gs:		getopt state
  * Return:	status code
  */
-static int do_eficonfig(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_eficonfig(struct getopt_state *gs)
 {
 	efi_status_t ret;
 	struct efimenu *efi_menu;
-
-	if (argc > 1)
-		return CMD_RET_USAGE;
 
 	ret = efi_init_obj_list();
 	if (ret != EFI_SUCCESS)
@@ -2477,7 +2472,7 @@ static int do_eficonfig(struct cmd_tbl *cmdtp, int flag, int argc, char *const a
 
 	ret = efi_bootmgr_update_media_device_boot_option();
 	if (ret != EFI_SUCCESS)
-		return ret;
+		return CMD_RET_FAILURE;
 
 	while (1) {
 		efi_menu = eficonfig_create_fixed_menu(maintenance_menu_items,
@@ -2500,7 +2495,7 @@ static int do_eficonfig(struct cmd_tbl *cmdtp, int flag, int argc, char *const a
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	eficonfig, 1, 0, do_eficonfig,
 	"provide menu-driven UEFI variable maintenance interface",
 	""

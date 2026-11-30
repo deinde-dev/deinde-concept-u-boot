@@ -24,6 +24,14 @@ selected using the "Enter" key. The selection of the highlighted
 menu entry invokes an U-Boot command (or a list of commands)
 associated with this menu entry.
 
+Each menu entry taken from the environment is also given a shortcut
+key, shown before its title, which selects that entry without moving
+the cursor to it: "1" to "9" for the first nine entries, then "a" to
+"z" for the next 26. Entries beyond those 35 have no shortcut key.
+The key "0" selects the last entry, which leaves the menu, as the
+"Esc" key does. Menu entries generated from UEFI boot options have
+no shortcut key.
+
 The "bootmenu" command interprets ANSI escape sequences, so
 an ANSI terminal is required for proper menu rendering and item
 selection.
@@ -65,13 +73,14 @@ variable. If the environment variable "bootmenu_delay" is not set or if
 the argument of the "bootmenu" command is not specified, the default delay
 will be CONFIG_BOOTDELAY. If delay is 0, no menu entries will be shown on
 the console (or on the screen) and the command of the first menu entry will
-be called immediately. If delay is less then 0, bootmenu will be shown and
+be called immediately. If delay is less than 0, bootmenu will be shown and
 autoboot will be disabled.
 
-Bootmenu always adds menu entry "U-Boot console" at the end of all menu
-entries specified by environment variables. When selecting this entry
-the bootmenu terminates and the usual U-Boot command prompt is presented
-to the user.
+Bootmenu always adds a menu entry at the end of all menu entries specified
+by environment variables. It is titled "0. Exit" and selecting it
+terminates the bootmenu, leaving the usual U-Boot command prompt. With
+CONFIG_BOOTMENU_DISABLE_UBOOT_CONSOLE the entry is titled "0. Quit"
+instead and selecting it runs the default behaviour described below.
 
 Example environment::
 
@@ -84,16 +93,16 @@ Example environment::
 
 The above example will be rendered as below::
 
-    *** U-Boot Boot Menu ***
+      *** U-Boot Boot Menu ***
 
-       Boot 1. kernel
-       Boot 2. kernel
-       Reset board
-       U-Boot boot order
-       U-Boot console
+          1. Boot 1. kernel
+          2. Boot 2. kernel
+          3. Reset board
+          4. U-Boot boot order
+          0. Exit
 
-    Hit any key to stop autoboot: 20
-    Press UP/DOWN to move, ENTER to select
+      Hit any key to stop autoboot: 20
+      Press UP/DOWN to move, ENTER to select, ESC to quit
 
 The selected menu entry will be highlighted - it will have inverted
 background and text colors.
@@ -118,21 +127,21 @@ then call the uefi boot manager with the command "bootefi bootmgr".
 
 Example bootmenu is as below::
 
-    *** U-Boot Boot Menu ***
+      *** U-Boot Boot Menu ***
 
-       mmc 0:1
-       mmc 0:2
-       debian
-       nvme 0:1
-       ubuntu
-       nvme 0:2
-       usb 0:2
-       U-Boot console
+          mmc 0:1
+          mmc 0:2
+          debian
+          nvme 0:1
+          ubuntu
+          nvme 0:2
+          usb 0:2
+          0. Exit
 
 Default behavior when user exits from the bootmenu
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 User can exit from bootmenu by selecting the last entry
-"U-Boot console"/"Quit" or ESC key.
+"Exit"/"Quit" or ESC key.
 
 When the CONFIG_BOOTMENU_DISABLE_UBOOT_CONSOLE is disabled,
 user exits from the bootmenu and returns to the U-Boot console.
@@ -173,6 +182,29 @@ used to run the command before showing the bootmenu, i.e.::
     CONFIG_USE_PREBOOT=y
     CONFIG_PREBOOT="pci enum; usb start; scsi scan; nvme scan; virtio scan"
 
+Example
+-------
+
+With a delay of zero the menu is not drawn at all and the commands of the
+first entry run straight away::
+
+    => setenv bootmenu_0 'Boot 1. kernel=echo booting kernel 1'
+    => bootmenu 0
+    booting kernel 1
+
+The same command reports a missing or malformed first entry::
+
+    => setenv bootmenu_0
+    => bootmenu 0
+    bootmenu option 0 was not found
+
+Return value
+------------
+
+The return value $? is always 0, whether or not the menu is shown and
+whatever the selected entry's commands return. A zero delay with no usable
+first entry is reported on the console rather than as a return value.
+
 See also
 --------
 
@@ -181,3 +213,5 @@ See also
 * :doc:`bootflow<bootflow>` for listing and booting those Operating Systems
   from the command line
 * :doc:`cedit<cedit>` for editing the expo which draws a menu like this one
+* :doc:`eficonfig<eficonfig>` for maintaining the UEFI boot options which
+  this command can list

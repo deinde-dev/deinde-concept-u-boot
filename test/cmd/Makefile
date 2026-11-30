@@ -47,6 +47,7 @@ ifdef CONFIG_DM_BOOTCOUNT
 obj-$(CONFIG_CMD_BOOTCOUNT) += bootcount.o
 endif
 obj-$(CONFIG_CMD_BOOTD) += bootd.o
+obj-$(CONFIG_CMD_BOOTMENU) += bootmenu.o
 endif
 obj-$(CONFIG_CMD_BOOTSTAGE) += bootstage.o
 ifdef CONFIG_CONSOLE_RECORD
@@ -72,6 +73,7 @@ endif
 obj-$(CONFIG_COREBOOT_SYSINFO) += coreboot.o
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_EDITENV) += editenv.o
+obj-$(CONFIG_CMD_EFICONFIG) += eficonfig.o
 obj-$(CONFIG_CMD_EFIDEBUG) += efidebug.o
 obj-$(CONFIG_ENV_SUPPORT) += env.o
 ifdef CONFIG_SANDBOX

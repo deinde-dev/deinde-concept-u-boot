@@ -609,6 +609,7 @@ config CMD_BOOTMENU
 	bool "bootmenu"
 	select MENU
 	select CHARSET
+	select GETOPT
 	help
 	  Add an ANSI terminal boot menu command.
 
@@ -2756,6 +2757,7 @@ config CMD_EFICONFIG
 	default y if !HAS_BOARD_SIZE_LIMIT
 	depends on EFI_BOOTMGR
 	select MENU
+	select GETOPT
 	help
 	  Enable the 'eficonfig' command which provides the menu-driven UEFI
 	  variable maintenance interface.
