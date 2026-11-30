@@ -71,6 +71,7 @@ Implementation
    vbe
    version
    vfs
+   vidimg
 
 Debugging
 ---------

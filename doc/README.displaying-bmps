@@ -1,3 +1,8 @@
+U-Boot draws images with vidimg (see doc/develop/vidimg.rst), which reads the
+BMP header with get_unaligned_le32() and the like, so an image can be at any
+address. The following only applies to code which reads the header fields
+directly through struct bmp_header.
+
 If you are experiencing hangups/data-aborts when trying to display a BMP image,
 the following might be relevant to your situation...
 

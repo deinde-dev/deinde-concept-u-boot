@@ -8,7 +8,9 @@ Enabling the splash screen
 
 CONFIG_SPLASH_SCREEN shows a BMP image on the display during boot. The image is
 taken from the hexadecimal address given by the environment variable
-*splashimage*. If *splashimage* is not set, no splash screen is displayed.
+*splashimage*. If *splashimage* is not set, no splash screen is displayed. The
+image is drawn with vidimg, so it may be compressed with gzip; see
+:doc:`vidimg`.
 
 Note that enabling this option also suppresses the compiled-in U-Boot logo (see
 CONFIG_VIDEO_LOGO), whether or not *splashimage* is set, so a board that enables
