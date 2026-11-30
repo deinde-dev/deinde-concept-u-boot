@@ -679,6 +679,7 @@ config CMD_FDT
 	bool "Flattened Device Tree utility commands"
 	default y
 	depends on OF_LIBFDT
+	select GETOPT
 	help
 	  Do FDT related setup before booting into the Operating System.
 

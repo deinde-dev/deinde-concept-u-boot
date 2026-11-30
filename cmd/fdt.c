@@ -10,6 +10,7 @@
 #include <command.h>
 #include <env.h>
 #include <fdt_support.h>
+#include <getopt.h>
 #include <image.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -146,8 +147,11 @@ static int fdt_get_header_value(int argc, char *const argv[])
 /*
  * Flattened Device Tree command, see the help for parameter definitions.
  */
-static int do_fdt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_fdt(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
+
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
@@ -940,7 +944,7 @@ U_BOOT_LONGHELP(fdt,
 	"NOTE: Dereference aliases by omitting the leading '/', "
 		"e.g. fdt print ethernet0.");
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	fdt,	255,	0,	do_fdt,
 	"flattened device tree utility commands", fdt_help_text
 );
