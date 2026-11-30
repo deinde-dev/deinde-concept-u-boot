@@ -139,7 +139,7 @@ struct expo_theme {
  * @popup: true to use popup menus, instead of showing all items
  * @show_highlight: show a highlight bar on the selected menu item
  * @mouse_enabled: true if the mouse is enabled
- * @mouse_ptr: Pointer to mouse pointer image data (BMP format)
+ * @mouse_ptr: Mouse pointer image data, in any format which vidimg can draw
  * @mouse_size: Size of mouse pointer (width and height in pixels)
  * @mouse_pos: Current mouse position
  * @damage: Bounding box of the area that needs to be redrawn
@@ -167,7 +167,7 @@ struct expo {
 	bool popup;
 	bool show_highlight;
 	bool mouse_enabled;
-	const void *mouse_ptr;
+	struct abuf mouse_ptr;
 	struct vid_size mouse_size;
 	struct vid_pos mouse_pos;
 	struct vid_bbox damage;
