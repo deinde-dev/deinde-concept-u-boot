@@ -1878,6 +1878,7 @@ config CMD_OSD
 config CMD_PART
 	bool "part"
 	depends on PARTITIONS
+	select GETOPT
 	select PARTITION_UUIDS
 	help
 	  Read and display information about the partition table on

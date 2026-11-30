@@ -21,6 +21,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <getopt.h>
 #include <stddef.h>
 #include <part.h>
 #include <sort.h>
@@ -474,9 +475,11 @@ static int do_part_types(int argc, char * const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-static int do_part(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_part(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
+
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
@@ -507,7 +510,7 @@ static int do_part(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_USAGE;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	part,	CONFIG_SYS_MAXARGS,	1,	do_part,
 	"disk partition related commands",
 	"uuid <interface> <dev>:<part>\n"
