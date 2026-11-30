@@ -23,21 +23,50 @@ lines long.
 If the optional argument is given, only lines containing that string
 (case insensitively) are printed. That can be useful if one wants to
 check whether a specific option is enabled, or just to limit the
-output to the subsystem of interest.
+output to the subsystem of interest. An option which is disabled is a
+comment line in the file, so a search finds that as well.
 
 The `.config` file is stored inside the U-Boot binary in
 gzip-compressed format.
 
-Examples
---------
+str
+    string to look for, matched anywhere in a line
 
-.. code-block:: bash
+Example
+-------
 
-    # Print the entire .config
-    config
+This shows the first few lines of the file::
 
-    # Print all lines related to pinctrl
-    config pinctrl
+    => config
+    #
+    # Automatically generated file; DO NOT EDIT.
+    # U-Boot 2026.12-rc3 Configuration
+    #
+    ...
+
+This looks for the options controlling gzip, showing those which are set and
+those which are not::
+
+    => config gzip
+    # CONFIG_VIDEO_BMP_GZIP is not set
+    CONFIG_GZIP=y
+    CONFIG_GZIP_COMPRESSED=y
+    # CONFIG_SPL_GZIP is not set
+    # CONFIG_TPL_GZIP is not set
+
+Configuration
+-------------
+
+The command is only available if CONFIG_CMD_CONFIG=y.
+CONFIG_CMD_CONFIG_EXTRA_TEXT holds text to embed along with the options, for
+example information about the build; it appears in the output as the value of
+that option.
+
+Return value
+------------
+
+The return value $? is set to 0 (true) unless the embedded file cannot be
+uncompressed. A string which matches no line is not an error.
 
 See also
 --------
