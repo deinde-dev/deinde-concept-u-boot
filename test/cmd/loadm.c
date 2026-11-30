@@ -20,40 +20,78 @@
 
 #define LOADM_TEST(_name, _flags)	UNIT_TEST(_name, _flags, loadm)
 
+#define USAGE_FIRST_LINE \
+	"loadm - load binary blob from source address to destination address"
+
+#define USAGE_LAST_LINE	"     - load a binary blob from one memory " \
+			"location to other from src_addr to dst_addr by " \
+			"size bytes"
+
+/* Check that a command line shows the usage message */
+static int check_usage(struct unit_test_state *uts, const char *cmd)
+{
+	ut_asserteq(1, run_command(cmd, 0));
+	ut_assert_nextline(USAGE_FIRST_LINE);
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("loadm [src_addr] [dst_addr] [size]");
+	ut_assert_nextline(USAGE_LAST_LINE);
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test the command lines which show the usage message */
 static int loadm_test_params(struct unit_test_state *uts)
 {
-	run_command("loadm", 0);
-	ut_assert_nextline("loadm - load binary blob from source address to destination address");
+	/* the command needs all three of its arguments */
+	ut_assertok(check_usage(uts, "loadm"));
+	ut_assertok(check_usage(uts, "loadm 0x12345678"));
+	ut_assertok(check_usage(uts, "loadm 0x12345678 0x12345678"));
 
-	ut_assertok(console_record_reset_enable());
-	run_command("loadm 0x12345678", 0);
-	ut_assert_nextline("loadm - load binary blob from source address to destination address");
-
-	ut_assertok(console_record_reset_enable());
-	run_command("loadm 0x12345678 0x12345678", 0);
-	ut_assert_nextline("loadm - load binary blob from source address to destination address");
-
-	ut_assertok(console_record_reset_enable());
-	run_command("loadm 0x12345678 0x12345678 0", 0);
-	ut_assert_nextline("loadm: can not load zero bytes");
+	/* a fourth argument is one more than it takes */
+	ut_assertok(check_usage(uts, "loadm 0x0 0x80 0x80 0x80"));
 
 	return 0;
 }
 LOADM_TEST(loadm_test_params, UTF_CONSOLE);
 
-static int loadm_test_load (struct unit_test_state *uts)
+/* Test that a length of zero is refused */
+static int loadm_test_zero(struct unit_test_state *uts)
 {
-	char *buf;
+	ut_asserteq(1, run_command("loadm 0x12345678 0x12345678 0", 0));
+	ut_assert_nextline("loadm: can not load zero bytes");
+	ut_assert_console_end();
+
+	return 0;
+}
+LOADM_TEST(loadm_test_zero, UTF_CONSOLE);
+
+/* Test that the command copies the bytes it is asked to copy */
+static int loadm_test_base(struct unit_test_state *uts)
+{
+	u8 *buf;
 
 	buf = map_sysmem(0, BUF_SIZE);
 	memset(buf, '\0', BUF_SIZE);
 	memset(buf, 0xaa, BUF_SIZE / 2);
 
-	run_command("loadm 0x0 0x80 0x80", 0);
+	ut_assertok(run_command("loadm 0x0 0x80 0x80", 0));
 	ut_assert_nextline("loaded bin to memory: size: 128");
+	ut_assert_console_end();
+
+	/* the second half of the buffer now holds a copy of the first */
+	ut_asserteq_mem(buf, buf + BUF_SIZE / 2, BUF_SIZE / 2);
+
+	/* every address is hexadecimal, with or without the 0x */
+	memset(buf + BUF_SIZE / 2, '\0', BUF_SIZE / 2);
+	ut_assertok(run_command("loadm 0 80 80", 0));
+	ut_assert_nextline("loaded bin to memory: size: 128");
+	ut_assert_console_end();
+	ut_asserteq_mem(buf, buf + BUF_SIZE / 2, BUF_SIZE / 2);
 
 	unmap_sysmem(buf);
 
 	return 0;
 }
-LOADM_TEST(loadm_test_load, UTF_CONSOLE);
+LOADM_TEST(loadm_test_base, UTF_CONSOLE);
