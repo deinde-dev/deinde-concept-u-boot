@@ -18,7 +18,7 @@
 		 * gdb can be used
 		 */
 		offset = <0x800000>;
-		size = <0x2000000>;
+		size = <0x3000000>;
 
 		fit {
 			fit,external-offset = <0>;
