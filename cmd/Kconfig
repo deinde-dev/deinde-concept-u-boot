@@ -1477,6 +1477,7 @@ config CMD_FUSE_WRITEBUFF
 
 config CMD_GPIO
 	bool "gpio"
+	select GETOPT
 	help
 	  GPIO support.
 

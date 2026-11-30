@@ -275,6 +275,12 @@ static int cmd_test_gpio_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("gpio status -a " BANK " extra", 0));
 	ut_assertok(check_usage(uts));
 
+	/* an argument after the pin is refused rather than ignored */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("gpio input " PIN " extra", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_gpio_usage, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);

@@ -9,6 +9,7 @@
 #include <command.h>
 #include <errno.h>
 #include <dm.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #ifdef CONFIG_CMD_GPIO_READ
@@ -132,9 +133,10 @@ static int do_gpio_status(bool all, const char *gpio_name)
 }
 #endif
 
-static int do_gpio(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_gpio(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	unsigned int gpio;
 	enum gpio_cmd sub_cmd;
 	struct udevice *dev;
@@ -173,6 +175,11 @@ static int do_gpio(struct cmd_tbl *cmdtp, int flag, int argc,
 #endif
 	if (argc > 0)
 		str_gpio = *argv;
+
+	/* each sub-command takes a single pin or bank, so refuse any more */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 1)
+		goto show_usage;
+
 	if (!strncmp(str_cmd, "status", 2)) {
 		/* Support deprecated gpio_status() */
 #ifdef gpio_status
@@ -314,12 +321,12 @@ err:
 	return CMD_RET_FAILURE;
 }
 
-U_BOOT_CMD(gpio, 4, 0, do_gpio,
-	   "query and control gpio pins",
-	   "<input|set|clear|toggle> <pin>\n"
-	   "    - input/set/clear/toggle the specified pin\n"
+U_BOOT_CMD_GETOPT(gpio, 4, 0, do_gpio,
+		  "query and control gpio pins",
+		  "<input|set|clear|toggle> <pin>\n"
+		  "    - input/set/clear/toggle the specified pin\n"
 #ifdef CONFIG_CMD_GPIO_READ
-	   "gpio read <name> <pin>\n"
-	   "    - set environment variable 'name' to the specified pin\n"
+		  "gpio read <name> <pin>\n"
+		  "    - set environment variable 'name' to the specified pin\n"
 #endif
-	   "gpio status [-a] [<bank> | <pin>]  - show [all/claimed] GPIOs");
+		  "gpio status [-a] [<bank> | <pin>]  - show [all/claimed] GPIOs");
