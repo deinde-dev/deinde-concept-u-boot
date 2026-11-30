@@ -313,6 +313,38 @@ static int dm_test_vidimg_bmp_files(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vidimg_bmp_files, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test images compressed with gzip */
+static int dm_test_vidimg_gzip(struct unit_test_state *uts)
+{
+	struct vidimg_info info;
+	struct udevice *dev;
+	void *buf;
+	int size;
+
+	if (!all_depths() || !IS_ENABLED(CONFIG_VIDEO_BMP_GZIP))
+		return -EAGAIN;
+
+	ut_assertok(os_read_file("tools/logos/denx-24bpp.bmp.gz", &buf,
+				 &size));
+	ut_assertok(probe_img(buf, size, &info));
+	ut_asserteq(VIDIMG_FMT_BMP, info.fmt);
+	ut_asserteq(160, info.width);
+
+	/* this comes out the same as the image which is not compressed */
+	ut_assertok(get_video(uts, VIDEO_BPP16, &dev));
+	ut_assertok(draw_img(dev, buf, size, 0, 0, 0, 0));
+	ut_asserteq(3656, video_compress_fb(uts, dev, false));
+	ut_assertok(draw_img(dev, buf, VIDIMG_SIZE_UNKNOWN, 0, 0, 0, 0));
+	ut_asserteq(3656, video_compress_fb(uts, dev, false));
+
+	/* compressed data which is cut short cannot be decompressed */
+	ut_asserteq(-EINVAL, draw_img(dev, buf, size / 2, 0, 0, 0, 0));
+	os_free(buf);
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_gzip, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test drawing an image which is partly off each edge of the display */
 static int dm_test_vidimg_clip(struct unit_test_state *uts)
 {

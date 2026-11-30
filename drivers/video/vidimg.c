@@ -16,6 +16,7 @@
 #include <video.h>
 #include <vidimg.h>
 #include <watchdog.h>
+#include <linux/err.h>
 
 /**
  * find_decoder() - Find the decoder for an image
@@ -51,6 +52,10 @@ int vidimg_unpack(const struct abuf *img, struct abuf *bufp)
 	    data[1] != 0x8b)
 		return 0;
 
+	/*
+	 * An image larger than the buffer is cut short, which the decoder
+	 * notices, since it checks the image against its size
+	 */
 	if (!abuf_init_size(bufp, CONFIG_VIDEO_LOGO_MAX_SIZE))
 		return log_msg_ret("vum", -ENOMEM);
 	len = size == VIDIMG_SIZE_UNKNOWN ? ULONG_MAX : size;
@@ -59,8 +64,6 @@ int vidimg_unpack(const struct abuf *img, struct abuf *bufp)
 		abuf_uninit(bufp);
 		return log_msg_ret("vuz", -EINVAL);
 	}
-	if (len == CONFIG_VIDEO_LOGO_MAX_SIZE)
-		puts("Image could be truncated (increase CONFIG_VIDEO_LOGO_MAX_SIZE)!\n");
 	if (!abuf_realloc(bufp, len)) {
 		abuf_uninit(bufp);
 		return log_msg_ret("vur", -ENOMEM);
@@ -69,23 +72,45 @@ int vidimg_unpack(const struct abuf *img, struct abuf *bufp)
 	return 0;
 }
 
-int vidimg_probe(const struct abuf *img, struct vidimg_info *infop)
+/**
+ * probe_image() - Find the decoder for an image and read its information
+ *
+ * @data: Image data, not compressed
+ * @size: Size of @data in bytes, or VIDIMG_SIZE_UNKNOWN
+ * @info: Returns information about the image
+ * Return: decoder if OK, or an ERR_PTR() of the error from vidimg_probe()
+ */
+static const struct vidimg_decoder *probe_image(const void *data, size_t size,
+						struct vidimg_info *info)
 {
-	const void *data = abuf_data(img);
-	size_t size = abuf_size(img);
 	const struct vidimg_decoder *dec;
 	int ret;
 
 	dec = find_decoder(data, size);
 	if (!dec)
-		return log_msg_ret("vpf", -ENOENT);
-	memset(infop, '\0', sizeof(*infop));
-	ret = dec->probe(data, size, infop);
+		return ERR_PTR(log_msg_ret("vpf", -ENOENT));
+	memset(info, '\0', sizeof(*info));
+	ret = dec->probe(data, size, info);
 	if (ret)
-		return log_msg_ret("vpp", ret);
-	infop->fmt = dec->fmt;
+		return ERR_PTR(log_msg_ret("vpp", ret));
+	info->fmt = dec->fmt;
 
-	return 0;
+	return dec;
+}
+
+int vidimg_probe(const struct abuf *img, struct vidimg_info *infop)
+{
+	const struct vidimg_decoder *dec;
+	struct abuf buf;
+	int ret;
+
+	ret = vidimg_unpack(img, &buf);
+	if (ret)
+		return ret;
+	dec = probe_image(abuf_data(&buf), abuf_size(&buf), infop);
+	abuf_uninit(&buf);
+
+	return PTR_ERR_OR_ZERO(dec);
 }
 
 /**
@@ -214,12 +239,22 @@ void vidimg_get_raw_row(struct vidimg_ctx *ctx, uint y, void *pix)
 	       (ctx->col_end - ctx->col_start) * bytes);
 }
 
-int vidimg_draw(struct udevice *dev, const struct abuf *img, int x, int y,
-		uint flags, u32 key)
+/**
+ * draw_image() - Draw an image which is not compressed
+ *
+ * @dev: Video device to draw on
+ * @data: Image data
+ * @size: Size of @data in bytes, or VIDIMG_SIZE_UNKNOWN
+ * @x: X position of the image's left edge
+ * @y: Y position of the image's top edge
+ * @flags: Flags controlling drawing (enum vidimg_flags)
+ * @key: Colour to treat as transparent with VIDIMG_F_KEY, as 0xRRGGBB
+ * Return: 0 if OK, -ve on error, see vidimg_draw()
+ */
+static int draw_image(struct udevice *dev, const void *data, size_t size,
+		      int x, int y, uint flags, u32 key)
 {
 	struct video_priv *priv = dev_get_uclass_priv(dev);
-	const void *data = abuf_data(img);
-	size_t size = abuf_size(img);
 	const struct vidimg_decoder *dec;
 	struct vidimg_ctx ctx = {};
 	struct vidimg_info *info = &ctx.info;
@@ -227,13 +262,9 @@ int vidimg_draw(struct udevice *dev, const struct abuf *img, int x, int y,
 
 	if (size > VIDIMG_SIZE_UNKNOWN)
 		return log_msg_ret("vds", -EFBIG);
-	dec = find_decoder(data, size);
-	if (!dec)
-		return log_msg_ret("vdf", -ENOENT);
-	ret = dec->probe(data, size, info);
-	if (ret)
-		return log_msg_ret("vdp", ret);
-	info->fmt = dec->fmt;
+	dec = probe_image(data, size, info);
+	if (IS_ERR(dec))
+		return PTR_ERR(dec);
 	if (flags & VIDIMG_F_ALIGN)
 		vidimg_align(dev, info, &x, &y);
 
@@ -271,4 +302,20 @@ int vidimg_draw(struct udevice *dev, const struct abuf *img, int x, int y,
 		     ctx.col_end - ctx.col_start, ctx.row_end - ctx.row_start);
 
 	return video_sync(dev, false);
+}
+
+int vidimg_draw(struct udevice *dev, const struct abuf *img, int x, int y,
+		uint flags, u32 key)
+{
+	struct abuf buf;
+	int ret;
+
+	ret = vidimg_unpack(img, &buf);
+	if (ret)
+		return ret;
+	ret = draw_image(dev, abuf_data(&buf), abuf_size(&buf), x, y, flags,
+			 key);
+	abuf_uninit(&buf);
+
+	return ret;
 }

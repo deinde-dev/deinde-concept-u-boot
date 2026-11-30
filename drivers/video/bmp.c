@@ -43,30 +43,24 @@ int bmp_info(ulong addr)
 
 int bmp_display(ulong addr, int x, int y)
 {
-	const struct bmp_header *hdr;
+	struct vidimg_info info;
+	struct abuf img;
 	struct udevice *dev;
-	struct abuf img, buf;
+	uint flags = 0;
 	int ret;
 
 	abuf_init_const(&img, map_sysmem(addr, 0), VIDIMG_SIZE_UNKNOWN);
-	vidimg_unpack(&img, &buf);
-	hdr = abuf_data(&buf);
-	if (!hdr || hdr->signature[0] != 'B' || hdr->signature[1] != 'M') {
+	if (vidimg_probe(&img, &info)) {
 		printf("There is no valid bmp file at the given address\n");
-		abuf_uninit(&buf);
 		return 1;
 	}
 
 	ret = uclass_first_device_err(UCLASS_VIDEO, &dev);
 	if (!ret) {
-		bool align = false;
-
 		if (x == BMP_ALIGN_CENTER || y == BMP_ALIGN_CENTER)
-			align = true;
-
-		ret = video_bmp_display(dev, map_to_sysmem(hdr), x, y, align);
+			flags = VIDIMG_F_ALIGN;
+		ret = vidimg_draw(dev, &img, x, y, flags, 0);
 	}
-	abuf_uninit(&buf);
 
 	return ret ? CMD_RET_FAILURE : 0;
 }

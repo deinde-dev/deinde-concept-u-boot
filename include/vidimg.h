@@ -173,6 +173,8 @@ int vidimg_unpack(const struct abuf *img, struct abuf *bufp);
 /**
  * vidimg_probe() - Find out the format and size of an image
  *
+ * An image compressed with gzip is decompressed first, so this can be slow
+ *
  * @img: Image data, whose size may be VIDIMG_SIZE_UNKNOWN
  * @infop: Returns information about the image
  * Return: 0 if OK, -ENOENT if the format is not recognised, -EINVAL if the
@@ -186,7 +188,7 @@ int vidimg_probe(const struct abuf *img, struct vidimg_info *infop);
  *
  * The image is clipped to the display, so it can be partly off any edge. The
  * image's alpha channel, if it has one, is used to blend it with what is on
- * the display.
+ * the display. An image compressed with gzip is decompressed first.
  *
  * @dev: Video device to draw on
  * @img: Image data, whose size may be VIDIMG_SIZE_UNKNOWN
