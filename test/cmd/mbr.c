@@ -507,6 +507,10 @@ static int mbr_test_errors(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("mbr frobnicate mmc 0", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command takes no options */
+	ut_asserteq(1, run_command("mbr -x write mmc 0", 0));
+	ut_assertok(check_usage(uts));
+
 	/* the device number must be a number, and the device must exist */
 	ut_asserteq(1, run_command("mbr write mmc x", 0));
 	ut_assert_nextline("'x' is not a number");

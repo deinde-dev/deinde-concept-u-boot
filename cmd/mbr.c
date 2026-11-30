@@ -11,6 +11,7 @@
 #include <blk.h>
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <part.h>
 #include <vsprintf.h>
@@ -259,8 +260,10 @@ fail:
 	return ret;
 }
 
-static int do_mbr(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_mbr(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *parts = NULL;
 	int ret = CMD_RET_SUCCESS;
 	int dev = 0;
@@ -303,7 +306,8 @@ static int do_mbr(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(mbr, CONFIG_SYS_MAXARGS, 1, do_mbr,
+U_BOOT_CMD_NOOPTS(
+	mbr, CONFIG_SYS_MAXARGS, 1, do_mbr,
 	"MBR (Master Boot Record)",
 	"<command> <interface> <dev> <partitions_list>\n"
 	" - MBR partition table restoration utility\n"
