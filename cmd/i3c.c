@@ -60,8 +60,9 @@ static int handle_i3c_select(const char *name)
 			uclass_foreach_dev(dev_list, uc)
 				printf("%s (%s)\n", dev_list->name, dev_list->driver->name);
 
-			printf("i3c: Host controller not initialized: %s\n", name);
-			return CMD_RET_FAILURE;
+			return cmd_fail(0,
+					"i3c: Host controller not initialized: %s\n",
+					name);
 		}
 	} else {
 		master = dev_get_priv(currdev);
@@ -99,10 +100,8 @@ static int handle_i3c_current(void)
 
 static int handle_i3c_device_list(void)
 {
-	if (!master) {
-		printf("i3c: No controller active\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!master)
+		return cmd_fail(0, "i3c: No controller active\n");
 
 	for (int i = 0; i < master->num_i3cdevs; i++) {
 		struct i3c_device_info *info = &master->i3cdev[i]->info;
@@ -133,22 +132,21 @@ static int handle_i3c_write(int argc, char *const argv[])
 	if (argc < 5)
 		return CMD_RET_USAGE;
 
-	if (!currdev) {
-		printf("i3c: No I3C controller selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!currdev)
+		return cmd_fail(0, "i3c: No I3C controller selected\n");
 
 	mem_addr = hextoul(argv[2], NULL);
 	num_bytes = hextoul(argv[3], NULL);
 	dev_num_val = hextoul(argv[4], NULL);
 
 	if (num_bytes == 0 || num_bytes > 4) {
-		printf("i3c: Length must be between 1 and 4\n");
+		cmd_err("i3c: Length must be between 1 and 4\n");
 		return CMD_RET_USAGE;
 	}
 
 	if (dev_num_val > 0xFF) {
-		printf("i3c: Device number 0x%x exceeds valid u8 range\n", dev_num_val);
+		cmd_err("i3c: Device number 0x%x exceeds valid u8 range\n",
+			dev_num_val);
 		return CMD_RET_USAGE;
 	}
 
@@ -156,7 +154,7 @@ static int handle_i3c_write(int argc, char *const argv[])
 	data = malloc(num_bytes);
 
 	if (!data) {
-		printf("i3c: Memory allocation failed\n");
+		cmd_err("i3c: Memory allocation failed\n");
 		return -ENOMEM;
 	}
 
@@ -168,7 +166,7 @@ static int handle_i3c_write(int argc, char *const argv[])
 	ret = dm_i3c_write(currdev, device_num, data, num_bytes);
 
 	if (ret)
-		printf("i3c: Write failed: %d\n", ret);
+		cmd_err("i3c: Write failed: %d\n", ret);
 
 	free(data);
 	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
@@ -186,22 +184,21 @@ static int handle_i3c_read(int argc, char *const argv[])
 	if (argc < 5)
 		return CMD_RET_USAGE;
 
-	if (!currdev) {
-		printf("i3c: No I3C controller selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!currdev)
+		return cmd_fail(0, "i3c: No I3C controller selected\n");
 
 	mem_addr = hextoul(argv[2], NULL);
 	read_len = hextoul(argv[3], NULL);
 	dev_num_val = hextoul(argv[4], NULL);
 
 	if (read_len == 0) {
-		printf("i3c: Read length must be greater than 0\n");
+		cmd_err("i3c: Read length must be greater than 0\n");
 		return CMD_RET_USAGE;
 	}
 
 	if (dev_num_val > 0xFF) {
-		printf("i3c: Device number 0x%x exceeds valid u8 range\n", dev_num_val);
+		cmd_err("i3c: Device number 0x%x exceeds valid u8 range\n",
+			dev_num_val);
 		return CMD_RET_USAGE;
 	}
 
@@ -209,14 +206,14 @@ static int handle_i3c_read(int argc, char *const argv[])
 	rdata = malloc(read_len);
 
 	if (!rdata) {
-		printf("i3c: Memory allocation failed\n");
+		cmd_err("i3c: Memory allocation failed\n");
 		return -ENOMEM;
 	}
 
 	ret = dm_i3c_read(currdev, device_num, rdata, read_len);
 
 	if (ret) {
-		printf("i3c: Read failed: %d\n", ret);
+		cmd_err("i3c: Read failed: %d\n", ret);
 		free(rdata);
 		return CMD_RET_FAILURE;
 	}
@@ -255,10 +252,8 @@ static int do_i3c(struct getopt_state *gs)
 	else if (!strcmp(subcmd, "current"))
 		return handle_i3c_current();
 
-	if (!currdev) {
-		printf("i3c: No I3C controller selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!currdev)
+		return cmd_fail(0, "i3c: No I3C controller selected\n");
 
 	if (!strcmp(subcmd, "device_list"))
 		return handle_i3c_device_list();
