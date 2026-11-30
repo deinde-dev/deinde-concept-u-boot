@@ -6,6 +6,7 @@
  * Written by Alex Gendin <agendin@matrox.com>
  */
 
+#include <command.h>
 #include <dm.h>
 #include <console.h>
 #include <dm/test.h>
@@ -33,8 +34,8 @@ DECLARE_GLOBAL_DATA_PTR;
  * $ ./u-boot -Tc 'ut mbr'
  *
  * To run this test as part of U-Boot test:
- * $ ./test/py/test.py --bd sandbox --build -k ut_dm -v
- * Note: mmc6.img will be created by the test suit.
+ * $ ./test/py/test.py --bd sandbox --build -k ut_mbr -v
+ * Note: mmc6.img is created by test_ut_dm_init() in test/py/tests/test_ut.py
  */
 
 static char * mbr_parts_header = "setenv mbr_parts '";
@@ -228,7 +229,7 @@ static unsigned build_mbr_parts(char *buf, size_t buf_size, unsigned num_parts)
 	return 0;
 }
 
-static int mbr_test_run(struct unit_test_state *uts)
+static int mbr_test_base(struct unit_test_state *uts)
 {
 	struct blk_desc *mmc_dev_desc;
 	unsigned char *mbr_wbuf, *ebr_wbuf, *rbuf;
@@ -467,6 +468,65 @@ static int mbr_test_run(struct unit_test_state *uts)
 
 	return 0;
 }
+UNIT_TEST(mbr_test_base, UTF_CONSOLE, mbr);
 
-/* Declare mbr test */
-UNIT_TEST(mbr_test_run, UTF_CONSOLE, mbr);
+/**
+ * check_usage() - Check the usage message the command shows
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int check_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("mbr - MBR (Master Boot Record)");
+	ut_assert_nextline_empty();
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+		ut_assert_skip_to_line(" mbr verify mmc 0 [\"${partitions}\"]");
+		ut_assert_nextline_empty();
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test the arguments the command refuses and the failures it reports */
+static int mbr_test_errors(struct unit_test_state *uts)
+{
+	/* a sub-command, an interface and a device number are all needed */
+	ut_asserteq(1, run_command("mbr", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("mbr write mmc", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("mbr write mmc 0 parts extra", 0));
+	ut_assertok(check_usage(uts));
+
+	/* only write and verify are known */
+	ut_asserteq(1, run_command("mbr frobnicate mmc 0", 0));
+	ut_assertok(check_usage(uts));
+
+	/* the device number must be a number, and the device must exist */
+	ut_asserteq(1, run_command("mbr write mmc x", 0));
+	ut_assert_nextline("'x' is not a number");
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("mbr write mmc 99", 0));
+	ut_assert_nextline("do_mbr: mmc dev 99 NOT available");
+	ut_assert_console_end();
+
+	/*
+	 * A layout which the device does not have fails. The 1MB card has no
+	 * room for the partition, so whatever an earlier test left on it, the
+	 * check cannot pass; the line before the result depends on that, so
+	 * skip to the result itself.
+	 */
+	ut_asserteq(1, run_command("mbr verify mmc 0 name=p1,size=1M,id=0x83",
+				   0));
+	ut_assert_skip_to_line("error!");
+	ut_assert_console_end();
+
+	return 0;
+}
+UNIT_TEST(mbr_test_errors, UTF_CONSOLE, mbr);
