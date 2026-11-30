@@ -272,7 +272,7 @@ static int do_i3c(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 U_BOOT_CMD(
 	i3c, 5, 1, do_i3c,
 	"access the system i3c",
-	"i3c write <mem_addr> <length> <device_number> - write from memory to device\n"
+	"write <mem_addr> <length> <device_number> - write from memory to device\n"
 	"i3c read <mem_addr> <length> <device_number> - read from device to memory\n"
 	"i3c device_list - List valid target devices\n"
 	"i3c <host_controller> - Select i3c controller\n"
