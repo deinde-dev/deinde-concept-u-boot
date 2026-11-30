@@ -5,6 +5,7 @@
 
 #define LOG_CATEGORY UCLASS_VIDEO
 
+#include <abuf.h>
 #include <bloblist.h>
 #include <console.h>
 #include <cpu_func.h>
@@ -17,6 +18,7 @@
 #include <stdio_dev.h>
 #include <video.h>
 #include <video_console.h>
+#include <vidimg.h>
 #include <asm/cache.h>
 #include <asm/global_data.h>
 #include <dm/lists.h>
@@ -833,9 +835,15 @@ static int video_post_probe(struct udevice *dev)
 
 	if (IS_ENABLED(CONFIG_VIDEO_LOGO) &&
 	    !IS_ENABLED(CONFIG_SPLASH_SCREEN) && !plat->hide_logo) {
-		u8 *data = video_get_u_boot_logo(NULL);
+		struct abuf img;
+		u8 *data;
+		int size;
 
-		ret = video_bmp_display(dev, map_to_sysmem(data), -4, 4, true);
+		data = video_get_u_boot_logo(&size);
+		abuf_init_const(&img, data, size);
+
+		/* put the logo near the top right */
+		ret = vidimg_draw(dev, &img, -4, 4, VIDIMG_F_ALIGN, 0);
 		if (ret)
 			log_debug("Cannot show splash screen (err=%dE)\n", ret);
 	}
