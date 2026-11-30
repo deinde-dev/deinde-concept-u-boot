@@ -88,6 +88,13 @@ static int cmd_test_part_find_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("part_find " SYSTEM_GUID " extra", 0));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * The command takes no options, so one is refused before the handler
+	 * runs, rather than being searched for as a type GUID
+	 */
+	ut_asserteq(1, run_command("part_find -x", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_part_find_usage, UTF_CONSOLE);
