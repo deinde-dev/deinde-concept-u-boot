@@ -246,3 +246,4 @@ See also
   the other operations that interface provides
 * :doc:`nvme<nvme>` for the same on an NVMe namespace
 * :doc:`lsblk<lsblk>` for the devices which can be given to this command
+* :doc:`mbr<mbr>` for writing an MBR partition table to a device
