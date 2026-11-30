@@ -17,6 +17,11 @@ Synopsis
 
 The gpio command is used to access General Purpose Inputs/Outputs.
 
+A pin is named by its bank and its offset within that bank, as 'a5' for
+offset 5 of bank 'a'. The names a board uses are shown by *gpio status*.
+Where a driver holds the pin already, the command says so and then does as
+it is asked anyway.
+
 gpio input
 ----------
 
@@ -48,6 +53,13 @@ gpio status
 
 Display the status of one or multiple GPIOs. By default only claimed GPIOs
 are displayed.
+
+The *bank* or *pin* argument is matched against the start of each bank's
+name, ignoring case, and whatever is left over is read as a pin offset
+within the banks which match. So *gpio status a* shows a whole bank and
+*gpio status a5* shows a single pin, which is displayed whether it is
+claimed or not.
+
 gpio status command output fields are::
 
     <name>: <function>: <value> [x] <label>
@@ -75,7 +87,8 @@ Parameters
 ----------
 
 -a
-    Display GPIOs irrespective of being claimed.
+    Display GPIOs irrespective of being claimed. It is recognised only
+    directly after *status*.
 
 bank
     Name of a bank of GPIOs to be displayed.
@@ -88,22 +101,28 @@ Examples
 
 Switch the status of a GPIO::
 
-    => gpio set a5
-    gpio: pin a5 (gpio 133) value is 1
-    => gpio clear a5
-    gpio: pin a5 (gpio 133) value is 0
-    => gpio toggle a5
-    gpio: pin a5 (gpio 133) value is 1
-    => gpio read myvar a5
-    gpio: pin a5 (gpio 133) value is 1
+    => gpio set a0
+    gpio: pin a0 (gpio 128) value is 1
+    => gpio clear a0
+    gpio: pin a0 (gpio 128) value is 0
+    => gpio toggle a0
+    gpio: pin a0 (gpio 128) value is 1
+    => gpio read myvar a0
+    gpio: pin a0 (gpio 128) value is 1
     => echo $myvar
     1
-    => gpio toggle a5
-    gpio: pin a5 (gpio 133) value is 0
-    => gpio read myvar a5
-    gpio: pin a5 (gpio 133) value is 0
+    => gpio toggle a0
+    gpio: pin a0 (gpio 128) value is 0
+    => gpio read myvar a0
+    gpio: pin a0 (gpio 128) value is 0
     => echo $myvar
     0
+
+Use a pin which a driver has already claimed::
+
+    => gpio input a5
+    gpio: pin a5 (gpio 133) already claimed by 'default_on.gpios'
+    gpio: pin a5 (gpio 133) value is 1
 
 Show the GPIO status::
 
@@ -122,8 +141,24 @@ Show the GPIO status::
     GPIOB7: input: 0 [x] mmc@58005000.cd-gpios
     GPIOB11: func rgmii-0
 
+Return value
+------------
+
+The return value $? is 0 (true) if the command succeeds and 1 (false) if
+it fails, for instance when no bank provides the pin. The exception is
+*gpio input*, which gives the value of the pin instead, so a pin which
+reads 1 cannot be told from a failure.
+
 Configuration
 -------------
 
 The *gpio* command is only available if CONFIG_CMD_GPIO=y.
 The *gpio read* command is only available if CONFIG_CMD_GPIO_READ=y.
+
+See also
+--------
+
+* :doc:`button<button>` for a button wired to a GPIO pin
+* :doc:`led<led>` for an LED wired to a GPIO pin
+* :doc:`pinmux<pinmux>` for the pin-controller which decides whether a pin
+  is a GPIO at all
