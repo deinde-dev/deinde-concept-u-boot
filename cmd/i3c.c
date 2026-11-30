@@ -11,6 +11,7 @@
 #include <dw-i3c.h>
 #include <edid.h>
 #include <errno.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <log.h>
 #include <malloc.h>
@@ -239,12 +240,12 @@ static bool is_i3c_subcommand(const char *cmd)
 	       !strcmp(cmd, "current");
 }
 
-static int do_i3c(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_i3c(struct getopt_state *gs)
 {
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	const char *subcmd = argv[1];
+	const char *subcmd = gs->argv[1];
 
 	if (!is_i3c_subcommand(subcmd))
 		return handle_i3c_select(subcmd);
@@ -262,14 +263,14 @@ static int do_i3c(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	if (!strcmp(subcmd, "device_list"))
 		return handle_i3c_device_list();
 	else if (!strcmp(subcmd, "write"))
-		return handle_i3c_write(argc, argv);
+		return handle_i3c_write(gs->argc, gs->argv);
 	else if (!strcmp(subcmd, "read"))
-		return handle_i3c_read(argc, argv);
+		return handle_i3c_read(gs->argc, gs->argv);
 
 	return CMD_RET_USAGE;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	i3c, 5, 1, do_i3c,
 	"access the system i3c",
 	"write <mem_addr> <length> <device_number> - write from memory to device\n"
