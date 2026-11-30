@@ -51,6 +51,38 @@ static int dm_test_video_base(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_video_base, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Check the bytes in memory for a colour in each 32bpp format */
+static int dm_test_video_colour32(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u32 col;
+	u8 *ptr = (u8 *)&col;
+
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
+	priv = dev_get_uclass_priv(dev);
+
+	/* brown is red 0xc0, green 0x60 and no blue */
+	priv->format = VIDEO_X8R8G8B8;
+	ut_asserteq(0x00c06000, video_index_to_colour(priv, VID_BROWN));
+
+	priv->format = VIDEO_X2R10G10B10;
+	ut_asserteq(0xc0 << 22 | 0x60 << 12,
+		    video_index_to_colour(priv, VID_BROWN));
+
+	/* red is at the lowest address, alpha at the highest */
+	priv->format = VIDEO_RGBA8888;
+	col = cpu_to_le32(video_index_to_colour(priv, VID_BROWN));
+	ut_asserteq(0xc0, ptr[0]);
+	ut_asserteq(0x60, ptr[1]);
+	ut_asserteq(0x00, ptr[2]);
+	ut_asserteq(0xff, ptr[3]);
+
+	return 0;
+}
+DM_TEST(dm_test_video_colour32, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /**
  * video_write_bmp() - Write framebuffer to BMP file
  *

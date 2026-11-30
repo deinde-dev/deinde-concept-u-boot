@@ -382,9 +382,10 @@ u32 video_index_to_colour(struct video_priv *priv, enum colour_idx idx)
 				       (colours[idx].g << 12) |
 				       (colours[idx].b <<  2);
 			case VIDEO_RGBA8888:
-				return (colours[idx].r << 24) |
-				       (colours[idx].g << 16) |
-				       (colours[idx].b << 8) | 0xff;
+				/* red is at the lowest address */
+				return (colours[idx].r <<  0) |
+				       (colours[idx].g <<  8) |
+				       (colours[idx].b << 16) | 0xff000000;
 			default:
 				return (colours[idx].r << 16) |
 				       (colours[idx].g <<  8) |

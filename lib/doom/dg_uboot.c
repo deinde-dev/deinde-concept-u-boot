@@ -144,6 +144,7 @@ void DG_DrawFrame(void)
 	 * The engine has rendered DOOMGENERIC_RESX x RESY pixels as 0x00RRGGBB,
 	 * which is what video_index_to_colour() produces for every 32bpp format
 	 * apart from VIDEO_RGBA8888, so those go straight into the framebuffer.
+	 * VIDEO_RGBA8888 has red at the lowest address and alpha at the top.
 	 * Note that VIDEO_X8B8G8R8 is among them: the video uclass packs it the
 	 * same way as VIDEO_X8R8G8B8, whatever its name suggests. Each row is
 	 * placed honouring the stride, centring the image on the panel.
@@ -159,7 +160,9 @@ void DG_DrawFrame(void)
 			int x;
 
 			for (x = 0; x < cols; x++)
-				out[x] = (src[x] << 8) | 0xff;
+				out[x] = ((src[x] >> 16) & 0xff) |
+					 (src[x] & 0xff00) |
+					 ((src[x] & 0xff) << 16) | 0xff000000;
 		} else {
 			memcpy(dst, src, cols * sizeof(u32));
 		}
