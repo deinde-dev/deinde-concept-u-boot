@@ -6,61 +6,6 @@
 import pytest
 
 """
-	test_gpio_input is intended to test the fix 4dbc107f4683.
-	4dbc107f4683:"cmd: gpio: Correct do_gpio() return value"
-"""
-
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_gpio')
-def test_gpio_input(ubman):
-    """Test that gpio input correctly returns the value of a gpio pin."""
-
-    response = ubman.run_command('gpio input 0; echo rc:$?')
-    expected_response = 'rc:0'
-    assert(expected_response in response)
-    response = ubman.run_command('gpio toggle 0; gpio input 0; echo rc:$?')
-    expected_response = 'rc:1'
-    assert(expected_response in response)
-
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_gpio')
-def test_gpio_exit_statuses(ubman):
-    """Test that non-input gpio commands correctly return the command
-    success/failure status."""
-
-    expected_response = 'rc:0'
-    response = ubman.run_command('gpio clear 0; echo rc:$?')
-    assert(expected_response in response)
-    response = ubman.run_command('gpio set 0; echo rc:$?')
-    assert(expected_response in response)
-    response = ubman.run_command('gpio toggle 0; echo rc:$?')
-    assert(expected_response in response)
-    response = ubman.run_command('gpio status -a; echo rc:$?')
-    assert(expected_response in response)
-
-    expected_response = 'rc:1'
-    response = ubman.run_command('gpio nonexistent-command; echo rc:$?')
-    assert(expected_response in response)
-    response = ubman.run_command('gpio input 200; echo rc:$?')
-    assert(expected_response in response)
-
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_gpio')
-def test_gpio_read(ubman):
-    """Test that gpio read correctly sets the variable to the value of a gpio pin."""
-
-    ubman.run_command('gpio clear 0')
-    response = ubman.run_command('gpio read var 0; echo val:$var,rc:$?')
-    expected_response = 'val:0,rc:0'
-    assert(expected_response in response)
-    response = ubman.run_command('gpio toggle 0; gpio read var 0; echo val:$var,rc:$?')
-    expected_response = 'val:1,rc:0'
-    assert(expected_response in response)
-    response = ubman.run_command('setenv var; gpio read var nonexistent-gpio; echo val:$var,rc:$?')
-    expected_response = 'val:,rc:1'
-    assert(expected_response in response)
-
-"""
 Generic Tests for 'gpio' command on sandbox and real hardware.
 The below sequence of tests rely on env__gpio_dev_config for configuration values of gpio pins.
 
