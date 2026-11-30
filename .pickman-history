@@ -110558,3 +110558,42 @@ The branch is ready to push and has not been merged anywhere.
 
 ---
 
+## 2026-11-30: us/main
+
+Branch: cherry-693e968cc4f8
+
+Commits:
+- 693e968cc4f8 usb: onboard-hub: Add support for VIA Labs VL817
+- a977133e66ea usb: ehci-mx6: look up the port number with the usbphy alias
+- 6fe159f9eda9 usb: onboard-hub: add support for Microchip USB2422
+- 70a81bacbd9b usb: onboard-hub: add vdda support for Microchip USB2514
+- 51458d6cf327 MAINTAINERS: Remove Dinesh from I3C
+- f74c78f024e1 Merge branch 'main' of https://git.u-boot-project.org/u-boot/custodians/u-boot-usb
+
+### Conversation log
+The suggested match c6e34e3bf33f is a different usb merge (XHCI/Apple keyboard), so it isn't the same commit. Let me check whether the individual commits are already present, then start picking.
+
+None are applied. Picking one at a time.
+
+The merge is empty as expected, because its content came in with the individual picks. Committing it empty:
+
+All 6 commits are on branch `cherry-693e968cc4f8`, based on `ci/master`, and the final sandbox build passes with no warnings or errors.
+
+| New | Original | Subject |
+|---|---|---|
+| 123f47c53969 | 693e968cc4f8 | usb: onboard-hub: Add support for VIA Labs VL817 |
+| 9ed3d26dd98e | a977133e66ea | usb: ehci-mx6: look up the port number with the usbphy alias |
+| 5d683b77dc07 | 6fe159f9eda9 | usb: onboard-hub: add support for Microchip USB2422 |
+| dceeb150b187 | 70a81bacbd9b | usb: onboard-hub: add vdda support for Microchip USB2514 |
+| 92b328be449f | 51458d6cf327 | MAINTAINERS: Remove Dinesh from I3C |
+| f37a33a5e7fc | f74c78f024e1 | Merge branch 'main' of …/u-boot-usb (empty) |
+
+- **Possible duplicate:** c6e34e3bf33f has the same subject but is a different usb merge, the October one with two XHCI fixes and the Apple Magic Keyboard IDs. The merge was not already applied, and none of the five individual commits were in `ci/master`.
+- **Conflicts and fix-ups:** none. Every pick applied cleanly, and `pickman split-check` changed nothing, so no commit was amended.
+- **Deltas:** each pick touches the same files with the same line counts as its original.
+- **Merge commit:** it is empty, as expected, because its changes came in with the five picks before it. I kept it to preserve the merge message.
+
+The branch is ready to push and has not been merged anywhere.
+
+---
+
