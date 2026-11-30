@@ -393,6 +393,10 @@ static int cmd_test_gpt_errors(struct unit_test_state *uts)
 	ut_asserteq(1, run_commandf("gpt frobnicate blkmap %d", gdev.seq));
 	ut_assertok(check_usage(uts));
 
+	/* the command takes no options */
+	ut_asserteq(1, run_commandf("gpt -x verify blkmap %d", gdev.seq));
+	ut_assertok(check_usage(uts));
+
 	/* the device number must be a number, and the device must exist */
 	ut_asserteq(1, run_commandf("gpt write blkmap x"));
 	ut_assert_nextline("'x' is not a number");

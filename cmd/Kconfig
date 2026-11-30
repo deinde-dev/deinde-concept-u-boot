@@ -1498,6 +1498,7 @@ config CMD_PWM
 config CMD_GPT
 	bool "GPT (GUID Partition Table) command"
 	select EFI_PARTITION
+	select GETOPT
 	select PARTITION_UUIDS
 	imply RANDOM_UUID
 	help

@@ -12,6 +12,7 @@
 
 #include <blk.h>
 #include <env.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #include <command.h>
@@ -1121,15 +1122,14 @@ out:
 /**
  * do_gpt(): Perform GPT operations
  *
- * @param cmdtp - command name
- * @param flag
- * @param argc
- * @param argv
+ * @gs: getopt state, holding the arguments
  *
  * Return: zero on success; otherwise error
  */
-static int do_gpt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_gpt(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int ret = CMD_RET_SUCCESS;
 	int dev = 0;
 	char *ep;
@@ -1192,7 +1192,8 @@ static int do_gpt(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(gpt, CONFIG_SYS_MAXARGS, 1, do_gpt,
+U_BOOT_CMD_NOOPTS(
+	gpt, CONFIG_SYS_MAXARGS, 1, do_gpt,
 	"GUID Partition Table",
 	"<command> <interface> <dev> <partitions_list>\n"
 	" - GUID partition table restoration and validity check\n"
