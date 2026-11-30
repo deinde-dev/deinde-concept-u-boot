@@ -591,7 +591,9 @@ int video_sync(struct udevice *vid, bool force)
 	if (ret)
 		return ret;
 
-	priv->last_sync = get_timer(0);
+	/* only a flush restarts the timer, so that flushes happen regularly */
+	if (flags & VIDSYNC_FLUSH)
+		priv->last_sync = get_timer(0);
 
 	return 0;
 }

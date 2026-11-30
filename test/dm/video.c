@@ -25,6 +25,7 @@
 #include <test/test.h>
 #include <test/ut.h>
 #include <test/video.h>
+#include <time.h>
 
 /*
  * These tests use the standard sandbox frame buffer, the resolution of which
@@ -1666,6 +1667,38 @@ static int dm_test_video_manual_sync(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_video_manual_sync, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test that the display is still flushed when syncs come close together */
+static int dm_test_video_sync_often(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	int i;
+
+	if (!IS_ENABLED(CONFIG_CYCLIC) || !IS_ENABLED(CONFIG_VIDEO_DAMAGE))
+		return -EAGAIN;
+	ut_assertok(video_get_nologo(uts, &dev));
+	priv = dev_get_uclass_priv(dev);
+
+	/* a flush clears the damage */
+	ut_assertok(video_sync(dev, true));
+	ut_asserteq(0, priv->damage.x1);
+
+	/*
+	 * Damage the display and sync it every half of CONFIG_VIDEO_SYNC_MS, as
+	 * a stream of console output does. The second and fourth syncs come
+	 * CONFIG_VIDEO_SYNC_MS after the last flush, so they flush again.
+	 */
+	for (i = 0; i < 4; i++) {
+		video_damage(dev, 10, 10, 8, 16);
+		timer_test_add_offset(CONFIG_VIDEO_SYNC_MS / 2);
+		ut_assertok(video_sync(dev, false));
+		ut_asserteq(i & 1 ? 0 : 18, priv->damage.x1);
+	}
+
+	return 0;
+}
+DM_TEST(dm_test_video_sync_often, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test that sync() receives the correct damage rectangle */
 static int dm_test_video_sync_damage(struct unit_test_state *uts)
