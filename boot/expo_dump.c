@@ -137,7 +137,8 @@ static void dump_box(struct dump_ctx *ctx, struct scene_obj_box *box)
 
 static void dump_image(struct dump_ctx *ctx, struct scene_obj_img *img)
 {
-	outf(ctx, "Image: data %lx\n", (ulong)map_to_sysmem(img->data));
+	outf(ctx, "Image: data %lx size %zx\n",
+	     (ulong)map_to_sysmem(img->buf.data), img->buf.size);
 }
 
 static void dump_textline(struct dump_ctx *ctx,

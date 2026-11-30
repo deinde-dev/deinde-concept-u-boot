@@ -223,7 +223,7 @@ static int expo_object(struct unit_test_state *uts)
 
 	data = NULL;
 	strcpy(name, LOGO_NAME);
-	id = scene_img(scn, name, OBJ_LOGO, data, &img);
+	id = scene_img(scn, name, OBJ_LOGO, data, 0, &img);
 	ut_assert(id > 0);
 	*name = '\0';
 	ut_assertnonnull(img);
@@ -232,7 +232,8 @@ static int expo_object(struct unit_test_state *uts)
 	ut_asserteq_ptr(scn, img->obj.scene);
 	ut_asserteq(SCENEOBJT_IMAGE, img->obj.type);
 
-	ut_asserteq_ptr(data, img->data);
+	ut_asserteq_ptr(data, img->buf.data);
+	ut_asserteq(0, img->buf.size);
 
 	/* Make sure the name was allocated */
 	ut_assertnonnull(scn->name);
@@ -283,7 +284,7 @@ static int expo_object_attr(struct unit_test_state *uts)
 	ut_assert(id > 0);
 
 	data = NULL;
-	id = scene_img(scn, LOGO_NAME, OBJ_LOGO, data, &img);
+	id = scene_img(scn, LOGO_NAME, OBJ_LOGO, data, 0, &img);
 	ut_assert(id > 0);
 
 	ut_assertok(scene_obj_set_pos(scn, OBJ_LOGO, 123, 456));
@@ -318,7 +319,8 @@ static int expo_object_attr(struct unit_test_state *uts)
 	/* try setting up a fake image */
 	strcpy(image, "wibble");
 	ut_assertok(scene_img_set_data(scn, OBJ_LOGO, image, sizeof(image)));
-	ut_asserteq_str("wibble", img->data);
+	ut_asserteq_str("wibble", img->buf.data);
+	ut_asserteq(sizeof(image), img->buf.size);
 
 	expo_destroy(exp);
 
@@ -504,8 +506,8 @@ static int create_test_expo(struct unit_test_state *uts, struct expo **expp,
 	ut_assert(id > 0);
 	ut_assertok(expo_set_display(exp, dev));
 
-	id = scene_img(scn, "logo", OBJ_LOGO, video_get_u_boot_logo(NULL),
-		       NULL);
+	logo = video_get_u_boot_logo(&size);
+	id = scene_img(scn, "logo", OBJ_LOGO, logo, size, NULL);
 	ut_assert(id > 0);
 	ut_assertok(scene_obj_set_pos(scn, OBJ_LOGO, 50, 20));
 
@@ -564,7 +566,7 @@ static int create_test_expo(struct unit_test_state *uts, struct expo **expp,
 	memset(logo_copy.data + 0x70, '\x45', 0x20);
 
 	id = scene_img(scn, "item1-preview", ITEM1_PREVIEW, logo_copy.data,
-		       NULL);
+		       logo_copy.size, NULL);
 	id = scene_menuitem(scn, OBJ_MENU, "item1", ITEM1, ITEM1_KEY,
 			    ITEM1_LABEL, ITEM1_DESC, ITEM1_PREVIEW, 0, NULL);
 	ut_assert(id > 0);
@@ -578,8 +580,7 @@ static int create_test_expo(struct unit_test_state *uts, struct expo **expp,
 	id = scene_txt_str(scn, "item2-key", ITEM2_KEY, STR_ITEM2_KEY, "2",
 			   NULL);
 	ut_assert(id > 0);
-	id = scene_img(scn, "item2-preview", ITEM2_PREVIEW,
-		       video_get_u_boot_logo(NULL), NULL);
+	id = scene_img(scn, "item2-preview", ITEM2_PREVIEW, logo, size, NULL);
 	ut_assert(id > 0);
 
 	id = scene_menuitem(scn, OBJ_MENU, "item2", ITEM2, ITEM2_KEY,
