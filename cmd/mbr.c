@@ -123,7 +123,7 @@ static int str_to_partitions(const char *str_part, int blksz,
 		strsep(&s, ";");
 	}
 	if (s == NULL) {
-		printf("Error: is the partitions string NULL-terminated?\n");
+		cmd_err("Error: is the partitions string NULL-terminated?\n");
 		return -EINVAL;
 	}
 
@@ -212,18 +212,18 @@ static int do_write_mbr(struct blk_desc *dev, const char *str)
 	int count;
 
 	if (str_to_partitions(str, blksz, &disk_uuid, &partitions, &count)) {
-		printf("MBR: failed to setup partitions from \"%s\"\n", str);
+		cmd_err("MBR: failed to setup partitions from \"%s\"\n", str);
 		return -1;
 	}
 
 	if (layout_mbr_partitions(partitions, count, dev->lba)) {
-		printf("MBR: failed to layout partitions on the device\n");
+		cmd_err("MBR: failed to layout partitions on the device\n");
 		free(partitions);
 		return -1;
 	}
 
 	if (write_mbr_partitions(dev, partitions, count, disk_uuid)) {
-		printf("MBR: failed to write partitions to the device\n");
+		cmd_err("MBR: failed to write partitions to the device\n");
 		free(partitions);
 		return -1;
 	}
@@ -239,7 +239,7 @@ static int do_verify_mbr(struct blk_desc *dev, const char *str)
 	int count, i, ret = 1;
 
 	if (str_to_partitions(str, blksz, &disk_uuid, &partitions, &count)) {
-		printf("MBR: failed to setup partitions from \"%s\"\n", str);
+		cmd_err("MBR: failed to setup partitions from \"%s\"\n", str);
 		return -1;
 	}
 
@@ -275,15 +275,13 @@ static int do_mbr(struct getopt_state *gs)
 
 	dev = (int)dectoul(argv[3], &ep);
 	if (!ep || ep[0] != '\0') {
-		printf("'%s' is not a number\n", argv[3]);
+		cmd_err("'%s' is not a number\n", argv[3]);
 		return CMD_RET_USAGE;
 	}
 	blk_dev_desc = blk_get_dev(argv[2], dev);
-	if (!blk_dev_desc) {
-		printf("%s: %s dev %d NOT available\n",
-		       __func__, argv[2], dev);
-		return CMD_RET_FAILURE;
-	}
+	if (!blk_dev_desc)
+		return cmd_fail(0, "%s: %s dev %d NOT available\n",
+				__func__, argv[2], dev);
 
 	if ((strcmp(argv[1], "write") == 0)) {
 		parts = (argc == 5) ? argv[4] : env_get("mbr_parts");
