@@ -14,6 +14,7 @@
 #include <hexdump.h>
 #include <log.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <asm/byteorder.h>
 #include <linux/compiler.h>
 #include <linux/delay.h>
@@ -121,8 +122,10 @@ static int handle_i3c_device_list(void)
 
 static int handle_i3c_write(int argc, char *const argv[])
 {
-	u32 mem_addr, num_bytes, dev_num_val;
+	u32 num_bytes, dev_num_val;
 	u8 device_num;
+	ulong mem_addr;
+	void *ptr;
 	u8 *data;
 	int ret;
 
@@ -156,7 +159,9 @@ static int handle_i3c_write(int argc, char *const argv[])
 		return -ENOMEM;
 	}
 
-	memcpy(data, (void *)(uintptr_t)mem_addr, num_bytes);
+	ptr = map_sysmem(mem_addr, num_bytes);
+	memcpy(data, ptr, num_bytes);
+	unmap_sysmem(ptr);
 	low_to_high_bytes(data, num_bytes);
 
 	ret = dm_i3c_write(currdev, device_num, data, num_bytes);
@@ -170,8 +175,10 @@ static int handle_i3c_write(int argc, char *const argv[])
 
 static int handle_i3c_read(int argc, char *const argv[])
 {
-	u32 mem_addr, read_len, dev_num_val;
+	u32 read_len, dev_num_val;
 	u8 device_num;
+	ulong mem_addr;
+	void *ptr;
 	u8 *rdata;
 	int ret;
 
@@ -213,9 +220,11 @@ static int handle_i3c_read(int argc, char *const argv[])
 		return CMD_RET_FAILURE;
 	}
 
-	memcpy((void *)(uintptr_t)mem_addr, rdata, read_len);
-	print_hex_dump("i3c read: ", DUMP_PREFIX_OFFSET, 16, 1,
-		       (void *)(uintptr_t)mem_addr, read_len, false);
+	ptr = map_sysmem(mem_addr, read_len);
+	memcpy(ptr, rdata, read_len);
+	print_hex_dump("i3c read: ", DUMP_PREFIX_OFFSET, 16, 1, ptr, read_len,
+		       false);
+	unmap_sysmem(ptr);
 
 	free(rdata);
 	return CMD_RET_SUCCESS;
