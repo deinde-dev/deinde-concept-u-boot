@@ -13,7 +13,7 @@
 #include <spl.h>
 #include <tlv_eeprom.h>
 #include <asm/io.h>
-#include <configs/k1.h>
+#include <configs/spacemit-k1.h>
 #include <dm/device.h>
 #include <dm/uclass.h>
 #include <linux/bitfield.h>
