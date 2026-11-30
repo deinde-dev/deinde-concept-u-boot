@@ -13,13 +13,14 @@ Synopsis
 
     part uuid <interface> <dev>:<part> [varname]
     part list <interface> <dev> [flags] [varname]
-    part start <interface> <dev> <part> <varname>
-    part size <interface> <dev> <part> <varname>
-    part number <interface> <dev> <part> <varname>
-    part name <interface> <dev> <part> <varname>
-    part set <interface> <dev> <part> <type>
+    part start <interface> <dev> <part> [varname]
+    part size <interface> <dev> <part> [varname]
+    part number <interface> <dev> <part> [varname]
+    part name <interface> <dev> <part> [varname]
+    part set <interface> <dev> <type>
     part type <interface> <dev>:<part> [varname]
     part types
+    part dupcheck
 
 Description
 -----------
@@ -43,16 +44,58 @@ The 'part list' command prints or sets an environment variable to the list of pa
         interface for accessing the block device (mmc, sata, scsi, usb, ....)
     dev
         device number
-    part
-        partition number
     flags
         -bootable
             lists only bootable partitions
     varname
-        an optional environment variable to store the list of partitions value into.
+        an optional environment variable to store the list of partitions value
+        into. An empty list, which is what -bootable produces where no
+        partition is bootable, deletes the variable instead of setting it.
 
-The 'part start' command sets an environment variable to the start of the partition (in blocks),
-part can be either partition number, partition UUID or partition name.
+The 'part start' command prints or sets an environment variable to the start of
+the partition (in blocks), part can be either partition number, partition UUID
+or partition name.
+
+    interface
+        interface for accessing the block device (mmc, sata, scsi, usb, ....)
+    dev
+        device number
+    part
+        partition number, partition UUID or partition name
+    varname
+        an optional environment variable to store the current start of the
+        partition value into.
+
+The 'part size' command prints or sets an environment variable to the size of
+the partition (in blocks), part can be either partition number, partition UUID
+or partition name.
+
+    interface
+        interface for accessing the block device (mmc, sata, scsi, usb, ....)
+    dev
+        device number
+    part
+        partition number, partition UUID or partition name
+    varname
+        an optional environment variable to store the current size of the
+        partition value into.
+
+The 'part number' command prints or sets an environment variable to the
+partition number using the partition name, part must be specified as partition
+UUID or partition name.
+
+    interface
+        interface for accessing the block device (mmc, sata, scsi, usb, ....)
+    dev
+        device number
+    part
+        partition UUID or partition name
+    varname
+        an optional environment variable to store the current partition number
+        value into
+
+The 'part name' command prints or sets an environment variable to the partition
+name using the partition number, part must be specified as partition number.
 
     interface
         interface for accessing the block device (mmc, sata, scsi, usb, ....)
@@ -61,57 +104,22 @@ part can be either partition number, partition UUID or partition name.
     part
         partition number
     varname
-        a variable to store the current start of the partition value into.
+        an optional environment variable to store the current partition name
+        into
 
-The 'part size' command sets an environment variable to the size of the partition (in blocks),
-part can be either partition number, partition UUID or partition name.
-
-    interface
-        interface for accessing the block device (mmc, sata, scsi, usb, ....)
-    dev
-        device number
-    part
-        partition number
-    varname
-        a variable to store the current size of the partition value into.
-
-The 'part number' command sets an environment variable to the partition number using the partition name,
-part must be specified as partition UUID or partition name.
+The 'part set' command sets the partition-table type of a device, which decides
+how the whole table is read. This is useful when autodetection fails or does not
+do the correct thing. The table is printed once the new type is in place:
 
     interface
         interface for accessing the block device (mmc, sata, scsi, usb, ....)
     dev
         device number
-    part
-        partition name
-    varname
-        a variable to store the current partition number value into
-
-The 'part name' command sets an environment variable to the partition name using the partition number,
-part must be specified as partition number.
-
-    interface
-        interface for accessing the block device (mmc, sata, scsi, usb, ....)
-    dev
-        device number
-    part
-        partition number
-    varname
-        a variable to store the current partition name into
-
-The 'part set' command sets the type of a partition. This is useful when
-autodetection fails or does not do the correct thing:
-
-    interface
-        interface for accessing the block device (mmc, sata, scsi, usb, ....)
-    dev
-        device number
-    part
-        partition number
     type
-        partition type to use (see 'part types') to check available types
+        partition-table type to use (see 'part types' to check available types)
 
-The 'part type' command prints or sets an environment variable to the partition type UUID.
+The 'part type' command, which comes with CONFIG_PARTITION_TYPE_GUID, prints or
+sets an environment variable to the partition type UUID.
 
     interface
         interface for accessing the block device (mmc, sata, scsi, usb, ....)
@@ -124,57 +132,97 @@ The 'part type' command prints or sets an environment variable to the partition 
 
 The 'part types' command list supported partition table types.
 
+The 'part dupcheck' command, which comes with CONFIG_CMD_PART_DUPCHECK, probes
+every block device and reports any partition UUID (PARTUUID) or partition label
+(PARTLABEL) which appears more than once, naming each device and partition that
+carries it. A boot script can use it to notice a cloned disk, since the command
+fails when it finds a duplicate.
+
 Examples
 --------
 
-::
+This shows each sub-command on sandbox, using a two-partition device built out
+of memory with :doc:`blkmap<blkmap>`::
 
-    => host bind 0 ./test_gpt_disk_image.bin
-    => part uuid host 0:1
-    24156b69-3378-497f-bb3e-b982223de528
-    => part uuid host 0:1 varname
-    => env print varname
-    varname=24156b69-3378-497f-bb3e-b982223de528
-    =>
-    => part list host 0
+    => mw.b 0x1000000 0 0x100000
+    => blkmap create 0
+    Created "0"
+    => blkmap map 0 0 0x800 mem 0x1000000
+    Block 0x0+0x800 mapped to 0x1000000
+    => gpt write blkmap 0 'name=first,start=0x40000,size=0x40000,uuid=24156b69-3378-497f-bb3e-b982223de528;name=second,start=0x80000,size=0x40000,uuid=5272ee44-29ab-4d46-af6c-4b45ac67d3b7'
+    Writing GPT: success!
+    => part list blkmap 0
 
-    Partition Map for HOST device 0  --   Partition Type: EFI
+    Partition Map for blkmap device 0  --   Partition Type: EFI
 
     Part	Start LBA	End LBA		Name
-    Attributes
-    Type GUID
-    Partition GUID
-    1	        0x00000800	0x00000fff	"second"
-    attrs:	0x0000000000000000
-    type:	ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
-                (data)
-    guid:	24156b69-3378-497f-bb3e-b982223de528
-    2	        0x00001000	0x00001bff	"first"
-    attrs:	0x0000000000000000
-    type:	ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
-                (data)
-    guid:	5272ee44-29ab-4d46-af6c-4b45ac67d3b7
-    =>
-    => part start host 0 2 varname
-    => env print varname
-    varname=1000
-    =>
-    => part size host 0 2 varname
-    => env print varname
-    varname=c00
-    =>
-    => part number host 0 2 varname
-    => env print varname
-    varname=0x2
-    =>
-    => part type host 0:1
+    	Attributes
+    	Type GUID
+    	Partition GUID
+      1	0x00000200	0x000003ff	"first"
+    	attrs:	0x0000000000000000
+    	type:	ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+    		(data)
+    	guid:	24156b69-3378-497f-bb3e-b982223de528
+      2	0x00000400	0x000005ff	"second"
+    	attrs:	0x0000000000000000
+    	type:	ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+    		(data)
+    	guid:	5272ee44-29ab-4d46-af6c-4b45ac67d3b7
+    => part list blkmap 0 nums
+    => print nums
+    nums=1 2
+    => part uuid blkmap 0:1
+    24156b69-3378-497f-bb3e-b982223de528
+    => part uuid blkmap 0:2 myuuid
+    => print myuuid
+    myuuid=5272ee44-29ab-4d46-af6c-4b45ac67d3b7
+    => part start blkmap 0 2 start
+    => print start
+    start=400
+    => part size blkmap 0 2 size
+    => print size
+    size=200
+    => part number blkmap 0 second num
+    => print num
+    num=0x2
+    => part name blkmap 0 1 name
+    => print name
+    name=first
+    => part type blkmap 0:1
     ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
-    => part type host 0:1 varname
-    => env print varname
-    varname=ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
-    =>
     => part types
-    Supported partition tables: EFI, DOS, ISO, MAC
+    Supported partition tables: EFI, DOS, ISO, MTD, ubi
+
+Carrying on from there, a second device holding one of the same partition UUIDs
+is what 'part dupcheck' looks for. The count of partitions it gives covers every
+block device it probed, not just these two::
+
+    => mw.b 0x2000000 0 0x100000
+    => blkmap create 1
+    Created "1"
+    => blkmap map 1 0 0x800 mem 0x2000000
+    Block 0x0+0x800 mapped to 0x2000000
+    => gpt write blkmap 1 'name=copy,start=0x40000,size=0x40000,uuid=24156b69-3378-497f-bb3e-b982223de528'
+    Writing GPT: success!
+    => part dupcheck
+    Warning: duplicate PARTUUID 24156b69-3378-497f-bb3e-b982223de528 (2 copies)
+      found on blkmap-0.blk:1
+      found on blkmap-1.blk:1
+    Found 1 duplicate PARTUUID(s) (2 total copies) among 5 partitions
+    No duplicate PARTLABELs found (5 labels)
+
+Reading the first device as DOS instead shows only the protective master boot
+record which 'gpt write' leaves at the front of it::
+
+    => part set blkmap 0 dos
+
+    Partition Map for blkmap device 0  --   Partition Type: DOS
+
+    Part	Start Sector	Num Sectors	UUID		Type
+      1	1         	2047      	00000000-01	ee
+    => part set blkmap 0 nosuch
+    Unknown partition type 'nosuch'
 
 This shows looking at a device with multiple partition tables::
 
@@ -237,9 +285,21 @@ This shows looking at a device with multiple partition tables::
             guid:	a0891d7e-b930-4513-94da-f629dbd637b2
     =>
 
+Return value
+------------
+
+The return value $? is 0 (true) if the sub-command succeeds and 1 (false) if it
+fails, which happens when the device or the partition cannot be found, when
+'part set' is given a partition-table type no driver provides, and when
+'part dupcheck' finds a duplicate. A sub-command which is not recognised, or
+which is given the wrong number of arguments, shows the usage message and
+returns 1 as well.
+
 See also
 --------
 
+* :doc:`part_find<part_find>` for finding a partition by its type GUID, rather
+  than looking one up on a device named here
 * :doc:`clone<clone>` for copying a whole device, partition table and all,
   without regard to the partitions listed here
 * :doc:`ide<ide>` for the partition table of an IDE drive alone, along with
