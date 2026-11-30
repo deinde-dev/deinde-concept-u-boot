@@ -75,7 +75,7 @@ static int do_part_list(int argc, char *const argv[])
 				if (!strcmp(argv[i], "-bootable")) {
 					bootable = true;
 				} else {
-					printf("Unknown option %s\n", argv[i]);
+					cmd_err("Unknown option %s\n", argv[i]);
 					return CMD_RET_USAGE;
 				}
 			} else {
@@ -169,8 +169,8 @@ static int do_part_info(int argc, char *const argv[], enum cmd_part_info param)
 		snprintf(buf, sizeof(buf), "%s", info.name);
 		break;
 	default:
-		printf("** Unknown cmd_part_info value: %d\n", param);
-		return 1;
+		return cmd_fail(0, "** Unknown cmd_part_info value: %d\n",
+				param);
 	}
 
 	if (argc > 3)
@@ -215,17 +215,13 @@ static int do_part_set(int argc, char *const argv[])
 	partstr = argv[1];
 	typestr = argv[2];
 	dev = blk_get_device_by_str(devname, partstr, &desc);
-	if (dev < 0) {
-		printf("** Bad device specification %s %s **\n", devname,
-		       partstr);
-		return CMD_RET_FAILURE;
-	}
+	if (dev < 0)
+		return cmd_fail(dev, "** Bad device specification %s %s **\n",
+				devname, partstr);
 
 	desc->part_type = part_get_type_by_name(typestr);
-	if (!desc->part_type) {
-		printf("Unknown partition type '%s'\n", typestr);
-		return CMD_RET_FAILURE;
-	}
+	if (!desc->part_type)
+		return cmd_fail(0, "Unknown partition type '%s'\n", typestr);
 	part_print(desc);
 
 	return 0;
@@ -417,7 +413,7 @@ static int do_part_dupcheck(int argc, char *const argv[])
 				label_count++;
 
 			if (!alist_add(&seen, entry)) {
-				printf("Unable to grow dupcheck list\n");
+				cmd_err("Unable to grow dupcheck list\n");
 				alist_uninit(&seen);
 				return CMD_RET_FAILURE;
 			}
