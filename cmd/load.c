@@ -1095,10 +1095,8 @@ static int do_load_memory_bin(struct getopt_state *gs)
 
 	size = simple_strtoul(argv[3], NULL, 16);
 
-	if (!size) {
-		printf("loadm: can not load zero bytes\n");
-		return 1;
-	}
+	if (!size)
+		return cmd_fail(0, "loadm: can not load zero bytes\n");
 
 	src = map_sysmem(addr, size);
 	dst = map_sysmem(dest, size);
