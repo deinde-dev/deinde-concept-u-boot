@@ -19,10 +19,13 @@ Description
 
 The `part_find` command is used to find a partition with a given type GUID. When
 it finds one, it sets the target_part environment variable to the corresponding
-``interface dev:part`` string.
+``interface dev:part`` string. It stops at the first match, searching the block
+devices in the order they were bound, and prints nothing either way, so the
+return value is the only sign of what happened.
 
 uuid
-    Universally Unique Identifier (UUID) to search, expressed as a string
+    Universally Unique Identifier (UUID) to search, expressed as a string. The
+    comparison ignores case, so either form of a GUID can be given
 
 self
     This is only permitted in the EFI app. It indicates that the required
@@ -34,7 +37,7 @@ Example
 This shows searching for an EFI system partition and looking at the files on
 that partition::
 
-    => host bind 1 mmc5.img
+    => host bind 0 mmc5.img
     => part list host 0
 
     Partition Map for host device 0  --   Partition Type: EFI
@@ -116,4 +119,14 @@ Return value
 ------------
 
 The return value $? is set to 0 (true) if the command succeeds. If no partition
-could be found, the return value $? is set to 1 (false).
+could be found, the return value $? is set to 1 (false). The command also shows
+the usage message and returns 1 when it is not given exactly one argument.
+
+See also
+--------
+
+* :doc:`part<part>` for looking a partition up on a device named on the command
+  line, rather than searching every device for a type GUID
+* :doc:`lsblk<lsblk>` for the devices this command searches
+* :doc:`gpt<gpt>` for writing a partition table, which is where a partition's
+  type GUID comes from
