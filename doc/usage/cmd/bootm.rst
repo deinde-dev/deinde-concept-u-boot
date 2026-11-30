@@ -443,6 +443,8 @@ See also
 * :doc:`go<go>` for starting an application which returns to U-Boot
 * :doc:`bootvx<bootvx>` for booting VxWorks, which takes its load address
   from the command line rather than from an image header
+* :doc:`fdt<fdt>` for examining and changing the device tree before it is
+  passed to the Operating System
 * :doc:`fastboot<fastboot>` for downloading an image from a host and booting
   it, which uses this command to start what it has downloaded
 * :doc:`abootimg<abootimg>` for finding the kernel, ramdisk and DT in an

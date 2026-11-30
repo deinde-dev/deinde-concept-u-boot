@@ -236,3 +236,5 @@ See also
 * :doc:`meminfo<meminfo>` for what the memory is being used for
 * :doc:`malloc<malloc>` for the main malloc heap, rather than the early pool
   shown here
+* :doc:`fdt<fdt>` for the contents of the control device tree whose address is
+  shown here
