@@ -2612,6 +2612,23 @@ class TestStep(unittest.TestCase):
         self.assertEqual(ret, 0)
         self.assertEqual(calls, [('fetch', 'us/next'), ('prepare', 'us/next')])
 
+    def test_step_tip(self):
+        """Test that step stops at the tip which the poll chooses"""
+        with mock.patch.object(gitlab, 'get_merged_pickman_mrs',
+                               return_value=[]), \
+                mock.patch.object(gitlab, 'get_open_pickman_mrs',
+                                  return_value=[]), \
+                mock.patch.object(control, 'fetch_source'), \
+                mock.patch.object(control, '_prepare_get_commits',
+                                  return_value=(None, 0)) as prepare:
+            args = argparse.Namespace(
+                cmd='step', source='us/main', remote='ci', target='master',
+                max_mrs=1, fix_retries=3, tip='v2027.01-rc2')
+            with terminal.capture():
+                self.assertEqual(0, control.do_step(args, None))
+        prepare.assert_called_once_with(None, 'us/main', 'ci', 'master',
+                                        'v2027.01-rc2')
+
     def test_step_gitlab_error(self):
         """Test step when GitLab API returns error."""
         with mock.patch.object(gitlab, 'get_merged_pickman_mrs',
@@ -3199,6 +3216,171 @@ class TestProcessMrReviewsCommentTracking(unittest.TestCase):
             dbs.close()
 
 
+class TestPollSource(unittest.TestCase):
+    """Tests for switching the poll between the main and next branches"""
+
+    def setUp(self):
+        """Set up a repo with a main branch at -rc1 and a next branch"""
+        self.test_dir = tempfile.mkdtemp()
+        self.orig_dir = os.getcwd()
+        _git_init(self.test_dir)
+        os.chdir(self.test_dir)
+        _git(self.test_dir, 'commit', '-q', '--allow-empty', '-m', 'base')
+        _git(self.test_dir, 'branch', '-m', 'main')
+        self.rc1 = self._commit('Prepare v2027.01-rc1', 'v2027.01-rc1')
+        _git(self.test_dir, 'branch', 'next')
+        self.fix_a = self._commit('fix: a')
+        self.dbs = database.Database(os.path.join(self.test_dir, 'p.db'))
+        self.dbs.start()
+        self.dbs.source_set('main', self.fix_a)
+        self.dbs.commit()
+
+    def tearDown(self):
+        """Remove the repo"""
+        self.dbs.close()
+        database.Database.instances.clear()
+        os.chdir(self.orig_dir)
+        shutil.rmtree(self.test_dir)
+
+    def _commit(self, subject, tag=None, branch='main'):
+        """Add an empty commit to a branch, with a tag if given"""
+        _git(self.test_dir, 'checkout', '-q', branch)
+        _git(self.test_dir, 'commit', '-q', '--allow-empty', '-m', subject)
+        if tag:
+            _git(self.test_dir, 'tag', tag)
+        return _git(self.test_dir, 'rev-parse', 'HEAD')
+
+    def _merge(self, branch, ref, subject):
+        """Merge a ref into a branch"""
+        _git(self.test_dir, 'checkout', '-q', branch)
+        _git(self.test_dir, 'merge', '-q', '--no-ff', '-m', subject, ref)
+        return _git(self.test_dir, 'rev-parse', 'HEAD')
+
+    def _choose(self):
+        """Choose the branch, returning it, the tip and the output"""
+        tout.init(tout.INFO)
+        try:
+            with terminal.capture() as (stdout, _):
+                source, tip = control.poll_source(self.dbs, 'main', 'next')
+        finally:
+            tout.init(tout.WARNING)
+        return source, tip, stdout.getvalue()
+
+    def test_rc2_tag(self):
+        """Test finding the -rc2 tag of the coming release"""
+        self.assertIsNone(control.rc2_tag('main'))
+        self._commit('Prepare v2027.01-rc2', 'v2027.01-rc2')
+        self._commit('Prepare v2027.01-rc3', 'v2027.01-rc3')
+        self.assertEqual('v2027.01-rc2', control.rc2_tag('main'))
+
+        # A release starts a new cycle, which has no -rc2 yet
+        self._commit('Prepare v2027.01', 'v2027.01')
+        self.assertIsNone(control.rc2_tag('main'))
+        self._commit('Prepare v2027.04-rc1', 'v2027.04-rc1')
+        self.assertIsNone(control.rc2_tag('main'))
+
+        # Other tags and branches with no tags are ignored
+        self._commit('Other', 'v1.0')
+        self.assertIsNone(control.rc2_tag('main'))
+        _git(self.test_dir, 'checkout', '-q', '--orphan', 'bare')
+        _git(self.test_dir, 'commit', '-q', '--allow-empty', '-m', 'x')
+        self.assertIsNone(control.rc2_tag('bare'))
+
+    def test_cycle(self):
+        """Test following a release cycle from -rc1 to the release"""
+        self.assertEqual(('main', None, ''), self._choose())
+        self.assertEqual('main', self.dbs.setting_get(control.POLL_SOURCE))
+
+        # At -rc2, pick nothing past it
+        rc2 = self._commit('Prepare v2027.01-rc2', 'v2027.01-rc2')
+        fix_b = self._commit('fix: b')
+        self.assertEqual(('main', 'v2027.01-rc2', ''), self._choose())
+        # pylint: disable-next=protected-access
+        info, _ = control._prepare_get_commits(self.dbs, 'main', None,
+                                               'master', 'v2027.01-rc2')
+        self.assertEqual([rc2], [c.hash for c in info.commits])
+
+        # Wait for next to have what has been picked from main
+        self._commit('feat: x', branch='next')
+        self._merge('next', 'v2027.01-rc2',
+                    "Merge tag 'v2027.01-rc2' into next")
+        self.dbs.source_set('main', fix_b)
+        self.assertEqual(('main', 'v2027.01-rc2', ''), self._choose())
+        self.dbs.source_set('main', rc2)
+        source, tip, out = self._choose()
+        self.assertEqual(('next', None), (source, tip))
+        self.assertIn(f"Switching from 'main' to 'next' at {rc2[:12]}: "
+                      'v2027.01-rc2 is in next', out)
+        self.assertEqual(rc2, self.dbs.source_get('next'))
+        self.assertEqual('next', self.dbs.setting_get(control.POLL_SOURCE))
+
+        # Stay on next until the release, when main has all of next
+        self._commit('Prepare v2027.01-rc3', 'v2027.01-rc3')
+        self.assertEqual(('next', None, ''), self._choose())
+        feat = self._commit('feat: y', branch='next')
+        self.dbs.source_set('next', feat)
+        self._commit('Prepare v2027.01', 'v2027.01')
+        self.assertEqual(('next', None, ''), self._choose())
+        self._merge('main', 'next', "Merge branch 'next'")
+        source, tip, out = self._choose()
+        self.assertEqual(('main', None), (source, tip))
+        self.assertIn(f"Switching from 'next' to 'main' at {feat[:12]}: "
+                      'main has all of next', out)
+        self.assertEqual(feat, self.dbs.source_get('main'))
+        self.assertEqual(('main', None, ''), self._choose())
+
+    def test_fast_forward(self):
+        """Test staying on next when it only has -rc2 so far"""
+        rc2 = self._commit('Prepare v2027.01-rc2', 'v2027.01-rc2')
+        _git(self.test_dir, 'branch', '-f', 'next', rc2)
+        self.dbs.source_set('main', rc2)
+        self.assertEqual('next', self._choose()[0])
+        self.assertEqual('next', self._choose()[0])
+
+    def test_other_setting(self):
+        """Test starting on main if the setting names another branch"""
+        self.dbs.setting_set(control.POLL_SOURCE, 'us/master')
+        self.assertEqual(('main', None, ''), self._choose())
+        self.assertEqual('main', self.dbs.setting_get(control.POLL_SOURCE))
+
+    def test_poll(self):
+        """Test that each round of the poll chooses the branch"""
+        self._commit('Prepare v2027.01-rc2', 'v2027.01-rc2')
+        seen = []
+
+        def mock_step(args, _dbs):
+            if len(seen) == 2:
+                raise KeyboardInterrupt
+            seen.append((args.source, args.tip))
+            self._merge('next', 'v2027.01-rc2',
+                        "Merge tag 'v2027.01-rc2' into next")
+            return 0
+
+        args = argparse.Namespace(cmd='poll', source='main', interval=0,
+                                  remote='ci', target='master', next='next')
+        tout.init(tout.INFO)
+        try:
+            with mock.patch.object(control, 'do_step', mock_step), \
+                    mock.patch('time.sleep'), \
+                    terminal.capture() as (stdout, _):
+                control.do_poll(args, self.dbs)
+        finally:
+            tout.init(tout.WARNING)
+        self.assertEqual([('main', 'v2027.01-rc2'), ('next', None)], seen)
+        self.assertIn("Picking from 'main' up to v2027.01-rc2",
+                      stdout.getvalue())
+        self.assertNotIn('up to None', stdout.getvalue())
+
+        # Without --next the poll stays on its source
+        args.next = None
+        args.source = 'main'
+        seen.clear()
+        with mock.patch.object(control, 'do_step', mock_step), \
+                mock.patch('time.sleep'), terminal.capture():
+            control.do_poll(args, self.dbs)
+        self.assertEqual([('main', None), ('main', None)], seen)
+
+
 class TestParsePoll(unittest.TestCase):
     """Tests for poll command argument parsing."""
 
@@ -3211,13 +3393,15 @@ class TestParsePoll(unittest.TestCase):
         self.assertEqual(args.max_mrs, 5)
         self.assertEqual(args.remote, 'ci')
         self.assertEqual(args.target, 'master')
+        self.assertIsNone(args.next)
 
     def test_parse_poll_with_options(self):
         """Test parsing poll command with all options."""
         args = pickman.parse_args([
             'poll', 'us/next',
-            '-i', '60', '-m', '3', '-r', 'origin', '-t', 'main'
+            '-i', '60', '-m', '3', '-r', 'origin', '-t', 'main', '-n', 'us/x'
         ])
+        self.assertEqual('us/x', args.next)
         self.assertEqual(args.cmd, 'poll')
         self.assertEqual(args.source, 'us/next')
         self.assertEqual(args.interval, 60)
@@ -3268,7 +3452,7 @@ class TestPoll(unittest.TestCase):
 
         args = argparse.Namespace(cmd='poll', source='us/next',
                                   interval=interval, remote='ci',
-                                  target='master')
+                                  target='master', next=None)
         with mock.patch.object(control, 'do_step', mock_step), \
                 mock.patch('time.sleep', side_effect=sleep):
             with terminal.capture() as (stdout, stderr):
@@ -3352,7 +3536,7 @@ class TestPoll(unittest.TestCase):
 
                 args = argparse.Namespace(cmd='poll', source='us/next',
                                           interval=0, remote='ci',
-                                          target='master')
+                                          target='master', next=None)
                 with mock.patch.object(control, 'do_step', fail), \
                         terminal.capture() as (_, stderr):
                     with self.assertRaises(command.CommandExc):
@@ -5824,7 +6008,7 @@ class TestPrepareApplySubtreeUpdate(unittest.TestCase):
 
             call_count = [0]
 
-            def mock_get_next(dbs_arg, source):
+            def mock_get_next(dbs_arg, source, _tip):
                 call_count[0] += 1
                 if call_count[0] == 1:
                     return subtree_info, None

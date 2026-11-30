@@ -81,6 +81,12 @@ RE_PICK_LINE = re.compile(r'^\(cherry picked from commit ([0-9a-f]{40})\)$',
 RE_SUBTREE_MERGE = re.compile(
     r"Subtree merge tag '([^']+)' of .* into (.*)")
 
+# A release tag, e.g. 'v2027.01', or a release candidate, e.g. 'v2027.01-rc3'
+RE_RELEASE_TAG = re.compile(r'^(v\d{4}\.\d{2})(-rc\d+)?$')
+
+# Setting which holds the branch which 'poll --next' is picking from
+POLL_SOURCE = 'poll-source'
+
 # Header of each line of 'git blame --porcelain' output:
 #   <40-char hash> <line in original file> <line in final file> [<num lines>]
 RE_BLAME_LINE = re.compile(r'^([0-9a-f]{40}) \d+ (\d+)')
@@ -3370,7 +3376,7 @@ def find_unprocessed_commits(dbs, last_commit, source, merge_hashes):
     Args:
         dbs (Database): Database instance
         last_commit (str): Hash of the last cherry-picked commit
-        source (str): Source branch name
+        source (str): Source branch name, or the ref to stop at
         merge_hashes (list): List of merge commit hashes to check
 
     Returns:
@@ -3447,7 +3453,7 @@ def find_unprocessed_commits(dbs, last_commit, source, merge_hashes):
     return NextCommitsInfo(commits, False, None)
 
 
-def get_next_commits(dbs, source):
+def get_next_commits(dbs, source, tip=None):
     """Get the next set of commits to cherry-pick from a source
 
     Finds commits between the last cherry-picked commit and the next merge
@@ -3459,11 +3465,14 @@ def get_next_commits(dbs, source):
     Args:
         dbs (Database): Database instance
         source (str): Source branch name
+        tip (str): Ref to stop at, or None for the tip of the source
 
     Returns:
         tuple: (NextCommitsInfo, error_msg) where error_msg is None
             on success
     """
+    tip = tip or source
+
     # Get the last cherry-picked commit from database
     last_commit = dbs.source_get(source)
 
@@ -3473,7 +3482,7 @@ def get_next_commits(dbs, source):
     # Get all first-parent commits to find merges
     fp_output = run_git([
         'log', '--reverse', '--first-parent', '--format=%H|%h|%an|%s|%P',
-        f'{last_commit}..{source}'
+        f'{last_commit}..{tip}'
     ])
 
     if not fp_output:
@@ -3490,7 +3499,7 @@ def get_next_commits(dbs, source):
             merge_hashes.append(parts[0])
 
     return find_unprocessed_commits(
-        dbs, last_commit, source, merge_hashes), None
+        dbs, last_commit, tip, merge_hashes), None
 
 
 def get_commits_for_pick(commit_spec):
@@ -4666,7 +4675,7 @@ def apply_subtree_update(dbs, source, name, tag, merge_hash, remote,  # pylint: 
     return 0
 
 
-def _prepare_get_commits(dbs, source, remote, target):
+def _prepare_get_commits(dbs, source, remote, target, tip=None):
     """Get the next commits to apply, handling subtrees and skips.
 
     Fetch the next batch of commits from the source. If a subtree
@@ -4679,13 +4688,14 @@ def _prepare_get_commits(dbs, source, remote, target):
         remote (str): Git remote name (e.g. 'ci'), or None to skip
             subtree updates
         target (str): Target branch name (e.g. 'master')
+        tip (str): Ref to stop at, or None for the tip of the source
 
     Returns:
         tuple: (NextCommitsInfo, return_code) where return_code is None
             on success, or an int (0 or 1) if there is nothing to do
     """
     while True:
-        info, err = get_next_commits(dbs, source)
+        info, err = get_next_commits(dbs, source, tip)
         if err:
             tout.error(err)
             return None, 1
@@ -6984,7 +6994,8 @@ def _do_step(args, dbs):
     # Process subtree updates and advance past fully-processed merges
     # regardless of MR count, since these don't create MRs
     fetch_source(source)
-    info, ret = _prepare_get_commits(dbs, source, remote, args.target)
+    info, ret = _prepare_get_commits(dbs, source, remote, args.target,
+                                     getattr(args, 'tip', None))
     if ret is not None:
         if ret:
             return ret
@@ -7165,6 +7176,102 @@ def _poll_step(args, dbs):
         return 1
 
 
+def rc2_tag(main):
+    """Find the -rc2 tag of the release which a branch is heading for
+
+    Args:
+        main (str): Branch which upstream makes its releases from
+
+    Returns:
+        str: Name of the tag, or None if the release has no -rc2 yet
+    """
+    try:
+        tag = run_git(['describe', '--tags', '--abbrev=0', '--match',
+                       'v[0-9]*', main])
+    except command.CommandExc:
+        return None
+    match = RE_RELEASE_TAG.match(tag)
+
+    # Just after a release, the next one has no release candidates
+    if not match or not match.group(2):
+        return None
+    rc2 = f'{match.group(1)}-rc2'
+    return rc2 if gitutil.ref_exists(rc2) else None
+
+
+def _poll_switch(dbs, old, new, reason):
+    """Switch the poll to another branch, from the position on the old one
+
+    Args:
+        dbs (Database): Database instance
+        old (str): Branch which the poll is leaving
+        new (str): Branch to switch to
+        reason (str): Why the poll is switching
+    """
+    pos = dbs.source_get(old)
+    dbs.source_set(new, pos)
+    dbs.setting_set(POLL_SOURCE, new)
+    dbs.commit()
+    tout.info(f"Switching from '{old}' to '{new}' at {pos[:12]}: {reason}")
+
+
+def poll_source(dbs, main, nxt):
+    """Choose which branch the poll picks from, switching if needed
+
+    Upstream opens its next branch at -rc2 and takes only fixes on its main
+    branch from then until the release, when it merges next into main. So
+    pick from main until -rc2, then from next until the release.
+
+    On main, pick nothing past -rc2, so that next has all the commits
+    picked once it merges -rc2. Then switch to next. On next, switch back
+    to main once main has all of next, i.e. after the release.
+
+    Args:
+        dbs (Database): Database instance
+        main (str): Branch which upstream makes its releases from
+        nxt (str): Branch for the next release
+
+    Returns:
+        tuple:
+            str: Branch to pick from
+            str: Ref to stop at, or None for the tip of the branch
+    """
+    current = dbs.setting_get(POLL_SOURCE)
+    if current not in (main, nxt):
+        current = main
+        dbs.setting_set(POLL_SOURCE, current)
+        dbs.commit()
+    pos = dbs.source_get(current)
+    rc2 = rc2_tag(main)
+    in_next = bool(rc2) and gitutil.is_ancestor(rc2, nxt)
+    if current == main:
+        if in_next and pos and gitutil.is_ancestor(pos, nxt):
+            _poll_switch(dbs, main, nxt, f'{rc2} is in {nxt}')
+            current = nxt
+    elif not in_next and gitutil.is_ancestor(nxt, main):
+        _poll_switch(dbs, nxt, main, f'{main} has all of {nxt}')
+        current = main
+    return current, rc2 if current == main else None
+
+
+def _poll_choose(args, dbs, main):
+    """Set the branch for this round of the poll, if it follows next
+
+    Args:
+        args (Namespace): Parsed arguments, as for do_poll()
+        dbs (Database): Database instance
+        main (str): Branch which upstream makes its releases from
+    """
+    if not args.next:
+        return
+    fetch_source(main)
+    if args.next.split('/')[0] != main.split('/')[0]:
+        fetch_source(args.next)
+    args.source, args.tip = poll_source(dbs, main, args.next)
+    if args.tip:
+        tout.info(f"Picking from '{args.source}' up to {args.tip}")
+
+
 def do_poll(args, dbs):
     """Run step repeatedly until stopped
 
@@ -7179,6 +7286,9 @@ def do_poll(args, dbs):
     next round tries again, so a network problem does not end the poll. If
     the failure leaves a git operation in progress, the poll still stops.
 
+    With --next, each round chooses between the source and the next branch,
+    as poll_source() describes, and the database remembers the choice.
+
     Args:
         args (Namespace): Parsed arguments with 'source', 'interval', 'remote',
             'target'
@@ -7188,6 +7298,7 @@ def do_poll(args, dbs):
         int: 0 on success (never returns unless interrupted)
     """
     interval = args.interval
+    main = args.source
     signalled = []
 
     def on_term(_signum, _frame):
@@ -7203,6 +7314,7 @@ def do_poll(args, dbs):
     old_handler = signal.signal(signal.SIGTERM, on_term)
     try:
         while True:
+            _poll_choose(args, dbs, main)
             ret = _poll_step(args, dbs)
             if ret != 0:
                 tout.warning(f'step returned {ret}')
