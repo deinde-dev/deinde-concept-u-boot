@@ -1400,7 +1400,7 @@ void handle_pxe_menu(struct pxe_context *ctx, struct pxe_menu *cfg)
 		/* display BMP if available */
 		if (cfg->bmp) {
 			if (get_relfile(ctx, cfg->bmp, &image_load_addr, 0,
-					BFI_LOGO, NULL)) {
+					BFI_LOGO, NULL) > 0) {
 #if defined(CONFIG_VIDEO)
 				struct udevice *dev;
 
