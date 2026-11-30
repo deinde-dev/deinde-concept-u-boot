@@ -70,8 +70,11 @@ static int check_usage(struct unit_test_state *uts)
  */
 static int check_missing(struct unit_test_state *uts)
 {
-	ut_assert_nextline("GPIO: '%s' not found", BAD_PIN);
-	ut_assert_nextline("Command 'gpio' failed: Error %d", -EINVAL);
+	/* without the messages, cmd_process() reports the error instead */
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextline("GPIO: '%s' not found", BAD_PIN);
+	else
+		ut_assert_nextline("gpio: failed, err %d", -EINVAL);
 	ut_assert_console_end();
 
 	return 0;

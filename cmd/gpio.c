@@ -70,7 +70,7 @@ static void gpio_get_description(struct udevice *dev, const char *bank_name,
 	return;
 err:
 	if (ret != -ENOENT)
-		printf("Error %d\n", ret);
+		cmd_err("Error %d\n", ret);
 }
 
 static int do_gpio_status(bool all, const char *gpio_name)
@@ -90,8 +90,8 @@ static int do_gpio_status(bool all, const char *gpio_name)
 		int num_bits;
 
 		if (ret) {
-			printf("GPIO device %s probe error %i\n",
-			       dev->name, ret);
+			cmd_err("GPIO device %s probe error %i\n",
+				dev->name, ret);
 			err = ret;
 			continue;
 		}
@@ -179,7 +179,10 @@ static int do_gpio(struct cmd_tbl *cmdtp, int flag, int argc,
 		gpio_status();
 		return 0;
 #elif defined(CONFIG_DM_GPIO)
-		return cmd_process_error(cmdtp, do_gpio_status(all, str_gpio));
+		ret = do_gpio_status(all, str_gpio);
+
+		/* do_gpio_status() names each device which fails to probe */
+		return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 #else
 		goto show_usage;
 #endif
@@ -220,10 +223,8 @@ static int do_gpio(struct cmd_tbl *cmdtp, int flag, int argc,
 	 * GPIO compatibility layer.
 	 */
 	ret = gpio_lookup_name(str_gpio, &dev, &offset, &gpio);
-	if (ret) {
-		printf("GPIO: '%s' not found\n", str_gpio);
-		return cmd_process_error(cmdtp, ret);
-	}
+	if (ret)
+		return cmd_fail(ret, "GPIO: '%s' not found\n", str_gpio);
 #else
 	/* turn the gpio name into a gpio number */
 	gpio = name_to_gpio(str_gpio);
@@ -289,10 +290,10 @@ static int do_gpio(struct cmd_tbl *cmdtp, int flag, int argc,
 		int nval = gpio_get_value(gpio);
 
 		if (IS_ERR_VALUE(nval)) {
-			printf("   Warning: no access to GPIO output value\n");
+			cmd_err("   Warning: no access to GPIO output value\n");
 			goto err;
 		} else if (nval != value) {
-			printf("   Warning: value of pin is still %d\n", nval);
+			cmd_err("   Warning: value of pin is still %d\n", nval);
 			goto err;
 		}
 	}
