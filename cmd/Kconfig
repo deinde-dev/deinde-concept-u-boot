@@ -570,6 +570,7 @@ config CMD_BOOTEFI
 	bool "bootefi"
 	depends on EFI_LOADER
 	default y
+	select GETOPT
 	help
 	  Boot an EFI image from memory.
 

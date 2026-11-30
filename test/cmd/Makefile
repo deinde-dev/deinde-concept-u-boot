@@ -47,6 +47,7 @@ ifdef CONFIG_DM_BOOTCOUNT
 obj-$(CONFIG_CMD_BOOTCOUNT) += bootcount.o
 endif
 obj-$(CONFIG_CMD_BOOTD) += bootd.o
+obj-$(CONFIG_CMD_BOOTEFI) += bootefi.o
 obj-$(CONFIG_CMD_BOOTMENU) += bootmenu.o
 endif
 obj-$(CONFIG_CMD_BOOTSTAGE) += bootstage.o

@@ -12,6 +12,7 @@
 #include <efi_device_path.h>
 #include <efi_loader.h>
 #include <exports.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -122,15 +123,13 @@ static int do_efi_selftest(void)
 /**
  * do_bootefi() - execute `bootefi` command
  *
- * @cmdtp:	table entry describing command
- * @flag:	bitmap indicating how the command was invoked
- * @argc:	number of arguments
- * @argv:	command line arguments
+ * @gs:		getopt state
  * Return:	status code
  */
-static int do_bootefi(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_bootefi(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	efi_status_t ret;
 	char *p;
 	void *fdt, *initrd = NULL, *image_buf;
@@ -256,7 +255,7 @@ U_BOOT_LONGHELP(bootefi,
 #endif
 	);
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	bootefi, 4, 0, do_bootefi,
 	"Boots an EFI payload from memory",
 	bootefi_help_text

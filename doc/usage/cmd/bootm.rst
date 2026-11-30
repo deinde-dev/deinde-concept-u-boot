@@ -445,6 +445,8 @@ See also
   from the command line rather than from an image header
 * :doc:`fdt<fdt>` for examining and changing the device tree before it is
   passed to the Operating System
+* :doc:`bootefi<bootefi>` for booting a UEFI binary which is not packed in a
+  FIT image
 * :doc:`fastboot<fastboot>` for downloading an image from a host and booting
   it, which uses this command to start what it has downloaded
 * :doc:`abootimg<abootimg>` for finding the kernel, ramdisk and DT in an
