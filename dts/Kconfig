@@ -47,6 +47,20 @@ config OF_BOARD_FIXUP
 	  enables the board initialization to modifiy the Device Tree. The
 	  modified copy is subsequently used by U-Boot after relocation.
 
+config OF_BOARD_FIXUP_SPACE
+	hex "Space to leave for the board-specific Device Tree fix-up" if OF_BOARD_FIXUP
+	default 0x400 if OF_BOARD_FIXUP && RISCV
+	default 0x0
+	help
+	  The EVT_FT_FIXUP_F event spies run on the copy of the Device Tree
+	  made for relocation, and some of them add to it. The space for that
+	  copy is reserved before they run, so it must allow for whatever they
+	  add: a spy which grows the tree beyond the space overwrites the
+	  global data which is placed just above it.
+
+	  RISC-V copies the firmware's reserved-memory nodes into the tree and
+	  grows it by 1KB to make room for them.
+
 config SPL_OF_CONTROL
 	bool "Enable run-time configuration via Device Tree in SPL"
 	depends on SPL && OF_CONTROL

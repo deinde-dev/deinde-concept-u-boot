@@ -639,8 +639,10 @@ static int reserve_fdt(void)
 		 * section, then it will be relocated with other data.
 		 */
 		if (gd->fdt_blob) {
+			/* leave room for the EVT_FT_FIXUP_F spies to add to it */
 			gd->boardf->fdt_size =
-				ALIGN(fdt_totalsize(gd->fdt_blob), 32);
+				ALIGN(fdt_totalsize(gd->fdt_blob) +
+				      CONFIG_OF_BOARD_FIXUP_SPACE, 32);
 
 			gd->start_addr_sp = reserve_stack_aligned(
 				gd->boardf->fdt_size);
