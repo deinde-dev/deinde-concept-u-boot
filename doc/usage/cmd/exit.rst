@@ -1,3 +1,5 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
 .. index::
    single: exit (command)
 
@@ -9,7 +11,7 @@ Synopsis
 
 ::
 
-    exit
+    exit [<value>]
 
 Description
 -----------
@@ -17,7 +19,15 @@ Description
 The exit command terminates a script started via the run or source command.
 If scripts are nested, only the innermost script is left.
 
-::
+value
+    value to leave in $? when the script finishes, 0 if not given. It is read
+    as an ordinary U-Boot number, so '0x10' gives 16, and anything which is
+    not a number, a negative value included, gives 0.
+
+Example
+-------
+
+This shows that only the innermost script is left::
 
     => env set inner 'echo entry inner; exit; echo inner done'
     => env set outer 'echo entry outer; run inner; echo outer done'
@@ -26,6 +36,14 @@ If scripts are nested, only the innermost script is left.
     entry inner
     outer done
     =>
+
+This shows the value arriving in $? once the script has finished::
+
+    => env set script 'echo working; exit 3; echo not reached'
+    => run script
+    working
+    => echo $?
+    3
 
 When executed outside a script a warning is written. Following commands are not
 executed.
@@ -37,12 +55,16 @@ executed.
     exit not allowed from main input shell.
     =>
 
+Configuration
+-------------
+
+The command is only available if CONFIG_HUSH_PARSER=y.
+
 Return value
 ------------
 
-$? is default set to 0 (true). In case zero or positive integer parameter
-is passed to the command, the return value is the parameter value. In case
-negative integer parameter is passed to the command, the return value is 0.
+The return value $? is the value given to the command, or 0 if none was given
+or the value is not a number.
 
 See also
 --------
