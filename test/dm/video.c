@@ -85,6 +85,44 @@ static int dm_test_video_colour32(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_video_colour32, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Check converting between colours and pixels in each format */
+static int dm_test_video_rgb_pixel(struct unit_test_state *uts)
+{
+	static const enum video_format formats[] = {
+		VIDEO_X8R8G8B8, VIDEO_X8B8G8R8, VIDEO_X2R10G10B10,
+		VIDEO_RGBA8888,
+	};
+	struct video_priv priv = {};
+	int i;
+
+	/* 16bpp keeps the top bits of each component */
+	priv.bpix = VIDEO_BPP16;
+	ut_asserteq(0xf800, video_rgb_to_pixel(&priv, 0xff0000));
+	ut_asserteq(0x07e0, video_rgb_to_pixel(&priv, 0x00ff00));
+	ut_asserteq(0x001f, video_rgb_to_pixel(&priv, 0x0000ff));
+	ut_asserteq(0xc300, video_rgb_to_pixel(&priv, 0xc06000));
+	ut_asserteq(0xffffff, video_pixel_to_rgb(&priv, 0xffff));
+	ut_asserteq(0xc66100, video_pixel_to_rgb(&priv, 0xc300));
+
+	/* 32bpp formats give back exactly what they are given */
+	priv.bpix = VIDEO_BPP32;
+	for (i = 0; i < ARRAY_SIZE(formats); i++) {
+		u32 pix;
+
+		priv.format = formats[i];
+		pix = video_rgb_to_pixel(&priv, 0xc06010);
+		ut_asserteq(0xc06010, video_pixel_to_rgb(&priv, pix));
+	}
+
+	/* other depths only have black and white */
+	priv.bpix = VIDEO_BPP8;
+	ut_asserteq(0, video_rgb_to_pixel(&priv, 0));
+	ut_asserteq(0xffffff, video_rgb_to_pixel(&priv, 0x400000));
+
+	return 0;
+}
+DM_TEST(dm_test_video_rgb_pixel, 0);
+
 /**
  * video_write_bmp() - Write framebuffer to BMP file
  *

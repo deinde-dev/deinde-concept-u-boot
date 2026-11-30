@@ -275,6 +275,33 @@ struct video_image {
 u32 video_index_to_colour(struct video_priv *priv, enum colour_idx idx);
 
 /**
+ * video_rgb_to_pixel() - Convert an RGB colour to a pixel value
+ *
+ * This knows the layout of each frame-buffer format, so that everything which
+ * draws agrees on it
+ *
+ * @priv: Private data of the video device (UCLASS_VIDEO)
+ * @rgb: Colour, as 0xRRGGBB
+ * Return: value to write to the frame buffer. For a depth other than 16 or 32
+ *	bits per pixel, only black and white are supported: anything other than
+ *	black gives white
+ */
+u32 video_rgb_to_pixel(const struct video_priv *priv, u32 rgb);
+
+/**
+ * video_pixel_to_rgb() - Convert a pixel value to an RGB colour
+ *
+ * This is the reverse of video_rgb_to_pixel(), for use when blending with what
+ * is already on the display. Bits which the frame buffer does not hold are
+ * filled from the top bits, so that white stays white.
+ *
+ * @priv: Private data of the video device (UCLASS_VIDEO)
+ * @pix: Value read from the frame buffer
+ * Return: colour, as 0xRRGGBB
+ */
+u32 video_pixel_to_rgb(const struct video_priv *priv, u32 pix);
+
+/**
  * video_reserve() - Reserve frame-buffer memory for video devices
  *
  * Note: This function is for internal use.
