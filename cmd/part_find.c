@@ -150,10 +150,8 @@ static int part_find(int argc, char *const argv[])
 	}
 
 	ret = uclass_get(UCLASS_BLK, &uc);
-	if (ret) {
-		puts("Could not get BLK uclass.\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Could not get BLK uclass.\n");
 	for (entry = d; entry < d + n_ents; entry++) {
 		if (entry->id != UCLASS_BLK)
 			continue;
