@@ -1079,9 +1079,10 @@ static ulong load_serial_ymodem(ulong offset, int mode)
 #endif
 
 #if defined(CONFIG_CMD_LOADM)
-static int do_load_memory_bin(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_load_memory_bin(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong	addr, dest, size;
 	void	*src, *dst;
 
@@ -1190,7 +1191,7 @@ U_BOOT_CMD_NOOPTS(
 #endif	/* CONFIG_CMD_LOADB */
 
 #if defined(CONFIG_CMD_LOADM)
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	loadm, 4, 0,	do_load_memory_bin,
 	"load binary blob from source address to destination address",
 	"[src_addr] [dst_addr] [size]\n"

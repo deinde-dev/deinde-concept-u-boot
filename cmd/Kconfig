@@ -1611,6 +1611,7 @@ config CMD_LOADB
 
 config CMD_LOADM
 	bool "loadm"
+	select GETOPT
 	help
 	  Load a binary over memory mapped.
 

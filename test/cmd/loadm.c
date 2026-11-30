@@ -52,6 +52,13 @@ static int loadm_test_params(struct unit_test_state *uts)
 	/* a fourth argument is one more than it takes */
 	ut_assertok(check_usage(uts, "loadm 0x0 0x80 0x80 0x80"));
 
+	/*
+	 * the command has no options, so one is refused before it runs,
+	 * rather than being read as an address of zero
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assertok(check_usage(uts, "loadm -x 0x80 0x80"));
+
 	return 0;
 }
 LOADM_TEST(loadm_test_params, UTF_CONSOLE);
