@@ -110597,3 +110597,49 @@ The branch is ready to push and has not been merged anywhere.
 
 ---
 
+## 2026-11-30: us/main
+
+Branch: cherry-cdccc1337898
+
+Commits:
+- cdccc1337898 board: rpi: Move discovered_ram_size to .data
+- 3f37989add09 dm: core: try harder to find a DT node for DMA constraints
+- ae4eca42f7da configs: enable NVMe on Raspberry Pi 4&5
+- cf6425a83400 board: raspberrypi: rpi: add nvme to boot_targets
+- 54ebc35f2bd3 rpi: set boot partition from devicetree
+- dad867ba2715 rpi: pass the bootloader node through to the OS devicetree
+- a72b942535ea Merge tag 'rpi-2026.07-rc1' of https://git.u-boot-project.org/u-boot/custodians/u-boot-raspberrypi
+
+### Conversation log
+Resolving a simple conflict in drivers/core/device.c (CONFIG_IS_ENABLED → IS_ENABLED form).
+
+Now add a note about the fix-up and build.
+
+Keeping this tree's version, which leaves the merge commit empty.
+
+All 7 commits are now on branch `cherry-cdccc1337898`, based on ci/master. Two of them needed small conflict fixes, and the final sandbox build passes with no warnings or errors.
+
+| New | Original | Subject |
+|---|---|---|
+| 5db688fbe774 | cdccc1337898 | board: rpi: Move discovered_ram_size to .data |
+| 7b699b62026f | 3f37989add09 | dm: core: try harder to find a DT node for DMA constraints *(conflict fixed)* |
+| ae944842661a | ae4eca42f7da | configs: enable NVMe on Raspberry Pi 4&5 |
+| c730c8a3d42e | cf6425a83400 | board: raspberrypi: rpi: add nvme to boot_targets |
+| 2f2351e6a8a9 | 54ebc35f2bd3 | rpi: set boot partition from devicetree |
+| 5db2bbf228b0 | dad867ba2715 | rpi: pass the bootloader node through to the OS devicetree |
+| 63aca2a3c8ef | a72b942535ea | Merge tag 'rpi-2026.07-rc1' … *(empty, conflict fixed)* |
+
+**Fix-ups:**
+- **3f37989add09:** this commit failed to apply in `drivers/core/device.c`. ci/master writes the check as `IS_ENABLED(CONFIG_DM_DMA)`, but the original commit uses `CONFIG_IS_ENABLED(DM_DMA)`, which this tree doesn't have. I applied the commit's change using this tree's form and added a note line to the commit message.
+- **Merge a72b942535ea:** it hit the same conflict in the same file. I kept this tree's version, which leaves the merge commit empty because its changes were already picked. I added the cherry-pick line and a note to its message.
+
+**Checks:**
+- `pickman split-check` changed nothing on any commit.
+- Every commit's file list and line counts match the original exactly.
+- The sandbox build passed after each pick.
+- Sandbox doesn't build the Raspberry Pi board code, so I also built `rpi_arm64`, and it passed.
+
+The branch is ready to push and I haven't merged it anywhere.
+
+---
+
