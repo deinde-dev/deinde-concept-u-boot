@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <errno.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <mapmem.h>
 #include <smbios.h>
@@ -704,8 +705,7 @@ static void smbios_print_type127(struct smbios_type127 *table)
 	printf("End Of Table\n");
 }
 
-static int do_smbios(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_smbios(struct getopt_state *gs)
 {
 	struct smbios_info info;
 	int ret;
@@ -780,5 +780,5 @@ static int do_smbios(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_LONGHELP(smbios, "- display SMBIOS information");
 
-U_BOOT_CMD(smbios, 1, 0, do_smbios, "display SMBIOS information",
-	   smbios_help_text);
+U_BOOT_CMD_NOOPTS(smbios, 1, 0, do_smbios, "display SMBIOS information",
+		  smbios_help_text);

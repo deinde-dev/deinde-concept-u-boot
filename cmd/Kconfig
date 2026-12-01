@@ -411,6 +411,7 @@ config SM3SUM_VERIFY
 config CMD_SMBIOS
 	bool "smbios"
 	depends on SMBIOS
+	select GETOPT
 	select SMBIOS_PARSER
 	help
 	  Display the SMBIOS information.
