@@ -10,11 +10,12 @@
 
 #include <dm.h>
 #include <dm/test.h>
+#include <test/cmd.h>
 #include <test/test.h>
 #include <test/ut.h>
 
 /* Basic test of 'pwm' command */
-static int dm_test_pwm_cmd(struct unit_test_state *uts)
+static int cmd_test_pwm_base(struct unit_test_state *uts)
 {
 	struct udevice *dev;
 
@@ -67,4 +68,5 @@ static int dm_test_pwm_cmd(struct unit_test_state *uts)
 
 	return 0;
 }
-DM_TEST(dm_test_pwm_cmd, UTF_SCAN_PDATA | UTF_SCAN_FDT | UTF_CONSOLE);
+CMD_TEST(cmd_test_pwm_base,
+	 UTF_DM | UTF_SCAN_PDATA | UTF_SCAN_FDT | UTF_CONSOLE);
