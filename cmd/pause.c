@@ -5,14 +5,15 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <stdio.h>
 
-static int do_pause(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_pause(struct getopt_state *gs)
 {
 	char *message = "Press any key to continue...";
 
-	if (argc == 2)
-		message = argv[1];
+	if (gs->argc == 2)
+		message = gs->argv[1];
 
 	/* No newline, so it sticks to the bottom of the screen */
 	printf("%s", message);
@@ -26,7 +27,7 @@ static int do_pause(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(pause, 2, 1, do_pause,
+U_BOOT_CMD_GETOPT(pause, 2, 1, do_pause,
 	"delay until user input",
 	"[prompt] - Wait until users presses any key. [prompt] can be used to customize the message.\n"
 );

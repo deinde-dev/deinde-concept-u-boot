@@ -2828,6 +2828,7 @@ config CMD_GETTIME
 
 config CMD_PAUSE
 	bool "pause command"
+	select GETOPT
 	help
 	  Delay execution waiting for any user input.
 	  Useful to allow the user to read a failure log.
