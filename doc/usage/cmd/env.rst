@@ -452,3 +452,5 @@ See also
 * :doc:`bootcount<bootcount>` for the counter which *bootlimit* and
   *altbootcmd* control
 * :doc:`run<run>` for *env run*, which runs the commands held in a variable
+* :doc:`setexpr<setexpr>` for setting a variable to the result of an
+  expression

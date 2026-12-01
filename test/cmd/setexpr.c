@@ -14,8 +14,50 @@
 
 #define BUF_SIZE	0x100
 
+/* The first two lines of the command's usage message */
+#define USAGE_HEAD \
+	"setexpr - set environment variable as the result of eval expression"
+#define USAGE_FIRST \
+	"setexpr [.b, .w, .l, .s] name [*]value1 <op> [*]value2"
+
+/* The three possible last lines of the usage message */
+#define USAGE_SUB \
+	"    - Just like gsub(), but replace only the first matching substring"
+#define USAGE_FMT	"      format string evaluation of value."
+#define USAGE_LOAD	"    - load a value into a variable"
+
 /* Declare a new setexpr test */
 #define SETEXPR_TEST(_name, _flags)	UNIT_TEST(_name, _flags, setexpr)
+
+/**
+ * check_usage() - Check that the command has shown its usage message
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int check_usage(struct unit_test_state *uts)
+{
+	const char *last;
+
+	ut_assert_nextline(USAGE_HEAD);
+	ut_assert_nextline_empty();
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+		ut_assert_nextline(USAGE_FIRST);
+
+		/* the help text ends with whichever form comes last */
+		if (IS_ENABLED(CONFIG_REGEX))
+			last = USAGE_SUB;
+		else if (IS_ENABLED(CONFIG_CMD_SETEXPR_FMT))
+			last = USAGE_FMT;
+		else
+			last = USAGE_LOAD;
+		ut_assert_skip_to_line("%s", last);
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
 
 /* Test 'setexpr' command with simply setting integers */
 static int setexpr_test_int(struct unit_test_state *uts)
@@ -150,6 +192,77 @@ static int setexpr_test_oper(struct unit_test_state *uts)
 }
 SETEXPR_TEST(setexpr_test_oper, UTF_CONSOLE);
 
+/* Test 'setexpr' command with an operator it does not have */
+static int setexpr_test_bad_op(struct unit_test_state *uts)
+{
+	ut_assertok(env_set("fred", "x"));
+	ut_asserteq(1, run_command("setexpr fred 1 z 2", 0));
+	ut_assert_nextline("invalid op");
+	ut_assert_console_end();
+	ut_asserteq_str("x", env_get("fred"));
+
+	return 0;
+}
+SETEXPR_TEST(setexpr_test_bad_op, UTF_CONSOLE);
+
+/* Test 'setexpr' command with a divisor of zero */
+static int setexpr_test_div_zero(struct unit_test_state *uts)
+{
+	ut_assertok(env_set("fred", "x"));
+
+	ut_asserteq(1, run_command("setexpr fred 5 / 0", 0));
+	ut_assert_nextline("divide by zero");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("setexpr fred 5 % 0", 0));
+	ut_assert_nextline("divide by zero");
+	ut_assert_console_end();
+
+	ut_asserteq_str("x", env_get("fred"));
+
+	return 0;
+}
+SETEXPR_TEST(setexpr_test_div_zero, UTF_CONSOLE);
+
+/* Test the argument counts which make 'setexpr' show its usage message */
+static int setexpr_test_usage(struct unit_test_state *uts)
+{
+	/* a name on its own is not enough */
+	ut_asserteq(1, run_command("setexpr fred", 0));
+	ut_assertok(check_usage(uts));
+
+	/* an operator needs a second value */
+	ut_asserteq(1, run_command("setexpr fred 1 +", 0));
+	ut_assertok(check_usage(uts));
+
+	/* more arguments than any form takes */
+	ut_asserteq(1, run_command("setexpr fred 1 + 2 3 4", 0));
+	ut_assertok(check_usage(uts));
+
+	/* an operator is a single character */
+	ut_asserteq(1, run_command("setexpr fred 1 ++ 2", 0));
+	ut_assertok(check_usage(uts));
+
+	if (IS_ENABLED(CONFIG_CMD_SETEXPR_FMT)) {
+		/* fmt needs a format string */
+		ut_asserteq(1, run_command("setexpr fred fmt", 0));
+		ut_assertok(check_usage(uts));
+	}
+
+	/*
+	 * the command has no options, so one is refused before it runs,
+	 * rather than naming the variable to set
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("setexpr -x 1 + 2", 0));
+		ut_assertok(check_usage(uts));
+		ut_assertnull(env_get("-x"));
+	}
+
+	return 0;
+}
+SETEXPR_TEST(setexpr_test_usage, UTF_CONSOLE);
+
 /* Test 'setexpr' command with regex */
 static int setexpr_test_regex(struct unit_test_state *uts)
 {
@@ -210,6 +323,37 @@ static int setexpr_test_regex_inc(struct unit_test_state *uts)
 	return 0;
 }
 SETEXPR_TEST(setexpr_test_regex_inc, UTF_CONSOLE);
+
+/* Test a substitution on a variable which is not set */
+static int setexpr_test_regex_missing(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_REGEX))
+		return -EAGAIN;
+
+	ut_asserteq(1, run_command("setexpr nothere sub is us", 0));
+	ut_assert_nextline("## Error: variable \"nothere\" not defined");
+	ut_assert_console_end();
+	ut_assertnull(env_get("nothere"));
+
+	return 0;
+}
+SETEXPR_TEST(setexpr_test_regex_missing, UTF_CONSOLE);
+
+/* Test a regular expression which does not compile */
+static int setexpr_test_regex_bad(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_REGEX))
+		return -EAGAIN;
+
+	ut_assertok(env_set("fred", "this is a test"));
+	ut_asserteq(1, run_command("setexpr fred sub [ us", 0));
+	ut_assert_nextline("Error compiling regex: No closing ']' bracket");
+	ut_assert_console_end();
+	ut_asserteq_str("this is a test", env_get("fred"));
+
+	return 0;
+}
+SETEXPR_TEST(setexpr_test_regex_bad, UTF_CONSOLE);
 
 /* Test setexpr_regex_sub() directly to check buffer usage */
 static int setexpr_test_sub(struct unit_test_state *uts)
