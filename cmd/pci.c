@@ -74,11 +74,11 @@ static int pci_bar_show(struct udevice *dev)
 	header_type &= 0x7f;
 
 	if (header_type == PCI_HEADER_TYPE_CARDBUS) {
-		printf("CardBus doesn't support BARs\n");
+		cmd_err("CardBus doesn't support BARs\n");
 		return -ENOSYS;
 	} else if (header_type != PCI_HEADER_TYPE_NORMAL &&
 		   header_type != PCI_HEADER_TYPE_BRIDGE) {
-		printf("unknown header type\n");
+		cmd_err("unknown header type\n");
 		return -ENOSYS;
 	}
 
@@ -251,7 +251,7 @@ static void pci_header_show(struct udevice *dev)
 		break;
 
 	default:
-		printf("unknown header\n");
+		cmd_err("unknown header\n");
 		break;
     }
 }
@@ -462,7 +462,7 @@ static void pci_show_regions(struct udevice *bus)
 	int i, j;
 
 	if (!hose) {
-		printf("Bus '%s' is not a PCI controller\n", bus->name);
+		cmd_err("Bus '%s' is not a PCI controller\n", bus->name);
 		return;
 	}
 
@@ -652,10 +652,8 @@ static int do_pci(struct getopt_state *gs)
 			return 0;
 		}
 		ret = uclass_get_device_by_seq(UCLASS_PCI, busnum, &bus);
-		if (ret) {
-			printf("No such bus\n");
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret, "No such bus\n");
 		if (cmd == 'r')
 			pci_show_regions(bus);
 		else
@@ -664,10 +662,8 @@ static int do_pci(struct getopt_state *gs)
 	}
 
 	ret = dm_pci_bus_find_bdf(bdf, &dev);
-	if (ret) {
-		printf("No such device\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "No such device\n");
 
 	switch (argv[1][0]) {
 	case 'h':		/* header */
