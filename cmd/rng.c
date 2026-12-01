@@ -52,10 +52,9 @@ static int do_rng(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 	}
 
-	if (uclass_get_device_by_seq(UCLASS_RNG, devnum, &dev) || !dev) {
-		printf("No RNG device\n");
-		return CMD_RET_FAILURE;
-	}
+	err = uclass_get_device_by_seq(UCLASS_RNG, devnum, &dev);
+	if (err || !dev)
+		return cmd_fail(err, "No RNG device\n");
 
 	if (!n)
 		return 0;
@@ -63,12 +62,12 @@ static int do_rng(struct getopt_state *gs)
 	n = min(n, sizeof(buf));
 
 	err = dm_rng_read(dev, buf, n);
-	if (err) {
-		puts(err == -EINTR ? "Abort\n" : "Reading RNG failed\n");
-		ret = CMD_RET_FAILURE;
-	} else {
+	if (err == -EINTR)
+		ret = cmd_fail(err, "Abort\n");
+	else if (err)
+		ret = cmd_fail(err, "Reading RNG failed\n");
+	else
 		print_hex_dump_bytes("", DUMP_PREFIX_OFFSET, buf, n);
-	}
 
 	return ret;
 }
