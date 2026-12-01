@@ -412,11 +412,25 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 		break;
 	case 16:
 		if (IS_ENABLED(CONFIG_BMP_16BPP)) {
+			u32 compression =
+				get_unaligned_le32(&bmp->header.compression);
+
 			for (i = 0; i < height; ++i) {
 				schedule();
 				for (j = 0; j < width; j++) {
-					*fb++ = *bmap++;
-					*fb++ = *bmap++;
+					u16 pix = get_unaligned_le16(bmap);
+
+					/*
+					 * Without masks, each colour has five
+					 * bits, so widen green to six
+					 */
+					if (compression == BMP_BI_RGB)
+						pix = (pix & 0x7fe0) << 1 |
+							(pix >> 4 & 0x20) |
+							(pix & 0x1f);
+					*(u16 *)fb = pix;
+					fb += 2;
+					bmap += 2;
 				}
 				bmap += stride - width * 2;
 				fb -= width * 2 + priv->line_length;

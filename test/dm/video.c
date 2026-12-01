@@ -963,6 +963,31 @@ static int dm_test_video_bmp_stride(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_video_bmp_stride, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test the colours of a 16-bit bitmap */
+static int dm_test_video_bmp16_colour(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u8 *pix;
+
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
+	priv = dev_get_uclass_priv(dev);
+
+	/* red, green and blue, with five bits each and the top bit clear */
+	pix = make_bmp_hdr(3, 1, 16, 8);
+	put_unaligned_le16(0x7c00, pix);
+	put_unaligned_le16(0x03e0, pix + 2);
+	put_unaligned_le16(0x001f, pix + 4);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xf800, ((u16 *)priv->fb)[0]);
+	ut_asserteq(0x07e0, ((u16 *)priv->fb)[1]);
+	ut_asserteq(0x001f, ((u16 *)priv->fb)[2]);
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp16_colour, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test drawing a bitmap file on a 32bpp display */
 static int dm_test_video_bmp32(struct unit_test_state *uts)
 {
