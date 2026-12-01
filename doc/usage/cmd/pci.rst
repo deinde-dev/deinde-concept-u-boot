@@ -57,9 +57,19 @@ pci regions
     Show the PCI regions of a bus's controller, or of every controller when
     no bus or '*' is given.
 
-pci display, next, modify, write
-    Read or write the configuration space, as bytes, words or longs (the
-    default).
+pci display
+    Show the configuration space, as bytes (.b), words (.w) or longs (.l,
+    the default), starting at <addr> and showing <count> values, or the
+    standard 64 bytes of header when no count is given.
+
+pci next, pci modify
+    Show the value at <addr> and ask for a new one. Entering a value writes
+    it; pressing <CR> leaves it alone and '-' steps back. The modify form
+    then moves on by the access size, while the next form asks about the
+    same address again. Anything which is not a number ends the command.
+
+pci write
+    Write <value> to <addr>.
 
 Configuration
 -------------
@@ -94,6 +104,23 @@ An xHCI controller on an AMD EPYC board, which has both MSI and MSI-X::
     INTx: pin C line 0
     MSI:  disabled, 1 of 8 vectors, address 0000000000000000 data 0000
     MSI-X: disabled, 8 entries, table BAR0+fe000, PBA BAR0+ff000
+
+Changing the command register of the same device, a word at a time, then
+leaving the next value alone and ending the command::
+
+    => pci modify.w 0.1f.0 4
+    00000004: 0007 ? 5
+    00000006: ffff ?
+    00000008: ffff ? q
+
+Return value
+------------
+
+The return value $? is 0 (true) when the command succeeds and 1 (false) when
+it fails, which happens when the bus or the device cannot be found and when
+the configuration-space address is 4096 or more. A sub-command which is not
+recognised, or which is given too few arguments, shows the usage message and
+returns 1 as well.
 
 See also
 --------
