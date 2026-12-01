@@ -295,7 +295,7 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 	struct bmp_image *bmp = map_sysmem(bmp_image, 0);
 	uchar *bmap;
 	ushort padded_width;
-	unsigned long width, height, byte_width;
+	unsigned long width, height, byte_width, stride;
 	unsigned long pwidth = priv->xsize;
 	unsigned colours, bpix, bmp_bpix;
 	enum video_format eformat;
@@ -346,6 +346,9 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 	      (int)width, (int)height, (int)colours, 1 << bpix);
 
 	padded_width = (width & 0x3 ? (width & ~0x3) + 4 : width);
+
+	/* each row of the file is padded to a multiple of four bytes */
+	stride = DIV_ROUND_UP(width * bmp_bpix, 32) * 4;
 
 	if (align) {
 		video_splash_align_axis(&x, priv->xsize, width);
@@ -415,7 +418,7 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 					*fb++ = *bmap++;
 					*fb++ = *bmap++;
 				}
-				bmap += (padded_width - width);
+				bmap += stride - width * 2;
 				fb -= width * 2 + priv->line_length;
 			}
 		}
@@ -474,7 +477,7 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 					}
 				}
 				fb -= priv->line_length + width * (bpix / 8);
-				bmap += (padded_width - width);
+				bmap += stride - width * 3;
 			}
 		}
 		break;
@@ -512,6 +515,7 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 					}
 				}
 				fb -= priv->line_length + width * (bpix / 8);
+				bmap += stride - width * 4;
 			}
 		}
 		break;

@@ -885,6 +885,84 @@ static int dm_test_video_bmp24_colour(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_video_bmp24_colour, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/**
+ * make_bmp_hdr() - Write the headers of a bitmap at address 0
+ *
+ * @width: Width in pixels
+ * @height: Height in pixels
+ * @bpp: Bits per pixel
+ * @stride: Bytes in each row, including padding
+ * Return: pointer to the pixel data, which follows the headers
+ */
+static u8 *make_bmp_hdr(uint width, uint height, uint bpp, uint stride)
+{
+	u8 *buf = map_sysmem(0, 0);
+
+	memset(buf, '\0', 54);
+	buf[0] = 'B';
+	buf[1] = 'M';
+	put_unaligned_le32(54 + stride * height, buf + 2);
+	put_unaligned_le32(54, buf + 10);
+	put_unaligned_le32(40, buf + 14);
+	put_unaligned_le32(width, buf + 18);
+	put_unaligned_le32(height, buf + 22);
+	put_unaligned_le16(1, buf + 26);
+	put_unaligned_le16(bpp, buf + 28);
+
+	return buf + 54;
+}
+
+/* Test that each row of a bitmap starts in the right place */
+static int dm_test_video_bmp_stride(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u8 *pix;
+	int x;
+
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
+	priv = dev_get_uclass_priv(dev);
+
+	/*
+	 * 16 bits, one pixel wide, so each row has two bytes of padding. The
+	 * pixels are shades of blue, which use the same bits whether there are
+	 * five or six bits of green.
+	 */
+	pix = make_bmp_hdr(1, 2, 16, 4);
+	memcpy(pix, "\x12\x00\xff\xff\x05\x00\xff\xff", 8);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0x0005, *(u16 *)priv->fb);
+	ut_asserteq(0x0012, *(u16 *)(priv->fb + priv->line_length));
+
+	/* 24 bits, one pixel wide, so each row has one byte of padding */
+	pix = make_bmp_hdr(1, 2, 24, 4);
+	memcpy(pix, "\x00\x00\xf8\xff\xf8\x00\x00\xff", 8);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0x001f, *(u16 *)priv->fb);
+	ut_asserteq(0xf800, *(u16 *)(priv->fb + priv->line_length));
+
+	/* 32 bits, cut off at the right edge, so only the first column shows */
+	if (IS_ENABLED(CONFIG_BMP_32BPP)) {
+		ut_assertok(device_remove(dev, DM_REMOVE_NORMAL));
+		ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
+		priv = dev_get_uclass_priv(dev);
+		pix = make_bmp_hdr(2, 2, 32, 8);
+		put_unaligned_le32(0x111111, pix);
+		put_unaligned_le32(0x222222, pix + 4);
+		put_unaligned_le32(0x333333, pix + 8);
+		put_unaligned_le32(0x444444, pix + 12);
+		x = priv->xsize - 1;
+		ut_assertok(video_bmp_display(dev, 0, x, 0, false));
+		ut_asserteq(0x333333, *(u32 *)(priv->fb + x * 4));
+		ut_asserteq(0x111111, *(u32 *)(priv->fb + priv->line_length +
+					       x * 4));
+	}
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp_stride, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test drawing a bitmap file on a 32bpp display */
 static int dm_test_video_bmp32(struct unit_test_state *uts)
 {
