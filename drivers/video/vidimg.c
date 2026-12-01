@@ -11,9 +11,33 @@
 #include <dm.h>
 #include <gzip.h>
 #include <log.h>
+#include <malloc.h>
 #include <splash.h>
 #include <video.h>
 #include <vidimg.h>
+#include <watchdog.h>
+
+/**
+ * find_decoder() - Find the decoder for an image
+ *
+ * @data: Image data
+ * @size: Size of @data in bytes, or VIDIMG_SIZE_UNKNOWN
+ * Return: decoder, or NULL if none recognises the image
+ */
+static const struct vidimg_decoder *find_decoder(const void *data, size_t size)
+{
+	struct vidimg_decoder *dec =
+		ll_entry_start(struct vidimg_decoder, vidimg_decoder);
+	int count = ll_entry_count(struct vidimg_decoder, vidimg_decoder);
+	int i;
+
+	for (i = 0; i < count; i++, dec++) {
+		if (dec->detect(data, size))
+			return dec;
+	}
+
+	return NULL;
+}
 
 int vidimg_unpack(const struct abuf *img, struct abuf *bufp)
 {
@@ -45,6 +69,25 @@ int vidimg_unpack(const struct abuf *img, struct abuf *bufp)
 	return 0;
 }
 
+int vidimg_probe(const struct abuf *img, struct vidimg_info *infop)
+{
+	const void *data = abuf_data(img);
+	size_t size = abuf_size(img);
+	const struct vidimg_decoder *dec;
+	int ret;
+
+	dec = find_decoder(data, size);
+	if (!dec)
+		return log_msg_ret("vpf", -ENOENT);
+	memset(infop, '\0', sizeof(*infop));
+	ret = dec->probe(data, size, infop);
+	if (ret)
+		return log_msg_ret("vpp", ret);
+	infop->fmt = dec->fmt;
+
+	return 0;
+}
+
 /**
  * align_axis() - Work out the position of an image in one direction
  *
@@ -72,4 +115,160 @@ void vidimg_align(struct udevice *dev, const struct vidimg_info *info,
 
 	*xp = align_axis(*xp, priv->xsize, info->width);
 	*yp = align_axis(*yp, priv->ysize, info->height);
+}
+
+/**
+ * blend() - Blend a colour with one on the display
+ *
+ * @col: Colour of the image pixel, as 0xRRGGBB
+ * @dst: Colour on the display, as 0xRRGGBB
+ * @alpha: Opacity of @col, from 0 to 255
+ * Return: blended colour, as 0xRRGGBB
+ */
+static u32 blend(u32 col, u32 dst, uint alpha)
+{
+	u32 out = 0;
+	int shift;
+
+	for (shift = 0; shift < 24; shift += 8) {
+		uint c = (col >> shift) & 0xff;
+		uint d = (dst >> shift) & 0xff;
+		uint val = c * alpha + d * (255 - alpha) + 128;
+
+		/* divide by 255, rounding to the nearest, without a division */
+		out |= ((val + (val >> 8)) >> 8) << shift;
+	}
+
+	return out;
+}
+
+/**
+ * row_start() - Get the frame-buffer address of the first visible pixel
+ *
+ * @ctx: Drawing state
+ * @y: Row within the image
+ * Return: address in the frame buffer
+ */
+static void *row_start(struct vidimg_ctx *ctx, uint y)
+{
+	struct video_priv *priv = ctx->priv;
+
+	return priv->fb + (ctx->y + y) * priv->line_length +
+		(ctx->x + ctx->col_start) * VNBYTES(priv->bpix);
+}
+
+/* This is called once per row, so it is not worth inlining */
+noinline void vidimg_put_row(struct vidimg_ctx *ctx, uint y,
+			     const u32 *argb)
+{
+	struct video_priv *priv = ctx->priv;
+	bool is32 = IS_ENABLED(CONFIG_VIDEO_BPP32) && priv->bpix == VIDEO_BPP32;
+	bool is16 = IS_ENABLED(CONFIG_VIDEO_BPP16) && priv->bpix == VIDEO_BPP16;
+	void *fb;
+	uint i;
+
+	if (!vidimg_row_wanted(ctx, y) || (!is16 && !is32))
+		return;
+	schedule();
+	fb = row_start(ctx, y);
+	for (i = ctx->col_start; i < ctx->col_end; i++) {
+		u32 col = argb[i];
+		uint alpha = col >> 24;
+		void *pos = fb;
+
+		fb += is32 ? 4 : 2;
+		col &= 0xffffff;
+		if (!alpha || (ctx->flags & VIDIMG_F_KEY && col == ctx->key))
+			continue;
+		if (IS_ENABLED(CONFIG_VIDEO_BLEND) && alpha != 0xff) {
+			u32 dst = is32 ? *(u32 *)pos : *(u16 *)pos;
+
+			col = blend(col, video_pixel_to_rgb(priv, dst), alpha);
+		}
+		col = video_rgb_to_pixel(priv, col);
+		if (is32)
+			*(u32 *)pos = col;
+		else
+			*(u16 *)pos = col;
+	}
+}
+
+void vidimg_put_raw_row(struct vidimg_ctx *ctx, uint y, const void *pix)
+{
+	uint bytes = VNBYTES(ctx->priv->bpix);
+
+	if (!vidimg_row_wanted(ctx, y))
+		return;
+	schedule();
+	memcpy(row_start(ctx, y), pix + ctx->col_start * bytes,
+	       (ctx->col_end - ctx->col_start) * bytes);
+}
+
+void vidimg_get_raw_row(struct vidimg_ctx *ctx, uint y, void *pix)
+{
+	uint bytes = VNBYTES(ctx->priv->bpix);
+
+	if (!vidimg_row_wanted(ctx, y))
+		return;
+	memcpy(pix + ctx->col_start * bytes, row_start(ctx, y),
+	       (ctx->col_end - ctx->col_start) * bytes);
+}
+
+int vidimg_draw(struct udevice *dev, const struct abuf *img, int x, int y,
+		uint flags, u32 key)
+{
+	struct video_priv *priv = dev_get_uclass_priv(dev);
+	const void *data = abuf_data(img);
+	size_t size = abuf_size(img);
+	const struct vidimg_decoder *dec;
+	struct vidimg_ctx ctx = {};
+	struct vidimg_info *info = &ctx.info;
+	int ret;
+
+	if (size > VIDIMG_SIZE_UNKNOWN)
+		return log_msg_ret("vds", -EFBIG);
+	dec = find_decoder(data, size);
+	if (!dec)
+		return log_msg_ret("vdf", -ENOENT);
+	ret = dec->probe(data, size, info);
+	if (ret)
+		return log_msg_ret("vdp", ret);
+	info->fmt = dec->fmt;
+	if (flags & VIDIMG_F_ALIGN)
+		vidimg_align(dev, info, &x, &y);
+
+	if (priv->bpix != VIDEO_BPP8 && priv->bpix != VIDEO_BPP16 &&
+	    priv->bpix != VIDEO_BPP32)
+		return log_msg_ret("vdb", -EPROTONOSUPPORT);
+
+	/* work out which part of the image is on the display */
+	if (x >= priv->xsize || y >= priv->ysize || x + (int)info->width <= 0 ||
+	    y + (int)info->height <= 0)
+		return -ERANGE;
+	ctx.col_start = x < 0 ? -x : 0;
+	ctx.col_end = min_t(int, info->width, priv->xsize - x);
+	ctx.row_start = y < 0 ? -y : 0;
+	ctx.row_end = min_t(int, info->height, priv->ysize - y);
+
+	ctx.dev = dev;
+	ctx.priv = priv;
+	ctx.data = data;
+	ctx.size = size;
+	ctx.x = x;
+	ctx.y = y;
+	ctx.flags = flags;
+	ctx.key = key;
+	ctx.row = malloc(info->width * sizeof(u32));
+	if (!ctx.row)
+		return log_msg_ret("vdm", -ENOMEM);
+
+	ret = dec->decode(&ctx);
+	free(ctx.row);
+	if (ret)
+		return log_msg_ret("vdd", ret);
+
+	video_damage(dev, x + ctx.col_start, y + ctx.row_start,
+		     ctx.col_end - ctx.col_start, ctx.row_end - ctx.row_start);
+
+	return video_sync(dev, false);
 }

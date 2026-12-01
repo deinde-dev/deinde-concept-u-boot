@@ -62,6 +62,7 @@ config VIDEO_LOGO
 	bool "Show the U-Boot logo on the display"
 	default y if !SPLASH_SCREEN
 	select VIDEO_BMP_RLE8
+	select VIDIMG
 	help
 	  This enables showing the U-Boot logo on the display when a video
 	  device is probed. It appears at the top right. The logo itself is at
@@ -1209,6 +1210,7 @@ endif # SPLASH_SCREEN
 
 config BMP
 	bool "Enable bmp image display"
+	select VIDIMG
 	help
 	  Enable bmp functions to display bmp image and get bmp info.
 
@@ -1252,6 +1254,13 @@ config BMP_32BPP
 	help
 	  Support display of bitmaps file with 32-bit-per-pixel.
 
+config VIDEO_BLEND
+	bool
+	default y if BMP_16BPP || BMP_32BPP
+	help
+	  Blend images which have an alpha channel with what is on the
+	  display. This is enabled for the image formats which can have one.
+
 endif # VIDEO
 
 config SPL_VIDEO
@@ -1281,6 +1290,7 @@ config SPL_VIDEO_LOGO
 	bool "Show the U-Boot logo on the display at SPL"
 	default y if !SPL_SPLASH_SCREEN
 	select SPL_VIDEO_BMP_RLE8
+	select SPL_VIDIMG
 	help
 	  This enables showing the U-Boot logo on the display when a video
 	  device is probed. It appears at the top right. The logo itself is at
@@ -1420,6 +1430,7 @@ endif # SPL_SPLASH_SCREEN
 
 config SPL_BMP
 	bool "Enable bmp image display at SPL"
+	select SPL_VIDIMG
 	help
 	  Enable bmp functions to display bmp image and get bmp info in SPL.
 
@@ -1463,6 +1474,14 @@ config SPL_BMP_32BPP
 	help
 	  Support display of bitmaps file with 32-bit-per-pixel.
 
+config SPL_VIDEO_BLEND
+	bool
+	default y if SPL_BMP_16BPP || SPL_BMP_32BPP
+	help
+	  Blend images which have an alpha channel with what is on the
+	  display in SPL. This is enabled for the image formats which can have
+	  one.
+
 config SPL_VIDEO_BPP8
 	bool "Support 8-bit-per-pixel displays at SPL"
 	default y
@@ -1499,5 +1518,16 @@ config SPL_HIDE_LOGO_VERSION
 
 	  Enable this option to hide this information.
 endif
+
+config VIDIMG
+	bool
+	phases ppl spl
+	depends on VIDEO
+	help
+	  Build in the code which draws images, such as BMP files, on a video
+	  device, along with the decoders for each image format. This is
+	  selected by the features which draw images, such as the logo, the
+	  splash screen and expo. The decoders are held in a linker list, so
+	  they are always kept when this is enabled, even if nothing is drawn.
 
 endmenu
