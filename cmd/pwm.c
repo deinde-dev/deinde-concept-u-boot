@@ -68,10 +68,8 @@ static int do_pwm(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	pwm_dev = dectoul(str_pwm, NULL);
 	ret = uclass_get_device(UCLASS_PWM, pwm_dev, &dev);
-	if (ret) {
-		printf("pwm: '%s' not found\n", str_pwm);
-		return cmd_process_error(cmdtp, ret);
-	}
+	if (ret)
+		return cmd_fail(ret, "pwm: '%s' not found\n", str_pwm);
 
 	str_channel = *argv;
 	channel = dectoul(str_channel, NULL);
@@ -98,10 +96,8 @@ static int do_pwm(struct cmd_tbl *cmdtp, int flag, int argc,
 		ret = pwm_set_enable(dev, channel, 0);
 	}
 
-	if (ret) {
-		printf("error(%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "error(%d)\n", ret);
 
 	return CMD_RET_SUCCESS;
 }

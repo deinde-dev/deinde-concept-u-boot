@@ -77,7 +77,28 @@ static int check_usage(struct unit_test_state *uts)
  */
 static int check_error(struct unit_test_state *uts, int err)
 {
-	ut_assert_nextline("error(%d)", err);
+	/* without the messages, cmd_process() reports the error instead */
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextline("error(%d)", err);
+	else
+		ut_assert_nextline("pwm: failed, err %d", err);
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/**
+ * check_missing() - Check what the command says about a device it cannot find
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int check_missing(struct unit_test_state *uts)
+{
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextline("pwm: '%d' not found", BAD_DEV);
+	else
+		ut_assert_nextline("pwm: failed, err %d", -ENODEV);
 	ut_assert_console_end();
 
 	return 0;
@@ -95,12 +116,10 @@ static int cmd_test_pwm_base(struct unit_test_state *uts)
 	/* pwm <invert> <pwm_dev_num> <channel> <polarity> */
 	/* cros-ec-pwm doesn't support invert */
 	ut_asserteq(1, run_command("pwm invert 0 0 1", 0));
-	ut_assert_nextline("error(-38)");
-	ut_assert_console_end();
+	ut_assertok(check_error(uts, -ENOSYS));
 
 	ut_asserteq(1, run_command("pwm invert 0 0 0", 0));
-	ut_assert_nextline("error(-38)");
-	ut_assert_console_end();
+	ut_assertok(check_error(uts, -ENOSYS));
 
 	/* pwm <config> <pwm_dev_num> <channel> <period_ns> <duty_ns> */
 	ut_assertok(run_command("pwm config 0 0 10 50", 0));
@@ -244,16 +263,12 @@ CMD_TEST(cmd_test_pwm_usage,
 static int cmd_test_pwm_missing(struct unit_test_state *uts)
 {
 	ut_asserteq(1, run_commandf("pwm enable %d %d", BAD_DEV, CHAN));
-	ut_assert_nextline("pwm: '%d' not found", BAD_DEV);
-	ut_assert_nextline("Command 'pwm' failed: Error %d", -ENODEV);
-	ut_assert_console_end();
+	ut_assertok(check_missing(uts));
 
 	/* the device is looked up before the operation is attempted */
 	ut_asserteq(1, run_commandf("pwm config %d %d %d %d", BAD_DEV, CHAN,
 				    PERIOD_NS, DUTY_NS));
-	ut_assert_nextline("pwm: '%d' not found", BAD_DEV);
-	ut_assert_nextline("Command 'pwm' failed: Error %d", -ENODEV);
-	ut_assert_console_end();
+	ut_assertok(check_missing(uts));
 
 	return 0;
 }

@@ -100,7 +100,6 @@ channels::
 
     => pwm enable 9 0
     pwm: '9' not found
-    Command 'pwm' failed: Error -19
     => pwm invert 0 0 1
     error(-38)
     => pwm config 1 9 20000 14000
