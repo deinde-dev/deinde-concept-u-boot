@@ -7222,9 +7222,11 @@ def poll_source(dbs, main, nxt):
     branch from then until the release, when it merges next into main. So
     pick from main until -rc2, then from next until the release.
 
-    On main, pick nothing past -rc2, so that next has all the commits
-    picked once it merges -rc2. Then switch to next. On next, switch back
-    to main once main has all of next, i.e. after the release.
+    On main, pick nothing past -rc2. Switch to next once it has -rc2: any
+    commits up to -rc2 not yet picked then come from next, while those
+    already picked from main, even past -rc2, are skipped when they reach
+    next. On next, switch back to main once main has all of next, i.e.
+    after the release.
 
     Args:
         dbs (Database): Database instance
@@ -7245,7 +7247,7 @@ def poll_source(dbs, main, nxt):
     rc2 = rc2_tag(main)
     in_next = bool(rc2) and gitutil.is_ancestor(rc2, nxt)
     if current == main:
-        if in_next and pos and gitutil.is_ancestor(pos, nxt):
+        if in_next and pos:
             _poll_switch(dbs, main, nxt, f'{rc2} is in {nxt}')
             current = nxt
     elif not in_next and gitutil.is_ancestor(nxt, main):

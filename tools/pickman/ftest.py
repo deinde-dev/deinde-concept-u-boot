@@ -3293,19 +3293,18 @@ class TestPollSource(unittest.TestCase):
 
         # At -rc2, pick nothing past it
         rc2 = self._commit('Prepare v2027.01-rc2', 'v2027.01-rc2')
-        fix_b = self._commit('fix: b')
+        self._commit('fix: b')
         self.assertEqual(('main', 'v2027.01-rc2', ''), self._choose())
         # pylint: disable-next=protected-access
         info, _ = control._prepare_get_commits(self.dbs, 'main', None,
                                                'master', 'v2027.01-rc2')
         self.assertEqual([rc2], [c.hash for c in info.commits])
 
-        # Wait for next to have what has been picked from main
+        # Switch once next has -rc2
         self._commit('feat: x', branch='next')
+        self.assertEqual(('main', 'v2027.01-rc2', ''), self._choose())
         self._merge('next', 'v2027.01-rc2',
                     "Merge tag 'v2027.01-rc2' into next")
-        self.dbs.source_set('main', fix_b)
-        self.assertEqual(('main', 'v2027.01-rc2', ''), self._choose())
         self.dbs.source_set('main', rc2)
         source, tip, out = self._choose()
         self.assertEqual(('next', None), (source, tip))
@@ -3336,6 +3335,38 @@ class TestPollSource(unittest.TestCase):
         self.dbs.source_set('main', rc2)
         self.assertEqual('next', self._choose()[0])
         self.assertEqual('next', self._choose()[0])
+
+    def test_main_past_rc2(self):
+        """Test switching when main is already picked past -rc2"""
+        self._commit('Prepare v2027.01-rc2', 'v2027.01-rc2')
+        feat = self._commit('feat: x', branch='next')
+        merge = self._merge('next', 'v2027.01-rc2',
+                            "Merge tag 'v2027.01-rc2' into next")
+        feat_z = self._commit('feat: z', branch='next')
+        fix_b = self._commit('fix: b')
+
+        # A main branch with no position yet stays put
+        _git(self.test_dir, 'branch', 'other', 'main')
+        self.assertEqual(('other', 'v2027.01-rc2'),
+                         control.poll_source(self.dbs, 'other', 'next'))
+        self.dbs.setting_set(control.POLL_SOURCE, 'main')
+
+        self.dbs.source_set('main', fix_b)
+        source, tip, out = self._choose()
+        self.assertEqual(('next', None), (source, tip))
+        self.assertIn(f"Switching from 'main' to 'next' at {fix_b[:12]}",
+                      out)
+
+        # Only next's own commits are picked, not those from main
+        # pylint: disable-next=protected-access
+        info, _ = control._prepare_get_commits(self.dbs, 'next', None,
+                                               'master')
+        self.assertEqual([feat, merge], [c.hash for c in info.commits])
+        self.dbs.source_set('next', info.advance_to)
+        # pylint: disable-next=protected-access
+        info, _ = control._prepare_get_commits(self.dbs, 'next', None,
+                                               'master')
+        self.assertEqual([feat_z], [c.hash for c in info.commits])
 
     def test_other_setting(self):
         """Test starting on main if the setting names another branch"""
