@@ -2438,6 +2438,15 @@ config BOOTP_VCI_STRING
 	default "U-Boot.arm" if ARM
 	default "U-Boot"
 
+config CMD_PCAP
+	bool "pcap capture"
+	phases ppl
+	select GETOPT
+	help
+	  Selecting this will allow capturing all Ethernet packets and store
+	  them in physical memory in a PCAP formated file,
+	  later to be analyzed by PCAP reader application (IE. WireShark).
+
 if NET_LEGACY
 
 if CMD_BOOTP
@@ -2450,15 +2459,6 @@ config BOOTP_RANDOM_XID
 	  selected for each BOOTP/DHCPv4 exchange.
 
 endif  # CMD_BOOTP
-
-config CMD_PCAP
-	bool "pcap capture"
-	phases ppl
-	select GETOPT
-	help
-	  Selecting this will allow capturing all Ethernet packets and store
-	  them in physical memory in a PCAP formated file,
-	  later to be analyzed by PCAP reader application (IE. WireShark).
 
 endif
 
