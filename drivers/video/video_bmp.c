@@ -9,6 +9,7 @@
 #include <mapmem.h>
 #include <splash.h>
 #include <video.h>
+#include <vidimg.h>
 #include <watchdog.h>
 #include <asm/unaligned.h>
 
@@ -265,35 +266,6 @@ static int video_display_rle8_bitmap(struct udevice *dev,
 	return 0;
 }
 
-/**
- * video_splash_align_axis() - Align a single coordinate
- *
- *- if a coordinate is 0x7fff then the image will be centred in
- *  that direction
- *- if a coordinate is -ve then it will be offset to the
- *  left/top of the centre by that many pixels
- *- if a coordinate is positive it will be used unchnaged.
- *
- * @axis:	Input and output coordinate
- * @panel_size:	Size of panel in pixels for that axis
- * @picture_size:	Size of bitmap in pixels for that axis
- */
-static void video_splash_align_axis(int *axis, unsigned long panel_size,
-				    unsigned long picture_size)
-{
-	long panel_picture_delta = panel_size - picture_size;
-	long axis_alignment;
-
-	if (*axis == BMP_ALIGN_CENTER)
-		axis_alignment = panel_picture_delta / 2;
-	else if (*axis < 0)
-		axis_alignment = panel_picture_delta + *axis + 1;
-	else
-		return;
-
-	*axis = max(0, (int)axis_alignment);
-}
-
 void video_bmp_get_info(const void *bmp_image, ulong *widthp, ulong *heightp,
 			uint *bpixp)
 {
@@ -369,8 +341,9 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 	stride = DIV_ROUND_UP(width * bmp_bpix, 32) * 4;
 
 	if (align) {
-		video_splash_align_axis(&x, priv->xsize, width);
-		video_splash_align_axis(&y, priv->ysize, height);
+		struct vidimg_info info = { .width = width, .height = height };
+
+		vidimg_align(dev, &info, &x, &y);
 	}
 
 	/*
