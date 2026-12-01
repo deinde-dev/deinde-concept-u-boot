@@ -14,8 +14,20 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+/* Check the usage message, which every bad argument shows */
+static int check_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("smbios - display SMBIOS information");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("smbios - display SMBIOS information");
+	ut_assert_console_end();
+
+	return 0;
+}
+
 /* Test the 'smbios' command */
-static int cmd_smbios_test(struct unit_test_state *uts)
+static int cmd_test_smbios_base(struct unit_test_state *uts)
 {
 	uint hdr_size = ALIGN(sizeof(struct smbios3_entry), 16);
 
@@ -227,14 +239,24 @@ static int cmd_smbios_test(struct unit_test_state *uts)
 
 	return 0;
 }
-CMD_TEST(cmd_smbios_test, UTF_CONSOLE);
+CMD_TEST(cmd_test_smbios_base, UTF_CONSOLE);
 
-/* Test invalid smbios command */
-static int cmd_smbios_invalid_test(struct unit_test_state *uts)
+/* Test that the command refuses an argument */
+static int cmd_test_smbios_stray(struct unit_test_state *uts)
 {
-	/* Test smbios command with invalid arguments */
 	ut_asserteq(1, run_command("smbios invalid", 0));
+	ut_assertok(check_usage(uts));
 
 	return 0;
 }
-CMD_TEST(cmd_smbios_invalid_test, UTF_CONSOLE);
+CMD_TEST(cmd_test_smbios_stray, UTF_CONSOLE);
+
+/* Test that the command refuses an option, since it has none */
+static int cmd_test_smbios_option(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("smbios -x", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_smbios_option, UTF_CONSOLE);
