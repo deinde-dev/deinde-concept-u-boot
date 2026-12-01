@@ -133,6 +133,8 @@ See also
 * :doc:`ping<ping>` for checking that a host answers
 * :doc:`sntp<sntp>` for setting the clock from the time server the lease names
 * :doc:`tftpboot<tftpboot>` for downloading a file over TFTP by hand
+* :doc:`nfs<nfs>` for downloading a file over NFS, which *autoload* can ask
+  for in place of TFTP
 * :doc:`tftpput<tftpput>` for sending a file to a server
 * :doc:`wget<wget>` for downloading a file over HTTP
 * :doc:`pxe<pxe>` for downloading a PXELINUX configuration file over TFTP and

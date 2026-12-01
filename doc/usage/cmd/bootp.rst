@@ -130,5 +130,7 @@ See also
 * :doc:`sntp<sntp>` for setting the clock from the time server the settings
   name
 * :doc:`tftpboot<tftpboot>` for downloading a file over TFTP by hand
+* :doc:`nfs<nfs>` for downloading a file over NFS, which *autoload* can ask
+  for in place of TFTP
 * :doc:`pxe<pxe>` for downloading a PXELINUX configuration file over TFTP and
   booting what it names

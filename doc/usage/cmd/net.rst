@@ -106,6 +106,8 @@ See also
 * :doc:`dhcp6<dhcp6>` for obtaining an IPv6 address over the current device
 * :doc:`ping<ping>` for checking that the current device reaches a host
 * :doc:`tftpboot<tftpboot>` for loading a file over the current device
+* :doc:`nfs<nfs>` for loading a file over the current device from an NFS
+  server
 * :doc:`mii<mii>` for the state of the PHY attached to a device
 * :doc:`mdio<mdio>` for reading the registers of a PHY by address
 * :doc:`dm<dm>` for the driver-model tree the devices appear in
