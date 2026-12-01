@@ -1,4 +1,7 @@
-.. SPDX-License-Identifier: GPL-2.0-or-later:
+.. SPDX-License-Identifier: GPL-2.0-or-later
+
+.. index::
+   single: smbios (command)
 
 smbios command
 ==============
@@ -8,85 +11,84 @@ Synopsis
 
 ::
 
-        smbios
+    smbios
 
 Description
 -----------
 
-The smbios command displays information from the SMBIOS tables. See also
+The smbios command displays the SMBIOS (System Management BIOS) tables, which
+describe the hardware and the firmware to the operating system. See also
 :doc:`../smbios`.
 
-Examples
---------
+The command takes no arguments and no options. It shows the version from the
+entry point, the number of structures and the address of the table, then walks
+the structures in order, giving the handle, the DMI type, the length and the
+address of each.
 
-The example below shows an example output of the smbios command.
+Structures of a type the command knows about are decoded field by field:
+types 0 (BIOS), 1 (system), 2 (baseboard), 3 (chassis), 4 (processor),
+7 (cache), 9 (system slots), 16 (physical memory array), 17 (memory device),
+19 (memory array mapped address) and 127 (end of table). Any other type is
+shown as a hex dump of its header and data, followed by its strings.
 
-::
+Example
+-------
+
+This is a sandbox build, with the output of a few structures left out::
 
     => smbios
-    SMBIOS 2.8.0 present.
-    8 structures occupying 81 bytes
-    Table at 0x6d35018
+    SMBIOS 3.7.0 present.
+    11 structures occupying 754 bytes
+    Table at 669b020
 
-    Handle 0x0100, DMI type 1, 27 bytes at 0x6d35018
+    Handle 0x0000, DMI type 0, 26 bytes at 669b020
+    BIOS Information
+        Vendor: Deinde Concept U-Boot
+        BIOS Version: 2026.12-rc3-gffa1786afa7d
+        BIOS Release Date: 12/01/2026
+        BIOS ROM Size: 0x00
+        BIOS Characteristics: 0x0000000000010880
+        BIOS Characteristics Extension Byte 1: 0x01
+        BIOS Characteristics Extension Byte 2: 0x0c
+        System BIOS Major Release: 0x1a
+        System BIOS Minor Release: 0x0c
+        Embedded Controller Firmware Major Release: 0xff
+        Embedded Controller Firmware Minor Release: 0xff
+        Extended BIOS ROM Size: 0x0000
+
+    Handle 0x0001, DMI type 1, 27 bytes at 669b076
     System Information
-        Manufacturer: QEMU
-        Product Name: Standard PC (i440FX + PIIX, 1996)
-        Version: pc-i440fx-2.5
-        Serial Number:
-        UUID 00000000-0000-0000-0000-000000000000
-        Wake Up Type:
-        Serial Number:
-        SKU Number:
+        Manufacturer: Sandbox Corp
+        Product Name: Sandbox Computer
+        Version: 1.0
+        Serial Number: SB12345678
+        UUID: 00000000-0000-0000-0000-000000000000
+        Wake-up Type: Unknown
+        SKU Number: SANDBOX-SKU
+        Family: Sandbox_Family
 
-    Handle 0x0300, DMI type 3, 22 bytes at 0x6d35069
+    ...
+
+    Handle 0x0009, DMI type 32, 11 bytes at 669b2ff
     Header and Data:
-        00000000: 03 16 00 03 01 01 02 00 00 03 03 03 02 00 00 00
-        00000010: 00 00 00 00 00 00
-    Strings:
-        String 1: QEMU
-        String 2: pc-i440fx-2.5
+        00000000: 20 0b 09 00 00 00 00 00 00 00 00
 
-    Handle 0x0400, DMI type 4, 42 bytes at 0x6d35093
-    Header and Data:
-        00000000: 04 2a 00 04 01 03 01 02 63 06 00 00 fd ab 81 07
-        00000010: 03 00 00 00 d0 07 d0 07 41 01 ff ff ff ff ff ff
-        00000020: 00 00 00 01 01 01 02 00 01 00
-    Strings:
-        String 1: CPU 0
-        String 2: QEMU
-        String 3: pc-i440fx-2.5
-
-    Handle 0x1000, DMI type 16, 23 bytes at 0x6d350d7
-    Header and Data:
-        00000000: 10 17 00 10 01 03 06 00 00 02 00 fe ff 01 00 00
-        00000010: 00 00 00 00 00 00 00
-
-    Handle 0x1100, DMI type 17, 40 bytes at 0x6d350f0
-    Header and Data:
-        00000000: 11 28 00 11 00 10 fe ff ff ff ff ff 80 00 09 00
-        00000010: 01 00 07 02 00 00 00 02 00 00 00 00 00 00 00 00
-        00000020: 00 00 00 00 00 00 00 00
-    Strings:
-        String 1: DIMM 0
-        String 2: QEMU
-
-    Handle 0x1300, DMI type 19, 31 bytes at 0x6d35125
-    Header and Data:
-        00000000: 13 1f 00 13 00 00 00 00 ff ff 01 00 00 10 01 00
-        00000010: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-
-    Handle 0x2000, DMI type 32, 11 bytes at 0x6d35146
-    Header and Data:
-        00000000: 20 0b 00 20 00 00 00 00 00 00 00
-
-    Handle 0x7f00, DMI type 127, 4 bytes at 0x6d35153
+    Handle 0x000a, DMI type 127, 4 bytes at 669b30c
     End Of Table
 
 Configuration
 -------------
 
-The command is only available if CONFIG_CMD_SMBIOS=y.
+The command is only available if CONFIG_CMD_SMBIOS=y. The hex dump shown for
+an unknown structure type needs CONFIG_HEXDUMP=y; without it only the strings
+of such a structure are shown.
+
+Return value
+------------
+
+The return value $? is set to 0 (true) if the command succeeds. If no SMBIOS
+table is present, the anchor format is not recognised or the anchor checksum
+is wrong, the return value $? is set to 1 (false).
 
 See also
 --------
