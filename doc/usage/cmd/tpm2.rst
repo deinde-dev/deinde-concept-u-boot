@@ -333,3 +333,4 @@ See also
 * :doc:`tpm<tpm>` for the same command driving a TPMv1.x device
 * :doc:`tpmtest<tpmtest>` for a suite of tests which exercise a TPMv1.x device
 * :doc:`md<md>` for showing the memory that a read fills in
+* :doc:`rng<rng>` for reading the random number generator which a TPM provides
