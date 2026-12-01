@@ -23,6 +23,15 @@ Description
 The ``pwm`` command is used to access and configure PWM (Pulse Width Modulation)
 signals.
 
+Every value is read as decimal, so ``0x10`` is read as 0 rather than 16.
+
+Only the first letter of the sub-command is examined, so ``pwm e 0 0`` enables
+the output as ``pwm enable 0 0`` does.
+
+Not every driver supports every operation. The PWM channels of a Chromebook's
+embedded controller cannot be inverted, for example, so ``pwm invert`` fails
+there with -ENOSYS.
+
 pwm invert
 ----------
 
@@ -79,10 +88,30 @@ Invert the signal on the configured device and channel::
 
     => pwm invert 0 0 1
 
+Return value
+------------
+
+The return value $? is 0 (true) if the operation succeeds and 1 (false) if it
+fails: when no device has the given number, when the driver does not support
+the operation, or when the device has no such channel. The lines below come
+from sandbox, where device 0 is an embedded controller whose output cannot be
+inverted, unlike the device of the examples above, and device 1 has three
+channels::
+
+    => pwm enable 9 0
+    pwm: '9' not found
+    => pwm invert 0 0 1
+    error(-38)
+    => pwm config 1 9 20000 14000
+    error(-28)
+
+An argument list which matches none of the forms above shows the usage message.
+
 Configuration
 -------------
 
-The ``pwm`` command is only available if CONFIG_CMD_PWM=y.
+The ``pwm`` command is only available if CONFIG_CMD_PWM=y, which needs
+CONFIG_DM_PWM=y.
 
 See also
 --------
