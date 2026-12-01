@@ -19,6 +19,7 @@
 #include <dm.h>
 #include <file.h>
 #include <fs_common.h>
+#include <getopt.h>
 #include <image.h>
 #include <log.h>
 #include <malloc.h>
@@ -91,9 +92,10 @@ static bool is_vfs_path(const char *arg)
 }
 #endif
 
-static int do_source(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_source(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr;
 	int rcode;
 	const char *fit_uname = NULL, *confname = NULL;
@@ -141,7 +143,7 @@ U_BOOT_LONGHELP(source,
 #endif
 	);
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	source, 2, 0,	do_source,
 	"run script from memory", source_help_text
 );

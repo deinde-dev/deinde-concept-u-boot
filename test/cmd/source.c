@@ -230,6 +230,10 @@ static int cmd_test_source_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("source 100 200", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command has no options, so one is refused before it runs */
+	ut_asserteq(1, run_command("source -x", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_source_usage, UTF_CONSOLE);
