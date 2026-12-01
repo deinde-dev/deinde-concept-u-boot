@@ -2189,6 +2189,7 @@ config CMD_SETEXPR_FMT
 
 config CMD_XXD
 	bool "xxd"
+	select GETOPT
 	help
 	  Print file as hexdump to standard output
 

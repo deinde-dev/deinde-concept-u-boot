@@ -205,18 +205,11 @@ CMD_TEST(cmd_test_xxd_usage, UTF_CONSOLE);
 /* Test what xxd makes of an argument which looks like an option */
 static int cmd_test_xxd_badopt(struct unit_test_state *uts)
 {
-	/*
-	 * the command has no options, so the word is read as the interface;
-	 * the message comes from blk_get_device_by_str() as well as from its
-	 * caller
-	 */
+	/* the command has no options, so the framework refuses one */
 	ut_asserteq(1, run_command("xxd -l sandbox -", 0));
-	ut_assert_nextline("** Bad device specification -l sandbox **");
-	ut_assert_nextline("** Bad device specification -l sandbox **");
-	ut_assert_nextline("Couldn't find partition -l sandbox");
-	ut_assert_console_end();
+	ut_assertok(check_usage(uts));
 
-	/* a filename may start with a dash */
+	/* a filename may still start with a dash */
 	ut_asserteq(1, run_command("xxd sandbox - -l", 0));
 	ut_assertok(check_log(uts,
 			      "File does not exist: ifname=sandbox dev=- file=-l"));
