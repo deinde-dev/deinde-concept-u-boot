@@ -843,3 +843,23 @@ static int cmd_test_nfs_usage(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_nfs_usage, UTF_CONSOLE);
+
+/* An option is refused rather than being taken as a load address */
+static int cmd_test_nfs_badopt(struct unit_test_state *uts)
+{
+	struct nfs_ctx ctx = { .uts = uts };
+
+	/* the server is attached, so a command which ran would load a file */
+	ut_assertok(nfs_setup(uts, &ctx));
+
+	/* the option is refused only with CONFIG_CMD_ARG_CHECK */
+	ut_asserteq(1, run_commandf("nfs -x %s", NFS_PATH));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(0, ctx.portmaps);
+
+	ut_assertok(nfs_restore(uts, &ctx));
+
+	return 0;
+}
+CMD_TEST(cmd_test_nfs_badopt, UTF_CONSOLE);

@@ -159,13 +159,12 @@ U_BOOT_CMD_NOOPTS(
 #endif
 
 #if defined(CONFIG_CMD_NFS)
-static int do_nfs(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_nfs(struct getopt_state *gs)
 {
-	return netboot_common(NFS, argc, argv);
+	return netboot_common(NFS, gs->argc, gs->argv);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	nfs,	3,	1,	do_nfs,
 	"boot image via network using NFS protocol",
 	"[loadAddress] [[hostIPaddr:]bootfilename]"

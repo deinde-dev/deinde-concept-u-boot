@@ -4,6 +4,7 @@
 #include <console.h>
 #include <display_options.h>
 #include <env.h>
+#include <getopt.h>
 #include <image.h>
 #include <malloc.h>
 #include <net.h>
@@ -180,14 +181,16 @@ static int nfs_loop(struct net_lwip_ctx *net, ulong addr, char *fname,
 	return ret;
 }
 
-int do_nfs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_nfs(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct net_lwip_ctx net = {};
 	int ret = CMD_RET_SUCCESS;
 	const char *arg = NULL;
 	char *arg_copy = NULL;
 	char *fname = NULL;
 	char *server_ip = NULL;
+	int argc = gs->argc;
 	char *end;
 	ip_addr_t srvip;
 	ulong laddr;

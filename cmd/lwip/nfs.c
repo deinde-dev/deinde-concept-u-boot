@@ -4,8 +4,8 @@
 #include <command.h>
 #include <net.h>
 
-U_BOOT_CMD(nfs,	3,	1,	do_nfs,
-	   "boot image via network using NFS protocol",
-	   "[loadAddress] [[hostIPaddr:]bootfilename]"
-	  );
+U_BOOT_CMD_NOOPTS(nfs,	3,	1,	do_nfs,
+		  "boot image via network using NFS protocol",
+		  "[loadAddress] [[hostIPaddr:]bootfilename]"
+		 );
 
