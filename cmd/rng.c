@@ -6,11 +6,12 @@
  */
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <malloc.h>
 #include <rng.h>
 
-static int do_rng(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_rng(struct getopt_state *gs)
 {
 	size_t n;
 	u8 buf[64];
@@ -18,7 +19,7 @@ static int do_rng(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	struct udevice *dev;
 	int ret = CMD_RET_SUCCESS, err;
 
-	if (argc == 2 && !strcmp(argv[1], "list")) {
+	if (gs->argc == 2 && !strcmp(gs->argv[1], "list")) {
 		int idx = 0;
 
 		uclass_foreach_dev_probe(UCLASS_RNG, dev) {
@@ -34,18 +35,18 @@ static int do_rng(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return CMD_RET_SUCCESS;
 	}
 
-	switch (argc) {
+	switch (gs->argc) {
 	case 1:
 		devnum = 0;
 		n = 0x40;
 		break;
 	case 2:
-		devnum = hextoul(argv[1], NULL);
+		devnum = hextoul(gs->argv[1], NULL);
 		n = 0x40;
 		break;
 	case 3:
-		devnum = hextoul(argv[1], NULL);
-		n = hextoul(argv[2], NULL);
+		devnum = hextoul(gs->argv[1], NULL);
+		n = hextoul(gs->argv[2], NULL);
 		break;
 	default:
 		return CMD_RET_USAGE;
@@ -72,7 +73,7 @@ static int do_rng(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	rng, 3, 0, do_rng,
 	"print bytes from the hardware random number generator",
 	"list          - list all probed rng devices\n"

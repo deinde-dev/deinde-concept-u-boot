@@ -96,6 +96,19 @@ static int dm_test_rng_cmd_usage(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_rng_cmd_usage, UTF_SCAN_PDATA | UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* Test that an option is refused rather than read as a device number */
+static int dm_test_rng_cmd_opt(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("rng -x", 0));
+	ut_assert_nextline(USAGE_HEAD);
+	ut_assert_skip_to_line(USAGE_BYTES);
+	ut_assert_nextline_empty();
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_rng_cmd_opt, UTF_SCAN_PDATA | UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Test a device which cannot produce any random bytes */
 static int dm_test_rng_cmd_fail(struct unit_test_state *uts)
 {
