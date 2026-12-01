@@ -5,10 +5,12 @@
  * Copyright 2022, Samuel Dionne-Riel <samuel@dionne-riel.com>
  */
 
-#include <test/lib.h>
+#include <command.h>
+#include <console.h>
+#include <test/cmd.h>
 #include <test/ut.h>
 
-static int lib_test_hush_pause(struct unit_test_state *uts)
+static int cmd_test_pause_base(struct unit_test_state *uts)
 {
 	/* Test default message */
 	/* Cook a newline when the command is expected to pause */
@@ -35,4 +37,18 @@ static int lib_test_hush_pause(struct unit_test_state *uts)
 
 	return 0;
 }
-LIB_TEST(lib_test_hush_pause, UTF_CONSOLE);
+CMD_TEST(cmd_test_pause_base, UTF_CONSOLE);
+
+/* Test that a prompt which looks like an option is shown as it is */
+static int cmd_test_pause_dash(struct unit_test_state *uts)
+{
+	/* Cook a newline when the command is expected to pause */
+	console_in_puts("\n");
+	ut_assertok(run_command("pause '-- press a key --'", 0));
+	console_record_readline(uts->actual_str, sizeof(uts->actual_str));
+	ut_asserteq_str("-- press a key --", uts->actual_str);
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_pause_dash, UTF_CONSOLE);

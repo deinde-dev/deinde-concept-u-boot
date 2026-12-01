@@ -265,6 +265,7 @@ endif
 obj-$(CONFIG_ARM_FFA_TRANSPORT) += armffa.o
 endif
 ifdef CONFIG_CONSOLE_RECORD
+obj-$(CONFIG_CMD_SLEEP) += sleep.o
 obj-$(CONFIG_CMD_CPU) += subcmd.o
 obj-$(CONFIG_CMD_SYSBOOT) += sysboot.o
 endif
