@@ -17,6 +17,7 @@
 #include <command.h>
 #include <console.h>
 #include <dm.h>
+#include <getopt.h>
 #include <init.h>
 #include <asm/processor.h>
 #include <asm/io.h>
@@ -570,8 +571,10 @@ static int pci_show_intr(struct udevice *dev)
 	return 0;
 }
 
-static int do_pci(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_pci(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	ulong addr = 0, value = 0, cmd_size = 0;
 	enum pci_size_t size = PCI_SIZE_32;
 	struct udevice *dev, *bus;
@@ -725,7 +728,7 @@ U_BOOT_LONGHELP(pci,
 	"pci write[.b, .w, .l] b.d.f address value\n"
 	"    - write to CFG address");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	pci,	5,	1,	do_pci,
 	"list and access PCI Configuration Space", pci_help_text
 );
