@@ -142,7 +142,8 @@ static int do_spi_flash_probe(int argc, char *const argv[])
 			if (device_get_uclass_id(new) == UCLASS_SPI_FLASH) {
 				flash = dev_get_uclass_priv(new);
 			} else {
-				printf("SF: device at %u:%u is not a SPI flash\n", bus, cs);
+				cmd_err("SF: device at %u:%u is not a SPI flash\n",
+					bus, cs);
 				ret = -ENODEV;
 			}
 		}
