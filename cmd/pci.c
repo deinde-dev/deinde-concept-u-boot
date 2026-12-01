@@ -388,9 +388,10 @@ static int pci_cfg_display(struct udevice *dev, ulong addr,
 	return (rc);
 }
 
-static int pci_cfg_modify(struct udevice *dev, ulong addr, ulong size,
-			  ulong value, int incrflag)
+static int pci_cfg_modify(struct udevice *dev, ulong addr,
+			  enum pci_size_t size, ulong value, int incrflag)
 {
+	int byte_size = pci_byte_size(size);
 	ulong	i;
 	int	nbytes;
 	ulong val;
@@ -412,7 +413,7 @@ static int pci_cfg_modify(struct udevice *dev, ulong addr, ulong size,
 			 * location and move to next. "-" pressed will go back.
 			 */
 			if (incrflag)
-				addr += nbytes ? -size : size;
+				addr += nbytes ? -byte_size : byte_size;
 			nbytes = 1;
 			/* good enough to not time out */
 			bootretry_reset_cmd_timeout();
@@ -432,7 +433,7 @@ static int pci_cfg_modify(struct udevice *dev, ulong addr, ulong size,
 				bootretry_reset_cmd_timeout();
 				dm_pci_write_config(dev, addr, i, size);
 				if (incrflag)
-					addr += size;
+					addr += byte_size;
 			}
 		}
 	} while (nbytes && addr < 4096);
