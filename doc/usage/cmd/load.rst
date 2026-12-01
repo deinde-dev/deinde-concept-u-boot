@@ -149,6 +149,7 @@ See also
 * :doc:`save<save>` for writing memory back to a file
 * :doc:`size<size>` for finding a file's size without reading it
 * :doc:`cat<cat>` for printing a file instead of reading it into memory
+* :doc:`xxd<xxd>` for dumping a file as hex instead of reading it into memory
 * :doc:`iminfo<iminfo>` for checking an image once it has been loaded
 * :doc:`source<source>` for running a script image once it has been loaded
 * :doc:`go<go>` for starting an application once it has been loaded

@@ -90,6 +90,7 @@ cannot be opened or read.
 See also
 --------
 
+* :doc:`xxd<xxd>` for printing a file as a hexdump rather than as text
 * :doc:`load<load>` for reading a file into memory instead of printing it
 * :doc:`ls<ls>` for listing the files which can be printed
 * :doc:`size<size>` for the size of a file without reading it
