@@ -1391,6 +1391,22 @@ int pxe_select_label(struct pxe_menu *cfg, bool prompt,
 	return err == -ENOENT ? -ENOENT : -ECANCELED;
 }
 
+/**
+ * show_background() - Show the menu's background image in the centre
+ *
+ * @addr: Address of the image
+ */
+static void show_background(ulong addr)
+{
+	if (IS_ENABLED(CONFIG_VIDEO)) {
+		struct udevice *dev;
+
+		if (!uclass_first_device_err(UCLASS_VIDEO, &dev))
+			video_clear(dev);
+	}
+	bmp_display(addr, BMP_ALIGN_CENTER, BMP_ALIGN_CENTER);
+}
+
 void handle_pxe_menu(struct pxe_context *ctx, struct pxe_menu *cfg)
 {
 	struct pxe_label *label;
@@ -1401,15 +1417,7 @@ void handle_pxe_menu(struct pxe_context *ctx, struct pxe_menu *cfg)
 		if (cfg->bmp) {
 			if (get_relfile(ctx, cfg->bmp, &image_load_addr, 0,
 					BFI_LOGO, NULL) > 0) {
-#if defined(CONFIG_VIDEO)
-				struct udevice *dev;
-
-				err = uclass_first_device_err(UCLASS_VIDEO, &dev);
-				if (!err)
-					video_clear(dev);
-#endif
-				bmp_display(image_load_addr,
-					    BMP_ALIGN_CENTER, BMP_ALIGN_CENTER);
+				show_background(image_load_addr);
 			} else {
 				printf("Skipping background bmp %s for failure\n",
 				       cfg->bmp);
