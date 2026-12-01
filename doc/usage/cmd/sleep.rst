@@ -21,12 +21,18 @@ The *sleep* command waits for *delay* seconds. It can be interrupted by
 CTRL+C.
 
 delay
-   delay in seconds. The value is decimal and can be fractional.
+   delay in seconds. The value is decimal and can be fractional. The
+   fractional part is read down to a thousandth of a second; any further
+   digits are ignored.
+
+A delay which is not a number counts as no delay at all, so the command
+returns at once. The same goes for a fractional part which is not a number,
+in which case the whole number of seconds is still waited for.
 
 Example
 -------
 
-The current data and time is display before and after sleeping for 3.2
+The current date and time are shown before and after sleeping for 3.2
 seconds:
 
 ::
@@ -45,7 +51,8 @@ Return value
 ------------
 
 The return value $? is 0 (true) if the command completes.
-The return value is 1 (false) if the command is interrupted by CTRL+C.
+The return value is 1 (false) if the command is interrupted by CTRL+C, or
+if no delay is given, in which case the command shows its usage message.
 
 See also
 --------
