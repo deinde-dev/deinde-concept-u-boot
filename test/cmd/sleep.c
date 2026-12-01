@@ -77,6 +77,15 @@ static int cmd_test_sleep_usage(struct unit_test_state *uts)
 	ut_assert_skip_to_line("      fractional)");
 	ut_assert_console_end();
 
+	/*
+	 * The command takes no options, so one is refused before the handler
+	 * runs, rather than being read as a delay of zero
+	 */
+	ut_asserteq(1, run_command("sleep -1", 0));
+	ut_assert_nextline("sleep - delay execution for some time");
+	ut_assert_skip_to_line("      fractional)");
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_sleep_usage, UTF_CONSOLE);

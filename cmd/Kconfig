@@ -2851,6 +2851,7 @@ config CMD_KASLRSEED
 config CMD_SLEEP
 	bool "sleep"
 	default y
+	select GETOPT
 	help
 	  Delay execution for some time
 

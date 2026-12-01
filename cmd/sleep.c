@@ -6,25 +6,25 @@
 
 #include <command.h>
 #include <console.h>
+#include <getopt.h>
 #include <time.h>
 #include <vsprintf.h>
 #include <linux/delay.h>
 #include <linux/string.h>
 
-static int do_sleep(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_sleep(struct getopt_state *gs)
 {
 	ulong start = get_timer(0);
 	ulong mdelay = 0;
 	ulong delay;
 	char *frpart;
 
-	if (argc != 2)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	delay = dectoul(argv[1], NULL) * CONFIG_SYS_HZ;
+	delay = dectoul(gs->argv[1], NULL) * CONFIG_SYS_HZ;
 
-	frpart = strchr(argv[1], '.');
+	frpart = strchr(gs->argv[1], '.');
 
 	if (frpart) {
 		uint mult = CONFIG_SYS_HZ / 10;
@@ -50,7 +50,7 @@ static int do_sleep(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	sleep ,    2,    1,     do_sleep,
 	"delay execution for some time",
 	"N\n"
