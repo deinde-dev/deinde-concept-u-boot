@@ -162,8 +162,10 @@ endif
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_NVME) += nvme.o
 endif
-obj-$(CONFIG_CMD_PART) += part.o
 ifdef CONFIG_CONSOLE_RECORD
+ifdef CONFIG_BLKMAP
+obj-$(CONFIG_CMD_PART) += part.o
+endif
 obj-$(CONFIG_CMD_OSD) += osd.o
 obj-$(CONFIG_CMD_PMIC) += pmic.o
 obj-$(CONFIG_CMD_PSTORE) += pstore.o

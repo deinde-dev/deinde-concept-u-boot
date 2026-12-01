@@ -8,6 +8,7 @@
 #include <command.h>
 #include <dm.h>
 #include <env.h>
+#include <getopt.h>
 #include <part.h>
 #include <efi.h>
 #include <efi_api.h>
@@ -149,10 +150,8 @@ static int part_find(int argc, char *const argv[])
 	}
 
 	ret = uclass_get(UCLASS_BLK, &uc);
-	if (ret) {
-		puts("Could not get BLK uclass.\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Could not get BLK uclass.\n");
 	for (entry = d; entry < d + n_ents; entry++) {
 		if (entry->id != UCLASS_BLK)
 			continue;
@@ -174,13 +173,12 @@ static int part_find(int argc, char *const argv[])
 	return CMD_RET_FAILURE;
 }
 
-static int do_part_find(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_part_find(struct getopt_state *gs)
 {
-	return part_find(argc, argv);
+	return part_find(gs->argc, gs->argv);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	part_find, 2, 0, do_part_find, "Find a partition",
 	"<guid>\n"
 	"- Examine the list of known partitions for one that has a type\n"

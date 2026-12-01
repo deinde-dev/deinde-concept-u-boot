@@ -1878,6 +1878,7 @@ config CMD_OSD
 config CMD_PART
 	bool "part"
 	depends on PARTITIONS
+	select GETOPT
 	select PARTITION_UUIDS
 	help
 	  Read and display information about the partition table on
@@ -1887,6 +1888,7 @@ config CMD_PART_FIND
 	bool "part_find"
 	depends on EFI_PARTITION
 	default y if SANDBOX || EFI_APP
+	select GETOPT
 	select HAVE_BLOCK_DEVICE
 	select PARTITION_UUIDS
 	select PARTITION_TYPE_GUID
