@@ -951,11 +951,28 @@ answering part way through a reply cannot hold up the poll. The round fails,
 as it does when GitLab cannot be reached at all, and the poll tries again in
 the next round.
 
+Upstream opens its next branch at -rc2. From then until the release, its main
+branch only takes fixes, which it also merges into next with each release
+candidate. Then it merges next into main at the release. To follow this, give
+the next branch with ``-n``::
+
+    ./tools/pickman/pickman poll us/main -n us/next
+
+While on main, the poll picks nothing past the -rc2 tag, so that next has
+everything picked so far once it merges -rc2. It then switches to next,
+starting from the position on main, as ``switch-source`` does. Once main has
+all of next, i.e. after the release, it switches back to main, starting from
+the position on next. Each switch is logged and the database keeps the branch
+which the poll is on, so a restart carries on with that branch. Commits parked
+on one branch stay with it, so use ``parked`` with that branch to retry them.
+
 Options for the poll command:
 
 - ``-F, --fix-retries``: Max pipeline-fix attempts per MR (default: 3, 0 to disable)
 - ``-i, --interval``: Interval between steps in seconds (default: 300)
 - ``-m, --max-mrs``: Maximum open MRs allowed (default: 5)
+- ``-n, --next``: Branch for the next release, e.g. ``us/next``, to pick from
+  between -rc2 and the release
 - ``-r, --remote``: Git remote for push (default: ci)
 - ``-t, --target``: Target branch for MR (default: master)
 

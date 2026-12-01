@@ -272,6 +272,9 @@ def add_main_commands(subparsers):
                                '(default: 300)')
     poll_cmd.add_argument('-m', '--max-mrs', type=int, default=5,
                           help='Max open MRs allowed (default: 5)')
+    poll_cmd.add_argument('-n', '--next',
+                          help='Branch for the next release, e.g. us/next: '
+                               'pick from it between -rc2 and the release')
     poll_cmd.add_argument('-r', '--remote', default='ci',
                           help='Git remote (default: ci)')
     poll_cmd.add_argument('-t', '--target', default='master',

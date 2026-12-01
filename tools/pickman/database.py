@@ -20,7 +20,7 @@ from u_boot_pylib import tools
 from u_boot_pylib import tout
 
 # Schema version (version 0 means there is no database yet)
-LATEST = 5
+LATEST = 6
 
 # A pipeline which pickman starts with only some jobs:
 #   pipeline_id: Pipeline ID
@@ -178,6 +178,14 @@ class Database:  # pylint: disable=too-many-public-methods
             'reported INTEGER DEFAULT 0, '
             'created_at TEXT)')
 
+    def _create_v6(self):
+        """Migrate database to v6 schema - add setting table"""
+        # Table for named values which pickman keeps between runs
+        self.cur.execute(
+            'CREATE TABLE setting ('
+            'name TEXT PRIMARY KEY, '
+            'value TEXT)')
+
     def migrate_to(self, dest_version):
         """Migrate the database to the selected version
 
@@ -206,6 +214,8 @@ class Database:  # pylint: disable=too-many-public-methods
                 self._create_v4()
             elif version == 5:
                 self._create_v5()
+            elif version == 6:
+                self._create_v6()
 
             self.cur.execute('DELETE FROM schema_version')
             self.cur.execute(
@@ -254,6 +264,33 @@ class Database:  # pylint: disable=too-many-public-methods
     def rollback(self):
         """Roll back changes to the database"""
         self.con.rollback()
+
+    # setting functions
+
+    def setting_get(self, name):
+        """Get a setting
+
+        Args:
+            name (str): Name of the setting
+
+        Return:
+            str: Value of the setting, or None if it is not set
+        """
+        res = self.execute('SELECT value FROM setting WHERE name = ?',
+                           (name,))
+        rec = res.fetchone()
+        return rec[0] if rec else None
+
+    def setting_set(self, name, value):
+        """Set a setting
+
+        Args:
+            name (str): Name of the setting
+            value (str): Value to set
+        """
+        self.execute(
+            'INSERT OR REPLACE INTO setting (name, value) VALUES (?, ?)',
+            (name, value))
 
     # source functions
 
