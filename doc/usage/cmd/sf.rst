@@ -12,12 +12,12 @@ Synopsis
 ::
 
     sf probe [[[<bus>:]<cs>] [<hz> [<mode>]]]
-    sf read <addr> <offset>|<partition> <len>
-    sf write <addr> <offset>|<partition> <len>
-    sf erase <offset>|<partition> <len>
-    sf update <addr> <offset>|<partition> <len>
+    sf read <addr> <offset>|<partition> [<len>]
+    sf write <addr> <offset>|<partition> [<len>]
+    sf erase <offset>|<partition> [+]<len>
+    sf update <addr> <offset>|<partition> [<len>]
     sf protect lock|unlock <sector> <len>
-    sf test <offset>|<partition> <len>
+    sf test <offset> <len>
 
 Description
 -----------
@@ -86,7 +86,10 @@ partition
 	covered here. This requires CONFIG_CMD_MTDPARTS.
 
 len
-	Number of bytes to transfer
+	Number of bytes to transfer. For *read*, *write* and *update* this may
+	be left out, in which case the transfer covers the rest of the flash,
+	or the rest of the partition where one is named. *erase* and *test*
+	both require it.
 
 Read
 ~~~~
@@ -101,7 +104,7 @@ Write
 Use *sf write* to write from memory to SPI flash. The SPI flash should be
 erased first, since otherwise the result is undefined.
 
-The write will fail if an attempt is made to read past the end of the flash.
+The write will fail if an attempt is made to write past the end of the flash.
 
 
 Erase
@@ -111,6 +114,10 @@ Use *sf erase* to erase a region of SPI flash. The erase will fail if any part
 of the region to be erased is protected or lies past the end of the flash. It
 may also fail if the start offset or length are not aligned to an erase region
 (e.g. 256 bytes).
+
+A length written as *+len* is rounded up to the next multiple of the erase
+size, so ``sf erase 0 +1`` erases the first block of the flash. Without the
+plus sign the length is used as it is.
 
 
 Update
@@ -145,6 +152,9 @@ lock|unlock
 <len>
 	Number of bytes to lock/unlock
 
+A driver which provides no lock operation leaves the command reporting the
+failure through its return value alone.
+
 
 Test
 ~~~~
@@ -159,8 +169,13 @@ flash is working as expected. This works in four stages:
 
 Memory is allocated for two buffers, each <len> bytes in size. At typical
 size is 64KB to 1MB. The offset and size must be aligned to an erase boundary.
+Unlike the other subcommands, this one takes an offset only, not a partition
+name.
 
 Note that this test will fail if any part of the SPI flash is write-protected.
+
+This subcommand is available only where CONFIG_CMD_SF_TEST is enabled, since
+it is destructive.
 
 
 Examples
@@ -169,7 +184,7 @@ Examples
 This first example uses sandbox::
 
    => sf probe
-   SF: Detected m25p16 with page size 256 Bytes, erase size 64 KiB, total 2 MiB
+   SF:    Detected m25p16 with page size 256 Bytes, erase size 64 KiB, total 2 MiB
    => sf read 1000 1100 80000
    device 0 offset 0x1100, size 0x80000
    SF: 524288 bytes @ 0x1100 Read: OK
@@ -216,7 +231,7 @@ This first example uses sandbox::
 This second example is running on coral, an x86 Chromebook::
 
    => sf probe
-   SF: Detected w25q128fw with page size 256 Bytes, erase size 4 KiB, total 16 MiB
+   SF:    Detected w25q128fw with page size 256 Bytes, erase size 4 KiB, total 16 MiB
    => sf erase 300000 80000
    SF: 524288 bytes @ 0x300000 Erased: OK
    => sf update 1110000 300000 80000
@@ -243,6 +258,18 @@ This second example is running on coral, an x86 Chromebook::
    2 write: 227 ticks, 2255 KiB/s 18.040 Mbps
    3 read: 189 ticks, 2708 KiB/s 21.664 Mbps
 
+
+Return value
+------------
+
+The return value $? is set to 0 (true) if the command succeeds. It is set to 1
+(false) if the flash cannot be probed, if no flash has been selected yet, if
+the operation reaches past the end of the flash or the named partition, if the
+driver provides no lock operation for *sf protect*, or if the flash itself
+reports an error.
+
+A subcommand which is not recognised, a missing argument or a value which is
+not a number shows the usage message and sets $? to 1 as well.
 
 See also
 --------
