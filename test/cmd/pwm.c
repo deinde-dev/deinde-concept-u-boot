@@ -249,6 +249,13 @@ static int cmd_test_pwm_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_commandf("pwm enable %d %d extra", seq, CHAN));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * The command takes no options, so one is refused before the handler
+	 * runs, rather than reaching its unknown-sub-command case
+	 */
+	ut_asserteq(1, run_commandf("pwm -x %d %d", seq, CHAN));
+	ut_assertok(check_usage(uts));
+
 	/* the command takes no more than five arguments */
 	ut_asserteq(1, run_commandf("pwm config %d %d %d %d extra", seq, CHAN,
 				    PERIOD_NS, DUTY_NS));

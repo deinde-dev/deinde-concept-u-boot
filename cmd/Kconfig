@@ -1492,6 +1492,7 @@ config CMD_GPIO_READ
 config CMD_PWM
 	bool "pwm"
 	depends on DM_PWM
+	select GETOPT
 	help
 	  Control PWM channels, this allows invert/config/enable/disable PWM channels.
 

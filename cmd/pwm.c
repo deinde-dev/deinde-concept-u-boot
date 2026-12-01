@@ -8,6 +8,7 @@
 
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <pwm.h>
 
 enum pwm_cmd {
@@ -17,14 +18,15 @@ enum pwm_cmd {
 	PWM_SET_DISABLE,
 };
 
-static int do_pwm(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_pwm(struct getopt_state *gs)
 {
 	const char *str_cmd, *str_channel = NULL, *str_enable = NULL;
 	const char *str_pwm = NULL, *str_period = NULL, *str_duty = NULL;
+	char *const *argv = gs->argv;
 	enum pwm_cmd sub_cmd;
 	struct udevice *dev;
 	u32 channel, pwm_enable, pwm_dev, period_ns = 0, duty_ns = 0;
+	int argc = gs->argc;
 	int ret;
 
 	if (argc < 4)
@@ -102,10 +104,11 @@ static int do_pwm(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(pwm, 6, 0, do_pwm,
-	   "control pwm channels",
-	   "invert <pwm_dev_num> <channel> <polarity> - invert polarity\n"
-	   "pwm config <pwm_dev_num> <channel> <period_ns> <duty_ns> - config PWM\n"
-	   "pwm enable <pwm_dev_num> <channel> - enable PWM output\n"
-	   "pwm disable <pwm_dev_num> <channel> - disable PWM output\n"
-	   "Note: All input values are in decimal");
+U_BOOT_CMD_NOOPTS(
+	pwm, 6, 0, do_pwm,
+	"control pwm channels",
+	"invert <pwm_dev_num> <channel> <polarity> - invert polarity\n"
+	"pwm config <pwm_dev_num> <channel> <period_ns> <duty_ns> - config PWM\n"
+	"pwm enable <pwm_dev_num> <channel> - enable PWM output\n"
+	"pwm disable <pwm_dev_num> <channel> - disable PWM output\n"
+	"Note: All input values are in decimal");
