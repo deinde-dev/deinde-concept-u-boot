@@ -205,6 +205,25 @@ static int setexpr_test_bad_op(struct unit_test_state *uts)
 }
 SETEXPR_TEST(setexpr_test_bad_op, UTF_CONSOLE);
 
+/* Test 'setexpr' command with a divisor of zero */
+static int setexpr_test_div_zero(struct unit_test_state *uts)
+{
+	ut_assertok(env_set("fred", "x"));
+
+	ut_asserteq(1, run_command("setexpr fred 5 / 0", 0));
+	ut_assert_nextline("divide by zero");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("setexpr fred 5 % 0", 0));
+	ut_assert_nextline("divide by zero");
+	ut_assert_console_end();
+
+	ut_asserteq_str("x", env_get("fred"));
+
+	return 0;
+}
+SETEXPR_TEST(setexpr_test_div_zero, UTF_CONSOLE);
+
 /* Test the argument counts which make 'setexpr' show its usage message */
 static int setexpr_test_usage(struct unit_test_state *uts)
 {

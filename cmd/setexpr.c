@@ -497,6 +497,11 @@ static int do_setexpr(struct cmd_tbl *cmdtp, int flag, int argc,
 		ulong a = aval.ival;
 		ulong b = bval.ival;
 
+		if (!b && (argv[3][0] == '/' || argv[3][0] == '%')) {
+			printf("divide by zero\n");
+			return 1;
+		}
+
 		switch (argv[3][0]) {
 		case '|':
 			value = a | b;
