@@ -1218,20 +1218,20 @@ config BMP
 	  images. It is primarily used on Windows devices.
 
 config VIDEO_BMP_GZIP
-	bool "Gzip compressed BMP image support"
+	bool "Gzip compressed image support"
 	select GZIP
 	help
-	  If this option is set, additionally to standard BMP
-	  images, gzipped BMP images can be displayed via the
-	  splashscreen support or the bmp command.
+	  If this option is set, images compressed with gzip can be drawn
+	  wherever an image can, e.g. with the bmp command, as a splash
+	  screen or in a menu. This works for every image format.
 
 config VIDEO_LOGO_MAX_SIZE
-	hex "Maximum size of the bitmap logo in bytes"
+	hex "Maximum size of an image in bytes"
 	default 0x100000
 	help
-	  Sets the maximum uncompressed size of the logo. This is needed when
-	  decompressing a BMP file using the gzip algorithm, since it cannot
-	  read the size from the bitmap header.
+	  Sets the maximum uncompressed size of an image compressed with
+	  gzip. A buffer of this size is used to decompress it, since its size
+	  cannot be known in advance.
 
 config VIDEO_BMP_RLE8
 	bool "Run length encoded BMP image (RLE8) support"
@@ -1441,17 +1441,16 @@ config SPL_VIDEO_BMP_GZIP
 	bool "Gzip compressed BMP image support at SPL"
 	depends on SPL_SPLASH_SCREEN || SPL_BMP
 	help
-	  If this option is set, additionally to standard BMP
-	  images, gzipped BMP images can be displayed via the
-	  splashscreen supportat SPL stage.
+	  If this option is set, images compressed with gzip can be drawn in
+	  SPL, e.g. as a splash screen. This works for every image format.
 
 config SPL_VIDEO_LOGO_MAX_SIZE
-	hex "Maximum size of the bitmap logo in bytes at SPL"
+	hex "Maximum size of an image in bytes at SPL"
 	default 0x100000
 	help
-	  Sets the maximum uncompressed size of the logo. This is needed when
-	  decompressing a BMP file using the gzip algorithm, since it cannot
-	  read the size from the bitmap header.
+	  Sets the maximum uncompressed size of an image compressed with
+	  gzip in SPL. A buffer of this size is used to decompress it, since
+	  its size cannot be known in advance.
 
 config SPL_VIDEO_BMP_RLE8
 	bool "Run length encoded BMP image (RLE8) support at SPL"
