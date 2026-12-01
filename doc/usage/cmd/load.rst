@@ -150,6 +150,7 @@ See also
 * :doc:`size<size>` for finding a file's size without reading it
 * :doc:`cat<cat>` for printing a file instead of reading it into memory
 * :doc:`iminfo<iminfo>` for checking an image once it has been loaded
+* :doc:`source<source>` for running a script image once it has been loaded
 * :doc:`go<go>` for starting an application once it has been loaded
 * :doc:`bmp<bmp>` for showing a BMP image once it has been loaded
 * :doc:`fpga<fpga>` for configuring an FPGA from a bitstream read in this way

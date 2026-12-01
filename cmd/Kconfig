@@ -2166,6 +2166,7 @@ config CMD_ITEST
 config CMD_SOURCE
 	bool "source"
 	default y
+	select GETOPT
 	help
 	  Run script from memory
 

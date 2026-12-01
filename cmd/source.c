@@ -19,6 +19,7 @@
 #include <dm.h>
 #include <file.h>
 #include <fs_common.h>
+#include <getopt.h>
 #include <image.h>
 #include <log.h>
 #include <malloc.h>
@@ -48,10 +49,8 @@ static int source_vfs_file(const char *path)
 	int ret;
 
 	ret = vfs_open_file(path, DIR_O_RDONLY, &fil);
-	if (ret) {
-		printf("## Cannot find script '%s'\n", path);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "## Cannot find script '%s'\n", path);
 
 	uc_priv = dev_get_uclass_priv(fil);
 	buf = malloc(uc_priv->size + 1);
@@ -64,8 +63,7 @@ static int source_vfs_file(const char *path)
 	file_close(fil);
 	if (actual < 0) {
 		free(buf);
-		printf("## Cannot read script '%s'\n", path);
-		return CMD_RET_FAILURE;
+		return cmd_fail(actual, "## Cannot read script '%s'\n", path);
 	}
 
 	buf[actual] = '\0';
@@ -91,9 +89,10 @@ static bool is_vfs_path(const char *arg)
 }
 #endif
 
-static int do_source(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_source(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr;
 	int rcode;
 	const char *fit_uname = NULL, *confname = NULL;
@@ -141,7 +140,7 @@ U_BOOT_LONGHELP(source,
 #endif
 	);
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	source, 2, 0,	do_source,
 	"run script from memory", source_help_text
 );

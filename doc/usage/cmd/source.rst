@@ -13,6 +13,7 @@ Synopsis
 ::
 
     source [<addr>][:[<image>]|#[<config>]]
+    source <path>
 
 Description
 -----------
@@ -24,7 +25,7 @@ Two formats for script files exist:
 * legacy U-Boot image format
 * Flat Image Tree (FIT)
 
-The benefit of the FIT images is that they can be signed and verifed as
+The benefit of the FIT images is that they can be signed and verified as
 described in :doc:`../fit/signature`.
 
 Both formats can be created with the mkimage tool.
@@ -42,6 +43,15 @@ config
 
 If both *image* and *config* are omitted, the default configuration is used, or
 if no configuration is defined, the default image.
+
+path
+    file to execute, in the virtual filesystem. The argument is read as a path
+    only if it contains a slash, so a file in the root directory must be given
+    as */boot.txt* rather than as *boot.txt*.
+
+A file named by *path* may be in either of the two image formats, or it may be
+a plain list of commands, one per line, with no image header at all. This form
+needs CONFIG_VFS.
 
 Examples
 --------
@@ -95,7 +105,7 @@ The FIT image file (boot.itb) is created with:
 
     mkimage -f source.its boot.itb
 
-In U-Boot the script can be loaded and execute like this
+In U-Boot the script can be loaded and executed like this
 
 .. code-block::
 
@@ -158,13 +168,13 @@ a text file. Let's use this example text file (boot.txt):
     echo Hello from a script
     echo -------------------
 
-The boot scripts (boot.scr) is created with:
+The boot script (boot.scr) is created with:
 
 .. code-block:: bash
 
     mkimage -T script -n 'Test script' -d boot.txt boot.scr
 
-The script can be execute in U-Boot like this:
+The script can be executed in U-Boot like this:
 
 .. code-block::
 
@@ -180,17 +190,48 @@ The script can be execute in U-Boot like this:
     -------------------
     =>
 
+Script in a file
+''''''''''''''''
+
+Where the virtual filesystem is available the script can be run from a file,
+without loading it into memory first. The text file above needs no image
+header:
+
+.. code-block::
+
+    => mount hostfs /host
+    => source /host/boot.txt
+    ## Executing script from '/host/boot.txt'
+    Hello from a script
+    -------------------
+    => source /host/nosuch.txt
+    ## Executing script from '/host/nosuch.txt'
+    ## Cannot find script '/host/nosuch.txt'
+    =>
+
+Return value
+------------
+
+The return value $? is the status of the last command executed from the
+script, so it is 0 where that command succeeds. It is 1 where the script
+cannot be found or read, where the image is not a script, or where the last
+command of the script fails.
+
 Configuration
 -------------
 
 The source command is only available if CONFIG_CMD_SOURCE=y.
-The FIT image file format requires CONFIG_FIT=y.#
+The FIT image file format requires CONFIG_FIT=y.
 The legacy U-Boot image file format requires CONFIG_LEGACY_IMAGE_FORMAT=y.
 On hardened systems support for the legacy U-Boot image format should be
 disabled as these images cannot be signed and verified.
+Running a script from a path requires CONFIG_VFS=y.
 
 See also
 --------
 
 * :doc:`run<run>` for running a script held in an environment variable
 * :doc:`exit<exit>` for leaving a script before its end
+* :doc:`load<load>` for reading a script image into memory
+* :doc:`mount<mount>` for making a filesystem visible in the virtual
+  filesystem, so that a script in it can be named by path
