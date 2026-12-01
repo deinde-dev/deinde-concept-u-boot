@@ -54,7 +54,7 @@ static int arg_set_str(void *p, struct expr_arg *argp)
 	len = strnlen((char *)p, SZ_64K) + 1;
 	str = malloc(len);
 	if (!str) {
-		printf("Out of memory\n");
+		cmd_err("Out of memory\n");
 		return -ENOMEM;
 	}
 	memcpy(str, p, len);
@@ -180,7 +180,7 @@ static char *substitute(char *string, int *slen, int ssize,
 
 	/* make sure replacement matches */
 	if (*slen + nlen - olen > ssize) {
-		printf("## error: substitution buffer overflow\n");
+		cmd_err("## error: substitution buffer overflow\n");
 		return NULL;
 	}
 
@@ -205,6 +205,12 @@ static char *substitute(char *string, int *slen, int ssize,
 	return p + nlen;
 }
 
+/* Messages for the two buffers which a substitution can overflow */
+#define PATBUF_OVERFLOW \
+	"## error: pattern buffer overflow: have %d, need %d\n"
+#define SUBST_OVERFLOW \
+	"## error: subst buffer overflow: have %d, need %d\n"
+
 int setexpr_regex_sub(char *data, uint data_size, char *nbuf, uint nbuf_size,
 		      const char *r, const char *s, bool global)
 {
@@ -212,10 +218,9 @@ int setexpr_regex_sub(char *data, uint data_size, char *nbuf, uint nbuf_size,
 	char *datap = data;
 	int res, len, nlen, loop;
 
-	if (slre_compile(&slre, r) == 0) {
-		printf("Error compiling regex: %s\n", slre.err_str);
-		return 1;
-	}
+	if (slre_compile(&slre, r) == 0)
+		return cmd_fail(0, "Error compiling regex: %s\n",
+				slre.err_str);
 
 	len = strlen(data);
 	for (loop = 0;; loop++) {
@@ -253,11 +258,9 @@ int setexpr_regex_sub(char *data, uint data_size, char *nbuf, uint nbuf_size,
 		olen = caps[0].len;
 		nlen = strlen(s);
 
-		if (nlen + 1 >= nbuf_size) {
-			printf("## error: pattern buffer overflow: have %d, need %d\n",
-			       nbuf_size, nlen + 1);
-			return 1;
-		}
+		if (nlen + 1 >= nbuf_size)
+			return cmd_fail(0, PATBUF_OVERFLOW, nbuf_size,
+					nlen + 1);
 		strcpy(nbuf, s);
 
 		debug("## SUBST(1) ## %s\n", nbuf);
@@ -349,17 +352,16 @@ static int regex_sub_var(const char *name, const char *r, const char *s,
 	if (!name)
 		return 1;
 
-	if (slre_compile(&slre, r) == 0) {
-		printf("Error compiling regex: %s\n", slre.err_str);
-		return 1;
-	}
+	if (slre_compile(&slre, r) == 0)
+		return cmd_fail(0, "Error compiling regex: %s\n",
+				slre.err_str);
 
 	if (!t) {
 		value = env_get(name);
-		if (!value) {
-			printf("## Error: variable \"%s\" not defined\n", name);
-			return 1;
-		}
+		if (!value)
+			return cmd_fail(0,
+					"## Error: variable \"%s\" not defined\n",
+					name);
 		t = value;
 	}
 
@@ -368,11 +370,8 @@ static int regex_sub_var(const char *name, const char *r, const char *s,
 	      global);
 
 	len = strlen(t);
-	if (len + 1 > SLRE_BUFSZ) {
-		printf("## error: subst buffer overflow: have %d, need %d\n",
-		       SLRE_BUFSZ, len + 1);
-		return 1;
-	}
+	if (len + 1 > SLRE_BUFSZ)
+		return cmd_fail(0, SUBST_OVERFLOW, SLRE_BUFSZ, len + 1);
 
 	strcpy(data, t);
 
@@ -479,30 +478,26 @@ static int do_setexpr(struct getopt_state *gs)
 			len = strlen(aval.sval) + strlen(bval.sval) + 1;
 			str = malloc(len);
 			if (!str) {
-				printf("Out of memory\n");
-				ret = CMD_RET_FAILURE;
+				ret = cmd_fail(-ENOMEM, "Out of memory\n");
 			} else {
 				/* These were copied out and checked earlier */
 				strcpy(str, aval.sval);
 				strcat(str, bval.sval);
 				ret = env_set(argv[1], str);
 				if (ret)
-					printf("Could not set var\n");
+					cmd_err("Could not set var\n");
 				free(str);
 			}
 			break;
 		default:
-			printf("invalid op\n");
-			ret = 1;
+			ret = cmd_fail(0, "invalid op\n");
 		}
 	} else {
 		ulong a = aval.ival;
 		ulong b = bval.ival;
 
-		if (!b && (argv[3][0] == '/' || argv[3][0] == '%')) {
-			printf("divide by zero\n");
-			return 1;
-		}
+		if (!b && (argv[3][0] == '/' || argv[3][0] == '%'))
+			return cmd_fail(0, "divide by zero\n");
 
 		switch (argv[3][0]) {
 		case '|':
@@ -530,8 +525,7 @@ static int do_setexpr(struct getopt_state *gs)
 			value = a % b;
 			break;
 		default:
-			printf("invalid op\n");
-			return 1;
+			return cmd_fail(0, "invalid op\n");
 		}
 
 		env_set_hex(argv[1], value);
