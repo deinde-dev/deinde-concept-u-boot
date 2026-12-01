@@ -151,3 +151,4 @@ See also
   relative
 * :doc:`fs<fs>` for mounting, unmounting, listing and copying under a
   single command
+* :doc:`source<source>` for running a script held in a file of one
