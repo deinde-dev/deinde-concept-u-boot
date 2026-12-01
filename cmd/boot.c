@@ -59,8 +59,20 @@ U_BOOT_CMD_NOOPTS(
 
 #endif
 
-U_BOOT_CMD(
-	reset, 2, 0,	do_reset,
+/*
+ * do_reset() keeps the classic signature: each architecture provides one,
+ * code all over the tree calls it to bring the board down, and it is in the
+ * jump table which standalone applications use. So the command is a wrapper
+ * which hands the arguments over, leaving the level specifier to be read by
+ * whichever implementation the board builds.
+ */
+static int do_reset_cmd(struct getopt_state *gs)
+{
+	return do_reset(NULL, gs->cmd_flag, gs->argc, gs->argv);
+}
+
+U_BOOT_CMD_GETOPT(
+	reset, 2, 0,	do_reset_cmd,
 	"Perform RESET of the CPU",
 	"- cold boot without level specifier\n"
 	"reset -h - hotreset if implemented\n"
