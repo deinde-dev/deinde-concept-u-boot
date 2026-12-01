@@ -249,6 +249,16 @@ static int setexpr_test_usage(struct unit_test_state *uts)
 		ut_assertok(check_usage(uts));
 	}
 
+	/*
+	 * the command has no options, so one is refused before it runs,
+	 * rather than naming the variable to set
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("setexpr -x 1 + 2", 0));
+		ut_assertok(check_usage(uts));
+		ut_assertnull(env_get("-x"));
+	}
+
 	return 0;
 }
 SETEXPR_TEST(setexpr_test_usage, UTF_CONSOLE);

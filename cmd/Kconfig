@@ -2170,6 +2170,7 @@ config CMD_SOURCE
 config CMD_SETEXPR
 	bool "setexpr"
 	default y
+	select GETOPT
 	help
 	  Evaluate boolean and math expressions and store the result in an env
 	  variable.

@@ -12,6 +12,7 @@
 #include <command.h>
 #include <ctype.h>
 #include <env.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -386,9 +387,10 @@ static int regex_sub_var(const char *name, const char *r, const char *s,
 }
 #endif
 
-static int do_setexpr(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_setexpr(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct expr_arg aval, bval;
 	ulong value;
 	int ret = 0;
@@ -543,7 +545,7 @@ static int do_setexpr(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	setexpr, 8, 0, do_setexpr,
 	"set environment variable as the result of eval expression",
 	"[.b, .w, .l, .s] name [*]value1 <op> [*]value2\n"
