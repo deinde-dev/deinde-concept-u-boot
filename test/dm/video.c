@@ -699,13 +699,13 @@ static int dm_test_video_bmp8(struct unit_test_state *uts)
 DM_TEST(dm_test_video_bmp8, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /*
- * A crafted RLE8 bitmap whose decode cursor is driven outside the
- * framebuffer. Two End-Of-Line escapes move the cursor a full framebuffer
- * below priv->fb while the scanline index y stays in range, then an
- * unencoded run attempts to write there. The geometry (1366x3, 8bpp on the
- * 16bpp sandbox display) makes the underflow happen after exactly two EOL
- * escapes. video_bmp_display() must reject the image rather than write out
- * of bounds.
+ * An RLE8 bitmap which once drove the decode cursor outside the framebuffer.
+ * Two End-Of-Line escapes moved the cursor a full framebuffer below priv->fb
+ * while the scanline index y stayed in range, then an unencoded run wrote
+ * there. The geometry (1366x3, 8bpp on the 16bpp sandbox display) made the
+ * underflow happen after exactly two EOL escapes. The image is valid, so
+ * video_bmp_display() must draw its three pixels in the top row, within the
+ * framebuffer.
  */
 static const u8 rle8_oob_bmp[] = {
 	'B', 'M',			/* signature */
@@ -732,7 +732,7 @@ static const u8 rle8_oob_bmp[] = {
 	0x00, 0x01,			/* end of bitmap */
 };
 
-/* A crafted RLE8 image must be rejected, not written out of bounds */
+/* A crafted RLE8 image must be drawn within the framebuffer */
 static int dm_test_video_bmp_rle8_oob(struct unit_test_state *uts)
 {
 	struct udevice *dev;
@@ -742,11 +742,79 @@ static int dm_test_video_bmp_rle8_oob(struct unit_test_state *uts)
 	bmp = map_sysmem(0, 0);
 	memcpy(bmp, rle8_oob_bmp, sizeof(rle8_oob_bmp));
 
-	ut_asserteq(-EINVAL, video_bmp_display(dev, 0, 0, 0, false));
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_assertok(video_check_copy_fb(uts, dev));
 
 	return 0;
 }
 DM_TEST(dm_test_video_bmp_rle8_oob, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* A 2x3 RLE8 bitmap with one white pixel in each row, which uses a delta */
+static const u8 rle8_delta_bmp[] = {
+	'B', 'M',			/* signature */
+	0x4c, 0x00, 0x00, 0x00,		/* file size (76) */
+	0x00, 0x00, 0x00, 0x00,		/* reserved */
+	0x3e, 0x00, 0x00, 0x00,		/* data offset (62) */
+	0x28, 0x00, 0x00, 0x00,		/* info header size (40) */
+	0x02, 0x00, 0x00, 0x00,		/* width (2) */
+	0x03, 0x00, 0x00, 0x00,		/* height (3) */
+	0x01, 0x00,			/* planes */
+	0x08, 0x00,			/* bit count (8) */
+	0x01, 0x00, 0x00, 0x00,		/* compression (BI_RLE8) */
+	0x0e, 0x00, 0x00, 0x00,		/* image size */
+	0x00, 0x00, 0x00, 0x00,		/* x pixels per m */
+	0x00, 0x00, 0x00, 0x00,		/* y pixels per m */
+	0x02, 0x00, 0x00, 0x00,		/* colours used */
+	0x00, 0x00, 0x00, 0x00,		/* colours important */
+	0x00, 0x00, 0x00, 0x00,		/* palette entry 0: black */
+	0xff, 0xff, 0xff, 0x00,		/* palette entry 1: white */
+	0x01, 0x01,			/* bottom row: one white pixel */
+	0x00, 0x02, 0x00, 0x01,		/* delta of one row up */
+	0x01, 0x01,			/* middle row: white in column 1 */
+	0x00, 0x00,			/* end of line */
+	0x01, 0x01,			/* top row: one white pixel */
+	0x00, 0x01,			/* end of bitmap */
+};
+
+/* Read a pixel from a 16bpp display */
+static uint get_pix16(struct video_priv *priv, int x, int y)
+{
+	return *(u16 *)(priv->fb + y * priv->line_length + x * 2);
+}
+
+/* Test that RLE8 escapes move to the right place */
+static int dm_test_video_bmp_rle8_pos(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	int y;
+
+	ut_assertok(video_get_nologo(uts, &dev));
+	priv = dev_get_uclass_priv(dev);
+	memcpy(map_sysmem(0, 0), rle8_delta_bmp, sizeof(rle8_delta_bmp));
+
+	/* pixels which the image does not set stay black */
+	ut_assertok(video_fill(dev, 0));
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xffff, get_pix16(priv, 0, 0));
+	ut_asserteq(0, get_pix16(priv, 1, 0));
+	ut_asserteq(0, get_pix16(priv, 0, 1));
+	ut_asserteq(0xffff, get_pix16(priv, 1, 1));
+	ut_asserteq(0xffff, get_pix16(priv, 0, 2));
+	ut_asserteq(0, get_pix16(priv, 1, 2));
+
+	/* cut off at the bottom, so the bottom row is not drawn */
+	ut_assertok(video_fill(dev, 0));
+	y = priv->ysize - 2;
+	ut_assertok(video_bmp_display(dev, 0, 0, y, false));
+	ut_asserteq(0xffff, get_pix16(priv, 0, y));
+	ut_asserteq(0, get_pix16(priv, 0, y + 1));
+	ut_asserteq(0xffff, get_pix16(priv, 1, y + 1));
+	ut_assertok(video_check_copy_fb(uts, dev));
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp_rle8_pos, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test drawing a bitmap file on a 16bpp display */
 static int dm_test_video_bmp16(struct unit_test_state *uts)

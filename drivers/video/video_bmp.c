@@ -143,17 +143,31 @@ static void draw_encoded_bitmap(u8 **fbp, uint bpix, enum video_format eformat,
 	*fbp = fb;
 }
 
+/**
+ * rle8_pos() - Get the frame-buffer address of a pixel
+ *
+ * @priv: Private data of the video device
+ * @x: Column on the display
+ * @y: Row on the display
+ * @bytes_per_pixel: Bytes in each pixel of the display
+ * Return: address of the pixel
+ */
+static uchar *rle8_pos(struct video_priv *priv, int x, int y,
+		       uint bytes_per_pixel)
+{
+	return priv->fb + y * priv->line_length + x * bytes_per_pixel;
+}
+
 static int video_display_rle8_bitmap(struct udevice *dev,
 				     struct bmp_image *bmp, uint bpix,
 				     struct bmp_color_table_entry *palette,
-				     uchar *fb, int x_off, int y_off,
-				     ulong width, ulong height, bool alpha,
-				     u32 acolour)
+				     int x_off, int y_off, ulong width,
+				     ulong height, bool alpha, u32 acolour)
 {
 	struct video_priv *priv = dev_get_uclass_priv(dev);
 	uchar *fb_start = priv->fb;
 	uchar *fb_end = (uchar *)priv->fb + priv->fb_size;
-	uchar *bmap;
+	uchar *bmap, *fb;
 	ulong cnt, runlen;
 	int x, y;
 	int decode = 1;
@@ -163,8 +177,13 @@ static int video_display_rle8_bitmap(struct udevice *dev,
 	debug("%s\n", __func__);
 	bmap = (uchar *)bmp + get_unaligned_le32(&bmp->header.data_offset);
 
+	/*
+	 * The rows go from the bottom of the image up. Any which are below the
+	 * display, i.e. not within @height, are skipped.
+	 */
 	x = 0;
-	y = height - 1;
+	y = get_unaligned_le32(&bmp->header.height) - 1;
+	fb = rle8_pos(priv, x_off, y + y_off, bytes_per_pixel);
 
 	while (decode) {
 		if (bmap[0] == BMP_RLE8_ESCAPE) {
@@ -174,8 +193,8 @@ static int video_display_rle8_bitmap(struct udevice *dev,
 				bmap += 2;
 				x = 0;
 				y--;
-				fb -= width * bytes_per_pixel +
-					priv->line_length;
+				fb = rle8_pos(priv, x_off, y + y_off,
+					      bytes_per_pixel);
 				break;
 			case BMP_RLE8_EOBMP:
 				/* end of bitmap */
@@ -185,9 +204,8 @@ static int video_display_rle8_bitmap(struct udevice *dev,
 				/* delta run */
 				x += bmap[2];
 				y -= bmap[3];
-				fb = (uchar *)(priv->fb +
-					(y + y_off - 1) * priv->line_length +
-					(x + x_off) * bytes_per_pixel);
+				fb = rle8_pos(priv, x + x_off, y + y_off,
+					      bytes_per_pixel);
 				bmap += 4;
 				break;
 			default:
@@ -208,16 +226,16 @@ static int video_display_rle8_bitmap(struct udevice *dev,
 							bmap, palette, cnt,
 							alpha, acolour);
 					}
-					x += runlen;
 				}
+				x += runlen;
 				bmap += runlen;
 				if (runlen & 1)
 					bmap++;
 			}
 		} else {
 			/* encoded run */
+			runlen = bmap[0];
 			if (y < height) {
-				runlen = bmap[0];
 				if (x < width) {
 					/* aggregate the same code */
 					while (bmap[0] == 0xff &&
@@ -238,8 +256,8 @@ static int video_display_rle8_bitmap(struct udevice *dev,
 							    cnt, alpha,
 							    acolour);
 				}
-				x += runlen;
 			}
+			x += runlen;
 			bmap += 2;
 		}
 	}
@@ -384,7 +402,7 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 			debug("compressed %d %d\n", compression, BMP_BI_RLE8);
 			if (compression == BMP_BI_RLE8) {
 				ret = video_display_rle8_bitmap(dev, bmp, bpix,
-								palette, fb, x, y,
+								palette, x, y,
 								width, height,
 								alpha, acolour);
 				if (ret)
