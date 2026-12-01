@@ -49,10 +49,8 @@ static int source_vfs_file(const char *path)
 	int ret;
 
 	ret = vfs_open_file(path, DIR_O_RDONLY, &fil);
-	if (ret) {
-		printf("## Cannot find script '%s'\n", path);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "## Cannot find script '%s'\n", path);
 
 	uc_priv = dev_get_uclass_priv(fil);
 	buf = malloc(uc_priv->size + 1);
@@ -65,8 +63,7 @@ static int source_vfs_file(const char *path)
 	file_close(fil);
 	if (actual < 0) {
 		free(buf);
-		printf("## Cannot read script '%s'\n", path);
-		return CMD_RET_FAILURE;
+		return cmd_fail(actual, "## Cannot read script '%s'\n", path);
 	}
 
 	buf[actual] = '\0';
