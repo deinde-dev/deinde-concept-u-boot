@@ -56,6 +56,24 @@ static int cmd_test_reset_opt(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_reset_opt, UTF_CONSOLE);
 
+/* Test that an argument which is not a level specifier is refused */
+static int cmd_test_reset_arg_check(struct unit_test_state *uts)
+{
+	/*
+	 * without the check the command resets the board, which would end the
+	 * test run
+	 */
+	if (!IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		return -EAGAIN;
+
+	/* a missing dash is a mistake, not a request for a cold reset */
+	ut_asserteq(1, run_command("reset w", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_reset_arg_check, UTF_CONSOLE);
+
 /* Test that more than one argument shows the usage message */
 static int cmd_test_reset_args(struct unit_test_state *uts)
 {

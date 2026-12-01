@@ -75,6 +75,10 @@ which CONFIG_SYSRESET_CMD_RESET provides. Where an architecture provides
 do_reset() of its own the specifier is ignored and the board does the only
 reset that code knows how to do.
 
+With CONFIG_CMD_ARG_CHECK enabled an argument which is not a level
+specifier shows the usage message, so a missing dash does not turn into a
+cold reset. Without it such an argument is ignored, as it always has been.
+
 Return value
 ------------
 

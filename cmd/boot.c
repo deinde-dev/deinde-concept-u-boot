@@ -68,6 +68,14 @@ U_BOOT_CMD_NOOPTS(
  */
 static int do_reset_cmd(struct getopt_state *gs)
 {
+	/*
+	 * An argument which is not a level specifier is ignored, so 'reset w'
+	 * does a cold reset where the user asked for a warm one
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc == 2 &&
+	    *gs->argv[1] != '-')
+		return CMD_RET_USAGE;
+
 	return do_reset(NULL, gs->cmd_flag, gs->argc, gs->argv);
 }
 
