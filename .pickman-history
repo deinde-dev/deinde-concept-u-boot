@@ -110643,3 +110643,96 @@ The branch is ready to push and I haven't merged it anywhere.
 
 ---
 
+## 2026-12-01: us/next
+
+Branch: cherry-6201222134cd
+
+Commits:
+- 6201222134cd lzma: Update LZMA SDK code from 25.01 to 26.05
+- d5aa20e268bd misc: Provide stubs when MISC is disabled
+- 0359eebb0875 mtd: spi-nor: move SFDP logic out of the core
+- e98f01858a9b mtd: spi-nor: import manufacturer driver concept from Linux
+- 556d6c72ade7 mtd: spi-nor: move flash info entries to manufacturer drivers
+- 6136d01535fd mtd: spi-nor: move fixups to manufacturer drivers
+- a821b0b2697f mtd: spi-nor: remove page_size from struct flash_info
+- e6fa1282975a Merge patch series "mtd: spi-nor: split SFDP, ID database, and fixups"
+
+### Conversation log
+The first two commits are picked and the first builds cleanly. Now I'm checking split-check's change to commit 2: it added MISC to scripts/conf_nospl.
+
+Split-check put MISC in conf_nospl, but in this tree MISC is declared 'phases all'. That could force MISC off in SPL, so I'm checking how splitcfg decided this.
+
+Commit 2 builds. Next is the first spi-nor commit, which is a larger refactor.
+
+The conflict is one large block: our side keeps the SFDP code that upstream deletes. Before deleting it, I'll check whether ci/master changed that code in ways upstream's new sfdp.c lacks.
+
+Our side matches what upstream removes, apart from the already-converted #if line. I'll drop the block and check the whitespace around it.
+
+That looks right. Now I'll commit and compare the patch with the original.
+
+The patch matches the original apart from the converted macro. Next I'll run split-check and the build.
+
+Commit 3 builds. Moving on to the manufacturer-driver commit.
+
+Commit 4 builds. Next: moving the flash info entries to manufacturer drivers, which is likely to conflict with ID additions in ci/master.
+
+spi-nor-ids.c conflicts. I'll compare ci/master's ID table with upstream's pre-move version, so that any entries only in ci/master get carried into the new manufacturer files.
+
+Upstream put it in winbond.c straight after w77q51nw, so I'll do the same. Now the remaining part of spi-nor-ids.c:
+
+I'll take upstream's spi-nor-ids.c and add the w77t51nw entry to winbond.c.
+
+Differences from us/next's winbond.c come from later commits in the series. Next I'll compare the patch with the original.
+
+Commit 5 builds. Next: moving the fixups to manufacturer drivers.
+
+sf_internal.h is simple: take upstream's lines with IS_ENABLED(). In spi-nor-core.c there are two large blocks on our side, which I'll compare with the code upstream removes.
+
+Both blocks match what upstream removes, apart from macro conversions. I'll drop them and compare the resulting file with upstream's.
+
+Apart from ci/master's existing differences, the result matches upstream. The code moved into the manufacturer files only differed by macros, which split-check will convert. Continuing:
+
+Split-check added SPI_FLASH_MT35XU to conf_nospl. I'll check how this tree defines it and how the old core code tested it.
+
+Commit 6 builds. Next: removing page_size from struct flash_info.
+
+Commit 7 builds. Picking the merge with -m 1 conflicts, since it reapplies the whole series diff on top of the picked commits. Let me look.
+
+The conflicts all come from content the earlier picks already applied (macro forms differ). I'll confirm the merge adds nothing beyond the series, then keep our side.
+
+The merge only brings in the spi-nor series, which is already applied, so I'll keep our side everywhere and record it as an empty commit.
+
+It reported "nothing to commit", so I'll check the cherry-pick state.
+
+With --no-edit, git kept the "# Conflicts:" comment lines in the message. I'll remove them and add a note.
+
+SPL_SPI_FLASH_TINY defaults to y, so most SPL boards with SPI flash cover the tiny path.
+
+All 8 commits are on `cherry-6201222134cd` and the final sandbox build passes with no warnings or errors. The tree is clean and the branch is ready to push.
+
+I also built 10 boards that use this SPI-NOR code (TI R5 SPL, Zynq/ZynqMP, rk3399, sama5d2, stratix10, imx95, sandbox_spl). All built; the only warnings were missing firmware blobs and devicetree compiler messages, nothing from these changes.
+
+| Commit | Result |
+|---|---|
+| d2389a57a46b lzma: Update LZMA SDK code from 25.01 to 26.05 | clean, same stats |
+| 9c52cd52b537 misc: Provide stubs when MISC is disabled | macro converted; one split-check change dropped (below) |
+| 263fb3c6406c mtd: spi-nor: move SFDP logic out of the core | conflict resolved, macros converted |
+| 1f538bf19c4f mtd: spi-nor: import manufacturer driver concept from Linux | clean, macros converted |
+| 7860f7f1fb21 mtd: spi-nor: move flash info entries to manufacturer drivers | conflict resolved, macros converted |
+| b43f3afc10d8 mtd: spi-nor: move fixups to manufacturer drivers | conflicts resolved; one split-check change dropped (below) |
+| 6960f3b223d4 mtd: spi-nor: remove page_size from struct flash_info | clean, macros converted |
+| 357727210615 Merge patch series "mtd: spi-nor: split SFDP, ID database, and fixups" | empty commit, kept |
+
+**Fix-ups (each has a `[pickman]` note in its commit message):**
+- **SFDP and fixup moves:** the conflicts were large blocks that upstream deletes from `spi-nor-core.c`. Our copies matched upstream's apart from the macros already converted here, so I dropped them. The resulting file differs from upstream only where ci/master already differed.
+- **Flash info move:** ci/master has a `w77t51nw` entry in `spi-nor-ids.c` that upstream's version of this commit doesn't have. I moved it into `winbond.c` just after `w77q51nw`, matching where us/next has it.
+- **Merge commit:** git kept "# Conflicts:" comment lines in the message, so I removed them.
+
+**Two split-check changes I did not apply (please check you agree):**
+- **MISC:** split-check wanted to add MISC to `scripts/conf_nospl`, but MISC is already per-phase here (`phases all`), so `SPL_MISC` exists. split-check only looks for `config SPL_…` lines and missed it. The entry turned out to make no difference to am62x_evm_r5 SPL, but it's still wrong, so I left it out.
+- **SPI_FLASH_MT35XU:** upstream now keeps the MT35XU ID entry in every phase but makes its fixups U-Boot-proper-only, which may be an upstream regression. Adding it to `conf_nospl`, as split-check wanted, would also remove the ID entry from SPL. SPL would then fail to detect the flash on boards like j721e/j721s2/j784s4 R5, which enable MT35XU. So I left it out: the fixups stay in all phases, as they were here before the series.
+
+**Deltas:** none are concerning. After resolution, every patch matches its original except for the macro conversions and the moved `w77t51nw` line.
+
+---
+
