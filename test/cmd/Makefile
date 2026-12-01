@@ -224,6 +224,7 @@ obj-y += sb.o
 obj-$(CONFIG_CMD_SCP03) += scp03.o
 obj-$(CONFIG_CMD_SCSI) += scsi.o scsiboot.o
 obj-$(CONFIG_CMD_SETEXPR) += setexpr.o
+obj-$(CONFIG_CMD_SF) += sf.o
 obj-$(CONFIG_CMD_SMBIOS) += smbios.o
 ifdef CONFIG_SOUND_SANDBOX
 obj-$(CONFIG_CMD_SOUND) += sound.o
