@@ -95,5 +95,7 @@ See also
 * :doc:`md<md>` for looking at either region
 * :doc:`mw<mw>` for filling a region with a constant value instead of a copy
 * :doc:`base<base>` for the offset cp adds to both addresses
+* :doc:`loadm<loadm>` for copying an image and setting up an EFI boot device
+  for it
 * :doc:`fdt<fdt>` for working on a device tree, which is often copied to
   writable memory first
