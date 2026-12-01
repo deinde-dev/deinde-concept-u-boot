@@ -958,13 +958,14 @@ the next branch with ``-n``::
 
     ./tools/pickman/pickman poll us/main -n us/next
 
-While on main, the poll picks nothing past the -rc2 tag, so that next has
-everything picked so far once it merges -rc2. It then switches to next,
-starting from the position on main, as ``switch-source`` does. Once main has
-all of next, i.e. after the release, it switches back to main, starting from
-the position on next. Each switch is logged and the database keeps the branch
-which the poll is on, so a restart carries on with that branch. Commits parked
-on one branch stay with it, so use ``parked`` with that branch to retry them.
+While on main, the poll picks nothing past the -rc2 tag. Once next has -rc2, it
+switches to next, starting from the position on main, as ``switch-source``
+does. Commits already picked from main, even those past -rc2, are skipped when
+they reach next. Once main has all of next, i.e. after the release, it switches
+back to main, starting from the position on next. Each switch is logged and the
+database keeps the branch which the poll is on, so a restart carries on with
+that branch. Commits parked on one branch stay with it, so use ``parked`` with
+that branch to retry them.
 
 Options for the poll command:
 
