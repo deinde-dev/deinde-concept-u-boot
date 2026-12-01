@@ -50,6 +50,8 @@ The return value is 1 (false) if the command is interrupted by CTRL+C.
 See also
 --------
 
+* :doc:`pause<pause>` for waiting until the user presses a key rather than
+  for a fixed time
 * :doc:`spawn<spawn>` for background jobs, which run while this command
   waits
 * :doc:`wait<wait>` for waiting until the background jobs have finished

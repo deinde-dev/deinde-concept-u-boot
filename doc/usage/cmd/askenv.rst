@@ -94,3 +94,4 @@ See also
   rather than replacing it
 * :doc:`printenv<printenv>` for showing the value which was entered
 * :doc:`setenv<setenv>` for setting a variable without prompting for it
+* :doc:`pause<pause>` for waiting for a single key without reading a value
