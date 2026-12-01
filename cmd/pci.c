@@ -17,6 +17,7 @@
 #include <command.h>
 #include <console.h>
 #include <dm.h>
+#include <getopt.h>
 #include <init.h>
 #include <asm/processor.h>
 #include <asm/io.h>
@@ -73,11 +74,11 @@ static int pci_bar_show(struct udevice *dev)
 	header_type &= 0x7f;
 
 	if (header_type == PCI_HEADER_TYPE_CARDBUS) {
-		printf("CardBus doesn't support BARs\n");
+		cmd_err("CardBus doesn't support BARs\n");
 		return -ENOSYS;
 	} else if (header_type != PCI_HEADER_TYPE_NORMAL &&
 		   header_type != PCI_HEADER_TYPE_BRIDGE) {
-		printf("unknown header type\n");
+		cmd_err("unknown header type\n");
 		return -ENOSYS;
 	}
 
@@ -250,7 +251,7 @@ static void pci_header_show(struct udevice *dev)
 		break;
 
 	default:
-		printf("unknown header\n");
+		cmd_err("unknown header\n");
 		break;
     }
 }
@@ -388,9 +389,10 @@ static int pci_cfg_display(struct udevice *dev, ulong addr,
 	return (rc);
 }
 
-static int pci_cfg_modify(struct udevice *dev, ulong addr, ulong size,
-			  ulong value, int incrflag)
+static int pci_cfg_modify(struct udevice *dev, ulong addr,
+			  enum pci_size_t size, ulong value, int incrflag)
 {
+	int byte_size = pci_byte_size(size);
 	ulong	i;
 	int	nbytes;
 	ulong val;
@@ -412,7 +414,7 @@ static int pci_cfg_modify(struct udevice *dev, ulong addr, ulong size,
 			 * location and move to next. "-" pressed will go back.
 			 */
 			if (incrflag)
-				addr += nbytes ? -size : size;
+				addr += nbytes ? -byte_size : byte_size;
 			nbytes = 1;
 			/* good enough to not time out */
 			bootretry_reset_cmd_timeout();
@@ -432,7 +434,7 @@ static int pci_cfg_modify(struct udevice *dev, ulong addr, ulong size,
 				bootretry_reset_cmd_timeout();
 				dm_pci_write_config(dev, addr, i, size);
 				if (incrflag)
-					addr += size;
+					addr += byte_size;
 			}
 		}
 	} while (nbytes && addr < 4096);
@@ -460,7 +462,7 @@ static void pci_show_regions(struct udevice *bus)
 	int i, j;
 
 	if (!hose) {
-		printf("Bus '%s' is not a PCI controller\n", bus->name);
+		cmd_err("Bus '%s' is not a PCI controller\n", bus->name);
 		return;
 	}
 
@@ -569,8 +571,10 @@ static int pci_show_intr(struct udevice *dev)
 	return 0;
 }
 
-static int do_pci(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_pci(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	ulong addr = 0, value = 0, cmd_size = 0;
 	enum pci_size_t size = PCI_SIZE_32;
 	struct udevice *dev, *bus;
@@ -648,10 +652,8 @@ static int do_pci(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			return 0;
 		}
 		ret = uclass_get_device_by_seq(UCLASS_PCI, busnum, &bus);
-		if (ret) {
-			printf("No such bus\n");
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret, "No such bus\n");
 		if (cmd == 'r')
 			pci_show_regions(bus);
 		else
@@ -660,10 +662,8 @@ static int do_pci(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	}
 
 	ret = dm_pci_bus_find_bdf(bdf, &dev);
-	if (ret) {
-		printf("No such device\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "No such device\n");
 
 	switch (argv[1][0]) {
 	case 'h':		/* header */
@@ -724,7 +724,7 @@ U_BOOT_LONGHELP(pci,
 	"pci write[.b, .w, .l] b.d.f address value\n"
 	"    - write to CFG address");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	pci,	5,	1,	do_pci,
 	"list and access PCI Configuration Space", pci_help_text
 );
