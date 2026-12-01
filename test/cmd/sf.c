@@ -360,6 +360,14 @@ static int cmd_test_sf_usage(struct unit_test_state *uts)
 	ut_assert_nextline("No SPI flash selected. Please run `sf probe'");
 	ut_assert_console_end();
 
+	/*
+	 * The command framework refuses an option before the command runs, so
+	 * one is not mistaken for a sub-command
+	 */
+	ut_asserteq(1, run_command("sf -x", 0));
+	ut_assert_nextline(USAGE_LINE);
+	console_record_reset();
+
 	return 0;
 }
 CMD_TEST(cmd_test_sf_usage, UTF_CONSOLE);

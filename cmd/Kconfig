@@ -1998,6 +1998,7 @@ config CMD_SF
 	bool "sf"
 	depends on DM_SPI_FLASH || SPI_FLASH
 	default y if DM_SPI_FLASH
+	select GETOPT
 	help
 	  SPI Flash support
 

@@ -9,6 +9,7 @@
 #include <display_options.h>
 #include <div64.h>
 #include <dm.h>
+#include <getopt.h>
 #include <log.h>
 #include <lmb.h>
 #include <malloc.h>
@@ -577,9 +578,10 @@ static int do_spi_flash_test(int argc, char *const argv[])
 	return 0;
 }
 
-static int do_spi_flash(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_spi_flash(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	const char *cmd;
 	int ret;
 
@@ -638,7 +640,7 @@ U_BOOT_LONGHELP(sf,
 #endif
 	);
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	sf,	5,	1,	do_spi_flash,
 	"SPI flash sub-system", sf_help_text
 );
