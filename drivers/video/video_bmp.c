@@ -424,9 +424,10 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 		if (IS_ENABLED(CONFIG_BMP_24BPP)) {
 			for (i = 0; i < height; ++i) {
 				for (j = 0; j < width; j++) {
-					u8 red = bmap[0];
+					/* stored as blue, green, red */
+					u8 blue = bmap[0];
 					u8 green = bmap[1];
-					u8 blue = bmap[2];
+					u8 red = bmap[2];
 					u32 pixel_color = (red << 16) |
 						(green << 8) | blue;
 
@@ -440,9 +441,9 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 					if (bpix == 16) {
 						/* 16bit 565RGB format */
 						*(u16 *)fb =
-							((blue >> 3) << 11) |
+							((red >> 3) << 11) |
 							((green >> 2) << 5) |
-							(red >> 3);
+							(blue >> 3);
 						fb += 2;
 					} else if (eformat == VIDEO_X2R10G10B10) {
 						u32 pix;
@@ -457,18 +458,18 @@ static int draw_bmp(struct udevice *dev, ulong bmp_image, int x, int y,
 					} else if (eformat == VIDEO_RGBA8888) {
 						u32 pix;
 
-						pix = red << 24U;
-						pix |= green << 16U;
-						pix |= blue << 8U;
-						pix |= 0xff;
+						pix = red;
+						pix |= green << 8U;
+						pix |= blue << 16U;
+						pix |= 0xffU << 24U;
 						*fb++ = pix & 0xff;
 						*fb++ = (pix >> 8) & 0xff;
 						*fb++ = (pix >> 16) & 0xff;
 						*fb++ = pix >> 24;
 					} else {
-						*fb++ = red;
-						*fb++ = green;
 						*fb++ = blue;
+						*fb++ = green;
+						*fb++ = red;
 						*fb++ = 0;
 					}
 				}

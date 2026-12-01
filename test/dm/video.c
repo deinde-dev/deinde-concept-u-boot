@@ -17,6 +17,8 @@
 #include <video_console.h>
 #include <asm/test.h>
 #include <asm/sdl.h>
+#include <asm/unaligned.h>
+#include <dm/device-internal.h>
 #include <dm/test.h>
 #include <dm/uclass-internal.h>
 #include <linux/delay.h>
@@ -817,6 +819,71 @@ static int dm_test_video_bmp24_32(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_video_bmp24_32, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* A 24-bit bitmap with one pixel: red 0xc0, green 0x60 and blue 0x10 */
+static const u8 bmp24_pixel[] = {
+	'B', 'M',			/* signature */
+	0x3a, 0x00, 0x00, 0x00,		/* file size (58) */
+	0x00, 0x00, 0x00, 0x00,		/* reserved */
+	0x36, 0x00, 0x00, 0x00,		/* data offset (54) */
+	0x28, 0x00, 0x00, 0x00,		/* info header size (40) */
+	0x01, 0x00, 0x00, 0x00,		/* width (1) */
+	0x01, 0x00, 0x00, 0x00,		/* height (1) */
+	0x01, 0x00,			/* planes */
+	0x18, 0x00,			/* bit count (24) */
+	0x00, 0x00, 0x00, 0x00,		/* compression (BI_RGB) */
+	0x04, 0x00, 0x00, 0x00,		/* image size */
+	0x00, 0x00, 0x00, 0x00,		/* x pixels per m */
+	0x00, 0x00, 0x00, 0x00,		/* y pixels per m */
+	0x00, 0x00, 0x00, 0x00,		/* colours used */
+	0x00, 0x00, 0x00, 0x00,		/* colours important */
+	0x10, 0x60, 0xc0,		/* blue, green, red */
+	0x00,				/* padding */
+};
+
+/* Test the colours of a 24-bit bitmap on each display format */
+static int dm_test_video_bmp24_colour(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u8 *fb;
+
+	memcpy(map_sysmem(0, 0), bmp24_pixel, sizeof(bmp24_pixel));
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
+	priv = dev_get_uclass_priv(dev);
+	fb = priv->fb;
+
+	/* blue is at the lowest address */
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq_mem("\x10\x60\xc0\x00", fb, 4);
+
+	priv->format = VIDEO_X2R10G10B10;
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xc0 << 22 | 0x60 << 12 | 0x10 << 2,
+		    get_unaligned_le32(fb));
+
+	/* red is at the lowest address, alpha at the highest */
+	priv->format = VIDEO_RGBA8888;
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq_mem("\xc0\x60\x10\xff", fb, 4);
+
+	/* the pixel is the colour key, so it is not drawn */
+	memset(fb, '\0', 4);
+	ut_assertok(video_bmp_displaya(dev, 0, 0, 0, false, true, 0xc06010));
+	ut_asserteq_mem("\0\0\0\0", fb, 4);
+
+	/* five bits of red, six of green and five of blue */
+	ut_assertok(device_remove(dev, DM_REMOVE_NORMAL));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
+	priv = dev_get_uclass_priv(dev);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xc0 >> 3 << 11 | 0x60 >> 2 << 5 | 0x10 >> 3,
+		    *(u16 *)priv->fb);
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp24_colour, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test drawing a bitmap file on a 32bpp display */
 static int dm_test_video_bmp32(struct unit_test_state *uts)
