@@ -111206,3 +111206,74 @@ I haven't pushed or merged the branch.
 
 ---
 
+## 2026-12-02: us/next
+
+Branch: cherry-2fe1b27ba5e5
+
+Commits:
+- 2fe1b27ba5e5 colibri_vf: configure the DDR controller from the DCD
+- 99cd67751d2f board: toradex: verdin-imx8mm: remove CFG_SYS_UBOOT_BASE
+- 26fd9577e970 board: toradex: verdin-imx8mp: remove CFG_SYS_UBOOT_BASE
+- b10eb3852d54 board: toradex: smarc-imx8mp: remove CFG_SYS_UBOOT_BASE
+- 4102b706db72 board: toradex: add initial support for OSM iMX95
+- 65e04d59d39f arm: dts: imx95-{toradex-smarc, verdin}: remove lpuart1 clocks override
+- 9526a24570d0 arm: dts: imx8mm-phyboard-polis-rdk-u-boot: Add usb entries for SPL
+- 78ffe7526fff configs: phycore-imx8mm: Add support for loading via UUU tool
+- 6564d6a96ac3 board: phycore-imx8mm: Start fastboot when booted through USB
+- a40360b2878e board: phycore_imx8mm: env: Add fastboot raw partitions for UUU
+- bf2bb00359e8 imx9: clock: support external RMII REF_CLK source for EQOS
+- f702e27f27c7 include: spl.h: add return code documentation for spl_load_imx_container
+- 8f275a4aca69 board: toradex: verdin-imx8mm: adjust U-Boot proper offset for eMMC fastboot
+- 26bce64cdee7 mach-imx: spl_imx_romapi: respect return code of spl_load_imx_container
+- 727173a64306 spl_imx_romapi: fix typo in output of spl_romapi_load_image_seekable
+- 5bb94f876766 clk: imx: imx6ul: fix the enet clock gate register
+- f42d20532ad0 clk: imx: pllv3: wait for the ENET PLL to lock
+- e54e37f8bb05 clk: imx: pllv3: do not touch the ENET output gate
+- e5ad4dda6c0a clk: imx: imx6ul: add the enet clock tree
+- cc0eb6b2bf08 board: toradex: colibri-imx6ull: drop the static serial device
+- dacb2231d5ba arm: dts: imx6ull-colibri: migrate to OF_UPSTREAM
+- 7a5aef31e0e0 board: toradex: colibri-imx6ull: enable the clock framework
+- d9b2083a0c23 arm: dts: vf610-colibri: name both modules in the model
+- 6801cbd97beb configs: phycore-imx8mm, tauri-l: Enable overlay and overlays.txt support
+- d26b621628fc configs: phycore-imx8mm, tauri-l: Enable mmc reg command
+- b1f383d59ca2 configs: phycore-imx8mm, tauri-l: Enable crc32 command
+- aae8ef7b7027 arm64: dts: imx: Enable CRC8 support Data Modul i.MX8M eDM SBC
+- 8e939402ab24 Merge tag 'u-boot-imx-next-20261125' of https://git.u-boot-project.org/u-boot/custodians/u-boot-imx into next
+
+### Conversation log
+Not already applied; it's the TEXT_BASE → PPL_TEXT_BASE rename. Resolve by taking the new value with the target's name.
+
+Add the fix-up note, then build.
+
+Progress: 16 of 28 picked and building cleanly. Two needed fix-ups so far, both for the TEXT_BASE → PPL_TEXT_BASE rename. Continuing with the rest.
+
+No SPL there, so the resolution is straightforward. Amend the note, build, and continue.
+
+The merge conflicts are the same TEXT_BASE renames already resolved. Check whether the merge adds anything beyond the 27 picks:
+
+All differences are pre-existing divergences in this tree (PPL_TEXT_BASE, IS_ENABLED conversions etc.), so the merge adds nothing new. Resolve by keeping HEAD:
+
+All 28 commits are present. Final sandbox build, plus a check of the boards whose defconfigs I resolved by hand:
+
+The OSM iMX95 build gives a warning. Checking whether it's just missing firmware blobs, as on the other imx95 boards:
+
+All 28 commits from us/next are now on branch `cherry-2fe1b27ba5e5`, based on ci/master. The final sandbox build passes with no warnings or errors.
+
+**Fix-ups.** Every one comes from this tree renaming `CONFIG_TEXT_BASE` to `CONFIG_PPL_TEXT_BASE`. Each amended commit has a one-line note at the end of its message:
+1. **2fe1b27ba5e5** (colibri_vf: configure the DDR controller from the DCD): this conflicted in `colibri_vf_defconfig`. I kept the `CONFIG_PPL_TEXT_BASE` name with the commit's new value, 0x87800000. This was the first pick, so I checked first that the series isn't already in ci/master; it isn't.
+2. **4102b706db72** (board: toradex: add initial support for OSM iMX95): `split-check` renamed `CONFIG_TEXT_BASE` in the new `toradex-osm-imx95_defconfig`. I amended the commit and added its note, "[pickman] use PPL_TEXT_BASE".
+3. **7a5aef31e0e0** (colibri-imx6ull: enable the clock framework): this conflicted in `colibri-imx6ull-emmc_defconfig`. I kept `CONFIG_PPL_TEXT_BASE` and added the commit's new `CONFIG_SYS_MALLOC_F_LEN=0x8000`. The board has no SPL, so the per-phase config doesn't matter here.
+4. **8e939402ab24** (the merge commit): this conflicted in the three defconfigs above. I kept this tree's versions, which leaves the merge as an empty commit, as expected. Comparing it with the original merge showed it adds nothing beyond the 27 picks; the only differences are changes this tree already had.
+
+`split-check` changed nothing in any of the other commits.
+
+**Deltas.** Every pick has the same file count and line counts as its original, so none need a closer look.
+
+**Extra board builds.** I also built the boards whose defconfigs I resolved by hand:
+- `colibri_vf`, `colibri-imx6ull` and `colibri-imx6ull-emmc` build cleanly.
+- `toradex-osm-imx95` builds but warns "Some images are invalid". `verdin-imx95`, which was already in the tree, gives the same warning, so the likely cause is missing firmware blobs rather than anything these picks changed.
+
+The branch hasn't been pushed or merged anywhere.
+
+---
+
