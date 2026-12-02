@@ -110795,3 +110795,55 @@ b4512b4b2145 virtio: rtc: Add virtio RTC driver
 
 ---
 
+### Pipeline fix: 2026-12-01 (attempt 1)
+
+Branch: cherry-eb36d1397def
+
+Failed jobs:
+- sandbox with clang test.py (test.py)
+- sandbox test.py (test.py)
+- sandbox ut all (test.py)
+- build all platforms 3/6 (world_build)
+- qemu-x86_64-win11-install (sjg-lab-slow)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+All the virtio tests pass now. The shim_base segfault happens because I ran 'ut cmd' outside test.py; CI shows no shim failure. Next I'll amend the commit and finish the rebase.
+
+Next, the turris_1x_sdcard size overflow. I'll check whether this series is the cause or whether it already happens on ci/master.
+
+The series causes turris_1x_sdcard to overflow: VIRTIO_RTC defaults to y and gets built into this powerpc board. Here is the Kconfig entry:
+
+I'll disable VIRTIO_RTC in turris_1x_sdcard_defconfig as part of the driver commit. That board only has VIRTIO because this tree's VIRTIO_SCSI (default y) selects it, and it has no virtio transport.
+
+The note line in the driver commit is over 72 columns, so I'll re-wrap it.
+
+Now I'll build and verify the result.
+
+I fixed two real failures, both still present on the rebased branch, by amending the commits responsible. The result is on `cherry-eb36d1397def-fix1` and has not been pushed. The Windows 11 install failure looks like a runner problem and needs no change.
+
+**1. `cmd virtio_base` test fails** (sandbox test.py, sandbox with clang test.py, sandbox ut all, make check, make qcheck)
+- **Cause:** "test: dm: Add tests for the virtio RTC driver" adds a `sandbox-virtio-rtc` node to `test.dts`. That adds one more line to the `virtio list` output. The existing test in `test/cmd/virtio.c` lists every virtio device and then expects no more output, so it fails on the new line. Both failures in "ut all" are this one test, run on the live tree and again on the flat tree. The earlier pickman run missed it because it only ran the `ut dm virtio*`/`rtc*` tests, not `ut cmd virtio*`.
+- **Fix:** I amended that commit so the test expects the `sandbox-virtio-rtc     0: (unknown)   (none)` line in both of its listings (before and after probing).
+
+**2. `turris_1x_sdcard` too big** (build all platforms 3/6)
+- **Cause:** "virtio: rtc: Add virtio RTC driver" adds `VIRTIO_RTC` as `default y`, depending on `DM_RTC && VIRTIO`. In this tree, `VIRTIO_SCSI` is also `default y` and turns on `VIRTIO`, so turris_1x_sdcard (which has `DM_RTC` and `SCSI`) gets the RTC driver even though it has no virtio transport. That pushes `u-boot-nodtb.bin` over its 1 MiB limit. The same board builds fine on ci/master.
+- **Fix:** I amended that commit to add `# CONFIG_VIRTIO_RTC is not set` to `configs/turris_1x_sdcard_defconfig`, placed where savedefconfig puts it.
+
+Each amended commit has a `[pickman]` note at the end of its message. Across the series the change is three lines in two files.
+
+**Not fixed: qemu-x86_64-win11-install.** This failed with `OSError: [Errno 5] Input/output error` writing to the console, after a run of e1000 MAC address errors. None of that touches virtio-rtc.
+
+**Checks:**
+- `um build sandbox` builds cleanly.
+- `um py -B sandbox "virtio or rtc"`: 29 passed. `ut cmd virtio*`: 5 passed. `ut dm virtio*`: 12 passed.
+- buildman: turris_1x_sdcard and turris_1x_nor, qemu-x86_64, qemu-x86_64_nospl and sandbox_nocmdline build with no errors. qemu-x86_64_nospl first failed with a missing `aarch64-linux-ar` when built alongside other boards, but built cleanly when rebuilt on its own.
+- I didn't run the suggested `buildman 3,6,all,clang,...` command: those are CI job-name words and match no boards ("No matching boards found"), so I built the boards above instead. I also didn't rebuild the whole of shard 3 locally; turris_1x_sdcard was the only board that failed there.
+
+Running `ut cmd` directly, outside test.py, segfaults in `shim_base`. CI shows no shim failure, so it seems to need the test.py setup.
+
+The rebase rewrote `cherry-eb36d1397def` in place, so it now points at the same commit as `cherry-eb36d1397def-fix1`.
+
+---
+
