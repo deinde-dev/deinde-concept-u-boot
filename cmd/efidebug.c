@@ -922,7 +922,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			shortform = 1;
 			/* fallthrough */
 		case 'B':
-			if (argc <  5 || lo.label) {
+			if (argc < 6 || lo.label) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -950,7 +950,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			shortform = 1;
 			fallthrough;
 		case 'D':
-			if (argc < 3 || fdt_dp) {
+			if (argc < 4 || fdt_dp) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -970,7 +970,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			shortform = 1;
 			/* fallthrough */
 		case 'I':
-			if (argc < 3 || initrd_dp) {
+			if (argc < 4 || initrd_dp) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -987,7 +987,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			argv += 3;
 			break;
 		case 's':
-			if (argc < 1 || lo.optional_data) {
+			if (argc < 2 || lo.optional_data) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
