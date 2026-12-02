@@ -23,6 +23,11 @@ instead.
 Only one level is created at a time, so every component of the path except
 the last must already exist.
 
+The path is taken from the root of the filesystem, whether or not it starts
+with a slash, and a trailing slash is ignored. FAT reserves the characters
+``<>:"/\|?*`` and drops a trailing period, so a path ending in ``docs.``
+creates a directory called docs.
+
 interface
     interface for accessing the block device (mmc, sata, scsi, usb, ....)
 
@@ -30,7 +35,8 @@ dev
     device number
 
 part
-    partition number, defaults to 0 (whole device)
+    partition number, defaulting to the first partition, or to the whole
+    device where there is no partition table
 
 directory
     path to the directory to create
@@ -47,6 +53,7 @@ entries::
                 docs/
 
     0 file(s), 1 dir(s)
+
     => fatwrite host 0 1000000 docs/note.bin 10
     16 bytes written in 0 ms
     => fatls host 0 docs
@@ -62,6 +69,13 @@ Creating a directory which is already there fails::
     docs: already exists
                 do_mkdir() ** Unable to create a directory "docs" **
 
+So does naming a parent which is not there, since only one level is created
+at a time::
+
+    => fatmkdir host 0 a/b
+    a: doesn't exist (-2)
+                do_mkdir() ** Unable to create a directory "a/b" **
+
 Configuration
 -------------
 
@@ -73,6 +87,10 @@ Return value
 
 The return value $? is set to 0 (true) if the directory was created,
 1 (false) otherwise.
+
+A command line which cannot be acted on at all, such as one with no
+directory or with more arguments than the command takes, shows the usage
+message instead.
 
 See also
 --------
