@@ -84,6 +84,15 @@ static int cmd_test_ubifsmount_bad(struct unit_test_state *uts)
 	ut_assert_skip_to_line("    - mount 'volume-name' volume");
 	ut_assert_console_end();
 
+	/*
+	 * The command takes no options, so one is refused before the handler
+	 * runs, rather than being read as a volume name
+	 */
+	ut_asserteq(1, run_command("ubifsmount -x", 0));
+	ut_assert_nextline("ubifsmount - mount UBIFS volume");
+	ut_assert_skip_to_line("    - mount 'volume-name' volume");
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_ubifsmount_bad, UTF_CONSOLE);
@@ -115,6 +124,12 @@ static int cmd_test_ubifsumount_base(struct unit_test_state *uts)
 	ut_assert_nextline("ubifsumount     - unmount current volume");
 	ut_assert_console_end();
 
+	/* nor an option, which is refused before the handler runs */
+	ut_asserteq(1, run_command("ubifsumount -f", 0));
+	ut_assert_nextline("ubifsumount - unmount UBIFS volume");
+	ut_assert_skip_to_line("ubifsumount     - unmount current volume");
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_ubifsumount_base, UTF_CONSOLE);
@@ -141,6 +156,15 @@ static int cmd_test_ubifsls_base(struct unit_test_state *uts)
 	ut_assert_nextline("    - list files in a 'directory' (default '/')");
 	ut_assert_console_end();
 
+	/*
+	 * The command takes no options, so one is refused before the handler
+	 * runs, rather than being read as a directory name
+	 */
+	ut_asserteq(1, run_command("ubifsls -a", 0));
+	ut_assert_nextline("ubifsls - list files in a directory");
+	ut_assert_skip_to_line("    - list files in a 'directory' (default '/')");
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_ubifsls_base, UTF_CONSOLE);
@@ -165,6 +189,15 @@ static int cmd_test_ubifsload_base(struct unit_test_state *uts)
 	ut_assert_nextline("Usage:");
 	ut_assert_nextline("ubifsload <addr> <filename> [bytes]");
 	ut_assert_nextline("    - load file 'filename' to address 'addr'");
+	ut_assert_console_end();
+
+	/*
+	 * The command takes no options, so one is refused before the handler
+	 * runs, rather than being read as an address
+	 */
+	ut_asserteq(1, run_command("ubifsload -v 1000 zImage", 0));
+	ut_assert_nextline("ubifsload - load file from an UBIFS filesystem");
+	ut_assert_skip_to_line("    - load file 'filename' to address 'addr'");
 	ut_assert_console_end();
 
 	return 0;

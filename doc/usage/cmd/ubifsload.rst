@@ -94,7 +94,8 @@ Return value
 The return value $? is 0 (true) if the file is read. It is 1 (false) if
 no volume is mounted, or the file is not in the filesystem, or the read
 fails. A command line with no filename, or with an address which is not a
-number, shows the usage message instead.
+number, shows the usage message instead, as does one with an option, since
+the command has none.
 
 See also
 --------

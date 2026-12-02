@@ -69,8 +69,8 @@ Return value
 
 The return value $? is 0 (true) if UBIFS has been mounted since the last
 unmount, whether or not the mount succeeded. It is 1 (false) if UBIFS has
-not been used at all. A command line with any argument shows the usage
-message instead.
+not been used at all. A command line with any argument, or with an option,
+shows the usage message instead.
 
 See also
 --------

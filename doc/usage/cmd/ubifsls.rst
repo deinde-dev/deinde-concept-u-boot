@@ -85,7 +85,7 @@ Return value
 The return value $? is 0 (true) if the directory is listed, even where it
 holds nothing. It is 1 (false) if no volume is mounted or the path is not
 in the filesystem. A command line with more than one path shows the usage
-message instead.
+message instead, as does one with an option, since the command has none.
 
 See also
 --------

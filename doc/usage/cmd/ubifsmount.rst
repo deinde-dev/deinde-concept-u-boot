@@ -85,7 +85,7 @@ Return value
 The return value $? is 0 (true) if the filesystem is mounted. It is
 1 (false) if the volume cannot be opened or holds no UBIFS filesystem. A
 command line with no volume name, or with more than one, shows the usage
-message instead.
+message instead, as does one with an option, since the command has none.
 
 See also
 --------

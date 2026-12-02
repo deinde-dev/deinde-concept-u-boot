@@ -3667,6 +3667,7 @@ config CMD_UBIFS
 	bool "Enable UBIFS - Unsorted block images filesystem commands"
 	depends on CMD_UBI
 	default y if CMD_UBI
+	select GETOPT
 	select LZO
 	select GZIP
 	help
