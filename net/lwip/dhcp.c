@@ -934,7 +934,6 @@ out:
 static int dhcp_nfs_autoload(struct getopt_state *gs)
 {
 	const char *server = env_get("tftpserverip");
-	struct cmd_tbl cmdtp = {};	/* dummy */
 	int ret;
 
 	/*
@@ -943,10 +942,10 @@ static int dhcp_nfs_autoload(struct getopt_state *gs)
 	 * explicit nfsserverip and the NFS command's filename-prefix priority.
 	 */
 	if (!server || env_get("nfsserverip"))
-		return do_nfs(&cmdtp, gs->cmd_flag, gs->argc, gs->argv);
+		return do_nfs(gs);
 	if (env_set("nfsserverip", server))
 		return CMD_RET_FAILURE;
-	ret = do_nfs(&cmdtp, gs->cmd_flag, gs->argc, gs->argv);
+	ret = do_nfs(gs);
 	if (env_set("nfsserverip", NULL))
 		return CMD_RET_FAILURE;
 

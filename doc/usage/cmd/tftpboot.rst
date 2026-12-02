@@ -153,6 +153,7 @@ See also
 * :doc:`dhcp6<dhcp6>` for doing the same over IPv6
 * :doc:`tftpput<tftpput>` for sending a file to a server
 * :doc:`tftpsrv<tftpsrv>` for receiving a file from a host
+* :doc:`nfs<nfs>` for downloading a file over NFS
 * :doc:`wget<wget>` for downloading a file over HTTP
 * :doc:`pxe<pxe>` for downloading a PXELINUX configuration file over TFTP and
   booting what it names

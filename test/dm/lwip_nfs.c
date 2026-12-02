@@ -3,10 +3,30 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <net.h>
 #include <dm/test.h>
 #include <test/ut.h>
+
+/**
+ * run_nfs() - run the nfs command with the arguments a test has set up
+ *
+ * The handler takes a getopt state rather than an argument list, so set one
+ * up for it.
+ *
+ * @argv: Arguments, starting with the command name
+ * @argc: Number of arguments
+ * Return: result (see enum command_ret_t)
+ */
+static int run_nfs(char *const argv[], int argc)
+{
+	struct getopt_state gs;
+
+	getopt_init_state(&gs, argc, argv);
+
+	return do_nfs(&gs);
+}
 
 static int nfs_filename_check(struct unit_test_state *uts)
 {
@@ -16,19 +36,19 @@ static int nfs_filename_check(struct unit_test_state *uts)
 	int i;
 
 	/* A zero address rejects the transfer after parsing, before any I/O. */
-	ut_asserteq(CMD_RET_FAILURE, do_nfs(NULL, 0, 3, argv));
+	ut_asserteq(CMD_RET_FAILURE, run_nfs(argv, 3));
 	allocated = mallinfo().uordblks;
 	for (i = 0; i < 32; i++) {
-		ut_asserteq(CMD_RET_FAILURE, do_nfs(NULL, 0, 3, argv));
+		ut_asserteq(CMD_RET_FAILURE, run_nfs(argv, 3));
 		ut_asserteq(allocated, mallinfo().uordblks);
 	}
 	ut_asserteq_str("1.1.2.2:/dir:file", argv[2]);
-	ut_asserteq(CMD_RET_USAGE, do_nfs(NULL, 0, 3, bad_argv));
+	ut_asserteq(CMD_RET_USAGE, run_nfs(bad_argv, 3));
 	strcpy(net_boot_file_name, "1.1.2.2:/global:file");
-	ut_asserteq(CMD_RET_FAILURE, do_nfs(NULL, 0, 1, argv));
+	ut_asserteq(CMD_RET_FAILURE, run_nfs(argv, 1));
 	ut_asserteq_str("1.1.2.2:/global:file", net_boot_file_name);
 	net_boot_file_name[0] = '\0';
-	ut_asserteq(CMD_RET_FAILURE, do_nfs(NULL, 0, 1, argv));
+	ut_asserteq(CMD_RET_FAILURE, run_nfs(argv, 1));
 	ut_asserteq_str("1.1.2.2:/environment:file", env_get("bootfile"));
 
 	return 0;

@@ -210,4 +210,5 @@ See also
 * :doc:`dhcp<dhcp>` for obtaining an address from a DHCP server first
 * :doc:`dns<dns>` for finding the address of a web server by name
 * :doc:`tftpboot<tftpboot>` for downloading a file over TFTP instead
+* :doc:`nfs<nfs>` for downloading a file over NFS instead
 * :doc:`tftpput<tftpput>` for sending a file to a server instead
