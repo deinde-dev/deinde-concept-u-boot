@@ -5,8 +5,14 @@
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
+#include <efi.h>
+#include <efi_api.h>
+#include <mapmem.h>
+#include <asm/global_data.h>
 #include <test/cmd.h>
 #include <test/ut.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 /**
  * efi_setup() - Bring the EFI subsystem up before the command under test
@@ -467,3 +473,235 @@ static int cmd_test_efidebug_boot_err(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_efidebug_boot_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/*
+ * Address of the capsule header which the capsule tests read. A board with no
+ * default load address leaves CONFIG_SYS_LOAD_ADDR at 0 and qemu-arm-sbsa has
+ * no memory below 4GB, so each test which uses it checks it against the start
+ * of memory.
+ */
+#define CAPSULE_ADDR	((ulong)CONFIG_SYS_LOAD_ADDR + 0xa000)
+
+/* Size the header claims for the capsule, which holds no payload at all */
+#define CAPSULE_IMAGE_SIZE	0x40
+
+/* A capsule type which no firmware-management driver claims */
+static const efi_guid_t capsule_guid =
+	EFI_GUID(0x12345678, 0x9abc, 0xdef0, 0x11, 0x22, 0x33, 0x44, 0x55,
+		 0x66, 0x77, 0x88);
+
+/* The same GUID in the form 'efidebug capsule show' prints it */
+#define CAPSULE_GUID_STR	"12345678-9abc-def0-1122-334455667788"
+
+/**
+ * setup_capsule() - Write a capsule header for the command to read
+ *
+ * The sizes are large enough to satisfy efi_update_capsule()'s own check, so
+ * that 'efidebug capsule update' reaches the firmware-management drivers and
+ * finds that none of them handles this type.
+ */
+static void setup_capsule(void)
+{
+	struct efi_capsule_header *capsule;
+
+	capsule = map_sysmem(CAPSULE_ADDR, sizeof(*capsule));
+	capsule->capsule_guid = capsule_guid;
+	capsule->header_size = sizeof(*capsule);
+	capsule->flags = 0;
+	capsule->capsule_image_size = CAPSULE_IMAGE_SIZE;
+	unmap_sysmem(capsule);
+}
+
+/**
+ * assert_capsule_header() - Check the four lines describing that header
+ *
+ * @uts: Test state
+ * Return: 0 if OK, 1 on failure
+ */
+static int assert_capsule_header(struct unit_test_state *uts)
+{
+	ut_assert_nextline("Capsule guid: " CAPSULE_GUID_STR);
+	ut_assert_nextline("Capsule flags: 0x0");
+	ut_assert_nextline("Capsule header size: 0x%x",
+			   (uint)sizeof(struct efi_capsule_header));
+	ut_assert_nextline("Capsule image size: 0x%x", CAPSULE_IMAGE_SIZE);
+
+	return 0;
+}
+
+/* Check 'efidebug capsule show', which only reads the header */
+static int cmd_test_efidebug_capsule_show(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_EFI_HAVE_CAPSULE_SUPPORT) ||
+	    gd->ram_base > CAPSULE_ADDR)
+		return -EAGAIN;
+	ut_assertok(efi_setup(uts));
+	setup_capsule();
+
+	ut_assertok(run_commandf("efidebug capsule show %lx", CAPSULE_ADDR));
+	ut_assertok(assert_capsule_header(uts));
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_capsule_show, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check 'efidebug capsule update' and its -v option */
+static int cmd_test_efidebug_capsule_update(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_EFI_HAVE_CAPSULE_SUPPORT) ||
+	    gd->ram_base > CAPSULE_ADDR)
+		return -EAGAIN;
+	ut_assertok(efi_setup(uts));
+	setup_capsule();
+
+	/*
+	 * nothing handles this capsule type, so the update fails; the EFI
+	 * subsystem says so first, in a log line whose presence depends on the
+	 * board's CONFIG_LOGLEVEL
+	 */
+	ut_asserteq(1, run_commandf("efidebug capsule update %lx",
+				    CAPSULE_ADDR));
+	ut_assert_skip_to_line("Cannot handle a capsule at 0x%lx",
+			       CAPSULE_ADDR);
+	console_record_reset();
+
+	/* -v shows the header before the capsule is processed */
+	ut_asserteq(1, run_commandf("efidebug capsule update -v %lx",
+				    CAPSULE_ADDR));
+	ut_assertok(assert_capsule_header(uts));
+	ut_assert_skip_to_line("Cannot handle a capsule at 0x%lx",
+			       CAPSULE_ADDR);
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_capsule_update,
+	 UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check 'efidebug capsule esrt' */
+static int cmd_test_efidebug_capsule_esrt(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_EFI_ESRT))
+		return -EAGAIN;
+	ut_assertok(efi_setup(uts));
+
+	/* how many resources the table lists depends on the board */
+	ut_assertok(run_command("efidebug capsule esrt", 0));
+	ut_assert_nextline("========================================");
+	ut_assert_nextlinen("ESRT: fw_resource_count=");
+	ut_assert_nextlinen("ESRT: fw_resource_count_max=");
+	ut_assert_nextline("ESRT: fw_resource_version=1");
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_capsule_esrt, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check 'efidebug capsule result' with and without a number */
+static int cmd_test_efidebug_capsule_result(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_EFI_HAVE_CAPSULE_SUPPORT))
+		return -EAGAIN;
+	ut_assertok(efi_setup(uts));
+
+	/* no capsule has run, so CapsuleLast names nothing */
+	ut_asserteq(1, run_command("efidebug capsule result", 0));
+	ut_assert_nextline("CapsuleLast doesn't exist");
+	ut_assert_console_end();
+
+	/* a number names the CapsuleXXXX variable to read */
+	ut_asserteq(1, run_command("efidebug capsule result 0", 0));
+	ut_assert_nextline("Failed to get Capsule0000");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_capsule_result,
+	 UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check 'efidebug capsule disk-update', which finds no capsule to run */
+static int cmd_test_efidebug_capsule_disk(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_EFI_CAPSULE_ON_DISK))
+		return -EAGAIN;
+	ut_assertok(efi_setup(uts));
+
+	ut_assertok(run_command("efidebug capsule disk-update", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_capsule_disk, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check the error paths of the capsule sub-commands */
+static int cmd_test_efidebug_capsule_err(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_EFI_HAVE_CAPSULE_SUPPORT))
+		return -EAGAIN;
+	ut_assertok(efi_setup(uts));
+
+	/* the sub-command is missing or unknown */
+	ut_asserteq(1, run_command("efidebug capsule", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug capsule fred", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* 'capsule show' and 'capsule update' each need an address */
+	ut_asserteq(1, run_command("efidebug capsule show", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug capsule update", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* and that address must be a number */
+	ut_asserteq(1, run_command("efidebug capsule show zz", 0));
+	ut_assert_nextline("Invalid address: zz");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("efidebug capsule update zz", 0));
+	ut_assert_nextline("Invalid address: zz");
+	ut_assert_console_end();
+
+	/* a result number is 16 bits and must be a number throughout */
+	ut_asserteq(1, run_command("efidebug capsule result 10000", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug capsule result zz", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_capsule_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/*
+ * Check the error paths of the test sub-command
+ *
+ * 'efidebug test bootmgr' itself has no test: running the boot manager leaves
+ * about 28KB allocated which dm_test_host_base() then frees inside its own
+ * leak check, so every sandbox job running the whole suite in one U-Boot goes
+ * red. That happens with master's 'bootefi bootmgr' as well, so it is not
+ * something this series can fix.
+ */
+static int cmd_test_efidebug_test_err(struct unit_test_state *uts)
+{
+	ut_assertok(efi_setup(uts));
+
+	ut_asserteq(1, run_command("efidebug test", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug test fred", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_test_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
