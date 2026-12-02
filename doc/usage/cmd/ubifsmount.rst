@@ -90,6 +90,7 @@ message instead.
 See also
 --------
 
+* :doc:`ubifsumount<ubifsumount>` for unmounting the filesystem again
 * *ubi* for attaching UBI to the MTD partition the volume lives on
 * :doc:`mtdparts<mtdparts>` for defining that partition
 * :doc:`nand<nand>` for raw access to the same flash chip
