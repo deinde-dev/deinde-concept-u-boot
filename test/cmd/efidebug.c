@@ -438,6 +438,32 @@ static int cmd_test_efidebug_boot_err(struct unit_test_state *uts)
 	ut_assert_nextline("invalid value: zz");
 	ut_assert_console_end();
 
+	/*
+	 * only 'boot add' takes options, so with CONFIG_CMD_ARG_CHECK the
+	 * command framework refuses one to any of the others before the
+	 * sub-command runs; an ID is hexadecimal and never starts with '-'
+	 */
+	ut_asserteq(1, run_command("efidebug boot rm -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("Invalid ID '-x', use '0001' for example");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot next -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("invalid value: -x");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot order -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("invalid value: -x");
+	console_record_reset();
+
 	return 0;
 }
 CMD_TEST(cmd_test_efidebug_boot_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);

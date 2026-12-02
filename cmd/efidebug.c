@@ -869,10 +869,7 @@ static int efi_boot_add_uri(int argc, char *const argv[], u16 *var_name16,
 /**
  * do_efi_boot_add() - set UEFI load option
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
@@ -881,10 +878,14 @@ static int efi_boot_add_uri(int argc, char *const argv[], u16 *var_name16,
  * efidebug boot add -b <id> <label> <interface> <devnum>[:<part>] <file>
  *                   -i <file> <interface2> <devnum2>[:<part>] <initrd>
  *                   -s '<options>'
+ *
+ * Each option takes several arguments, which getopt() cannot express, so they
+ * are read from the arguments as before.
  */
-static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
-			   int argc, char *const argv[])
+static int do_efi_boot_add(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int id;
 	char *endp;
 	u16 var_name16[9];
@@ -1060,10 +1061,7 @@ out:
 /**
  * do_efi_boot_rm() - delete UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot rm" sub-command.
@@ -1071,9 +1069,10 @@ out:
  *
  *     efidebug boot rm <id> ...
  */
-static int do_efi_boot_rm(struct cmd_tbl *cmdtp, int flag,
-			  int argc, char *const argv[])
+static int do_efi_boot_rm(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	efi_guid_t guid;
 	int id, i;
 	char *endp;
@@ -1190,10 +1189,7 @@ static void show_efi_boot_opt(u16 *varname16)
 /**
  * do_efi_boot_dump() - dump all UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot dump" sub-command.
@@ -1201,9 +1197,9 @@ static void show_efi_boot_opt(u16 *varname16)
  *
  *     efidebug boot dump
  */
-static int do_efi_boot_dump(struct cmd_tbl *cmdtp, int flag,
-			    int argc, char *const argv[])
+static int do_efi_boot_dump(struct getopt_state *gs)
 {
+	int argc = gs->argc;
 	u16 *var_name16, *p;
 	efi_uintn_t buf_size, size;
 	efi_guid_t guid;
@@ -1336,10 +1332,7 @@ out:
 /**
  * do_efi_boot_next() - manage UEFI BootNext variable
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
@@ -1348,9 +1341,10 @@ out:
  *
  *     efidebug boot next <id>
  */
-static int do_efi_boot_next(struct cmd_tbl *cmdtp, int flag,
-			    int argc, char *const argv[])
+static int do_efi_boot_next(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u16 bootnext;
 	efi_uintn_t size;
 	char *endp;
@@ -1386,10 +1380,7 @@ out:
 /**
  * do_efi_boot_order() - manage UEFI BootOrder variable
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot order" sub-command.
@@ -1397,9 +1388,10 @@ out:
  *
  *     efidebug boot order [<id> ...]
  */
-static int do_efi_boot_order(struct cmd_tbl *cmdtp, int flag,
-			     int argc, char *const argv[])
+static int do_efi_boot_order(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u16 *bootorder = NULL;
 	efi_uintn_t size;
 	int id, i;
@@ -1463,42 +1455,31 @@ out:
 }
 
 static struct cmd_tbl cmd_efidebug_boot_sub[] = {
-	U_BOOT_CMD_MKENT(add, CONFIG_SYS_MAXARGS, 1, do_efi_boot_add, "", ""),
-	U_BOOT_CMD_MKENT(rm, CONFIG_SYS_MAXARGS, 1, do_efi_boot_rm, "", ""),
-	U_BOOT_CMD_MKENT(dump, CONFIG_SYS_MAXARGS, 1, do_efi_boot_dump, "", ""),
-	U_BOOT_CMD_MKENT(next, CONFIG_SYS_MAXARGS, 1, do_efi_boot_next, "", ""),
-	U_BOOT_CMD_MKENT(order, CONFIG_SYS_MAXARGS, 1, do_efi_boot_order,
-			 "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(add, CONFIG_SYS_MAXARGS, 1, do_efi_boot_add,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(rm, CONFIG_SYS_MAXARGS, 1, do_efi_boot_rm,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, CONFIG_SYS_MAXARGS, 1, do_efi_boot_dump,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(next, CONFIG_SYS_MAXARGS, 1, do_efi_boot_next,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(order, CONFIG_SYS_MAXARGS, 1, do_efi_boot_order,
+				"", ""),
 };
 
 /**
  * do_efi_boot_opt() - manage UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state; argv[1] names the sub-command
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot" sub-command.
  */
-static int do_efi_boot_opt(struct cmd_tbl *cmdtp, int flag,
-			   int argc, char *const argv[])
+static int do_efi_boot_opt(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	argc--; argv++;
-
-	cp = find_cmd_tbl(argv[0], cmd_efidebug_boot_sub,
-			  ARRAY_SIZE(cmd_efidebug_boot_sub));
-	if (!cp)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_efidebug_boot_sub,
+				   ARRAY_SIZE(cmd_efidebug_boot_sub));
 }
 
 /**
@@ -1671,7 +1652,8 @@ static int do_efi_query_info(struct getopt_state *gs)
 }
 
 static struct cmd_tbl cmd_efidebug_sub[] = {
-	U_BOOT_CMD_MKENT(boot, CONFIG_SYS_MAXARGS, 1, do_efi_boot_opt, "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(boot, CONFIG_SYS_MAXARGS, 1, do_efi_boot_opt,
+				"", ""),
 #ifdef CONFIG_EFI_HAVE_CAPSULE_SUPPORT
 	U_BOOT_CMD_MKENT(capsule, CONFIG_SYS_MAXARGS, 1, do_efi_capsule,
 			 "", ""),
