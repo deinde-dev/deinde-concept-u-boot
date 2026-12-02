@@ -111441,3 +111441,70 @@ Each amended commit has a `[pickman]` note at the end of its message. The new co
 
 ---
 
+## 2026-12-02: us/next
+
+Branch: cherry-e7da12919e79
+
+Commits:
+- e7da12919e79 spi: cadence_qspi: Fix indirect write timeout
+- 9ede11a97c22 spi: cadence_qspi: Clean up registers in init
+- e67b695b5d31 spi: cadence_qspi: Initialize read and write watermark registers
+- ebafdcc82297 spi: cadence_qspi: Enable ECO bit for higher frequencies
+- 9f799ca6295f spi: cadence_qspi: Write aligned byte length to ahbbase
+- 4c47623f7b45 spi: cadence_ospi_versal: Enable the DMA DONE interrupt
+- f1a1c6f8bc02 spi: cadence_ospi_versal: Remove explicit dummy cycle setting
+- aea073f82df8 spi: zynqmp_gqspi: Use the device's chip select
+- 51e88373c21c dm: core: Add ofnode_find_node_with_property()
+- 2c5d31e4cd3b mtd: Add virtual concat support via device tree
+- 14ba63955415 test: dm: nand: Probe the NAND controller in the test
+- 5eca2e010825 mtd: concat: Fix the lengths in the concat OOB functions
+- bdbc351ebb2d test: dm: Add tests for MTD virtual concat
+- 780d3a45663a doc: Add documentation for MTD virtual concat
+- 30bf11eb3c10 arm64: xilinx: Enable MTD virtual concat
+- 8d49f34e49f9 xilinx: Remove CMD_NFS support on AMD/Xilinx platforms
+- 8f2337ca0475 board: xilinx: mbv: Disable -fpic for SPL
+- 42680af8d15b Merge tag 'xilinx-for-v2027.04-rc1' of https://git.u-boot-project.org/u-boot/custodians/u-boot-amd into next
+
+### Conversation log
+The eight SPI commits are picked cleanly and each one builds. Next I'm picking the MTD concat commits.
+
+I've resolved the ofnode.h conflict. This tree keeps the for_each macros elsewhere, and I added !OF_REAL stubs. Next I'm checking ofnode.c, then committing.
+
+Now I'm adding the fix-up note to that commit, then building and running the new ofnode tests.
+
+The ofnode tests pass. Next I'm picking the rest of the MTD concat commits.
+
+Simple MAINTAINERS conflict, so I'm keeping both entries.
+
+Recording the MAINTAINERS note, then building and continuing with the rest of the MTD commits.
+
+The MTD concat tests all pass on their own. Next I'm checking that none of the failures in the full 'ut dm' run come from this series, then I'll pick the rest.
+
+Those failures are host, USB, SCSI and VFS tests that need disk images from the pytest setup, so they have nothing to do with this series. Continuing with the last four commits.
+
+The merge commit conflicts only because it repeats the series against mainline. Next I'm checking that the series accounts for its whole diff, then taking this tree's version.
+
+The merge diff matches the 17 commits exactly, so I'm resolving to this tree's version and keeping it as an empty commit.
+
+The commit message still has git's conflict comments in it, so I'm rewriting it with the merge message plus the cherry-pick trailer and a note.
+
+All 18 commits are on branch `cherry-e7da12919e79` (based on `ci/master`), and the sandbox build passes with no warnings or errors.
+
+**Build:** sandbox built cleanly after every pick and again at the end.
+
+**Fix-ups** (each commit has a one-line note at the end of its message):
+- **`dm: core: Add ofnode_find_node_with_property()`**: there was a conflict in `include/dm/ofnode.h` because this tree already has `ofnode_for_each_subnode()` and `ofnode_for_each_compatible_node()` elsewhere. I kept only the two new declarations and dropped the copied macros. I also added `static inline` stubs for `ofnode_dfs_next()` and `ofnode_find_node_with_property()` in the `!OF_REAL` section, following how this tree handles the other functions there. This goes beyond the original commit, so drop the stubs if you'd rather not have them.
+- **`mtd: Add virtual concat support via device tree`**: conflict in `MAINTAINERS`; I kept both the existing MTD COMMAND entry and the new MTD VIRTUAL CONCAT entry.
+- **`test: dm: Add tests for MTD virtual concat`**: conflict in `test/dm/Makefile`; I kept both the `mouse.o` and `mtd_concat.o` lines.
+- **`doc: Add documentation for MTD virtual concat`**: conflict in `doc/usage/index.rst`; I kept the `luks` and `tkey-fde` entries and added `mtd_concat`.
+- **Merge commit `42680af8d15b`**: this is an empty commit, as expected. Its diff from mainline matches the 17 picked commits exactly (28 files, +1608/−26), so I resolved its four conflicts to this tree's version. I cleaned the commit message to the original merge message plus the cherry-pick line and a note.
+
+**Other checks:**
+- `pickman split-check` changed nothing for any commit.
+- Every pick's file list and line counts match the original, so no commit has a worrying delta.
+- The new ofnode tests (`ofnode_dfs_next`, `ofnode_find_node_with_property`), the 8 MTD concat tests and the `nand*` tests all pass.
+- A full `ut dm` run gives 36 failures in host, USB, SCSI, VFS and gzwrite tests. Those need disk images that the pytest setup creates, so they are not related to this series.
+- I only built sandbox, not the Xilinx boards whose defconfigs and `board/xilinx/mbv/config.mk` changed.
+
+---
+
