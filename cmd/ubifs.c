@@ -17,6 +17,9 @@
 #include <ubifs_uboot.h>
 #include <vsprintf.h>
 
+/* shown by the commands which need a volume to be mounted already */
+#define NOT_MOUNTED "UBIFS not mounted, use ubifsmount to mount volume first!\n"
+
 static int ubifs_initialized;
 static int ubifs_mounted;
 
@@ -84,22 +87,18 @@ static int do_ubifs_ls(struct getopt_state *gs)
 	char *filename = "/";
 	int ret;
 
-	if (!ubifs_mounted) {
-		printf("UBIFS not mounted, use ubifsmount to mount volume first!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!ubifs_mounted)
+		return cmd_fail(0, NOT_MOUNTED);
 
 	if (gs->argc == 2)
 		filename = gs->argv[1];
 	debug("Using filename %s\n", filename);
 
 	ret = ubifs_ls(filename);
-	if (ret) {
-		printf("** File not found %s **\n", filename);
-		ret = CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "** File not found %s **\n", filename);
 
-	return ret;
+	return 0;
 }
 
 static int do_ubifs_load(struct getopt_state *gs)
@@ -110,10 +109,8 @@ static int do_ubifs_load(struct getopt_state *gs)
 	unsigned long addr;
 	u32 size = 0;
 
-	if (!ubifs_mounted) {
-		printf("UBIFS not mounted, use ubifsmount to mount volume first!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!ubifs_mounted)
+		return cmd_fail(0, NOT_MOUNTED);
 
 	if (gs->argc < 3)
 		return CMD_RET_USAGE;
@@ -132,12 +129,10 @@ static int do_ubifs_load(struct getopt_state *gs)
 	debug("Loading file '%s' to address 0x%08lx (size %d)\n", filename, addr, size);
 
 	ret = ubifs_load(filename, addr, size);
-	if (ret) {
-		printf("** File not found %s **\n", filename);
-		ret = CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "** File not found %s **\n", filename);
 
-	return ret;
+	return 0;
 }
 
 U_BOOT_CMD_NOOPTS(
