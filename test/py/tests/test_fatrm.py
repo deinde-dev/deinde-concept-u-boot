@@ -60,3 +60,7 @@ class TestFatrm:
     def test_fatrm_usage(self, ubman, fat_image):
         """Check that fatrm shows its usage message when it cannot go on"""
         ubman.run_ut('cmd', 'cmd_test_fatrm_usage', fs_image=fat_image)
+
+    def test_fatrm_badopt(self, ubman, fat_image):
+        """Check that fatrm refuses an option, since it has none"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_badopt', fs_image=fat_image)

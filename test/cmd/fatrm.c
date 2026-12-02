@@ -286,3 +286,28 @@ static int cmd_test_fatrm_usage_norun(struct unit_test_state *uts)
 }
 CMD_TEST_ARGS(cmd_test_fatrm_usage_norun, UTF_CONSOLE | UTF_MANUAL,
 	      { "fs_image", UT_ARG_STR });
+
+/* Test that fatrm refuses an option, since it has none */
+static int cmd_test_fatrm_badopt_norun(struct unit_test_state *uts)
+{
+	ut_assertok(bind_image(uts));
+	ut_assertok(make_file(uts, "-x", KEEPER_SIZE));
+
+	/*
+	 * an option is refused even where the three arguments it needs are
+	 * not all there, since the check comes before the handler runs
+	 */
+	ut_asserteq(1, run_command("fatrm -x host 0", 0));
+	ut_assertok(check_usage(uts));
+
+	/* a filename which looks like an option is still a filename */
+	ut_assertok(run_command("fatrm host 0 -x", 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("fatls host 0", 0));
+	ut_assertok(check_summary(uts, 0, 0));
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_fatrm_badopt_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });

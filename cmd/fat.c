@@ -102,13 +102,12 @@ U_BOOT_CMD_NOOPTS(
 	"      to 'dev' on 'interface'"
 );
 
-static int do_fat_rm(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_fat_rm(struct getopt_state *gs)
 {
-	return do_rm(argc, argv, FS_TYPE_FAT);
+	return do_rm(gs->argc, gs->argv, FS_TYPE_FAT);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fatrm,	4,	1,	do_fat_rm,
 	"delete a file",
 	"<interface> <dev[:part]> <filename>\n"
