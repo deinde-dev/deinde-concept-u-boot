@@ -264,7 +264,7 @@ static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
 		argv++;
 
 		capsule_id = hextoul(argv[0], &endp);
-		if (capsule_id < 0 || capsule_id > 0xffff)
+		if (*endp || capsule_id < 0 || capsule_id > 0xffff)
 			return CMD_RET_USAGE;
 
 		efi_create_indexed_name(var_name16, sizeof(var_name16),
