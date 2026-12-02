@@ -14,6 +14,7 @@
 #include <command.h>
 #include <env.h>
 #include <exports.h>
+#include <getopt.h>
 #include <led.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -752,8 +753,10 @@ int ubi_part(const char *part_name, const char *vid_header_offset)
 	return 0;
 }
 
-static int do_ubi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_ubi(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int64_t size;
 	ulong addr = 0;
 	bool skipcheck = false;
@@ -1014,7 +1017,7 @@ static int do_ubi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_USAGE;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	ubi, 7, 1, do_ubi,
 	"ubi commands",
 	"detach"

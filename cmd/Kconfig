@@ -3644,6 +3644,7 @@ endmenu
 
 config CMD_UBI
 	bool "Enable UBI - Unsorted block images commands"
+	select GETOPT
 	select MTD_UBI
 	help
 	  UBI is a software layer above MTD layer which admits use of LVM-like
