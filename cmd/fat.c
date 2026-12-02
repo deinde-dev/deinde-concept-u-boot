@@ -98,7 +98,7 @@ static int do_fat_fswrite(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD(
 	fatwrite,	7,	0,	do_fat_fswrite,
 	"write file into a dos filesystem",
-	"<interface> <dev[:part]> <addr> <filename> [<bytes> [<offset>]]\n"
+	"<interface> <dev[:part]> <addr> <filename> <bytes> [<offset>]\n"
 	"    - write file 'filename' from the address 'addr' in RAM\n"
 	"      to 'dev' on 'interface'"
 );
