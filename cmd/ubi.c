@@ -193,7 +193,7 @@ static int verify_mkvol_req(const struct ubi_device *ubi,
 		goto bad;
 
 	if (req->bytes == 0) {
-		printf("No space left in UBI device!\n");
+		cmd_err("No space left in UBI device!\n");
 		err = -ENOMEM;
 		goto bad;
 	}
@@ -210,7 +210,7 @@ static int verify_mkvol_req(const struct ubi_device *ubi,
 		goto bad;
 
 	if (req->name_len > UBI_VOL_NAME_MAX) {
-		printf("Name too long!\n");
+		cmd_err("Name too long!\n");
 		err = -ENAMETOOLONG;
 		goto bad;
 	}
@@ -249,7 +249,7 @@ int ubi_create_vol(const char *volume, int64_t size, bool dynamic, int vol_id,
 	/* It's duplicated at drivers/mtd/ubi/cdev.c */
 	err = verify_mkvol_req(ubi, &req);
 	if (err) {
-		printf("verify_mkvol_req failed %d\n", err);
+		cmd_err("verify_mkvol_req failed %d\n", err);
 		return err;
 	}
 
@@ -276,7 +276,7 @@ static struct ubi_volume *ubi_require_volume(const char *volume)
 	struct ubi_volume *vol = ubi_find_volume(volume);
 
 	if (!vol)
-		printf("Volume %s not found!\n", volume);
+		cmd_err("Volume %s not found!\n", volume);
 
 	return vol;
 }
@@ -286,14 +286,14 @@ static int __ubi_remove_vol(struct ubi_volume *vol)
 	int err, reserved_pebs, i;
 
 	if (ubi->ro_mode) {
-		printf("It's read-only mode\n");
+		cmd_err("It's read-only mode\n");
 		err = -EROFS;
 		goto out_err;
 	}
 
 	err = ubi_change_vtbl_record(ubi, vol->vol_id, NULL);
 	if (err) {
-		printf("Error changing Vol tabel record err=%x\n", err);
+		cmd_err("Error changing Vol tabel record err=%x\n", err);
 		goto out_err;
 	}
 	reserved_pebs = vol->reserved_pebs;
@@ -349,12 +349,12 @@ static int ubi_rename_vol(const char *oldname, const char *newname)
 		return -ENODEV;
 
 	if (!ubi_check(newname)) {
-		printf("%s: volume %s already exist\n", __func__, newname);
+		cmd_err("%s: volume %s already exist\n", __func__, newname);
 		return -EINVAL;
 	}
 
 	if (ubi->ro_mode) {
-		printf("%s: ubi device is in read-only mode\n", __func__);
+		cmd_err("%s: ubi device is in read-only mode\n", __func__);
 		return -EROFS;
 	}
 
@@ -382,13 +382,13 @@ static int ubi_volume_continue_write(const char *volume, const void *buf,
 		return -ENODEV;
 
 	if (!vol->updating) {
-		printf("UBI volume update was not initiated\n");
+		cmd_err("UBI volume update was not initiated\n");
 		return -EINVAL;
 	}
 
 	err = ubi_more_update_data(ubi, vol, buf, size);
 	if (err < 0) {
-		printf("Couldnt or partially wrote data\n");
+		cmd_err("Couldnt or partially wrote data\n");
 		return err;
 	}
 
@@ -425,13 +425,13 @@ int ubi_volume_begin_write(const char *volume, const void *buf, size_t size,
 
 	rsvd_bytes = vol->reserved_pebs * (ubi->leb_size - vol->data_pad);
 	if (size > rsvd_bytes) {
-		printf("size > volume size! Aborting!\n");
+		cmd_err("size > volume size! Aborting!\n");
 		return -EINVAL;
 	}
 
 	err = ubi_start_update(ubi, vol, full_size);
 	if (err < 0) {
-		printf("Cannot start volume update\n");
+		cmd_err("Cannot start volume update\n");
 		return err;
 	}
 
@@ -532,11 +532,11 @@ static int __ubi_volume_read(struct ubi_volume *vol, void *buf, loff_t offset,
 	size_t len_read;
 
 	if (vol->updating) {
-		printf("updating");
+		cmd_err("updating");
 		return -EBUSY;
 	}
 	if (vol->upd_marker) {
-		printf("damaged volume, update marker is set");
+		cmd_err("damaged volume, update marker is set");
 		return -EBADF;
 	}
 	if (offp == vol->used_bytes)
@@ -546,7 +546,7 @@ static int __ubi_volume_read(struct ubi_volume *vol, void *buf, loff_t offset,
 		size = vol->used_bytes;
 
 	if (vol->corrupted)
-		printf("read from corrupted volume %d", vol->vol_id);
+		cmd_err("read from corrupted volume %d", vol->vol_id);
 	if (offp + size > vol->used_bytes)
 		size = vol->used_bytes - offp;
 
@@ -555,7 +555,7 @@ static int __ubi_volume_read(struct ubi_volume *vol, void *buf, loff_t offset,
 		tbuf_size = ALIGN(size, ubi->min_io_size);
 	tbuf = malloc_cache_aligned(tbuf_size);
 	if (!tbuf) {
-		printf("NO MEM\n");
+		cmd_err("NO MEM\n");
 		return -ENOMEM;
 	}
 	len = size > tbuf_size ? tbuf_size : size;
@@ -571,7 +571,7 @@ static int __ubi_volume_read(struct ubi_volume *vol, void *buf, loff_t offset,
 
 		err = ubi_eba_read_leb(ubi, vol, lnum, tbuf, off, len, 0);
 		if (err) {
-			printf("read err %x\n", err);
+			cmd_err("read err %x\n", err);
 			break;
 		}
 		off += len;
@@ -675,7 +675,7 @@ static void ubi_blk_bind_once(void)
 
 	ret = ubi_bind(parent, &ubi_blk_dev);
 	if (ret)
-		printf("Cannot create UBI block device: %d\n", ret);
+		cmd_err("Cannot create UBI block device: %d\n", ret);
 }
 
 static void ubi_blk_unbind(void)
@@ -735,15 +735,15 @@ int ubi_part(const char *part_name, const char *vid_header_offset)
 	mtd_probe_devices();
 	mtd = get_mtd_device_nm(part_name);
 	if (IS_ERR(mtd)) {
-		printf("Partition %s not found!\n", part_name);
+		cmd_err("Partition %s not found!\n", part_name);
 		return -ENODEV;
 	}
 	put_mtd_device(mtd);
 
 	err = ubi_dev_scan(mtd, vid_header_offset);
 	if (err) {
-		printf("UBI init error %d\n", err);
-		printf("Please check, if the correct MTD partition is used (size big enough?)\n");
+		cmd_err("UBI init error %d\n", err);
+		cmd_err("Please check, if the correct MTD partition is used (size big enough?)\n");
 		return err;
 	}
 
@@ -774,10 +774,9 @@ static int do_ubi(struct getopt_state *gs)
 
 		/* Print current partition */
 		if (argc == 2) {
-			if (!ubi) {
-				printf("Error, no UBI device selected!\n");
-				return CMD_RET_FAILURE;
-			}
+			if (!ubi)
+				return cmd_fail(0,
+					"Error, no UBI device selected!\n");
 
 			printf("Device %d: %s, MTD partition %s\n",
 			       ubi->ubi_num, ubi->ubi_name, ubi->mtd->name);
@@ -794,10 +793,8 @@ static int do_ubi(struct getopt_state *gs)
 		return ret ? CMD_RET_FAILURE : 0;
 	}
 
-	if ((strcmp(argv[1], "part") != 0) && !ubi) {
-		printf("Error, no UBI device selected!\n");
-		return CMD_RET_FAILURE;
-	}
+	if ((strcmp(argv[1], "part") != 0) && !ubi)
+		return cmd_fail(0, "Error, no UBI device selected!\n");
 
 	if (strcmp(argv[1], "info") == 0) {
 		int layout = 0;
@@ -825,7 +822,7 @@ static int do_ubi(struct getopt_state *gs)
 		if (argc > 2)
 			return ubi_check(argv[2]);
 
-		printf("Error, no volume name passed\n");
+		cmd_err("Error, no volume name passed\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -853,7 +850,7 @@ static int do_ubi(struct getopt_state *gs)
 			if (strncmp(argv[4], "s", 1) == 0)
 				dynamic = false;
 			else if (strncmp(argv[4], "d", 1) != 0) {
-				printf("Incorrect type\n");
+				cmd_err("Incorrect type\n");
 				return CMD_RET_USAGE;
 			}
 			argc--;
@@ -909,7 +906,7 @@ static int do_ubi(struct getopt_state *gs)
 
 	if (IS_ENABLED(CONFIG_CMD_UBI_RENAME) && !strncmp(argv[1], "rename", 6)) {
 		if (argc < 4) {
-			printf("Please see usage\n");
+			cmd_err("Please see usage\n");
 			return CMD_RET_USAGE;
 		}
 
@@ -941,7 +938,7 @@ static int do_ubi(struct getopt_state *gs)
 		void *buf;
 
 		if (argc < 5) {
-			printf("Please see usage\n");
+			cmd_err("Please see usage\n");
 			return CMD_RET_USAGE;
 		}
 
@@ -1013,7 +1010,7 @@ static int do_ubi(struct getopt_state *gs)
 		}
 	}
 
-	printf("Please see usage\n");
+	cmd_err("Please see usage\n");
 	return CMD_RET_USAGE;
 }
 
