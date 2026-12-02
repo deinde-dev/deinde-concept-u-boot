@@ -111175,3 +111175,34 @@ I fixed both failures by amending the two commits responsible. The result is on 
 
 ---
 
+## 2026-12-02: us/next
+
+Branch: cherry-7f41e94a422a
+
+Commits:
+- 7f41e94a422a Kconfig: Make LDR_CPU config option depend on ARCH_SC5XX
+- 030d2c23877e Kconfig: Improve LDR_CPU prompt and help text
+- 50b61c50afc1 Kconfig: Drop HAS_LDR configuration option
+- 1598b146fd39 Merge patch series "LDR format: Kconfig: fix LDR_CPU and drop HAS_LDR"
+
+### Conversation log
+The first three commits applied cleanly and match the originals. Next I'm checking for leftover HAS_LDR references, then building.
+
+All 4 commits are now on the `cherry-7f41e94a422a` branch, which is based on `ci/master`. The sandbox build passes with no warnings or errors, after each pick and at the end.
+
+| New hash | Original | Subject | Delta |
+|---|---|---|---|
+| 2ea1ddd6d882 | 7f41e94a422a | Kconfig: Make LDR_CPU config option depend on ARCH_SC5XX | Kconfig +1/−1, same as the original |
+| 83ed3c5dbea5 | 030d2c23877e | Kconfig: Improve LDR_CPU prompt and help text | Kconfig +4/−4, same as the original |
+| 6bd5d21c7930 | 50b61c50afc1 | Kconfig: Drop HAS_LDR configuration option | Kconfig −6, same as the original |
+| b19218975354 | 1598b146fd39 | Merge patch series "LDR format: Kconfig: fix LDR_CPU and drop HAS_LDR" | Empty, kept with `--allow-empty` |
+
+- **Conflicts and fix-ups:** none. Every pick merged cleanly.
+- **split-check:** it made no changes on any commit, so nothing needed amending.
+- **HAS_LDR:** no references remain in the tree after the option is dropped.
+- **Deltas:** none of the commits differ from their originals.
+
+I haven't pushed or merged the branch.
+
+---
+
