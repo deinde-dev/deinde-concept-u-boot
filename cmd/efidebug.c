@@ -34,10 +34,7 @@
 /**
  * do_efi_capsule_update() - process a capsule update
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "capsule update" sub-command.
@@ -45,31 +42,35 @@
  *
  *     efidebug capsule update [-v] <capsule address>
  */
-static int do_efi_capsule_update(struct cmd_tbl *cmdtp, int flag,
-				 int argc, char * const argv[])
+static int do_efi_capsule_update(struct getopt_state *gs)
 {
 	struct efi_capsule_header *capsule;
 	int verbose = 0;
+	const char *arg;
 	char *endp;
 	efi_status_t ret;
+	ulong addr;
+	int opt;
 
-	if (argc != 2 && argc != 3)
+	while ((opt = getopt(gs, "+v")) > 0) {
+		switch (opt) {
+		case 'v':
+			verbose = 1;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
+
+	/* the address is the only argument */
+	if (gs->index + 1 != gs->argc)
 		return CMD_RET_USAGE;
 
-	if (argc == 3) {
-		if (strcmp(argv[1], "-v"))
-			return CMD_RET_USAGE;
-
-		verbose = 1;
-		argc--;
-		argv++;
-	}
-
-	capsule = (typeof(capsule))hextoul(argv[1], &endp);
-	if (endp == argv[1]) {
-		printf("Invalid address: %s", argv[1]);
-		return CMD_RET_FAILURE;
-	}
+	arg = getopt_pop(gs);
+	addr = hextoul(arg, &endp);
+	if (endp == arg)
+		return cmd_fail(0, "Invalid address: %s\n", arg);
+	capsule = map_sysmem(addr, 0);
 
 	if (verbose) {
 		printf("Capsule guid: %pUl\n", &capsule->capsule_guid);
@@ -80,17 +81,14 @@ static int do_efi_capsule_update(struct cmd_tbl *cmdtp, int flag,
 	}
 
 	ret = EFI_CALL(efi_update_capsule(&capsule, 1, 0));
-	if (ret) {
-		printf("Cannot handle a capsule at %p\n", capsule);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(0, "Cannot handle a capsule at 0x%lx\n", addr);
 
 	return CMD_RET_SUCCESS;
 }
 
 #ifdef CONFIG_EFI_CAPSULE_ON_DISK
-static int do_efi_capsule_on_disk_update(struct cmd_tbl *cmdtp, int flag,
-					 int argc, char * const argv[])
+static int do_efi_capsule_on_disk_update(struct getopt_state *gs)
 {
 	efi_status_t ret;
 
@@ -103,10 +101,7 @@ static int do_efi_capsule_on_disk_update(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_capsule_show() - show capsule information
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "capsule show" sub-command.
@@ -114,20 +109,21 @@ static int do_efi_capsule_on_disk_update(struct cmd_tbl *cmdtp, int flag,
  *
  *     efidebug capsule show <capsule address>
  */
-static int do_efi_capsule_show(struct cmd_tbl *cmdtp, int flag,
-			       int argc, char * const argv[])
+static int do_efi_capsule_show(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct efi_capsule_header *capsule;
 	char *endp;
+	ulong addr;
 
 	if (argc != 2)
 		return CMD_RET_USAGE;
 
-	capsule = (typeof(capsule))hextoul(argv[1], &endp);
-	if (endp == argv[1]) {
-		printf("Invalid address: %s", argv[1]);
-		return CMD_RET_FAILURE;
-	}
+	addr = hextoul(argv[1], &endp);
+	if (endp == argv[1])
+		return cmd_fail(0, "Invalid address: %s\n", argv[1]);
+	capsule = map_sysmem(addr, 0);
 
 	printf("Capsule guid: %pUl\n", &capsule->capsule_guid);
 	printf("Capsule flags: 0x%x\n", capsule->flags);
@@ -161,10 +157,7 @@ EFI_ESRT_UPDATE_STATUS_NUM  > (idx) ? efi_update_status_str[(idx)] : "error"\
 /**
  * do_efi_capsule_esrt() - manage UEFI capsules
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
@@ -173,12 +166,12 @@ EFI_ESRT_UPDATE_STATUS_NUM  > (idx) ? efi_update_status_str[(idx)] : "error"\
  *
  *     efidebug capsule esrt
  */
-static int do_efi_capsule_esrt(struct cmd_tbl *cmdtp, int flag,
-			       int argc, char * const argv[])
+static int do_efi_capsule_esrt(struct getopt_state *gs)
 {
 	struct efi_system_resource_table *esrt;
 
-	if (argc != 1)
+	/* an extra argument would otherwise be ignored */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 1)
 		return CMD_RET_USAGE;
 
 	esrt = efi_get_configuration_table(&efi_esrt_guid);
@@ -214,10 +207,7 @@ static int do_efi_capsule_esrt(struct cmd_tbl *cmdtp, int flag,
 /**
  * do_efi_capsule_res() - show a capsule update result
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "capsule result" sub-command.
@@ -226,9 +216,10 @@ static int do_efi_capsule_esrt(struct cmd_tbl *cmdtp, int flag,
  *
  *     efidebug capsule result [<capsule result number>]
  */
-static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
-			      int argc, char * const argv[])
+static int do_efi_capsule_res(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int capsule_id;
 	char *endp;
 	u16 var_name16[12];
@@ -237,7 +228,8 @@ static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
 	efi_uintn_t size;
 	efi_status_t ret;
 
-	if (argc != 1 && argc != 2)
+	/* an argument after the number would otherwise be ignored */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 2)
 		return CMD_RET_USAGE;
 
 	guid = efi_guid_capsule_report;
@@ -248,11 +240,10 @@ static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
 
 		if (ret != EFI_SUCCESS) {
 			if (ret == EFI_NOT_FOUND)
-				printf("CapsuleLast doesn't exist\n");
-			else
-				printf("Failed to get CapsuleLast\n");
+				return cmd_fail(0,
+						"CapsuleLast doesn't exist\n");
 
-			return CMD_RET_FAILURE;
+			return cmd_fail(0, "Failed to get CapsuleLast\n");
 		}
 		printf("CapsuleLast is %ls\n", var_name16);
 	} else {
@@ -260,7 +251,7 @@ static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
 		argv++;
 
 		capsule_id = hextoul(argv[0], &endp);
-		if (capsule_id < 0 || capsule_id > 0xffff)
+		if (*endp || capsule_id < 0 || capsule_id > 0xffff)
 			return CMD_RET_USAGE;
 
 		efi_create_indexed_name(var_name16, sizeof(var_name16),
@@ -278,9 +269,8 @@ static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
 	}
 	if (ret != EFI_SUCCESS) {
 		free(result);
-		printf("Failed to get %ls\n", var_name16);
 
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Failed to get %ls\n", var_name16);
 	}
 
 	printf("Result total size: 0x%x\n", result->variable_total_size);
@@ -298,50 +288,35 @@ static int do_efi_capsule_res(struct cmd_tbl *cmdtp, int flag,
 }
 
 static struct cmd_tbl cmd_efidebug_capsule_sub[] = {
-	U_BOOT_CMD_MKENT(update, CONFIG_SYS_MAXARGS, 1, do_efi_capsule_update,
-			 "", ""),
-	U_BOOT_CMD_MKENT(show, CONFIG_SYS_MAXARGS, 1, do_efi_capsule_show,
-			 "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(update, CONFIG_SYS_MAXARGS, 1,
+				do_efi_capsule_update, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(show, CONFIG_SYS_MAXARGS, 1,
+				do_efi_capsule_show, "", ""),
 #ifdef CONFIG_EFI_ESRT
-	U_BOOT_CMD_MKENT(esrt, CONFIG_SYS_MAXARGS, 1, do_efi_capsule_esrt,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(esrt, CONFIG_SYS_MAXARGS, 1,
+				do_efi_capsule_esrt, "", ""),
 #endif
 #ifdef CONFIG_EFI_CAPSULE_ON_DISK
-	U_BOOT_CMD_MKENT(disk-update, 0, 0, do_efi_capsule_on_disk_update,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(disk-update, 1, 0,
+				do_efi_capsule_on_disk_update, "", ""),
 #endif
-	U_BOOT_CMD_MKENT(result, CONFIG_SYS_MAXARGS, 1, do_efi_capsule_res,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(result, CONFIG_SYS_MAXARGS, 1,
+				do_efi_capsule_res, "", ""),
 };
 
 /**
  * do_efi_capsule() - manage UEFI capsules
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state; argv[1] names the sub-command
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "capsule" sub-command.
  */
-static int do_efi_capsule(struct cmd_tbl *cmdtp, int flag,
-			  int argc, char * const argv[])
+static int do_efi_capsule(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	argc--; argv++;
-
-	cp = find_cmd_tbl(argv[0], cmd_efidebug_capsule_sub,
-			  ARRAY_SIZE(cmd_efidebug_capsule_sub));
-	if (!cp)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_efidebug_capsule_sub,
+				   ARRAY_SIZE(cmd_efidebug_capsule_sub));
 }
 #endif /* CONFIG_EFI_HAVE_CAPSULE_SUPPORT */
 
@@ -1478,10 +1453,7 @@ static int do_efi_boot_opt(struct getopt_state *gs)
 /**
  * do_efi_test_bootmgr() - run simple bootmgr for test
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
@@ -1490,8 +1462,7 @@ static int do_efi_boot_opt(struct getopt_state *gs)
  *
  *     efidebug test bootmgr
  */
-static __maybe_unused int do_efi_test_bootmgr(struct cmd_tbl *cmdtp, int flag,
-					      int argc, char * const argv[])
+static __maybe_unused int do_efi_test_bootmgr(struct getopt_state *gs)
 {
 	efi_handle_t image;
 	efi_uintn_t exit_data_size = 0;
@@ -1516,39 +1487,24 @@ static __maybe_unused int do_efi_test_bootmgr(struct cmd_tbl *cmdtp, int flag,
 
 static struct cmd_tbl cmd_efidebug_test_sub[] = {
 #ifdef CONFIG_EFI_BOOTMGR
-	U_BOOT_CMD_MKENT(bootmgr, CONFIG_SYS_MAXARGS, 1, do_efi_test_bootmgr,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(bootmgr, CONFIG_SYS_MAXARGS, 1,
+				do_efi_test_bootmgr, "", ""),
 #endif
 };
 
 /**
  * do_efi_test() - manage UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state; argv[1] names the sub-command
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "test" sub-command.
  */
-static int do_efi_test(struct cmd_tbl *cmdtp, int flag,
-		       int argc, char * const argv[])
+static int do_efi_test(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	argc--; argv++;
-
-	cp = find_cmd_tbl(argv[0], cmd_efidebug_test_sub,
-			  ARRAY_SIZE(cmd_efidebug_test_sub));
-	if (!cp)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_efidebug_test_sub,
+				   ARRAY_SIZE(cmd_efidebug_test_sub));
 }
 
 /**
@@ -1648,8 +1604,8 @@ static struct cmd_tbl cmd_efidebug_sub[] = {
 	U_BOOT_CMD_MKENT_GETOPT(boot, CONFIG_SYS_MAXARGS, 1, do_efi_boot_opt,
 				"", ""),
 #ifdef CONFIG_EFI_HAVE_CAPSULE_SUPPORT
-	U_BOOT_CMD_MKENT(capsule, CONFIG_SYS_MAXARGS, 1, do_efi_capsule,
-			 "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(capsule, CONFIG_SYS_MAXARGS, 1, do_efi_capsule,
+				"", ""),
 #endif
 	U_BOOT_CMD_MKENT_NOOPTS(drivers, CONFIG_SYS_MAXARGS, 1,
 				do_efi_show_drivers, "", ""),
@@ -1671,8 +1627,8 @@ static struct cmd_tbl cmd_efidebug_sub[] = {
 				do_efi_show_memmap, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(tables, CONFIG_SYS_MAXARGS, 1,
 				do_efi_show_tables, "", ""),
-	U_BOOT_CMD_MKENT(test, CONFIG_SYS_MAXARGS, 1, do_efi_test,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(test, CONFIG_SYS_MAXARGS, 1, do_efi_test,
+				"", ""),
 	U_BOOT_CMD_MKENT_GETOPT(query, CONFIG_SYS_MAXARGS, 1,
 				do_efi_query_info, "", ""),
 };
