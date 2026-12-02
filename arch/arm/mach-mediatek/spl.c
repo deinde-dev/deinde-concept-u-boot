@@ -33,6 +33,9 @@ void board_init_f(ulong dummy)
 
 u32 spl_boot_device(void)
 {
+	if (IS_ENABLED(CONFIG_PPL_MTK_BROM_DOWNLOAD_AGENT_FASTBOOT))
+		return BOOT_DEVICE_RAM;
+
 	if (IS_ENABLED(CONFIG_SPI))
 		return BOOT_DEVICE_SPI;
 	if (IS_ENABLED(CONFIG_MMC))
