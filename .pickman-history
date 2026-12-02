@@ -110945,3 +110945,233 @@ The other commits applied cleanly with the same files and line counts as the ori
 
 ---
 
+## 2026-12-02: us/next
+
+Branch: cherry-30a43090341d
+
+Commits:
+- 30a43090341d net: ksz9477: Constify driver ops
+- 35e6dac3cc54 net: wol: share magic-packet validation between network stacks
+- b9189ba6ea9c net: lwip: support the wol command
+- ae80d30f747f test: net: exercise lwIP wake-on-LAN reception
+- 240e055c56cf net: lwip: handle TFTP headers spanning receive buffers
+- 09de86137571 net: sandbox: bind raw packets to the selected interface
+- aab55c414ca8 cmd: wget: map CA certificate buffers before copying
+- 22f984624a9f net: lwip: recognize wget URL schemes only at the beginning
+- f786c3ff090f net: lwip: prepare address users for dual-stack builds
+- 490bff404029 net: lwip: configure IPv6 on the shared network interface
+- f012fcc19d36 net: lwip: add the ping6 command
+- 1b3ca749faab net: lwip: support IPv6 TFTP clients
+- e86ac5b465b4 net: lwip: resolve hostnames on IPv6 networks
+- f9f7ede5bf75 net: lwip: support IPv6 TFTP listeners and server names
+- 2d75b12aa39f net: lwip: report IPv6 TFTP port-unreachable errors
+- 770ef7818550 net: lwip: support IPv6 NFS and SNTP servers
+- c681d28e0c2d net: lwip: support IPv6 HTTP and HTTPS transfers
+- d44ad525d609 net: lwip: support IPv6 netconsole peers
+- c55528ddd21a net: lwip: acquire and maintain DHCPv6 boot configuration
+- 3ad96df729ad net: lwip: load DHCPv6 HTTP and HTTPS boot URLs
+- 6310b6b1078d test: net: exercise lwIP IPv6 addressing and DNS
+- 7739b92840ec test: net: exercise lwIP IPv6 application transfers
+- d778970a189b test: net: exercise lwIP DHCPv6 lease and boot lifecycles
+- f3b642def456 arm64: renesas: Disable DFU_SF on Renesas R-Car Gen3 Salvator-X(S) and ULCB
+- a1ce46a66896 Merge tag 'net-next-20261123' of https://git.u-boot-project.org/u-boot/custodians/u-boot-net into next
+
+### Conversation log
+Build is fast, so I'll add it to the helper.
+
+Now split-check, stats and build. Let me split the helper so the post-pick steps can be run separately.
+
+Cherry-picks 1–7 are done and the sandbox build passes after each one. Now I'm amending commit 7 to include the split-check conversion.
+
+Resolving a conflict in test/dm/eth.c (commit 10): I'm keeping this tree's run_ping() helper and taking the new IPv6 guard from upstream.
+
+Commit 11 (ping6) conflicts with this tree's getopt-style do_ping() and U_BOOT_CMD_NOOPTS changes. I'm looking at both versions to merge them.
+
+Commit 11 (ping6) is resolved and builds. I'm amending its notes, then checking whether the sandbox build compiles the lwIP code at all.
+
+The sandbox64_lwip build fails in net6.h and net_utils.c. I'm checking whether this already fails on ci/master and how upstream avoids it.
+
+Commit 10 (IPv6 interface config) breaks sandbox64_lwip because net6.h and net_utils.c use memcpy()/memcmp() without including a string header. I'm tracing why upstream builds but this tree doesn't.
+
+That fixes it. Now I'll fold the change into commit 10.
+
+Fixed. From here on I'll also build sandbox64_lwip after each pick, since the plain sandbox build doesn't compile the lwIP code.
+
+Commit 12 (IPv6 TFTP clients) conflicts with this tree's U_BOOT_CMD_NOOPTS declarations. NOOPTS would reject a lone '-ipv6' argument, so I'm checking whether the upstream tests rely on that form.
+
+The re.sub() replacement turned the '\n' escapes into real newlines. Fixing that.
+
+All four net-lwip.c hunks should take upstream's side. I'll resolve them and check the result.
+
+net-lwip.c now matches upstream apart from this tree's own changes; split-check will convert the macros. Next is include/net-lwip.h.
+
+Now cmd/lwip/dns.c and the ping.c conflicts.
+
+Now checking for leftover users of the old helpers, then building.
+
+Builds pass. I'll check whether any existing tests look for the old DNS messages that this commit drops.
+
+The dns test is built whenever CMD_DNS is on, so I'll run it against the sandbox64_lwip build.
+
+The cmd dns tests aren't built for lwIP, so the dropped message doesn't matter here. I'll run the lwIP dm tests as a quick check.
+
+All lwIP dm tests pass. Amending commit 13 with its notes.
+
+do_tftpsrv() already parses a trailing '-ipv6', and the load address is optional, so 'tftpsrv -ipv6' on its own is valid. I'll use the same GETOPT pattern as tftpboot.
+
+Commit 17 (IPv6 HTTP) is resolved: I combined this tree's NULL-settings check with upstream's dual-stack altcp_new_ip_type() call. Continuing and building.
+
+The new lwIP dhcp6 command uses the old U_BOOT_CMD signature, which this tree still supports. I'll leave it as upstream wrote it and see whether it builds.
+
+dhcp6.c isn't compiled because sandbox64_lwip doesn't enable CMD_DHCP6. I'll do a one-off build with it switched on.
+
+Good thing I checked: this tree's bootm_maybe_autostart() takes no arguments. I'll look at do_dhcp6() and adapt it, converting it to the getopt signature like the other lwIP commands here.
+
+That builds. I'll add the CMD_DHCP6 build to the per-pick checks and amend commit 19.
+
+I'll also check whether any earlier picked code, such as the lwIP wol command, sits behind options that sandbox64_lwip leaves off.
+
+CMD_WOL, CMD_NFS and WGET_HTTPS aren't enabled either. I'll widen the extra build to cover them.
+
+The legacy sandbox build doesn't enable CMD_WOL either, so commit 2's legacy wol changes are untested. Building that too.
+
+Legacy wol builds. Now I'll fold the wol.c include fix into commit 3.
+
+Fixed. Continuing with commit 20 (DHCPv6 HTTP boot URLs).
+
+Commit 21 (IPv6 addressing/DNS tests) has a trivial conflict in test/dm/lwip.c, so I'm taking upstream's side. After this I'll run the new lwIP IPv6 tests.
+
+All 25 lwIP dm tests pass, including the new IPv6 ones.
+
+Commit 22 (IPv6 application tests) is resolved and builds. I'm amending it and running the lwIP tests again.
+
+The lwIP test run (with DHCP6/WOL/NFS) is running in the background. Meanwhile I'll pick commit 24, a Renesas defconfig change, without touching that build directory.
+
+All 23 are already picked. I'll check whether the merge commit carries any manual resolution of its own.
+
+I used --reset-author by mistake. I'll restore the original author and add the cherry-pick trailer and a note.
+
+The merge commit is in place. Now checking on the background lwIP test run.
+
+Still running. Meanwhile I'll do the final log check and the final builds.
+
+All 25 commits are present and both final builds are clean. While the lwIP run finishes, I'll run the legacy-stack tests that touch changed code (eth/ping in test/dm/eth.c, dns, wol).
+
+The legacy tests pass. Waiting for the background lwIP run to finish.
+
+All 25 picks are done; the last thing running is the lwIP dm test run on the build with CMD_DHCP6, CMD_WOL and CMD_NFS enabled. It is in the background and I'll be notified when it finishes, then I'll give the final report.
+
+All 25 commits are on `cherry-30a43090341d`, and the sandbox and sandbox64_lwip builds are clean with no warnings. The branch is ready for pushing and nothing was merged or pushed. Thirteen commits needed fix-ups, almost all to fit this tree's getopt-style command handlers; each has a note line at the end of its message.
+
+**Builds and tests**
+- **Builds:** `sandbox` and `sandbox64_lwip` built after every pick. The plain sandbox build uses the legacy stack and skips the lwIP code, so I added the lwIP build. From commit 19 on I also built `sandbox64_lwip` with CMD_DHCP6, CMD_WOL and CMD_NFS switched on, since these are off by default; that build found two of the problems below.
+- **lwIP tests:** `ut dm lwip*` on that extended build: 52 run, 2 skipped, 0 failures, including the new IPv6, DHCPv6 and wake-on-LAN tests.
+- **Legacy tests:** `ut dm eth*`, `ut cmd dns*` and `ut dm wol*` all pass.
+- **Not tested:** WGET_HTTPS can't be enabled from buildman's command line, so the HTTPS parts of commits 17 and 20 were never compiled.
+
+**Build fixes**
+- **Commit 10 (IPv6 interface config):** added `#include <linux/string.h>` to `include/net6.h`. This tree's headers don't pull in a string header indirectly as upstream's do, so sandbox64_lwip failed to build.
+- **Commit 3 (lwIP wol):** added the same include to `net/lwip/wol.c`.
+- **Commit 19 (DHCPv6):** the new `do_dhcp6()` called `bootm_maybe_autostart(cmdtp, argv[0])`, but here that function takes no arguments. I fixed the call and converted the command to `getopt_state` / `U_BOOT_CMD_NOOPTS` like the other lwIP commands.
+
+**Conflict resolutions that change behaviour (worth reviewing)**
+- **tftpboot, tftpsrv, nfs:** these declare their commands with `U_BOOT_CMD_NOOPTS`, which rejects a lone `-ipv6` (e.g. `tftpboot -ipv6`). I copied the pattern `cmd/net.c` uses for legacy tftpboot: `U_BOOT_CMD_GETOPT` when IPV6 is enabled, plus an option check in the handler. tftpput keeps `U_BOOT_CMD_NOOPTS`, since `-ipv6` always comes after its address and size.
+- **Commit 13 (IPv6 DNS):** this tree's `net_lwip_dns_lookup(name, var)` clashed with a new upstream function of the same name. I dropped the old helper because upstream's `net_lwip_resolve()` replaces it, then adapted `do_dns()`, `do_ping()` and `do_ping6()` to `getopt_state`. The "DNS: host not found" message goes away for lwIP; `test/cmd/dns.c` still expects it, but that test only checks it on the legacy stack, where it still passes.
+
+**Other conflict resolutions**
+- **Commits 2, 10:** `net/Makefile` and `test/dm/eth.c` context; kept `CONFIG_DM_ETH` and this tree's `run_ping()` helper.
+- **Commit 11 (ping6):** adapted to `getopt_state`, `U_BOOT_CMD_NOOPTS` and `cmd_err()`.
+- **Commit 16 (NFS/SNTP):** kept `getopt_pop()` in `do_sntp()`.
+- **Commit 17 (HTTP):** kept this tree's NULL-settings check alongside `altcp_new_ip_type()`. Upstream's merge commit resolves it the same way.
+- **Commit 19 (DHCPv6):** kept `select GETOPT` for CMD_DHCP6 in `cmd/Kconfig`.
+- **Commit 20 (DHCPv6 HTTP boot):** kept the `getopt_state` signature for `do_dhcp6()`.
+- **Commits 21–22:** context-only conflicts in the test files.
+
+`pickman split-check` changes were amended into 12 commits, with their note lines. It added these options to `scripts/conf_nospl`: CMD_WGET, IPV6, IPV6_ROUTER_DISCOVERY, CMD_PING, CMD_PING6, DNS, CMD_DHCP6, WGET, CMD_NFS, CMD_TFTPBOOT, CMD_TFTPPUT, CMD_TFTPSRV, NETCONSOLE, NET_TFTP_VARS, WGET_BUILTIN_CACERT and DHCP6_RAPID_COMMIT. It reported nothing it couldn't convert.
+
+**Merge commit (a1ce46a66896):** it contains exactly the 23 picked commits, so it is kept as an empty commit with its original message and author (Tom Rini) and a note saying so.
+
+**Deltas:** no commit differs significantly from its original. Where line counts differ, the extra lines are the conflict adaptations and include fixes above; the files changed are the same, apart from `scripts/conf_nospl` from split-check and the two added includes.
+
+---
+
+### Pipeline fix: 2026-12-02 (attempt 1)
+
+Branch: cherry-30a43090341d
+
+Failed jobs:
+- sandbox_noinst with LOAD_FIT_FULL test.py (test.py)
+- sandbox_noinst_test.py (test.py)
+- build all platforms 1/6 (world_build)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+Two failures: turris_1x_sdcard is 0xb0 bytes over its size limit, and the sandbox_noinst SPL net tests time out after "BOOTP broadcast 1". I'm reproducing the SPL one locally.
+
+Nothing on the branch obviously touches the legacy BOOTP path, so I'm reproducing it locally and checking it against the base commit.
+
+Passes locally, so it's environment-dependent. I'm checking the SPL net test setup and the raw-eth device to see how CI differs.
+
+The SPL test uses fake sandbox,eth devices, not raw sockets, so the raw-socket commit shouldn't matter. I'm checking whether master pipelines show the same failure.
+
+Local run has 42 tests vs 43 in CI, so I'm listing them to confirm the net tests actually ran locally.
+
+The failing CI tests are flat-tree variants, which `um py` skips by default. Re-running with --flattree-too.
+
+Reproduced locally (flat-tree only). Looking at the wol commit, the only branch change touching net/net.c.
+
+Not obviously SPL-related, so I'll bisect. Finding a fast direct SPL invocation first.
+
+Direct reproduction hangs. Bisecting across the branch.
+
+The bad commit adds CMD_TFTPBOOT etc. to scripts/conf_nospl, which likely turns off TFTP-related code in SPL. Checking how those options are used.
+
+conf_nospl now hides those options from SPL. Finding which legacy SPL code depends on them.
+
+SPL's legacy net_loop() and net/Makefile depend on CONFIG_CMD_TFTPBOOT, so hiding it in SPL breaks SPL TFTP boot. Checking how conf_nospl is applied and the full set of entries the branch adds.
+
+No remaining CONFIG_IS_ENABLED() users of those options. turris enables CMD_NFS, and net/nfs-common.c grew by 73 lines, so I'm looking at that change.
+
+This is genuine code growth from the upstream IPv6 NFS change (rpcbind parsing, built whenever CMD_NFS is set). Checking whether upstream has already adjusted turris_1x.
+
+Upstream hasn't touched turris, so this tree just has less headroom. Checking how earlier size overflows on this board were handled here.
+
+The overflow actually starts at commit 19 (315f2c4607fb, DHCPv6), +480 bytes. Checking which functions grew.
+
+The rebase updated the original branch, so I'll move the result to cherry-30a43090341d-fix1 and restore the original branch to 797de1be35f2.
+
+Only the two intended commits changed. Now verifying: sandbox_noinst SPL net tests (flat tree), and the sandbox, sandbox64_lwip and turris builds.
+
+pytest passes all five. The direct run with a prefix match hung, so I'm re-running the exact test name I used during bisection.
+
+SPL TFTP load works again ("failures: 0"; the timeout exit is proper U-Boot sitting at its prompt). Now building every branch commit for turris_1x_sdcard, sandbox, sandbox_noinst and sandbox64_lwip.
+
+The per-commit build is still running in the background. Meanwhile I'm checking that turris_1x_sdcard_defconfig still matches savedefconfig.
+
+I'll wait for the background build to finish; I'll be notified when it does.
+
+The fixes are on cherry-30a43090341d-fix1. I'm waiting for the background build of every commit (turris_1x_sdcard, sandbox, sandbox_noinst, sandbox64_lwip) to finish before giving the final report.
+
+I fixed both failures by amending the two commits responsible. The result is on local branch cherry-30a43090341d-fix1, which is not pushed. I put cherry-30a43090341d back at 797de1be35f2, its original commit.
+
+**1. SPL net tests time out (sandbox_noinst, LOAD_FIT_FULL, make check, make qcheck)**
+- **Responsible commit:** 2eaa2308bd44, "test: net: exercise lwIP IPv6 application transfers" (I found it by bisecting).
+- **Root cause:** pickman's split-check added seven options to scripts/conf_nospl: CMD_NFS, CMD_TFTPBOOT, CMD_TFTPPUT, CMD_TFTPSRV, NETCONSOLE, NET_TFTP_VARS and WGET_BUILTIN_CACERT. An option listed there is removed from SPL's config entirely. SPL net boot needs CONFIG_CMD_TFTPBOOT, so SPL stopped after "BOOTP broadcast 1" and never started TFTP.
+- **Why the entries aren't needed:** split-check had already converted the test file to IS_ENABLED(CONFIG_X), so it never relied on them. Nothing else in the tree uses CONFIG_IS_ENABLED() with these options.
+- **Fix:** removed those seven entries from conf_nospl and added a [pickman] note to the commit message. Entries added by earlier commits (IPV6, DNS, CMD_PING6 and so on) don't break SPL, so I left them.
+- **Why it passed locally before:** the failing tests are the flat-tree variants, and `um py` skips those unless you pass --flattree-too.
+
+**2. turris_1x_sdcard is 0xb0 bytes over its 1 MiB limit (build all platforms 1/6)**
+- **Responsible commit:** 1c6a197a25fd, "net: lwip: support IPv6 NFS and SNTP servers". Its new rpcbind/IPv6 parsing in net/nfs-common.c adds 448 bytes, because turris enables CMD_NFS. Commit 18 (netconsole) adds another 32 bytes.
+- **Fix:** dropped CONFIG_CMD_FS_UUID from turris_1x_sdcard_defconfig, with a note on the commit. This follows how earlier size overflows on this board were handled (MEMTEST, bootvx, VIRTIO_RTC). The image is now 1048200 bytes, leaving 376 bytes of headroom, and savedefconfig still matches.
+
+**A buildman problem to look at:** on its first run, --skip-unaffected skipped commits 16 and 18 as "unaffected", even though they change net/nfs-common.c, which turris builds. The size growth was then blamed on commit 19. I used --no-skip-unaffected to get the right answer, so that heuristic seems to miss some changes.
+
+**Verification**
+- The sandbox_noinst SPL net tests, flat-tree included, now pass (5/5), and the full test_spl run passes.
+- buildman built every commit on the branch for sandbox, sandbox_noinst, sandbox64_lwip, turris_1x_sdcard and the other sandbox variants that matched, without skipping any. There were no errors. Some sandbox64 devicetree warnings show up partway through the branch and go away at a later commit; neither of my changes touches devicetree.
+- I didn't rebuild the rest of the "build all platforms 1/6" shard, only turris_1x_sdcard, the one board that failed in it.
+
+---
+
