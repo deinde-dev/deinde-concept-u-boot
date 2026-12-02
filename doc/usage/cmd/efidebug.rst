@@ -13,7 +13,11 @@ Synopsis
 
 ::
 
-    efidebug boot add -b <bootid> <label> <interface> <devnum>[:<part>] <file>
+    efidebug boot add -b|-B <bootid> <label> <interface> <devnum>[:<part>] <file>
+                      [-i|-I <interface> <devnum>[:<part>] <initrd>]
+                      [-d|-D <interface> <devnum>[:<part>] <dtb>]
+                      [-s '<options>']
+    efidebug boot add -u <bootid> <label> <uri>
     efidebug boot rm <bootid> [<bootid> ...]
     efidebug boot dump
     efidebug boot next <bootid>
@@ -47,38 +51,56 @@ The sub-command may be abbreviated, so long as the abbreviation is unique:
 efidebug boot
 ~~~~~~~~~~~~~
 
-The boot subcommands manage UEFI boot options (BootXXXX variables) and boot
-order.
+The boot subcommands manage UEFI load options, which are held in the BootXXXX
+variables, and the order in which the boot manager tries them, which is held in
+BootOrder.
 
 **efidebug boot add**
-    Create or modify a UEFI boot option. The basic syntax is:
-    ``efidebug boot add -b <bootid> <label> <interface> <devnum>[:<part>] <file>``
+    Create or change a UEFI load option. ``<bootid>`` is a hexadecimal number
+    of up to four digits naming the variable, so 1 gives Boot0001;
+    ``<label>`` is the name shown for the option; and ``<interface>``,
+    ``<devnum>[:<part>]`` and ``<file>`` name the device, partition and path
+    the binary is loaded from.
 
-    Where:
+    These options may follow, each at most once:
 
-    - ``<bootid>`` is a hexadecimal boot option ID (e.g., 0001, 000A)
-    - ``<label>`` is a descriptive name for the boot option
-    - ``<interface>`` is the storage interface (e.g., mmc, usb, virtio)
-    - ``<devnum>[:<part>]`` specifies device and optionally partition number
-    - ``<file>`` is the path to the EFI executable
+    ``-i <interface> <devnum>[:<part>] <initrd>``
+        add an initial ramdisk, which the binary finds through the Linux
+        initrd media GUID
 
-    Additional options include ``-i`` for initrd, ``-s`` for optional data,
-    and ``-d`` for device tree files.
+    ``-d <interface> <devnum>[:<part>] <dtb>``
+        add a device tree, which the binary finds through the EFI FDT GUID
+
+    ``-s '<options>'``
+        set the optional data, which the binary receives as its load options.
+        It is stored as UTF-16, so the dump shows two bytes for each character
+
+    ``-u <bootid> <label> <uri>``
+        take the binary from a URI rather than a device, in place of the ``-b``
+        option. This needs CONFIG_EFI_HTTP_BOOT
+
+    The upper-case form of a device option (``-B``, ``-I``, ``-D``) records the
+    whole device path, from the root of the system to the file. The lower-case
+    form shortens it to the partition holding the file, so that the option
+    still works when the device is attached elsewhere.
 
 **efidebug boot rm**
-    Remove one or more UEFI boot options by their boot IDs.
+    Delete the load option named by each ID given.
 
 **efidebug boot dump**
-    List all defined UEFI boot options with their details including boot ID,
-    label, and file path.
+    Show every load option which is defined: its attributes, its label, the
+    device path of the binary and of the initrd and device tree where it has
+    them, then a hex dump of its optional data.
 
 **efidebug boot next**
-    Set the BootNext variable to specify which boot option should be used for
-    the next boot only.
+    Set the BootNext variable, which names the load option to use for the next
+    boot alone. No sub-command shows it.
 
 **efidebug boot order**
-    Show the current boot order when called without arguments, or sets a new
-    boot order when given a list of boot IDs.
+    Show the boot order, as a numbered list of the load options in BootOrder
+    with the label of each. An ID in the order with no option defined is shown
+    as '(not defined)'. Given a list of IDs the command sets the order to that
+    list instead, refusing the lot if any of the options is undefined.
 
 efidebug capsule
 ~~~~~~~~~~~~~~~~
@@ -201,30 +223,46 @@ testing and needs CONFIG_EFI_BOOTMGR.
 Example
 -------
 
-This shows managing UEFI boot options::
+This shows managing UEFI load options on sandbox, which creates one for each
+of its MMC devices as it starts::
 
-    => efidebug boot add -b 1 "Ubuntu" mmc 0:2 /EFI/ubuntu/grubx64.efi
-    => efidebug boot add -b 2 "Windows" mmc 0:1 /EFI/Microsoft/Boot/bootmgfw.efi
+    => efidebug boot add -b 3 Ubuntu mmc 1 /EFI/ubuntu/grubx64.efi -s 'root=/dev/sda2'
     => efidebug boot dump
-    Boot0001:
+    Boot0000:
     attributes: A-- (0x00000001)
-    label: Ubuntu
-    file_path: /VenHw(e61d73b9-a384-4acc-aeab-82e828f3628b)/SD(0)/
-               HD(2,GPT,dfae5a37-e8d5-4a2e-aab6-6b6e8c8cb8a3,0x100800,
-               0x5dc1800)/\EFI\ubuntu\grubx64.efi
-    data:
-    Boot0002:
+      label: mmc 1
+      file_path: /VenHw(e61d73b9-a384-4acc-aeab-82e828f3628b,0000000000000000)/SD(1)/SD(1)
+      data:
+        00000000: 4e ac 08 81 11 9f 59 4d 85 0e e2 1a 52 2c 59 b2  N.....YM....R,Y.
+    ...
+    Boot0003:
     attributes: A-- (0x00000001)
-    label: Windows
-    file_path: /VenHw(e61d73b9-a384-4acc-aeab-82e828f3628b)/SD(0)/
-               HD(1,GPT,c8a9e8e7-2d2a-4b8e-9b4f-7b7b3b7b7b7b,0x800,
-               0x100000)/\EFI\Microsoft\Boot\bootmgfw.efi
-    data:
-    => efidebug boot order 1 2
+      label: Ubuntu
+      file_path: /HD(1,MBR,0x2560cb8a,0x800,0x9000)/\EFI\ubuntu\grubx64.efi
+      data:
+        00000000: 72 00 6f 00 6f 00 74 00 3d 00 2f 00 64 00 65 00  r.o.o.t.=./.d.e.
+        00000010: 76 00 2f 00 73 00 64 00 61 00 32 00 00 00        v./.s.d.a.2...
+    => efidebug boot order 3 0
     => efidebug boot order
-    BootOrder: 0001 0002
-    => efidebug boot next 2
-    => efidebug boot rm 1
+     1: Boot0003: Ubuntu
+     2: Boot0000: mmc 1
+    => efidebug boot next 3
+    => efidebug boot rm 3
+    => efidebug boot order
+     1: Boot0003: (not defined)
+     2: Boot0000: mmc 1
+
+The same option with ``-B`` records the device path in full, rather than
+shortening it to the partition::
+
+    => efidebug boot add -B 3 Ubuntu mmc 1 /EFI/ubuntu/grubx64.efi
+    => efidebug boot dump
+    ...
+    Boot0003:
+    attributes: A-- (0x00000001)
+      label: Ubuntu
+      file_path: /VenHw(e61d73b9-a384-4acc-aeab-82e828f3628b,0000000000000000)/SD(1)/SD(1)/HD(1,MBR,0x2560cb8a,0x800,0x9000)/\EFI\ubuntu\grubx64.efi
+      data:
 
 This shows the defaults, the conformance profiles and the room left in the
 variable store::
