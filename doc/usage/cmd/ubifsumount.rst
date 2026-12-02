@@ -77,4 +77,5 @@ See also
 
 * :doc:`ubifsmount<ubifsmount>` for mounting a volume in the first place
 * :doc:`ubifsls<ubifsls>` for listing a directory of the mounted volume
+* :doc:`ubifsload<ubifsload>` for reading a file from it
 * *ubi* for detaching UBI, which unmounts the filesystem as well

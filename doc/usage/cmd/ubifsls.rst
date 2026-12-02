@@ -91,6 +91,7 @@ See also
 --------
 
 * :doc:`ubifsmount<ubifsmount>` for mounting the volume to list
+* :doc:`ubifsload<ubifsload>` for reading one of the listed files
 * :doc:`ubifsumount<ubifsumount>` for unmounting it again
 * :doc:`ls<ls>` for listing the same filesystem through the 'ubi'
   interface, or a directory on any other filesystem

@@ -91,6 +91,7 @@ See also
 --------
 
 * :doc:`ubifsls<ubifsls>` for listing a directory of the mounted volume
+* :doc:`ubifsload<ubifsload>` for reading a file from it
 * :doc:`ubifsumount<ubifsumount>` for unmounting the filesystem again
 * *ubi* for attaching UBI to the MTD partition the volume lives on
 * :doc:`mtdparts<mtdparts>` for defining that partition
