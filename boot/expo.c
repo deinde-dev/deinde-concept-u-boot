@@ -18,6 +18,7 @@
 #include <mouse.h>
 #include <time.h>
 #include <video.h>
+#include <vidimg.h>
 #include <watchdog.h>
 #include <linux/delay.h>
 #include "scene_internal.h"
@@ -189,6 +190,8 @@ void expo_set_text_mode(struct expo *exp, bool text_mode)
 
 int expo_set_mouse_enable(struct expo *exp, bool enable)
 {
+	const void *ptr;
+	ulong size;
 	int ret;
 
 	if (!IS_ENABLED(CONFIG_MOUSE) || !enable) {
@@ -201,14 +204,16 @@ int expo_set_mouse_enable(struct expo *exp, bool enable)
 		return log_msg_ret("sme", ret);
 
 	/* Get mouse pointer image and dimensions */
-	exp->mouse_ptr = video_image_getptr(riscos_arrow);
-	if (exp->mouse_ptr) {
-		ulong width, height;
-		uint bpix;
+	ptr = video_image_get(riscos_arrow, &size);
+	abuf_init_const(&exp->mouse_ptr, ptr, size);
+	if (ptr) {
+		struct vidimg_info info;
 
-		video_bmp_get_info(exp->mouse_ptr, &width, &height, &bpix);
-		exp->mouse_size.w = width;
-		exp->mouse_size.h = height;
+		ret = vidimg_probe(&exp->mouse_ptr, &info);
+		if (ret)
+			return log_msg_ret("smp", ret);
+		exp->mouse_size.w = info.width;
+		exp->mouse_size.h = info.height;
 	}
 
 	exp->mouse_enabled = true;
@@ -309,13 +314,13 @@ static int render_mouse_pointer(struct expo *exp)
 	struct udevice *dev = exp->display;
 	int ret;
 
-	if (!IS_ENABLED(CONFIG_MOUSE) || !exp->mouse_enabled || !exp->mouse_ptr)
+	if (!IS_ENABLED(CONFIG_MOUSE) || !exp->mouse_enabled ||
+	    !abuf_data(&exp->mouse_ptr))
 		return 0;
 
 	/* Use white (0xffffff) as transparent color */
-	ret = video_bmp_displaya(dev, map_to_sysmem(exp->mouse_ptr),
-				 exp->mouse_pos.x, exp->mouse_pos.y, false, true,
-				 0xffffff);
+	ret = vidimg_draw(dev, &exp->mouse_ptr, exp->mouse_pos.x,
+			  exp->mouse_pos.y, VIDIMG_F_KEY, 0xffffff);
 	if (ret)
 		log_debug("Failed to display mouse pointer: %d\n", ret);
 

@@ -48,7 +48,7 @@ This looks for the options controlling gzip, showing those which are set and
 those which are not::
 
     => config gzip
-    # CONFIG_VIDEO_BMP_GZIP is not set
+    CONFIG_VIDEO_BMP_GZIP=y
     CONFIG_GZIP=y
     CONFIG_GZIP_COMPRESSED=y
     # CONFIG_SPL_GZIP is not set

@@ -164,9 +164,9 @@ static int pxe_check_menu(struct unit_test_state *uts, const char *error_msg)
 	for (i = 3; i <= 16; i++)
 		ut_assert_nextline("Retrieving file: /extlinux/nest%d.conf", i);
 
-	/* Background image attempt */
+	/* Background image attempt, which fails since there is no such file */
 	ut_assert_nextline("Retrieving file: /boot/background.bmp");
-	ut_assert_nextline("There is no valid bmp file at the given address");
+	ut_assert_nextline("Skipping background bmp /boot/background.bmp for failure");
 
 	/* Optional error message before menu */
 	if (error_msg)

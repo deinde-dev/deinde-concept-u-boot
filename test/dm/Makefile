@@ -172,6 +172,7 @@ obj-y += ubi.o
 endif
 obj-$(CONFIG_DM_USB) += usb.o
 obj-$(CONFIG_VIDEO_SANDBOX_SDL) += video.o
+obj-$(CONFIG_VIDEO_SANDBOX_SDL) += vidimg.o
 ifeq ($(CONFIG_VIRTIO_SANDBOX),y)
 obj-y += virtio.o
 obj-$(CONFIG_VIRTIO_RNG) += virtio_device.o

@@ -137,7 +137,8 @@ static void dump_box(struct dump_ctx *ctx, struct scene_obj_box *box)
 
 static void dump_image(struct dump_ctx *ctx, struct scene_obj_img *img)
 {
-	outf(ctx, "Image: data %lx\n", (ulong)map_to_sysmem(img->data));
+	outf(ctx, "Image: data %lx size %zx\n",
+	     (ulong)map_to_sysmem(img->buf.data), img->buf.size);
 }
 
 static void dump_textline(struct dump_ctx *ctx,
@@ -260,7 +261,7 @@ static void expo_dump_(struct dump_ctx *ctx, struct expo *exp)
 	outf(ctx, "popup %d\n", exp->popup);
 	outf(ctx, "show_highlight %d\n", exp->show_highlight);
 	outf(ctx, "mouse_enabled %d\n", exp->mouse_enabled);
-	outf(ctx, "mouse_ptr %p\n", exp->mouse_ptr);
+	outf(ctx, "mouse_ptr %p\n", abuf_data(&exp->mouse_ptr));
 	outf(ctx, "mouse_size %xx%x\n", exp->mouse_size.w,
 	     exp->mouse_size.h);
 	outf(ctx, "mouse_pos (%x,%x)\n", exp->mouse_pos.x,

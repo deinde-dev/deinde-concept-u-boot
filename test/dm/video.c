@@ -17,6 +17,8 @@
 #include <video_console.h>
 #include <asm/test.h>
 #include <asm/sdl.h>
+#include <asm/unaligned.h>
+#include <dm/device-internal.h>
 #include <dm/test.h>
 #include <dm/uclass-internal.h>
 #include <linux/delay.h>
@@ -50,6 +52,76 @@ static int dm_test_video_base(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_video_base, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Check the bytes in memory for a colour in each 32bpp format */
+static int dm_test_video_colour32(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u32 col;
+	u8 *ptr = (u8 *)&col;
+
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
+	priv = dev_get_uclass_priv(dev);
+
+	/* brown is red 0xc0, green 0x60 and no blue */
+	priv->format = VIDEO_X8R8G8B8;
+	ut_asserteq(0x00c06000, video_index_to_colour(priv, VID_BROWN));
+
+	priv->format = VIDEO_X2R10G10B10;
+	ut_asserteq(0xc0 << 22 | 0x60 << 12,
+		    video_index_to_colour(priv, VID_BROWN));
+
+	/* red is at the lowest address, alpha at the highest */
+	priv->format = VIDEO_RGBA8888;
+	col = cpu_to_le32(video_index_to_colour(priv, VID_BROWN));
+	ut_asserteq(0xc0, ptr[0]);
+	ut_asserteq(0x60, ptr[1]);
+	ut_asserteq(0x00, ptr[2]);
+	ut_asserteq(0xff, ptr[3]);
+
+	return 0;
+}
+DM_TEST(dm_test_video_colour32, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Check converting between colours and pixels in each format */
+static int dm_test_video_rgb_pixel(struct unit_test_state *uts)
+{
+	static const enum video_format formats[] = {
+		VIDEO_X8R8G8B8, VIDEO_X8B8G8R8, VIDEO_X2R10G10B10,
+		VIDEO_RGBA8888,
+	};
+	struct video_priv priv = {};
+	int i;
+
+	/* 16bpp keeps the top bits of each component */
+	priv.bpix = VIDEO_BPP16;
+	ut_asserteq(0xf800, video_rgb_to_pixel(&priv, 0xff0000));
+	ut_asserteq(0x07e0, video_rgb_to_pixel(&priv, 0x00ff00));
+	ut_asserteq(0x001f, video_rgb_to_pixel(&priv, 0x0000ff));
+	ut_asserteq(0xc300, video_rgb_to_pixel(&priv, 0xc06000));
+	ut_asserteq(0xffffff, video_pixel_to_rgb(&priv, 0xffff));
+	ut_asserteq(0xc66100, video_pixel_to_rgb(&priv, 0xc300));
+
+	/* 32bpp formats give back exactly what they are given */
+	priv.bpix = VIDEO_BPP32;
+	for (i = 0; i < ARRAY_SIZE(formats); i++) {
+		u32 pix;
+
+		priv.format = formats[i];
+		pix = video_rgb_to_pixel(&priv, 0xc06010);
+		ut_asserteq(0xc06010, video_pixel_to_rgb(&priv, pix));
+	}
+
+	/* other depths only have black and white */
+	priv.bpix = VIDEO_BPP8;
+	ut_asserteq(0, video_rgb_to_pixel(&priv, 0));
+	ut_asserteq(0xffffff, video_rgb_to_pixel(&priv, 0x400000));
+
+	return 0;
+}
+DM_TEST(dm_test_video_rgb_pixel, 0);
 
 /**
  * video_write_bmp() - Write framebuffer to BMP file
@@ -665,13 +737,13 @@ static int dm_test_video_bmp8(struct unit_test_state *uts)
 DM_TEST(dm_test_video_bmp8, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /*
- * A crafted RLE8 bitmap whose decode cursor is driven outside the
- * framebuffer. Two End-Of-Line escapes move the cursor a full framebuffer
- * below priv->fb while the scanline index y stays in range, then an
- * unencoded run attempts to write there. The geometry (1366x3, 8bpp on the
- * 16bpp sandbox display) makes the underflow happen after exactly two EOL
- * escapes. video_bmp_display() must reject the image rather than write out
- * of bounds.
+ * An RLE8 bitmap which once drove the decode cursor outside the framebuffer.
+ * Two End-Of-Line escapes moved the cursor a full framebuffer below priv->fb
+ * while the scanline index y stayed in range, then an unencoded run wrote
+ * there. The geometry (1366x3, 8bpp on the 16bpp sandbox display) made the
+ * underflow happen after exactly two EOL escapes. The image is valid, so
+ * video_bmp_display() must draw its three pixels in the top row, within the
+ * framebuffer.
  */
 static const u8 rle8_oob_bmp[] = {
 	'B', 'M',			/* signature */
@@ -698,7 +770,7 @@ static const u8 rle8_oob_bmp[] = {
 	0x00, 0x01,			/* end of bitmap */
 };
 
-/* A crafted RLE8 image must be rejected, not written out of bounds */
+/* A crafted RLE8 image must be drawn within the framebuffer */
 static int dm_test_video_bmp_rle8_oob(struct unit_test_state *uts)
 {
 	struct udevice *dev;
@@ -708,11 +780,79 @@ static int dm_test_video_bmp_rle8_oob(struct unit_test_state *uts)
 	bmp = map_sysmem(0, 0);
 	memcpy(bmp, rle8_oob_bmp, sizeof(rle8_oob_bmp));
 
-	ut_asserteq(-EINVAL, video_bmp_display(dev, 0, 0, 0, false));
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_assertok(video_check_copy_fb(uts, dev));
 
 	return 0;
 }
 DM_TEST(dm_test_video_bmp_rle8_oob, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* A 2x3 RLE8 bitmap with one white pixel in each row, which uses a delta */
+static const u8 rle8_delta_bmp[] = {
+	'B', 'M',			/* signature */
+	0x4c, 0x00, 0x00, 0x00,		/* file size (76) */
+	0x00, 0x00, 0x00, 0x00,		/* reserved */
+	0x3e, 0x00, 0x00, 0x00,		/* data offset (62) */
+	0x28, 0x00, 0x00, 0x00,		/* info header size (40) */
+	0x02, 0x00, 0x00, 0x00,		/* width (2) */
+	0x03, 0x00, 0x00, 0x00,		/* height (3) */
+	0x01, 0x00,			/* planes */
+	0x08, 0x00,			/* bit count (8) */
+	0x01, 0x00, 0x00, 0x00,		/* compression (BI_RLE8) */
+	0x0e, 0x00, 0x00, 0x00,		/* image size */
+	0x00, 0x00, 0x00, 0x00,		/* x pixels per m */
+	0x00, 0x00, 0x00, 0x00,		/* y pixels per m */
+	0x02, 0x00, 0x00, 0x00,		/* colours used */
+	0x00, 0x00, 0x00, 0x00,		/* colours important */
+	0x00, 0x00, 0x00, 0x00,		/* palette entry 0: black */
+	0xff, 0xff, 0xff, 0x00,		/* palette entry 1: white */
+	0x01, 0x01,			/* bottom row: one white pixel */
+	0x00, 0x02, 0x00, 0x01,		/* delta of one row up */
+	0x01, 0x01,			/* middle row: white in column 1 */
+	0x00, 0x00,			/* end of line */
+	0x01, 0x01,			/* top row: one white pixel */
+	0x00, 0x01,			/* end of bitmap */
+};
+
+/* Read a pixel from a 16bpp display */
+static uint get_pix16(struct video_priv *priv, int x, int y)
+{
+	return *(u16 *)(priv->fb + y * priv->line_length + x * 2);
+}
+
+/* Test that RLE8 escapes move to the right place */
+static int dm_test_video_bmp_rle8_pos(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	int y;
+
+	ut_assertok(video_get_nologo(uts, &dev));
+	priv = dev_get_uclass_priv(dev);
+	memcpy(map_sysmem(0, 0), rle8_delta_bmp, sizeof(rle8_delta_bmp));
+
+	/* pixels which the image does not set stay black */
+	ut_assertok(video_fill(dev, 0));
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xffff, get_pix16(priv, 0, 0));
+	ut_asserteq(0, get_pix16(priv, 1, 0));
+	ut_asserteq(0, get_pix16(priv, 0, 1));
+	ut_asserteq(0xffff, get_pix16(priv, 1, 1));
+	ut_asserteq(0xffff, get_pix16(priv, 0, 2));
+	ut_asserteq(0, get_pix16(priv, 1, 2));
+
+	/* cut off at the bottom, so the bottom row is not drawn */
+	ut_assertok(video_fill(dev, 0));
+	y = priv->ysize - 2;
+	ut_assertok(video_bmp_display(dev, 0, 0, y, false));
+	ut_asserteq(0xffff, get_pix16(priv, 0, y));
+	ut_asserteq(0, get_pix16(priv, 0, y + 1));
+	ut_asserteq(0xffff, get_pix16(priv, 1, y + 1));
+	ut_assertok(video_check_copy_fb(uts, dev));
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp_rle8_pos, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test drawing a bitmap file on a 16bpp display */
 static int dm_test_video_bmp16(struct unit_test_state *uts)
@@ -785,6 +925,174 @@ static int dm_test_video_bmp24_32(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_video_bmp24_32, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* A 24-bit bitmap with one pixel: red 0xc0, green 0x60 and blue 0x10 */
+static const u8 bmp24_pixel[] = {
+	'B', 'M',			/* signature */
+	0x3a, 0x00, 0x00, 0x00,		/* file size (58) */
+	0x00, 0x00, 0x00, 0x00,		/* reserved */
+	0x36, 0x00, 0x00, 0x00,		/* data offset (54) */
+	0x28, 0x00, 0x00, 0x00,		/* info header size (40) */
+	0x01, 0x00, 0x00, 0x00,		/* width (1) */
+	0x01, 0x00, 0x00, 0x00,		/* height (1) */
+	0x01, 0x00,			/* planes */
+	0x18, 0x00,			/* bit count (24) */
+	0x00, 0x00, 0x00, 0x00,		/* compression (BI_RGB) */
+	0x04, 0x00, 0x00, 0x00,		/* image size */
+	0x00, 0x00, 0x00, 0x00,		/* x pixels per m */
+	0x00, 0x00, 0x00, 0x00,		/* y pixels per m */
+	0x00, 0x00, 0x00, 0x00,		/* colours used */
+	0x00, 0x00, 0x00, 0x00,		/* colours important */
+	0x10, 0x60, 0xc0,		/* blue, green, red */
+	0x00,				/* padding */
+};
+
+/* Test the colours of a 24-bit bitmap on each display format */
+static int dm_test_video_bmp24_colour(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u8 *fb;
+
+	memcpy(map_sysmem(0, 0), bmp24_pixel, sizeof(bmp24_pixel));
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
+	priv = dev_get_uclass_priv(dev);
+	fb = priv->fb;
+
+	/* blue is at the lowest address */
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq_mem("\x10\x60\xc0\x00", fb, 4);
+
+	priv->format = VIDEO_X2R10G10B10;
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xc0 << 22 | 0x60 << 12 | 0x10 << 2,
+		    get_unaligned_le32(fb));
+
+	/* red is at the lowest address, alpha at the highest */
+	priv->format = VIDEO_RGBA8888;
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq_mem("\xc0\x60\x10\xff", fb, 4);
+
+	/* the pixel is the colour key, so it is not drawn */
+	memset(fb, '\0', 4);
+	ut_assertok(video_bmp_displaya(dev, 0, 0, 0, false, true, 0xc06010));
+	ut_asserteq_mem("\0\0\0\0", fb, 4);
+
+	/* five bits of red, six of green and five of blue */
+	ut_assertok(device_remove(dev, DM_REMOVE_NORMAL));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
+	priv = dev_get_uclass_priv(dev);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xc0 >> 3 << 11 | 0x60 >> 2 << 5 | 0x10 >> 3,
+		    *(u16 *)priv->fb);
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp24_colour, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/**
+ * make_bmp_hdr() - Write the headers of a bitmap at address 0
+ *
+ * @width: Width in pixels
+ * @height: Height in pixels
+ * @bpp: Bits per pixel
+ * @stride: Bytes in each row, including padding
+ * Return: pointer to the pixel data, which follows the headers
+ */
+static u8 *make_bmp_hdr(uint width, uint height, uint bpp, uint stride)
+{
+	u8 *buf = map_sysmem(0, 0);
+
+	memset(buf, '\0', 54);
+	buf[0] = 'B';
+	buf[1] = 'M';
+	put_unaligned_le32(54 + stride * height, buf + 2);
+	put_unaligned_le32(54, buf + 10);
+	put_unaligned_le32(40, buf + 14);
+	put_unaligned_le32(width, buf + 18);
+	put_unaligned_le32(height, buf + 22);
+	put_unaligned_le16(1, buf + 26);
+	put_unaligned_le16(bpp, buf + 28);
+
+	return buf + 54;
+}
+
+/* Test that each row of a bitmap starts in the right place */
+static int dm_test_video_bmp_stride(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u8 *pix;
+	int x;
+
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
+	priv = dev_get_uclass_priv(dev);
+
+	/*
+	 * 16 bits, one pixel wide, so each row has two bytes of padding. The
+	 * pixels are shades of blue, which use the same bits whether there are
+	 * five or six bits of green.
+	 */
+	pix = make_bmp_hdr(1, 2, 16, 4);
+	memcpy(pix, "\x12\x00\xff\xff\x05\x00\xff\xff", 8);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0x0005, *(u16 *)priv->fb);
+	ut_asserteq(0x0012, *(u16 *)(priv->fb + priv->line_length));
+
+	/* 24 bits, one pixel wide, so each row has one byte of padding */
+	pix = make_bmp_hdr(1, 2, 24, 4);
+	memcpy(pix, "\x00\x00\xf8\xff\xf8\x00\x00\xff", 8);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0x001f, *(u16 *)priv->fb);
+	ut_asserteq(0xf800, *(u16 *)(priv->fb + priv->line_length));
+
+	/* 32 bits, cut off at the right edge, so only the first column shows */
+	if (IS_ENABLED(CONFIG_BMP_32BPP)) {
+		ut_assertok(device_remove(dev, DM_REMOVE_NORMAL));
+		ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
+		priv = dev_get_uclass_priv(dev);
+		pix = make_bmp_hdr(2, 2, 32, 8);
+		put_unaligned_le32(0x111111, pix);
+		put_unaligned_le32(0x222222, pix + 4);
+		put_unaligned_le32(0x333333, pix + 8);
+		put_unaligned_le32(0x444444, pix + 12);
+		x = priv->xsize - 1;
+		ut_assertok(video_bmp_display(dev, 0, x, 0, false));
+		ut_asserteq(0x333333, *(u32 *)(priv->fb + x * 4));
+		ut_asserteq(0x111111, *(u32 *)(priv->fb + priv->line_length +
+					       x * 4));
+	}
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp_stride, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test the colours of a 16-bit bitmap */
+static int dm_test_video_bmp16_colour(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	u8 *pix;
+
+	ut_assertok(uclass_find_first_device(UCLASS_VIDEO, &dev));
+	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
+	priv = dev_get_uclass_priv(dev);
+
+	/* red, green and blue, with five bits each and the top bit clear */
+	pix = make_bmp_hdr(3, 1, 16, 8);
+	put_unaligned_le16(0x7c00, pix);
+	put_unaligned_le16(0x03e0, pix + 2);
+	put_unaligned_le16(0x001f, pix + 4);
+	ut_assertok(video_bmp_display(dev, 0, 0, 0, false));
+	ut_asserteq(0xf800, ((u16 *)priv->fb)[0]);
+	ut_asserteq(0x07e0, ((u16 *)priv->fb)[1]);
+	ut_asserteq(0x001f, ((u16 *)priv->fb)[2]);
+
+	return 0;
+}
+DM_TEST(dm_test_video_bmp16_colour, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test drawing a bitmap file on a 32bpp display */
 static int dm_test_video_bmp32(struct unit_test_state *uts)

@@ -6,6 +6,7 @@
 
 #define LOG_CATEGORY	LOGC_BOOT
 
+#include <abuf.h>
 #include <bootflow.h>
 #include <bootm.h>
 #include <command.h>
@@ -19,6 +20,7 @@
 #include <net.h>
 #include <fdt_support.h>
 #include <video.h>
+#include <vidimg.h>
 #include <linux/libfdt.h>
 #include <linux/string.h>
 #include <linux/ctype.h>
@@ -1391,25 +1393,43 @@ int pxe_select_label(struct pxe_menu *cfg, bool prompt,
 	return err == -ENOENT ? -ENOENT : -ECANCELED;
 }
 
+/**
+ * show_background() - Show the menu's background image in the centre
+ *
+ * @addr: Address of the image
+ * @size: Size of the image in bytes
+ */
+static void show_background(ulong addr, ulong size)
+{
+	struct vidimg_info info;
+	struct udevice *dev;
+	struct abuf img;
+
+	if (uclass_first_device_err(UCLASS_VIDEO, &dev))
+		return;
+	video_clear(dev);
+	abuf_init_const_addr(&img, addr, size);
+	if (vidimg_probe(&img, &info)) {
+		printf("There is no valid bmp file at the given address\n");
+		return;
+	}
+	vidimg_draw(dev, &img, BMP_ALIGN_CENTER, BMP_ALIGN_CENTER,
+		    VIDIMG_F_ALIGN, 0);
+}
+
 void handle_pxe_menu(struct pxe_context *ctx, struct pxe_menu *cfg)
 {
 	struct pxe_label *label;
 	int err;
 
 	if (IS_ENABLED(CONFIG_CMD_BMP)) {
+		ulong size;
+
 		/* display BMP if available */
 		if (cfg->bmp) {
 			if (get_relfile(ctx, cfg->bmp, &image_load_addr, 0,
-					BFI_LOGO, NULL)) {
-#if defined(CONFIG_VIDEO)
-				struct udevice *dev;
-
-				err = uclass_first_device_err(UCLASS_VIDEO, &dev);
-				if (!err)
-					video_clear(dev);
-#endif
-				bmp_display(image_load_addr,
-					    BMP_ALIGN_CENTER, BMP_ALIGN_CENTER);
+					BFI_LOGO, &size) > 0) {
+				show_background(image_load_addr, size);
 			} else {
 				printf("Skipping background bmp %s for failure\n",
 				       cfg->bmp);

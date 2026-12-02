@@ -17,6 +17,7 @@
 #include <menu.h>
 #include <video.h>
 #include <video_console.h>
+#include <vidimg.h>
 #include <linux/input.h>
 #include "scene_internal.h"
 
@@ -181,8 +182,8 @@ int scene_obj_add(struct scene *scn, const char *name, uint id,
 	return obj->id;
 }
 
-int scene_img(struct scene *scn, const char *name, uint id, char *data,
-	      struct scene_obj_img **imgp)
+int scene_img(struct scene *scn, const char *name, uint id, const void *data,
+	      size_t size, struct scene_obj_img **imgp)
 {
 	struct scene_obj_img *img;
 	int ret;
@@ -193,7 +194,7 @@ int scene_img(struct scene *scn, const char *name, uint id, char *data,
 	if (ret < 0)
 		return log_msg_ret("obj", ret);
 
-	img->data = data;
+	abuf_init_const(&img->buf, data, size);
 
 	if (imgp)
 		*imgp = img;
@@ -507,13 +508,16 @@ int scene_obj_get_hw(struct scene *scn, uint id, int *widthp)
 		break;
 	case SCENEOBJT_IMAGE: {
 		struct scene_obj_img *img = (struct scene_obj_img *)obj;
-		ulong width, height;
-		uint bpix;
+		struct vidimg_info info = {};
+		int ret;
 
-		video_bmp_get_info(img->data, &width, &height, &bpix);
+		/* an image which cannot be drawn takes no space */
+		ret = vidimg_probe(&img->buf, &info);
+		if (ret)
+			log_debug("Image '%s': err %dE\n", obj->name, ret);
 		if (widthp)
-			*widthp = width;
-		return height;
+			*widthp = info.width;
+		return info.height;
 	}
 	case SCENEOBJT_TEXT: {
 		struct scene_txt_generic *gen;
@@ -771,9 +775,8 @@ static int scene_obj_render(struct scene_obj *obj, void *ctx, bool text_mode)
 
 		if (!cons)
 			return -ENOTSUPP;
-		ret = video_bmp_display(dev, map_to_sysmem(img->data), x, y,
-					true);
-		if (ret < 0)
+		ret = vidimg_draw(dev, &img->buf, x, y, 0, 0);
+		if (ret && ret != -ERANGE)
 			return log_msg_ret("img", ret);
 		break;
 	}
@@ -1669,15 +1672,16 @@ void scene_highlight_first(struct scene *scn)
 	}
 }
 
-int scene_img_set_data(struct scene *scn, uint id, const void *data, int size)
+int scene_img_set_data(struct scene *scn, uint id, const void *data,
+		       size_t size)
 {
 	struct scene_obj_img *img;
 
 	img = scene_obj_find(scn, id, SCENEOBJT_IMAGE);
 	if (!img)
 		return log_msg_ret("sid", -ENOENT);
-	img->data = data;
-	/* TODO: Consider using an abuf for the image */
+	abuf_uninit(&img->buf);
+	abuf_init_const(&img->buf, data, size);
 
 	return 0;
 }

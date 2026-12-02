@@ -309,6 +309,8 @@ static int multiboot_ui_show(struct udevice *dev)
 	struct scene *scn;
 	struct abuf *buf;
 	uint scene_id;
+	void *logo;
+	ulong size;
 	int ret;
 
 	ret = bootstd_get_priv(&std);
@@ -347,14 +349,14 @@ static int multiboot_ui_show(struct udevice *dev)
 			return log_msg_ret("log", ret);
 	}
 
-	ret |= scene_img(scn, "multipass", OBJ_OTHER_LOGO,
-			 video_image_getptr(multipass), NULL);
+	logo = video_image_get(multipass, &size);
+	ret |= scene_img(scn, "multipass", OBJ_OTHER_LOGO, logo, size, NULL);
 
-	ret |= scene_img(scn, "settings", OBJ_SETTINGS,
-			 video_image_getptr(settings), NULL);
+	logo = video_image_get(settings, &size);
+	ret |= scene_img(scn, "settings", OBJ_SETTINGS, logo, size, NULL);
 
-	ret |= scene_img(scn, "help", OBJ_HELP,
-			 video_image_getptr(help), NULL);
+	logo = video_image_get(help, &size);
+	ret |= scene_img(scn, "help", OBJ_HELP, logo, size, NULL);
 
 	log_debug("theme '%s'\n", ofnode_get_name(std->theme));
 
@@ -413,6 +415,7 @@ static int multiboot_ui_add(struct udevice *dev, struct osinfo *info)
 
 	if (vers) {
 		void *logo;
+		ulong size;
 
 		ret = expo_edit_str(upriv->expo, STR_LABEL + seq, NULL, &buf);
 		if (!ret)
@@ -432,17 +435,17 @@ static int multiboot_ui_add(struct udevice *dev, struct osinfo *info)
 				abuf_printf(buf, "Jammy Jellyfish");
 		}
 
-		logo = video_image_getptr(canonical);
+		logo = video_image_get(canonical, &size);
 		ret |= scene_img(scn, "preview", ITEM_PREVIEW + seq, logo,
-				 NULL);
+				 size, NULL);
 
-		logo = video_image_getptr(tick);
+		logo = video_image_get(tick, &size);
 		ret |= scene_img(scn, "verified", ITEM_VERIFIED + seq, logo,
-				 NULL);
+				 size, NULL);
 
-		logo = video_image_getptr(lock);
+		logo = video_image_get(lock, &size);
 		ret |= scene_img(scn, "locked", ITEM_LOCKED + seq, logo,
-				 NULL);
+				 size, NULL);
 	}
 
 	ret = bootstd_get_priv(&std);

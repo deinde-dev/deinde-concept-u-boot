@@ -5,6 +5,7 @@
 
 #define LOG_CATEGORY UCLASS_VIDEO
 
+#include <abuf.h>
 #include <bloblist.h>
 #include <console.h>
 #include <cpu_func.h>
@@ -17,6 +18,7 @@
 #include <stdio_dev.h>
 #include <video.h>
 #include <video_console.h>
+#include <vidimg.h>
 #include <asm/cache.h>
 #include <asm/global_data.h>
 #include <dm/lists.h>
@@ -364,31 +366,25 @@ static const struct vid_rgb colours[VID_COLOUR_COUNT] = {
 	{ 0x40, 0x40, 0x40 },  /* dark gray */
 };
 
-u32 video_index_to_colour(struct video_priv *priv, enum colour_idx idx)
+u32 video_rgb_to_pixel(const struct video_priv *priv, u32 rgb)
 {
+	uint r = (rgb >> 16) & 0xff, g = (rgb >> 8) & 0xff, b = rgb & 0xff;
+
 	switch (priv->bpix) {
 	case VIDEO_BPP16:
-		if (IS_ENABLED(CONFIG_VIDEO_BPP16)) {
-			return ((colours[idx].r >> 3) << 11) |
-			       ((colours[idx].g >> 2) <<  5) |
-			       ((colours[idx].b >> 3) <<  0);
-		}
+		if (IS_ENABLED(CONFIG_VIDEO_BPP16))
+			return (r >> 3) << 11 | (g >> 2) << 5 | b >> 3;
 		break;
 	case VIDEO_BPP32:
 		if (IS_ENABLED(CONFIG_VIDEO_BPP32)) {
 			switch (priv->format) {
 			case VIDEO_X2R10G10B10:
-				return (colours[idx].r << 22) |
-				       (colours[idx].g << 12) |
-				       (colours[idx].b <<  2);
+				return r << 22 | g << 12 | b << 2;
 			case VIDEO_RGBA8888:
-				return (colours[idx].r << 24) |
-				       (colours[idx].g << 16) |
-				       (colours[idx].b << 8) | 0xff;
+				/* red is at the lowest address */
+				return r | g << 8 | b << 16 | 0xff000000;
 			default:
-				return (colours[idx].r << 16) |
-				       (colours[idx].g <<  8) |
-				       (colours[idx].b <<  0);
+				return rgb & 0xffffff;
 			}
 		}
 		break;
@@ -396,14 +392,41 @@ u32 video_index_to_colour(struct video_priv *priv, enum colour_idx idx)
 		break;
 	}
 
-	/*
-	 * For unknown bit arrangements just support
-	 * black and white.
-	 */
-	if (idx)
-		return 0xffffff; /* white */
+	return rgb & 0xffffff ? 0xffffff : 0;
+}
 
-	return 0x000000; /* black */
+u32 video_pixel_to_rgb(const struct video_priv *priv, u32 pix)
+{
+	uint r, g, b;
+
+	switch (priv->bpix) {
+	case VIDEO_BPP16:
+		r = (pix >> 11) & 0x1f;
+		g = (pix >> 5) & 0x3f;
+		b = pix & 0x1f;
+		return (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 |
+			(b << 3 | b >> 2);
+	case VIDEO_BPP32:
+		switch (priv->format) {
+		case VIDEO_X2R10G10B10:
+			return ((pix >> 22) & 0xff) << 16 |
+				((pix >> 12) & 0xff) << 8 | ((pix >> 2) & 0xff);
+		case VIDEO_RGBA8888:
+			return (pix & 0xff) << 16 | (pix & 0xff00) |
+				((pix >> 16) & 0xff);
+		default:
+			return pix & 0xffffff;
+		}
+	default:
+		return pix ? 0xffffff : 0;
+	}
+}
+
+u32 video_index_to_colour(struct video_priv *priv, enum colour_idx idx)
+{
+	const struct vid_rgb *col = &colours[idx];
+
+	return video_rgb_to_pixel(priv, col->r << 16 | col->g << 8 | col->b);
 }
 
 void video_set_default_colors(struct udevice *dev, bool invert)
@@ -812,9 +835,15 @@ static int video_post_probe(struct udevice *dev)
 
 	if (IS_ENABLED(CONFIG_VIDEO_LOGO) &&
 	    !IS_ENABLED(CONFIG_SPLASH_SCREEN) && !plat->hide_logo) {
-		u8 *data = video_get_u_boot_logo(NULL);
+		struct abuf img;
+		u8 *data;
+		int size;
 
-		ret = video_bmp_display(dev, map_to_sysmem(data), -4, 4, true);
+		data = video_get_u_boot_logo(&size);
+		abuf_init_const(&img, data, size);
+
+		/* put the logo near the top right */
+		ret = vidimg_draw(dev, &img, -4, 4, VIDIMG_F_ALIGN, 0);
 		if (ret)
 			log_debug("Cannot show splash screen (err=%dE)\n", ret);
 	}

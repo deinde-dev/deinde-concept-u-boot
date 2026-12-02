@@ -139,7 +139,7 @@ struct expo_theme {
  * @popup: true to use popup menus, instead of showing all items
  * @show_highlight: show a highlight bar on the selected menu item
  * @mouse_enabled: true if the mouse is enabled
- * @mouse_ptr: Pointer to mouse pointer image data (BMP format)
+ * @mouse_ptr: Mouse pointer image data, in any format which vidimg can draw
  * @mouse_size: Size of mouse pointer (width and height in pixels)
  * @mouse_pos: Current mouse position
  * @damage: Bounding box of the area that needs to be redrawn
@@ -167,7 +167,7 @@ struct expo {
 	bool popup;
 	bool show_highlight;
 	bool mouse_enabled;
-	const void *mouse_ptr;
+	struct abuf mouse_ptr;
 	struct vid_size mouse_size;
 	struct vid_pos mouse_pos;
 	struct vid_bbox damage;
@@ -399,11 +399,12 @@ static inline bool scene_obj_can_highlight(const struct scene_obj *obj)
  * This is a rectangular image which is blitted onto the display
  *
  * @obj: Basic object information
- * @data: Image data in BMP format
+ * @buf: Image data, in any format which vidimg can draw. The size is
+ *	VIDIMG_SIZE_UNKNOWN if it is not known
  */
 struct scene_obj_img {
 	struct scene_obj obj;
-	const char *data;
+	struct abuf buf;
 };
 
 /**
@@ -782,11 +783,12 @@ void scene_set_highlight_id(struct scene *scn, uint id);
  *
  * @scn: Scene to update
  * @id: ID of existing image obejct
- * @data: Image data to use
- * @size: Size of image data
+ * @data: Image data to use, which is not copied
+ * @size: Size of image data, or VIDIMG_SIZE_UNKNOWN
  * Returns: 0 if OK, -ENOENT if @id is invalid
  */
-int scene_img_set_data(struct scene *scn, uint id, const void *data, int size);
+int scene_img_set_data(struct scene *scn, uint id, const void *data,
+		       size_t size);
 
 /**
  * scene_set_open() - Set whether an item is open or not
@@ -812,12 +814,13 @@ int scene_obj_count(struct scene *scn);
  * @scn: Scene to update
  * @name: Name to use (this is allocated by this call)
  * @id: ID to use for the new object (0 to allocate one)
- * @data: Pointer to image data
+ * @data: Pointer to image data, which is not copied
+ * @size: Size of the image data, or VIDIMG_SIZE_UNKNOWN
  * @imgp: If non-NULL, returns the new object
  * Returns: ID number for the object (typically @id), or -ve on error
  */
-int scene_img(struct scene *scn, const char *name, uint id, char *data,
-	      struct scene_obj_img **imgp);
+int scene_img(struct scene *scn, const char *name, uint id, const void *data,
+	      size_t size, struct scene_obj_img **imgp);
 
 /**
  * scene_txt() - add a new text object to a scene

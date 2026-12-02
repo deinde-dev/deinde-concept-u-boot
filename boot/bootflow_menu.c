@@ -185,6 +185,7 @@ int bootflow_menu_new(struct expo **expp)
 	struct scene *scn;
 	struct expo *exp;
 	void *logo;
+	int size;
 	int ret;
 
 	priv = calloc(1, sizeof(*priv));
@@ -210,9 +211,10 @@ int bootflow_menu_new(struct expo **expp)
 	ret |= scene_txt_str(scn, "title", OBJ_MENU_TITLE, STR_MENU_TITLE,
 			     "", NULL);
 
-	logo = video_get_u_boot_logo(NULL);
+	logo = video_get_u_boot_logo(&size);
 	if (logo)
-		ret |= scene_img(scn, "ulogo", OBJ_U_BOOT_LOGO, logo, NULL);
+		ret |= scene_img(scn, "ulogo", OBJ_U_BOOT_LOGO, logo, size,
+				 NULL);
 
 	ret |= scene_txt_str(scn, "prompt1a", OBJ_PROMPT1A, STR_PROMPT1A,
 	     "", NULL);
@@ -290,8 +292,8 @@ int bootflow_menu_add(struct expo *exp, struct bootflow *bflow, int seq,
 	if (bflow->logo) {
 		preview_id = ITEM_PREVIEW + seq;
 		snprintf(name, sizeof(name), "item%d.preview", seq);
-		ret |= scene_img(scn, name, preview_id,
-				     bflow->logo, NULL);
+		ret |= scene_img(scn, name, preview_id, bflow->logo,
+				 bflow->logo_size, NULL);
 	}
 	snprintf(name, sizeof(name), "item%d", seq);
 	ret |= scene_menuitem(scn, OBJ_MENU, name, ITEM + seq,

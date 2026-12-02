@@ -8,134 +8,59 @@
  * BMP handling routines
  */
 
+#include <abuf.h>
 #include <bmp_layout.h>
 #include <command.h>
 #include <dm.h>
-#include <gzip.h>
-#include <log.h>
-#include <malloc.h>
 #include <mapmem.h>
 #include <splash.h>
 #include <video.h>
-#include <asm/byteorder.h>
-
-/*
- * Allocate and decompress a BMP image using gunzip().
- *
- * Returns a pointer to the decompressed image data. This pointer is
- * aligned to 32-bit-aligned-address + 2.
- * See doc/README.displaying-bmps for explanation.
- *
- * The allocation address is passed to 'alloc_addr' and must be freed
- * by the caller after use.
- *
- * Returns NULL if decompression failed, or if the decompressed data
- * didn't contain a valid BMP signature or decompression is not enabled in
- * Kconfig.
- */
-struct bmp_image *gunzip_bmp(unsigned long addr, unsigned long *lenp,
-			     void **alloc_addr)
-{
-	void *dst;
-	unsigned long len;
-	struct bmp_image *bmp;
-
-	if (!IS_ENABLED(CONFIG_VIDEO_BMP_GZIP))
-		return NULL;
-
-	/*
-	 * Decompress bmp image
-	 */
-	len = CONFIG_VIDEO_LOGO_MAX_SIZE;
-	/* allocate extra 3 bytes for 32-bit-aligned-address + 2 alignment */
-	dst = malloc(CONFIG_VIDEO_LOGO_MAX_SIZE + 3);
-	if (!dst) {
-		puts("Error: malloc in gunzip failed!\n");
-		return NULL;
-	}
-
-	/* align to 32-bit-aligned-address + 2 */
-	bmp = dst + 2;
-
-	if (gunzip(bmp, CONFIG_VIDEO_LOGO_MAX_SIZE, map_sysmem(addr, 0),
-		   &len)) {
-		free(dst);
-		return NULL;
-	}
-	if (len == CONFIG_VIDEO_LOGO_MAX_SIZE)
-		puts("Image could be truncated (increase CONFIG_VIDEO_LOGO_MAX_SIZE)!\n");
-
-	/*
-	 * Check for bmp mark 'BM'
-	 */
-	if (!((bmp->header.signature[0] == 'B') &&
-	      (bmp->header.signature[1] == 'M'))) {
-		free(dst);
-		return NULL;
-	}
-
-	debug("Gzipped BMP image detected!\n");
-
-	*alloc_addr = dst;
-	return bmp;
-}
+#include <vidimg.h>
+#include <asm/unaligned.h>
 
 int bmp_info(ulong addr)
 {
-	struct bmp_image *bmp = (struct bmp_image *)map_sysmem(addr, 0);
-	void *bmp_alloc_addr = NULL;
-	unsigned long len;
+	const struct bmp_header *hdr;
+	struct abuf img, buf;
 
-	if (!((bmp->header.signature[0] == 'B') &&
-	      (bmp->header.signature[1] == 'M')))
-		bmp = gunzip_bmp(addr, &len, &bmp_alloc_addr);
-
-	if (!bmp) {
+	abuf_init_const(&img, map_sysmem(addr, 0), VIDIMG_SIZE_UNKNOWN);
+	vidimg_unpack(&img, &buf);
+	hdr = abuf_data(&buf);
+	if (!hdr || hdr->signature[0] != 'B' || hdr->signature[1] != 'M') {
 		printf("There is no valid bmp file at the given address\n");
+		abuf_uninit(&buf);
 		return 1;
 	}
 
-	printf("Image size    : %d x %d\n", le32_to_cpu(bmp->header.width),
-	       le32_to_cpu(bmp->header.height));
-	printf("Bits per pixel: %d\n", le16_to_cpu(bmp->header.bit_count));
-	printf("Compression   : %d\n", le32_to_cpu(bmp->header.compression));
-
-	if (bmp_alloc_addr)
-		free(bmp_alloc_addr);
+	printf("Image size    : %d x %d\n", get_unaligned_le32(&hdr->width),
+	       get_unaligned_le32(&hdr->height));
+	printf("Bits per pixel: %d\n", get_unaligned_le16(&hdr->bit_count));
+	printf("Compression   : %d\n", get_unaligned_le32(&hdr->compression));
+	abuf_uninit(&buf);
 
 	return 0;
 }
 
 int bmp_display(ulong addr, int x, int y)
 {
+	struct vidimg_info info;
+	struct abuf img;
 	struct udevice *dev;
+	uint flags = 0;
 	int ret;
-	struct bmp_image *bmp = map_sysmem(addr, 0);
-	void *bmp_alloc_addr = NULL;
-	unsigned long len;
 
-	if (!((bmp->header.signature[0] == 'B') &&
-	      (bmp->header.signature[1] == 'M')))
-		bmp = gunzip_bmp(addr, &len, &bmp_alloc_addr);
-
-	if (!bmp) {
+	abuf_init_const(&img, map_sysmem(addr, 0), VIDIMG_SIZE_UNKNOWN);
+	if (vidimg_probe(&img, &info)) {
 		printf("There is no valid bmp file at the given address\n");
 		return 1;
 	}
-	addr = map_to_sysmem(bmp);
 
 	ret = uclass_first_device_err(UCLASS_VIDEO, &dev);
 	if (!ret) {
-		bool align = false;
-
 		if (x == BMP_ALIGN_CENTER || y == BMP_ALIGN_CENTER)
-			align = true;
-
-		ret = video_bmp_display(dev, addr, x, y, align);
+			flags = VIDIMG_F_ALIGN;
+		ret = vidimg_draw(dev, &img, x, y, flags, 0);
 	}
-
-	if (bmp_alloc_addr)
-		free(bmp_alloc_addr);
 
 	return ret ? CMD_RET_FAILURE : 0;
 }

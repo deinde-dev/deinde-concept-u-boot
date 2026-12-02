@@ -565,6 +565,7 @@ endif  # BOOT
 config PXE_UTILS
 	bool
 	select MENU
+	select VIDIMG if VIDEO
 	help
 	  Utilities for parsing PXE file formats.
 
@@ -1126,6 +1127,7 @@ config EXPO
 	depends on VIDEO
 	default y if BOOTMETH_VBE
 	select CLI_READLINE_CALLBACK if CMDLINE_EDITING
+	select VIDIMG
 	help
 	  An expo is a way of presenting and collecting information from the
 	  user. It consists of a collection of 'scenes' of which only one is
