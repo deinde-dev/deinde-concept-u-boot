@@ -106,11 +106,13 @@ efidebug capsule
 ~~~~~~~~~~~~~~~~
 
 The capsule subcommands handle UEFI capsules, which carry a firmware update.
-They are available only with CONFIG_EFI_HAVE_CAPSULE_SUPPORT.
+They are available only with CONFIG_EFI_HAVE_CAPSULE_SUPPORT. Each address is
+hexadecimal, as elsewhere in U-Boot.
 
 **efidebug capsule update**
     Process the capsule at the given address. With ``-v`` the capsule's GUID,
-    flags and sizes are shown first.
+    flags and sizes are shown first. The update fails where no
+    firmware-management driver claims the capsule's type.
 
 **efidebug capsule show**
     Show the GUID, the flags and the sizes of the capsule at the given
@@ -126,8 +128,8 @@ They are available only with CONFIG_EFI_HAVE_CAPSULE_SUPPORT.
 
 **efidebug capsule result**
     Show the result of a capsule update, taken from the CapsuleXXXX variable
-    of the given number. Without a number the variable named by CapsuleLast
-    is shown.
+    of the given number, which is a 16-bit value. Without a number the
+    variable named by CapsuleLast is shown.
 
 efidebug defaults
 ~~~~~~~~~~~~~~~~~
@@ -263,6 +265,35 @@ shortening it to the partition::
       label: Ubuntu
       file_path: /VenHw(e61d73b9-a384-4acc-aeab-82e828f3628b,0000000000000000)/SD(1)/SD(1)/HD(1,MBR,0x2560cb8a,0x800,0x9000)/\EFI\ubuntu\grubx64.efi
       data:
+
+This shows the firmware which a capsule may update, taken from the EFI System
+Resource Table, then asks for the result of the last capsule to run. Sandbox
+offers two raw firmware images and has run no capsule::
+
+    => efidebug capsule esrt
+    ========================================
+    ESRT: fw_resource_count=2
+    ESRT: fw_resource_count_max=2
+    ESRT: fw_resource_version=1
+    [entry 0]==============================
+    ESRT: fw_class=985F2937-7C2E-5E9A-8A5E-8E063312964B
+    ESRT: fw_type=system FW
+    ESRT: fw_version=0
+    ESRT: lowest_supported_fw_version=0
+    ESRT: capsule_flags=0
+    ESRT: last_attempt_version=0
+    ESRT: last_attempt_status=success
+    [entry 1]==============================
+    ESRT: fw_class=9E339473-C2EB-530A-A69B-0CD6BBBED40E
+    ESRT: fw_type=system FW
+    ESRT: fw_version=0
+    ESRT: lowest_supported_fw_version=0
+    ESRT: capsule_flags=0
+    ESRT: last_attempt_version=0
+    ESRT: last_attempt_status=success
+    ========================================
+    => efidebug capsule result
+    CapsuleLast doesn't exist
 
 This shows the defaults, the conformance profiles and the room left in the
 variable store::
