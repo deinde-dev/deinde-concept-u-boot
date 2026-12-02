@@ -89,13 +89,12 @@ U_BOOT_CMD_NOOPTS(
 );
 
 #ifdef CONFIG_FAT_WRITE
-static int do_fat_fswrite(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_fat_fswrite(struct getopt_state *gs)
 {
-	return do_save(argc, argv, FS_TYPE_FAT);
+	return do_save(gs->argc, gs->argv, FS_TYPE_FAT);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fatwrite,	7,	0,	do_fat_fswrite,
 	"write file into a dos filesystem",
 	"<interface> <dev[:part]> <addr> <filename> <bytes> [<offset>]\n"

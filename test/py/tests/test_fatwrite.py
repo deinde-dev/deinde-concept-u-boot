@@ -81,3 +81,7 @@ class TestFatwrite:
     def test_fatwrite_usage(self, ubman, fat_image):
         """Check that fatwrite insists on a byte count"""
         ubman.run_ut('cmd', 'cmd_test_fatwrite_usage', fs_image=fat_image)
+
+    def test_fatwrite_badopt(self, ubman, fat_image):
+        """Check that fatwrite refuses an option, since it has none"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_badopt', fs_image=fat_image)
