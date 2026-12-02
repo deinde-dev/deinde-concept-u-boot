@@ -68,7 +68,7 @@ static int do_efi_capsule_update(struct cmd_tbl *cmdtp, int flag,
 
 	addr = hextoul(argv[1], &endp);
 	if (endp == argv[1]) {
-		printf("Invalid address: %s", argv[1]);
+		printf("Invalid address: %s\n", argv[1]);
 		return CMD_RET_FAILURE;
 	}
 	capsule = map_sysmem(addr, 0);
@@ -128,7 +128,7 @@ static int do_efi_capsule_show(struct cmd_tbl *cmdtp, int flag,
 
 	addr = hextoul(argv[1], &endp);
 	if (endp == argv[1]) {
-		printf("Invalid address: %s", argv[1]);
+		printf("Invalid address: %s\n", argv[1]);
 		return CMD_RET_FAILURE;
 	}
 	capsule = map_sysmem(addr, 0);
