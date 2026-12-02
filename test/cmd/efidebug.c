@@ -677,6 +677,42 @@ static int cmd_test_efidebug_capsule_err(struct unit_test_state *uts)
 	ut_assert_nextline("efidebug - Configure UEFI environment");
 	console_record_reset();
 
+	/* only 'capsule update' takes an option, and only -v */
+	ut_asserteq(1, run_command("efidebug capsule update -x 1000", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/*
+	 * with CONFIG_CMD_ARG_CHECK the command framework refuses an option to
+	 * the sub-commands which have none, before the sub-command runs; an
+	 * address is hexadecimal and never starts with '-'
+	 */
+	ut_asserteq(1, run_command("efidebug capsule show -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("Invalid address: -x");
+	console_record_reset();
+
+	/* an argument which the sub-command would ignore is refused too */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && IS_ENABLED(CONFIG_EFI_ESRT)) {
+		ut_asserteq(1, run_command("efidebug capsule esrt extra", 0));
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+		console_record_reset();
+	}
+
+	/*
+	 * 'capsule disk-update' takes nothing, which its entry in the
+	 * sub-command table says, so the framework refuses an argument to it
+	 * whatever CONFIG_CMD_ARG_CHECK is set to
+	 */
+	if (IS_ENABLED(CONFIG_EFI_CAPSULE_ON_DISK)) {
+		ut_asserteq(1,
+			    run_command("efidebug capsule disk-update x", 0));
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+		console_record_reset();
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_efidebug_capsule_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
