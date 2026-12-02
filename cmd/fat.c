@@ -114,13 +114,12 @@ U_BOOT_CMD_NOOPTS(
 	"    - delete a file from 'dev' on 'interface'"
 );
 
-static int do_fat_mkdir(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_fat_mkdir(struct getopt_state *gs)
 {
-	return do_mkdir(argc, argv, FS_TYPE_FAT);
+	return do_mkdir(gs->argc, gs->argv, FS_TYPE_FAT);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fatmkdir,	4,	1,	do_fat_mkdir,
 	"create a directory",
 	"<interface> <dev[:part]> <directory>\n"
