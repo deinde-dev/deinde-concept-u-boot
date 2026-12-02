@@ -7,11 +7,11 @@
 #include <command.h>
 #include <display_options.h>
 #include <fs_legacy.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <mapmem.h>
 
-static int do_xxd(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_xxd(struct getopt_state *gs)
 {
 	char *ifname;
 	char *dev;
@@ -20,12 +20,12 @@ static int do_xxd(struct cmd_tbl *cmdtp, int flag, int argc,
 	phys_addr_t addr;
 	loff_t file_size;
 
-	if (argc < 4)
+	if (gs->argc < 4)
 		return CMD_RET_USAGE;
 
-	ifname = argv[1];
-	dev = argv[2];
-	file = argv[3];
+	ifname = gs->argv[1];
+	dev = gs->argv[2];
+	file = gs->argv[3];
 
 	// check file exists
 	if (fs_set_blk_dev(ifname, dev, FS_TYPE_ANY))
@@ -76,7 +76,7 @@ U_BOOT_LONGHELP(xxd,
 	"<interface> <dev[:part]> <file>\n"
 	"  - Print file from 'dev' on 'interface' as hexdump to standard output\n");
 
-U_BOOT_CMD(xxd, 4, 1, do_xxd,
-	   "Print file as hexdump to standard output",
-	   xxd_help_text
+U_BOOT_CMD_NOOPTS(xxd, 4, 1, do_xxd,
+		  "Print file as hexdump to standard output",
+		  xxd_help_text
 );

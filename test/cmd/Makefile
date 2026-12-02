@@ -283,4 +283,7 @@ ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_TIME) += time.o
 obj-$(CONFIG_CMDLINE) += version.o
 obj-$(CONFIG_CMD_W1) += w1.o
+ifdef CONFIG_SANDBOX
+obj-$(CONFIG_CMD_XXD) += xxd.o
+endif
 endif
