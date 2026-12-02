@@ -90,6 +90,7 @@ message instead.
 See also
 --------
 
+* :doc:`ubifsls<ubifsls>` for listing a directory of the mounted volume
 * :doc:`ubifsumount<ubifsumount>` for unmounting the filesystem again
 * *ubi* for attaching UBI to the MTD partition the volume lives on
 * :doc:`mtdparts<mtdparts>` for defining that partition
