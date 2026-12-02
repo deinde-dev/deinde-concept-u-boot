@@ -30,7 +30,8 @@ dev
     device number
 
 part
-    partition number, defaults to 0 (whole device)
+    partition number, defaulting to the first partition, or to the whole
+    device where there is no partition table
 
 addr
     memory address to read the data from
@@ -46,9 +47,11 @@ offset
 
 addr, bytes and offset are hexadecimal numbers.
 
-Writing at an offset updates the file in place. The file only grows if the
-data written extends beyond the end, so writing 0x10 bytes at offset 0x30 of
-a 0x40-byte file leaves it 0x40 bytes long.
+The file ends where the write does, whatever it held before: its length
+becomes offset plus bytes, so a write which stops short of the old end
+discards the rest of the file. An offset beyond the end is refused, since
+the file cannot be left with a gap in it, and so is any offset other than 0
+for a file which does not exist yet.
 
 Example
 -------
@@ -62,6 +65,21 @@ This uses a FAT image bound to the sandbox host interface::
            64   data.bin
 
     1 file(s), 0 dir(s)
+
+A write which ends before the end of the file leaves it as long as the
+write, so the bytes beyond that are lost::
+
+    => fatwrite host 0 1000000 data.bin 8 4
+    8 bytes written in 0 ms
+    => fatls host 0
+           12   data.bin
+
+    1 file(s), 0 dir(s)
+
+An offset past the end is refused rather than leaving a gap::
+
+    => fatwrite host 0 1000000 data.bin 8 20
+                fs_write() ** Unable to write file data.bin **
 
 Writing into a directory which does not exist fails, as does writing more
 than the filesystem can hold::
