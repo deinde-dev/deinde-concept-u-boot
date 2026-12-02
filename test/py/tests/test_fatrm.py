@@ -3,78 +3,64 @@
 # Copyright 2026 Simon Glass <sjg@chromium.org>
 
 """ Tests for the fatrm command
+
+The tests themselves are C code in test/cmd/fatrm.c, since all they need
+from Python is an empty filesystem image. Each test writes to the image, so
+each gets one of its own, which is checked with fsck.fat afterwards.
 """
 
 import pytest
 from tests.fs_helper import FsHelper
+from tests.test_fs.fstest_helpers import assert_fs_integrity
+
 
 @pytest.mark.boardspec('sandbox')
 @pytest.mark.buildconfigspec('cmd_fat')
 @pytest.mark.buildconfigspec('fat_write')
-def test_fatrm_base(ubman):
-    """Check that fatrm deletes a file so that it no longer appears
+class TestFatrm:
+    """Tests for the fatrm command"""
 
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatrm') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
+    @pytest.fixture
+    def fat_image(self, u_boot_config):
+        """Create an empty FAT image for the tests to fill and empty again
 
-        ubman.run_command('mw.b 1000000 61 20')
-        ubman.run_command('fatwrite host 0 1000000 doomed.txt 20')
-        ubman.run_command('fatwrite host 0 1000000 keeper.txt 20')
-        assert '2 file(s), 0 dir(s)' in ubman.run_command('fatls host 0')
+        Args:
+            u_boot_config (u_boot_config): U-Boot configuration
 
-        ubman.run_command('fatrm host 0 doomed.txt')
-        assert '0' == ubman.run_command('echo $?')
+        Yields:
+            str: Path to the FAT image
+        """
+        with FsHelper(u_boot_config, 'vfat', 1, 'test_fatrm') as fsh:
+            fsh.mk_fs()
+            yield fsh.fs_img
 
-        output = ubman.run_command('fatls host 0')
-        assert 'doomed.txt' not in output
-        assert '32   keeper.txt' in output
-        assert '1 file(s), 0 dir(s)' in output
+            # whatever the test deleted, the filesystem must still be sound
+            assert_fs_integrity('fat12', fsh.fs_img)
 
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_fat')
-@pytest.mark.buildconfigspec('fat_write')
-def test_fatrm_dir(ubman):
-    """Check that fatrm removes an empty directory but not one with files in
+    def test_fatrm_base(self, ubman, fat_image):
+        """Check that fatrm deletes a file and leaves the rest alone"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_base', fs_image=fat_image)
 
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatrm_dir') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
+    def test_fatrm_path(self, ubman, fat_image):
+        """Check that a path reaches into a directory"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_path', fs_image=fat_image)
 
-        ubman.run_command('fatmkdir host 0 docs')
-        ubman.run_command('mw.b 1000000 61 20')
-        ubman.run_command('fatwrite host 0 1000000 docs/note.txt 20')
+    def test_fatrm_dir(self, ubman, fat_image):
+        """Check that a directory goes only once it is empty"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_dir', fs_image=fat_image)
 
-        # A directory with a file in it cannot be removed
-        assert 'Error: directory is not empty' in ubman.run_command(
-            'fatrm host 0 docs')
-        assert '1' == ubman.run_command('echo $?')
+    def test_fatrm_missing(self, ubman, fat_image):
+        """Check that a file which is not there is reported"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_missing', fs_image=fat_image)
 
-        # Once it is empty it can
-        ubman.run_command('fatrm host 0 docs/note.txt')
-        ubman.run_command('fatrm host 0 docs')
-        assert '0' == ubman.run_command('echo $?')
-        assert '0 file(s), 0 dir(s)' in ubman.run_command('fatls host 0')
+    def test_fatrm_root(self, ubman, fat_image):
+        """Check that the root directory cannot be deleted"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_root', fs_image=fat_image)
 
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_fat')
-@pytest.mark.buildconfigspec('fat_write')
-def test_fatrm_missing(ubman):
-    """Check that fatrm fails when the file is not there
+    def test_fatrm_usage(self, ubman, fat_image):
+        """Check that fatrm shows its usage message when it cannot go on"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_usage', fs_image=fat_image)
 
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatrm_missing') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
-
-        assert 'missing.txt: doesn\'t exist' in ubman.run_command(
-            'fatrm host 0 missing.txt')
-        assert '1' == ubman.run_command('echo $?')
+    def test_fatrm_badopt(self, ubman, fat_image):
+        """Check that fatrm refuses an option, since it has none"""
+        ubman.run_ut('cmd', 'cmd_test_fatrm_badopt', fs_image=fat_image)

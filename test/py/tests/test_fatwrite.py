@@ -3,99 +3,85 @@
 # Copyright 2026 Simon Glass <sjg@chromium.org>
 
 """ Tests for the fatwrite command
+
+The tests themselves are C code in test/cmd/fatwrite.c, since all they need
+from Python is a filesystem image. Each test writes to the image, so each
+gets one of its own, which is checked with fsck.fat afterwards.
 """
+
+import os
 
 import pytest
 from tests.fs_helper import FsHelper
+from tests.test_fs.fstest_helpers import assert_fs_integrity
+
+# Contents of docs/note.txt, 5 bytes including the newline
+NOTE = 'note\n'
+
 
 @pytest.mark.boardspec('sandbox')
 @pytest.mark.buildconfigspec('cmd_fat')
 @pytest.mark.buildconfigspec('fat_write')
-def test_fatwrite_base(ubman):
-    """Check that fatwrite writes memory to a file which reads back the same
+class TestFatwrite:
+    """Tests for the fatwrite command"""
 
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatwrite') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
+    @pytest.fixture
+    def fat_image(self, u_boot_config):
+        """Create a FAT image holding a directory with a file in it
 
-        ubman.run_command('mw.b 1000000 5a 40')
-        assert '64 bytes written' in ubman.run_command(
-            'fatwrite host 0 1000000 data.bin 40')
+        Args:
+            u_boot_config (u_boot_config): U-Boot configuration
 
-        # The file must show up with the size just written
-        assert '64   data.bin' in ubman.run_command('fatls host 0')
+        Yields:
+            str: Path to the FAT image
+        """
+        with FsHelper(u_boot_config, 'vfat', 1, 'test_fatwrite') as fsh:
+            os.mkdir(f'{fsh.srcdir}/docs')
+            with open(f'{fsh.srcdir}/docs/note.txt', 'w',
+                      encoding='ascii') as outf:
+                outf.write(NOTE)
+            fsh.mk_fs()
+            yield fsh.fs_img
 
-        # Read it back to a different address and compare
-        ubman.run_command('mw.b 2000000 0 40')
-        ubman.run_command('fatload host 0 2000000 data.bin')
-        assert 'Total of 64 byte(s) were the same' in ubman.run_command(
-            'cmp.b 1000000 2000000 40')
+            # whatever the test wrote, the filesystem must still be sound
+            assert_fs_integrity('fat12', fsh.fs_img)
 
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_fat')
-@pytest.mark.buildconfigspec('fat_write')
-def test_fatwrite_offset(ubman):
-    """Check that fatwrite can update part of an existing file
+    def test_fatwrite_base(self, ubman, fat_image):
+        """Check that fatwrite creates a file and reports what it wrote"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_base', fs_image=fat_image)
 
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatwrite_offset') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
+    def test_fatwrite_part(self, ubman, fat_image):
+        """Check the whole-device form of the partition"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_part', fs_image=fat_image)
 
-        ubman.run_command('mw.b 1000000 5a 40')
-        ubman.run_command('fatwrite host 0 1000000 data.bin 40')
+    def test_fatwrite_offset(self, ubman, fat_image):
+        """Check that writing up to the end leaves the file as long"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_offset', fs_image=fat_image)
 
-        # Overwrite the last 0x10 bytes with a different value
-        ubman.run_command('mw.b 1000000 a5 10')
-        assert '16 bytes written' in ubman.run_command(
-            'fatwrite host 0 1000000 data.bin 10 30')
+    def test_fatwrite_truncate(self, ubman, fat_image):
+        """Check that a write ending before the end truncates the file"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_truncate', fs_image=fat_image)
 
-        # The file must still be 0x40 bytes long
-        assert '64   data.bin' in ubman.run_command('fatls host 0')
+    def test_fatwrite_hole(self, ubman, fat_image):
+        """Check that a write which would leave a hole is refused"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_hole', fs_image=fat_image)
 
-        ubman.run_command('fatload host 0 2000000 data.bin')
-        assert 'Total of 16 byte(s) were the same' in ubman.run_command(
-            'cmp.b 1000000 2000030 10')
+    def test_fatwrite_subdir(self, ubman, fat_image):
+        """Check that the filename reaches a subdirectory"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_subdir', fs_image=fat_image)
 
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_fat')
-@pytest.mark.buildconfigspec('fat_write')
-def test_fatwrite_no_dir(ubman):
-    """Check that fatwrite fails when the parent directory is missing
+    def test_fatwrite_nodir(self, ubman, fat_image):
+        """Check that a missing directory and a directory itself are refused"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_nodir', fs_image=fat_image)
 
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatwrite_no_dir') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
+    def test_fatwrite_full(self, ubman, fat_image):
+        """Check that a write which does not fit leaves nothing behind"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_full', fs_image=fat_image)
 
-        ubman.run_command('mw.b 1000000 5a 40')
-        output = ubman.run_command('fatwrite host 0 1000000 nodir/data.bin 40')
-        assert 'nodir: doesn\'t exist' in output
-        assert 'Unable to write file nodir/data.bin' in output
-        assert '1' == ubman.run_command('echo $?')
+    def test_fatwrite_usage(self, ubman, fat_image):
+        """Check that fatwrite insists on a byte count"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_usage', fs_image=fat_image)
 
-@pytest.mark.boardspec('sandbox')
-@pytest.mark.buildconfigspec('cmd_fat')
-@pytest.mark.buildconfigspec('fat_write')
-def test_fatwrite_no_space(ubman):
-    """Check that fatwrite fails when the file does not fit
-
-    Args:
-        ubman -- U-Boot console
-    """
-    with FsHelper(ubman.config, 'vfat', 1, 'test_fatwrite_no_space') as fsh:
-        fsh.mk_fs()
-        ubman.run_command(f'host bind 0 {fsh.fs_img}')
-
-        # The filesystem is 1MB, so 0x200000 bytes cannot fit
-        output = ubman.run_command('fatwrite host 0 1000000 big.bin 200000')
-        assert 'Error: no space left' in output
-        assert 'Unable to write file big.bin' in output
-        assert '1' == ubman.run_command('echo $?')
+    def test_fatwrite_badopt(self, ubman, fat_image):
+        """Check that fatwrite refuses an option, since it has none"""
+        ubman.run_ut('cmd', 'cmd_test_fatwrite_badopt', fs_image=fat_image)

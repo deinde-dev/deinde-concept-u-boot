@@ -21,7 +21,7 @@ success. Note that you can use the :doc:`rm command <rm>` instead.
 
 An empty directory can be deleted as well, so fatrm doubles as the counterpart
 of :doc:`fatmkdir<fatmkdir>`. A directory which still holds entries other than
-. and .. is refused.
+. and .. is refused, as is the root directory.
 
 interface
     interface for accessing the block device (mmc, sata, scsi, usb, ....)
@@ -30,7 +30,8 @@ dev
     device number
 
 part
-    partition number, defaults to 0 (whole device)
+    partition number, defaulting to the first partition, or to the whole
+    device where there is no partition table
 
 filename
     path to the file or empty directory to delete
@@ -46,12 +47,16 @@ only go once the file inside it has::
     => fatrm host 0 docs/note.bin
     => fatrm host 0 docs
     => fatls host 0
+
     0 file(s), 0 dir(s)
 
-Deleting something which is not there fails::
+Deleting something which is not there fails, and so does deleting the root
+directory::
 
     => fatrm host 0 missing.bin
-              fat_unlink() missing.bin: doesn't exist (-2)
+              fat_remove() missing.bin: doesn't exist (-2)
+    => fatrm host 0 /
+    Error: cannot remove root
 
 Configuration
 -------------

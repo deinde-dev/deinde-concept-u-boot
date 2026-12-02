@@ -91,6 +91,9 @@ endif
 ifdef CONFIG_CONSOLE_RECORD
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_FAT) += fatinfo.o fatload.o fatls.o fatsize.o
+ifdef CONFIG_FAT_WRITE
+obj-$(CONFIG_CMD_FAT) += fatrm.o fatwrite.o
+endif
 endif
 endif
 obj-$(CONFIG_CMD_FDT) += fdt.o
