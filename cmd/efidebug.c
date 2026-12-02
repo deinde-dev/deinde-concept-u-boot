@@ -787,7 +787,7 @@ struct efi_device_path *create_lo_dp_part(const char *dev, const char *part,
 
 	ret = efi_dp_from_name(dev, part, file, &tmp_dp, &tmp_fp);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot create device path for \"%s %s\"\n", part, file);
+		cmd_err("Cannot create device path for \"%s %s\"\n", part, file);
 		goto out;
 	}
 	if (shortform)
@@ -839,10 +839,8 @@ static int efi_boot_add_uri(int argc, char *const argv[], u16 *var_name16,
 	if (!label)
 		return CMD_RET_FAILURE;
 
-	if (!wget_validate_uri(argv[3])) {
-		printf("ERROR: invalid URI\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!wget_validate_uri(argv[3]))
+		return cmd_fail(0, "ERROR: invalid URI\n");
 
 	efi_create_indexed_name(var_name16, var_name16_size, "Boot", id);
 	lo->label = label;
@@ -869,10 +867,7 @@ static int efi_boot_add_uri(int argc, char *const argv[], u16 *var_name16,
 /**
  * do_efi_boot_add() - set UEFI load option
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
@@ -881,10 +876,14 @@ static int efi_boot_add_uri(int argc, char *const argv[], u16 *var_name16,
  * efidebug boot add -b <id> <label> <interface> <devnum>[:<part>] <file>
  *                   -i <file> <interface2> <devnum2>[:<part>] <initrd>
  *                   -s '<options>'
+ *
+ * Each option takes several arguments, which getopt() cannot express, so they
+ * are read from the arguments as before.
  */
-static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
-			   int argc, char *const argv[])
+static int do_efi_boot_add(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int id;
 	char *endp;
 	u16 var_name16[9];
@@ -922,7 +921,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			shortform = 1;
 			/* fallthrough */
 		case 'B':
-			if (argc <  5 || lo.label) {
+			if (argc < 6 || lo.label) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -950,7 +949,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			shortform = 1;
 			fallthrough;
 		case 'D':
-			if (argc < 3 || fdt_dp) {
+			if (argc < 4 || fdt_dp) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -959,7 +958,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 						   shortform,
 						   EFI_LP_DP_PART_FDT);
 			if (!fdt_dp) {
-				printf("Cannot add a device-tree\n");
+				cmd_err("Cannot add a device-tree\n");
 				r = CMD_RET_FAILURE;
 				goto out;
 			}
@@ -970,7 +969,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			shortform = 1;
 			/* fallthrough */
 		case 'I':
-			if (argc < 3 || initrd_dp) {
+			if (argc < 4 || initrd_dp) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -979,7 +978,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 						      shortform,
 						      EFI_LO_DP_PART_INITRD);
 			if (!initrd_dp) {
-				printf("Cannot add an initrd\n");
+				cmd_err("Cannot add an initrd\n");
 				r = CMD_RET_FAILURE;
 				goto out;
 			}
@@ -987,7 +986,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 			argv += 3;
 			break;
 		case 's':
-			if (argc < 1 || lo.optional_data) {
+			if (argc < 2 || lo.optional_data) {
 				r = CMD_RET_USAGE;
 				goto out;
 			}
@@ -1016,14 +1015,14 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 	}
 
 	if (!file_path) {
-		printf("Missing binary\n");
+		cmd_err("Missing binary\n");
 		r = CMD_RET_USAGE;
 		goto out;
 	}
 
 	ret = efi_load_option_dp_join(&file_path, &fp_size, initrd_dp, fdt_dp);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot create final device path\n");
+		cmd_err("Cannot create final device path\n");
 		r = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -1043,7 +1042,7 @@ static int do_efi_boot_add(struct cmd_tbl *cmdtp, int flag,
 				   EFI_VARIABLE_RUNTIME_ACCESS,
 				   size, data, false);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot set %ls\n", var_name16);
+		cmd_err("Cannot set %ls\n", var_name16);
 		r = CMD_RET_FAILURE;
 	}
 
@@ -1060,10 +1059,7 @@ out:
 /**
  * do_efi_boot_rm() - delete UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot rm" sub-command.
@@ -1071,9 +1067,10 @@ out:
  *
  *     efidebug boot rm <id> ...
  */
-static int do_efi_boot_rm(struct cmd_tbl *cmdtp, int flag,
-			  int argc, char *const argv[])
+static int do_efi_boot_rm(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	efi_guid_t guid;
 	int id, i;
 	char *endp;
@@ -1084,22 +1081,19 @@ static int do_efi_boot_rm(struct cmd_tbl *cmdtp, int flag,
 		return CMD_RET_USAGE;
 
 	guid = efi_global_variable_guid;
-	for (i = 1; i < argc; i++, argv++) {
+	for (i = 1; i < argc; i++) {
 		id = (int)hextoul(argv[i], &endp);
-		if (*endp || id > 0xffff) {
-			printf("Invalid ID '%s', use '0001' for example\n",
-			       argv[i]);
-			return CMD_RET_FAILURE;
-		}
+		if (*endp || id > 0xffff)
+			return cmd_fail(0,
+					"Invalid ID '%s', use '0001' for example\n",
+					argv[i]);
 
 		efi_create_indexed_name(var_name16, sizeof(var_name16),
 					"Boot", id);
 		ret = efi_set_variable_int(var_name16, &guid, 0, 0, NULL,
 					   false);
-		if (ret) {
-			printf("Cannot remove %ls\n", var_name16);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(0, "Cannot remove %ls\n", var_name16);
 	}
 
 	return CMD_RET_SUCCESS;
@@ -1176,7 +1170,7 @@ static void show_efi_boot_opt(u16 *varname16)
 	if (ret == EFI_BUFFER_TOO_SMALL) {
 		data = malloc(size);
 		if (!data) {
-			printf("ERROR: Out of memory\n");
+			cmd_err("ERROR: Out of memory\n");
 			return;
 		}
 		ret = efi_get_variable_int(varname16, &efi_global_variable_guid,
@@ -1190,10 +1184,7 @@ static void show_efi_boot_opt(u16 *varname16)
 /**
  * do_efi_boot_dump() - dump all UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot dump" sub-command.
@@ -1201,9 +1192,9 @@ static void show_efi_boot_opt(u16 *varname16)
  *
  *     efidebug boot dump
  */
-static int do_efi_boot_dump(struct cmd_tbl *cmdtp, int flag,
-			    int argc, char *const argv[])
+static int do_efi_boot_dump(struct getopt_state *gs)
 {
+	int argc = gs->argc;
 	u16 *var_name16, *p;
 	efi_uintn_t buf_size, size;
 	efi_guid_t guid;
@@ -1277,10 +1268,8 @@ static int show_efi_boot_order(void)
 		}
 	}
 	bootorder = malloc(size);
-	if (!bootorder) {
-		printf("ERROR: Out of memory\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!bootorder)
+		return cmd_fail(0, "ERROR: Out of memory\n");
 	ret = efi_get_variable_int(u"BootOrder", &efi_global_variable_guid,
 				   NULL, &size, bootorder, NULL);
 	if (ret != EFI_SUCCESS) {
@@ -1318,7 +1307,7 @@ static int show_efi_boot_order(void)
 
 		ret = efi_deserialize_load_option(&lo, data, &size);
 		if (ret != EFI_SUCCESS) {
-			printf("%ls: invalid load option\n", var_name16);
+			cmd_err("%ls: invalid load option\n", var_name16);
 			ret = CMD_RET_FAILURE;
 			goto out;
 		}
@@ -1336,10 +1325,7 @@ out:
 /**
  * do_efi_boot_next() - manage UEFI BootNext variable
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
@@ -1348,9 +1334,10 @@ out:
  *
  *     efidebug boot next <id>
  */
-static int do_efi_boot_next(struct cmd_tbl *cmdtp, int flag,
-			    int argc, char *const argv[])
+static int do_efi_boot_next(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u16 bootnext;
 	efi_uintn_t size;
 	char *endp;
@@ -1363,7 +1350,7 @@ static int do_efi_boot_next(struct cmd_tbl *cmdtp, int flag,
 
 	bootnext = (u16)hextoul(argv[1], &endp);
 	if (*endp) {
-		printf("invalid value: %s\n", argv[1]);
+		cmd_err("invalid value: %s\n", argv[1]);
 		r = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -1376,7 +1363,7 @@ static int do_efi_boot_next(struct cmd_tbl *cmdtp, int flag,
 				   EFI_VARIABLE_RUNTIME_ACCESS,
 				   size, &bootnext, false);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot set BootNext\n");
+		cmd_err("Cannot set BootNext\n");
 		r = CMD_RET_FAILURE;
 	}
 out:
@@ -1386,10 +1373,7 @@ out:
 /**
  * do_efi_boot_order() - manage UEFI BootOrder variable
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state
  * Return:	CMD_RET_SUCCESS on success, CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot order" sub-command.
@@ -1397,9 +1381,10 @@ out:
  *
  *     efidebug boot order [<id> ...]
  */
-static int do_efi_boot_order(struct cmd_tbl *cmdtp, int flag,
-			     int argc, char *const argv[])
+static int do_efi_boot_order(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u16 *bootorder = NULL;
 	efi_uintn_t size;
 	int id, i;
@@ -1426,7 +1411,7 @@ static int do_efi_boot_order(struct cmd_tbl *cmdtp, int flag,
 
 		id = (int)hextoul(argv[i], &endp);
 		if (*endp != '\0' || id > 0xffff) {
-			printf("invalid value: %s\n", argv[i]);
+			cmd_err("invalid value: %s\n", argv[i]);
 			r = CMD_RET_FAILURE;
 			goto out;
 		}
@@ -1438,7 +1423,7 @@ static int do_efi_boot_order(struct cmd_tbl *cmdtp, int flag,
 					   &efi_global_variable_guid, NULL,
 					   &size, NULL, NULL);
 		if (ret != EFI_BUFFER_TOO_SMALL) {
-			printf("%ls not defined\n", var_name16);
+			cmd_err("%ls not defined\n", var_name16);
 			r = CMD_RET_FAILURE;
 			goto out;
 		}
@@ -1453,7 +1438,7 @@ static int do_efi_boot_order(struct cmd_tbl *cmdtp, int flag,
 				   EFI_VARIABLE_RUNTIME_ACCESS,
 				   size, bootorder, true);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot set BootOrder\n");
+		cmd_err("Cannot set BootOrder\n");
 		r = CMD_RET_FAILURE;
 	}
 out:
@@ -1463,42 +1448,31 @@ out:
 }
 
 static struct cmd_tbl cmd_efidebug_boot_sub[] = {
-	U_BOOT_CMD_MKENT(add, CONFIG_SYS_MAXARGS, 1, do_efi_boot_add, "", ""),
-	U_BOOT_CMD_MKENT(rm, CONFIG_SYS_MAXARGS, 1, do_efi_boot_rm, "", ""),
-	U_BOOT_CMD_MKENT(dump, CONFIG_SYS_MAXARGS, 1, do_efi_boot_dump, "", ""),
-	U_BOOT_CMD_MKENT(next, CONFIG_SYS_MAXARGS, 1, do_efi_boot_next, "", ""),
-	U_BOOT_CMD_MKENT(order, CONFIG_SYS_MAXARGS, 1, do_efi_boot_order,
-			 "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(add, CONFIG_SYS_MAXARGS, 1, do_efi_boot_add,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(rm, CONFIG_SYS_MAXARGS, 1, do_efi_boot_rm,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, CONFIG_SYS_MAXARGS, 1, do_efi_boot_dump,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(next, CONFIG_SYS_MAXARGS, 1, do_efi_boot_next,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(order, CONFIG_SYS_MAXARGS, 1, do_efi_boot_order,
+				"", ""),
 };
 
 /**
  * do_efi_boot_opt() - manage UEFI load options
  *
- * @cmdtp:	Command table
- * @flag:	Command flag
- * @argc:	Number of arguments
- * @argv:	Argument array
+ * @gs:		getopt state; argv[1] names the sub-command
  * Return:	CMD_RET_SUCCESS on success,
  *		CMD_RET_USAGE or CMD_RET_RET_FAILURE on failure
  *
  * Implement efidebug "boot" sub-command.
  */
-static int do_efi_boot_opt(struct cmd_tbl *cmdtp, int flag,
-			   int argc, char *const argv[])
+static int do_efi_boot_opt(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	argc--; argv++;
-
-	cp = find_cmd_tbl(argv[0], cmd_efidebug_boot_sub,
-			  ARRAY_SIZE(cmd_efidebug_boot_sub));
-	if (!cp)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_efidebug_boot_sub,
+				   ARRAY_SIZE(cmd_efidebug_boot_sub));
 }
 
 /**
@@ -1671,7 +1645,8 @@ static int do_efi_query_info(struct getopt_state *gs)
 }
 
 static struct cmd_tbl cmd_efidebug_sub[] = {
-	U_BOOT_CMD_MKENT(boot, CONFIG_SYS_MAXARGS, 1, do_efi_boot_opt, "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(boot, CONFIG_SYS_MAXARGS, 1, do_efi_boot_opt,
+				"", ""),
 #ifdef CONFIG_EFI_HAVE_CAPSULE_SUPPORT
 	U_BOOT_CMD_MKENT(capsule, CONFIG_SYS_MAXARGS, 1, do_efi_capsule,
 			 "", ""),

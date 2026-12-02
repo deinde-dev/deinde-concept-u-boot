@@ -216,3 +216,254 @@ static int cmd_test_efidebug_err(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_efidebug_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/*
+ * a load option with every piece it can hold: -i adds an initrd, -d a device
+ * tree and -s the optional data
+ */
+#define ADD_FULL	"efidebug boot add -b 10 FULL Mem 0 /app.efi " \
+			"-i Mem 0 /initrd.img -d Mem 0 /dtb " \
+			"-s 'root=/dev/sda2'"
+
+/* the same with the upper-case options, which keep the whole device path */
+#define ADD_LONG	"efidebug boot add -B 10 LONG Mem 0 /app.efi " \
+			"-I Mem 0 /initrd.img -D Mem 0 /dtb"
+
+/* -b given twice, which the sub-command refuses */
+#define ADD_TWICE	"efidebug boot add -b 10 L Mem 0 /app.efi " \
+			"-b 11 M Mem 0 /other.efi"
+
+/* the two lines of optional data which ADD_FULL sets, stored as UTF-16 */
+#define DATA_LINE_0	"    00000000: 72 00 6f 00 6f 00 74 00 3d 00 " \
+			"2f 00 64 00 65 00  r.o.o.t.=./.d.e."
+#define DATA_LINE_1	"    00000010: 76 00 2f 00 73 00 64 00 61 00 " \
+			"32 00 00 00        v./.s.d.a.2..."
+
+/*
+ * Check 'efidebug boot add', 'efidebug boot dump' and 'efidebug boot rm'
+ *
+ * The 'Mem' interface needs no block device, so the load option reads the same
+ * on every board; a real interface would give a device path of its own.
+ */
+static int cmd_test_efidebug_boot_base(struct unit_test_state *uts)
+{
+	ut_assertok(efi_setup(uts));
+
+	ut_assertok(run_command(ADD_FULL, 0));
+	ut_assert_console_end();
+
+	/* the option shows up in the dump, after any the board itself made */
+	ut_assertok(run_command("efidebug boot dump", 0));
+	ut_assert_skip_to_line("Boot0010:");
+	ut_assert_nextline("attributes: A-- (0x00000001)");
+	ut_assert_nextline("  label: FULL");
+	ut_assert_nextline("  file_path: /\\app.efi");
+	ut_assert_nextline("  initrd_path: /\\initrd.img");
+	ut_assert_nextline("  device-tree path: /\\dtb");
+	ut_assert_nextline("  data:");
+
+	ut_assert_nextline(DATA_LINE_0);
+	ut_assert_nextline(DATA_LINE_1);
+	console_record_reset();
+
+	ut_assertok(run_command("efidebug boot rm 10", 0));
+	ut_assert_console_end();
+
+	/* the order sub-command reports an ID which is no longer defined */
+	ut_asserteq(1, run_command("efidebug boot order 10", 0));
+	ut_assert_nextline("Boot0010 not defined");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_boot_base, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check that the upper-case options of 'boot add' keep the whole device path */
+static int cmd_test_efidebug_boot_long(struct unit_test_state *uts)
+{
+	ut_assertok(efi_setup(uts));
+
+	ut_assertok(run_command(ADD_LONG, 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("efidebug boot dump", 0));
+	ut_assert_skip_to_line("Boot0010:");
+	ut_assert_nextline("attributes: A-- (0x00000001)");
+	ut_assert_nextline("  label: LONG");
+	ut_assert_nextline("  file_path: /MemoryMapped(0x0,0x0,0x0)/\\app.efi");
+	ut_assert_nextline("  initrd_path: /MemoryMapped(0x0,0x0,0x0)/\\initrd.img");
+	ut_assert_nextline("  device-tree path: /MemoryMapped(0x0,0x0,0x0)/\\dtb");
+	ut_assert_nextline("  data:");
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_boot_long, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check that 'efidebug boot rm' deletes every ID it is given */
+static int cmd_test_efidebug_boot_rm(struct unit_test_state *uts)
+{
+	ut_assertok(efi_setup(uts));
+
+	ut_assertok(run_command("efidebug boot add -b 10 ONE Mem 0 /one.efi",
+				0));
+	ut_assertok(run_command("efidebug boot add -b 11 TWO Mem 0 /two.efi",
+				0));
+	ut_assertok(run_command("efidebug boot add -b 12 TRI Mem 0 /three.efi",
+				0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("efidebug boot rm 10 11 12", 0));
+	ut_assert_console_end();
+
+	/* none of the three is defined now */
+	ut_asserteq(1, run_command("efidebug boot order 10", 0));
+	ut_assert_nextline("Boot0010 not defined");
+	ut_asserteq(1, run_command("efidebug boot order 11", 0));
+	ut_assert_nextline("Boot0011 not defined");
+	ut_asserteq(1, run_command("efidebug boot order 12", 0));
+	ut_assert_nextline("Boot0012 not defined");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_boot_rm, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check 'efidebug boot order' and 'efidebug boot next' */
+static int cmd_test_efidebug_boot_order(struct unit_test_state *uts)
+{
+	ut_assertok(efi_setup(uts));
+
+	ut_assertok(run_command("efidebug boot add -b 10 ONE Mem 0 /one.efi",
+				0));
+	ut_assertok(run_command("efidebug boot add -b 11 TWO Mem 0 /two.efi",
+				0));
+	ut_assert_console_end();
+
+	/* the order replaces whatever the board set up */
+	ut_assertok(run_command("efidebug boot order 11 10", 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("efidebug boot order", 0));
+	ut_assert_nextline(" 1: Boot0011: TWO");
+	ut_assert_nextline(" 2: Boot0010: ONE");
+	ut_assert_console_end();
+
+	/* an ID which is removed stays in the order, with no label to show */
+	ut_assertok(run_command("efidebug boot rm 11", 0));
+	ut_assertok(run_command("efidebug boot order", 0));
+	ut_assert_nextline(" 1: Boot0011: (not defined)");
+	ut_assert_nextline(" 2: Boot0010: ONE");
+	ut_assert_console_end();
+
+	/* no sub-command shows BootNext, so only the result can be checked */
+	ut_assertok(run_command("efidebug boot next 10", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_boot_order, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Check the error paths of the boot sub-commands */
+static int cmd_test_efidebug_boot_err(struct unit_test_state *uts)
+{
+	ut_assertok(efi_setup(uts));
+
+	/* the sub-command is missing or unknown */
+	ut_asserteq(1, run_command("efidebug boot", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot fred", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* 'boot add' needs a binary and refuses an unknown option */
+	ut_asserteq(1, run_command("efidebug boot add", 0));
+	ut_assert_nextline("Missing binary");
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot add -x", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* an option is one letter, so -bb is not -b */
+	ut_asserteq(1, run_command("efidebug boot add -bb 10 L Mem 0 /app.efi",
+				   0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* an ID is 16 bits */
+	ut_asserteq(1, run_command("efidebug boot add -b 10000 L Mem 0 /a.efi",
+				   0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* -b reads five arguments */
+	ut_asserteq(1, run_command("efidebug boot add -b 10 L Mem 0", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* each option may appear only once */
+	ut_asserteq(1, run_command(ADD_TWICE, 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* 'boot rm' needs at least one ID, and each one must be hex */
+	ut_asserteq(1, run_command("efidebug boot rm", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot rm zz", 0));
+	ut_assert_nextline("Invalid ID 'zz', use '0001' for example");
+	ut_assert_console_end();
+
+	/* 'boot dump' takes nothing */
+	ut_asserteq(1, run_command("efidebug boot dump extra", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	/* 'boot next' takes exactly one ID */
+	ut_asserteq(1, run_command("efidebug boot next", 0));
+	ut_assert_nextline("efidebug - Configure UEFI environment");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot next zz", 0));
+	ut_assert_nextline("invalid value: zz");
+	ut_assert_console_end();
+
+	/* 'boot order' checks each ID before it writes any of them */
+	ut_asserteq(1, run_command("efidebug boot order zz", 0));
+	ut_assert_nextline("invalid value: zz");
+	ut_assert_console_end();
+
+	/*
+	 * only 'boot add' takes options, so with CONFIG_CMD_ARG_CHECK the
+	 * command framework refuses one to any of the others before the
+	 * sub-command runs; an ID is hexadecimal and never starts with '-'
+	 */
+	ut_asserteq(1, run_command("efidebug boot rm -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("Invalid ID '-x', use '0001' for example");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot next -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("invalid value: -x");
+	console_record_reset();
+
+	ut_asserteq(1, run_command("efidebug boot order -x", 0));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK))
+		ut_assert_nextline("efidebug - Configure UEFI environment");
+	else
+		ut_assert_nextline("invalid value: -x");
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_efidebug_boot_err, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
