@@ -68,10 +68,8 @@ static int do_efi_capsule_update(struct getopt_state *gs)
 
 	arg = getopt_pop(gs);
 	addr = hextoul(arg, &endp);
-	if (endp == arg) {
-		printf("Invalid address: %s\n", arg);
-		return CMD_RET_FAILURE;
-	}
+	if (endp == arg)
+		return cmd_fail(0, "Invalid address: %s\n", arg);
 	capsule = map_sysmem(addr, 0);
 
 	if (verbose) {
@@ -83,10 +81,8 @@ static int do_efi_capsule_update(struct getopt_state *gs)
 	}
 
 	ret = EFI_CALL(efi_update_capsule(&capsule, 1, 0));
-	if (ret) {
-		printf("Cannot handle a capsule at 0x%lx\n", addr);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(0, "Cannot handle a capsule at 0x%lx\n", addr);
 
 	return CMD_RET_SUCCESS;
 }
@@ -125,10 +121,8 @@ static int do_efi_capsule_show(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	addr = hextoul(argv[1], &endp);
-	if (endp == argv[1]) {
-		printf("Invalid address: %s\n", argv[1]);
-		return CMD_RET_FAILURE;
-	}
+	if (endp == argv[1])
+		return cmd_fail(0, "Invalid address: %s\n", argv[1]);
 	capsule = map_sysmem(addr, 0);
 
 	printf("Capsule guid: %pUl\n", &capsule->capsule_guid);
@@ -246,11 +240,10 @@ static int do_efi_capsule_res(struct getopt_state *gs)
 
 		if (ret != EFI_SUCCESS) {
 			if (ret == EFI_NOT_FOUND)
-				printf("CapsuleLast doesn't exist\n");
-			else
-				printf("Failed to get CapsuleLast\n");
+				return cmd_fail(0,
+						"CapsuleLast doesn't exist\n");
 
-			return CMD_RET_FAILURE;
+			return cmd_fail(0, "Failed to get CapsuleLast\n");
 		}
 		printf("CapsuleLast is %ls\n", var_name16);
 	} else {
@@ -276,9 +269,8 @@ static int do_efi_capsule_res(struct getopt_state *gs)
 	}
 	if (ret != EFI_SUCCESS) {
 		free(result);
-		printf("Failed to get %ls\n", var_name16);
 
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Failed to get %ls\n", var_name16);
 	}
 
 	printf("Result total size: 0x%x\n", result->variable_total_size);
