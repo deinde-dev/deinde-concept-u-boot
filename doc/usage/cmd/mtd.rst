@@ -283,3 +283,5 @@ See also
   supersedes
 * :doc:`rkmtd<rkmtd>` for the Rockchip boot blocks, which sit in a layout
   this command cannot address
+* :doc:`ubi<ubi>` for the volume layer which sits on a partition this
+  command can address, handling wear levelling and bad blocks itself

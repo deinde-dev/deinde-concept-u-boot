@@ -156,3 +156,5 @@ See also
 * :doc:`nand<nand>` for NAND operations, which accept a partition name
   defined here
 * :doc:`nboot<nboot>` for booting an image from a partition defined here
+* :doc:`ubi<ubi>` for attaching the volume layer to a partition defined
+  here
