@@ -46,6 +46,7 @@ static const char *const virtio_drv_name[VIRTIO_ID_MAX_NUM] = {
 	[VIRTIO_ID_VIDENC]	= VIRTIO_VIDEO_ENC_DRV_NAME,
 	[VIRTIO_ID_VIDDEC]	= VIRTIO_VIDEO_DEC_DRV_NAME,
 	[VIRTIO_ID_SND]		= VIRTIO_SND_DRV_NAME,
+	[VIRTIO_ID_CLOCK]	= VIRTIO_RTC_DRV_NAME,
 };
 
 int virtio_get_config(struct udevice *vdev, unsigned int offset,

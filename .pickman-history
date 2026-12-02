@@ -110736,3 +110736,114 @@ I also built 10 boards that use this SPI-NOR code (TI R5 SPL, Zynq/ZynqMP, rk339
 
 ---
 
+## 2026-12-01: us/next
+
+Branch: cherry-eb36d1397def
+
+Commits:
+- eb36d1397def virtio: rtc: Add virtio RTC driver
+- adbf9f718db8 doc: virtio: List the supported device types
+- ea9d1b661020 MAINTAINERS: Add entry for virtio RTC
+- 2afa361ec6fd virtio: sandbox: Let tests emulate the device side of a virtqueue
+- 9e4fda399ec3 test: dm: Add tests for the virtio RTC driver
+- 0115e0d56be9 doc: virtio: Explain how to reach the virtio RTC
+- bb53b2f72db8 Merge patch series "virtio: Add a virtio RTC driver"
+
+### Conversation log
+Resolving three conflicts in the first commit; the target already has a larger virtio ID table in dt-bindings/virtio.h, so I'm adding VIRTIO_ID_CLOCK there.
+
+Now add the note and build.
+
+First commit builds cleanly. Next commit:
+
+This tree also has virtio SCSI and virtio-fs drivers, so the list would be incomplete; I'll add them.
+
+Four commits in, all building. Picking the test commit now.
+
+Let me run the new tests, plus the RTC and virtio tests, since adding a DT node can upset device counts.
+
+All pass. Next, the remaining doc commit and the merge.
+
+The merge commit re-applies the whole series, which is already present, so I'll resolve it to the current tree and keep it as an empty commit.
+
+The merge commit message picked up the conflict comment lines. Let me check it and clean it up.
+
+All 7 commits are on branch `cherry-eb36d1397def`, based on ci/master, and the final sandbox build passes with no warnings or errors. The branch is ready to push.
+
+The series was not already in ci/master. `pickman split-check` changed nothing on any commit.
+
+**Commits:**
+```
+d48d4f644420 Merge patch series "virtio: Add a virtio RTC driver"  (empty)
+6dd144c71a99 doc: virtio: Explain how to reach the virtio RTC
+95cc4f2f0657 test: dm: Add tests for the virtio RTC driver
+3ac435bc912c virtio: sandbox: Let tests emulate the device side of a virtqueue
+5e732c6d6bdd MAINTAINERS: Add entry for virtio RTC
+70e682b953f3 doc: virtio: List the supported device types
+b4512b4b2145 virtio: rtc: Add virtio RTC driver
+```
+
+**Fix-ups (each amended commit has a one-line note at the end of its message):**
+1. **virtio: rtc: Add virtio RTC driver:** there were conflicts in `drivers/virtio/Kconfig`, `virtio-uclass.c` and `include/virtio.h`. This tree defines the full set of virtio IDs in `include/dt-bindings/virtio.h`, not in `virtio.h`. So I added `VIRTIO_ID_CLOCK` (0x11) there and left `VIRTIO_ID_MAX_NUM` at 0x22, rather than taking the source's own ID list. `VIRTIO_RTC_DRV_NAME` and the table entry were added next to the existing ones. This adds one file the original doesn't touch (6 files instead of 5), with about the same line count.
+2. **doc: virtio: List the supported device types:** there was no conflict, but the source's list leaves out drivers this tree has. I added SCSI and filesystem (virtio-fs) to it.
+3. **virtio: sandbox: Let tests emulate the device side…:** there was a conflict in `arch/sandbox/include/asm/test.h` with this tree's sandbox mouse, debug and dev-prop declarations. I kept both sides.
+4. **Merge commit:** all of its content was already applied, so it is an empty commit that keeps the original message and the cherry-picked-from line. I removed the `# Conflicts:` lines git had added to the message.
+
+**Tests:** all 6 new `virtio_rtc` tests pass, as do the existing `ut dm virtio*` (12) and `ut dm rtc*` (10) tests. So the new `sandbox-virtio-rtc` node in `test.dts` doesn't break the other tests.
+
+**Deltas:** apart from the one extra file in the first commit, every commit has the same files and line counts as the original.
+
+---
+
+### Pipeline fix: 2026-12-01 (attempt 1)
+
+Branch: cherry-eb36d1397def
+
+Failed jobs:
+- sandbox with clang test.py (test.py)
+- sandbox test.py (test.py)
+- sandbox ut all (test.py)
+- build all platforms 3/6 (world_build)
+- qemu-x86_64-win11-install (sjg-lab-slow)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+All the virtio tests pass now. The shim_base segfault happens because I ran 'ut cmd' outside test.py; CI shows no shim failure. Next I'll amend the commit and finish the rebase.
+
+Next, the turris_1x_sdcard size overflow. I'll check whether this series is the cause or whether it already happens on ci/master.
+
+The series causes turris_1x_sdcard to overflow: VIRTIO_RTC defaults to y and gets built into this powerpc board. Here is the Kconfig entry:
+
+I'll disable VIRTIO_RTC in turris_1x_sdcard_defconfig as part of the driver commit. That board only has VIRTIO because this tree's VIRTIO_SCSI (default y) selects it, and it has no virtio transport.
+
+The note line in the driver commit is over 72 columns, so I'll re-wrap it.
+
+Now I'll build and verify the result.
+
+I fixed two real failures, both still present on the rebased branch, by amending the commits responsible. The result is on `cherry-eb36d1397def-fix1` and has not been pushed. The Windows 11 install failure looks like a runner problem and needs no change.
+
+**1. `cmd virtio_base` test fails** (sandbox test.py, sandbox with clang test.py, sandbox ut all, make check, make qcheck)
+- **Cause:** "test: dm: Add tests for the virtio RTC driver" adds a `sandbox-virtio-rtc` node to `test.dts`. That adds one more line to the `virtio list` output. The existing test in `test/cmd/virtio.c` lists every virtio device and then expects no more output, so it fails on the new line. Both failures in "ut all" are this one test, run on the live tree and again on the flat tree. The earlier pickman run missed it because it only ran the `ut dm virtio*`/`rtc*` tests, not `ut cmd virtio*`.
+- **Fix:** I amended that commit so the test expects the `sandbox-virtio-rtc     0: (unknown)   (none)` line in both of its listings (before and after probing).
+
+**2. `turris_1x_sdcard` too big** (build all platforms 3/6)
+- **Cause:** "virtio: rtc: Add virtio RTC driver" adds `VIRTIO_RTC` as `default y`, depending on `DM_RTC && VIRTIO`. In this tree, `VIRTIO_SCSI` is also `default y` and turns on `VIRTIO`, so turris_1x_sdcard (which has `DM_RTC` and `SCSI`) gets the RTC driver even though it has no virtio transport. That pushes `u-boot-nodtb.bin` over its 1 MiB limit. The same board builds fine on ci/master.
+- **Fix:** I amended that commit to add `# CONFIG_VIRTIO_RTC is not set` to `configs/turris_1x_sdcard_defconfig`, placed where savedefconfig puts it.
+
+Each amended commit has a `[pickman]` note at the end of its message. Across the series the change is three lines in two files.
+
+**Not fixed: qemu-x86_64-win11-install.** This failed with `OSError: [Errno 5] Input/output error` writing to the console, after a run of e1000 MAC address errors. None of that touches virtio-rtc.
+
+**Checks:**
+- `um build sandbox` builds cleanly.
+- `um py -B sandbox "virtio or rtc"`: 29 passed. `ut cmd virtio*`: 5 passed. `ut dm virtio*`: 12 passed.
+- buildman: turris_1x_sdcard and turris_1x_nor, qemu-x86_64, qemu-x86_64_nospl and sandbox_nocmdline build with no errors. qemu-x86_64_nospl first failed with a missing `aarch64-linux-ar` when built alongside other boards, but built cleanly when rebuilt on its own.
+- I didn't run the suggested `buildman 3,6,all,clang,...` command: those are CI job-name words and match no boards ("No matching boards found"), so I built the boards above instead. I also didn't rebuild the whole of shard 3 locally; turris_1x_sdcard was the only board that failed there.
+
+Running `ut cmd` directly, outside test.py, segfaults in `shim_base`. CI shows no shim failure, so it seems to need the test.py setup.
+
+The rebase rewrote `cherry-eb36d1397def` in place, so it now points at the same commit as `cherry-eb36d1397def-fix1`.
+
+---
+
