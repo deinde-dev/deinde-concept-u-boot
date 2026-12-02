@@ -16,6 +16,7 @@
 #include <exports.h>
 #include <led.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <memalign.h>
 #include <mtd.h>
 #include <nand.h>
@@ -933,6 +934,8 @@ static int do_ubi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	}
 
 	if (strncmp(argv[1], "write", 5) == 0) {
+		void *buf;
+
 		if (argc < 5) {
 			printf("Please see usage\n");
 			return CMD_RET_USAGE;
@@ -940,21 +943,23 @@ static int do_ubi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 		addr = hextoul(argv[2], NULL);
 		size = hextoul(argv[4], NULL);
+		buf = map_sysmem(addr, size);
 
 		if (strlen(argv[1]) == 10 &&
 		    strncmp(argv[1] + 5, ".part", 5) == 0) {
 			if (argc < 6) {
 				ret = ubi_volume_continue_write(argv[3],
-						(void *)addr, size);
+						buf, size);
 			} else {
 				size_t full_size;
 				full_size = hextoul(argv[5], NULL);
 				ret = ubi_volume_begin_write(argv[3],
-						(void *)addr, size, full_size);
+						buf, size, full_size);
 			}
 		} else {
-			ret = ubi_volume_write(argv[3], (void *)addr, 0, size);
+			ret = ubi_volume_write(argv[3], buf, 0, size);
 		}
+		unmap_sysmem(buf);
 		if (!ret) {
 			printf("%lld bytes written to volume %s\n", size,
 			       argv[3]);
@@ -979,6 +984,8 @@ static int do_ubi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		}
 
 		if (argc == 3) {
+			void *buf;
+
 			vol = ubi_require_volume(argv[3]);
 			if (!vol)
 				return CMD_RET_FAILURE;
@@ -989,7 +996,9 @@ static int do_ubi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 				size = vol->used_bytes;
 			}
 
-			ret = __ubi_volume_read(vol, (void *)addr, 0, size);
+			buf = map_sysmem(addr, size);
+			ret = __ubi_volume_read(vol, buf, 0, size);
+			unmap_sysmem(buf);
 			if (ret)
 				return CMD_RET_FAILURE;
 
