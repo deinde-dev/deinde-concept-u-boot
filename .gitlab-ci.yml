@@ -1100,6 +1100,12 @@ xu3:
     TEST_PY_TEST_SPEC: "and not test_sleep"
   <<: *sjg_lab_dfn
 
+# Arduino UNO Q
+unoq:
+  variables:
+    ROLE: unoq
+  <<: *sjg_lab_dfn
+
 pcduino3:
   variables:
     ROLE: pcduino3
