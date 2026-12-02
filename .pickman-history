@@ -111095,3 +111095,83 @@ All 25 commits are on `cherry-30a43090341d`, and the sandbox and sandbox64_lwip 
 
 ---
 
+### Pipeline fix: 2026-12-02 (attempt 1)
+
+Branch: cherry-30a43090341d
+
+Failed jobs:
+- sandbox_noinst with LOAD_FIT_FULL test.py (test.py)
+- sandbox_noinst_test.py (test.py)
+- build all platforms 1/6 (world_build)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+Two failures: turris_1x_sdcard is 0xb0 bytes over its size limit, and the sandbox_noinst SPL net tests time out after "BOOTP broadcast 1". I'm reproducing the SPL one locally.
+
+Nothing on the branch obviously touches the legacy BOOTP path, so I'm reproducing it locally and checking it against the base commit.
+
+Passes locally, so it's environment-dependent. I'm checking the SPL net test setup and the raw-eth device to see how CI differs.
+
+The SPL test uses fake sandbox,eth devices, not raw sockets, so the raw-socket commit shouldn't matter. I'm checking whether master pipelines show the same failure.
+
+Local run has 42 tests vs 43 in CI, so I'm listing them to confirm the net tests actually ran locally.
+
+The failing CI tests are flat-tree variants, which `um py` skips by default. Re-running with --flattree-too.
+
+Reproduced locally (flat-tree only). Looking at the wol commit, the only branch change touching net/net.c.
+
+Not obviously SPL-related, so I'll bisect. Finding a fast direct SPL invocation first.
+
+Direct reproduction hangs. Bisecting across the branch.
+
+The bad commit adds CMD_TFTPBOOT etc. to scripts/conf_nospl, which likely turns off TFTP-related code in SPL. Checking how those options are used.
+
+conf_nospl now hides those options from SPL. Finding which legacy SPL code depends on them.
+
+SPL's legacy net_loop() and net/Makefile depend on CONFIG_CMD_TFTPBOOT, so hiding it in SPL breaks SPL TFTP boot. Checking how conf_nospl is applied and the full set of entries the branch adds.
+
+No remaining CONFIG_IS_ENABLED() users of those options. turris enables CMD_NFS, and net/nfs-common.c grew by 73 lines, so I'm looking at that change.
+
+This is genuine code growth from the upstream IPv6 NFS change (rpcbind parsing, built whenever CMD_NFS is set). Checking whether upstream has already adjusted turris_1x.
+
+Upstream hasn't touched turris, so this tree just has less headroom. Checking how earlier size overflows on this board were handled here.
+
+The overflow actually starts at commit 19 (315f2c4607fb, DHCPv6), +480 bytes. Checking which functions grew.
+
+The rebase updated the original branch, so I'll move the result to cherry-30a43090341d-fix1 and restore the original branch to 797de1be35f2.
+
+Only the two intended commits changed. Now verifying: sandbox_noinst SPL net tests (flat tree), and the sandbox, sandbox64_lwip and turris builds.
+
+pytest passes all five. The direct run with a prefix match hung, so I'm re-running the exact test name I used during bisection.
+
+SPL TFTP load works again ("failures: 0"; the timeout exit is proper U-Boot sitting at its prompt). Now building every branch commit for turris_1x_sdcard, sandbox, sandbox_noinst and sandbox64_lwip.
+
+The per-commit build is still running in the background. Meanwhile I'm checking that turris_1x_sdcard_defconfig still matches savedefconfig.
+
+I'll wait for the background build to finish; I'll be notified when it does.
+
+The fixes are on cherry-30a43090341d-fix1. I'm waiting for the background build of every commit (turris_1x_sdcard, sandbox, sandbox_noinst, sandbox64_lwip) to finish before giving the final report.
+
+I fixed both failures by amending the two commits responsible. The result is on local branch cherry-30a43090341d-fix1, which is not pushed. I put cherry-30a43090341d back at 797de1be35f2, its original commit.
+
+**1. SPL net tests time out (sandbox_noinst, LOAD_FIT_FULL, make check, make qcheck)**
+- **Responsible commit:** 2eaa2308bd44, "test: net: exercise lwIP IPv6 application transfers" (I found it by bisecting).
+- **Root cause:** pickman's split-check added seven options to scripts/conf_nospl: CMD_NFS, CMD_TFTPBOOT, CMD_TFTPPUT, CMD_TFTPSRV, NETCONSOLE, NET_TFTP_VARS and WGET_BUILTIN_CACERT. An option listed there is removed from SPL's config entirely. SPL net boot needs CONFIG_CMD_TFTPBOOT, so SPL stopped after "BOOTP broadcast 1" and never started TFTP.
+- **Why the entries aren't needed:** split-check had already converted the test file to IS_ENABLED(CONFIG_X), so it never relied on them. Nothing else in the tree uses CONFIG_IS_ENABLED() with these options.
+- **Fix:** removed those seven entries from conf_nospl and added a [pickman] note to the commit message. Entries added by earlier commits (IPV6, DNS, CMD_PING6 and so on) don't break SPL, so I left them.
+- **Why it passed locally before:** the failing tests are the flat-tree variants, and `um py` skips those unless you pass --flattree-too.
+
+**2. turris_1x_sdcard is 0xb0 bytes over its 1 MiB limit (build all platforms 1/6)**
+- **Responsible commit:** 1c6a197a25fd, "net: lwip: support IPv6 NFS and SNTP servers". Its new rpcbind/IPv6 parsing in net/nfs-common.c adds 448 bytes, because turris enables CMD_NFS. Commit 18 (netconsole) adds another 32 bytes.
+- **Fix:** dropped CONFIG_CMD_FS_UUID from turris_1x_sdcard_defconfig, with a note on the commit. This follows how earlier size overflows on this board were handled (MEMTEST, bootvx, VIRTIO_RTC). The image is now 1048200 bytes, leaving 376 bytes of headroom, and savedefconfig still matches.
+
+**A buildman problem to look at:** on its first run, --skip-unaffected skipped commits 16 and 18 as "unaffected", even though they change net/nfs-common.c, which turris builds. The size growth was then blamed on commit 19. I used --no-skip-unaffected to get the right answer, so that heuristic seems to miss some changes.
+
+**Verification**
+- The sandbox_noinst SPL net tests, flat-tree included, now pass (5/5), and the full test_spl run passes.
+- buildman built every commit on the branch for sandbox, sandbox_noinst, sandbox64_lwip, turris_1x_sdcard and the other sandbox variants that matched, without skipping any. There were no errors. Some sandbox64 devicetree warnings show up partway through the branch and go away at a later commit; neither of my changes touches devicetree.
+- I didn't rebuild the rest of the "build all platforms 1/6" shard, only turris_1x_sdcard, the one board that failed in it.
+
+---
+
