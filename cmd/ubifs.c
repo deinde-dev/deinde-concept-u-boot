@@ -114,7 +114,7 @@ static int do_ubifs_load(struct cmd_tbl *cmdtp, int flag, int argc,
 	u32 size = 0;
 
 	if (!ubifs_mounted) {
-		printf("UBIFS not mounted, use ubifs mount to mount volume first!\n");
+		printf("UBIFS not mounted, use ubifsmount to mount volume first!\n");
 		return CMD_RET_FAILURE;
 	}
 
