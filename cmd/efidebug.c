@@ -787,7 +787,7 @@ struct efi_device_path *create_lo_dp_part(const char *dev, const char *part,
 
 	ret = efi_dp_from_name(dev, part, file, &tmp_dp, &tmp_fp);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot create device path for \"%s %s\"\n", part, file);
+		cmd_err("Cannot create device path for \"%s %s\"\n", part, file);
 		goto out;
 	}
 	if (shortform)
@@ -839,10 +839,8 @@ static int efi_boot_add_uri(int argc, char *const argv[], u16 *var_name16,
 	if (!label)
 		return CMD_RET_FAILURE;
 
-	if (!wget_validate_uri(argv[3])) {
-		printf("ERROR: invalid URI\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!wget_validate_uri(argv[3]))
+		return cmd_fail(0, "ERROR: invalid URI\n");
 
 	efi_create_indexed_name(var_name16, var_name16_size, "Boot", id);
 	lo->label = label;
@@ -960,7 +958,7 @@ static int do_efi_boot_add(struct getopt_state *gs)
 						   shortform,
 						   EFI_LP_DP_PART_FDT);
 			if (!fdt_dp) {
-				printf("Cannot add a device-tree\n");
+				cmd_err("Cannot add a device-tree\n");
 				r = CMD_RET_FAILURE;
 				goto out;
 			}
@@ -980,7 +978,7 @@ static int do_efi_boot_add(struct getopt_state *gs)
 						      shortform,
 						      EFI_LO_DP_PART_INITRD);
 			if (!initrd_dp) {
-				printf("Cannot add an initrd\n");
+				cmd_err("Cannot add an initrd\n");
 				r = CMD_RET_FAILURE;
 				goto out;
 			}
@@ -1017,14 +1015,14 @@ static int do_efi_boot_add(struct getopt_state *gs)
 	}
 
 	if (!file_path) {
-		printf("Missing binary\n");
+		cmd_err("Missing binary\n");
 		r = CMD_RET_USAGE;
 		goto out;
 	}
 
 	ret = efi_load_option_dp_join(&file_path, &fp_size, initrd_dp, fdt_dp);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot create final device path\n");
+		cmd_err("Cannot create final device path\n");
 		r = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -1044,7 +1042,7 @@ static int do_efi_boot_add(struct getopt_state *gs)
 				   EFI_VARIABLE_RUNTIME_ACCESS,
 				   size, data, false);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot set %ls\n", var_name16);
+		cmd_err("Cannot set %ls\n", var_name16);
 		r = CMD_RET_FAILURE;
 	}
 
@@ -1085,20 +1083,17 @@ static int do_efi_boot_rm(struct getopt_state *gs)
 	guid = efi_global_variable_guid;
 	for (i = 1; i < argc; i++) {
 		id = (int)hextoul(argv[i], &endp);
-		if (*endp || id > 0xffff) {
-			printf("Invalid ID '%s', use '0001' for example\n",
-			       argv[i]);
-			return CMD_RET_FAILURE;
-		}
+		if (*endp || id > 0xffff)
+			return cmd_fail(0,
+					"Invalid ID '%s', use '0001' for example\n",
+					argv[i]);
 
 		efi_create_indexed_name(var_name16, sizeof(var_name16),
 					"Boot", id);
 		ret = efi_set_variable_int(var_name16, &guid, 0, 0, NULL,
 					   false);
-		if (ret) {
-			printf("Cannot remove %ls\n", var_name16);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(0, "Cannot remove %ls\n", var_name16);
 	}
 
 	return CMD_RET_SUCCESS;
@@ -1175,7 +1170,7 @@ static void show_efi_boot_opt(u16 *varname16)
 	if (ret == EFI_BUFFER_TOO_SMALL) {
 		data = malloc(size);
 		if (!data) {
-			printf("ERROR: Out of memory\n");
+			cmd_err("ERROR: Out of memory\n");
 			return;
 		}
 		ret = efi_get_variable_int(varname16, &efi_global_variable_guid,
@@ -1273,10 +1268,8 @@ static int show_efi_boot_order(void)
 		}
 	}
 	bootorder = malloc(size);
-	if (!bootorder) {
-		printf("ERROR: Out of memory\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!bootorder)
+		return cmd_fail(0, "ERROR: Out of memory\n");
 	ret = efi_get_variable_int(u"BootOrder", &efi_global_variable_guid,
 				   NULL, &size, bootorder, NULL);
 	if (ret != EFI_SUCCESS) {
@@ -1314,7 +1307,7 @@ static int show_efi_boot_order(void)
 
 		ret = efi_deserialize_load_option(&lo, data, &size);
 		if (ret != EFI_SUCCESS) {
-			printf("%ls: invalid load option\n", var_name16);
+			cmd_err("%ls: invalid load option\n", var_name16);
 			ret = CMD_RET_FAILURE;
 			goto out;
 		}
@@ -1357,7 +1350,7 @@ static int do_efi_boot_next(struct getopt_state *gs)
 
 	bootnext = (u16)hextoul(argv[1], &endp);
 	if (*endp) {
-		printf("invalid value: %s\n", argv[1]);
+		cmd_err("invalid value: %s\n", argv[1]);
 		r = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -1370,7 +1363,7 @@ static int do_efi_boot_next(struct getopt_state *gs)
 				   EFI_VARIABLE_RUNTIME_ACCESS,
 				   size, &bootnext, false);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot set BootNext\n");
+		cmd_err("Cannot set BootNext\n");
 		r = CMD_RET_FAILURE;
 	}
 out:
@@ -1418,7 +1411,7 @@ static int do_efi_boot_order(struct getopt_state *gs)
 
 		id = (int)hextoul(argv[i], &endp);
 		if (*endp != '\0' || id > 0xffff) {
-			printf("invalid value: %s\n", argv[i]);
+			cmd_err("invalid value: %s\n", argv[i]);
 			r = CMD_RET_FAILURE;
 			goto out;
 		}
@@ -1430,7 +1423,7 @@ static int do_efi_boot_order(struct getopt_state *gs)
 					   &efi_global_variable_guid, NULL,
 					   &size, NULL, NULL);
 		if (ret != EFI_BUFFER_TOO_SMALL) {
-			printf("%ls not defined\n", var_name16);
+			cmd_err("%ls not defined\n", var_name16);
 			r = CMD_RET_FAILURE;
 			goto out;
 		}
@@ -1445,7 +1438,7 @@ static int do_efi_boot_order(struct getopt_state *gs)
 				   EFI_VARIABLE_RUNTIME_ACCESS,
 				   size, bootorder, true);
 	if (ret != EFI_SUCCESS) {
-		printf("Cannot set BootOrder\n");
+		cmd_err("Cannot set BootOrder\n");
 		r = CMD_RET_FAILURE;
 	}
 out:
