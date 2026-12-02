@@ -52,6 +52,7 @@ static int do_efi_capsule_update(struct cmd_tbl *cmdtp, int flag,
 	int verbose = 0;
 	char *endp;
 	efi_status_t ret;
+	ulong addr;
 
 	if (argc != 2 && argc != 3)
 		return CMD_RET_USAGE;
@@ -65,11 +66,12 @@ static int do_efi_capsule_update(struct cmd_tbl *cmdtp, int flag,
 		argv++;
 	}
 
-	capsule = (typeof(capsule))hextoul(argv[1], &endp);
+	addr = hextoul(argv[1], &endp);
 	if (endp == argv[1]) {
 		printf("Invalid address: %s", argv[1]);
 		return CMD_RET_FAILURE;
 	}
+	capsule = map_sysmem(addr, 0);
 
 	if (verbose) {
 		printf("Capsule guid: %pUl\n", &capsule->capsule_guid);
@@ -81,7 +83,7 @@ static int do_efi_capsule_update(struct cmd_tbl *cmdtp, int flag,
 
 	ret = EFI_CALL(efi_update_capsule(&capsule, 1, 0));
 	if (ret) {
-		printf("Cannot handle a capsule at %p\n", capsule);
+		printf("Cannot handle a capsule at 0x%lx\n", addr);
 		return CMD_RET_FAILURE;
 	}
 
@@ -119,15 +121,17 @@ static int do_efi_capsule_show(struct cmd_tbl *cmdtp, int flag,
 {
 	struct efi_capsule_header *capsule;
 	char *endp;
+	ulong addr;
 
 	if (argc != 2)
 		return CMD_RET_USAGE;
 
-	capsule = (typeof(capsule))hextoul(argv[1], &endp);
+	addr = hextoul(argv[1], &endp);
 	if (endp == argv[1]) {
 		printf("Invalid address: %s", argv[1]);
 		return CMD_RET_FAILURE;
 	}
+	capsule = map_sysmem(addr, 0);
 
 	printf("Capsule guid: %pUl\n", &capsule->capsule_guid);
 	printf("Capsule flags: 0x%x\n", capsule->flags);
