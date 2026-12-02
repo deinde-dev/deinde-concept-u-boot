@@ -60,3 +60,7 @@ class TestFatmkdir:
     def test_fatmkdir_usage(self, ubman, fat_image):
         """Check that fatmkdir shows its usage message when it cannot go on"""
         ubman.run_ut('cmd', 'cmd_test_fatmkdir_usage', fs_image=fat_image)
+
+    def test_fatmkdir_badopt(self, ubman, fat_image):
+        """Check that fatmkdir refuses an option, since it has none"""
+        ubman.run_ut('cmd', 'cmd_test_fatmkdir_badopt', fs_image=fat_image)
