@@ -110847,3 +110847,101 @@ The rebase rewrote `cherry-eb36d1397def` in place, so it now points at the same 
 
 ---
 
+## 2026-12-01: us/next
+
+Branch: cherry-2fb43e720635
+
+Commits:
+- 2fb43e720635 test: lib: ecdsa: Do not report skipped hash algorithms as failures
+- 63f1ce6cbcb2 test: lib: uuid: Skip v5 UUID tests if SHA1 is disabled
+- 71dcc41499b5 Kconfig: Imply MD5 and SHA1 instead of selecting them
+- ff6834c4ab49 arm: aspeed: ast2600: Add B650D4U THRU handover
+- 794978160561 clk: ast2700: Bind the SCU child nodes
+- 0f6a75f56d5c boot: fit: check allocations for decompression and alignment
+- aa4d6811cc88 boot: fit: free temporary image buffers on load errors
+- 210fd33addad boot: fit: tell callers when a devicetree buffer must be freed
+- 7d3bc6dcf49e boot: fit: reject configurations with missing or invalid overlays
+- 19fb71a051a2 boot: fit: let callers choose where to place the devicetree
+- 8c1bbb38c6ef cmd: fdt: add 'fdt fit' to prepare a devicetree for other boot commands
+- 9321cc8959c2 test: py: cover fdt fit preparation and failure handling
+- d22f61a39fb6 Merge patch series "Prepare devicetrees from FIT configurations with fdt fit"
+
+### Conversation log
+Two of the 13 picks are done and both build cleanly. The second one needed a small split-config fix, which I amended in. Moving on to the third.
+
+Fine. Continuing.
+
+Upstream's merge 9a466b891b91 resolved this same conflict by keeping both blocks, with the child scan first. I'll resolve it the same way.
+
+Now the FIT series.
+
+The target has refactored fit_image_load() into helpers, so this series won't apply directly. I'll look at how far the target has diverged.
+
+Commits 1 and 2 map cleanly onto the target's decomp_image(). Next I'll check how invasive commits 3 and 5 are.
+
+This needs a real port, since ownership tracking has to be threaded through the target's handle_load_op()/decomp_image() split. It looks manageable, so I'll check the remaining target code first.
+
+Porting commit 1 into decomp_image():
+
+Now commit 2, which frees the temporary buffers on errors:
+
+Now commit 3. I'll thread an ownership flag through handle_load_op() and decomp_image() in place of upstream's single-function change.
+
+Builds cleanly. Committing:
+
+Only the fit_get_name() arity differs, and that line is replaced anyway, so I'll take the incoming side.
+
+Consistent with upstream. Continuing and building.
+
+I'll resolve these by keeping both sides: the target's CMD_FDT_RESERVED plus the new CMD_FDT_FIT, and the target's expanded fdt.rst with the 'fdt fit' synopsis and example added.
+
+The target's do_fdt() takes a getopt_state, so I need to check the argc/argv layout around the inserted code.
+
+Same argv layout, so the code drops in as-is. Continuing the pick:
+
+Keeping both lines, then checking the order with savedefconfig:
+
+Now the merge commit:
+
+The merge diff repeats the series I've just applied, so I'll confirm its second parent is the last series commit and then keep our side.
+
+The commit message picked up the '# Conflicts' comment lines, so I'll clean them out:
+
+All 13 picks are in. Now the final build, then the new and affected tests.
+
+Four tests fail. Investigating, starting with test_fit_overlay_load:
+
+The overlay image is in the FIT, but the config only lists 'fdt-1', so the test's string replace may not have matched. Checking BASE_ITS:
+
+The target's BASE_ITS takes the config's fdt line from the %(fdt_config)s parameter, so the test's replace() does nothing. Next, the fdt fit failure:
+
+Amending with a second note line, then moving to the next commit to fix the test:
+
+Passing now. Amending and finishing the rebase:
+
+Final build and tests:
+
+I've cherry-picked all 13 commits onto `cherry-2fb43e720635`, and the final sandbox build passes with no warnings or errors. The 7-commit FIT series didn't apply directly, because the target has split `fit_image_load()` into `handle_load_op()` and `decomp_image()`. I ported those commits by hand, so they are the ones to review.
+
+I also ran the affected tests:
+- **Python:** `test_fdt_fit`, `test_fit` and `test_vboot` all pass (90 tests).
+- **Unit tests:** `lib_ecdsa`, `lib_test_uuid_bits`, `lib_test_dynamic_uuid` and `lib_test_uuid_to_le` pass.
+
+**Fix-ups, each recorded as a `[pickman]` note in the commit message:**
+- **`63f1ce6cbcb2` (uuid test):** split-check changed `CONFIG_IS_ENABLED(SHA1)` to `IS_ENABLED(CONFIG_SHA1)`.
+- **`794978160561` (ast2700 clk):** this conflicted with the target's existing syscon bind. I kept both blocks with the child scan first, which is how upstream's merge `9a466b891b91` resolved the same conflict.
+- **`0f6a75f56d5c`, `aa4d6811cc88`:** I added the allocation checks and buffer frees to `decomp_image()` instead of `fit_image_load()`. Line counts match the originals.
+- **`210fd33addad`:** the "caller must free" flag is passed up through `handle_load_op()` and `decomp_image()`. This commit also fixes a bug in the target, not just a porting difference: the earlier refactor `c449c3b1ba05` stopped returning the decompressed size. A compressed base devicetree was therefore handled at its compressed length and failed with `FDT_ERR_TRUNCATED`. The new `test_fdt_fit_load_addr` test caught this.
+- **`7d3bc6dcf49e`:** the new overlay test edits the config's `fdt = "fdt-1";` line, but the target's test template sets that line through a `fdt_config` parameter. As written, the overlay was silently left out and all three `test_fit_overlay_load` cases failed, so I changed the test to set the parameter.
+- **`19fb71a051a2`:** a small context conflict, where I kept the target's `load_end = 0;` line next to the new `FIT_LOAD_PREPARE` check.
+- **`8c1bbb38c6ef` (fdt fit command):**
+  - `cmd/Kconfig` keeps both `CMD_FDT_RESERVED` and the new `CMD_FDT_FIT`.
+  - The target's `fdt.rst` is much larger, so I added the `fdt fit` usage line at the end of the synopsis and its example before "Return value".
+  - split-check changed `CONFIG_IS_ENABLED(LMB)` to `IS_ENABLED(CONFIG_LMB)`.
+- **`9321cc8959c2`:** `sandbox_defconfig` keeps both `CMD_ELF_FDT_SETUP` and `CMD_FDT_FIT`, and savedefconfig gives the same file.
+- **`d22f61a39fb6` (merge):** this is an empty commit, since the series it merges is already applied, and I kept its message.
+
+The other commits applied cleanly with the same files and line counts as the originals. The branch is ready to push and hasn't been merged anywhere.
+
+---
+
