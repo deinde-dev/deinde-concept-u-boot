@@ -1084,7 +1084,7 @@ static int do_efi_boot_rm(struct cmd_tbl *cmdtp, int flag,
 		return CMD_RET_USAGE;
 
 	guid = efi_global_variable_guid;
-	for (i = 1; i < argc; i++, argv++) {
+	for (i = 1; i < argc; i++) {
 		id = (int)hextoul(argv[i], &endp);
 		if (*endp || id > 0xffff) {
 			printf("Invalid ID '%s', use '0001' for example\n",
