@@ -62,7 +62,7 @@ static long evalexp(char *s, int w)
 		addr = hextoul(&s[1], NULL);
 		buf = map_physmem(addr, w, MAP_WRBACK);
 		if (!buf && addr) {
-			puts("Failed to map physical memory\n");
+			cmd_err("Failed to map physical memory\n");
 			return 0;
 		}
 		switch (w) {
@@ -126,7 +126,7 @@ static int stringcomp(char *s, char *t, int op)
 	l = evalstr(s);
 	r = evalstr(t);
 	if (!l || !r) {
-		puts("Invalid variable reference\n");
+		cmd_err("Invalid variable reference\n");
 		return 0;
 	}
 
@@ -180,7 +180,7 @@ static int binary_test(char *op, char *arg1, char *arg2, int w)
 		}
 	}
 
-	printf("Unknown operator '%s'\n", op);
+	cmd_err("Unknown operator '%s'\n", op);
 	return 0;	/* op code not found */
 }
 
@@ -213,7 +213,7 @@ static int do_itest(struct getopt_state *gs)
 		break;
 	case CMD_DATA_SIZE_ERR:
 	default:
-		puts("Invalid data width specifier\n");
+		cmd_err("Invalid data width specifier\n");
 		value = 0;
 		break;
 	}
