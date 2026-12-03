@@ -35,10 +35,9 @@ static int do_date(struct getopt_state *gs)
 	rcode = uclass_get_device_by_seq(UCLASS_RTC, 0, &dev);
 	if (rcode) {
 		rcode = uclass_get_device(UCLASS_RTC, 0, &dev);
-		if (rcode) {
-			printf("Cannot find RTC: err=%d\n", rcode);
-			return CMD_RET_FAILURE;
-		}
+		if (rcode)
+			return cmd_fail(rcode, "Cannot find RTC: err=%d\n",
+					rcode);
 	}
 
 	switch (argc) {
@@ -49,32 +48,32 @@ static int do_date(struct getopt_state *gs)
 			if (!rcode || rcode == -ENOSYS)
 				rcode = dm_rtc_set(dev, &default_tm);
 			if (rcode)
-				puts("## Failed to set date after RTC reset\n");
+				cmd_err("## Failed to set date after RTC reset\n");
 		} else {
 			/* initialize tm with current time */
 			rcode = dm_rtc_get(dev, &tm);
 			if (!rcode) {
 				/* insert new date & time */
 				if (mk_date(argv[1], &tm) != 0) {
-					puts ("## Bad date format\n");
+					cmd_err("## Bad date format\n");
 					rcode = CMD_RET_FAILURE;
 					break;
 				}
 				/* and write to RTC */
 				rcode = dm_rtc_set(dev, &tm);
 				if (rcode) {
-					printf("## Set date failed: err=%d\n",
-					       rcode);
+					cmd_err("## Set date failed: err=%d\n",
+						rcode);
 				}
 			} else {
-				puts("## Get date failed\n");
+				cmd_err("## Get date failed\n");
 			}
 		}
 		fallthrough;
 	case 1:			/* get date & time */
 		rcode = dm_rtc_get(dev, &tm);
 		if (rcode) {
-			puts("## Get date failed\n");
+			cmd_err("## Get date failed\n");
 			break;
 		}
 
