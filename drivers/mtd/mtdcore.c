@@ -32,6 +32,8 @@
 #include <ubi_uboot.h>
 #endif
 
+#include <blk.h>
+#include <dm/device.h>
 #include <linux/log2.h>
 #include <linux/mtd/concat.h>
 #include <linux/mtd/mtd.h>
@@ -400,7 +402,24 @@ static struct device_type mtd_devtype = {
 static void mtd_blk_bind_master(struct mtd_info *mtd)
 {
 	struct mtd_info **mtdp;
+	struct udevice *bdev;
 	int ret;
+
+	/*
+	 * A master which is registered again, after its device is removed and
+	 * probed again, still has the block device bound the first time. Point
+	 * that at the master, rather than binding another and leaving the
+	 * first with the mtd_info of the removed device.
+	 */
+	if (!blk_find_from_parent(mtd->dev, &bdev)) {
+		struct blk_desc *desc = dev_get_uclass_plat(bdev);
+
+		if (desc->uclass_id == UCLASS_MTD) {
+			mtdp = dev_get_priv(bdev);
+			*mtdp = mtd;
+			return;
+		}
+	}
 
 	/*
 	 * mtd_bind() keeps the passed pointer, so it needs storage that lives
