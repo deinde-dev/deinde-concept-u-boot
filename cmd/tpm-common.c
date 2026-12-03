@@ -86,12 +86,10 @@ void *parse_byte_string(char *bytes, u8 *data, size_t *count_ptr)
  */
 int report_return_code(int return_code)
 {
-	if (return_code) {
-		printf("Error: %d\n", return_code);
-		return CMD_RET_FAILURE;
-	} else {
+	if (return_code)
+		return cmd_fail(return_code, "Error: %d\n", return_code);
+	else
 		return CMD_RET_SUCCESS;
-	}
 }
 
 /**
@@ -285,10 +283,9 @@ int get_tpm(struct udevice **devp)
 	 */
 	if (!tpm_dev) {
 		rc = tpm_set_device(0);
-		if (rc) {
-			printf("Couldn't set TPM 0 (rc = %d)\n", rc);
-			return CMD_RET_FAILURE;
-		}
+		if (rc)
+			return cmd_fail(rc, "Couldn't set TPM 0 (rc = %d)\n",
+					rc);
 	}
 
 	if (devp)
@@ -307,7 +304,7 @@ int do_tpm_device(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 		rc = tpm_set_device(num);
 		if (rc)
-			printf("Couldn't set TPM %lu (rc = %d)\n", num, rc);
+			cmd_err("Couldn't set TPM %lu (rc = %d)\n", num, rc);
 	} else {
 		rc = tpm_show_device();
 	}
@@ -325,10 +322,8 @@ int do_tpm_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	if (rc)
 		return rc;
 	rc = tpm_get_desc(dev, buf, sizeof(buf));
-	if (rc < 0) {
-		printf("Couldn't get TPM info (%d)\n", rc);
-		return CMD_RET_FAILURE;
-	}
+	if (rc < 0)
+		return cmd_fail(rc, "Couldn't get TPM info (%d)\n", rc);
 	printf("%s\n", buf);
 
 	return 0;
@@ -345,10 +340,8 @@ int do_tpm_report_state(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (rc)
 		return rc;
 	rc = tpm_report_state(dev, buf, sizeof(buf));
-	if (rc < 0) {
-		printf("Couldn't get TPM state (%d)\n", rc);
-		return CMD_RET_FAILURE;
-	}
+	if (rc < 0)
+		return cmd_fail(rc, "Couldn't get TPM state (%d)\n", rc);
 	printf("%s\n", buf);
 
 	return 0;
