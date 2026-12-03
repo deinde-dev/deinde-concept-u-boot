@@ -65,6 +65,7 @@ config CPCAP_POWER_BUTTON
 
 config CROS_EC_KEYB
 	bool "Enable Chrome OS EC keyboard support"
+	phases ppl spl tpl
 	depends on INPUT && CROS_EC
 	help
 	  Most ARM Chromebooks use an EC to provide access to the keyboard.
@@ -83,22 +84,6 @@ config EFI_KEYB
 
 	  For now this is not used, pending further work on teasing this
 	  apart within the EFI subsystem.
-
-config SPL_CROS_EC_KEYB
-	bool "Enable Chrome OS EC keyboard support in SPL"
-	depends on SPL_INPUT && SPL_CROS_EC
-	help
-	  Most ARM Chromebooks use an EC to provide access to the keyboard.
-	  Messages are used to request key scans from the EC and these are
-	  then decoded into keys by this driver.
-
-config TPL_CROS_EC_KEYB
-	bool "Enable Chrome OS EC keyboard support in TPL"
-	depends on TPL_INPUT && TPL_CROS_EC
-	help
-	  Most ARM Chromebooks use an EC to provide access to the keyboard.
-	  Messages are used to request key scans from the EC and these are
-	  then decoded into keys by this driver.
 
 config I8042_KEYB
 	bool "Enable Intel i8042 keyboard support"
