@@ -111626,3 +111626,54 @@ None of the 31 commits was already in ci/master; the first one only conflicted b
 
 ---
 
+### Pipeline fix: 2026-12-02 (attempt 1)
+
+Branch: cherry-4fdcb7407bdb
+
+Failed jobs:
+- sandbox ut all (test.py)
+- sandbox test.py (test.py)
+- sandbox with clang test.py (test.py)
+- sandbox_flattree test.py (test.py)
+- sandbox64 with clang test.py (test.py)
+- sandbox64 test.py (test.py)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+Reproduced the CDP test failures locally; now finding the responsible commit.
+
+Now let me edit the test to match the new parser behaviour (trigger padded to ETH_ZLEN, no short-packet or version messages).
+
+The CDP tests now pass, and I've put the fix on branch cherry-4fdcb7407bdb-fix1. While I wait for buildman and a full `ut all` run, I'm checking the CI log for the 78 failures.
+
+Builds are clean apart from the existing sandbox64 dtc warnings. Now waiting on the full `ut all` run.
+
+I loaded Monitor but won't use it: the `ut all` run is a background task that will notify me when it finishes. That run is the last check before I write up the fix.
+
+I fixed the failures by amending one commit, with no new commits. In every job the root cause was out-of-date expectations in the CDP unit tests. The fix is on local branch `cherry-4fdcb7407bdb-fix1`, which is not pushed.
+
+**Responsible commit:** `bd17437b946f` "net: cdp: decode advertisements from the complete Ethernet frame". It is now `e3…`/rebased in the fix branch, with a `[pickman]` note at the end of its message.
+
+**Root cause:** The upstream commit replaces the CDP parser and trigger builder. The downstream tests in `test/cmd/cdp.c` still expected the old behaviour:
+- The trigger is now padded with zeros to the 60-byte Ethernet minimum, and the 802.3 length leaves the padding out. The tests expected a 26-byte frame, so `cdp_base` and `cdp_quiet` failed.
+- The new parser drops bad packets without printing anything. The tests still expected the "** CDP packet is too short" message (`cdp_short`) and the "protocol version 3 > 2" warning (`cdp_version`).
+
+The other failures were knock-on effects. When a CDP test fails it returns before its cleanup runs, so the sandbox Ethernet transmit handler is left pointing at a variable that no longer exists. Later tests then failed: `cdp_ignore` saw a leftover `vlan` variable, `shim_base` crashed with SIGSEGV, and the "ut all" job reported 78 failures.
+
+**Change made (`test/cmd/cdp.c` only):**
+- `check_trigger()` now expects a frame length of `ETH_ZLEN` and an 802.3 length of `CDP_TRIGGER_LEN - ETHER_HDR_SIZE`.
+- The emulated switch checks the trigger's checksum over the length given in the 802.3 header, not the padded frame length.
+- I removed the "too short" lines from `cdp_short` and the version warning (`CDP_WARNING`) from `cdp_version`, and updated the comments.
+
+**Verification:**
+- The amended commit builds, and all 6 CDP tests pass there. The rest of the series rebased cleanly on top.
+- At the top of the branch, `ut cmd` gives 927 tests with 0 failures.
+- `um py -B sandbox` on the CDP and shim tests: 9 passed.
+- buildman built sandbox, sandbox64 and sandbox_flattree with no new warnings. The keyword list in the instructions matched no boards, so I named these explicitly.
+- Locally, `ut all` drops from 78 failures to 2. Those two (`cmd_zip_gzwrite` and `cmd_gzwrite_chunk_boundary`) fail only because there is a stale empty `mmc13.img` in my source tree, which test.py normally creates. They did not fail in CI.
+
+The rebase helper moved `cherry-4fdcb7407bdb` itself, so I set it back to its original commit `f3a22fccde3e`. The fix exists only on `cherry-4fdcb7407bdb-fix1`.
+
+---
+
