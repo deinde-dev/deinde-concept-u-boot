@@ -37,7 +37,7 @@ static int cmd_osd_set_osd_num(unsigned int osdnum)
 
 	res = uclass_get_device_by_seq(UCLASS_VIDEO_OSD, osdnum, &osd);
 	if (res) {
-		printf("%s: No OSD %u (err = %d)\n", __func__, osdnum, res);
+		cmd_err("%s: No OSD %u (err = %d)\n", __func__, osdnum, res);
 		return res;
 	}
 	osd_cur = osd;
@@ -57,7 +57,7 @@ static int cmd_osd_set_osd_num(unsigned int osdnum)
 static int osd_get_osd_cur(struct udevice **osdp)
 {
 	if (!osd_cur) {
-		puts("No osd selected\n");
+		cmd_err("No osd selected\n");
 		return -ENODEV;
 	}
 	*osdp = osd_cur;
@@ -94,10 +94,8 @@ static int do_osd_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 4 || (strlen(argv[3]) % 2))
 		return CMD_RET_USAGE;
 
-	if (!osd_cur) {
-		puts("No osd selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!osd_cur)
+		return cmd_fail(0, "No osd selected\n");
 
 	x = hextoul(argv[1], NULL);
 	y = hextoul(argv[2], NULL);
@@ -107,24 +105,21 @@ static int do_osd_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	buflen = strlen(hexstr) / 2;
 
 	buffer = malloc(buflen);
-	if (!buffer) {
-		puts("Memory allocation failure\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!buffer)
+		return cmd_fail(0, "Memory allocation failure\n");
 
 	res = hex2bin(buffer, hexstr, buflen);
 	if (res) {
 		free(buffer);
-		puts("Hexadecimal input contained invalid characters\n");
+		cmd_err("Hexadecimal input contained invalid characters\n");
 		return CMD_RET_FAILURE;
 	}
 
 	res = video_osd_set_mem(osd_cur, x, y, buffer, buflen, count);
 	if (res) {
 		free(buffer);
-		printf("%s: Could not write to video mem\n",
-		       osd_cur->name);
-		return CMD_RET_FAILURE;
+		return cmd_fail(res, "%s: Could not write to video mem\n",
+				osd_cur->name);
 	}
 
 	free(buffer);
@@ -143,10 +138,8 @@ static int do_osd_print(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 5)
 		return CMD_RET_USAGE;
 
-	if (!osd_cur) {
-		puts("No osd selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!osd_cur)
+		return cmd_fail(0, "No osd selected\n");
 
 	x = hextoul(argv[1], NULL);
 	y = hextoul(argv[2], NULL);
@@ -154,10 +147,9 @@ static int do_osd_print(struct cmd_tbl *cmdtp, int flag, int argc,
 	text = argv[4];
 
 	res = video_osd_print(osd_cur, x, y, color, text);
-	if (res) {
-		printf("Could not print string to osd %s\n", osd_cur->name);
-		return CMD_RET_FAILURE;
-	}
+	if (res)
+		return cmd_fail(res, "Could not print string to osd %s\n",
+				osd_cur->name);
 
 	return CMD_RET_SUCCESS;
 }
@@ -171,19 +163,16 @@ static int do_osd_size(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 3)
 		return CMD_RET_USAGE;
 
-	if (!osd_cur) {
-		puts("No osd selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!osd_cur)
+		return cmd_fail(0, "No osd selected\n");
 
 	x = hextoul(argv[1], NULL);
 	y = hextoul(argv[2], NULL);
 
 	res = video_osd_set_size(osd_cur, x, y);
-	if (res) {
-		printf("Could not set size on osd %s\n", osd_cur->name);
-		return CMD_RET_FAILURE;
-	}
+	if (res)
+		return cmd_fail(res, "Could not set size on osd %s\n",
+				osd_cur->name);
 
 	return CMD_RET_SUCCESS;
 }
@@ -200,8 +189,8 @@ static int do_show_osd(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		res = uclass_get(UCLASS_VIDEO_OSD, &uc);
 		if (res) {
-			printf("Error while getting OSD uclass (err=%d)\n",
-			       res);
+			cmd_err("Error while getting OSD uclass (err=%d)\n",
+				res);
 			return CMD_RET_FAILURE;
 		}
 
@@ -214,10 +203,9 @@ static int do_show_osd(struct cmd_tbl *cmdtp, int flag, int argc,
 		i = dectoul(argv[1], NULL);
 
 		res = uclass_get_device_by_seq(UCLASS_VIDEO_OSD, i, &osd);
-		if (res) {
-			printf("Invalid osd %d: err=%d\n", i, res);
-			return CMD_RET_FAILURE;
-		}
+		if (res)
+			return cmd_fail(res, "Invalid osd %d: err=%d\n", i,
+					res);
 		show_osd(osd);
 	}
 
@@ -245,7 +233,8 @@ static int do_osd_num(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		res = cmd_osd_set_osd_num(osd_no);
 		if (res)
-			printf("Failure changing osd number (err = %d)\n", res);
+			cmd_err("Failure changing osd number (err = %d)\n",
+				res);
 	}
 
 	return res ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
