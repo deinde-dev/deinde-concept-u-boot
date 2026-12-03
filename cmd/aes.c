@@ -36,7 +36,7 @@ int aes_get_driver(struct udevice **dev)
 
 	ret = uclass_get_device(UCLASS_AES, 0, dev);
 	if (ret) {
-		printf("Failed to get AES driver: %d\n", ret);
+		cmd_err("Failed to get AES driver: %d\n", ret);
 		return ret;
 	}
 
@@ -131,10 +131,8 @@ int cmd_aes_set_key(int argc, char *const argv[], u32 key_len)
 
 	ret = dm_aes_set_key_for_key_slot(dev, key_len * 8, key_ptr, slot);
 	unmap_sysmem(key_ptr);
-	if (ret) {
-		printf("Unable to set key at slot: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Unable to set key at slot: %d\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -155,10 +153,8 @@ int cmd_aes_select_slot(int argc, char *const argv[], u32 key_len)
 	slot = hextoul(argv[2], NULL);
 
 	ret = dm_aes_select_key_slot(dev, key_len * 8, slot);
-	if (ret) {
-		printf("Unable to select key slot: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Unable to select key slot: %d\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -203,10 +199,8 @@ int cmd_aes_ecb(int argc, char *const argv[], u32 key_len)
 	unmap_sysmem(src_ptr);
 	unmap_sysmem(dst_ptr);
 
-	if (ret) {
-		printf("Unable to do ecb operation: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Unable to do ecb operation: %d\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -254,10 +248,8 @@ int cmd_aes_cbc(int argc, char *const argv[], u32 key_len)
 	unmap_sysmem(src_ptr);
 	unmap_sysmem(dst_ptr);
 
-	if (ret) {
-		printf("Unable to do cbc operation: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Unable to do cbc operation: %d\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
