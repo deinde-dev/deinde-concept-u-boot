@@ -19,9 +19,7 @@ static struct udevice *currdev;
 
 static int failure(int ret)
 {
-	printf("Error: %d (%s)\n", ret, errno_str(ret));
-
-	return CMD_RET_FAILURE;
+	return cmd_fail(ret, "Error: %d (%s)\n", ret, errno_str(ret));
 }
 
 static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
@@ -35,19 +33,19 @@ static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		name = argv[1];
 		ret = regulator_get_by_platname(name, &currdev);
 		if (ret) {
-			printf("Can't get the regulator: %s!\n", name);
+			cmd_err("Can't get the regulator: %s!\n", name);
 			return failure(ret);
 		}
 		fallthrough;
 	case 1:
 		if (!currdev) {
-			printf("Regulator device is not set!\n\n");
+			cmd_err("Regulator device is not set!\n\n");
 			return CMD_RET_USAGE;
 		}
 
 		uc_pdata = dev_get_uclass_plat(currdev);
 		if (!uc_pdata) {
-			printf("%s: no regulator platform data!\n", currdev->name);
+			cmd_err("%s: no regulator platform data!\n", currdev->name);
 			return failure(ret);
 		}
 
@@ -64,10 +62,8 @@ static int curr_dev_and_plat(struct udevice **devp,
 	*devp = NULL;
 	*uc_pdata = NULL;
 
-	if (!currdev) {
-		printf("First, set the regulator device!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!currdev)
+		return cmd_fail(0, "First, set the regulator device!\n");
 
 	*devp = currdev;
 
@@ -77,10 +73,9 @@ static int curr_dev_and_plat(struct udevice **devp,
 		return CMD_RET_FAILURE;
 	}
 
-	if (!allow_type_fixed && (*uc_pdata)->type == REGULATOR_TYPE_FIXED) {
-		printf("Operation not allowed for fixed regulator!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!allow_type_fixed && (*uc_pdata)->type == REGULATOR_TYPE_FIXED)
+		return cmd_fail(0,
+				"Operation not allowed for fixed regulator!\n");
 
 	return CMD_RET_SUCCESS;
 }
@@ -288,8 +283,8 @@ static int do_value(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc == 1) {
 		ret = regulator_get_value(dev);
 		if (ret < 0) {
-			printf("Regulator: %s - can't get the Voltage!\n",
-			       uc_pdata->name);
+			cmd_err("Regulator: %s - can't get the Voltage!\n",
+				uc_pdata->name);
 			return failure(ret);
 		}
 
@@ -304,8 +299,8 @@ static int do_value(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	value = simple_strtoul(argv[1], NULL, 0);
 	if ((value < uc_pdata->min_uV || value > uc_pdata->max_uV) && !force) {
-		printf("Value exceeds regulator constraint limits %d..%d uV\n",
-		       uc_pdata->min_uV, uc_pdata->max_uV);
+		cmd_err("Value exceeds regulator constraint limits %d..%d uV\n",
+			uc_pdata->min_uV, uc_pdata->max_uV);
 		return CMD_RET_FAILURE;
 	}
 
@@ -314,8 +309,8 @@ static int do_value(struct cmd_tbl *cmdtp, int flag, int argc,
 	else
 		ret = regulator_set_value_force(dev, value);
 	if (ret) {
-		printf("Regulator: %s - can't set the Voltage!\n",
-		       uc_pdata->name);
+		cmd_err("Regulator: %s - can't set the Voltage!\n",
+			uc_pdata->name);
 		return failure(ret);
 	}
 
@@ -337,8 +332,8 @@ static int do_current(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc == 1) {
 		ret = regulator_get_current(dev);
 		if (ret < 0) {
-			printf("Regulator: %s - can't get the Current!\n",
-			       uc_pdata->name);
+			cmd_err("Regulator: %s - can't get the Current!\n",
+				uc_pdata->name);
 			return failure(ret);
 		}
 
@@ -347,15 +342,14 @@ static int do_current(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	current = simple_strtoul(argv[1], NULL, 0);
-	if (current < uc_pdata->min_uA || current > uc_pdata->max_uA) {
-		printf("Current exceeds regulator constraint limits\n");
-		return CMD_RET_FAILURE;
-	}
+	if (current < uc_pdata->min_uA || current > uc_pdata->max_uA)
+		return cmd_fail(0,
+				"Current exceeds regulator constraint limits\n");
 
 	ret = regulator_set_current(dev, current);
 	if (ret) {
-		printf("Regulator: %s - can't set the Current!\n",
-		       uc_pdata->name);
+		cmd_err("Regulator: %s - can't set the Current!\n",
+			uc_pdata->name);
 		return failure(ret);
 	}
 
@@ -377,8 +371,8 @@ static int do_mode(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc == 1) {
 		ret = regulator_get_mode(dev);
 		if (ret < 0) {
-			printf("Regulator: %s - can't get the operation mode!\n",
-			       uc_pdata->name);
+			cmd_err("Regulator: %s - can't get the operation mode!\n",
+				uc_pdata->name);
 			return failure(ret);
 		}
 
@@ -390,8 +384,8 @@ static int do_mode(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = regulator_set_mode(dev, mode);
 	if (ret) {
-		printf("Regulator: %s - can't set the operation mode!\n",
-		       uc_pdata->name);
+		cmd_err("Regulator: %s - can't set the operation mode!\n",
+			uc_pdata->name);
 		return failure(ret);
 	}
 
@@ -411,7 +405,7 @@ static int do_enable(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = regulator_set_enable(dev, true);
 	if (ret) {
-		printf("Regulator: %s - can't enable!\n", uc_pdata->name);
+		cmd_err("Regulator: %s - can't enable!\n", uc_pdata->name);
 		return failure(ret);
 	}
 
@@ -431,7 +425,7 @@ static int do_disable(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = regulator_set_enable(dev, false);
 	if (ret) {
-		printf("Regulator: %s - can't disable!\n", uc_pdata->name);
+		cmd_err("Regulator: %s - can't disable!\n", uc_pdata->name);
 		return failure(ret);
 	}
 
