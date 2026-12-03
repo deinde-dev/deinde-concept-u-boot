@@ -111952,3 +111952,53 @@ split-check reported nothing for the other commits.
 
 ---
 
+### Pipeline fix: 2026-12-03 (attempt 1)
+
+Branch: cherry-d8145909b3c6
+
+Failed jobs:
+- sandbox with clang test.py (test.py)
+- sandbox test.py (test.py)
+- sandbox64_lwip test.py (test.py)
+- sandbox_flattree test.py (test.py)
+- sandbox64 test.py (test.py)
+- sandbox64 with clang test.py (test.py)
+- sandbox ut all (test.py)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+Two failing tests: `bootm_states` (bootm cmdline subcommand now rejected) and `ufetch_base`. Investigating both.
+
+Clang LSP noise (no compile DB). Building and running the tests.
+
+The bootm fix works. Now reproducing the `ufetch_base` failure, which only shows up when other tests run first. Running the full `ut all` locally to find out.
+
+Both CI failures are fixed. Two `gzwrite` tests fail locally but don't fail in CI, so I'm checking whether they fail locally without my changes too.
+
+The `gzwrite` failures come from a missing mmc13 image that only test.py sets up, so they're unrelated. Now amending the responsible commits.
+
+All 11 commits are kept, including the empty merge commit. Now the builds.
+
+The board list I was given contains CI job-name words rather than board names, so buildman matched nothing. Building the real sandbox boards instead.
+
+The sandbox link error is from a stale aarch64 object in buildman's reused work directory (EM 183 is aarch64). Rebuilding in a fresh output directory to confirm.
+
+I've fixed both failing tests, and the result is on local branch `cherry-d8145909b3c6-fix1` (not pushed). Neither was an infrastructure problem: the cherry-picked commits changed behaviour that two tests which exist only in our tree depended on. Running `ut cmd` locally now passes all 927 tests. A full local `ut all` run had no failures in `bootm_states` or `ufetch_base`. Two `gzwrite` tests fail locally because they need an mmc13 image that only test.py creates; they don't fail in CI.
+
+**1. `cmd_test_bootm_states`** (failed in every test.py job, `ut all` and both check jobs)
+- **Responsible commit:** 16d43c0e5834 "sandbox: bootm: Reject unsupported subcommands"
+- **Cause:** that commit makes the sandbox return -ENOSYS for the `cmdline` and `bdt` subcommands. Our `test/cmd/bootm.c` still expected `bootm cmdline` and `bootm bdt` to succeed, so it failed with "subcommand failed (err=-38)".
+- **Fix:** the test now expects both subcommands to return 1 and print `subcommand failed (err=-38)`, then carries on with `prep` and `go` as before.
+
+**2. `cmd_test_ufetch_base`** (sandbox and check jobs)
+- **Responsible commit:** ae96fae78801 "mtd: Unbind the block device when removing a master"
+- **Cause:** when earlier tests remove MTD devices, that commit now unbinds their block devices. This leaves gaps in the block-device numbering (I saw 0, 1, 2, 5, 7, 8 after `ut cmd`). The `ufetch` command skips the gaps, but the test's `check_storage()` stopped at the first one. It then found `nvme 0: 2 MiB` where it expected the end of the output. The test passes when run on its own, which is why it only showed up in full runs.
+- **Fix:** `check_storage()` now skips missing numbers the same way the command does, and still requires at least one device.
+
+**Branch:** I amended each commit with a `[pickman]` note at the end of its message. All 11 commits are still there, including the empty merge commit and the pickman record. The only differences from `cherry-d8145909b3c6` are in `test/cmd/bootm.c` and `test/cmd/ufetch.c`.
+
+**Builds:** `um build sandbox` is clean. The buildman command as given matched no boards, because its list is made of words from the CI job names rather than board names. So I built sandbox, sandbox64 and sandbox_flattree, which covers 10 boards including sandbox64_lwip. All built in a fresh output directory. The only warnings are dtc warnings in the sandbox64 device trees, unrelated to these test files. The first attempt in `/tmp/pickman` failed to link `examples/ulib/demo`, because that work directory held a stale aarch64 object; you may want to clear it.
+
+---
+
