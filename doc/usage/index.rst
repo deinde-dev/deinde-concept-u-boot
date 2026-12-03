@@ -14,6 +14,7 @@ Use U-Boot
    fit/index
    luks
    tkey-fde
+   mtd_concat
    netconsole
    partitions
    pxe

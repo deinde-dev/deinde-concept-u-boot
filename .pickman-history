@@ -111277,3 +111277,234 @@ The branch hasn't been pushed or merged anywhere.
 
 ---
 
+## 2026-12-02: us/next
+
+Branch: cherry-e7da12919e79
+
+Commits:
+- e7da12919e79 spi: cadence_qspi: Fix indirect write timeout
+- 9ede11a97c22 spi: cadence_qspi: Clean up registers in init
+- e67b695b5d31 spi: cadence_qspi: Initialize read and write watermark registers
+- ebafdcc82297 spi: cadence_qspi: Enable ECO bit for higher frequencies
+- 9f799ca6295f spi: cadence_qspi: Write aligned byte length to ahbbase
+- 4c47623f7b45 spi: cadence_ospi_versal: Enable the DMA DONE interrupt
+- f1a1c6f8bc02 spi: cadence_ospi_versal: Remove explicit dummy cycle setting
+- aea073f82df8 spi: zynqmp_gqspi: Use the device's chip select
+- 51e88373c21c dm: core: Add ofnode_find_node_with_property()
+- 2c5d31e4cd3b mtd: Add virtual concat support via device tree
+- 14ba63955415 test: dm: nand: Probe the NAND controller in the test
+- 5eca2e010825 mtd: concat: Fix the lengths in the concat OOB functions
+- bdbc351ebb2d test: dm: Add tests for MTD virtual concat
+- 780d3a45663a doc: Add documentation for MTD virtual concat
+- 30bf11eb3c10 arm64: xilinx: Enable MTD virtual concat
+- 8d49f34e49f9 xilinx: Remove CMD_NFS support on AMD/Xilinx platforms
+- 8f2337ca0475 board: xilinx: mbv: Disable -fpic for SPL
+- 42680af8d15b Merge tag 'xilinx-for-v2027.04-rc1' of https://git.u-boot-project.org/u-boot/custodians/u-boot-amd into next
+
+### Conversation log
+The eight SPI commits are picked cleanly and each one builds. Next I'm picking the MTD concat commits.
+
+I've resolved the ofnode.h conflict. This tree keeps the for_each macros elsewhere, and I added !OF_REAL stubs. Next I'm checking ofnode.c, then committing.
+
+Now I'm adding the fix-up note to that commit, then building and running the new ofnode tests.
+
+The ofnode tests pass. Next I'm picking the rest of the MTD concat commits.
+
+Simple MAINTAINERS conflict, so I'm keeping both entries.
+
+Recording the MAINTAINERS note, then building and continuing with the rest of the MTD commits.
+
+The MTD concat tests all pass on their own. Next I'm checking that none of the failures in the full 'ut dm' run come from this series, then I'll pick the rest.
+
+Those failures are host, USB, SCSI and VFS tests that need disk images from the pytest setup, so they have nothing to do with this series. Continuing with the last four commits.
+
+The merge commit conflicts only because it repeats the series against mainline. Next I'm checking that the series accounts for its whole diff, then taking this tree's version.
+
+The merge diff matches the 17 commits exactly, so I'm resolving to this tree's version and keeping it as an empty commit.
+
+The commit message still has git's conflict comments in it, so I'm rewriting it with the merge message plus the cherry-pick trailer and a note.
+
+All 18 commits are on branch `cherry-e7da12919e79` (based on `ci/master`), and the sandbox build passes with no warnings or errors.
+
+**Build:** sandbox built cleanly after every pick and again at the end.
+
+**Fix-ups** (each commit has a one-line note at the end of its message):
+- **`dm: core: Add ofnode_find_node_with_property()`**: there was a conflict in `include/dm/ofnode.h` because this tree already has `ofnode_for_each_subnode()` and `ofnode_for_each_compatible_node()` elsewhere. I kept only the two new declarations and dropped the copied macros. I also added `static inline` stubs for `ofnode_dfs_next()` and `ofnode_find_node_with_property()` in the `!OF_REAL` section, following how this tree handles the other functions there. This goes beyond the original commit, so drop the stubs if you'd rather not have them.
+- **`mtd: Add virtual concat support via device tree`**: conflict in `MAINTAINERS`; I kept both the existing MTD COMMAND entry and the new MTD VIRTUAL CONCAT entry.
+- **`test: dm: Add tests for MTD virtual concat`**: conflict in `test/dm/Makefile`; I kept both the `mouse.o` and `mtd_concat.o` lines.
+- **`doc: Add documentation for MTD virtual concat`**: conflict in `doc/usage/index.rst`; I kept the `luks` and `tkey-fde` entries and added `mtd_concat`.
+- **Merge commit `42680af8d15b`**: this is an empty commit, as expected. Its diff from mainline matches the 17 picked commits exactly (28 files, +1608/−26), so I resolved its four conflicts to this tree's version. I cleaned the commit message to the original merge message plus the cherry-pick line and a note.
+
+**Other checks:**
+- `pickman split-check` changed nothing for any commit.
+- Every pick's file list and line counts match the original, so no commit has a worrying delta.
+- The new ofnode tests (`ofnode_dfs_next`, `ofnode_find_node_with_property`), the 8 MTD concat tests and the `nand*` tests all pass.
+- A full `ut dm` run gives 36 failures in host, USB, SCSI, VFS and gzwrite tests. Those need disk images that the pytest setup creates, so they are not related to this series.
+- I only built sandbox, not the Xilinx boards whose defconfigs and `board/xilinx/mbv/config.mk` changed.
+
+---
+
+### Pipeline fix: 2026-12-02 (attempt 1)
+
+Branch: cherry-e7da12919e79
+
+Failed jobs:
+- sandbox with clang test.py (test.py)
+- sandbox test.py (test.py)
+- xilinx_mbv64 test.py (test.py)
+- sandbox ut all (test.py)
+- xilinx_mbv64_smode test.py (test.py)
+- build all platforms 5/6 (world_build)
+- build all platforms 4/6 (world_build)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+Diagnosing three problems: the xilinx_mbv64 SPL link fails (-fno-pic relocations), and the mtd_base and mtd_virt_concat sandbox tests fail. I'm checking the mbv64 issue first.
+
+The mbv64 SPL link fails because this tree reverted the upstream mbv memory-map commit, so SPL still sits at 0x80000000. I'm checking why it was reverted.
+
+mtd_base fails locally too. I'm checking whether that test exists only in this tree and what it expects.
+
+The mtd_base test, which exists only in this tree, needs updating for the new concat partitions in test.dts. Next I'm reproducing the mtd_virt_concat failure that happens under 'ut all'.
+
+Reproduced locally: under 'ut all', an earlier test leaves 'nor-spare' held (use count 1) and the run later segfaults. I'm finding which suite leaks the reference.
+
+Narrowing down which cmd tests (alone or in combination) leave 'nor-spare' held, by bisecting the ordered list.
+
+Fixing mtd_base first (in the working tree for now), then I'll re-run 'ut all' to see whether the other failures were knock-on effects.
+
+mtd_base now passes, but mtd_virt_concat still fails under 'ut all' and the ubi_cmd_base segfault remains. Narrowing further.
+
+Reproducible: the sf tests followed by mtd_virt_concat fail, and mtd + sf tests followed by shim_base crash. Narrowing to the specific sf test.
+
+Tracing what 'sf probe' does to the MTD devices: it removes and re-probes the flash, so I'm checking how that interacts with the concat code.
+
+Narrowed to a single 'sf probe' before the test: afterwards both the concat device and a standalone 'nor-spare' get registered. Reading the partition-parsing code to see why.
+
+The DM re-init leaves two 'nor0' MTD devices after an 'sf probe', so 'nor-spare' is parsed twice. Tracing add/del of MTD devices to find the stale one.
+
+The crash is a use-after-free: an mtdblock device still points to a concat MTD device that has been destroyed. Checking how block devices are bound to MTD devices in this tree.
+
+Now writing the concat test fix in the working tree, to verify before moving it into the right commit.
+
+Now editing mtd_blk_bind_master() to reuse an existing mtd_blk child.
+
+The shim crash and the duplicate block device are both gone. Running the full 'ut all' now.
+
+The board config.mk comes after the arch Makefile, so a later -mcmodel=medany overrides medlow.
+
+Still failing, so the override may not take effect. Checking the actual compile flags for an SPL object.
+
+All four mbv boards build now. The remaining warnings are only the missing OpenSBI blob, which mbv32 also shows. Checking whether I can run the mbv64 QEMU test locally.
+
+Hooks for mbv64 QEMU exist. Building mbv64 with the real OpenSBI blob and trying a short boot test.
+
+The local QEMU lacks the amd-microblaze-v-generic machine, so I can only build-check mbv64. Now running the relevant sandbox tests through test.py.
+
+Rebase kept the empty merge commit. Now adding the mtd_blk fix as a new commit on top.
+
+Branch is ready. Now the builds: sandbox, then buildman over the mbv boards and all riscv boards (the world-build failures were only the mbv64 SPL link).
+
+No errors. Checking the sandbox64 warnings aren't new.
+
+Those sandbox64 dtc warnings are from sandbox.dtsi, which the series doesn't touch. Running checkpatch on the changed commits.
+
+One line in test/cmd/mtd.c is over 100 columns; fixing that in the test commit.
+
+All targeted tests pass. Running one last 'ut all' on the final branch, and removing the temporary base worktree.
+
+I've fixed all three real failures, and they still happened on the rebased branch, so they don't come from the old base. The result is on `cherry-e7da12919e79-fix1` (not pushed). Local 'ut all' now matches ci/master: the only failures are the two gzwrite tests, which also fail on ci/master here. One gap: I couldn't boot xilinx_mbv64 because the local QEMU doesn't have the `amd-microblaze-v-generic` machine, so that fix is only build-tested.
+
+**1. xilinx_mbv64 / mbv64_smode SPL link failure** (the two mbv64 test.py jobs and world builds 4/6 and 5/6)
+- **Responsible commit:** "board: xilinx: mbv: Disable -fpic for SPL" (amended).
+- **Root cause:** upstream runs mbv SPL from address 0x0, but this tree reverted that memory-map change ("This seems to cause test failures on xilinx_mbv32 etc."), so SPL is still at 0x80000000. Without -fpic, the default medlow code model can't reach that address on 64-bit RISC-V, so the link fails with "relocation truncated to fit: R_RISCV_HI20". 32-bit builds are unaffected because the address wraps.
+- **Fix:** `CONFIG_CMODEL_MEDANY=y` in `xilinx_mbv64_defconfig`, which the smode defconfig includes. Adding the flag in the board `config.mk` didn't work, because for SPL the arch Makefile's medlow flag comes later and wins.
+
+**2. mtd_base and the MTD concat tests failing** (the sandbox test.py jobs, make check/qcheck, and the mtd_virt_concat failures in sandbox ut all)
+- **Responsible commit:** "test: dm: Add tests for MTD virtual concat" (amended).
+- **mtd_base:** this test exists only in this tree, and the commit's `test.dts` change concatenates 'nor-spare' and all of nor1's partitions. I updated its expected output to match.
+- **Concat tests:** driver-model tests here start a fresh driver model but leave the earlier one alive. Any earlier test that probes the SPI flashes outside one (the 'mtd' and 'sf' command tests, or just `sf probe`) leaves extra 'nor0'/'nor1' MTD devices registered. The concat tests then see duplicate partitions and fail.
+- **Fix:** `setup_mtd()` in `test/dm/mtd_concat.c` now removes the earlier driver model's SPI flashes first, so they are unprobed as at start-up. I put the fix there rather than in the command tests because any earlier test can probe the flashes.
+
+**3. Crash in shim_base (SIGILL) and ubi_cmd_base (segfault)**
+- **Responsible commit:** none in the series, so this is a new commit on top: "mtd: Reuse the block device when a master is registered again".
+- **Root cause:** a bug already in this tree (upstream has the same code). When `sf probe` removes and re-probes a flash, a second block device is created for it. The first one still points at the removed flash's freed data, and `efi_disks_register()` later reads through it. On ci/master the freed memory happens to be reused in the same place, so it doesn't crash; this series changes memory allocation enough that it does.
+- **Fix:** `mtd_blk_bind_master()` now reuses the existing block device and points it at the new flash.
+
+**Verification**
+- **Builds:** sandbox, all 52 riscv boards and the four mbv boards build with no errors. The only warnings are the missing OpenSBI blob and dtc warnings in `sandbox.dtsi`, which the series doesn't touch.
+- **Tests:** the mtd, sf, shim and concat tests pass in both orders, both directly and through test.py (52 passed).
+- **checkpatch:** clean, apart from the expected Co-developed-by-without-Signed-off-by warning on the new commit.
+
+Each amended commit has a `[pickman]` note at the end of its message. The new commit doesn't, and it sits after the pickman record commit, so `git bisect` would still hit the crash at the concat-test commit. If you'd rather it came earlier, it can be moved before that commit.
+
+---
+
+## 2026-12-02: us/next
+
+Branch: cherry-e7da12919e79
+
+Commits:
+- e7da12919e79 spi: cadence_qspi: Fix indirect write timeout
+- 9ede11a97c22 spi: cadence_qspi: Clean up registers in init
+- e67b695b5d31 spi: cadence_qspi: Initialize read and write watermark registers
+- ebafdcc82297 spi: cadence_qspi: Enable ECO bit for higher frequencies
+- 9f799ca6295f spi: cadence_qspi: Write aligned byte length to ahbbase
+- 4c47623f7b45 spi: cadence_ospi_versal: Enable the DMA DONE interrupt
+- f1a1c6f8bc02 spi: cadence_ospi_versal: Remove explicit dummy cycle setting
+- aea073f82df8 spi: zynqmp_gqspi: Use the device's chip select
+- 51e88373c21c dm: core: Add ofnode_find_node_with_property()
+- 2c5d31e4cd3b mtd: Add virtual concat support via device tree
+- 14ba63955415 test: dm: nand: Probe the NAND controller in the test
+- 5eca2e010825 mtd: concat: Fix the lengths in the concat OOB functions
+- bdbc351ebb2d test: dm: Add tests for MTD virtual concat
+- 780d3a45663a doc: Add documentation for MTD virtual concat
+- 30bf11eb3c10 arm64: xilinx: Enable MTD virtual concat
+- 8d49f34e49f9 xilinx: Remove CMD_NFS support on AMD/Xilinx platforms
+- 8f2337ca0475 board: xilinx: mbv: Disable -fpic for SPL
+- 42680af8d15b Merge tag 'xilinx-for-v2027.04-rc1' of https://git.u-boot-project.org/u-boot/custodians/u-boot-amd into next
+
+### Conversation log
+The eight SPI commits are picked cleanly and each one builds. Next I'm picking the MTD concat commits.
+
+I've resolved the ofnode.h conflict. This tree keeps the for_each macros elsewhere, and I added !OF_REAL stubs. Next I'm checking ofnode.c, then committing.
+
+Now I'm adding the fix-up note to that commit, then building and running the new ofnode tests.
+
+The ofnode tests pass. Next I'm picking the rest of the MTD concat commits.
+
+Simple MAINTAINERS conflict, so I'm keeping both entries.
+
+Recording the MAINTAINERS note, then building and continuing with the rest of the MTD commits.
+
+The MTD concat tests all pass on their own. Next I'm checking that none of the failures in the full 'ut dm' run come from this series, then I'll pick the rest.
+
+Those failures are host, USB, SCSI and VFS tests that need disk images from the pytest setup, so they have nothing to do with this series. Continuing with the last four commits.
+
+The merge commit conflicts only because it repeats the series against mainline. Next I'm checking that the series accounts for its whole diff, then taking this tree's version.
+
+The merge diff matches the 17 commits exactly, so I'm resolving to this tree's version and keeping it as an empty commit.
+
+The commit message still has git's conflict comments in it, so I'm rewriting it with the merge message plus the cherry-pick trailer and a note.
+
+All 18 commits are on branch `cherry-e7da12919e79` (based on `ci/master`), and the sandbox build passes with no warnings or errors.
+
+**Build:** sandbox built cleanly after every pick and again at the end.
+
+**Fix-ups** (each commit has a one-line note at the end of its message):
+- **`dm: core: Add ofnode_find_node_with_property()`**: there was a conflict in `include/dm/ofnode.h` because this tree already has `ofnode_for_each_subnode()` and `ofnode_for_each_compatible_node()` elsewhere. I kept only the two new declarations and dropped the copied macros. I also added `static inline` stubs for `ofnode_dfs_next()` and `ofnode_find_node_with_property()` in the `!OF_REAL` section, following how this tree handles the other functions there. This goes beyond the original commit, so drop the stubs if you'd rather not have them.
+- **`mtd: Add virtual concat support via device tree`**: conflict in `MAINTAINERS`; I kept both the existing MTD COMMAND entry and the new MTD VIRTUAL CONCAT entry.
+- **`test: dm: Add tests for MTD virtual concat`**: conflict in `test/dm/Makefile`; I kept both the `mouse.o` and `mtd_concat.o` lines.
+- **`doc: Add documentation for MTD virtual concat`**: conflict in `doc/usage/index.rst`; I kept the `luks` and `tkey-fde` entries and added `mtd_concat`.
+- **Merge commit `42680af8d15b`**: this is an empty commit, as expected. Its diff from mainline matches the 17 picked commits exactly (28 files, +1608/−26), so I resolved its four conflicts to this tree's version. I cleaned the commit message to the original merge message plus the cherry-pick line and a note.
+
+**Other checks:**
+- `pickman split-check` changed nothing for any commit.
+- Every pick's file list and line counts match the original, so no commit has a worrying delta.
+- The new ofnode tests (`ofnode_dfs_next`, `ofnode_find_node_with_property`), the 8 MTD concat tests and the `nand*` tests all pass.
+- A full `ut dm` run gives 36 failures in host, USB, SCSI, VFS and gzwrite tests. Those need disk images that the pytest setup creates, so they are not related to this series.
+- I only built sandbox, not the Xilinx boards whose defconfigs and `board/xilinx/mbv/config.mk` changed.
+
+---
+

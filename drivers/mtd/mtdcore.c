@@ -32,7 +32,10 @@
 #include <ubi_uboot.h>
 #endif
 
+#include <blk.h>
+#include <dm/device.h>
 #include <linux/log2.h>
+#include <linux/mtd/concat.h>
 #include <linux/mtd/mtd.h>
 #include <linux/mtd/partitions.h>
 
@@ -399,7 +402,24 @@ static struct device_type mtd_devtype = {
 static void mtd_blk_bind_master(struct mtd_info *mtd)
 {
 	struct mtd_info **mtdp;
+	struct udevice *bdev;
 	int ret;
+
+	/*
+	 * A master which is registered again, after its device is removed and
+	 * probed again, still has the block device bound the first time. Point
+	 * that at the master, rather than binding another and leaving the
+	 * first with the mtd_info of the removed device.
+	 */
+	if (!blk_find_from_parent(mtd->dev, &bdev)) {
+		struct blk_desc *desc = dev_get_uclass_plat(bdev);
+
+		if (desc->uclass_id == UCLASS_MTD) {
+			mtdp = dev_get_priv(bdev);
+			*mtdp = mtd;
+			return;
+		}
+	}
 
 	/*
 	 * mtd_bind() keeps the passed pointer, so it needs storage that lives
@@ -565,6 +585,17 @@ int del_mtd_device(struct mtd_info *mtd)
 #ifndef __UBOOT__
 	struct mtd_notifier *not;
 #endif
+
+	/*
+	 * Concatenated devices made of partitions of this device must go
+	 * first. If one is still in use, so is this device
+	 */
+	ret = mtd_virt_concat_destroy(mtd);
+	if (ret) {
+		debug("Failed to destroy concat MTD devices using %s (err %d)\n",
+		      mtd->name, ret);
+		return ret;
+	}
 
 	ret = del_mtd_partitions(mtd);
 	if (ret) {
