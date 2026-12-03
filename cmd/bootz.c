@@ -17,7 +17,7 @@ int __weak bootz_setup(ulong image, ulong *start, ulong *end)
 {
 	/* Please define bootz_setup() for your platform */
 
-	puts("Your platform's zImage format isn't supported yet!\n");
+	cmd_err("Your platform's zImage format isn't supported yet!\n");
 	return -1;
 }
 
