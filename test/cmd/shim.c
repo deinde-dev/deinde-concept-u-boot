@@ -153,9 +153,14 @@ static int cmd_test_shim_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("shim bogus", 0));
 	ut_assertok(check_usage(uts));
 
-	/* -n says how to write the value, so it cannot appear on its own */
-	ut_asserteq(1, run_command("shim debug -n", 0));
-	ut_assertok(check_usage(uts));
+	/*
+	 * -n says how to write the value, so it cannot appear on its own,
+	 * which is checked only with CONFIG_CMD_ARG_CHECK
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("shim debug -n", 0));
+		ut_assertok(check_usage(uts));
+	}
 
 	/* an option which the command does not know is refused */
 	ut_asserteq(1, run_command("shim debug -x", 0));

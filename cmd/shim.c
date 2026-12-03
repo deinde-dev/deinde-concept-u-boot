@@ -39,7 +39,11 @@ static int do_shim_debug(struct getopt_state *gs)
 		return cmd_fail(0, "Cannot initialise UEFI (err=%lx)\n", eret);
 
 	if (gs->index == gs->argc) {
-		if (non_volatile)
+		/*
+		 * -n says how to write the value, so on its own it is
+		 * otherwise ignored
+		 */
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && non_volatile)
 			return CMD_RET_USAGE;
 		ret = efi_read_var(SHIM_VERBOSE_VAR_NAME, &efi_shim_lock, &attr,
 				   &buf, NULL);
