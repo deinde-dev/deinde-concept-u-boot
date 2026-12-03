@@ -112002,3 +112002,47 @@ I've fixed both failing tests, and the result is on local branch `cherry-d814590
 
 ---
 
+## 2026-12-03: us/next
+
+Branch: cherry-d8145909b3c6
+
+Commits:
+- d8145909b3c6 boot: Return distinct errors for ordinary bootm failures
+- 16d43c0e5834 sandbox: bootm: Reject unsupported subcommands
+- 4dc919266d7d test: boot: bootm: Check ordinary failures
+- b6276b0f6332 boot: imagemap: Preserve mappings when an extend fails
+- fe731cfbb78c test: boot: imagemap: Check a failed extend
+- 7bc17bc1378f boot: imagemap: Clarify region replacement
+- ae96fae78801 mtd: Unbind the block device when removing a master
+- fcc4cbb98c1a test: dm: sf: Check the block count after re-probing
+- 423d95b03521 boot: imagemap: Copy cached data when moving a region
+- 592f30997f6c Merge patch series "imagemap: Fix boot errors and resource lifetimes"
+
+### Conversation log
+The fourth pick has a simple conflict in test/boot/bootm.c, where both sides add includes and new tests. I'm keeping both sides.
+
+The loop didn't stop to amend after split-check changed drivers/mtd/mtdcore.c for ae96fae78801, so that change is still uncommitted. I need to fold it into that commit.
+
+Neither later commit touches mtdcore.c, so I'll fold the change into 64d1b7b07b30 with an edit-and-amend rebase.
+
+Now the merge commit:
+
+The original merge is clean, so it adds nothing beyond the series. I'll keep this branch's versions and record it as an empty commit.
+
+All 10 commits are in. Running the final build, then the bootm, imagemap and sf tests as a sanity check:
+
+All 10 commits are cherry-picked onto `cherry-d8145909b3c6` (based on ci/master), and the final sandbox build with buildman passes with no warnings or errors. The branch is ready to push and hasn't been merged anywhere.
+
+I also ran the related sandbox tests and all pass: `ut bootm` (13/13, including the new ones), `ut imagemap` (16/16) and the `dm spi_flash*` tests (3/3, including the new `spi_flash_reprobe_blk`).
+
+**Fix-ups:**
+- **4dc919266d7d** (test: boot: bootm: Check ordinary failures): there was a conflict in `test/boot/bootm.c`, where ci/master already has the `bootm_test_autostart` and `bootm_test_boot_args` tests and some extra includes. I kept both sides and added `<errno.h>` to the include list. This commit has 52 added lines against 53 in the original, because `<malloc.h>` was already included. I added a note to the commit message.
+- **ae96fae78801** (mtd: Unbind the block device when removing a master): split-check changed `CONFIG_IS_ENABLED(DM_DEVICE_REMOVE)` to `IS_ENABLED(CONFIG_DM_DEVICE_REMOVE)` in `drivers/mtd/mtdcore.c`. My script didn't amend straight away, so I folded the change into this commit afterwards with an edit-and-amend rebase on my local branch. Neither later commit touches that file. The note line `[pickman] convert to per-phase config macros` is at the end of the message.
+- **592f30997f6c** (the merge commit): picking it with `-m 1` conflicted, because the series changes were already applied (including the two adaptations above). I checked that the original merge contains nothing beyond what git merges automatically, then kept this branch's versions. It is kept as an empty commit.
+
+split-check reported nothing for the other commits.
+
+**Deltas:** apart from the one-line difference in 4dc919266d7d, every picked commit has the same files and line counts as its original. None is concerning.
+
+---
+
