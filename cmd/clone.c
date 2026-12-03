@@ -31,22 +31,18 @@ static int do_clone(struct getopt_state *gs)
 
 	srcdev = blk_get_device_by_str(argv[1], argv[2], &srcdesc);
 	destdev = blk_get_device_by_str(argv[3], argv[4], &destdesc);
-	if (srcdev < 0) {
-		printf("Unable to open source device\n");
-		return 1;
-	} else if (destdev < 0) {
-		printf("Unable to open destination device\n");
-		return 1;
-	}
+	if (srcdev < 0)
+		return cmd_fail(srcdev, "Unable to open source device\n");
+	else if (destdev < 0)
+		return cmd_fail(destdev,
+				"Unable to open destination device\n");
 	requested = dectoul(argv[5], &unit);
 	srcbz = srcdesc->blksz;
 	destbz = destdesc->blksz;
 
 	if ((srcbz * (buffersize / srcbz) != buffersize) ||
-	    (destbz * (buffersize / destbz) != buffersize)) {
-		printf("failed: cannot match device block sizes\n");
-		return 1;
-	}
+	    (destbz * (buffersize / destbz) != buffersize))
+		return cmd_fail(0, "failed: cannot match device block sizes\n");
 	if (requested == 0) {
 		unsigned long a = srcdesc->lba * srcdesc->blksz;
 		unsigned long b = destdesc->lba * destdesc->blksz;
@@ -87,7 +83,7 @@ static int do_clone(struct getopt_state *gs)
 read:
 		ret = blk_dread(srcdesc, srcblk, toread, buf + offset);
 		if (ret <= 0) {
-			printf("Src read error @blk %ld\n", srcblk);
+			cmd_err("Src read error @blk %ld\n", srcblk);
 			ok = false;
 			goto exit;
 		}
@@ -102,7 +98,7 @@ read:
 write:
 		ret = blk_dwrite(destdesc, destblk, towrite, buf + offset);
 		if (ret <= 0) {
-			printf("Dest write error @blk %ld\n", destblk);
+			cmd_err("Dest write error @blk %ld\n", destblk);
 			ok = false;
 			goto exit;
 		}
