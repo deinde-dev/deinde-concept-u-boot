@@ -47,22 +47,13 @@ config VPL_DM
 
 config DM_WARN
 	bool "Enable warnings in driver model"
+	phases ppl spl
 	depends on DM
 	help
 	  Enable this to see warnings related to driver model.
 
-	  Warnings may help with debugging, such as when expected devices do
-	  not bind correctly. If the option is disabled, dm_warn() is compiled
-	  out - it will do nothing when called.
-
-config SPL_DM_WARN
-	bool "Enable warnings in driver model in SPL"
-	depends on SPL_DM
-	help
-	  Enable this to see warnings related to driver model in SPL
-
 	  The dm_warn() function can use up quite a bit of space for its
-	  strings. By default this is disabled for SPL builds to save space.
+	  strings, so this is normally disabled in SPL.
 
 	  Warnings may help with debugging, such as when expected devices do
 	  not bind correctly. If the option is disabled, dm_warn() is compiled
@@ -109,6 +100,7 @@ config DM_DEVICE_REMOVE
 
 config DM_EVENT
 	bool
+	phases ppl spl
 	depends on DM
 	select EVENT
 	help
@@ -116,16 +108,6 @@ config DM_EVENT
 	  operations, such as probing or removing a device. Subsystems can
 	  register a 'spy' function that is called when the event occurs. Such
 	  subsystems must select this option.
-
-config SPL_DM_EVENT
-	bool
-	depends on SPL_DM
-	select SPL_EVENT
-	help
-	  This enables support for generating events related to driver model
-	  operations in SPL, such as probing or removing a device. Subsystems
-	  can register a 'spy' function that is called when the event occurs.
-	  Such subsystems must select this option.
 
 config SPL_DM_DEVICE_REMOVE
 	bool "Support device removal in SPL"
@@ -278,18 +260,11 @@ config SIMPLE_BUS_CORRECT_RANGE
 
 config SIMPLE_PM_BUS
 	bool "Support simple-pm-bus driver"
+	phases ppl spl
 	depends on DM && OF_CONTROL && POWER_DOMAIN
 	help
 	  Supports the 'simple-pm-bus' driver, which is used for busses that
 	  have power domains and/or clocks which need to be enabled before use.
-
-config SPL_SIMPLE_PM_BUS
-	bool "Support simple-pm-bus driver in SPL"
-	depends on SPL_DM && SPL_OF_CONTROL && SPL_POWER_DOMAIN
-	help
-	  Supports the 'simple-pm-bus' driver, which is used for busses that
-	  have power domains and/or clocks which need to be enabled before use,
-	  in SPL.
 
 config OF_TRANSLATE
 	bool "Translate addresses using fdt_translate_address"
