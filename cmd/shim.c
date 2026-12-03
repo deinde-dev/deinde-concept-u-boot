@@ -35,24 +35,27 @@ static int do_shim_debug(struct getopt_state *gs)
 
 	/* the variable needs the EFI subsystem, which may not be up yet */
 	eret = efi_init_obj_list();
-	if (eret != EFI_SUCCESS) {
-		printf("Cannot initialise UEFI (err=%lx)\n", eret);
-		return CMD_RET_FAILURE;
-	}
+	if (eret != EFI_SUCCESS)
+		return cmd_fail(0, "Cannot initialise UEFI (err=%lx)\n", eret);
 
 	if (gs->index == gs->argc) {
-		if (non_volatile)
+		/*
+		 * -n says how to write the value, so on its own it is
+		 * otherwise ignored
+		 */
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && non_volatile)
 			return CMD_RET_USAGE;
 		ret = efi_read_var(SHIM_VERBOSE_VAR_NAME, &efi_shim_lock, &attr,
 				   &buf, NULL);
 		if (ret == -ENOENT) {
 			value = 0;
 		} else if (ret) {
-			printf("Failed to read variable (err=%dE)\n", ret);
-			goto fail;
+			return cmd_fail(ret,
+					"Failed to read variable (err=%dE)\n",
+					ret);
 		} else if (buf.size != sizeof(value)) {
-			printf("Invalid value size %zd\n", buf.size);
-			goto fail;
+			return cmd_fail(0, "Invalid value size %zd\n",
+					buf.size);
 		} else {
 			value = *(typeof(value) *)buf.data;
 		}
@@ -65,16 +68,13 @@ static int do_shim_debug(struct getopt_state *gs)
 		eret = efi_set_variable_int(SHIM_VERBOSE_VAR_NAME,
 					    &efi_shim_lock, attr,
 					    sizeof(value), &value, false);
-		if (eret) {
-			printf("Failed to write variable (err=%lx)\n", eret);
-			goto fail;
-		}
+		if (eret)
+			return cmd_fail(0,
+					"Failed to write variable (err=%lx)\n",
+					eret);
 	}
 
 	return 0;
-
-fail:
-	return 1;
 }
 
 U_BOOT_LONGHELP(shim,

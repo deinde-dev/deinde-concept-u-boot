@@ -90,7 +90,7 @@ static int do_sysboot(struct getopt_state *gs)
 	if (argc < 6) {
 		filename = env_get("bootfile");
 		if (!filename) {
-			printf("Specify a filename or set the ${bootfile} environment variable\n");
+			cmd_err("Specify a filename or set the ${bootfile} environment variable\n");
 			return 1;
 		}
 	} else {
@@ -105,26 +105,22 @@ static int do_sysboot(struct getopt_state *gs)
 	} else if (strstr(argv[3], "any")) {
 		info.fstype = FS_TYPE_ANY;
 	} else {
-		printf("Invalid filesystem: %s\n", argv[3]);
-		return 1;
+		return cmd_fail(0, "Invalid filesystem: %s\n", argv[3]);
 	}
 	info.ifname = argv[1];
 	info.dev_part_str = argv[2];
 
-	if (strict_strtoul(pxefile_addr_str, 16, &pxefile_addr_r) < 0) {
-		printf("Invalid pxefile address: %s\n", pxefile_addr_str);
-		return 1;
-	}
+	if (strict_strtoul(pxefile_addr_str, 16, &pxefile_addr_r) < 0)
+		return cmd_fail(0, "Invalid pxefile address: %s\n",
+				pxefile_addr_str);
 
 	if (pxe_setup_ctx(&ctx, sysboot_read_file, &info, true, filename, false,
-			  false, NULL)) {
-		printf("Out of memory\n");
-		return CMD_RET_FAILURE;
-	}
+			  false, NULL))
+		return cmd_fail(0, "Out of memory\n");
 
 	if (get_pxe_file(&ctx, filename, pxefile_addr_r)
 	    < 0) {
-		printf("Error reading config file\n");
+		cmd_err("Error reading config file\n");
 		pxe_destroy_ctx(&ctx);
 		return 1;
 	}

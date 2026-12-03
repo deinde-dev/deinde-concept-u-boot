@@ -54,7 +54,7 @@ static int do_spi_xfer(int bus, int cs)
 #else
 	slave = spi_setup_slave(bus, cs, freq, mode);
 	if (!slave) {
-		printf("Invalid device %d:%d\n", bus, cs);
+		cmd_err("Invalid device %d:%d\n", bus, cs);
 		return -EINVAL;
 	}
 #endif
@@ -70,7 +70,7 @@ static int do_spi_xfer(int bus, int cs)
 		ret = -EIO;
 #endif
 	if (ret) {
-		printf("Error %d during SPI transaction\n", ret);
+		cmd_err("Error %d during SPI transaction\n", ret);
 	} else {
 		int j;
 
@@ -136,21 +136,19 @@ int do_spi(struct getopt_state *gs)
 			bitlen = dectoul(argv[2], NULL);
 		if (argc >= 4) {
 			cp = argv[3];
-			if (strlen(cp) > MAX_SPI_BYTES * 2) {
-				printf("Too many bytes (max %d)\n",
-				       MAX_SPI_BYTES);
-				return 1;
-			}
+			if (strlen(cp) > MAX_SPI_BYTES * 2)
+				return cmd_fail(0, "Too many bytes (max %d)\n",
+						MAX_SPI_BYTES);
 			for(j = 0; *cp; j++, cp++) {
 				tmp = *cp - '0';
 				if(tmp > 9)
 					tmp -= ('A' - '0') - 10;
 				if(tmp > 15)
 					tmp -= ('a' - 'A');
-				if(tmp > 15) {
-					printf("Hex conversion error on %c\n", *cp);
-					return 1;
-				}
+				if (tmp > 15)
+					return cmd_fail(0,
+							"Hex conversion error on %c\n",
+							*cp);
 				if((j % 2) == 0)
 					dout[j / 2] = (tmp << 4);
 				else
@@ -159,10 +157,8 @@ int do_spi(struct getopt_state *gs)
 		}
 	}
 
-	if ((bitlen < 0) || (bitlen >  (MAX_SPI_BYTES * 8))) {
-		printf("Invalid bitlen %d\n", bitlen);
-		return 1;
-	}
+	if (bitlen < 0 || bitlen > MAX_SPI_BYTES * 8)
+		return cmd_fail(0, "Invalid bitlen %d\n", bitlen);
 
 	if (do_spi_xfer(bus, cs))
 		return 1;

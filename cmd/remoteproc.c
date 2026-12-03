@@ -24,7 +24,7 @@ static int print_remoteproc_list(void)
 
 	ret = uclass_get(UCLASS_REMOTEPROC, &uc);
 	if (ret) {
-		printf("Cannot find Remote processor class\n");
+		cmd_err("Cannot find Remote processor class\n");
 		return ret;
 	}
 
@@ -70,20 +70,19 @@ static int do_rproc_init(struct getopt_state *gs)
 {
 	int id;
 
-	if (rproc_is_initialized()) {
-		printf("\tRemote Processors are already initialized\n");
-		return CMD_RET_FAILURE;
-	}
+	if (rproc_is_initialized())
+		return cmd_fail(0,
+				"\tRemote Processors are already initialized\n");
 
 	if (gs->argc == 1) {
 		if (!rproc_init())
 			return 0;
-		printf("Few Remote Processors failed to be initialized\n");
+		cmd_err("Few Remote Processors failed to be initialized\n");
 	} else if (gs->argc == 2) {
 		id = (int)dectoul(gs->argv[1], NULL);
 		if (!rproc_dev_init(id))
 			return 0;
-		printf("Remote Processor %d failed to be initialized\n", id);
+		cmd_err("Remote Processor %d failed to be initialized\n", id);
 	}
 
 	return CMD_RET_FAILURE;
@@ -124,7 +123,7 @@ static int do_remoteproc_load(struct getopt_state *gs)
 	size = hextoul(argv[3], NULL);
 
 	if (!size) {
-		printf("\t Expect some size??\n");
+		cmd_err("\t Expect some size??\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -182,7 +181,7 @@ static int do_remoteproc_wrapper(struct getopt_state *gs)
 	}
 
 	if (ret < 0)
-		printf("Operation Failed with error (%d)\n", ret);
+		cmd_err("Operation Failed with error (%d)\n", ret);
 
 	return ret ? CMD_RET_FAILURE : 0;
 }

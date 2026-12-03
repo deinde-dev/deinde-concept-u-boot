@@ -31,11 +31,10 @@ static int do_nvme(struct getopt_state *gs)
 
 			ret = blk_get_device(UCLASS_NVME, nvme_curr_dev,
 					     &udev);
-			if (ret < 0) {
-				printf("\nnvme device %d not available\n",
-				       nvme_curr_dev);
-				return CMD_RET_FAILURE;
-			}
+			if (ret < 0)
+				return cmd_fail(ret,
+						"\nnvme device %d not available\n",
+						nvme_curr_dev);
 
 			nvme_print_info(udev);
 
