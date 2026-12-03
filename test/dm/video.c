@@ -1361,10 +1361,10 @@ static int dm_test_video_copy(struct unit_test_state *uts)
 	memset(priv->copy_fb, 0, priv->fb_size);
 
 	/*
-	 * We should have the full content on the main buffer, but only
-	 * 'damage' should have been copied to the copy buffer. This consists
-	 * of a while rectangle with the Denx logo and four lines of text. The
-	 * rest of the display is black.
+	 * We should have the full content on the main buffer, but only the
+	 * region drawn since the last copy should have been copied to the copy
+	 * buffer. This is a band holding the four new lines of text. The rest
+	 * of the display, including the Denx logo, is black.
 	 *
 	 * An easy way to try this is by changing video_sync() to call
 	 * sandbox_sdl_sync(priv->copy_fb) instead of priv->fb then running the
@@ -1377,7 +1377,7 @@ static int dm_test_video_copy(struct unit_test_state *uts)
 	vidconsole_put_string(con, NULL, test_string);
 	video_sync(dev, true);
 	ut_asserteq(7621, video_compress_fb(uts, dev, false));
-	ut_asserteq(7741, video_compress_fb(uts, dev, true));
+	ut_asserteq(5312, video_compress_fb(uts, dev, true));
 
 	return 0;
 }
@@ -2007,6 +2007,39 @@ static int dm_test_video_sync_often(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_video_sync_often, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test that each change is copied to the hardware frame buffer only once */
+static int dm_test_video_copy_once(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+
+	if (!IS_ENABLED(CONFIG_CYCLIC) || !IS_ENABLED(CONFIG_VIDEO_COPY))
+		return -EAGAIN;
+	ut_assertok(video_get_nologo(uts, &dev));
+	priv = dev_get_uclass_priv(dev);
+	ut_assertnonnull(priv->copy_fb);
+	ut_assertok(video_sync(dev, true));
+
+	/* a sync soon after a flush copies the change but does not flush */
+	ut_assertok(video_fill_part(dev, 10, 10, 18, 26,
+				    video_rgb_to_pixel(priv, 0xff0000)));
+	ut_assertok(video_sync(dev, false));
+	ut_assertok(video_check_copy_fb(uts, dev));
+	ut_asserteq(18, priv->damage.x1);
+
+	/*
+	 * Secretly clear the hardware frame buffer. The flush must not copy
+	 * the change again.
+	 */
+	memset(priv->copy_fb, '\0', priv->fb_size);
+	ut_assertok(video_sync(dev, true));
+	ut_asserteq(0, priv->damage.x1);
+	ut_assertnull(memchr_inv(priv->copy_fb, '\0', priv->fb_size));
+
+	return 0;
+}
+DM_TEST(dm_test_video_copy_once, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test that sync() receives the correct damage rectangle */
 static int dm_test_video_sync_damage(struct unit_test_state *uts)

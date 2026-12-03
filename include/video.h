@@ -105,6 +105,8 @@ enum video_sync_flags {
  * @copy_fb:	Copy of the frame buffer to keep up to date; see struct
  *		video_uc_plat
  * @damage:	Bounding box of framebuffer regions updated since last sync
+ * @copy_damage:	Bounding box of framebuffer regions updated since they
+ *		were last copied to @copy_fb
  * @line_length:	Length of each frame buffer line, in bytes. This can be
  *		set by the driver, but if not, the uclass will set it after
  *		probing
@@ -135,6 +137,7 @@ struct video_priv {
 	int fb_size;
 	void *copy_fb;
 	struct vid_bbox damage;
+	struct vid_bbox copy_damage;
 	int line_length;
 	u32 colour_fg;
 	u32 colour_bg;

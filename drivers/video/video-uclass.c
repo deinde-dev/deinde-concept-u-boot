@@ -455,12 +455,30 @@ void video_set_default_colors(struct udevice *dev, bool invert)
 	priv->colour_bg = video_index_to_colour(priv, back);
 }
 
-/* Notify about changes in the frame buffer */
+/* Mark a bounding box as empty */
+static void video_bbox_clear(struct video_priv *priv, struct vid_bbox *bbox)
+{
+	bbox->x0 = priv->xsize;
+	bbox->y0 = priv->ysize;
+	bbox->x1 = 0;
+	bbox->y1 = 0;
+}
+
 #ifdef CONFIG_VIDEO_DAMAGE
+/* Span a bounding box across its old area and a new one */
+static void video_bbox_add(struct vid_bbox *bbox, int x0, int y0, int x1,
+			   int y1)
+{
+	bbox->x0 = min(x0, bbox->x0);
+	bbox->y0 = min(y0, bbox->y0);
+	bbox->x1 = max(x1, bbox->x1);
+	bbox->y1 = max(y1, bbox->y1);
+}
+
+/* Notify about changes in the frame buffer */
 void video_damage(struct udevice *vid, int x, int y, int width, int height)
 {
 	struct video_priv *priv = dev_get_uclass_priv(vid);
-	struct vid_bbox *damage = &priv->damage;
 	int xend = x + width;
 	int yend = y + height;
 
@@ -476,11 +494,9 @@ void video_damage(struct udevice *vid, int x, int y, int width, int height)
 	if (yend > priv->ysize)
 		yend = priv->ysize;
 
-	/* Span a rectangle across all old and new damage */
-	damage->x0 = min(x, damage->x0);
-	damage->y0 = min(y, damage->y0);
-	damage->x1 = max(xend, damage->x1);
-	damage->y1 = max(yend, damage->y1);
+	video_bbox_add(&priv->damage, x, y, xend, yend);
+	if (IS_ENABLED(CONFIG_VIDEO_COPY))
+		video_bbox_add(&priv->copy_damage, x, y, xend, yend);
 }
 #endif
 
@@ -527,7 +543,7 @@ static void video_flush_dcache(struct udevice *vid, bool use_copy)
 static void video_flush_copy(struct udevice *vid)
 {
 	struct video_priv *priv = dev_get_uclass_priv(vid);
-	struct vid_bbox *damage = &priv->damage;
+	struct vid_bbox *damage = &priv->copy_damage;
 
 	if (!priv->copy_fb)
 		return;
@@ -553,6 +569,9 @@ static void video_flush_copy(struct udevice *vid)
 			memcpy(priv->copy_fb + offset, priv->fb + offset, llen);
 		}
 	}
+
+	/* the copy is up to date, even if the flush is still to come */
+	video_bbox_clear(priv, damage);
 }
 
 int video_manual_sync(struct udevice *vid, uint flags)
@@ -575,14 +594,8 @@ int video_manual_sync(struct udevice *vid, uint flags)
 
 	video_flush_dcache(vid, false);
 
-	if (IS_ENABLED(CONFIG_VIDEO_DAMAGE)) {
-		struct vid_bbox *damage = &priv->damage;
-
-		damage->x0 = priv->xsize;
-		damage->y0 = priv->ysize;
-		damage->x1 = 0;
-		damage->y1 = 0;
-	}
+	if (IS_ENABLED(CONFIG_VIDEO_DAMAGE))
+		video_bbox_clear(priv, &priv->damage);
 
 	return 0;
 }
