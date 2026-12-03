@@ -84,10 +84,8 @@ static int do_clk_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	int ret;
 
 	ret = soc_clk_dump();
-	if (ret < 0) {
-		printf("Clock dump error %d\n", ret);
-		ret = CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "Clock dump error %d\n", ret);
 
 	return ret;
 }
@@ -107,16 +105,12 @@ static int do_clk_setfreq(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (!uclass_get_device_by_name(UCLASS_CLK, argv[1], &dev))
 		clk = dev_get_clk_ptr(dev);
 
-	if (!clk) {
-		printf("clock '%s' not found.\n", argv[1]);
-		return CMD_RET_FAILURE;
-	}
+	if (!clk)
+		return cmd_fail(0, "clock '%s' not found.\n", argv[1]);
 
 	freq = clk_set_rate(clk, freq);
-	if (freq < 0) {
-		printf("set_rate failed: %d\n", freq);
-		return CMD_RET_FAILURE;
-	}
+	if (freq < 0)
+		return cmd_fail(freq, "set_rate failed: %d\n", freq);
 
 	printf("set_rate returns %u\n", freq);
 	return 0;
