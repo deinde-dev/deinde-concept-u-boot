@@ -34,8 +34,8 @@ static struct mtd_info *get_mtd_by_name(const char *name)
 
 	mtd = get_mtd_device_nm(name);
 	if (IS_ERR_OR_NULL(mtd))
-		printf("MTD device %s not found, ret %ld\n", name,
-		       PTR_ERR(mtd));
+		cmd_err("MTD device %s not found, ret %ld\n", name,
+			PTR_ERR(mtd));
 
 	return mtd;
 }
@@ -442,10 +442,8 @@ static int do_mtd_list(struct getopt_state *gs)
 		dev_nb++;
 	}
 
-	if (!dev_nb) {
-		printf("No MTD device found\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!dev_nb)
+		return cmd_fail(0, "No MTD device found\n");
 
 	return CMD_RET_SUCCESS;
 }
@@ -518,9 +516,8 @@ static int do_mtd_io(struct getopt_state *gs)
 
 	start_off = argc > 0 ? hextoul(argv[0], NULL) : 0;
 	if (!mtd_is_aligned_with_min_io_size(mtd, start_off)) {
-		printf("Offset not aligned with a page (0x%x)\n",
-		       mtd->writesize);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Offset not aligned with a page (0x%x)\n",
+			       mtd->writesize);
 		goto out_put_mtd;
 	}
 
@@ -548,8 +545,7 @@ static int do_mtd_io(struct getopt_state *gs)
 		buf = map_sysmem(user_addr, 0);
 
 	if (!buf) {
-		printf("Could not map/allocate the user buffer\n");
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Could not map/allocate the user buffer\n");
 		goto out_put_mtd;
 	}
 
@@ -581,7 +577,7 @@ static int do_mtd_io(struct getopt_state *gs)
 	/* Loop over the pages to do the actual read/write */
 	while (remaining) {
 		if (off >= mtd->size) {
-			printf("Ran out of good blocks on %s\n", mtd->name);
+			cmd_err("Ran out of good blocks on %s\n", mtd->name);
 			ret = -ENOSPC;
 			break;
 		}
@@ -608,8 +604,8 @@ static int do_mtd_io(struct getopt_state *gs)
 			ret = 0;
 
 		if (ret) {
-			printf("Failure while %s at offset 0x%llx\n",
-			       read ? "reading" : "writing", off);
+			cmd_err("Failure while %s at offset 0x%llx\n",
+				read ? "reading" : "writing", off);
 			break;
 		}
 
@@ -638,9 +634,8 @@ static int do_mtd_io(struct getopt_state *gs)
 		unmap_sysmem(buf);
 
 	if (ret) {
-		printf("%s on %s failed with error %d\n",
-		       read ? "Read" : "Write", mtd->name, ret);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(ret, "%s on %s failed with error %d\n",
+			       read ? "Read" : "Write", mtd->name, ret);
 	} else {
 		ret = CMD_RET_SUCCESS;
 	}
@@ -648,8 +643,8 @@ static int do_mtd_io(struct getopt_state *gs)
 	goto out_put_mtd;
 
 past_end:
-	printf("Op does not fit in %s (%llx)\n", mtd->name, mtd->size);
-	ret = CMD_RET_FAILURE;
+	ret = cmd_fail(0, "Op does not fit in %s (%llx)\n", mtd->name,
+		       mtd->size);
 
 out_put_mtd:
 	put_mtd_device(mtd);
@@ -682,9 +677,8 @@ static int do_mtd_erase(struct getopt_state *gs)
 	off = argc > 0 ? hextoul(argv[0], NULL) : 0;
 
 	if (!mtd_is_aligned_with_block_size(mtd, off)) {
-		printf("Offset not aligned with a block (0x%x)\n",
-		       mtd->erasesize);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Offset not aligned with a block (0x%x)\n",
+			       mtd->erasesize);
 		goto out_put_mtd;
 	}
 
@@ -694,9 +688,8 @@ static int do_mtd_erase(struct getopt_state *gs)
 	len = argc > 1 ? hextoul(argv[1], NULL) : mtd->size - off;
 
 	if (!mtd_is_aligned_with_block_size(mtd, len)) {
-		printf("Size not a multiple of a block (0x%x)\n",
-		       mtd->erasesize);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Size not a multiple of a block (0x%x)\n",
+			       mtd->erasesize);
 		goto out_put_mtd;
 	}
 
@@ -716,8 +709,8 @@ static int do_mtd_erase(struct getopt_state *gs)
 		if (!scrub) {
 			ret = mtd_block_isbad(mtd, erase_op.addr);
 			if (ret < 0) {
-				printf("Failed to get bad block at 0x%08llx\n",
-				       erase_op.addr);
+				cmd_err("Failed to get bad block at 0x%08llx\n",
+					erase_op.addr);
 				ret = CMD_RET_FAILURE;
 				goto out_put_mtd;
 			}
@@ -750,8 +743,8 @@ static int do_mtd_erase(struct getopt_state *gs)
 	goto out_put_mtd;
 
 past_end:
-	printf("Op does not fit in %s (%llx)\n", mtd->name, mtd->size);
-	ret = CMD_RET_FAILURE;
+	ret = cmd_fail(0, "Op does not fit in %s (%llx)\n", mtd->name,
+		       mtd->size);
 
 out_put_mtd:
 	put_mtd_device(mtd);
@@ -776,7 +769,7 @@ static int do_mtd_markbad(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	if (!mtd_can_have_bb(mtd)) {
-		printf("Only NAND-based devices can have bad blocks\n");
+		cmd_err("Only NAND-based devices can have bad blocks\n");
 		goto out_put_mtd;
 	}
 
@@ -785,16 +778,16 @@ static int do_mtd_markbad(struct getopt_state *gs)
 	while (argc > 0) {
 		off = hextoul(argv[0], NULL);
 		if (!mtd_is_aligned_with_block_size(mtd, off)) {
-			printf("Offset not aligned with a block (0x%x)\n",
-			       mtd->erasesize);
-			ret = CMD_RET_FAILURE;
+			ret = cmd_fail(0,
+				       "Offset not aligned with a block (0x%x)\n",
+				       mtd->erasesize);
 			goto out_put_mtd;
 		}
 
 		ret = mtd_block_markbad(mtd, off);
 		if (ret) {
-			printf("block 0x%08llx NOT marked as bad! ERROR %d\n",
-			       off, ret);
+			cmd_err("block 0x%08llx NOT marked as bad! ERROR %d\n",
+				off, ret);
 			ret = CMD_RET_FAILURE;
 		} else {
 			printf("block 0x%08llx successfully marked as bad\n",
@@ -947,7 +940,7 @@ static int do_nand_write_test(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	if (!mtd_can_have_bb(mtd)) {
-		printf("Only NAND-based devices can be tortured\n");
+		cmd_err("Only NAND-based devices can be tortured\n");
 		goto out_put_mtd;
 	}
 
@@ -958,16 +951,14 @@ static int do_nand_write_test(struct getopt_state *gs)
 	len = argc > 1 ? hextoul(argv[1], NULL) : mtd->size;
 
 	if (!mtd_is_aligned_with_block_size(mtd, off)) {
-		printf("Offset not aligned with a block (0x%x)\n",
-		       mtd->erasesize);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Offset not aligned with a block (0x%x)\n",
+			       mtd->erasesize);
 		goto out_put_mtd;
 	}
 
 	if (!mtd_is_aligned_with_block_size(mtd, len)) {
-		printf("Size not a multiple of a block (0x%x)\n",
-		       mtd->erasesize);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Size not a multiple of a block (0x%x)\n",
+			       mtd->erasesize);
 		goto out_put_mtd;
 	}
 
@@ -1123,18 +1114,18 @@ static int do_mtd_nand_read_test(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	if (!mtd_can_have_bb(mtd)) {
-		printf("Only NAND-based devices can be checked\n");
+		cmd_err("Only NAND-based devices can be checked\n");
 		goto test_error;
 	}
 
 	if (!mtd->_read_oob) {
-		printf("RAW reading is not supported\n");
+		cmd_err("RAW reading is not supported\n");
 		goto test_error;
 	}
 
 	buf = malloc_cache_aligned(2 * mtd->erasesize);
 	if (!buf) {
-		printf("Can't allocate memory for the test\n");
+		cmd_err("Can't allocate memory for the test\n");
 		goto test_error;
 	}
 
@@ -1210,7 +1201,7 @@ static int do_mtd_bad(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	if (!mtd_can_have_bb(mtd)) {
-		printf("Only NAND-based devices can have bad blocks\n");
+		cmd_err("Only NAND-based devices can have bad blocks\n");
 		goto out_put_mtd;
 	}
 

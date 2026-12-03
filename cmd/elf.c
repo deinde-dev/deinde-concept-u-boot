@@ -159,8 +159,7 @@ static int do_bootvx(struct getopt_state *gs)
 		printf("Automatic boot of VxWorks image at address 0x%08lx ...\n",
 				addr);
 #else
-		puts("TFTP support is disabled\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "TFTP support is disabled\n");
 #endif
 	} else if (argc == 2) {
 		addr = hextoul(argv[1], NULL);
@@ -230,8 +229,7 @@ static int do_bootvx(struct getopt_state *gs)
 #ifdef CONFIG_X86
 		bootaddr = base + X86_BOOT_LINE_OFFSET;
 #else
-		printf("## VxWorks bootline address not specified\n");
-		return 1;
+		return cmd_fail(0, "## VxWorks bootline address not specified\n");
 #endif
 	}
 
@@ -249,7 +247,7 @@ static int do_bootvx(struct getopt_state *gs)
 			strlcpy(build_buf, tmp, BOOTLINE_BUF_LEN);
 			ptr = strlen(tmp);
 		} else {
-			printf("## VxWorks boot device not specified\n");
+			cmd_err("## VxWorks boot device not specified\n");
 		}
 
 		tmp = env_get("bootfile");
@@ -334,9 +332,7 @@ static int do_bootvx(struct getopt_state *gs)
 #endif
 	unmap_sysmem(entry);
 
-	puts("## vxWorks terminated\n");
-
-	return 1;
+	return cmd_fail(0, "## vxWorks terminated\n");
 }
 #endif
 

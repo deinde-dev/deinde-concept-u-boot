@@ -17,12 +17,12 @@ static int get_pmc_dev(struct udevice **devp)
 
 	ret = uclass_first_device_err(UCLASS_ACPI_PMC, &dev);
 	if (ret) {
-		printf("Could not find device (err=%d)\n", ret);
+		cmd_err("Could not find device (err=%d)\n", ret);
 		return ret;
 	}
 	ret = pmc_init(dev);
 	if (ret) {
-		printf("Could not init device (err=%d)\n", ret);
+		cmd_err("Could not init device (err=%d)\n", ret);
 		return ret;
 	}
 	*devp = dev;

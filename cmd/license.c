@@ -24,8 +24,7 @@ static int do_license(struct getopt_state *gs)
 
 	ret = gunzip(dst, data_size, (unsigned char *)data_gz, &len);
 	if (ret) {
-		printf("Error uncompressing license text\n");
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(ret, "Error uncompressing license text\n");
 		goto free;
 	}
 

@@ -28,10 +28,8 @@ static int do_fastboot_udp(int argc, char *const argv[],
 
 	err = net_loop(FASTBOOT_UDP);
 
-	if (err < 0) {
-		printf("fastboot udp error: %d\n", err);
-		return CMD_RET_FAILURE;
-	}
+	if (err < 0)
+		return cmd_fail(err, "fastboot udp error: %d\n", err);
 
 	return CMD_RET_SUCCESS;
 }
@@ -48,10 +46,8 @@ static int do_fastboot_tcp(int argc, char *const argv[],
 
 	err = net_loop(FASTBOOT_TCP);
 
-	if (err < 0) {
-		printf("fastboot tcp error: %d\n", err);
-		return CMD_RET_FAILURE;
-	}
+	if (err < 0)
+		return cmd_fail(err, "fastboot tcp error: %d\n", err);
 
 	return CMD_RET_SUCCESS;
 }

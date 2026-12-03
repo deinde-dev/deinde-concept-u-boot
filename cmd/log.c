@@ -20,8 +20,8 @@ static enum log_level_t parse_log_level(char *const arg)
 
 	if (!strict_strtoul(arg, 10, &level)) {
 		if (level > _LOG_MAX_LEVEL) {
-			printf("Only log levels <= %d are supported\n",
-			       _LOG_MAX_LEVEL);
+			cmd_err("Only log levels <= %d are supported\n",
+				_LOG_MAX_LEVEL);
 			return LOGL_NONE;
 		}
 		return level;
@@ -29,7 +29,7 @@ static enum log_level_t parse_log_level(char *const arg)
 
 	ret = log_get_level_by_name(arg);
 	if (ret == LOGL_NONE)
-		printf("Unknown log level \"%s\"\n", arg);
+		cmd_err("Unknown log level \"%s\"\n", arg);
 	return ret;
 }
 
@@ -106,10 +106,9 @@ static int do_log_filter_list(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	ldev = log_device_find_by_name(drv_name);
-	if (!ldev) {
-		printf("Could not find log device for \"%s\"\n", drv_name);
-		return CMD_RET_FAILURE;
-	}
+	if (!ldev)
+		return cmd_fail(0, "Could not find log device for \"%s\"\n",
+				drv_name);
 
 	list_for_each_entry(filt, &ldev->filter_head, sibling_node) {
 		printf("%-3d: %s %s %s\n", filt->filter_num,
@@ -156,7 +155,7 @@ static int do_log_filter_add(struct getopt_state *gs)
 		case 'A':
 #define do_type() do { \
 			if (type_set) { \
-				printf("Allow or deny set twice\n"); \
+				cmd_err("Allow or deny set twice\n"); \
 				return CMD_RET_USAGE; \
 			} \
 			type_set = true; \
@@ -166,16 +165,13 @@ static int do_log_filter_add(struct getopt_state *gs)
 		case 'c': {
 			enum log_category_t cat;
 
-			if (cat_count >= LOGF_MAX_CATEGORIES) {
-				printf("Too many categories\n");
-				return CMD_RET_FAILURE;
-			}
+			if (cat_count >= LOGF_MAX_CATEGORIES)
+				return cmd_fail(0, "Too many categories\n");
 
 			cat = log_get_cat_by_name(gs->arg);
-			if (cat == LOGC_NONE) {
-				printf("Unknown category \"%s\"\n", gs->arg);
-				return CMD_RET_FAILURE;
-			}
+			if (cat == LOGC_NONE)
+				return cmd_fail(0, "Unknown category \"%s\"\n",
+						gs->arg);
 
 			cat_list[cat_count++] = cat;
 			break;
@@ -196,7 +192,7 @@ static int do_log_filter_add(struct getopt_state *gs)
 		case 'l':
 #define do_level() do { \
 			if (level_set) { \
-				printf("Log level set twice\n"); \
+				cmd_err("Log level set twice\n"); \
 				return CMD_RET_USAGE; \
 			} \
 			level = parse_log_level(gs->arg); \
@@ -224,12 +220,10 @@ static int do_log_filter_add(struct getopt_state *gs)
 	cat_list[cat_count] = LOGC_END;
 	err = log_add_filter_flags(drv_name, cat_count ? cat_list : NULL, level,
 				   file_list, func_list, flags);
-	if (err < 0) {
-		printf("Could not add filter (err = %d)\n", err);
-		return CMD_RET_FAILURE;
-	} else if (print_num) {
+	if (err < 0)
+		return cmd_fail(err, "Could not add filter (err = %d)\n", err);
+	else if (print_num)
 		printf("%d\n", err);
-	}
 
 	return CMD_RET_SUCCESS;
 }
@@ -262,11 +256,10 @@ static int do_log_filter_remove(struct getopt_state *gs)
 			return CMD_RET_USAGE;
 
 		ldev = log_device_find_by_name(drv_name);
-		if (!ldev) {
-			printf("Could not find log device for \"%s\"\n",
-			       drv_name);
-			return CMD_RET_FAILURE;
-		}
+		if (!ldev)
+			return cmd_fail(0,
+					"Could not find log device for \"%s\"\n",
+					drv_name);
 
 		list_for_each_entry_safe(filt, tmp_filt, &ldev->filter_head,
 					 sibling_node) {
@@ -279,16 +272,15 @@ static int do_log_filter_remove(struct getopt_state *gs)
 		if (!arg || gs->index != gs->argc)
 			return CMD_RET_USAGE;
 
-		if (strict_strtoul(arg, 10, &filter_num)) {
-			printf("Invalid filter number \"%s\"\n", arg);
-			return CMD_RET_FAILURE;
-		}
+		if (strict_strtoul(arg, 10, &filter_num))
+			return cmd_fail(0, "Invalid filter number \"%s\"\n",
+					arg);
 
 		err = log_remove_filter(drv_name, filter_num);
-		if (err) {
-			printf("Could not remove filter (err = %d)\n", err);
-			return CMD_RET_FAILURE;
-		}
+		if (err)
+			return cmd_fail(err,
+					"Could not remove filter (err = %d)\n",
+					err);
 	}
 
 	return CMD_RET_SUCCESS;
@@ -311,7 +303,8 @@ static int do_log_format(struct getopt_state *gs)
 				char *ptr = strchr(log_fmt_chars, *str);
 
 				if (!ptr) {
-					printf("Invalid log char '%c'\n", *str);
+					cmd_err("Invalid log char '%c'\n",
+						*str);
 					return CMD_RET_FAILURE;
 				}
 				fmt |= 1 << (ptr - log_fmt_chars);
@@ -350,12 +343,12 @@ static int do_log_rec(struct getopt_state *gs)
 		level = log_get_level_by_name(argv[2]);
 
 		if (level == LOGL_NONE) {
-			printf("Invalid log level '%s'\n", argv[2]);
+			cmd_err("Invalid log level '%s'\n", argv[2]);
 			return CMD_RET_USAGE;
 		}
 	}
 	if (level > LOGL_MAX) {
-		printf("Invalid log level %u\n", level);
+		cmd_err("Invalid log level %u\n", level);
 		return CMD_RET_USAGE;
 	}
 	file = argv[3];

@@ -37,24 +37,21 @@ int do_ide(struct getopt_state *gs)
 
 			puts("\nReset IDE: ");
 			ret = uclass_find_first_device(UCLASS_IDE, &dev);
-			if (ret || !dev) {
-				printf("No IDE controller\n");
-				return CMD_RET_FAILURE;
-			}
+			if (ret || !dev)
+				return cmd_fail(ret, "No IDE controller\n");
 
 			ret = device_remove(dev, DM_REMOVE_NORMAL);
 			if (!ret)
 				ret = device_chld_unbind(dev, NULL);
-			if (ret) {
-				printf("Cannot remove IDE (err=%dE)\n", ret);
-				return CMD_RET_FAILURE;
-			}
+			if (ret)
+				return cmd_fail(ret,
+						"Cannot remove IDE (err=%dE)\n",
+						ret);
 
 			ret = uclass_first_device_err(UCLASS_IDE, &dev);
-			if (ret) {
-				printf("Init failed (err=%dE)\n", ret);
-				return CMD_RET_FAILURE;
-			}
+			if (ret)
+				return cmd_fail(ret, "Init failed (err=%dE)\n",
+						ret);
 
 			return 0;
 		}
