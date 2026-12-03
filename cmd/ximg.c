@@ -30,6 +30,10 @@
 #include <asm/io.h>
 #include <u-boot/zlib.h>
 
+/* reported by both image formats, so too long for one line at either */
+#define LOAD_ADDR_MSG	"Must specify load address for imxtract command " \
+			"with compressed image\n"
+
 static int do_imgextract(struct getopt_state *gs)
 {
 	int		argc = gs->argc;
@@ -89,12 +93,12 @@ static int do_imgextract(struct getopt_state *gs)
 
 		hdr = ptr;
 		if (!image_check_magic(hdr)) {
-			printf("Bad Magic Number\n");
+			cmd_err("Bad Magic Number\n");
 			goto done;
 		}
 
 		if (!image_check_hcrc(hdr)) {
-			printf("Bad Header Checksum\n");
+			cmd_err("Bad Header Checksum\n");
 			goto done;
 		}
 #ifdef DEBUG
@@ -103,14 +107,13 @@ static int do_imgextract(struct getopt_state *gs)
 
 		if (!image_check_type(hdr, IH_TYPE_MULTI) &&
 		    !image_check_type(hdr, IH_TYPE_SCRIPT)) {
-			printf("Wrong Image Type for imxtract command\n");
+			cmd_err("Wrong Image Type for imxtract command\n");
 			goto done;
 		}
 
 		comp = image_get_comp(hdr);
 		if ((comp != IH_COMP_NONE) && (argc < 4)) {
-			printf("Must specify load address for imxtract "
-					"command with compressed image\n");
+			cmd_err(LOAD_ADDR_MSG);
 			goto done;
 		}
 
@@ -125,7 +128,7 @@ static int do_imgextract(struct getopt_state *gs)
 
 		count = image_multi_count(hdr);
 		if (part >= count) {
-			printf("Bad Image Part\n");
+			cmd_err("Bad Image Part\n");
 			goto done;
 		}
 
@@ -135,7 +138,7 @@ static int do_imgextract(struct getopt_state *gs)
 #if defined(CONFIG_FIT)
 	case IMAGE_FORMAT_FIT:
 		if (uname == NULL) {
-			puts("No FIT subimage unit name\n");
+			cmd_err("No FIT subimage unit name\n");
 			goto done;
 		}
 
@@ -144,21 +147,20 @@ static int do_imgextract(struct getopt_state *gs)
 
 		fit_hdr = ptr;
 		if (fit_check_format(fit_hdr, IMAGE_SIZE_INVAL)) {
-			puts("Bad FIT image format\n");
+			cmd_err("Bad FIT image format\n");
 			goto done;
 		}
 
 		/* get subimage node offset */
 		noffset = fit_image_get_node(fit_hdr, uname);
 		if (noffset < 0) {
-			printf("Can't find '%s' FIT subimage\n", uname);
+			cmd_err("Can't find '%s' FIT subimage\n", uname);
 			goto done;
 		}
 
 		if (!fit_image_check_comp(fit_hdr, noffset, IH_COMP_NONE)
 		    && (argc < 4)) {
-			printf("Must specify load address for imxtract "
-				"command with compressed image\n");
+			cmd_err(LOAD_ADDR_MSG);
 			goto done;
 		}
 
@@ -172,7 +174,7 @@ static int do_imgextract(struct getopt_state *gs)
 
 		/* get subimage/external data address and length */
 		if (fit_image_get_data(fit_hdr, noffset, &fit_data, &fit_len)) {
-			puts("Could not find script subimage data\n");
+			cmd_err("Could not find script subimage data\n");
 			goto done;
 		}
 
@@ -184,7 +186,7 @@ static int do_imgextract(struct getopt_state *gs)
 		break;
 #endif
 	default:
-		puts("Invalid image type for imxtract\n");
+		cmd_err("Invalid image type for imxtract\n");
 		goto done;
 	}
 
@@ -223,10 +225,10 @@ static int do_imgextract(struct getopt_state *gs)
 				err = gunzip(dst, unc_len, (uchar *)data,
 					     &len);
 				if (err == Z_BUF_ERROR) {
-					puts("Image too large: increase CONFIG_SYS_XIMG_LEN\n");
+					cmd_err("Image too large: increase CONFIG_SYS_XIMG_LEN\n");
 					goto done;
 				} else if (err != 0) {
-					puts("GUNZIP ERROR - image not loaded\n");
+					cmd_err("GUNZIP ERROR - image not loaded\n");
 					goto done;
 				}
 			}
@@ -249,7 +251,7 @@ static int do_imgextract(struct getopt_state *gs)
 					CONFIG_SYS_MALLOC_LEN < (4096 * 1024),
 					0);
 				if (i != BZ_OK) {
-					printf("BUNZIP2 ERROR %d - "
+					cmd_err("BUNZIP2 ERROR %d - "
 						"image not loaded\n", i);
 					goto done;
 				}
@@ -268,8 +270,8 @@ static int do_imgextract(struct getopt_state *gs)
 				abuf_init_set(&out, dst, unc_len);
 				err = zstd_decompress(&in, &out);
 				if (err < 0) {
-					printf("ZSTD ERROR %d - "
-					       "image not loaded\n", err);
+					cmd_err("ZSTD ERROR %d - image not loaded\n",
+						err);
 					goto done;
 				}
 				len = err;
@@ -277,7 +279,7 @@ static int do_imgextract(struct getopt_state *gs)
 			break;
 #endif
 		default:
-			printf("Unimplemented compression type %d\n", comp);
+			cmd_err("Unimplemented compression type %d\n", comp);
 			goto done;
 		}
 		puts("OK\n");
