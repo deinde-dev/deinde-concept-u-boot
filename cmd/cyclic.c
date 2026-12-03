@@ -45,10 +45,8 @@ static int do_cyclic_demo(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	info = malloc(sizeof(struct cyclic_demo_info));
-	if (!info) {
-		printf("out of memory\n");
-                return CMD_RET_FAILURE;
-	}
+	if (!info)
+		return cmd_fail(0, "out of memory\n");
 
 	time_ms = simple_strtoul(argv[1], NULL, 0);
 	info->delay_us = simple_strtoul(argv[2], NULL, 0);
