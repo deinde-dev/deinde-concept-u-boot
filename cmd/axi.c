@@ -86,7 +86,7 @@ static int axi_set_cur_bus(unsigned int busnum)
 static int axi_get_cur_bus(struct udevice **busp)
 {
 	if (!axi_cur_bus) {
-		puts("No AXI bus selected\n");
+		cmd_err("No AXI bus selected\n");
 		return -ENODEV;
 	}
 	*busp = axi_cur_bus;
@@ -127,10 +127,9 @@ static int do_axi_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
 		int ret;
 
 		ret = uclass_get_device_by_seq(UCLASS_AXI, i, &bus);
-		if (ret) {
-			printf("Invalid bus %d: err=%d\n", i, ret);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret, "Invalid bus %d: err=%d\n", i,
+					ret);
 		show_bus(bus);
 	}
 
@@ -159,7 +158,7 @@ static int do_axi_bus_num(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		ret = axi_set_cur_bus(bus_no);
 		if (ret)
-			printf("Failure changing bus number (%d)\n", ret);
+			cmd_err("Failure changing bus number (%d)\n", ret);
 	}
 
 	return ret ? CMD_RET_FAILURE : 0;
@@ -188,10 +187,8 @@ static int do_axi_md(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 3)
 		return CMD_RET_USAGE;
 
-	if (!axi_cur_bus) {
-		puts("No AXI bus selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!axi_cur_bus)
+		return cmd_fail(0, "No AXI bus selected\n");
 
 	if ((flag & CMD_FLAG_REPEAT) == 0) {
 		size = dectoul(argv[1], NULL);
@@ -223,7 +220,7 @@ static int do_axi_md(struct cmd_tbl *cmdtp, int flag, int argc,
 		unitsize = 4;
 		break;
 	default:
-		printf("Unknown read size '%lu'\n", size);
+		cmd_err("Unknown read size '%lu'\n", size);
 		return CMD_RET_USAGE;
 	};
 
@@ -240,11 +237,11 @@ static int do_axi_md(struct cmd_tbl *cmdtp, int flag, int argc,
 				continue;
 
 			if (ret == -ENOSYS)
-				printf("axi_read failed; read size not supported?\n");
-			else
-				printf("axi_read failed: err = %d\n", ret);
+				return cmd_fail(ret,
+						"axi_read failed; read size not supported?\n");
 
-			return CMD_RET_FAILURE;
+			return cmd_fail(ret, "axi_read failed: err = %d\n",
+					ret);
 		}
 		print_buffer(addr, (void *)linebuf, unitsize,
 			     linebytes / unitsize,
@@ -275,10 +272,8 @@ static int do_axi_mw(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc <= 3 || argc >= 6)
 		return CMD_RET_USAGE;
 
-	if (!axi_cur_bus) {
-		puts("No AXI bus selected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!axi_cur_bus)
+		return cmd_fail(0, "No AXI bus selected\n");
 
 	size = dectoul(argv[1], NULL);
 
@@ -296,7 +291,7 @@ static int do_axi_mw(struct cmd_tbl *cmdtp, int flag, int argc,
 		unitsize = 4;
 		break;
 	default:
-		printf("Unknown write size '%lu'\n", size);
+		cmd_err("Unknown write size '%lu'\n", size);
 		return CMD_RET_USAGE;
 	};
 
@@ -316,10 +311,9 @@ static int do_axi_mw(struct cmd_tbl *cmdtp, int flag, int argc,
 		int ret = axi_write(axi_cur_bus, addr + count * unitsize,
 				    &writeval, axisize);
 
-		if (ret) {
-			printf("axi_write failed: err = %d\n", ret);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret, "axi_write failed: err = %d\n",
+					ret);
 	}
 
 	return 0;
