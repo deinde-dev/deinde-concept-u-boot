@@ -1174,7 +1174,7 @@ static int do_nandboot(struct getopt_state *gs)
 		    (find_dev_and_part(p, &dev, &pnum, &part) == 0)) {
 			if (dev->id->type != MTD_DEV_TYPE_NAND)
 				return cmd_fail(0, "Not a NAND device\n");
-			if (argc > 3)
+			if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 3)
 				goto usage;
 			if (argc == 3)
 				addr = hextoul(argv[1], NULL);
