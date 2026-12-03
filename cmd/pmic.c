@@ -17,9 +17,7 @@ static struct udevice *currdev;
 
 static int failure(int ret)
 {
-	printf("Error: %d (%s)\n", ret, errno_str(ret));
-
-	return CMD_RET_FAILURE;
+	return cmd_fail(ret, "Error: %d (%s)\n", ret, errno_str(ret));
 }
 
 static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
@@ -32,13 +30,13 @@ static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		name = argv[1];
 		ret = pmic_get(name, &currdev);
 		if (ret) {
-			printf("Can't get PMIC: %s!\n", name);
+			cmd_err("Can't get PMIC: %s!\n", name);
 			return failure(ret);
 		}
 		fallthrough;
 	case 1:
 		if (!currdev) {
-			printf("PMIC device is not set!\n\n");
+			cmd_err("PMIC device is not set!\n\n");
 			return CMD_RET_USAGE;
 		}
 
@@ -87,7 +85,7 @@ static int do_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	int ret;
 
 	if (!currdev) {
-		printf("First, set the PMIC device!\n");
+		cmd_err("First, set the PMIC device!\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -101,7 +99,7 @@ static int do_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	for (reg = 0; reg < pmic_reg_count(dev); reg++) {
 		ret = pmic_reg_read(dev, reg);
 		if (ret < 0 && ret != -ENODATA) {
-			printf("Can't read register: %d\n", reg);
+			cmd_err("Can't read register: %d\n", reg);
 			return failure(ret);
 		}
 
@@ -133,7 +131,7 @@ static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	uint reg;
 
 	if (!currdev) {
-		printf("First, set the PMIC device!\n");
+		cmd_err("First, set the PMIC device!\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -146,13 +144,13 @@ static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	reg = simple_strtoul(argv[1], NULL, 0);
 	regs = pmic_reg_count(dev);
 	if (reg >= regs) {
-		printf("PMIC max reg: %d\n", regs);
+		cmd_err("PMIC max reg: %d\n", regs);
 		return failure(-EFAULT);
 	}
 
 	ret = pmic_reg_read(dev, reg);
 	if (ret < 0) {
-		printf("Can't read PMIC register: %d!\n", reg);
+		cmd_err("Can't read PMIC register: %d!\n", reg);
 		return failure(ret);
 	}
 
@@ -171,7 +169,7 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	int regs, ret;
 
 	if (!currdev) {
-		printf("First, set the PMIC device!\n");
+		cmd_err("First, set the PMIC device!\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -183,7 +181,7 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	reg = simple_strtoul(argv[1], NULL, 0);
 	regs = pmic_reg_count(dev);
 	if (reg >= regs) {
-		printf("PMIC max reg: %d\n", regs);
+		cmd_err("PMIC max reg: %d\n", regs);
 		return failure(-EFAULT);
 	}
 
@@ -191,7 +189,7 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = pmic_reg_write(dev, reg, value);
 	if (ret) {
-		printf("Can't write PMIC register: %d!\n", reg);
+		cmd_err("Can't write PMIC register: %d!\n", reg);
 		return failure(ret);
 	}
 
