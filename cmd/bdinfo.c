@@ -186,8 +186,11 @@ static int do_bdinfo(struct getopt_state *gs)
 		}
 	}
 
-	/* the command takes no arguments of its own */
-	if (gs->index != gs->argc)
+	/*
+	 * The command takes no arguments of its own, so a stray one is
+	 * otherwise ignored
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index != gs->argc)
 		return CMD_RET_USAGE;
 
 	return bdinfo_print_all(bd);
