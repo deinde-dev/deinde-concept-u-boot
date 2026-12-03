@@ -1418,14 +1418,13 @@ static int delete_partition(const char *id)
 			return 1;
 
 		if (generate_mtdparts_save(last_parts, MTDPARTS_MAXLEN) != 0) {
-			printf("generated mtdparts too long, resetting to null\n");
+			cmd_err("generated mtdparts too long, resetting to null\n");
 			return 1;
 		}
 		return 0;
 	}
 
-	printf("partition %s not found\n", id);
-	return 1;
+	return cmd_fail(0, "partition %s not found\n", id);
 }
 
 #if defined(CONFIG_CMD_MTDPARTS_SPREAD)
@@ -1516,7 +1515,7 @@ static int spread_partitions(void)
 	index_partitions();
 
 	if (generate_mtdparts_save(last_parts, MTDPARTS_MAXLEN) != 0) {
-		printf("generated mtdparts too long, resetting to null\n");
+		cmd_err("generated mtdparts too long, resetting to null\n");
 		return 1;
 	}
 	return 0;
@@ -1928,10 +1927,8 @@ static int do_chpart(struct getopt_state *gs)
 	if (mtdparts_init() !=0)
 		return 1;
 
-	if (argc < 2) {
-		printf("no partition id specified\n");
-		return 1;
-	}
+	if (argc < 2)
+		return cmd_fail(0, "no partition id specified\n");
 
 	if (find_dev_and_part(argv[1], &dev, &pnum, &part) != 0)
 		return 1;
@@ -2005,7 +2002,8 @@ static int do_mtdparts(struct getopt_state *gs)
 			return 1;
 
 		if ((id = id_find(type, num)) == NULL) {
-			printf("no such device %s defined in mtdids variable\n", argv[2]);
+			cmd_err("no such device %s defined in mtdids variable\n",
+				argv[2]);
 			return 1;
 		}
 
@@ -2015,10 +2013,8 @@ static int do_mtdparts(struct getopt_state *gs)
 		if (argv[5] && (strlen(argv[5]) == 2))
 			len += 2;		/* 'ro' */
 
-		if (len >= PART_ADD_DESC_MAXLEN) {
-			printf("too long partition description\n");
-			return 1;
-		}
+		if (len >= PART_ADD_DESC_MAXLEN)
+			return cmd_fail(0, "too long partition description\n");
 		sprintf(tmpbuf, "%s:%s(%s)%s",
 				id->mtd_id, argv[3], argv[4], argv[5] ? argv[5] : "");
 		debug("add tmpbuf: %s\n", tmpbuf);
@@ -2051,7 +2047,7 @@ static int do_mtdparts(struct getopt_state *gs)
 		}
 
 		if (generate_mtdparts_save(last_parts, MTDPARTS_MAXLEN) != 0) {
-			printf("generated mtdparts too long, resetting to null\n");
+			cmd_err("generated mtdparts too long, resetting to null\n");
 			return 1;
 		}
 
