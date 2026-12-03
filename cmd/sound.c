@@ -19,10 +19,10 @@ static int do_init(struct getopt_state *gs)
 	ret = uclass_first_device_err(UCLASS_SOUND, &dev);
 	if (!ret)
 		ret = sound_setup(dev);
-	if (ret) {
-		printf("Initialise Audio driver failed (ret=%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret,
+				"Initialise Audio driver failed (ret=%d)\n",
+				ret);
 
 	return 0;
 }
@@ -62,8 +62,7 @@ static int do_play(struct getopt_state *gs)
 	return 0;
 
 err:
-	printf("Sound device failed to play (err=%d)\n", ret);
-	return CMD_RET_FAILURE;
+	return cmd_fail(ret, "Sound device failed to play (err=%d)\n", ret);
 }
 
 static struct cmd_tbl cmd_sound_sub[] = {
