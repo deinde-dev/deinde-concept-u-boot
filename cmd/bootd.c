@@ -14,10 +14,8 @@
 
 static int do_bootd(struct getopt_state *gs)
 {
-	if (gs->cmd_flag & CMD_FLAG_BOOTD) {
-		puts("'bootd' recursion detected\n");
-		return CMD_RET_FAILURE;
-	}
+	if (gs->cmd_flag & CMD_FLAG_BOOTD)
+		return cmd_fail(0, "'bootd' recursion detected\n");
 
 	return run_command(env_get("bootcmd"), gs->cmd_flag | CMD_FLAG_BOOTD);
 }

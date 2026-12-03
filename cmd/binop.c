@@ -52,11 +52,11 @@ static int read_from_env_var(char *varname, u8 *result, ulong len)
 	slen = strlen(str_value);
 	if ((slen & 1) || slen / 2 > len || hex2bin(result, str_value, slen / 2)) {
 		if (is_env)
-			printf("Error: env var '%s' value '%s' is not a hex string of up to %lu bytes\n",
-			       varname, str_value, len);
+			cmd_err("Error: env var '%s' value '%s' is not a hex string of up to %lu bytes\n",
+				varname, str_value, len);
 		else
-			printf("Error: '%s' is not an env var or hex string of up to %lu bytes\n",
-			       varname, len);
+			cmd_err("Error: '%s' is not an env var or hex string of up to %lu bytes\n",
+				varname, len);
 		return -EINVAL;
 	}
 
@@ -69,7 +69,7 @@ static int read_from_mem(char *varname, u8 *result, ulong len)
 	u8 *src;
 
 	if (strict_strtoul(varname, 16, &addr)) {
-		printf("Error: invalid address '%s'\n", varname);
+		cmd_err("Error: invalid address '%s'\n", varname);
 		return -EINVAL;
 	}
 	src = map_sysmem(addr, len);
@@ -85,7 +85,7 @@ static int write_to_mem(char *varname, u8 *result, ulong len)
 	u8 *buf;
 
 	if (strict_strtoul(varname, 16, &addr)) {
-		printf("Error: invalid address '%s'\n", varname);
+		cmd_err("Error: invalid address '%s'\n", varname);
 		return -EINVAL;
 	}
 	buf = map_sysmem(addr, len);

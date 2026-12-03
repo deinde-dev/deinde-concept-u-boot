@@ -93,7 +93,7 @@ static int booti_start(struct bootm_info *bmi)
 	if (ctype > 0) {
 		comp_len = env_get_ulong("kernel_comp_size", 16, 0);
 		if (!comp_len) {
-			puts("kernel_comp_size is not provided!\n");
+			cmd_err("kernel_comp_size is not provided!\n");
 			return -EINVAL;
 		}
 
@@ -107,11 +107,11 @@ static int booti_start(struct bootm_info *bmi)
 		} else {
 			dest = env_get_ulong("kernel_comp_addr_r", 16, 0);
 			if (!dest) {
-				puts("kernel_comp_addr_r is not provided!\n");
+				cmd_err("kernel_comp_addr_r is not provided!\n");
 				return -EINVAL;
 			}
 			if (dest < gd->ram_base || dest > gd->ram_top) {
-				puts("kernel_comp_addr_r is outside of DRAM range!\n");
+				cmd_err("kernel_comp_addr_r is outside of DRAM range!\n");
 				return -EINVAL;
 			}
 
@@ -150,8 +150,8 @@ static int booti_start(struct bootm_info *bmi)
 	ret = lmb_alloc_mem(LMB_MEM_ALLOC_ADDR, 0, &ep_addr,
 			    le32_to_cpu(image_size), LMB_NONE);
 	if (ret) {
-		printf("Failed to allocate memory for the image at %#llx\n",
-		       (unsigned long long)images->ep);
+		cmd_err("Failed to allocate memory for the image at %#llx\n",
+			(unsigned long long)images->ep);
 		return 1;
 	}
 

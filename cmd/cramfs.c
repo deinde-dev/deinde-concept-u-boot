@@ -109,10 +109,9 @@ static int do_cramfs_load(struct getopt_state *gs)
 	ulong addr;
 
 	addr_str = env_get("cramfsaddr");
-	if (!addr_str) {
-		printf("Environment variable 'cramfsaddr' is not set\n");
-		return 1;
-	}
+	if (!addr_str)
+		return cmd_fail(0,
+				"Environment variable 'cramfsaddr' is not set\n");
 	addr = hextoul(addr_str, NULL);
 
 	/* hack! */
@@ -149,7 +148,7 @@ static int do_cramfs_load(struct getopt_state *gs)
 			size, offset);
 		env_set_hex("filesize", size);
 	} else {
-		printf("### CRAMFS LOAD ERROR<%x> for %s!\n", size, filename);
+		cmd_err("### CRAMFS LOAD ERROR<%x> for %s!\n", size, filename);
 	}
 
 	unmap_sysmem(offset_virt);
@@ -181,10 +180,9 @@ int do_cramfs_ls(struct getopt_state *gs)
 	ulong addr;
 
 	addr_str = env_get("cramfsaddr");
-	if (!addr_str) {
-		printf("Environment variable 'cramfsaddr' is not set\n");
-		return 1;
-	}
+	if (!addr_str)
+		return cmd_fail(0,
+				"Environment variable 'cramfsaddr' is not set\n");
 	addr = hextoul(addr_str, NULL);
 
 	/* hack! */

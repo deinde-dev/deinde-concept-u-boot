@@ -40,10 +40,8 @@ static int do_bootctl_run(struct getopt_state *gs)
 	int ret;
 
 	ret = bootctl_run();
-	if (ret) {
-		printf("Boot failed (err=%dE)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Boot failed (err=%dE)\n", ret);
 
 	return 0;
 }
