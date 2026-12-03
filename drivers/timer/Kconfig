@@ -67,14 +67,8 @@ config ALTERA_TIMER
 
 config ANDES_PLMT_TIMER
 	bool
+	phases ppl spl
 	depends on RISCV_MMODE
-	help
-	  The Andes PLMT block holds memory-mapped mtime register
-	  associated with timer tick.
-
-config SPL_ANDES_PLMT_TIMER
-	bool
-	depends on SPL_RISCV_MMODE
 	help
 	  The Andes PLMT block holds memory-mapped mtime register
 	  associated with timer tick.
@@ -114,36 +108,21 @@ config AST_IBEX_TIMER
 
 config ATMEL_PIT_TIMER
 	bool "Atmel periodic interval timer support"
+	phases ppl spl
 	depends on TIMER
 	help
 	  Select this to enable a periodic interval timer for Atmel devices,
 	  it is designed to offer maximum accuracy and efficient management,
 	  even for systems with long response time.
 
-config SPL_ATMEL_PIT_TIMER
-	bool "Atmel periodic interval timer support in SPL"
-	depends on SPL_TIMER
-	help
-	  Select this to enable a periodic interval timer for Atmel devices,
-	  it is designed to offer maximum accuracy and efficient management,
-	  even for systems with long response time.
-	  Select this to be available in SPL.
-
 config ATMEL_TCB_TIMER
 	bool "Atmel timer counter support"
+	phases ppl spl
 	depends on TIMER
 	depends on ARCH_AT91
 	help
 	  Select this to enable the use of the timer counter as a monotonic
 	  counter.
-
-config SPL_ATMEL_TCB_TIMER
-	bool "Atmel timer counter support in SPL"
-	depends on SPL_TIMER
-	depends on ARCH_AT91
-	help
-	  Select this to enable the use of the timer counter as a monotonic
-	  counter in SPL.
 
 config CADENCE_TTC_TIMER
 	bool "Cadence TTC (Triple Timer Counter)"
