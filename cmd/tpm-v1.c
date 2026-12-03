@@ -33,8 +33,8 @@ static int do_tpm_startup(struct cmd_tbl *cmdtp, int flag, int argc,
 	} else if (!strcasecmp("TPM_ST_DEACTIVATED", argv[1])) {
 		mode = TPM_ST_DEACTIVATED;
 	} else {
-		printf("Couldn't recognize mode string: %s\n", argv[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Couldn't recognize mode string: %s\n",
+				argv[1]);
 	}
 
 	return report_return_code(tpm_startup(dev, mode));
@@ -103,10 +103,8 @@ static int do_tpm_nv_write_value(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_USAGE;
 	index = simple_strtoul(argv[1], NULL, 0);
 	data = parse_byte_string(argv[2], NULL, &count);
-	if (!data) {
-		printf("Couldn't parse byte string %s\n", argv[2]);
-		return CMD_RET_FAILURE;
-	}
+	if (!data)
+		return cmd_fail(0, "Couldn't parse byte string %s\n", argv[2]);
 
 	rc = tpm_nv_write_value(dev, index, data, count);
 	free(data);
@@ -128,10 +126,8 @@ static int do_tpm_extend(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc != 3)
 		return CMD_RET_USAGE;
 	index = simple_strtoul(argv[1], NULL, 0);
-	if (!parse_byte_string(argv[2], in_digest, NULL)) {
-		printf("Couldn't parse byte string %s\n", argv[2]);
-		return CMD_RET_FAILURE;
-	}
+	if (!parse_byte_string(argv[2], in_digest, NULL))
+		return cmd_fail(0, "Couldn't parse byte string %s\n", argv[2]);
 
 	rc = tpm_pcr_extend(dev, index, in_digest, sizeof(in_digest),
 			    out_digest, "cmd");
@@ -271,10 +267,8 @@ static int do_tpm_raw_transfer(struct cmd_tbl *cmdtp, int flag, int argc,
 	u32 rc;
 
 	command = parse_byte_string(argv[1], NULL, &count);
-	if (!command) {
-		printf("Couldn't parse byte string %s\n", argv[1]);
-		return CMD_RET_FAILURE;
-	}
+	if (!command)
+		return cmd_fail(0, "Couldn't parse byte string %s\n", argv[1]);
 
 	rc = get_tpm(&dev);
 	if (rc)
@@ -305,7 +299,7 @@ static int do_tpm_nv_define(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_USAGE;
 	size = type_string_get_space_size(argv[1]);
 	if (!size) {
-		printf("Couldn't parse arguments\n");
+		cmd_err("Couldn't parse arguments\n");
 		return CMD_RET_USAGE;
 	}
 	index = simple_strtoul(argv[2], NULL, 0);
@@ -333,14 +327,14 @@ static int do_tpm_nv_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	index = simple_strtoul(argv[2], NULL, 0);
 	data = type_string_alloc(argv[1], &count);
 	if (!data) {
-		printf("Couldn't parse arguments\n");
+		cmd_err("Couldn't parse arguments\n");
 		return CMD_RET_USAGE;
 	}
 
 	err = tpm_nv_read_value(dev, index, data, count);
 	if (!err) {
 		if (type_string_write_vars(argv[1], data, argv + 3)) {
-			printf("Couldn't write to variables\n");
+			cmd_err("Couldn't write to variables\n");
 			err = ~0;
 		}
 	}
@@ -368,11 +362,11 @@ static int do_tpm_nv_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	index = simple_strtoul(argv[2], NULL, 0);
 	data = type_string_alloc(argv[1], &count);
 	if (!data) {
-		printf("Couldn't parse arguments\n");
+		cmd_err("Couldn't parse arguments\n");
 		return CMD_RET_USAGE;
 	}
 	if (type_string_pack(argv[1], argv + 3, data)) {
-		printf("Couldn't parse arguments\n");
+		cmd_err("Couldn't parse arguments\n");
 		free(data);
 		return CMD_RET_USAGE;
 	}
@@ -430,7 +424,7 @@ static int do_tpm_load_key_by_sha1(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	err = tpm1_find_key_sha1(dev, usage_auth, parent_hash, &parent_handle);
 	if (err) {
-		printf("Could not find matching parent key (err = %d)\n", err);
+		cmd_err("Could not find matching parent key (err = %d)\n", err);
 		unmap_sysmem(key);
 		return CMD_RET_FAILURE;
 	}
@@ -555,7 +549,7 @@ static int do_tpm_flush(struct cmd_tbl *cmdtp, int flag, int argc,
 		type = TPM_RT_DAA_V1;
 
 	if (!type) {
-		printf("Resource type %s unknown.\n", argv[1]);
+		cmd_err("Resource type %s unknown.\n", argv[1]);
 		return -1;
 	}
 
@@ -570,7 +564,7 @@ static int do_tpm_flush(struct cmd_tbl *cmdtp, int flag, int argc,
 		err = tpm_get_capability(dev, TPM_CAP_HANDLE, type, buf,
 					 sizeof(buf));
 		if (err) {
-			printf("tpm_get_capability returned error %d.\n", err);
+			cmd_err("tpm_get_capability returned error %d.\n", err);
 			return -1;
 		}
 		res_count = get_unaligned_be16(buf);
@@ -581,7 +575,7 @@ static int do_tpm_flush(struct cmd_tbl *cmdtp, int flag, int argc,
 		u32 handle = simple_strtoul(argv[2], NULL, 0);
 
 		if (!handle) {
-			printf("Illegal resource handle %s\n", argv[2]);
+			cmd_err("Illegal resource handle %s\n", argv[2]);
 			return -1;
 		}
 		tpm1_flush_specific(dev, cpu_to_be32(handle), type);
@@ -632,7 +626,7 @@ static int do_tpm_list(struct cmd_tbl *cmdtp, int flag, int argc,
 		type = TPM_RT_DAA_V1;
 
 	if (!type) {
-		printf("Resource type %s unknown.\n", argv[1]);
+		cmd_err("Resource type %s unknown.\n", argv[1]);
 		return -1;
 	}
 
@@ -640,7 +634,7 @@ static int do_tpm_list(struct cmd_tbl *cmdtp, int flag, int argc,
 	err = tpm_get_capability(dev, TPM_CAP_HANDLE, type, buf,
 				 sizeof(buf));
 	if (err) {
-		printf("tpm_get_capability returned error %d.\n", err);
+		cmd_err("tpm_get_capability returned error %d.\n", err);
 		return -1;
 	}
 	res_count = get_unaligned_be16(buf);
