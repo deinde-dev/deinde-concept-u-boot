@@ -100,6 +100,7 @@ obj-$(CONFIG_ASN1_DECODER_LEGACY) += asn1_decoder.o
 obj-$(CONFIG_ZLIB) += zlib/
 obj-$(CONFIG_ZSTD) += zstd/
 obj-$(CONFIG_GZIP) += gunzip.o
+obj-$(CONFIG_STREAM_SINK) += stream_sink.o
 obj-$(CONFIG_LZO) += lzo/
 obj-$(CONFIG_LZMA) += lzma/
 obj-$(CONFIG_LZ4) += lz4_wrapper.o

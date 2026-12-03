@@ -72,6 +72,15 @@ void net_lwip_wol_receive(struct netif *netif, const u8 *packet, int len)
 	protocol = get_unaligned_be16(packet + 2 * ARP_HLEN);
 	packet += ETHER_HDR_SIZE;
 	len -= ETHER_HDR_SIZE;
+#if IS_ENABLED(CONFIG_NET_LWIP_VLAN)
+	if (protocol == PROT_VLAN) {
+		if (len < VLAN_HLEN)
+			return;
+		protocol = get_unaligned_be16(packet + 2);
+		packet += VLAN_HLEN;
+		len -= VLAN_HLEN;
+	}
+#endif
 
 	switch (protocol) {
 	case PROT_WOL:

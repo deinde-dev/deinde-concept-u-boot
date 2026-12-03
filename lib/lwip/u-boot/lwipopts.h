@@ -113,13 +113,13 @@
 
 #define IP_DEFAULT_TTL                  255
 
-#if defined(CONFIG_PROT_ICMP_LWIP)
+#if IS_ENABLED(CONFIG_PROT_ICMP_LWIP)
 #define LWIP_ICMP                       1
 #else
 #define LWIP_ICMP                       0
 #endif
 
-#if defined(CONFIG_PROT_RAW_LWIP)
+#if IS_ENABLED(CONFIG_PROT_RAW_LWIP)
 #define LWIP_RAW                        1
 #else
 #define LWIP_RAW			0
@@ -205,13 +205,13 @@
 	UBOOT_DHCP_TIMEOFFSET UBOOT_DHCP_PXE_CONFIG 67
 #endif /* defined(CONFIG_CMD_BOOTP) || defined(CONFIG_CMD_DHCP) */
 
-#define LWIP_AUTOIP                     0
+#define LWIP_AUTOIP                     IS_ENABLED(CONFIG_CMD_LINK_LOCAL)
 
 #define LWIP_SNMP                       0
 
 #define LWIP_IGMP                       0
 
-#if defined(CONFIG_PROT_DNS_LWIP)
+#if IS_ENABLED(CONFIG_PROT_DNS_LWIP)
 #define LWIP_DNS                        1
 #define DNS_TABLE_SIZE                  1
 #else
@@ -229,7 +229,7 @@
  * CONFIG_PROT_TCP_LWIP is not defined
  */
 #define TCP_MSS                         1460
-#if defined(CONFIG_PROT_TCP_LWIP)
+#if IS_ENABLED(CONFIG_PROT_TCP_LWIP)
 #define LWIP_TCP                        1
 #define TCP_WND                         CONFIG_LWIP_TCP_WND
 #define LWIP_WND_SCALE                  1
@@ -244,7 +244,12 @@
 
 #define LWIP_LISTEN_BACKLOG             0
 
+#ifdef CONFIG_NET_LWIP_VLAN
+#define ETHARP_SUPPORT_VLAN             1
+#define PBUF_LINK_HLEN                  18
+#else
 #define PBUF_LINK_HLEN                  14
+#endif
 #define PBUF_POOL_BUFSIZE               LWIP_MEM_ALIGN_SIZE(TCP_MSS + 40 + PBUF_LINK_HLEN)
 
 #define LWIP_HAVE_LOOPIF                0
