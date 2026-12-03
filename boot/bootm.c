@@ -1427,6 +1427,15 @@ int bootm_run_states(struct bootm_info *bmi, int states)
 			ret = CMD_RET_FAILURE;
 			goto err;
 		}
+		if (IS_ENABLED(CONFIG_EVENT)) {
+			struct event_boot_os_prep data = { .images = images };
+
+			ret = event_notify(EVT_BOOT_OS_PREP, &data, sizeof(data));
+			if (ret) {
+				ret = CMD_RET_FAILURE;
+				goto err;
+			}
+		}
 		ret = boot_fn(BOOTM_STATE_OS_PREP, bmi);
 	}
 

@@ -56,6 +56,30 @@ int fdt_root(void *fdt);
 int fdt_chosen(void *fdt);
 
 /**
+ * fdt_rng_seed_size() - Get the size of the seed which U-Boot provides itself
+ *
+ * With CONFIG_FDT_RNG_SEED, fdt_chosen() puts a seed read from the RNG into
+ * /chosen/rng-seed. Its size is set by the rng_seed_size environment variable,
+ * defaulting to 64 bytes.
+ *
+ * Return: size of the seed in bytes, or 0 if U-Boot does not provide one
+ */
+ulong fdt_rng_seed_size(void);
+
+/**
+ * fdt_get_rng_seed() - Obtain a seed for /chosen/rng-seed
+ *
+ * A board with its own source of entropy can provide the seed by handling
+ * EVT_RNG_SEED; otherwise it is read from the first RNG device. The size of
+ * the seed read from the RNG can be set with the rng_seed_size environment
+ * variable and defaults to 64 bytes.
+ *
+ * @buf: Returns the seed, or an empty buffer if none is available
+ * Return: 0 if OK (even with no seed), -ve on error
+ */
+int fdt_get_rng_seed(struct abuf *buf);
+
+/**
  * fdt_initrd() - add initrd information to the FDT before booting the OS
  *
  * @fdt: Pointer to FDT in memory

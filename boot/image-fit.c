@@ -864,6 +864,14 @@ int fit_image_cipher_get_algo(const void *fit, int noffset, char **algo)
 	return 0;
 }
 
+bool fit_image_is_os_request(const void *fit, int noffset)
+{
+	const char *compat = fdt_getprop(fit, noffset, "compatible", NULL);
+
+	return compat && !strncmp(compat, FIT_OS_REQ_PREFIX,
+				  strlen(FIT_OS_REQ_PREFIX));
+}
+
 ulong fit_get_end(const void *fit)
 {
 	return map_to_sysmem((void *)(fit + fdt_totalsize(fit)));

@@ -212,6 +212,14 @@ enum event_t {
 	EVT_BOOT_OS_ADDR,
 
 	/**
+	 * @EVT_BOOT_OS_PREP:
+	 * Triggered before bootm prepares to start the OS, once it is known
+	 * whether a devicetree is passed to it. A handler can return an error
+	 * to stop the boot
+	 */
+	EVT_BOOT_OS_PREP,
+
+	/**
 	 * @EVT_BOOTM_FINAL:
 	 * Triggered after any required device-removals are complete, bootstage
 	 * report is shown, etc. and before any machine-specific poking, such as
@@ -311,6 +319,18 @@ union event_data {
 		ulong addr;
 		ulong size;
 	} os_load;
+
+	/**
+	 * struct event_boot_os_prep - OS about to be prepared
+	 *
+	 * This is used for EVT_BOOT_OS_PREP
+	 *
+	 * @images: Images being booted, with ft_len giving the size of the
+	 *	devicetree passed to the OS, or 0 if there is none
+	 */
+	struct event_boot_os_prep {
+		const struct bootm_headers *images;
+	} boot_os_prep;
 
 	/**
 	 * struct event_ft_fixup_f - FDT fixup before relocation

@@ -8,168 +8,281 @@
 
 #define LOG_CATEGORY LOGC_BOOT
 
+#include <abuf.h>
 #include <dm.h>
 #include <event.h>
+#include <fdt_support.h>
 #include <image.h>
 #include <malloc.h>
 #include <rng.h>
 #include <dm/ofnode.h>
 #include <linux/libfdt.h>
 
-#define VBE_PREFIX		"vbe,"
-#define VBE_PREFIX_LEN		(sizeof(VBE_PREFIX) - 1)
-#define VBE_ERR_STR_LEN		128
+#define VBE_MSG_LEN		80
 #define VBE_MAX_RAND_SIZE	256
 
-struct vbe_result {
-	int errnum;
-	char err_str[VBE_ERR_STR_LEN];
-};
-
-typedef int (*vbe_req_func)(ofnode node, struct vbe_result *result);
+/**
+ * typedef vbe_req_func - Handle a request
+ *
+ * @fit: FIT holding the request
+ * @node: Offset of the request node
+ * @chosen: /chosen node of the devicetree to pass to the OS
+ * @msg: Returns a message saying why the request cannot be handled
+ * Return: 0 if OK, -ve if the request cannot be handled
+ */
+typedef int (*vbe_req_func)(const void *fit, int node, ofnode chosen,
+			    char *msg);
 
 /**
- * handle_random_req() - Provide random data for a request
+ * write_random() - Write random data to a property of /chosen
  *
- * @node: Request node in /chosen
- * @default_size: Number of bytes to provide if the request has no vbe,size
- *	property, or 0 if it must have one
- * @prop: Property of /chosen to hold the data, or NULL to put it in a 'data'
- *	property of the request node
- * @result: Returns an error message, on failure
+ * This replaces any existing value, which is not fresh
+ *
+ * @chosen: /chosen node
+ * @prop: Property to write
+ * @size: Number of bytes of random data to write
+ * @msg: Returns a message saying why the data cannot be provided
  * Return: 0 if OK, -ve on error
  */
-static int handle_random_req(ofnode node, int default_size, const char *prop,
-			     struct vbe_result *result)
+static int write_random(ofnode chosen, const char *prop, uint size, char *msg)
 {
-	char buf[VBE_MAX_RAND_SIZE];
 	struct udevice *dev;
-	u32 size;
+	void *buf;
 	int ret;
 
-	if (!IS_ENABLED(CONFIG_DM_RNG))
-		return -ENOTSUPP;
-
-	if (ofnode_read_u32(node, "vbe,size", &size)) {
-		if (!default_size) {
-			snprintf(result->err_str, VBE_ERR_STR_LEN,
-				 "Missing vbe,size property");
-			return log_msg_ret("byt", -EINVAL);
-		}
-		size = default_size;
-	}
-	if (size > VBE_MAX_RAND_SIZE) {
-		snprintf(result->err_str, VBE_ERR_STR_LEN,
-			 "vbe,size %#x exceeds max size %#x", size,
-			 VBE_MAX_RAND_SIZE);
-		return log_msg_ret("siz", -E2BIG);
+	if (!IS_ENABLED(CONFIG_DM_RNG)) {
+		snprintf(msg, VBE_MSG_LEN, "no random-number generator");
+		return -ENODEV;
 	}
 	ret = uclass_first_device_err(UCLASS_RNG, &dev);
 	if (ret) {
-		snprintf(result->err_str, VBE_ERR_STR_LEN,
-			 "Cannot find random-number device (err=%d)", ret);
-		return log_msg_ret("wr", ret);
+		snprintf(msg, VBE_MSG_LEN,
+			 "no random-number generator (err=%d)", ret);
+		return log_msg_ret("dev", ret);
+	}
+	buf = malloc(size);
+	if (!buf) {
+		snprintf(msg, VBE_MSG_LEN, "out of memory");
+		return -ENOMEM;
 	}
 	ret = dm_rng_read(dev, buf, size);
 	if (ret) {
-		snprintf(result->err_str, VBE_ERR_STR_LEN,
-			 "Failed to read random-number device (err=%d)", ret);
-		return log_msg_ret("rd", ret);
+		snprintf(msg, VBE_MSG_LEN,
+			 "cannot read random-number generator (err=%d)", ret);
+	} else {
+		ret = ofnode_write_prop(chosen, prop, buf, size, true);
+		if (ret)
+			snprintf(msg, VBE_MSG_LEN, "cannot write %s (err=%d)",
+				 prop, ret);
 	}
-	/*
-	 * In a flat tree this moves the request node, but it is not used after
-	 * a successful write
-	 */
-	if (prop)
-		ret = ofnode_write_prop(ofnode_get_parent(node), prop, buf,
-					size, true);
-	else
-		ret = ofnode_write_prop(node, "data", buf, size, true);
+	free(buf);
+
+	return ret;
+}
+
+/* the OS reads its seeds from the standard properties of /chosen */
+static int vbe_req_aslr_rand(const void *fit, int node, ofnode chosen,
+			     char *msg)
+{
+	const fdt32_t *val;
+	int len;
+
+	/* kaslr-seed is always 64 bits */
+	val = fdt_getprop(fit, node, "vbe,size", &len);
+	if (val && (len != sizeof(*val) || fdt32_to_cpu(*val) != sizeof(u64))) {
+		snprintf(msg, VBE_MSG_LEN, "vbe,size must be %zu",
+			 sizeof(u64));
+		return -EINVAL;
+	}
+
+	return write_random(chosen, "kaslr-seed", sizeof(u64), msg);
+}
+
+static int vbe_req_random_seed(const void *fit, int node, ofnode chosen,
+			       char *msg)
+{
+	const fdt32_t *val;
+	u32 size;
+	int len;
+
+	val = fdt_getprop(fit, node, "vbe,size", &len);
+	size = val && len == sizeof(*val) ? fdt32_to_cpu(*val) : 0;
+	if (!size) {
+		snprintf(msg, VBE_MSG_LEN, "vbe,size must be at least 1");
+		return -EINVAL;
+	}
+	if (size > VBE_MAX_RAND_SIZE) {
+		snprintf(msg, VBE_MSG_LEN, "vbe,size %u exceeds maximum %u",
+			 size, VBE_MAX_RAND_SIZE);
+		return -E2BIG;
+	}
+
+	/* vbe,size is a minimum, so keep a longer seed that U-Boot provides */
+	size = max_t(ulong, size, fdt_rng_seed_size());
+
+	return write_random(chosen, "rng-seed", size, msg);
+}
+
+static const struct {
+	const char *compat;
+	vbe_req_func func;
+	const char *prop;
+} vbe_reqs[] = {
+	/* random data for the OS's address-space-layout randomisation */
+	{ "vbe,aslr-rand", vbe_req_aslr_rand, "kaslr-seed" },
+
+	/* random data to seed the OS's random-number generator */
+	{ "vbe,random-seed", vbe_req_random_seed, "rng-seed" },
+
+	/* older name for vbe,random-seed */
+	{ "vbe,random-rand", vbe_req_random_seed, "rng-seed" },
+};
+
+/**
+ * find_handler() - Find the handler for a request
+ *
+ * @fit: FIT holding the request
+ * @node: Offset of the request node
+ * Return: handler, or NULL if the request is not supported
+ */
+static vbe_req_func find_handler(const void *fit, int node)
+{
+	const char *compat = fdt_getprop(fit, node, "compatible", NULL);
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(vbe_reqs); i++) {
+		if (!strcmp(vbe_reqs[i].compat, compat))
+			return vbe_reqs[i].func;
+	}
+
+	return NULL;
+}
+
+/**
+ * drop_stale() - Deal with the value which a skipped request would replace
+ *
+ * A value which came with the devicetree is not fresh, so it must not reach
+ * the OS when the request which would have replaced it is skipped. It cannot
+ * be told apart from one which U-Boot wrote, so provide what U-Boot does
+ * without the request: a fresh seed if it has one, else nothing.
+ *
+ * @chosen: /chosen node of the devicetree to pass to the OS
+ * @func: Handler for the request
+ */
+static void drop_stale(ofnode chosen, vbe_req_func func)
+{
+	char msg[VBE_MSG_LEN];
+	const char *prop = NULL;
+	struct abuf buf;
+	int ret = -ENOENT;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(vbe_reqs) && !prop; i++) {
+		if (vbe_reqs[i].func == func)
+			prop = vbe_reqs[i].prop;
+	}
+	if (func == vbe_req_aslr_rand) {
+		ret = write_random(chosen, prop, sizeof(u64), msg);
+	} else if (IS_ENABLED(CONFIG_FDT_RNG_SEED) &&
+		   !fdt_get_rng_seed(&buf) && abuf_size(&buf)) {
+		/* use the same source as fdt_chosen(), e.g. the board's own */
+		ret = ofnode_write_prop(chosen, prop, abuf_data(&buf),
+					abuf_size(&buf), true);
+		abuf_uninit(&buf);
+	}
+
+	/* the delete fails if there is no such property */
 	if (ret)
-		return log_msg_ret("wr", -EINVAL);
+		ofnode_delete_prop(chosen, prop);
+}
+
+/**
+ * count_nodes() - Count the nodes which make a request
+ *
+ * The specification allows at most one node for each request, treating
+ * vbe,random-rand as vbe,random-seed, so nodes with the same handler make the
+ * same request
+ *
+ * @fit: FIT holding the OS image
+ * @image: Offset of the OS image node
+ * @node: Offset of a node which makes the request
+ * @func: Handler for the request
+ * @requiredp: Set to true if any of the nodes has vbe,required, else left
+ *	unchanged
+ * @firstp: Returns true if @node is the first node to make the request
+ * Return: number of nodes which make the request
+ */
+static int count_nodes(const void *fit, int image, int node, vbe_req_func func,
+		       bool *requiredp, bool *firstp)
+{
+	int other, count = 0;
+
+	*firstp = true;
+	fdt_for_each_subnode(other, fit, image) {
+		if (!fit_image_is_os_request(fit, other) ||
+		    find_handler(fit, other) != func)
+			continue;
+		count++;
+		if (other < node)
+			*firstp = false;
+		if (fdt_getprop(fit, other, "vbe,required", NULL))
+			*requiredp = true;
+	}
+
+	return count;
+}
+
+/**
+ * cannot_handle() - Deal with a request which cannot be handled
+ *
+ * A required request stops the boot. Otherwise the request is skipped.
+ *
+ * @name: Name of the request node
+ * @required: true if the request is required
+ * @msg: Message saying why the request cannot be handled
+ * @err: Error number, -ve
+ * Return: @err if the request is required, else 0
+ */
+static int cannot_handle(const char *name, bool required, const char *msg,
+			 int err)
+{
+	if (required) {
+		log_err("Cannot handle required OS request '%s': %s\n", name,
+			msg);
+		return err;
+	}
+	log_warning("Skipping OS request '%s': %s\n", name, msg);
 
 	return 0;
 }
 
-/* the OS already reads its seeds from these standard properties of /chosen */
-static int vbe_req_random_seed(ofnode node, struct vbe_result *result)
+/**
+ * get_os_image() - Get the OS image which can hold requests
+ *
+ * @images: Images being booted
+ * @fitp: Returns the FIT holding the OS image
+ * Return: offset of the OS image node, -ENOENT if there is no OS image which
+ *	can hold requests, -EINVAL if the OS image offset is not valid
+ */
+static int get_os_image(const struct bootm_headers *images, const void **fitp)
 {
-	return handle_random_req(node, 0, "rng-seed", result);
-}
+	const void *fit;
+	u8 type;
 
-static int vbe_req_aslr_move(ofnode node, struct vbe_result *result)
-{
-	return -ENOTSUPP;
-}
+	if (!images || !images->fit_hdr_os)
+		return -ENOENT;
+	fit = images->fit_hdr_os;
+	log_debug("fit=%p, noffset=%d\n", fit, images->fit_noffset_os);
+	if (images->fit_noffset_os < 0)
+		return log_msg_ret("img", -EINVAL);
 
-static int vbe_req_aslr_rand(ofnode node, struct vbe_result *result)
-{
-	u32 size;
+	/* only a kernel can make requests */
+	if (fit_image_get_type(fit, images->fit_noffset_os, &type) ||
+	    (type != IH_TYPE_KERNEL && type != IH_TYPE_KERNEL_NOLOAD))
+		return -ENOENT;
+	*fitp = fit;
 
-	/* kaslr-seed is always 64 bits */
-	if (!ofnode_read_u32(node, "vbe,size", &size) && size != sizeof(u64)) {
-		snprintf(result->err_str, VBE_ERR_STR_LEN,
-			 "vbe,size %#x must be %#zx", size, sizeof(u64));
-		return log_msg_ret("asl", -EINVAL);
-	}
-
-	return handle_random_req(node, sizeof(u64), "kaslr-seed", result);
-}
-
-static int vbe_req_efi_runtime_rand(ofnode node, struct vbe_result *result)
-{
-	return handle_random_req(node, 4, NULL, result);
-}
-
-static struct vbe_req {
-	const char *compat;
-	vbe_req_func func;
-} vbe_reqs[] = {
-	/* address space layout randomization - move the OS in memory */
-	{ "aslr-move", vbe_req_aslr_move },
-
-	/* provide random data for address space layout randomization */
-	{ "aslr-rand", vbe_req_aslr_rand },
-
-	/* provide random data for EFI-runtime-services address */
-	{ "efi-runtime-rand", vbe_req_efi_runtime_rand },
-
-	/* generate random data bytes to seed the OS's rand generator */
-	{ "random-seed", vbe_req_random_seed },
-
-	/* old name for random-seed */
-	{ "random-rand", vbe_req_random_seed },
-
-};
-
-static int vbe_process_request(ofnode node, struct vbe_result *result)
-{
-	const char *compat, *req_name;
-	int i;
-
-	compat = ofnode_read_string(node, "compatible");
-	if (!compat)
-		return 0;
-
-	if (strlen(compat) <= VBE_PREFIX_LEN ||
-	    strncmp(compat, VBE_PREFIX, VBE_PREFIX_LEN))
-		return -EINVAL;
-
-	req_name = compat + VBE_PREFIX_LEN; /* drop "vbe," prefix */
-	for (i = 0; i < ARRAY_SIZE(vbe_reqs); i++) {
-		if (!strcmp(vbe_reqs[i].compat, req_name)) {
-			int ret;
-
-			ret = vbe_reqs[i].func(node, result);
-			if (ret)
-				return log_msg_ret("req", ret);
-			return 0;
-		}
-	}
-	snprintf(result->err_str, VBE_ERR_STR_LEN, "Unknown request: %s",
-		 req_name);
-
-	return -ENOTSUPP;
+	return images->fit_noffset_os;
 }
 
 /**
@@ -184,21 +297,18 @@ static int vbe_process_request(ofnode node, struct vbe_result *result)
 static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 {
 	const struct event_ft_fixup *fixup = &event->data.ft_fixup;
-	const struct bootm_headers *images = fixup->images;
 	const void *fit;
-	ofnode dest_parent;
-	int node;
-
-	if (!images || !images->fit_hdr_os)
-		return 0;
+	ofnode chosen;
+	int image, node;
 
 	/* Get the image node with requests in it */
-	fit = images->fit_hdr_os;
-	log_debug("fit=%p, noffset=%d\n", fit, images->fit_noffset_os);
-	if (images->fit_noffset_os < 0)
-		return log_msg_ret("img", -EINVAL);
-	dest_parent = oftree_path(fixup->tree, "/chosen");
-	if (!ofnode_valid(dest_parent))
+	image = get_os_image(fixup->images, &fit);
+	if (image == -ENOENT)
+		return 0;
+	if (image < 0)
+		return log_msg_ret("img", image);
+	chosen = oftree_path(fixup->tree, "/chosen");
+	if (!ofnode_valid(chosen))
 		return log_msg_ret("dst", -EINVAL);
 
 	/*
@@ -206,57 +316,122 @@ static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 	 * control devicetree is live, and the node is known only by its flat
 	 * offset, so read it with libfdt
 	 */
-	fdt_for_each_subnode(node, fit, images->fit_noffset_os) {
+	fdt_for_each_subnode(node, fit, image) {
 		const char *name = fdt_get_name(fit, node, NULL);
-		struct vbe_result result;
-		ofnode dest;
+		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
+		char msg[VBE_MSG_LEN];
+		bool skipped = false;
+		vbe_req_func func;
+		bool first;
 		int ret;
 
-		log_debug("copy subnode: %s\n", name);
-		ret = ofnode_add_subnode(dest_parent, name, &dest);
-		if (ret && ret != -EEXIST)
-			return log_msg_ret("add", ret);
-		ret = ofnode_copy_props_from_fdt(dest, fit, node);
-		if (ret)
-			return log_msg_ret("cp", ret);
-
-		*result.err_str = '\0';
-		ret = vbe_process_request(dest, &result);
-		if (ret) {
-			result.errnum = ret;
-			log_warning("Failed to process VBE request %s (err=%d)\n",
-				    ofnode_get_name(dest), ret);
-			if (*result.err_str) {
-				char *msg = strdup(result.err_str);
-
-				if (!msg)
-					return log_msg_ret("msg", -ENOMEM);
-				ret = ofnode_write_string(dest, "vbe,error",
-							  msg);
-				if (ret) {
-					free(msg);
-					return log_msg_ret("str", -ENOMEM);
-				}
-			}
-			if (result.errnum) {
-				ret = ofnode_write_u32(dest, "vbe,errnum",
-						       result.errnum);
-				if (ret)
-					return log_msg_ret("num", -ENOMEM);
-				if (result.errnum != -ENOTSUPP)
-					return log_msg_ret("pro",
-							   result.errnum);
-				if (result.errnum == -ENOTSUPP &&
-				    ofnode_read_bool(dest, "vbe,required")) {
-					log_err("Cannot handle required request: %s\n",
-						ofnode_get_name(dest));
-					return log_msg_ret("req",
-							   result.errnum);
-				}
+		if (!fit_image_is_os_request(fit, node))
+			continue;
+		func = find_handler(fit, node);
+		if (!func) {
+			ret = cannot_handle(name, required, "unsupported",
+					    -EOPNOTSUPP);
+		} else if (count_nodes(fit, image, node, func,
+				       &required, &first) > 1) {
+			/* report a duplicate request once, at its first node */
+			ret = first ? cannot_handle(name, required,
+						    "duplicate request",
+						    -EINVAL) : 0;
+			skipped = true;
+		} else {
+			ret = func(fit, node, chosen, msg);
+			if (ret) {
+				ret = cannot_handle(name, required, msg, ret);
+				skipped = true;
 			}
 		}
+		if (ret)
+			return log_msg_ret("req", ret);
+		if (skipped)
+			drop_stale(chosen, func);
 	}
 
 	return 0;
 }
 EVENT_SPY_FULL(EVT_FT_FIXUP, bootmeth_vbe_ft_fixup);
+
+/**
+ * check_unhandled() - Deal with requests which a boot path cannot handle
+ *
+ * @images: Images being booted
+ * @msg: Message saying why the requests cannot be handled
+ * @skip_random: true to ignore the optional requests for random data, since
+ *	the OS obtains it another way
+ * Return: 0 if OK, -ENOENT if a required request cannot be handled
+ */
+static int check_unhandled(const struct bootm_headers *images, const char *msg,
+			   bool skip_random)
+{
+	const void *fit;
+	int image, node;
+
+	image = get_os_image(images, &fit);
+	if (image == -ENOENT)
+		return 0;
+	if (image < 0)
+		return log_msg_ret("img", image);
+
+	fdt_for_each_subnode(node, fit, image) {
+		const char *name = fdt_get_name(fit, node, NULL);
+		bool required = !!fdt_getprop(fit, node, "vbe,required", NULL);
+		vbe_req_func func;
+		int ret;
+
+		if (!fit_image_is_os_request(fit, node))
+			continue;
+		func = find_handler(fit, node);
+
+		/* every request which U-Boot supports is for random data */
+		if (func && skip_random && !required) {
+			log_debug("Ignoring OS request '%s'\n", name);
+			continue;
+		}
+		ret = cannot_handle(name, required, func ? msg : "unsupported",
+				    -ENOENT);
+		if (ret)
+			return log_msg_ret("req", ret);
+	}
+
+	return 0;
+}
+
+/**
+ * vbe_req_os_prep() - Check the OS requests before the OS is prepared
+ *
+ * The requests are answered in the devicetree fixup, so when no devicetree is
+ * passed to the OS, none of them can be handled. The fixup does not handle
+ * them for an EFI application either, but when U-Boot provides
+ * EFI_RNG_PROTOCOL the OS obtains random data through that, so the optional
+ * requests for random data are ignored. This stops the boot if any request
+ * which cannot be handled is required and warns about the others.
+ *
+ * @ctx: Context for event
+ * @event: Event to process
+ * Return: 0 if OK, -ENOENT if a required request cannot be handled
+ */
+static int vbe_req_os_prep(void *ctx, struct event *event)
+{
+	const struct bootm_headers *images = event->data.boot_os_prep.images;
+	struct udevice *dev;
+	bool have_rng;
+
+	if (images->os.os == IH_OS_EFI) {
+		have_rng = IS_ENABLED(CONFIG_EFI_RNG_PROTOCOL) &&
+			!uclass_first_device_err(UCLASS_RNG, &dev);
+
+		return check_unhandled(images,
+				       "not handled for an EFI application",
+				       have_rng);
+	}
+	if (images->ft_len)
+		return 0;
+
+	return check_unhandled(images, "no devicetree is passed to the OS",
+			       false);
+}
+EVENT_SPY_FULL(EVT_BOOT_OS_PREP, vbe_req_os_prep);

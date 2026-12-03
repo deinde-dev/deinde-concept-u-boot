@@ -336,18 +336,15 @@ __weak const char *board_fdt_chosen_bootargs(const struct fdt_property *fdt_ba)
 	return env_get("bootargs");
 }
 
-/**
- * get_rng_seed() - Obtain a seed for /chosen/rng-seed
- *
- * A board with its own source of entropy can provide the seed by handling
- * EVT_RNG_SEED; otherwise it is read from the first RNG device. The size of
- * the seed read from the RNG can be set with the rng_seed_size environment
- * variable and defaults to 64 bytes.
- *
- * @buf: Returns the seed, or an empty buffer if none is available
- * Return: 0 if OK (even with no seed), -ve on error
- */
-static int get_rng_seed(struct abuf *buf)
+ulong fdt_rng_seed_size(void)
+{
+	if (!IS_ENABLED(CONFIG_FDT_RNG_SEED) || !IS_ENABLED(CONFIG_DM_RNG))
+		return 0;
+
+	return env_get_ulong("rng_seed_size", 10, 64);
+}
+
+int fdt_get_rng_seed(struct abuf *buf)
 {
 	struct event_rng_seed evt = { .buf = buf };
 	struct udevice *dev;
@@ -362,7 +359,7 @@ static int get_rng_seed(struct abuf *buf)
 	if (abuf_size(buf) || !IS_ENABLED(CONFIG_DM_RNG))
 		return 0;
 
-	len = env_get_ulong("rng_seed_size", 10, 64);
+	len = fdt_rng_seed_size();
 	if (len < 64) {
 		/*
 		 * rng_seed_size should be at least 32 bytes for Linux 5.19+,
@@ -423,7 +420,7 @@ int fdt_chosen(void *fdt)
 	    !IS_ENABLED(CONFIG_ARMV8_SEC_FIRMWARE_SUPPORT))
 		fdt_kaslrseed(fdt, false);
 
-	if (IS_ENABLED(CONFIG_FDT_RNG_SEED) && !get_rng_seed(&buf) &&
+	if (IS_ENABLED(CONFIG_FDT_RNG_SEED) && !fdt_get_rng_seed(&buf) &&
 	    abuf_size(&buf)) {
 		err = fdt_setprop(fdt, nodeoffset, "rng-seed",
 				  abuf_data(&buf), abuf_size(&buf));

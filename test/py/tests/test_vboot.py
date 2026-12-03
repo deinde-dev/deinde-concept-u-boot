@@ -905,6 +905,81 @@ def test_vboot_ext_data_bounds(ubman):
         ubman.restart_uboot()
 
 
+@pytest.mark.boardspec('sandbox')
+@pytest.mark.buildconfigspec('fit_signature')
+@pytest.mark.requiredtool('dtc')
+@pytest.mark.requiredtool('fdtput')
+@pytest.mark.requiredtool('openssl')
+def test_vboot_os_request(ubman):
+    """Test that a configuration signature covers the OS-request nodes
+
+    The properties of an OS request, such as vbe,required, change what the
+    bootloader does, so changing them must break the signature. Sub-nodes which
+    are not OS requests are not covered.
+
+    This only uses the host tools, so U-Boot itself is not run.
+    """
+    def sign_fit():
+        """Build the FIT and sign it, writing the public key into the dtb"""
+        make_fit('sign-configs-os-request.its', ubman, mkimage, dtc_args,
+                 datadir, fit)
+        utils.run_and_log(ubman, [mkimage, '-F', '-k', tmpdir, '-K', dtb,
+                                  '-r', fit])
+
+    def check(desc, cmd, ok):
+        """Change the signed FIT and check whether it still verifies
+
+        Args:
+            desc (str): Description of the change
+            cmd (str): fdtput arguments to make the change, after the filename
+            ok (bool): True if the FIT should still verify
+        """
+        ubman.log.action('OS request: %s' % desc)
+        sign_fit()
+        utils.run_and_log(ubman, 'fdtput %s %s' % (fit, cmd))
+        if ok:
+            utils.run_and_log(ubman, [fit_check_sign, '-f', fit, '-k', dtb])
+        else:
+            utils.run_and_log_expect_exception(
+                ubman, [fit_check_sign, '-f', fit, '-k', dtb],
+                1, 'Failed to verify required signature')
+
+    tmpdir = os.path.join(ubman.config.result_dir, 'os-request') + '/'
+    if not os.path.exists(tmpdir):
+        os.mkdir(tmpdir)
+    datadir = ubman.config.source_dir + '/test/py/tests/vboot/'
+    fit = '%stest.fit' % tmpdir
+    mkimage = ubman.config.build_dir + '/tools/mkimage'
+    fit_check_sign = ubman.config.build_dir + '/tools/fit_check_sign'
+    dtc_args = '-I dts -O dtb -i %s' % tmpdir
+    dtb = '%ssandbox-u-boot.dtb' % tmpdir
+
+    utils.run_and_log(ubman, 'openssl genpkey -algorithm RSA -out %sdev.key '
+                      '-pkeyopt rsa_keygen_bits:2048' % tmpdir)
+    utils.run_and_log(ubman, 'openssl req -batch -new -x509 -key %sdev.key '
+                      '-out %sdev.crt' % (tmpdir, tmpdir))
+    with open('%stest-kernel.bin' % tmpdir, 'wb') as fd:
+        fd.write(500 * b'\0')
+    dtc('sandbox-kernel.dts', ubman, dtc_args, datadir, tmpdir, dtb)
+    dtc('sandbox-u-boot.dts', ubman, dtc_args, datadir, tmpdir, dtb)
+
+    sign_fit()
+    utils.run_and_log(ubman, [fit_check_sign, '-f', fit, '-k', dtb])
+    hashed = utils.run_and_log(
+        ubman, ['fdtget', '-t', 's', fit, '/configurations/conf-1/signature',
+                'hashed-nodes']).split()
+    assert '/images/kernel/seed' in hashed
+    assert '/images/kernel/aslr' in hashed
+    assert '/images/kernel/notes' not in hashed
+
+    seed = '/images/kernel/seed'
+    check('drop vbe,required', '-d %s vbe,required' % seed, False)
+    check('drop compatible', '-d %s compatible' % seed, False)
+    check('zero vbe,size', '-t x %s vbe,size 0' % seed, False)
+    check('add vbe,size', '-t x /images/kernel/aslr vbe,size 4', False)
+    check('change a non-request node',
+          '-t s /images/kernel/notes text other', True)
+
 TESTDATA_IN = [
     ['sha1-basic', 'sha1', '-rsa2048', '', None, False],
     ['sha1-pad', 'sha1', '-rsa2048', '', '-E -p 0x10000', False],

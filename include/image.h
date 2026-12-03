@@ -1358,6 +1358,9 @@ int booti_check(ulong image, ulong size, ulong *relocated_addr, ulong *sizep);
 #define FIT_IV_PROP		"iv"
 #define FIT_DATA_SIZE_UNCIPHERED_PROP	"data-size-unciphered"
 
+/* OS-request node, identified by its compatible string */
+#define FIT_OS_REQ_PREFIX	"vbe,"
+
 /* dm-verity node */
 #define FIT_VERITY_NODENAME	"dm-verity"
 #define FIT_VERITY_ALGO_PROP	"algo"
@@ -1654,6 +1657,19 @@ int fit_get_data_conf_prop(const void *fit, const char *prop_name,
 int fit_image_hash_get_algo(const void *fit, int noffset, const char **algo);
 int fit_image_hash_get_value(const void *fit, int noffset, uint8_t **value,
 				int *value_len);
+
+/**
+ * fit_image_is_os_request() - Check whether an image sub-node is an OS request
+ *
+ * An OS request asks the bootloader to provide information, such as a random
+ * seed, to the OS. It is identified by a compatible string starting with
+ * "vbe,". See the Flat Image Tree specification.
+ *
+ * @fit: Pointer to the FIT
+ * @noffset: Offset of the sub-node to check
+ * Return: true if the node is an OS request, false if not
+ */
+bool fit_image_is_os_request(const void *fit, int noffset);
 
 int fit_set_timestamp(void *fit, int noffset, time_t timestamp);
 
