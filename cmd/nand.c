@@ -62,22 +62,18 @@ static int nand_biterror(struct mtd_info *mtd, ulong off, int bit)
 	int pages_per_blk = mtd->erasesize / mtd->writesize;
 	struct erase_info einfo;
 
-	if (pages_per_blk > MAX_NUM_PAGES) {
-		printf("Too many pages in one erase block\n");
-		return 1;
-	}
+	if (pages_per_blk > MAX_NUM_PAGES)
+		return cmd_fail(0, "Too many pages in one erase block\n");
 
-	if (bit < 0 || bit > 7) {
-		printf("bit position 0 to 7 is allowed\n");
-		return 1;
-	}
+	if (bit < 0 || bit > 7)
+		return cmd_fail(0, "bit position 0 to 7 is allowed\n");
 
 	/* Allocate memory */
 	memset(datbuf, 0, sizeof(datbuf));
 	for (page = 0; page < pages_per_blk ; page++) {
 		datbuf[page] = malloc(mtd->writesize + mtd->oobsize);
 		if (!datbuf[page]) {
-			printf("No memory for page buffer\n");
+			cmd_err("No memory for page buffer\n");
 			ret = -ENOMEM;
 			goto free_memory;
 		}
@@ -99,8 +95,8 @@ static int nand_biterror(struct mtd_info *mtd, ulong off, int bit)
 		ops.mode = MTD_OPS_RAW;
 		ret = mtd_read_oob(mtd, addr, &ops);
 		if (ret < 0) {
-			printf("Error (%d) reading page %08lx\n",
-			       ret, block_off);
+			cmd_err("Error (%d) reading page %08lx\n",
+				ret, block_off);
 			ret = 1;
 			goto free_memory;
 		}
@@ -115,8 +111,8 @@ static int nand_biterror(struct mtd_info *mtd, ulong off, int bit)
 	einfo.len = mtd->erasesize;
 	ret = mtd_erase(mtd, &einfo);
 	if (ret < 0) {
-		printf("Error (%d) nand_erase_nand page %08llx\n",
-		       ret, einfo.addr);
+		cmd_err("Error (%d) nand_erase_nand page %08llx\n",
+			ret, einfo.addr);
 		ret = 1;
 		goto free_memory;
 	}
@@ -145,7 +141,7 @@ static int nand_biterror(struct mtd_info *mtd, ulong off, int bit)
 		ops.mode = MTD_OPS_RAW;
 		ret = mtd_write_oob(mtd, addr, &ops);
 		if (ret < 0) {
-			printf("Error (%d) write page %08lx\n", ret, block_off);
+			cmd_err("Error (%d) write page %08lx\n", ret, block_off);
 			ret = 1;
 			goto free_memory;
 		}
@@ -174,14 +170,12 @@ static int nand_dump(struct mtd_info *mtd, ulong off, int only_oob,
 	last = off;
 
 	datbuf = memalign(ARCH_DMA_MINALIGN, mtd->writesize);
-	if (!datbuf) {
-		puts("No memory for page buffer\n");
-		return 1;
-	}
+	if (!datbuf)
+		return cmd_fail(0, "No memory for page buffer\n");
 
 	oobbuf = memalign(ARCH_DMA_MINALIGN, mtd->oobsize);
 	if (!oobbuf) {
-		puts("No memory for page buffer\n");
+		cmd_err("No memory for page buffer\n");
 		ret = 1;
 		goto free_dat;
 	}
@@ -199,8 +193,8 @@ static int nand_dump(struct mtd_info *mtd, ulong off, int only_oob,
 		ops.mode = MTD_OPS_RAW;
 	i = mtd_read_oob(mtd, addr, &ops);
 	if (i < 0 && i != -EUCLEAN) {
-		printf("Error reading page at offset %08lx, %d uncorrectable, dumping raw data\n",
-		       off, i);
+		cmd_err("Error reading page at offset %08lx, %d uncorrectable, dumping raw data\n",
+			off, i);
 		ret = 1;
 	}
 	printf("\nPage at offset %08lx dump:\n", off);
@@ -233,10 +227,8 @@ static int nand_watch_bf(struct mtd_info *mtd, ulong off, ulong size, bool quiet
 	int ret;
 
 	buf = memalign(ARCH_DMA_MINALIGN, mtd->writesize);
-	if (!buf) {
-		puts("No memory for page buffer\n");
-		return 1;
-	}
+	if (!buf)
+		return cmd_fail(0, "No memory for page buffer\n");
 
 	first_page = off / mtd->writesize;
 	pages = size / mtd->writesize;
@@ -496,7 +488,7 @@ static int raw_access(struct mtd_info *mtd, void *buf, loff_t off,
 		}
 
 		if (ret) {
-			printf("%s: error at offset %llx, ret %d\n",
+			cmd_err("%s: error at offset %llx, ret %d\n",
 				__func__, (long long)off, ret);
 			break;
 		}
@@ -583,10 +575,9 @@ static int do_nand(struct getopt_state *gs)
 		}
 
 		dev = (int)dectoul(argv[2], NULL);
-		if (set_dev(dev)) {
-			puts("no devices available\n");
-			return 1;
-		}
+		ret = set_dev(dev);
+		if (ret)
+			return cmd_fail(ret, "no devices available\n");
 
 		return 0;
 	}
@@ -604,10 +595,8 @@ static int do_nand(struct getopt_state *gs)
 	 * for another device is to be used.
 	 */
 	mtd = get_nand_dev_by_index(dev);
-	if (!mtd) {
-		puts("\nno devices available\n");
-		return 1;
-	}
+	if (!mtd)
+		return cmd_fail(0, "\nno devices available\n");
 
 	if (strcmp(cmd, "bad") == 0) {
 		printf("\nDevice %d bad blocks:\n", dev);
@@ -754,13 +743,12 @@ static int do_nand(struct getopt_state *gs)
 
 			mtd = get_nand_dev_by_index(dev);
 
-			if (argc > 4 && !str2long(argv[4], &pagecount)) {
-				printf("'%s' is not a number\n", argv[4]);
-				return 1;
-			}
+			if (argc > 4 && !str2long(argv[4], &pagecount))
+				return cmd_fail(0, "'%s' is not a number\n",
+						argv[4]);
 
 			if (pagecount * mtd->writesize > size) {
-				puts("Size exceeds partition or device limit\n");
+				cmd_err("Size exceeds partition or device limit\n");
 				return -1;
 			}
 
@@ -796,7 +784,7 @@ static int do_nand(struct getopt_state *gs)
 #ifdef CONFIG_CMD_NAND_TRIMFFS
 		} else if (!strcmp(s, ".trimffs")) {
 			if (read) {
-				printf("Unknown nand command suffix '%s'\n", s);
+				cmd_err("Unknown nand command suffix '%s'\n", s);
 				unmap_sysmem(buf);
 				return 1;
 			}
@@ -820,7 +808,7 @@ static int do_nand(struct getopt_state *gs)
 			ret = raw_access(mtd, buf, off, pagecount, read,
 					 no_verify);
 		} else {
-			printf("Unknown nand command suffix '%s'.\n", s);
+			cmd_err("Unknown nand command suffix '%s'.\n", s);
 			unmap_sysmem(buf);
 			return 1;
 		}
@@ -864,7 +852,7 @@ static int do_nand(struct getopt_state *gs)
 
 		if ((off & (mtd->writesize - 1)) ||
 		    (size & (mtd->writesize - 1))) {
-			printf("Attempt to read non page-aligned data\n");
+			cmd_err("Attempt to read non page-aligned data\n");
 			return -EINVAL;
 		}
 
@@ -889,24 +877,19 @@ static int do_nand(struct getopt_state *gs)
 		if (argc < 3)
 			goto usage;
 
-		if (!str2off(argv[2], &off)) {
-			puts("Offset is not a valid number\n");
-			return 1;
-		}
+		if (!str2off(argv[2], &off))
+			return cmd_fail(0, "Offset is not a valid number\n");
 
 		size = mtd->erasesize;
 		if (argc > 3) {
-			if (!str2off(argv[3], &size)) {
-				puts("Size is not a valid number\n");
-				return 1;
-			}
+			if (!str2off(argv[3], &size))
+				return cmd_fail(0,
+						"Size is not a valid number\n");
 		}
 
 		endoff = off + size;
-		if (endoff > mtd->size) {
-			puts("Arguments beyond end of NAND\n");
-			return 1;
-		}
+		if (endoff > mtd->size)
+			return cmd_fail(0, "Arguments beyond end of NAND\n");
 
 		off = round_down(off, mtd->erasesize);
 		endoff = round_up(endoff, mtd->erasesize);
@@ -939,7 +922,7 @@ static int do_nand(struct getopt_state *gs)
 			addr = hextoul(*argv, NULL);
 
 			if (mtd_block_markbad(mtd, addr)) {
-				printf("block 0x%08lx NOT marked "
+				cmd_err("block 0x%08lx NOT marked "
 					"as bad! ERROR %d\n",
 					addr, ret);
 				ret = 1;
@@ -979,12 +962,11 @@ static int do_nand(struct getopt_state *gs)
 		if (status) {
 			do_nand_status(mtd);
 		} else {
-			if (!nand_lock(mtd, tight)) {
+			if (!nand_lock(mtd, tight))
 				puts("NAND flash successfully locked\n");
-			} else {
-				puts("Error locking NAND flash\n");
-				return 1;
-			}
+			else
+				return cmd_fail(0,
+						"Error locking NAND flash\n");
 		}
 		return 0;
 	}
@@ -1010,8 +992,7 @@ static int do_nand(struct getopt_state *gs)
 		if (!nand_unlock(mtd, off, size, allexcept)) {
 			puts("NAND flash successfully unlocked\n");
 		} else {
-			puts("Error unlocking NAND flash, "
-			     "write and erase will probably fail\n");
+			cmd_err("Error unlocking NAND flash, write and erase will probably fail\n");
 			return 1;
 		}
 		return 0;
@@ -1097,7 +1078,7 @@ static int nand_load_image(struct mtd_info *mtd, ulong offset, ulong addr,
 	s = strchr(cmd, '.');
 	if (s != NULL &&
 	    (strcmp(s, ".jffs2") && strcmp(s, ".e") && strcmp(s, ".i"))) {
-		printf("Unknown nand load suffix '%s'\n", s);
+		cmd_err("Unknown nand load suffix '%s'\n", s);
 		bootstage_error(BOOTSTAGE_ID_NAND_SUFFIX);
 		return 1;
 	}
@@ -1109,7 +1090,7 @@ static int nand_load_image(struct mtd_info *mtd, ulong offset, ulong addr,
 	cnt = mtd->writesize;
 	r = nand_read_skip_bad(mtd, offset, &cnt, NULL, mtd->size, buf);
 	if (r) {
-		puts("** Read error\n");
+		cmd_err("** Read error\n");
 		bootstage_error(BOOTSTAGE_ID_NAND_HDR_READ);
 		unmap_sysmem(buf);
 		return 1;
@@ -1137,7 +1118,7 @@ static int nand_load_image(struct mtd_info *mtd, ulong offset, ulong addr,
 #endif
 	default:
 		bootstage_error(BOOTSTAGE_ID_NAND_TYPE);
-		puts ("** Unknown image type\n");
+		cmd_err("** Unknown image type\n");
 		unmap_sysmem(buf);
 		return 1;
 	}
@@ -1145,7 +1126,7 @@ static int nand_load_image(struct mtd_info *mtd, ulong offset, ulong addr,
 
 	r = nand_read_skip_bad(mtd, offset, &cnt, NULL, mtd->size, buf);
 	if (r) {
-		puts("** Read error\n");
+		cmd_err("** Read error\n");
 		bootstage_error(BOOTSTAGE_ID_NAND_READ);
 		unmap_sysmem(buf);
 		return 1;
@@ -1157,7 +1138,7 @@ static int nand_load_image(struct mtd_info *mtd, ulong offset, ulong addr,
 	if (genimg_get_format(buf) == IMAGE_FORMAT_FIT) {
 		if (fit_check_format(fit_hdr, IMAGE_SIZE_INVAL)) {
 			bootstage_error(BOOTSTAGE_ID_NAND_FIT_READ);
-			puts ("** Bad FIT image format\n");
+			cmd_err("** Bad FIT image format\n");
 			unmap_sysmem(buf);
 			return 1;
 		}
@@ -1191,10 +1172,8 @@ static int do_nandboot(struct getopt_state *gs)
 		char *p = (argc == 2) ? argv[1] : argv[2];
 		if (!(str2long(p, &addr)) && (mtdparts_init() == 0) &&
 		    (find_dev_and_part(p, &dev, &pnum, &part) == 0)) {
-			if (dev->id->type != MTD_DEV_TYPE_NAND) {
-				puts("Not a NAND device\n");
-				return 1;
-			}
+			if (dev->id->type != MTD_DEV_TYPE_NAND)
+				return cmd_fail(0, "Not a NAND device\n");
 			if (argc > 3)
 				goto usage;
 			if (argc == 3)
@@ -1238,7 +1217,7 @@ usage:
 	bootstage_mark(BOOTSTAGE_ID_NAND_SUFFIX);
 
 	if (!boot_device) {
-		puts("\n** No boot device **\n");
+		cmd_err("\n** No boot device **\n");
 		bootstage_error(BOOTSTAGE_ID_NAND_BOOT_DEVICE);
 		return 1;
 	}
@@ -1248,7 +1227,7 @@ usage:
 
 	mtd = get_nand_dev_by_index(idx);
 	if (!mtd) {
-		printf("\n** Device %d not available\n", idx);
+		cmd_err("\n** Device %d not available\n", idx);
 		bootstage_error(BOOTSTAGE_ID_NAND_AVAILABLE);
 		return 1;
 	}
