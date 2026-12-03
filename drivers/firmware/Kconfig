@@ -5,12 +5,9 @@ config SPL_FIRMWARE
 	bool "Enable Firmware driver support in SPL"
 	depends on FIRMWARE && SPL
 
-config SPL_ARM_PSCI_FW
-	bool
-	select SPL_FIRMWARE
-
 config ARM_PSCI_FW
 	bool
+	phases ppl spl
 	select FIRMWARE
 
 config TI_SCI_PROTOCOL
