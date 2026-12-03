@@ -241,11 +241,9 @@ static int do_pxe_get(struct getopt_state *gs)
 		printf("Config file '%s' found\n", fname);
 		break;
 	case -ENOMEM:
-		printf("Out of memory\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret, "Out of memory\n");
 	default:
-		printf("Config file not found\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret, "Config file not found\n");
 	}
 
 	return 0;
@@ -282,16 +280,13 @@ static int do_pxe_boot(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 	}
 
-	if (strict_strtoul(pxefile_addr_str, 16, &pxefile_addr_r) < 0) {
-		printf("Invalid pxefile address: %s\n", pxefile_addr_str);
-		return 1;
-	}
+	if (strict_strtoul(pxefile_addr_str, 16, &pxefile_addr_r) < 0)
+		return cmd_fail(0, "Invalid pxefile address: %s\n",
+				pxefile_addr_str);
 
 	if (pxe_setup_ctx(&ctx, do_get_tftp, NULL, false, env_get("bootfile"),
-			  use_ipv6, false, NULL)) {
-		printf("Out of memory\n");
-		return CMD_RET_FAILURE;
-	}
+			  use_ipv6, false, NULL))
+		return cmd_fail(0, "Out of memory\n");
 	ret = pxe_process_str(&ctx, pxefile_addr_r, false);
 	pxe_destroy_ctx(&ctx);
 	if (ret)
