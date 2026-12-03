@@ -111795,3 +111795,26 @@ None of the 31 commits was already in ci/master; the first one only conflicted b
 
 ---
 
+## 2026-12-03: us/next
+
+Branch: cherry-b087acc3a357
+
+Commits:
+- b087acc3a357 armv8: mmu: sync emergency page table attribute updates
+
+### Conversation log
+split-check didn't change anything, and the delta is the same as the original. Now the build.
+
+I cherry-picked b087acc3a357 onto a new branch, cherry-b087acc3a357, based on ci/master. It applied cleanly and the sandbox build passes with no warnings or errors.
+
+- **Commit:** `d91d2ce44cb2 armv8: mmu: sync emergency page table attribute updates`. It sits directly on top of ci/master (`ad177b3fc4db`).
+- **Conflicts and fix-ups:** none. Git merged `arch/arm/cpu/armv8/cache_v8.c` automatically, and `pickman split-check` changed nothing, so the commit message has no added note.
+- **Delta:** the same as the original: one file, 17 lines added and 11 removed.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed. With only one commit, this is also the final build.
+
+The sandbox build doesn't compile `arch/arm/cpu/armv8/cache_v8.c`, so a passing build doesn't test this change. You would need an armv8 board build to check it compiles.
+
+The branch is ready to push and I haven't merged it anywhere.
+
+---
+
