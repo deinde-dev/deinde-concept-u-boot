@@ -399,18 +399,10 @@ config DMA_ADDR_T_64BIT
 
 config RISCV_ACLINT
 	bool "RISC-V ACLINT support"
+	phases ppl spl
 	depends on RISCV_MMODE
 	select REGMAP
 	select SYSCON
-	help
-	  The RISC-V ACLINT block holds memory-mapped control and status registers
-	  associated with software and timer interrupts.
-
-config SPL_RISCV_ACLINT
-	bool "RISC-V ACLINT support in SPL"
-	depends on SPL_RISCV_MMODE
-	select SPL_REGMAP
-	select SPL_SYSCON
 	help
 	  The RISC-V ACLINT block holds memory-mapped control and status registers
 	  associated with software and timer interrupts.
