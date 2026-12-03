@@ -117,11 +117,14 @@ static ssize_t sandbox_serial_puts(struct udevice *dev, const char *s,
 
 	if (sandbox_serial_enabled) {
 		sandbox_print_color(dev);
+		/*
+		 * stdout may be non-blocking, so this can write only part of
+		 * the string. Report how much went out, so that the caller
+		 * sends just the rest
+		 */
 		ret = os_write(1, s, len);
 		if (ret < 0)
 			return ret;
-		if (ret != len)
-			return -EAGAIN;
 	} else {
 		ret = len;
 	}
