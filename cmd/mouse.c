@@ -21,10 +21,8 @@ static int do_mouse_dump(struct getopt_state *gs)
 	int ret;
 
 	ret = uclass_first_device_err(UCLASS_MOUSE, &dev);
-	if (ret) {
-		printf("Mouse not found (err=%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Mouse not found (err=%d)\n", ret);
 	for (running = true, count = 0; running;) {
 		struct mouse_event evt;
 
