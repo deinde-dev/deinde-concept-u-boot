@@ -862,7 +862,7 @@ static int keyword_match_mac_addr(enum ethsw_keyword_id key_id, int argc,
 		return 1;
 
 	if (eth_validate_ethaddr_str(argv[*argc_nr + 1])) {
-		printf("Invalid MAC address: %s\n", argv[*argc_nr + 1]);
+		cmd_err("Invalid MAC address: %s\n", argv[*argc_nr + 1]);
 		return 0;
 	}
 
@@ -1038,10 +1038,9 @@ static int keywords_find(int argc, char *const argv[],
 
 	/* error if not all commands' parameters were matched */
 	if (argc_val == parsed_cmd->cmd_keywords_nr) {
-		if (!parsed_cmd->cmd_function) {
-			printf("Command not available for: %s\n", ethsw_name);
-			rc = CMD_RET_FAILURE;
-		}
+		if (!parsed_cmd->cmd_function)
+			rc = cmd_fail(0, "Command not available for: %s\n",
+				      ethsw_name);
 	} else {
 		rc = CMD_RET_USAGE;
 	}
