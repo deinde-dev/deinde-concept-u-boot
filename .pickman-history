@@ -111795,3 +111795,90 @@ None of the 31 commits was already in ci/master; the first one only conflicted b
 
 ---
 
+## 2026-12-03: us/next
+
+Branch: cherry-b087acc3a357
+
+Commits:
+- b087acc3a357 armv8: mmu: sync emergency page table attribute updates
+
+### Conversation log
+split-check didn't change anything, and the delta is the same as the original. Now the build.
+
+I cherry-picked b087acc3a357 onto a new branch, cherry-b087acc3a357, based on ci/master. It applied cleanly and the sandbox build passes with no warnings or errors.
+
+- **Commit:** `d91d2ce44cb2 armv8: mmu: sync emergency page table attribute updates`. It sits directly on top of ci/master (`ad177b3fc4db`).
+- **Conflicts and fix-ups:** none. Git merged `arch/arm/cpu/armv8/cache_v8.c` automatically, and `pickman split-check` changed nothing, so the commit message has no added note.
+- **Delta:** the same as the original: one file, 17 lines added and 11 removed.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed. With only one commit, this is also the final build.
+
+The sandbox build doesn't compile `arch/arm/cpu/armv8/cache_v8.c`, so a passing build doesn't test this change. You would need an armv8 board build to check it compiles.
+
+The branch is ready to push and I haven't merged it anywhere.
+
+---
+
+### Pipeline fix: 2026-12-03 (attempt 1)
+
+Branch: cherry-b087acc3a357
+
+Failed jobs:
+- xilinx_versal_virt test.py (test.py)
+- qemu_arm64_tfa_fw_handoff test.py (test.py)
+- qemu_arm64 test.py (test.py)
+- qemu_arm_sbsa test.py (test.py)
+- qemu_arm64 spl_test.py (test.py)
+- qemu_arm64_lwip test.py (test.py)
+- efi-arm_app64 test.py (test.py)
+- build all platforms 6/6 (world_build)
+- build all platforms 5/6 (world_build)
+- build all platforms 4/6 (world_build)
+- build all platforms 3/6 (world_build)
+- build all platforms 2/6 (world_build)
+- build all platforms 1/6 (world_build)
+- ultra96 (sjg-lab)
+- efi-aarch64 (sjg-lab)
+- play (sjg-lab)
+- vbe (sjg-lab)
+- qemu-arm64-win11-installed (sjg-lab)
+- rpi5 (sjg-lab)
+- jetson-nano (sjg-lab)
+- nanopi-m5 (sjg-lab)
+- rock5b (sjg-lab)
+- rock3a (sjg-lab)
+- rockpro64 (sjg-lab)
+- mx93 (sjg-lab)
+- colibrimx8 (sjg-lab)
+- unoq (sjg-lab)
+- rpi4 (sjg-lab)
+- pine64 (sjg-lab)
+- kevin (sjg-lab)
+- rpi3z (sjg-lab)
+- bob (sjg-lab)
+- opi_pc2 (sjg-lab)
+- vbe-abrec (sjg-lab-slow)
+- qemu-x86_64-win11-install (sjg-lab-slow)
+
+### Conversation log
+I've fixed the build failure on `cherry-b087acc3a357-fix1`. It still happened after the rebase onto ci/master, so it doesn't come from the old base.
+
+**Root cause:** the cherry-picked commit `armv8: mmu: sync emergency page table attribute updates` (b087acc3a357, now 3ce4241bd18e) changes `find_pte()` in `arch/arm/cpu/armv8/cache_v8.c` to take a page-table root as its first argument. ci/master has one more caller that upstream doesn't: `mmu_get_page_attrs()`, added by "treewide: Add a function to change page permissions". It still calls `find_pte(addr, level)`, so every armv8 build fails with "too few arguments to function 'find_pte'". That one error explains all 35 failed jobs: the world builds, the QEMU test.py jobs, and every lab board.
+
+The earlier cherry-pick passed only because sandbox doesn't compile `cache_v8.c`.
+
+**Fix:** I amended the cherry-picked commit so the caller passes the primary table root, which is what `find_pte()` used before the change:
+```c
+u64 *pte = find_pte((u64 *)gd->arch.tlb_addr, addr, level);
+```
+I also added a `[pickman]` note to the end of the commit message.
+
+**Builds:**
+- `um build sandbox` passes.
+- I built 41 aarch64 boards with no errors, covering the failing jobs: qemu_arm64, qemu_arm64_lwip, qemu-arm-sbsa, xilinx_versal_virt, efi-arm_app64, rpi, rock5b, rockpro64, rock3a, nanopi-m5, pine64, the Jetson Nano board (p3450-0000), imx93, orangepi_pc2, kevin, the qcom boards, zynqmp and juno.
+- The only warnings are binman notices about missing ATF/TEE blobs. Recompiling a sample of boards showed no compiler warnings.
+- I didn't run the buildman command from the instructions as given, because most of its terms are CI job names rather than board names.
+
+The branch isn't pushed.
+
+---
+
