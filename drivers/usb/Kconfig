@@ -56,17 +56,11 @@ config SPL_DM_USB
 
 config DM_USB_GADGET
 	bool "Enable driver model for USB Gadget"
+	phases ppl spl
 	depends on DM_USB
 	help
 	  Enable driver model for USB Gadget (Peripheral
 	  mode)
-
-config SPL_DM_USB_GADGET
-	bool "Enable driver model for USB Gadget in SPL"
-	depends on SPL_DM_USB
-	help
-	  Enable driver model for USB Gadget in SPL
-	  (Peripheral mode)
 
 source "drivers/usb/host/Kconfig"
 
