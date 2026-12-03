@@ -101,10 +101,9 @@ int do_led(struct getopt_state *gs)
 		freq_ms = dectoul(argv[3], NULL);
 	}
 	ret = led_get_by_label(led_label, &dev);
-	if (ret) {
-		printf("LED '%s' not found (err=%d)\n", led_label, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "LED '%s' not found (err=%d)\n", led_label,
+				ret);
 	switch (cmd) {
 	case LEDST_OFF:
 	case LEDST_ON:
@@ -121,10 +120,9 @@ int do_led(struct getopt_state *gs)
 		ret = show_led_state(dev);
 		break;
 	}
-	if (ret < 0) {
-		printf("LED '%s' operation failed (err=%d)\n", led_label, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "LED '%s' operation failed (err=%d)\n",
+				led_label, ret);
 
 	return 0;
 }
