@@ -111677,3 +111677,121 @@ The rebase helper moved `cherry-4fdcb7407bdb` itself, so I set it back to its or
 
 ---
 
+## 2026-12-02: us/next
+
+Branch: cherry-4fdcb7407bdb
+
+Commits:
+- 4fdcb7407bdb net: lwip: accept IPv6 literals with a dotted IPv4 tail
+- 75fbb1458fc3 net: fastboot_tcp: implement the download data phase
+- 948139095bc1 cmd: wget: honor autostart after a lwIP download
+- 28fdbaca10ae env: invalidate caches after bulk imports
+- a8fa1eafd301 net: lwip: support the IPv4 linklocal command
+- d56488eac9f5 net: lwip: apply the configured Ethernet VLAN
+- 724ec9be6c38 net: lwip: export the Ethernet address used to reach serverip
+- 59cf892d054d net: cdp: decode advertisements from the complete Ethernet frame
+- c7d5fc75773d net: cdp: calculate checksums from network-order bytes
+- 036c8faec682 net: lwip: discover VLAN settings with CDP
+- 3dac8d7499e2 net: lwip: bind NFS requests to a reserved UDP port
+- 05c4044398e8 net: lwip: honor autostart after an NFS download
+- 427cbd148791 net: lwip: restart NFS after an RPC timeout
+- d31c3c497b0d net: lwip: support network boot with reverse ARP
+- 9968294b3848 boot: pxe: allow boot without the DHCP command
+- f0c3269d06bd spl: use the known file length for raw U-Boot images
+- 7b4a77033781 spl: fit: read the exact size of an embedded FIT
+- 3192c708c6f7 spl: net: bound reads to the downloaded file
+- 86a9c0af3865 spl: net: load a boot image with lwIP
+- 2df0ec64c3bd net: ncsi: check the selected interface before probing
+- 28da3645b3ae net: ncsi: track the outstanding management command
+- 2531adc12c3d net: lwip: configure NC-SI before starting network clients
+- 2e661ac79c8b net: lwip: move HTTPC_CONTENT_LEN_INVALID to http_client.h
+- 32c309fc24c0 net: lwip: wget: accept a reply without Content-Length in the size check
+- 10bf131f4329 net: lwip: wget: count the download in 64 bits
+- 854529c64c02 net: lwip: count the HTTP content length in 64 bits
+- 3dcfb6abf5c1 net: lwip: find Content-Length whatever its case
+- 5b4a3df4119f net: lwip: wget: hand the payload to an optional sink
+- c5340c6e3c28 lib: add a stream sink for block devices
+- 8aae0c6383a7 cmd: lwip: wget: write the download to a block device
+- 521f32a4729a Merge tag 'net-next-20261201' of https://git.u-boot-project.org/u-boot/custodians/u-boot-net into next
+
+### Conversation log
+First pick conflicts — checking whether the series is already applied.
+
+Not already applied. Let me look at the conflicts.
+
+Simple conflicts: the source removes blocks that use CONFIG_IS_ENABLED(IPV6) and the target uses IS_ENABLED(CONFIG_IPV6). Take the removal.
+
+Resolved the test conflict in 948139095bc1 (kept the target's IS_ENABLED() guard, added the new autostart test); continuing the picks.
+
+Ten commits picked so far; now resolving a conflict in the CDP commit (59cf892d054d).
+
+Twelve commits in; resolving a conflict in net-lwip.c for the lwIP CDP commit (036c8faec682).
+
+Adapting 05c4044398e8 (NFS autostart) to the target's getopt_state command API.
+
+I'll also build sandbox64_lwip for each lwIP commit, since plain sandbox doesn't compile lwIP.
+
+Fixing earlier picks so they build with lwIP (sandbox64_lwip): wget's bootm_maybe_autostart() call done, now cdp.c's includes.
+
+Sixteen picked; resolving a Kconfig conflict in the RARP commit (d31c3c497b0d).
+
+Converting the new RARP command to the target's getopt_state command API.
+
+Seventeen picked (RARP adapted to getopt API and its test passes); now on an SPL conflict in f0c3269d06bd.
+
+Resolving a test conflict in 7b4a77033781 (SPL FIT); keeping only the test this commit adds.
+
+Working on 86a9c0af3865 (SPL lwIP boot), the biggest adaptation so far; checking how the target's per-phase config treats SPL_ options.
+
+Still on the SPL lwIP commit: checking whether the target defines CONFIG_SPL_BUILD in SPL builds.
+
+SPL lwIP commit adapted and lwIP DHCP tests pass; continuing with the NC-SI and wget commits.
+
+Resolved the NC-SI conflict in net-lwip.c (2531adc12c3d); continuing.
+
+Twenty-nine of thirty-one picked; resolving Makefile conflicts in the stream-sink commit (c5340c6e3c28).
+
+Stream-sink test passes. Picking the last two commits (block-device wget and the merge).
+
+The last real commit (8aae0c6383a7, wget to block device) needs adapting to the target's getopt command API; checking how NOOPTS/GETOPT commands treat '-' arguments.
+
+Adapted wget.c for 8aae0c6383a7; now resolving its doc conflict.
+
+All 30 regular commits are in; picking the merge commit.
+
+The remerge-diff of the merge is empty, so the merge adds nothing beyond the series; restoring HEAD's tree and committing it empty.
+
+All 31 commits are present. Running the final build, then a per-commit build of the branch to check bisectability.
+
+While that runs, I'll run the lwIP unit tests on the final sandbox64_lwip build.
+
+All 31 commits (30 regular plus the merge) are on `cherry-4fdcb7407bdb`, based on ci/master. The branch is clean and ready to push.
+
+**Build result: ok.** The final `buildman -L --board sandbox -w -o /tmp/pickman` passes with no warnings. Plain sandbox doesn't compile lwIP or SPL, so I also built sandbox64_lwip and sandbox_spl after each pick. At the end I built every commit of the branch for all 10 sandbox boards: no errors at any commit. These tests also pass on sandbox64_lwip: all 39 `ut dm lwip*` tests, plus `lib_test_sink_blk` and `lwip_rarp`.
+
+None of the 31 commits was already in ci/master; the first one only conflicted because the code had moved on.
+
+**Fix-ups.** Each one is noted at the end of its commit message, alongside the `[pickman]` note where split-check changed something.
+- **4fdcb7407bdb, 948139095bc1, 724ec9be6c38, 036c8faec682, 2531adc12c3d:** small conflicts where ci/master already uses `IS_ENABLED(CONFIG_...)`; kept that form.
+- **948139095bc1 (wget autostart):** `bootm_maybe_autostart()` takes no arguments here. I fixed this inside the commit itself (by rebasing the branch) so every commit builds.
+- **036c8faec682 (CDP with lwIP):** added `#include <linux/string.h>` to `net/cdp.c`, because `net.h` doesn't provide it with lwIP. Also fixed in the commit itself.
+- **59cf892d054d (CDP decode):** took the new parser. It already covers ci/master's own CDP fixes (short-TLV check, appliance VLAN in network order, VLAN header offset).
+- **05c4044398e8 (NFS autostart), d31c3c497b0d (RARP), 86a9c0af3865 (SPL lwIP):** moved to this tree's `getopt_state` command API. For RARP I also had to fix where an `endif` sits in `cmd/Kconfig`.
+- **8aae0c6383a7 (wget to a block device):** also moved to the `getopt_state` API. `wget` is now registered with `U_BOOT_CMD_GETOPT` when `WGET_STREAM` is on (so `-o`, `-s` and `-b` aren't rejected) and `U_BOOT_CMD_NOOPTS` otherwise. I checked the option handling by hand on sandbox.
+- **f0c3269d06bd, 7b4a77033781 (SPL):** dropped the changes to `spl_ram_load_raw()`, `test/image/spl_fastboot.c` and the `spl_test_fit_missing_fdt()` test, none of which exist in this tree.
+- **c5340c6e3c28, 8aae0c6383a7:** Makefile and doc conflicts, merged by keeping both sides.
+- **Merge 521f32a4729a:** an empty commit. `git show --remerge-diff` confirmed the merge adds nothing beyond the series.
+
+**Commits whose size differs from the original:**
+- **59cf892d054d:** slightly different line counts, because it replaces ci/master's own CDP fixes.
+- **86a9c0af3865:** 9 files instead of 11. Several `$(PHASE_)` and `CONFIG_IS_ENABLED()` changes do nothing once converted to this tree's config.
+- **f0c3269d06bd:** 5 files instead of 7, from the dropped SPL changes above.
+- **8aae0c6383a7:** `cmd/lwip/wget.c` shows +172/-12 against the original +141. That's the command-registration change and re-indenting the help text.
+- Several commits have one extra file, `scripts/conf_nospl`, from split-check.
+
+**Worth a look:**
+- **`RANDOM_UUID` added to `scripts/conf_nospl`:** split-check did this in c5340c6e3c28. It means `gen_rand_uuid()` is no longer built in xPL. I found no xPL user of it, but it affects all boards.
+- **No board builds lwIP in SPL:** 86a9c0af3865 adds SPL lwIP boot support, but no sandbox board enables it, so it has only been compile-checked through the U-Boot proper build.
+
+---
+
