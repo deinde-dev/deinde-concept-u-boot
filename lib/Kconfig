@@ -695,24 +695,38 @@ config BLAKE2
 
 config SHA1
 	bool "Enable SHA1 support"
+	phases ppl spl vpl
 	help
 	  This option enables support of hashing using SHA1 algorithm.
 	  The hash is calculated in software.
 	  The SHA1 algorithm produces a 160-bit (20-byte) hash value
 	  (digest).
 
+config SHA1
+	phases spl
+	default n if ARCH_ROCKCHIP
+
+config SHA1
+	phases spl vpl
+	default y if PPL_SHA1
+
 config SHA256
 	bool "Enable SHA256 support"
+	phases ppl spl vpl
 	help
 	  This option enables support of hashing using SHA256 algorithm.
 	  The hash is calculated in software.
 	  The SHA256 algorithm produces a 256-bit (32-byte) hash value
 	  (digest).
 
+config SHA256
+	phases spl vpl
+	default y if PPL_SHA256
+
 config SHA256_SMALLER
 	bool "Use a smaller implementation of SHA256"
+	phases ppl spl vpl
 	depends on SHA256
-	default y if SHA256_MBEDTLS
 	help
 	  Use an implementation of SHA256 which processes each block with a
 	  loop, instead of writing out all 64 rounds. This saves about 8KB of
@@ -720,17 +734,34 @@ config SHA256_SMALLER
 	  legacy implementation. It applies to the software implementations,
 	  both the legacy one and MbedTLS.
 
+config SHA256_SMALLER
+	phases ppl
+	default y if SHA256_MBEDTLS
+
+config SHA256_SMALLER
+	phases spl vpl
+	default y
+
 config SHA512
 	bool "Enable SHA512 support"
-	default y if TI_SECURE_DEVICE && FIT_SIGNATURE
+	phases ppl spl
 	help
 	  This option enables support of hashing using SHA512 algorithm.
 	  The hash is calculated in software.
 	  The SHA512 algorithm produces a 512-bit (64-byte) hash value
 	  (digest).
 
+config SHA512
+	phases ppl
+	default y if TI_SECURE_DEVICE && FIT_SIGNATURE
+
+config SHA512
+	phases spl
+	default y if PPL_SHA512
+
 config SHA384
 	bool "Enable SHA384 support"
+	phases ppl spl
 	select SHA512
 	help
 	  This option enables support of hashing using SHA384 algorithm.
@@ -738,6 +769,10 @@ config SHA384
 	  because these implementations share the bulk of the code..
 	  The SHA384 algorithm produces a 384-bit (48-byte) hash value
 	  (digest).
+
+config SHA384
+	phases spl
+	default y if PPL_SHA384
 
 config SM3
 	bool "Enable SM3 support"
@@ -748,10 +783,15 @@ config SM3
 
 config SHA_HW_ACCEL
 	bool "Enable hardware acceleration for SHA hash functions"
+	phases ppl spl
 	help
 	  This option enables hardware acceleration for the SHA1 and SHA256
 	  hashing algorithms. This affects the 'hash' command and also the
 	  hash_lookup_algo() function.
+
+config SHA_HW_ACCEL
+	phases spl
+	default y if PPL_SHA_HW_ACCEL
 
 if SPL
 
@@ -766,106 +806,7 @@ config SPL_CRC32
 	  detected accidental image corruption. For secure applications you
 	  should consider SHA256 or SHA384.
 
-config SPL_SHA1
-	bool "Enable SHA1 support in SPL"
-	default n if ARCH_ROCKCHIP
-	default y if SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm.
-	  The hash is calculated in software.
-	  The SHA1 algorithm produces a 160-bit (20-byte) hash value
-	  (digest).
-
-config SPL_SHA256
-	bool "Enable SHA256 support in SPL"
-	default y if SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm.
-	  The hash is calculated in software.
-	  The SHA256 algorithm produces a 256-bit (32-byte) hash value
-	  (digest).
-
-config SPL_SHA256_SMALLER
-	bool "Use a smaller implementation of SHA256 in SPL"
-	depends on SPL_SHA256
-	default y
-	help
-	  Use an implementation of SHA256 which processes each block with a
-	  loop, instead of writing out all 64 rounds. This saves about 8KB of
-	  code on 32-bit ARM, but hashing is slower, by about 13% with the
-	  legacy implementation. It applies to the software implementations,
-	  both the legacy one and MbedTLS.
-
-config SPL_SHA512
-	bool "Enable SHA512 support in SPL"
-	default y if SHA512
-	help
-	  This option enables support of hashing using SHA512 algorithm.
-	  The hash is calculated in software.
-	  The SHA512 algorithm produces a 512-bit (64-byte) hash value
-	  (digest).
-
-config SPL_SHA384
-	bool "Enable SHA384 support in SPL"
-	default y if SHA384
-	select SPL_SHA512
-	help
-	  This option enables support of hashing using SHA384 algorithm.
-	  The hash is calculated in software. This is also selects SHA512,
-	  because these implementations share the bulk of the code..
-	  The SHA384 algorithm produces a 384-bit (48-byte) hash value
-	  (digest).
-
-config SPL_SHA_HW_ACCEL
-	bool "Enable hardware acceleration for SHA hash functions"
-	default y if SHA_HW_ACCEL
-	help
-	  This option enables hardware acceleration for the SHA1 and SHA256
-	  hashing algorithms. This affects the 'hash' command and also the
-	  hash_lookup_algo() function.
-
-config SPL_SHA_PROG_HW_ACCEL
-	bool "Enable Progressive hashing support using hardware in SPL"
-	depends on SHA_PROG_HW_ACCEL
-	default y
-	help
-	  This option enables hardware-acceleration for SHA progressive
-	  hashing.
-	  Data can be streamed in a block at a time and the hashing is
-	  performed in hardware.
-
 endif
-
-config VPL_SHA1
-	bool "Enable SHA1 support in VPL"
-	depends on VPL
-	default y if SHA1
-	help
-	  This option enables support of hashing using SHA1 algorithm.
-	  The hash is calculated in software.
-	  The SHA1 algorithm produces a 160-bit (20-byte) hash value
-	  (digest).
-
-config VPL_SHA256
-	bool "Enable SHA256 support in VPL"
-	depends on VPL
-	default y if SHA256
-	help
-	  This option enables support of hashing using SHA256 algorithm.
-	  The hash is calculated in software.
-	  The SHA256 algorithm produces a 256-bit (32-byte) hash value
-	  (digest).
-
-config VPL_SHA256_SMALLER
-	bool "Use a smaller implementation of SHA256 in VPL"
-	depends on VPL_SHA256
-	default y
-	help
-	  Use an implementation of SHA256 which processes each block with a
-	  loop, instead of writing out all 64 rounds. This saves about 8KB of
-	  code on 32-bit ARM, but hashing is slower, by about 13% with the
-	  legacy implementation. It applies to the software implementations,
-	  both the legacy one and MbedTLS.
 
 if SHA_HW_ACCEL
 
@@ -879,28 +820,25 @@ config SHA512_HW_ACCEL
 
 config SHA_PROG_HW_ACCEL
 	bool "Enable Progressive hashing support using hardware"
+	phases ppl spl
 	help
 	  This option enables hardware-acceleration for SHA progressive
 	  hashing.
 	  Data can be streamed in a block at a time and the hashing is
 	  performed in hardware.
 
+config SHA_PROG_HW_ACCEL
+	phases spl
+	depends on PPL_SHA_PROG_HW_ACCEL
+	default y
+
 endif
 
 config MD5
 	bool "Support MD5 algorithm"
+	phases ppl spl
 	help
 	  This option enables MD5 support. MD5 is an algorithm designed
-	  in 1991 that produces a 16-byte digest (or checksum) from its input
-	  data. It has a number of vulnerabilities which preclude its use in
-	  security applications, but it can be useful for providing a quick
-	  checksum of a block of data.
-
-config SPL_MD5
-	bool "Support MD5 algorithm in SPL"
-	depends on SPL
-	help
-	  This option enables MD5 support in SPL. MD5 is an algorithm designed
 	  in 1991 that produces a 16-byte digest (or checksum) from its input
 	  data. It has a number of vulnerabilities which preclude its use in
 	  security applications, but it can be useful for providing a quick
@@ -1411,6 +1349,7 @@ config ASN1_COMPILER
 
 config ASN1_DECODER
 	bool
+	phases ppl spl
 	help
 	  ASN.1 (Abstract Syntax Notation One) is a standard interface
 	  description language for defining data structures that can be
@@ -1419,33 +1358,15 @@ config ASN1_DECODER
 	  and especially in cryptography (https://en.wikipedia.org/wiki/ASN.1).
 	  This option enables the support of the asn1 decoder.
 
-config SPL_ASN1_DECODER
-	bool
-	help
-	  ASN.1 (Abstract Syntax Notation One) is a standard interface
-	  description language for defining data structures that can be
-	  serialized and deserialized in a cross-platform way. It is
-	  broadly used in telecommunications and computer networking,
-	  and especially in cryptography (https://en.wikipedia.org/wiki/ASN.1).
-	  This option enables the support of the asn1 decoder in the SPL.
-
 config OID_REGISTRY
 	bool
+	phases ppl spl
 	help
 	  In computing, object identifiers or OIDs are an identifier mechanism
 	  standardized by the International Telecommunication Union (ITU) and
 	  ISO/IEC for naming any object, concept, or "thing" with a globally
 	  unambiguous persistent name (https://en.wikipedia.org/wiki/Object_identifier).
 	  Enable fast lookup object identifier registry.
-
-config SPL_OID_REGISTRY
-	bool
-	help
-	  In computing, object identifiers or OIDs are an identifier mechanism
-	  standardized by the International Telecommunication Union (ITU) and
-	  ISO/IEC for naming any object, concept, or "thing" with a globally
-	  unambiguous persistent name (https://en.wikipedia.org/wiki/Object_identifier).
-	  Enable fast lookup object identifier registry in the SPL.
 
 config SMBIOS
 	bool "SMBIOS support"
