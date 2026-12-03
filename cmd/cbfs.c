@@ -22,19 +22,16 @@ static int do_cbfs_init(struct getopt_state *gs)
 	arg = getopt_pop(gs);
 	if (arg) {
 		end_of_rom = hextoul(arg, &ep);
-		if (*ep) {
-			puts("\n** Invalid end of ROM **\n");
-			return 1;
-		}
+		if (*ep)
+			return cmd_fail(0, "\n** Invalid end of ROM **\n");
 	}
 	/*
 	 * The driver keeps pointers into the ROM, so the mapping has to last
 	 * beyond this command and cannot be undone here
 	 */
-	if (file_cbfs_init((ulong)map_sysmem(end_of_rom, 0))) {
-		printf("%s.\n", file_cbfs_error());
-		return 1;
-	}
+	if (file_cbfs_init((ulong)map_sysmem(end_of_rom, 0)))
+		return cmd_fail(0, "%s.\n", file_cbfs_error());
+
 	return 0;
 }
 
@@ -58,10 +55,9 @@ static int do_cbfs_fsload(struct getopt_state *gs)
 
 	addr_arg = getopt_pop(gs);
 	name = getopt_pop(gs);
-	if (!addr_arg || !name) {
-		printf("usage: cbfsload <addr> <filename> [bytes]\n");
-		return 1;
-	}
+	if (!addr_arg || !name)
+		return cmd_fail(0,
+				"usage: cbfsload <addr> <filename> [bytes]\n");
 
 	/* parse offset and count */
 	offset = hextoul(addr_arg, NULL);
@@ -74,10 +70,10 @@ static int do_cbfs_fsload(struct getopt_state *gs)
 	file = file_cbfs_find(name);
 	if (!file) {
 		if (cbfs_get_result() == CBFS_FILE_NOT_FOUND)
-			printf("%s: %s\n", file_cbfs_error(), name);
-		else
-			printf("%s.\n", file_cbfs_error());
-		return 1;
+			return cmd_fail(0, "%s: %s\n", file_cbfs_error(),
+					name);
+
+		return cmd_fail(0, "%s.\n", file_cbfs_error());
 	}
 
 	printf("reading %s\n", file_cbfs_name(file));
@@ -106,10 +102,8 @@ static int do_cbfs_ls(struct getopt_state *gs)
 	int files = 0;
 
 	file = file_cbfs_get_first();
-	if (!file) {
-		printf("%s.\n", file_cbfs_error());
-		return 1;
-	}
+	if (!file)
+		return cmd_fail(0, "%s.\n", file_cbfs_error());
 
 	printf("     size              type  name\n");
 	printf("------------------------------------------\n");
@@ -214,10 +208,8 @@ static int do_cbfs_fsinfo(struct getopt_state *gs)
 	const struct cbfs_header *header;
 
 	header = file_cbfs_get_header();
-	if (!header) {
-		printf("%s.\n", file_cbfs_error());
-		return 1;
-	}
+	if (!header)
+		return cmd_fail(0, "%s.\n", file_cbfs_error());
 
 	printf("\n");
 	printf("CBFS version: %#x\n", header->version);
