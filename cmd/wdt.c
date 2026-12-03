@@ -35,16 +35,15 @@ static int do_wdt_dev(struct getopt_state *gs)
 	struct udevice *currdev;
 
 	if (argc > 1) {
-		if (uclass_get_device_by_name(UCLASS_WDT, argv[1], &currdev)) {
-			printf("Can't get the watchdog timer: %s\n", argv[1]);
-			return CMD_RET_FAILURE;
-		}
+		if (uclass_get_device_by_name(UCLASS_WDT, argv[1], &currdev))
+			return cmd_fail(0,
+					"Can't get the watchdog timer: %s\n",
+					argv[1]);
 		currdev_seq = dev_seq(currdev);
 	} else {
 		if (uclass_get_device_by_seq(UCLASS_WDT, currdev_seq, &currdev)) {
 			currdev_seq = -1;
-			printf("No watchdog timer device set!\n");
-			return CMD_RET_FAILURE;
+			return cmd_fail(0, "No watchdog timer device set!\n");
 		}
 		printf("dev: %s\n", currdev->name);
 	}
@@ -56,8 +55,7 @@ static int check_currdev(struct udevice **devp)
 {
 	if (uclass_get_device_by_seq(UCLASS_WDT, currdev_seq, devp)) {
 		currdev_seq = -1;
-		printf("No device set, use 'wdt dev' first\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "No device set, use 'wdt dev' first\n");
 	}
 	return 0;
 }
@@ -82,13 +80,11 @@ static int do_wdt_start(struct getopt_state *gs)
 		flags = simple_strtoul(argv[2], NULL, 0);
 
 	ret = wdt_start(currdev, timeout, flags);
-	if (ret == -ENOSYS) {
-		printf("Starting watchdog timer not supported.\n");
-		return CMD_RET_FAILURE;
-	} else if (ret) {
-		printf("Starting watchdog timer failed (%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret == -ENOSYS)
+		return cmd_fail(ret, "Starting watchdog timer not supported.\n");
+	else if (ret)
+		return cmd_fail(ret, "Starting watchdog timer failed (%d)\n",
+				ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -102,13 +98,11 @@ static int do_wdt_stop(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	ret = wdt_stop(currdev);
-	if (ret == -ENOSYS) {
-		printf("Stopping watchdog timer not supported.\n");
-		return CMD_RET_FAILURE;
-	} else if (ret) {
-		printf("Stopping watchdog timer failed (%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret == -ENOSYS)
+		return cmd_fail(ret, "Stopping watchdog timer not supported.\n");
+	else if (ret)
+		return cmd_fail(ret, "Stopping watchdog timer failed (%d)\n",
+				ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -122,13 +116,12 @@ static int do_wdt_reset(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	ret = wdt_reset(currdev);
-	if (ret == -ENOSYS) {
-		printf("Resetting watchdog timer not supported.\n");
-		return CMD_RET_FAILURE;
-	} else if (ret) {
-		printf("Resetting watchdog timer failed (%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret == -ENOSYS)
+		return cmd_fail(ret,
+				"Resetting watchdog timer not supported.\n");
+	else if (ret)
+		return cmd_fail(ret, "Resetting watchdog timer failed (%d)\n",
+				ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -144,11 +137,11 @@ static int do_wdt_gettimeout(struct getopt_state *gs)
 
 	ret = wdt_get_timeout(currdev, &timeout_ms);
 	if (ret == -ENOSYS)
-		printf("Getting watchdog timeout not supported.\n");
+		cmd_err("Getting watchdog timeout not supported.\n");
 	else if (ret == -ENODATA)
-		printf("Watchdog not running.\n");
+		cmd_err("Watchdog not running.\n");
 	else if (ret)
-		printf("Getting watchdog timeout failed (%d)\n", ret);
+		cmd_err("Getting watchdog timeout failed (%d)\n", ret);
 	else
 		printf("Timeout: %llums\n", timeout_ms);
 
@@ -170,13 +163,11 @@ static int do_wdt_expire(struct getopt_state *gs)
 		flags = simple_strtoul(argv[1], NULL, 0);
 
 	ret = wdt_expire_now(currdev, flags);
-	if (ret == -ENOSYS) {
-		printf("Expiring watchdog timer not supported.\n");
-		return CMD_RET_FAILURE;
-	} else if (ret) {
-		printf("Expiring watchdog timer failed (%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret == -ENOSYS)
+		return cmd_fail(ret, "Expiring watchdog timer not supported.\n");
+	else if (ret)
+		return cmd_fail(ret, "Expiring watchdog timer failed (%d)\n",
+				ret);
 
 	return CMD_RET_SUCCESS;
 }

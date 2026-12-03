@@ -34,8 +34,8 @@ static int do_tpm2_startup(struct cmd_tbl *cmdtp, int flag, int argc,
 	} else if (!strcasecmp("TPM2_SU_STATE", argv[1])) {
 		mode = TPM2_SU_STATE;
 	} else {
-		printf("Couldn't recognize mode string: %s\n", argv[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Couldn't recognize mode string: %s\n",
+				argv[1]);
 	}
 
 	if (argv[2])
@@ -62,8 +62,8 @@ static int do_tpm2_self_test(struct cmd_tbl *cmdtp, int flag, int argc,
 	} else if (!strcasecmp("continue", argv[1])) {
 		full_test = TPMI_NO;
 	} else {
-		printf("Couldn't recognize test mode: %s\n", argv[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Couldn't recognize test mode: %s\n",
+				argv[1]);
 	}
 
 	return report_return_code(tpm2_self_test(dev, full_test));
@@ -323,7 +323,7 @@ static int do_tpm2_pcrallocate(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	if (!is_algo_in_pcrs(algo, &pcr)) {
-		printf("%s is not supported by the tpm device\n", argv[1]);
+		cmd_err("%s is not supported by the tpm device\n", argv[1]);
 		return CMD_RET_USAGE;
 	}
 

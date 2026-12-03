@@ -17,10 +17,8 @@ static int w1_bus(void)
 	int ret;
 
 	ret = w1_get_bus(0, &bus);
-	if (ret) {
-		printf("one wire interface not found\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "one wire interface not found\n");
 	printf("Bus %d:\t%s", dev_seq(bus), bus->name);
 	if (device_active(bus))
 		printf("  (active)");
@@ -63,16 +61,12 @@ static int w1_read(int argc, char *const argv[])
 	if (argc > 5)
 		len = dectoul(argv[5], NULL);
 
-	if (len > 512) {
-		printf("len needs to be <= 512\n");
-		return CMD_RET_FAILURE;
-	}
+	if (len > 512)
+		return cmd_fail(0, "len needs to be <= 512\n");
 
 	ret = w1_get_bus(bus_n, &bus);
-	if (ret) {
-		printf("one wire interface not found\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "one wire interface not found\n");
 
 	for (device_find_first_child(bus, &dev), i = 0;
 	   dev && i <= dev_n;
@@ -82,21 +76,17 @@ static int w1_read(int argc, char *const argv[])
 			break;
 	}
 
-	if (i != dev_n || ret || !dev) {
-		printf("invalid dev\n");
-		return CMD_RET_FAILURE;
-	}
+	if (i != dev_n || ret || !dev)
+		return cmd_fail(0, "invalid dev\n");
 
 	if (strcmp(dev->uclass->uc_drv->name, "w1_eeprom")) {
-		printf("the device present on the interface is of unknown device class\n");
+		cmd_err("the device present on the interface is of unknown device class\n");
 		return CMD_RET_FAILURE;
 	}
 
 	ret = w1_eeprom_read_buf(dev, offset, (u8 *)buf, len);
-	if (ret) {
-		printf("error reading device %s\n", dev->name);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "error reading device %s\n", dev->name);
 
 	for (i = 0; i < len; i++)
 		printf("%x", buf[i]);

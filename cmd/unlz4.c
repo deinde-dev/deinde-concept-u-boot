@@ -31,10 +31,8 @@ static int do_unlz4(struct getopt_state *gs)
 
 	ret = ulz4fn(map_sysmem(src, 0), src_len, map_sysmem(dst, dst_len),
 		     &dst_len);
-	if (ret) {
-		printf("Uncompressed err :%d\n", ret);
-		return 1;
-	}
+	if (ret)
+		return cmd_fail(ret, "Uncompressed err :%d\n", ret);
 
 	printf("Uncompressed size: %zd = 0x%zX\n", dst_len, dst_len);
 	env_set_hex("filesize", dst_len);
