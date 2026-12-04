@@ -111882,3 +111882,29 @@ The branch isn't pushed.
 
 ---
 
+## 2026-12-03: us/next
+
+Branch: cherry-5dcb1900d6e8
+
+Commits:
+- 5dcb1900d6e8 arm: mack-k3: Kconfig: Hide remoteproc configuration options
+- 65ee5f73df73 arm: mack-k3: Kconfig: Keep SoC dependecies sorted and readable
+- ef7148c1593a Merge patch series "arm: mack-k3: Kconfig: Hide remoteproc configuration options"
+
+### Conversation log
+The first two picks applied cleanly and built fine; now picking the merge commit.
+
+All 3 commits are now on branch `cherry-5dcb1900d6e8`, based on ci/master and ready to push. The final sandbox build passes with no warnings or errors.
+
+| New | Original | Subject | Result |
+|---|---|---|---|
+| 59f50ad911f0 | 5dcb1900d6e8 | arm: mack-k3: Kconfig: Hide remoteproc configuration options | Applied cleanly; line counts match the original (+8/−16) |
+| 81ad819456f3 | 65ee5f73df73 | arm: mack-k3: Kconfig: Keep SoC dependecies sorted and readable | Applied cleanly; line counts match the original (+7/−3) |
+| 29ea99a6824c | ef7148c1593a | Merge patch series "arm: mack-k3: Kconfig: Hide remoteproc configuration options" | Empty commit, kept with `--allow-empty` |
+
+- **Conflicts and fix-ups:** none. `pickman split-check` changed nothing after either pick, since both commits only touch `arch/arm/mach-k3/Kconfig`, so no commit was amended.
+- **Deltas:** none to worry about.
+- **Builds:** the sandbox build passed after each regular pick and again at the end.
+
+---
+
