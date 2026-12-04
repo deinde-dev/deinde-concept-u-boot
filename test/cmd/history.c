@@ -8,11 +8,11 @@
 
 #include <cli.h>
 #include <command.h>
-#include <test/lib.h>
+#include <test/cmd.h>
 #include <test/test.h>
 #include <test/ut.h>
 
-static int lib_test_history(struct unit_test_state *uts)
+static int cmd_test_history_base(struct unit_test_state *uts)
 {
 	static const char cmd1[] = "setenv fred hello";
 	static const char cmd2[] = "print fred";
@@ -45,4 +45,4 @@ static int lib_test_history(struct unit_test_state *uts)
 
 	return 0;
 }
-LIB_TEST(lib_test_history, UTF_CONSOLE);
+CMD_TEST(cmd_test_history_base, UTF_CONSOLE);
