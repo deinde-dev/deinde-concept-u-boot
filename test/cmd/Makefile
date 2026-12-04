@@ -221,6 +221,7 @@ obj-$(CONFIG_CMD_ITEST) += itest.o
 obj-$(CONFIG_CMD_LED) += led.o
 obj-$(CONFIG_CMD_LSBLK) += lsblk.o
 obj-$(CONFIG_CMD_MBR) += mbr.o
+obj-$(CONFIG_CMD_MISC) += misc.o
 obj-$(CONFIG_CMD_MMC) += mmc.o mmcinfo.o
 obj-$(CONFIG_CMD_MOUSE) += mouse.o
 obj-$(CONFIG_CMD_NET) += net.o
