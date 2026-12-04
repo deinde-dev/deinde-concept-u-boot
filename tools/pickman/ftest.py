@@ -2413,6 +2413,49 @@ class TestCreateMr(unittest.TestCase):
         mock_project.mergerequests.list.assert_called_once_with(
             source_branch='cherry-abc', state='opened')
 
+    def _fail(self, exc):
+        """Try to create a merge request, with GitLab raising an error
+
+        Returns:
+            tuple: URL returned, stderr output
+        """
+        mock_project = mock.MagicMock()
+        mock_project.mergerequests.create.side_effect = exc
+        with mock.patch.object(gitlab, 'get_token', return_value='tok123'), \
+                mock.patch.object(gitlab, 'AVAILABLE', True), \
+                mock.patch('gitlab.Gitlab') as mock_gitlab, \
+                terminal.capture() as (_, stderr):
+            mock_gitlab.return_value.projects.get.return_value = mock_project
+            url = gitlab.create_mr('gitlab.com', 'group/project',
+                                   'cherry-abc', 'master', 'Test MR')
+        return url, stderr.getvalue()
+
+    def test_create_mr_error_reply(self):
+        """Test that a failure shows GitLab's status and reply"""
+        url, err = self._fail(gitlab.MrCreateError(
+            500, 'Failed to create object',
+            b'{"message": "boom for tok123"}'))
+        self.assertIsNone(url)
+        self.assertIn('GitLab API error: HTTP 500: Failed to create object; '
+                      'reply: {"message": "boom for <token>"}', err)
+        self.assertNotIn('tok123', err)
+
+        # Any other GitLab error is shown the same way
+        url, err = self._fail(gitlab.gitlab.exceptions.GitlabHttpError(
+            'Bad Gateway', 502, 'see https://user:tok@host/x'))
+        self.assertIsNone(url)
+        self.assertIn('GitLab API error: HTTP 502: Bad Gateway; reply: see '
+                      'https://<auth>@host/x', err)
+
+    def test_describe_error(self):
+        """Test describing GitLab errors which have little to say"""
+        self.assertEqual('oops', gitlab.describe_error(Exception('oops'),
+                                                       None))
+        exc = gitlab.MrCreateError(400, 'Bad', b'x' * 2000)
+        reply = 'x' * gitlab.ERROR_REPLY_MAX
+        self.assertEqual(f'HTTP 400: Bad; reply: {reply}',
+                         gitlab.describe_error(exc, 'tok'))
+
 
 class TestPushAndCreateMr(unittest.TestCase):
     """Tests for push_and_create_mr()"""
