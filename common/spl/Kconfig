@@ -665,17 +665,6 @@ config SPL_DRIVERS_MISC
 	  option to build the drivers in drivers/misc as part of an SPL
 	  build, for those that support building in SPL (not all drivers do).
 
-config SPL_ETH
-	bool "Support Ethernet"
-	depends on SPL_ENV_SUPPORT
-	depends on SPL_NET
-	help
-	  Enable access to the network subsystem and associated Ethernet
-	  drivers in SPL. This permits SPL to load U-Boot over an Ethernet
-	  link rather than from an on-board peripheral. Environment support
-	  is required since the network stack uses a number of environment
-	  variables. See also SPL_NET.
-
 config SPL_FS_FAT_DMA_ALIGN
 	bool "Use DMA-aligned buffers with FAT"
 	depends on SPL_FS_FAT
