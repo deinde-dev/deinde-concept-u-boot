@@ -7,10 +7,10 @@
 #include <dm.h>
 #include <env.h>
 #include <adc.h>
+#include <getopt.h>
 #include <linux/printk.h>
 
-static int do_adc_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_adc_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret, err;
@@ -28,9 +28,10 @@ static int do_adc_list(struct cmd_tbl *cmdtp, int flag, int argc,
 	return err ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
-static int do_adc_info(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_adc_info(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	unsigned int data_mask, ch_mask;
 	int ret, vss, vdd;
@@ -65,9 +66,10 @@ static int do_adc_info(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_adc_single(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_adc_single(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *varname = NULL;
 	struct udevice *dev;
 	unsigned int data;
@@ -102,9 +104,10 @@ static int do_adc_single(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_adc_scan(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_adc_scan(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct adc_channel ch[ADC_MAX_CHANNEL];
 	struct udevice *dev;
 	unsigned int ch_mask;
@@ -160,7 +163,7 @@ U_BOOT_LONGHELP(adc,
 	"adc scan <name> [channel mask] - Scan all [or masked] ADC channels\n");
 
 U_BOOT_CMD_WITH_SUBCMDS(adc, "ADC sub-system", adc_help_text,
-	U_BOOT_SUBCMD_MKENT(list, 1, 1, do_adc_list),
-	U_BOOT_SUBCMD_MKENT(info, 2, 1, do_adc_info),
-	U_BOOT_SUBCMD_MKENT(single, 4, 1, do_adc_single),
-	U_BOOT_SUBCMD_MKENT(scan, 3, 1, do_adc_scan));
+	U_BOOT_CMD_MKENT_NOOPTS(list, 1, 1, do_adc_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 2, 1, do_adc_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(single, 4, 1, do_adc_single, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(scan, 3, 1, do_adc_scan, "", ""));

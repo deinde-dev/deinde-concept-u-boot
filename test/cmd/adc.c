@@ -207,6 +207,19 @@ static int cmd_test_adc_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_commandf("adc info %s extra", DEV));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * No sub-command takes an option, so one in the place of the first
+	 * argument is refused before the handler runs, rather than being
+	 * taken for a device name
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("adc info -x", 0));
+		ut_assertok(check_usage(uts));
+
+		ut_asserteq(1, run_command("adc single -x 0", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_adc_usage, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);
