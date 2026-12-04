@@ -136,6 +136,11 @@ static int cmd_test_strings_usage(struct unit_test_state *uts)
 	ut_assert_nextline(USAGE_HELP);
 	ut_assert_console_end();
 
+	/* an option the command does not have is refused before it runs */
+	ut_asserteq(1, run_commandf("strings -x %lx", STRINGS_ADDR));
+	ut_assert_nextline("strings - display strings");
+	console_record_reset();
+
 	return 0;
 }
 CMD_TEST(cmd_test_strings_usage, UTF_CONSOLE);

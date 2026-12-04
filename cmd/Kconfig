@@ -1244,6 +1244,7 @@ config SHA1SUM_VERIFY
 
 config CMD_STRINGS
 	bool "strings - display strings in memory"
+	select GETOPT
 	help
 	  This works similarly to the Unix 'strings' command except that it
 	  works with a memory range. String of printable characters found

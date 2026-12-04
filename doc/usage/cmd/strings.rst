@@ -71,7 +71,8 @@ Return value
 ------------
 
 The return value $? is 0 (true) if the strings are shown and 1 (false) if no
-address is given.
+address is given, or if an option is given: the command has none, so anything
+starting with ``-`` is refused and the usage message is shown.
 
 See also
 --------

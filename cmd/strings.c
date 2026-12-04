@@ -8,22 +8,23 @@
 
 #include <config.h>
 #include <command.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/string.h>
 
 static char *start_addr, *last_addr;
 
-int do_strings(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_strings(struct getopt_state *gs)
 {
-	if (argc == 1)
+	if (gs->argc == 1)
 		return CMD_RET_USAGE;
 
-	if ((flag & CMD_FLAG_REPEAT) == 0) {
-		ulong start = hextoul(argv[1], NULL);
+	if ((gs->cmd_flag & CMD_FLAG_REPEAT) == 0) {
+		ulong start = hextoul(gs->argv[1], NULL);
 
-		if (argc > 2) {
-			ulong count = hextoul(argv[2], NULL);
+		if (gs->argc > 2) {
+			ulong count = hextoul(gs->argv[2], NULL);
 
 			start_addr = map_sysmem(start, count);
 			last_addr = start_addr + count;
@@ -46,7 +47,7 @@ int do_strings(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	strings, 3, 1, do_strings,
 	"display strings",
 	"<addr> [byte count]\n"
