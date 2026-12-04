@@ -6,19 +6,24 @@ menu "Graphics support"
 
 config VIDEO
 	bool "Enable driver model support for LCD/video"
+	phases ppl spl
 	depends on DM
-	imply CYCLIC
 	help
 	  This enables driver model for LCD and video devices. These support
 	  a bitmap display of various sizes and depths which can be drawn on
 	  to display a command-line console or splash screen. Enabling this
 	  option compiles in the video uclass and routes all LCD/video access
-	  through this.
+	  through this. In SPL it adds a small amount of code, but allows the
+	  same drivers to be used as in U-Boot proper.
 
 	  If CYCLIC is enabled (which it is by default), the cyclic subsystem
 	  is used to flush pending output to the display periodically, rather
 	  than this happening with every chunk of output. This allows for more
 	  efficient operation and faster display output.
+
+config VIDEO
+	phases ppl
+	imply CYCLIC
 
 if VIDEO
 
@@ -1263,16 +1268,6 @@ config VIDEO_BLEND
 	  display. This is enabled for the image formats which can have one.
 
 endif # VIDEO
-
-config SPL_VIDEO
-	bool "Enable driver model support for LCD/video in SPL"
-	depends on SPL_DM
-	help
-	  The video subsystem adds a small amount of overhead to the image.
-	  If this is acceptable and you have a need to use video drivers in
-	  SPL, enable this option. It might provide a cleaner interface to
-	  setting up video within SPL, and allows the same drivers to be
-	  used as U-Boot proper.
 
 if SPL_VIDEO
 source "drivers/video/tidss/Kconfig"
