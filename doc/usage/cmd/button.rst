@@ -106,3 +106,4 @@ See also
   input a board may offer
 * :doc:`gpio<gpio>` for the pins a GPIO-driven button is wired to
 * :doc:`led<led>` for the other simple device whose state the board exposes
+* :doc:`adc<adc>` for the raw value of the channel an ADC-driven button reads
