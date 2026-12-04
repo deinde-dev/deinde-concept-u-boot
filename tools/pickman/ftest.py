@@ -2413,6 +2413,81 @@ class TestCreateMr(unittest.TestCase):
         mock_project.mergerequests.list.assert_called_once_with(
             source_branch='cherry-abc', state='opened')
 
+    @mock.patch.object(gitlab, 'get_token')
+    @mock.patch.object(gitlab, 'AVAILABLE', True)
+    @mock.patch('time.sleep')
+    def test_create_mr_retries_missing_branch(self, mock_sleep, mock_token):
+        """Test that a missing source branch is retried until GitLab sees it"""
+        tout.init(tout.INFO)
+        mock_token.return_value = 'test-token'
+        mock_mr = mock.MagicMock()
+        mock_mr.web_url = TEST_MR_URL
+        missing = gitlab.MrCreateError(
+            response_code=400,
+            message="400: {'source_branch': ['does not exist']}")
+        mock_project = mock.MagicMock()
+        mock_project.mergerequests.create.side_effect = [missing, missing,
+                                                         mock_mr]
+
+        with mock.patch('gitlab.Gitlab') as mock_gitlab:
+            mock_gitlab.return_value.projects.get.return_value = mock_project
+            with terminal.capture():
+                result = gitlab.create_mr(
+                    'gitlab.com', 'group/project',
+                    'cherry-abc', 'master', 'Test MR')
+
+        self.assertEqual(TEST_MR_URL, result)
+        self.assertEqual(3, mock_project.mergerequests.create.call_count)
+        self.assertEqual([mock.call(1), mock.call(2)],
+                         mock_sleep.call_args_list)
+
+    @mock.patch.object(gitlab, 'get_token')
+    @mock.patch.object(gitlab, 'AVAILABLE', True)
+    @mock.patch('time.sleep')
+    def test_create_mr_missing_branch_gives_up(self, mock_sleep, mock_token):
+        """Test that create_mr() gives up if the branch never appears"""
+        tout.init(tout.INFO)
+        mock_token.return_value = 'test-token'
+        mock_project = mock.MagicMock()
+        mock_project.mergerequests.create.side_effect = gitlab.MrCreateError(
+            response_code=400,
+            message="400: {'source_branch': ['does not exist']}")
+
+        with mock.patch('gitlab.Gitlab') as mock_gitlab:
+            mock_gitlab.return_value.projects.get.return_value = mock_project
+            with terminal.capture() as (_, err):
+                result = gitlab.create_mr(
+                    'gitlab.com', 'group/project',
+                    'cherry-abc', 'master', 'Test MR')
+
+        self.assertIsNone(result)
+        self.assertEqual(len(gitlab.MR_RETRY_DELAYS) + 1,
+                         mock_project.mergerequests.create.call_count)
+        self.assertEqual(len(gitlab.MR_RETRY_DELAYS), mock_sleep.call_count)
+        self.assertIn('does not exist', err.getvalue())
+
+    @mock.patch.object(gitlab, 'get_token')
+    @mock.patch.object(gitlab, 'AVAILABLE', True)
+    @mock.patch('time.sleep')
+    def test_create_mr_other_error_no_retry(self, mock_sleep, mock_token):
+        """Test that other errors are reported without retrying"""
+        tout.init(tout.INFO)
+        mock_token.return_value = 'test-token'
+        mock_project = mock.MagicMock()
+        mock_project.mergerequests.create.side_effect = gitlab.MrCreateError(
+            response_code=400, message="400: {'title': [\"can't be blank\"]}")
+
+        with mock.patch('gitlab.Gitlab') as mock_gitlab:
+            mock_gitlab.return_value.projects.get.return_value = mock_project
+            with terminal.capture():
+                result = gitlab.create_mr(
+                    'gitlab.com', 'group/project',
+                    'cherry-abc', 'master', '')
+
+        self.assertIsNone(result)
+        mock_project.mergerequests.create.assert_called_once()
+        mock_sleep.assert_not_called()
+
     def _fail(self, exc):
         """Try to create a merge request, with GitLab raising an error
 

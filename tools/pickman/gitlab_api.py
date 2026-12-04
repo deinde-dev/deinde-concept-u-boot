@@ -29,6 +29,11 @@ except ImportError:
     AVAILABLE = False
 
 
+# Seconds to wait before each retry when GitLab does not yet know about the
+# source branch of a new merge request, which happens just after a push
+MR_RETRY_DELAYS = (1, 2, 4, 8)
+
+
 class MrCreateError(Exception):
     """Exception for MR creation failures, used for testing
 
@@ -333,8 +338,27 @@ def describe_error(exc, token):
     return re.sub(r'(https?://)[^/@\s]+@', r'\1<auth>@', text)
 
 
+def _source_branch_missing(exc):
+    """Check whether an MR-creation error says the source branch is missing
+
+    GitLab gives this error if the merge request is created just after the
+    branch is pushed, before GitLab has finished processing the push.
+
+    Args:
+        exc (Exception): Error from creating the merge request
+
+    Returns:
+        bool: True if the error is a 400 saying the source branch does not
+        exist
+    """
+    return exc.response_code == 400 and 'source_branch' in str(exc)
+
+
 def create_mr(host, proj_path, source, target, title, desc=''):
     """Create a merge request via GitLab API
+
+    If GitLab does not know about the source branch yet, which can happen
+    just after it is pushed, this waits and tries again a few times.
 
     Args:
         host (str): GitLab host
@@ -359,15 +383,23 @@ def create_mr(host, proj_path, source, target, title, desc=''):
         glab = connect(host, token)
         project = glab.projects.get(proj_path)
 
-        merge_req = project.mergerequests.create({
-            'source_branch': source,
-            'target_branch': target,
-            'title': title,
-            'description': desc,
-            'remove_source_branch': False,
-        })
-
-        return merge_req.web_url
+        for delay in MR_RETRY_DELAYS + (None,):
+            try:
+                merge_req = project.mergerequests.create({
+                    'source_branch': source,
+                    'target_branch': target,
+                    'title': title,
+                    'description': desc,
+                    'remove_source_branch': False,
+                })
+                return merge_req.web_url
+            except (gitlab.exceptions.GitlabCreateError,
+                    MrCreateError) as exc:
+                if delay is None or not _source_branch_missing(exc):
+                    raise
+                tout.info(f'GitLab does not see branch {source} yet; '
+                          f'retrying in {delay}s')
+                time.sleep(delay)
     except (gitlab.exceptions.GitlabCreateError, MrCreateError) as exc:
         # 409 means MR already exists for this source branch
         if exc.response_code == 409:
