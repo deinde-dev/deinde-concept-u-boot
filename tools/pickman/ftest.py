@@ -10669,6 +10669,7 @@ class TestParked(unittest.TestCase):
         self.old_db_fname = control.DB_FNAME
         control.DB_FNAME = self.db_path
         database.Database.instances.clear()
+        self.head = 'work'
 
         with terminal.capture():
             dbs = database.Database(self.db_path)
@@ -10719,8 +10720,12 @@ class TestParked(unittest.TestCase):
             args = list(pipe_list[0])[1:]
             if args[0] == 'status':
                 return command.CommandResult(stdout='')
+            if args[:2] == ['rev-parse', '--abbrev-ref']:
+                return command.CommandResult(stdout=f'{self.head}\n')
             if args[0] == 'rev-parse':
                 return command.CommandResult(stdout='drift\n', return_code=0)
+            if args[0] == 'checkout':
+                self.head = args[2] if args[1] == '-b' else args[1]
             if args[0] in ('branch', 'checkout'):
                 return command.CommandResult()
             if args[0] == 'cherry-pick':
@@ -10787,12 +10792,23 @@ class TestParked(unittest.TestCase):
         """Test that a retry pushed to a merge request is applied"""
         self._add([('a' * 40, 'Now applies'), ('b' * 40, 'Still broken')])
         self._mock_git({'a' * 40})
+        heads = []
+
+        def mock_push(*_):
+            heads.append(self.head)
+            return MR_URL
+
         with mock.patch.object(gitlab, 'push_and_create_mr',
-                               return_value=MR_URL) as push:
+                               side_effect=mock_push) as push:
             with terminal.capture():
                 ret = control.do_pickman(self._args(retry=True, push=True))
         self.assertEqual(ret, 1)  # one still conflicts
         self.assertEqual('parked-retry', push.call_args[0][1])
+
+        # Only HEAD can be pushed, so the retry branch must be checked out
+        # for the push, with the original branch back afterwards
+        self.assertEqual(['parked-retry'], heads)
+        self.assertEqual('work', self.head)
 
         dbs = self._open()
         rec = dbs.commit_get('a' * 40)

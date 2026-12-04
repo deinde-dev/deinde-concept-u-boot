@@ -3157,7 +3157,54 @@ def parked_retry(dbs, parked, branch, dry_run=False):
     return applied, still, name
 
 
-# pylint: disable-next=too-many-branches,too-many-locals
+def _parked_keep(args, dbs, result):
+    """Report a retry of parked commits and keep what now applies
+
+    This runs while the retry branch is checked out, since push_branch()
+    only pushes HEAD.
+
+    Args:
+        args (Namespace): Parsed arguments, as for do_parked()
+        dbs (Database): Database instance
+        result (tuple): (applied, still, name) from parked_retry()
+
+    Return:
+        bool: True if all is well, False if the branch cannot be pushed or
+            put in a merge request
+    """
+    applied, still, name = result
+    tout.info('')
+    tout.info(f'{len(applied)} now apply cleanly, {len(still)} still conflict')
+    for cid, _, subj in applied:
+        tout.info(f'  applies: #{cid} {subj[:60]}')
+
+    if args.dry_run:
+        tout.info('')
+        tout.info('Dry run, so nothing was kept')
+    elif name:
+        tout.info('')
+        note = split_note(args.branch, name)
+        if args.push:
+            title = f'[pickman] Retry {len(applied)} parked conflict(s)'
+            desc = ('These commits were parked as conflicts and apply '
+                    'cleanly now that the tree has moved on.\n\n' +
+                    '\n'.join(f'- {rec[1][:11]} {rec[2]}' for rec in applied))
+            if note:
+                desc += f'\n\n{note}'
+            mr_url = push_mr(args, name, title, desc)
+            if not mr_url:
+                tout.error(f'Cannot push {name} or create its merge '
+                           'request (see the error above), so the commits '
+                           'stay parked')
+                return False
+            record_mr(dbs, args.source, name, mr_url,
+                      [rec[1] for rec in applied])
+        else:
+            tout.info(f'Created branch {name}; the commits stay parked until '
+                      "it is in a merge request, e.g. with '--push'")
+    return True
+
+
 def do_parked(args, dbs):
     """Report the commits parked as conflicts, and optionally retry them
 
@@ -3206,40 +3253,12 @@ def do_parked(args, dbs):
     try:
         applied, still, name = parked_retry(dbs, parked, args.branch,
                                             args.dry_run)
+        # Only HEAD can be pushed, so keep the retry branch checked out
+        ok = _parked_keep(args, dbs, (applied, still, name))
     finally:
         if gitutil.current_branch() != orig and gitutil.branch_exists(orig):
             gitutil.checkout_branch(orig)
-
-    tout.info('')
-    tout.info(f'{len(applied)} now apply cleanly, {len(still)} still conflict')
-    for cid, _, subj in applied:
-        tout.info(f'  applies: #{cid} {subj[:60]}')
-
-    if args.dry_run:
-        tout.info('')
-        tout.info('Dry run, so nothing was kept')
-    elif name:
-        tout.info('')
-        note = split_note(args.branch, name)
-        if args.push:
-            title = f'[pickman] Retry {len(applied)} parked conflict(s)'
-            desc = ('These commits were parked as conflicts and apply '
-                    'cleanly now that the tree has moved on.\n\n' +
-                    '\n'.join(f'- {rec[1][:11]} {rec[2]}' for rec in applied))
-            if note:
-                desc += f'\n\n{note}'
-            mr_url = push_mr(args, name, title, desc)
-            if not mr_url:
-                tout.error(f'Cannot push {name} or create its merge '
-                           'request (see the error above), so the commits '
-                           'stay parked')
-                return 1
-            record_mr(dbs, source, name, mr_url, [rec[1] for rec in applied])
-        else:
-            tout.info(f'Created branch {name}; the commits stay parked until '
-                      "it is in a merge request, e.g. with '--push'")
-
-    return 1 if still else 0
+    return 1 if still or not ok else 0
 
 
 def parked_warning(source, parked):
