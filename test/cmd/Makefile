@@ -277,6 +277,7 @@ endif
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_SLEEP) += sleep.o
 obj-$(CONFIG_CMD_SOURCE) += source.o
+obj-$(CONFIG_CMD_STRINGS) += strings.o
 obj-$(CONFIG_CMD_CPU) += subcmd.o
 obj-$(CONFIG_CMD_SYSBOOT) += sysboot.o
 endif
