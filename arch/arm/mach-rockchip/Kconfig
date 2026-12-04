@@ -662,37 +662,22 @@ config TPL_ROCKCHIP_BACK_TO_BROM
 
 config ROCKCHIP_COMMON_BOARD
 	bool "Rockchip common board file"
+	phases ppl spl tpl vpl
 	help
 	  Rockchip SoCs have similar boot process, Common board file is mainly
 	  in charge of common process of board_init() and board_late_init() for
 	  U-Boot proper.
 
-config SPL_ROCKCHIP_COMMON_BOARD
-	bool "Rockchip SPL common board file"
-	depends on SPL
-	help
-	  Rockchip SoCs have similar boot process, SPL is mainly in charge of
-	  load and boot Trust ATF/U-Boot firmware, and DRAM init if there is
-	  no TPL for the board.
+	  In SPL the common code loads and boots the Trust ATF and U-Boot
+	  firmware, and sets up DRAM if the board has no TPL. In TPL it sets up
+	  DRAM and returns to the boot ROM, leaving SPL to load the Trust ATF
+	  and U-Boot. In VPL it selects which SPL and U-Boot to use on each
+	  boot, as used by Verified Boot for Embedded (VBE): the boot ROM loads
+	  TPL, TPL loads VPL, VPL loads SPL and SPL loads U-Boot.
 
-config TPL_ROCKCHIP_COMMON_BOARD
-	bool "Rockchip TPL common board file"
-	depends on TPL
-	help
-	  Rockchip SoCs have similar boot process, prefer to use TPL for DRAM
-	  init and back to bootrom, and SPL as Trust ATF/U-Boot loader. TPL
-	  common board is a basic TPL board init which can be shared for most
-	  of SoCs to avoid copy-paste for different SoCs.
-
-config VPL_ROCKCHIP_COMMON_BOARD
-	bool "Rockchip VPL common board file"
-	depends on VPL
+config ROCKCHIP_COMMON_BOARD
+	phases vpl
 	default y
-	help
-	  Enable the VPL phase for rockchip, which selects which SPL/U-Boot
-	  will be used on each boot. With this flow, used by Verified Boot for
-	  Embedded (VBE), TPL is loaded by the boot ROM. Then TPL loads VPL,
-	  VPL loads SPL and SPL loads U-Boot.
 
 config ROCKCHIP_EXTERNAL_TPL
 	bool "Use external TPL binary"

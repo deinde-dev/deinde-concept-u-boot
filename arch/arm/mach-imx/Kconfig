@@ -73,20 +73,23 @@ config CSF_SIZE
 
 config IMX_QB
 	bool "Support Quickboot flow for Synopsis DDR PHY on iMX platforms"
-	default y
-	depends on IMX94 || IMX95 || IMX952
+	phases ppl spl
 	help
 	  Enable the logic for saving DDR training data from volatile
 	  memory to non-volatile storage. OEI uses the saved data to
 	  run Quickboot flow and skip re-training the DDR PHY.
 
-config SPL_IMX_QB
-	bool "Run qb save during SPL"
-	depends on SPL && IMX_QB
-	help
-	  Automatically save DDR training data (Quickboot data)
-	  to current boot device when needed (when OEI runs Training
-	  flow and saves qb data to volatile memory).
+config IMX_QB
+	phases ppl
+	depends on IMX94 || IMX95 || IMX952
+
+config IMX_QB
+	phases spl
+	depends on PPL_IMX_QB
+
+config IMX_QB
+	phases ppl
+	default y
 
 config CMD_IMX_QB
 	bool "Support the 'qb' command"
