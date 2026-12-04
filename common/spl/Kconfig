@@ -1063,20 +1063,6 @@ config SPL_DM_SPI_FLASH
 	help
 	  Enable support for SPI DM flash drivers in SPL.
 
-config SPL_NET
-	bool "Support networking"
-	depends on NET_LEGACY || NET_LWIP
-	depends on !NET_LWIP || (SPL_DM && SPL_LIBGENERIC_SUPPORT && SPL_ENV_SUPPORT)
-	depends on !NET_LWIP || (SPL_SYS_MALLOC && !SPL_SYS_MALLOC_SIMPLE)
-	depends on !NET_LWIP || (CMD_TFTPBOOT && (CMD_BOOTP || CMD_DHCP))
-	select SPL_USE_TINY_PRINTF_POINTER_SUPPORT if SPL_USE_TINY_PRINTF
-	help
-	  Enable support for network devices (such as Ethernet) in SPL.
-	  This permits SPL to load U-Boot over a network link rather than
-	  from an on-board peripheral. Environment support is required since
-	  the network stack uses a number of environment variables. See also
-	  SPL_ETH.
-
 config SPL_NET_LEGACY
 	def_bool SPL_NET && NET_LEGACY
 
