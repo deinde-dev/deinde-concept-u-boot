@@ -2,26 +2,27 @@ menu "Testing"
 
 config UNIT_TEST
 	bool "Unit tests"
-	depends on CMDLINE
-	imply CONSOLE_RECORD
-	imply HEXDUMP
+	phases ppl spl
 	help
 	  Select this to compile in unit tests for various parts of
 	  U-Boot. Test suites will be subcommands of the "ut" command.
 	  This does not require sandbox to be included, but it is most
 	  often used there.
 
-config SPL_UNIT_TEST
-	bool "Unit tests in SPL"
-	depends on SPL
-	# We need to be able to unbind devices for tests to work
-	select SPL_DM
-	select SPL_DM_DEVICE_REMOVE
-	help
-	  Select this to enable unit tests in SPL. Most test are designed for
-	  running in U-Boot proper, but some are intended for SPL, such as
-	  of-platdata and SPL handover. To run these tests with the sandbox_spl
-	  board, use the -u (unit test) option.
+	  Most tests are designed for running in U-Boot proper, but some are
+	  intended for SPL, such as of-platdata and SPL handover. To run these
+	  with the sandbox_spl board, use the -u (unit test) option.
+
+config UNIT_TEST
+	phases ppl
+	depends on CMDLINE
+	imply CONSOLE_RECORD
+	imply HEXDUMP
+
+config UNIT_TEST
+	phases spl
+	select DM
+	select DM_DEVICE_REMOVE
 
 if UNIT_TEST
 
