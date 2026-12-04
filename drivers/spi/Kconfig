@@ -1,5 +1,6 @@
 menuconfig SPI
 	bool "SPI Support"
+	phases ppl spl tpl vpl
 	help
 	  The "Serial Peripheral Interface" is a low level synchronous
 	  protocol.  Chips that support SPI can have data transfer rates
@@ -17,6 +18,10 @@ menuconfig SPI
           interface (select, clock, data in, data out) including Microwire
           (half duplex), SSP, SSI, and PSP.  This driver framework should
           work with most such devices and controllers.
+
+	  In SPL this is used for connecting to SPI flash for loading U-Boot;
+	  see SPL_SPI_FLASH_SUPPORT. It can also enable SPI drivers which are
+	  needed for other purposes, such as a SPI PMIC.
 
 if SPI
 

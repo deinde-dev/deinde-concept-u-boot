@@ -153,12 +153,6 @@ config VPL_SIZE_LIMIT
 	  Specifies the maximum length of the U-Boot VPL image.
 	  If this value is zero, it is ignored.
 
-config VPL_SPI
-	bool "Support SPI drivers"
-	help
-	  Enable support for using SPI in VPL. See SPL_SPI_SUPPORT for
-	  details.
-
 config VPL_SPI_FLASH_SUPPORT
 	bool "Support SPI flash drivers"
 	help
