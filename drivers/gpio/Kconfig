@@ -26,8 +26,8 @@ if GPIO
 
 config DM_GPIO
 	bool "Enable Driver Model for GPIO drivers"
+	phases ppl spl tpl vpl
 	depends on DM
-	select DEVRES
 	help
 	  Enable driver model for GPIO access. The standard GPIO
 	  interface (gpio_get_value(), etc.) is then implemented by
@@ -35,56 +35,35 @@ config DM_GPIO
 	  particular GPIOs that they provide. The uclass interface
 	  is defined in include/asm-generic/gpio.h.
 
-config SPL_DM_GPIO
-	bool "Enable Driver Model for GPIO drivers in SPL"
-	depends on DM_GPIO && SPL_DM && SPL_GPIO
-	default y
-	help
-	  Enable driver model for GPIO access in SPL. The standard GPIO
-	  interface (gpio_get_value(), etc.) is then implemented by
-	  the GPIO uclass. Drivers provide methods to query the
-	  particular GPIOs that they provide. The uclass interface
-	  is defined in include/asm-generic/gpio.h.
+config DM_GPIO
+	phases spl tpl vpl
+	depends on PPL_DM_GPIO
+	depends on GPIO
 
-config TPL_DM_GPIO
-	bool "Enable Driver Model for GPIO drivers in TPL"
-	depends on DM_GPIO && TPL_DM && TPL_GPIO
+config DM_GPIO
+	phases spl tpl vpl
 	default y
-	help
-	  Enable driver model for GPIO access in TPL. The standard GPIO
-	  interface (gpio_get_value(), etc.) is then implemented by
-	  the GPIO uclass. Drivers provide methods to query the
-	  particular GPIOs that they provide. The uclass interface
-	  is defined in include/asm-generic/gpio.h.
 
-config VPL_DM_GPIO
-	bool "Enable Driver Model for GPIO drivers in VPL"
-	depends on DM_GPIO && VPL_DM && VPL_GPIO
-	default y
-	help
-	  Enable driver model for GPIO access in VPL. The standard GPIO
-	  interface (gpio_get_value(), etc.) is then implemented by
-	  the GPIO uclass. Drivers provide methods to query the
-	  particular GPIOs that they provide. The uclass interface
-	  is defined in include/asm-generic/gpio.h.
+config DM_GPIO
+	phases ppl
+	select DEVRES
 
 config GPIO_HOG
 	bool "Enable GPIO hog support"
-	depends on DM_GPIO
+	phases ppl spl
 	help
 	  Enable gpio hog support
 	  The GPIO chip may contain GPIO hog definitions. GPIO hogging
 	  is a mechanism providing automatic GPIO request and config-
 	  uration as part of the gpio-controller's driver probe function.
 
-config SPL_GPIO_HOG
-	bool "Enable GPIO hog support in SPL"
-	depends on SPL_GPIO
-	help
-	  Enable gpio hog support in SPL
-	  The GPIO chip may contain GPIO hog definitions. GPIO hogging
-	  is a mechanism providing automatic GPIO request and config-
-	  uration as part of the gpio-controller's driver probe function.
+config GPIO_HOG
+	phases ppl
+	depends on DM_GPIO
+
+config GPIO_HOG
+	phases spl
+	depends on GPIO
 
 config DM_GPIO_LOOKUP_LABEL
 	bool "Enable searching for gpio labelnames"
@@ -150,18 +129,15 @@ config CORTINA_GPIO
 
 config DWAPB_GPIO
 	bool "DWAPB GPIO driver"
-	depends on DM && DM_GPIO
-	select DEVRES
+	phases ppl spl
+	depends on DM_GPIO
 	help
 	  Support for the Designware APB GPIO driver.
 
-config SPL_DWAPB_GPIO
-	bool "DWAPB GPIO driver in SPL"
-	depends on SPL_DM_GPIO
-	help
-	  Support for the Designware APB GPIO driver in SPL.
-
-	  If unsure, say N.
+config DWAPB_GPIO
+	phases ppl
+	depends on DM
+	select DEVRES
 
 config AT91_GPIO
 	bool "AT91 PIO GPIO driver"
@@ -448,7 +424,6 @@ config SPACEMIT_GPIO
 	  arranged into a number of banks (different for each SoC type) each
 	  with 32 GPIOs.
 
-
 config SUNXI_GPIO
 	bool "Allwinner GPIO driver"
 	depends on ARCH_SUNXI
@@ -560,7 +535,8 @@ config DM_74X164
 
 config DM_PCA953X
 	bool "PCA95[357]x, PCA9698, TCA64xx, and MAX7310 I/O ports"
-	depends on DM_GPIO && DM_I2C
+	phases ppl spl
+	depends on DM_GPIO
 	help
 	  Say yes here to provide access to several register-oriented
 	  SMBus I/O expanders, made mostly by NXP or TI.  Compatible
@@ -580,6 +556,10 @@ config DM_PCA953X
 
 	  Now, max 24 bits chips and PCA953X compatible chips are
 	  supported
+
+config DM_PCA953X
+	phases ppl
+	depends on DM_I2C
 
 config ADP5588_GPIO
 	bool "ADP5588 GPIO expander driver"
@@ -588,29 +568,6 @@ config ADP5588_GPIO
 	  Say yes here to support GPIO functionality of ADI ADP5588 chips.
 
 	  The ADP5588 is an 18-port I2C GPIO expander and keypad controller.
-
-config SPL_DM_PCA953X
-	bool "PCA95[357]x, PCA9698, TCA64xx, and MAX7310 I/O ports in SPL"
-	depends on SPL_DM_GPIO
-	help
-	  Say yes here to provide access to several register-oriented
-	  SMBus I/O expanders, made mostly by NXP or TI.  Compatible
-	  models include:
-
-	  4 bits:	pca9536, pca9537
-
-	  8 bits:	max7310, max7315, pca6107, pca9534, pca9538, pca9554,
-			pca9556, pca9557, pca9574, tca6408, xra1202
-
-	  16 bits:	max7312, max7313, pca9535, pca9539, pca9555, pca9575,
-			tca6416
-
-	  24 bits:	tca6424
-
-	  40 bits:	pca9505, pca9698
-
-	  Now, max 24 bits chips and PCA953X compatible chips are
-	  supported
 
 config PCA953X
 	bool "NXP's PCA953X series I2C GPIO (legacy driver)"
@@ -740,9 +697,18 @@ config GPIO_SCMI
 
 config ADP5585_GPIO
 	bool "ADP5585 GPIO driver"
-	depends on DM_GPIO && DM_I2C
+	phases ppl spl
+	depends on DM_GPIO
 	help
 	  Support ADP5585 GPIO expander.
+
+config ADP5585_GPIO
+	phases ppl
+	depends on DM_I2C
+
+config ADP5585_GPIO
+	phases spl
+	depends on I2C
 
 config RZG2L_GPIO
 	bool "Renesas RZ/G2L family GPIO driver"
@@ -750,12 +716,6 @@ config RZG2L_GPIO
 	help
 	  Support the gpio functionality of the pin function controller (PFC)
 	  on the Renesas RZ/G2L SoC family.
-
-config SPL_ADP5585_GPIO
-	bool "ADP5585 GPIO driver in SPL"
-	depends on SPL_DM_GPIO && SPL_I2C
-	help
-	  Support ADP5585 GPIO expander in SPL.
 
 config MPFS_GPIO
 	bool "Enable Polarfire SoC GPIO driver"
