@@ -168,3 +168,9 @@ Configuration
 
 The fuse commands are available if CONFIG_CMD_FUSE=y.
 The fuse writebuff command is available if CONFIG_CMD_FUSE_WRITEBUFF=y.
+
+See also
+--------
+
+* :doc:`misc<misc>` for reading and writing a device of the misc uclass, which
+  is how some boards reach their one-time-programmable memory
