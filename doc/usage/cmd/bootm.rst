@@ -457,6 +457,8 @@ See also
   file downloaded over TFTP
 * :doc:`sysboot<sysboot>` for booting the images named by a syslinux
   configuration file on a local filesystem
+* :doc:`icache<icache>` for the state of the instruction cache, which this
+  command leaves disabled on most architectures
 
 .. sectionauthor:: Bartlomiej Sieka <tur@semihalf.com>
 .. sectionauthor:: Simon Glass <sjg@chromium.org>
