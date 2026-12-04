@@ -886,6 +886,12 @@ coreboot test.py:
 
 .sjg_lab_template: &sjg_lab_dfn
   stage: sjg-lab
+  # Let only one job drive a board at a time. Every job uses the same
+  # labgrid identity, and 'labgrid-client -a' reuses a place which that
+  # identity already holds instead of waiting for it, so a second pipeline
+  # would flash and reset the board in the middle of the first one's tests.
+  # Jobs which share a board under different roles set their own group
+  resource_group: ${ROLE}-board
   rules:
     - !reference [.only_jobs, rules]
     # Skip if MR description contains [skip-sjg]
@@ -978,81 +984,81 @@ coreboot test.py:
       allow_failure: true
 
 rpi3:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi3
-  <<: *sjg_lab_dfn
 
 opi_pc:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: opi_pc
-  <<: *sjg_lab_dfn
 
 pcduino3_nano:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: pcduino3_nano
-  <<: *sjg_lab_dfn
 
 # Chromebook Pixel (link), running the 32-bit build
 link:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: link
   # Shares the physical board with the 'link64' job, so serialise them
   resource_group: link-board
-  <<: *sjg_lab_dfn
 
 # The same board, running the 64-bit build
 link64:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: link64
   resource_group: link-board
-  <<: *sjg_lab_dfn
 
 jerry:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: jerry
-  <<: *sjg_lab_dfn
 
 minnowmax:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: minnowmax
-  <<: *sjg_lab_dfn
 
 opi_pc2:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: opi_pc2
-  <<: *sjg_lab_dfn
 
 bpi:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: bpi
-  <<: *sjg_lab_dfn
 
 rpi2:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi2
-  <<: *sjg_lab_dfn
 
 bob:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: bob
-  <<: *sjg_lab_dfn
 
 ff3399:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: ff3399
   # Shares the Firefly-RK3399 board with the 'vbe' job, so serialise them
   resource_group: ff3399-board
-  <<: *sjg_lab_dfn
 
 coral:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: coral
-  <<: *sjg_lab_dfn
 
 rpi3z:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi3z
-  <<: *sjg_lab_dfn
 
 bbb:
  variables:
@@ -1060,9 +1066,9 @@ bbb:
  <<: *sjg_lab_dfn
 
 kevin:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: kevin
-  <<: *sjg_lab_dfn
 
 # pine64+
 pine64:
@@ -1077,128 +1083,128 @@ pine64:
 #  <<: *sjg_lab_dfn
 
 rpi4:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi4
     ADJUST: SPI:CMD_SPI:TPM:DM_SPI:SOFT_SPI:CMD_TPM:TPM2_TIS_SPI
-  <<: *sjg_lab_dfn
 
 rpi0:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi0
-  <<: *sjg_lab_dfn
 
 snow:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: snow
-  <<: *sjg_lab_dfn
 
 xu3:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: xu3
     # The timer runs ~1.25% fast, so 'sleep 3' finishes in ~2.96s and the
     # test fails its lower bound; skip until the timer is fixed
     TEST_PY_TEST_SPEC: "and not test_sleep"
-  <<: *sjg_lab_dfn
 
 # Arduino UNO Q
 unoq:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: unoq
-  <<: *sjg_lab_dfn
 
 pcduino3:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: pcduino3
-  <<: *sjg_lab_dfn
 
 nyan-big:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: nyan-big
-  <<: *sjg_lab_dfn
 
 rpi:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi
-  <<: *sjg_lab_dfn
 
 # StarFive VisionFive 2
 vf2:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: vf2
-  <<: *sjg_lab_dfn
 
 colibrimx8:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: colibrimx8
-  <<: *sjg_lab_dfn
 
 # NXP FRDM-iMX93; loaded over USB with uuu, so needs time to stop autoboot
 mx93:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: mx93
     ADJUST: BOOTDELAY=5
-  <<: *sjg_lab_dfn
 
 rockpro64:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rockpro64
-  <<: *sjg_lab_dfn
 
 rock2:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rock2
-  <<: *sjg_lab_dfn
 
 rock3a:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rock3a
-  <<: *sjg_lab_dfn
 
 rock5b:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rock5b
-  <<: *sjg_lab_dfn
 
 # FriendlyElec NanoPi M5 with 3G, UFS (RK3576, booted from RAM using maskrom)
 nanopi-m5:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: nanopi-m5
-  <<: *sjg_lab_dfn
 
 # Luckfox Pico Mini B (RV1103, booted from RAM using maskrom)
 pico:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: pico
-  <<: *sjg_lab_dfn
 
 # Banana Pi BPI-F3 (SpacemiT K1, booted from RAM over USB DFU)
 bpif3:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: bpif3
-  <<: *sjg_lab_dfn
 
 # Bluewater Snapper 9260 (AT91SAM9260, booted from RAM over SAM-BA)
 sn9260:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: sn9260
-  <<: *sjg_lab_dfn
 
 # Felwinter Chromebook (brya, Alder Lake), booting U-Boot as a coreboot
 # payload from an EM100 flash emulator
 felwinter-cb:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: felwinter-cb
   # Shares the physical board with the 'felwinter' job, so serialise them
   resource_group: felwinter-board
-  <<: *sjg_lab_dfn
 
 # Felwinter Chromebook (brya, Alder Lake), running U-Boot natively from
 # an EM100 flash emulator, with no coreboot
 felwinter:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: felwinter
   resource_group: felwinter-board
-  <<: *sjg_lab_dfn
 
 # Gigabyte MZ33-AR1 (AMD EPYC Turin), booting U-Boot as the payload of
 # Dasharo coreboot+openSIL, flashed through the board's BMC. The BMC takes a
@@ -1206,59 +1212,60 @@ felwinter:
 # minutes whenever it cannot restore its saved context, so this runs with
 # the slow jobs
 epyc-cb:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: epyc-cb
   # Shares the physical board with the 'epyc' job, so serialise them
   resource_group: epyc-board
   # Build, BMC flash and memory training add up to well over the default
   timeout: 30m
-  <<: *sjg_lab_slow_dfn
 
 # The same board, booting U-Boot natively as the BIOS image loaded by the
 # PSP, with no coreboot
 epyc:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: epyc
   resource_group: epyc-board
   timeout: 30m
-  <<: *sjg_lab_slow_dfn
 
 # The same board, booting through SPL with AMD's openSIL doing the silicon
 # set-up; the lab builds openSIL from a clean tree beside the board's blobs
 epyc-opensil:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: epyc-opensil
   resource_group: epyc-board
   timeout: 30m
-  <<: *sjg_lab_slow_dfn
 
 # Chromebook Pixel 2015 (samus, Broadwell), booting from an EM100 flash
 # emulator
 samus:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: samus
   # Shares the physical board with the 'samus_tpl' job, so serialise them
   resource_group: samus-board
-  <<: *sjg_lab_dfn
 
 # The same board, running the TPL build
 samus_tpl:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: samus_tpl
   resource_group: samus-board
-  <<: *sjg_lab_dfn
 
 jetson-nano:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: jetson-nano
-  <<: *sjg_lab_dfn
 
 rpi5:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: rpi5
-  <<: *sjg_lab_dfn
 
 qemu-x86_64:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: qemu-x86_64
     TEST_PY_TEST_SPEC: "and not sleep"
@@ -1266,87 +1273,86 @@ qemu-x86_64:
   # serialise them. The Windows 11 jobs use the 'qemu-x86_64-2' place, so they
   # can run at the same time as these
   resource_group: qemu-x86_64-place
-  <<: *sjg_lab_dfn
 
 # Boots the Windows 10 installer ISO through U-Boot's EFI loader, as far as
 # the boot manager handing over to the kernel
 qemu-x86_64-win:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: qemu-x86_64-win
     TEST_PY_TEST_SPEC: "and test_distro_windows and not install"
   resource_group: qemu-x86_64-place
-  <<: *sjg_lab_dfn
 
 # Boots an installed Windows 10 (virtio disk, snapshot mode) through U-Boot's
 # EFI loader, as far as the boot manager handing over to the kernel
 qemu-x86_64-win-installed:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: qemu-x86_64-win-installed
     TEST_PY_TEST_SPEC: "and test_distro_windows_installed"
   resource_group: qemu-x86_64-place
-  <<: *sjg_lab_dfn
 
 # Installs Windows 10 from its ISO with U-Boot as the firmware, onto a blank
 # virtio disk in snapshot mode. About ten minutes, so it lives in
 # sjg-lab-slow like the Ubuntu install
 qemu-x86_64-win-install:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: qemu-x86_64-win-install
     TEST_PY_TEST_SPEC: "and test_distro_windows_install and not installed"
   timeout: 1h
   resource_group: qemu-x86_64-place
-  <<: *sjg_lab_slow_dfn
 
 # Boots an installed Windows 11 (SATA disk, snapshot mode, with a TPM) through
 # U-Boot's EFI loader, as far as the boot manager handing over to the kernel
 qemu-x86_64-win11-installed:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: qemu-x86_64-win11-installed
     TEST_PY_TEST_SPEC: "and test_distro_windows11_installed"
   resource_group: qemu-x86_64-2-place
-  <<: *sjg_lab_dfn
 
 # Boots the installed Windows 11 with secure boot on: the variable flash holds
 # a platform key and Microsoft's certificates, so U-Boot verifies the boot
 # manager and Windows records secure boot as enabled
 qemu-x86_64-win11-sb:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: qemu-x86_64-win11-sb
     TEST_PY_TEST_SPEC: "and test_distro_windows11_secure"
   resource_group: qemu-x86_64-2-place
-  <<: *sjg_lab_dfn
 
 # Installs Windows 11 from its ISO with U-Boot as the firmware, with a TPM,
 # onto a blank SATA disk in snapshot mode. About ten minutes, so it lives in
 # sjg-lab-slow like the other installs
 qemu-x86_64-win11-install:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: qemu-x86_64-win11-install
     TEST_PY_TEST_SPEC: "and test_distro_windows11_install and not installed"
   timeout: 1h
   resource_group: qemu-x86_64-2-place
-  <<: *sjg_lab_slow_dfn
 
 # Boots an installed Windows 11 Arm64 (NVMe disk, snapshot mode, with a TPM)
 # through U-Boot's EFI loader on QEMU's virt machine, to the logon. The machine
 # is emulated, so this takes about five minutes
 qemu-arm64-win11-installed:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: qemu-arm64-win11-installed
     TEST_PY_TEST_SPEC: "and test_distro_windows11_arm64_installed"
   resource_group: qemu-arm-place
-  <<: *sjg_lab_dfn
 
 # Boots a rewritten Ubuntu live ISO via U-Boot + BLS, exercising the
 # qemu-efi-iso labgrid writer and test_distro_ubuntu_iso_uboot.
 efi-x86_64-uboot-iso:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: efi-x86_64-uboot-iso
     TEST_PY_TEST_SPEC: "and test_distro_ubuntu_iso_uboot"
   # Shares the 'efi-x86_64' labgrid place with the -install job below, so
   # serialise them
   resource_group: efi-x86_64-board
-  <<: *sjg_lab_dfn
 
 # Full unattended install of Ubuntu: the role's writer builds the ISO with
 # --autoinstall, subiquity installs onto a blank target disk, and BLS is
@@ -1354,71 +1360,71 @@ efi-x86_64-uboot-iso:
 # ESP. Slow (~30-45 min), so lives in sjg-lab-slow: manual-trigger only on
 # MRs; set SJG_LAB_SLOW to the role name (or '1') to force an automatic run.
 efi-x86_64-uboot-iso-install:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: efi-x86_64-uboot-iso-install
     TEST_PY_TEST_SPEC: "and test_distro_ubuntu_iso_install"
   timeout: 2h
   resource_group: efi-x86_64-board
-  <<: *sjg_lab_slow_dfn
 
 # NVIDIA Jetson TK1
 tk1:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: tk1
-  <<: *sjg_lab_dfn
 
 # Firefly-RK3399 board running the rk3399-generic build
 vbe:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: vbe
     TEST_PY_TEST_SPEC: "and not vbe_abrec_lab"
   resource_group: ff3399-board
-  <<: *sjg_lab_dfn
 
 # The same board, going through the VBE A/B/recovery flow from the U-Boot
 # prompt: VPL tries B, falls back to A when B cannot be loaded, and boots the
 # recovery firmware. It rewrites B and the state, so it is a job of its own
 vbe-abrec:
+  <<: *sjg_lab_slow_dfn
   variables:
     ROLE: vbe
     TEST_PY_TEST_SPEC: "and test_vbe_abrec_lab"
   resource_group: ff3399-board
-  <<: *sjg_lab_slow_dfn
 
 play:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: play
-  <<: *sjg_lab_dfn
 
 efi-aarch64:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: efi-aarch64
     TEST_PY_TEST_SPEC: "and not sleep"
-  <<: *sjg_lab_dfn
 
 # Intel Edison (Merrifield/Tangier); U-Boot sent over DFU into eMMC u-boot0
 edison:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: edison
-  <<: *sjg_lab_dfn
 
 # Digilent Zybo (Zynq-7010); U-Boot written to the SD card via SD-Wire
 zybo:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: zybo
-  <<: *sjg_lab_dfn
 
 # Avnet Ultra96-V2 (Zynq UltraScale+ ZU3EG)
 ultra96:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: ultra96
-  <<: *sjg_lab_dfn
 
 # TI OMAP-L138 LCDK; U-Boot written to the SD card via SD-Wire
 lcdk:
+  <<: *sjg_lab_dfn
   variables:
     ROLE: lcdk
-  <<: *sjg_lab_dfn
 
 trigger_snap_builds:
   stage: release
