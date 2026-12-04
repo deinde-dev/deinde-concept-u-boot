@@ -168,23 +168,13 @@ config SPL_MMC_IO_VOLTAGE
 
 config MMC_SUPPORTS_TUNING
 	bool
-
-config SPL_MMC_SUPPORTS_TUNING
-	bool
+	phases ppl spl
 
 config MMC_UHS_SUPPORT
 	bool "enable UHS support"
+	phases ppl spl
 	depends on MMC_IO_VOLTAGE
 	select MMC_SUPPORTS_TUNING
-	help
-	  The Ultra High Speed (UHS) bus is available on some SDHC and SDXC
-	  cards. The IO voltage must be switchable from 3.3v to 1.8v. The bus
-	  frequency can go up to 208MHz (SDR104)
-
-config SPL_MMC_UHS_SUPPORT
-	bool "enable UHS support in SPL"
-	depends on SPL_MMC_IO_VOLTAGE
-	select SPL_MMC_SUPPORTS_TUNING
 	help
 	  The Ultra High Speed (UHS) bus is available on some SDHC and SDXC
 	  cards. The IO voltage must be switchable from 3.3v to 1.8v. The bus

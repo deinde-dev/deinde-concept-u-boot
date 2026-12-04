@@ -1256,6 +1256,7 @@ config BMP_32BPP
 
 config VIDEO_BLEND
 	bool
+	phases ppl spl
 	default y if BMP_16BPP || BMP_32BPP
 	help
 	  Blend images which have an alpha channel with what is on the
@@ -1472,14 +1473,6 @@ config SPL_BMP_32BPP
 	bool "32-bit-per-pixel BMP image support at SPL"
 	help
 	  Support display of bitmaps file with 32-bit-per-pixel.
-
-config SPL_VIDEO_BLEND
-	bool
-	default y if SPL_BMP_16BPP || SPL_BMP_32BPP
-	help
-	  Blend images which have an alpha channel with what is on the
-	  display in SPL. This is enabled for the image formats which can have
-	  one.
 
 config SPL_VIDEO_BPP8
 	bool "Support 8-bit-per-pixel displays at SPL"

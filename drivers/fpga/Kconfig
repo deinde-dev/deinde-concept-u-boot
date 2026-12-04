@@ -125,14 +125,8 @@ config SYS_FPGA_PROG_FEEDBACK
 
 config FPGA_LOAD_SECURE
 	bool "Enable loading secure bitstreams"
+	phases ppl spl
 	depends on FPGA
-	help
-	  Enables the fpga loads() functions that are used to load secure
-	  (authenticated or encrypted or both) bitstreams on to FPGA.
-
-config SPL_FPGA_LOAD_SECURE
-	bool "Enable loading secure bitstreams for SPL"
-	depends on SPL_FPGA
 	help
 	  Enables the fpga loads() functions that are used to load secure
 	  (authenticated or encrypted or both) bitstreams on to FPGA.

@@ -35,21 +35,15 @@ config TIMESTAMP
 
 config LIB_BOOTI
 	bool
+	phases ppl spl
 
 config LIB_BOOTM
 	bool
+	phases ppl spl
 
 config LIB_BOOTZ
 	bool
-
-config SPL_LIB_BOOTI
-	bool
-
-config SPL_LIB_BOOTM
-	bool
-
-config SPL_LIB_BOOTZ
-	bool
+	phases ppl spl
 
 config BOOTI_RANDOMIZE_BASE
 	bool "Load the Linux Image at a random physical address"

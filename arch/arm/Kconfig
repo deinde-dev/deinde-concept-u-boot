@@ -454,9 +454,7 @@ endchoice
 
 config ARCH_VERY_EARLY_INIT
 	bool
-
-config SPL_ARCH_VERY_EARLY_INIT
-	bool
+	phases ppl spl
 
 config ARCH_CPU_INIT
 	bool "Enable ARCH_CPU_INIT"

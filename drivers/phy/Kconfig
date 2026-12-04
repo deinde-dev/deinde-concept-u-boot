@@ -44,18 +44,10 @@ config PHY_SANDBOX
 
 config NOP_PHY
 	bool "NOP PHY driver"
+	phases ppl spl
 	depends on PHY
 	help
 	  Support for a no-op PHY driver (stubbed PHY driver).
-
-	  This is useful when a driver uses the PHY framework but no real PHY
-	  hardware exists.
-
-config SPL_NOP_PHY
-	bool "NOP PHY driver in SPL"
-	depends on SPL_PHY
-	help
-	  Support for a no-op PHY driver (stubbed PHY driver) in the SPL.
 
 	  This is useful when a driver uses the PHY framework but no real PHY
 	  hardware exists.
@@ -130,18 +122,10 @@ config PHY_DA8XX_USB
 
 config PIPE3_PHY
 	bool "Support omap's PIPE3 PHY"
+	phases ppl spl
 	depends on PHY && ARCH_OMAP2PLUS
 	help
 	  Support for the omap PIPE3 phy for sata
-
-	  This PHY is found on omap devices supporting SATA such as dra7, am57x
-	  and omap5
-
-config SPL_PIPE3_PHY
-	bool "Support omap's PIPE3 PHY in SPL"
-	depends on SPL_PHY && ARCH_OMAP2PLUS
-	help
-	  Support for the omap PIPE3 phy for sata in SPL
 
 	  This PHY is found on omap devices supporting SATA such as dra7, am57x
 	  and omap5

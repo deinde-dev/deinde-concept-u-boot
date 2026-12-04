@@ -54,6 +54,7 @@ config SPL_PCI_PNP
 
 config PCI_PNP_LARGEST_FIRST
 	bool "Place the largest PCI resources first"
+	phases ppl spl
 	depends on PCI_PNP
 	default y
 	help
@@ -65,16 +66,6 @@ config PCI_PNP_LARGEST_FIRST
 
 	  If disabled, resources are assigned in the order the devices are
 	  found, which is smaller but can leave a large BAR unassigned.
-
-config SPL_PCI_PNP_LARGEST_FIRST
-	bool "Place the largest PCI resources first in SPL"
-	depends on SPL_PCI_PNP
-	default y
-	help
-	  Size all the BARs and bridge windows of a root bus before assigning
-	  them, then place the largest on each bus first, as for
-	  PCI_PNP_LARGEST_FIRST. Disable this to save about 1KB in SPL if it
-	  only needs a few devices set up.
 
 config PCI_ABSOLUTE_BUS_NUMBERS
 	bool "Support root buses with absolute bus numbers"
