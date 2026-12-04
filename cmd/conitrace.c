@@ -14,11 +14,14 @@ static int do_conitrace(struct cmd_tbl *cmdtp, int flag, int argc,
 {
 	bool first = true;
 
+	/*
+	 * Empty the input buffer before prompting, so that a key typed in
+	 * response to the prompt is traced rather than dropped
+	 */
+	console_flush_stdin();
+
 	printf("Waiting for your input\n");
 	printf("To terminate type 'x'\n");
-
-	/* Empty input buffer */
-	console_flush_stdin();
 
 	for (;;) {
 		int c = getchar();

@@ -20,6 +20,9 @@ The conitrace command is used to test the correct function of the console input
 driver. It is especially valuable for checking the support for special keys like
 <F1> or <POS1>.
 
+Any input already waiting when the command starts is dropped, so that the
+trace shows only what is typed in response to the prompt.
+
 To display escape sequences on a single line the output only advances to the
 next line after detecting a pause of a few milliseconds.
 
