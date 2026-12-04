@@ -32,17 +32,10 @@ config FS_FAT_MAX_CLUSTSIZE
 
 config FS_FAT_HANDLE_SECTOR_SIZE_MISMATCH
 	bool "Handle FAT sector size mismatch"
-	default n
+	phases ppl spl
 	depends on FS_FAT
 	help
 	  Handle filesystems on media where the hardware block size and
-	  the sector size in the FAT metadata do not match.
-
-config SPL_FS_FAT_HANDLE_SECTOR_SIZE_MISMATCH
-	bool "Handle FAT sector size mismatch in SPL"
-	depends on SPL_FS_FAT
-	help
-	  Handle filesystems on media where the hardware block size and
-	  the sector size in the FAT metadata do not match, in SPL. This
-	  costs a few hundred bytes, which SPL rarely has to spare, and its
-	  payload normally sits on media whose block size matches.
+	  the sector size in the FAT metadata do not match. In SPL this
+	  costs a few hundred bytes and is rarely needed, since the payload
+	  normally sits on media whose block size matches.
