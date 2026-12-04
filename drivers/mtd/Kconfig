@@ -6,9 +6,11 @@ config MTD_PARTITIONS
 
 config MTD
 	bool "Enable MTD layer"
+	phases ppl spl
 	help
 	  Enable the MTD stack, necessary to interact with NAND, NOR,
-	  SPI-NOR, SPI-NAND, OneNAND, etc.
+	  SPI-NOR, SPI-NAND, OneNAND, etc. In SPL this allows U-Boot to be
+	  loaded from an MTD device.
 
 if MTD
 
