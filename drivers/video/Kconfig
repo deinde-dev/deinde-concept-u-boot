@@ -160,6 +160,7 @@ config BACKLIGHT_GPIO
 
 config VIDEO_BPP8
 	bool "Support 8-bit-per-pixel displays"
+	phases ppl spl
 	default y
 	help
 	  Support drawing text and bitmaps onto a 8-bit-per-pixel display.
@@ -169,6 +170,7 @@ config VIDEO_BPP8
 
 config VIDEO_BPP16
 	bool "Support 16-bit-per-pixel displays"
+	phases ppl spl
 	default y
 	help
 	  Support drawing text and bitmaps onto a 16-bit-per-pixel display.
@@ -178,6 +180,7 @@ config VIDEO_BPP16
 
 config VIDEO_BPP32
 	bool "Support 32-bit-per-pixel displays"
+	phases ppl spl
 	default y
 	help
 	  Support drawing text and bitmaps onto a 32-bit-per-pixel display.
@@ -1443,33 +1446,6 @@ config SPL_VIDEO_LOGO_MAX_SIZE
 	  Sets the maximum uncompressed size of an image compressed with
 	  gzip in SPL. A buffer of this size is used to decompress it, since
 	  its size cannot be known in advance.
-
-config SPL_VIDEO_BPP8
-	bool "Support 8-bit-per-pixel displays at SPL"
-	default y
-	help
-	  Support drawing text and bitmaps onto a 8-bit-per-pixel display.
-	  Enabling this will include code to support this display. Without
-	  this option, such displays will not be supported and console output
-	  will be empty.
-
-config SPL_VIDEO_BPP16
-	bool "Support 16-bit-per-pixel displays at SPL"
-	default y
-	help
-	  Support drawing text and bitmaps onto a 16-bit-per-pixel display.
-	  Enabling this will include code to support this display. Without
-	  this option, such displays will not be supported and console output
-	  will be empty.
-
-config SPL_VIDEO_BPP32
-	bool "Support 32-bit-per-pixel displays at SPL"
-	default y
-	help
-	  Support drawing text and bitmaps onto a 32-bit-per-pixel display.
-	  Enabling this will include code to support this display. Without
-	  this option, such displays will not be supported and console output
-	  will be empty.
 
 config SPL_HIDE_LOGO_VERSION
 	bool "Hide the version information on the splash screen at SPL"
