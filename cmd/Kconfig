@@ -1687,6 +1687,7 @@ config CMD_MBR
 config CMD_MISC
 	bool "misc"
 	depends on MISC
+	select GETOPT
 	help
 	  Enable the command "misc" for accessing miscellaneous devices with
 	  a MISC uclass driver. The command provides listing all MISC devices

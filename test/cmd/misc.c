@@ -225,6 +225,20 @@ static int cmd_test_misc_usage(struct unit_test_state *uts)
 				    SCRATCH, BUF_ADDR, 4));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * The command has no options, so the framework refuses one given in
+	 * the place of a sub-command's first argument. Without the check the
+	 * handler sees it as the name of a device which does not exist
+	 */
+	ut_asserteq(1, run_commandf("misc read -x 0 %lx 4", BUF_ADDR));
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_assertok(check_usage(uts));
+	} else {
+		ut_assert_nextline("Unable to find device -x");
+		ut_assert_nextline("Command 'read' failed: Error %d", -ENODEV);
+		ut_assert_console_end();
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_misc_usage, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);

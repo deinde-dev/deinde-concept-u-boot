@@ -11,6 +11,7 @@
 #include <command.h>
 #include <dm.h>
 #include <errno.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <misc.h>
 
@@ -24,8 +25,7 @@ static char *misc_op_str[] = {
 	"write"
 };
 
-static int do_misc_list(struct cmd_tbl *cmdtp, int flag,
-			int argc, char *const argv[])
+static int do_misc_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 
@@ -41,9 +41,9 @@ static int do_misc_list(struct cmd_tbl *cmdtp, int flag,
 	return 0;
 }
 
-static int do_misc_op(struct cmd_tbl *cmdtp, int flag,
-		      int argc, char *const argv[], enum misc_op op)
+static int do_misc_op(struct getopt_state *gs, enum misc_op op)
 {
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	int offset;
 	ulong addr;
@@ -51,15 +51,15 @@ static int do_misc_op(struct cmd_tbl *cmdtp, int flag,
 	int size;
 	int ret;
 
-	ret = uclass_get_device_by_name(UCLASS_MISC, argv[0], &dev);
+	ret = uclass_get_device_by_name(UCLASS_MISC, argv[1], &dev);
 	if (ret) {
-		printf("Unable to find device %s\n", argv[0]);
+		printf("Unable to find device %s\n", argv[1]);
 		return ret;
 	}
 
-	offset = hextoul(argv[1], NULL);
-	addr = hextoul(argv[2], NULL);
-	size = hextoul(argv[3], NULL);
+	offset = hextoul(argv[2], NULL);
+	addr = hextoul(argv[3], NULL);
+	size = hextoul(argv[4], NULL);
 	buf = map_sysmem(addr, size);
 
 	if (op == MISC_OP_READ)
@@ -84,27 +84,26 @@ static int do_misc_op(struct cmd_tbl *cmdtp, int flag,
 	return ret;
 }
 
-static int do_misc_read(struct cmd_tbl *cmdtp, int flag,
-			int argc, char *const argv[])
+static int do_misc_read(struct getopt_state *gs)
 {
-	return do_misc_op(cmdtp, flag, argc, argv, MISC_OP_READ);
+	return do_misc_op(gs, MISC_OP_READ);
 }
 
-static int do_misc_write(struct cmd_tbl *cmdtp, int flag,
-			 int argc, char *const argv[])
+static int do_misc_write(struct getopt_state *gs)
 {
-	return do_misc_op(cmdtp, flag, argc, argv, MISC_OP_WRITE);
+	return do_misc_op(gs, MISC_OP_WRITE);
 }
 
 static struct cmd_tbl misc_commands[] = {
-	U_BOOT_CMD_MKENT(list, 0, 1, do_misc_list, "", ""),
-	U_BOOT_CMD_MKENT(read, 4, 1, do_misc_read, "", ""),
-	U_BOOT_CMD_MKENT(write, 4, 1, do_misc_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 0, 1, do_misc_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read, 4, 1, do_misc_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write, 4, 1, do_misc_write, "", ""),
 };
 
-static int do_misc(struct cmd_tbl *cmdtp, int flag,
-		   int argc, char *const argv[])
+static int do_misc(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct cmd_tbl *misc_cmd;
 	int ret;
 
@@ -112,17 +111,15 @@ static int do_misc(struct cmd_tbl *cmdtp, int flag,
 		return CMD_RET_USAGE;
 	misc_cmd = find_cmd_tbl(argv[1], misc_commands,
 				ARRAY_SIZE(misc_commands));
-	argc -= 2;
-	argv += 2;
-	if (!misc_cmd || argc != misc_cmd->maxargs)
+	if (!misc_cmd || argc - 2 != misc_cmd->maxargs)
 		return CMD_RET_USAGE;
 
-	ret = misc_cmd->cmd(misc_cmd, flag, argc, argv);
+	ret = cmd_invoke(misc_cmd, gs->cmd_flag, argc - 1, argv + 1);
 
 	return cmd_process_error(misc_cmd, ret);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	misc,	6,	1,	do_misc,
 	"Access miscellaneous devices with MISC uclass driver APIs",
 	"list                       - list all miscellaneous devices\n"
