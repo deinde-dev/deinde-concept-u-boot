@@ -42,9 +42,6 @@ config SPL_INIT_MINIMAL
 config SPL_FLUSH_IMAGE
 	bool "Clean dcache and invalidate icache after loading the image"
 
-config SPL_SKIP_RELOCATE
-	bool "Skip relocating SPL"
-
 config SPL_GD_ADDR
 	hex "Address to use for global data (gd) in SPL"
 	depends on !SPL_INIT_MINIMAL
@@ -121,4 +118,3 @@ config TPL_PAD_TO
 endmenu
 
 endmenu
-

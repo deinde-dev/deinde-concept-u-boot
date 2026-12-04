@@ -706,13 +706,6 @@ config SPL_DRIVERS_MISC
 	  option to build the drivers in drivers/misc as part of an SPL
 	  build, for those that support building in SPL (not all drivers do).
 
-config SPL_REMAKE_ELF
-	bool "Recreate an ELF image from raw SPL binary"
-	help
-	  Enable this to recreate an ELF image (spl/u-boot-spl.elf) from the raw
-	  SPL binary (spl/u-boot-spl.bin), which may already have been statically
-	  relocated and may already have a device-tree appended to it.
-
 config SPL_ENV_SUPPORT
 	bool "Support an environment"
 	help
@@ -963,7 +956,6 @@ config SPL_MMC_WRITE
 	depends on SPL_MMC
 	help
 	  Enable write access to MMC and SD Cards in SPL
-
 
 config SPL_MPC8XXX_INIT_DDR
 	bool "Support MPC8XXX DDR init"
@@ -1766,7 +1758,6 @@ config SPL_TARGET
 	help
 	  On some platforms we need to have 'make' run additional build target
 	  rules. If required on your platform, enter it here, otherwise leave blank.
-
 
 config SPL_AT91_MCK_BYPASS
 	bool "Use external clock signal as a source of main clock for AT91 platforms"
