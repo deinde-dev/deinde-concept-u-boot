@@ -1215,6 +1215,7 @@ endif # SPLASH_SCREEN
 
 config BMP
 	bool "Enable bmp image display"
+	phases ppl spl
 	select VIDIMG
 	help
 	  Enable bmp functions to display bmp image and get bmp info.
@@ -1240,22 +1241,26 @@ config VIDEO_LOGO_MAX_SIZE
 
 config VIDEO_BMP_RLE8
 	bool "Run length encoded BMP image (RLE8) support"
+	phases ppl spl
 	help
 	  If this option is set, the 8-bit RLE compressed BMP images
 	  is supported.
 
 config BMP_16BPP
 	bool "16-bit-per-pixel BMP image support"
+	phases ppl spl
 	help
 	  Support display of bitmaps file with 16-bit-per-pixel
 
 config BMP_24BPP
 	bool "24-bit-per-pixel BMP image support"
+	phases ppl spl
 	help
 	  Support display of bitmaps file with 24-bit-per-pixel.
 
 config BMP_32BPP
 	bool "32-bit-per-pixel BMP image support"
+	phases ppl spl
 	help
 	  Support display of bitmaps file with 32-bit-per-pixel.
 
@@ -1424,15 +1429,6 @@ config SPL_SPLASH_SOURCE
 
 endif # SPL_SPLASH_SCREEN
 
-config SPL_BMP
-	bool "Enable bmp image display at SPL"
-	select SPL_VIDIMG
-	help
-	  Enable bmp functions to display bmp image and get bmp info in SPL.
-
-	  BMP is a simple graphics-image file format designed to store bitmap
-	  images. It is primarily used on Windows devices.
-
 config SPL_VIDEO_BMP_GZIP
 	bool "Gzip compressed BMP image support at SPL"
 	depends on SPL_SPLASH_SCREEN || SPL_BMP
@@ -1447,27 +1443,6 @@ config SPL_VIDEO_LOGO_MAX_SIZE
 	  Sets the maximum uncompressed size of an image compressed with
 	  gzip in SPL. A buffer of this size is used to decompress it, since
 	  its size cannot be known in advance.
-
-config SPL_VIDEO_BMP_RLE8
-	bool "Run length encoded BMP image (RLE8) support at SPL"
-	help
-	  If this option is set, the 8-bit RLE compressed BMP images
-	  is supported.
-
-config SPL_BMP_16BPP
-	bool "16-bit-per-pixel BMP image support at SPL"
-	help
-	  Support display of bitmaps file with 16-bit-per-pixel
-
-config SPL_BMP_24BPP
-	bool "24-bit-per-pixel BMP image support at SPL"
-	help
-	  Support display of bitmaps file with 24-bit-per-pixel.
-
-config SPL_BMP_32BPP
-	bool "32-bit-per-pixel BMP image support at SPL"
-	help
-	  Support display of bitmaps file with 32-bit-per-pixel.
 
 config SPL_VIDEO_BPP8
 	bool "Support 8-bit-per-pixel displays at SPL"
