@@ -2,17 +2,22 @@
 
 config PINCTRL_TEGRA
 	bool "Nvidia Tegra pinctrl driver"
-	depends on DM && ARCH_TEGRA
+	phases ppl spl
+	depends on ARCH_TEGRA
 	help
 	  Support pin multiplexing control on Nvidia Tegra SoCs.
 	  The driver is an overlay to existing driver and allows
 	  the usage of dedicated device tree node which contains
 	  full description of each pin.
 
-config SPL_PINCTRL_TEGRA
-	bool "Nvidia Tegra SPL pinctrl driver"
-	depends on SPL_PINCTRL && ARCH_TEGRA
-	help
-	  Enables support of pre-DM version of pin multiplexing
-	  control driver used on SPL stage for board setup and
-	  available for backwards compatibility purpose.
+	  In SPL this enables the pre-driver-model version of the
+	  pin-multiplexing driver, which is used for board set-up and kept for
+	  backwards compatibility.
+
+config PINCTRL_TEGRA
+	phases ppl
+	depends on DM
+
+config PINCTRL_TEGRA
+	phases spl
+	depends on PINCTRL
