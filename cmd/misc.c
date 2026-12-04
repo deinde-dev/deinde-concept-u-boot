@@ -11,6 +11,7 @@
 #include <command.h>
 #include <dm.h>
 #include <errno.h>
+#include <mapmem.h>
 #include <misc.h>
 
 enum misc_op {
@@ -45,6 +46,7 @@ static int do_misc_op(struct cmd_tbl *cmdtp, int flag,
 {
 	struct udevice *dev;
 	int offset;
+	ulong addr;
 	void *buf;
 	int size;
 	int ret;
@@ -56,13 +58,15 @@ static int do_misc_op(struct cmd_tbl *cmdtp, int flag,
 	}
 
 	offset = hextoul(argv[1], NULL);
-	buf = (void *)hextoul(argv[2], NULL);
+	addr = hextoul(argv[2], NULL);
 	size = hextoul(argv[3], NULL);
+	buf = map_sysmem(addr, size);
 
 	if (op == MISC_OP_READ)
 		ret = misc_read(dev, offset, buf, size);
 	else
 		ret = misc_write(dev, offset, buf, size);
+	unmap_sysmem(buf);
 
 	if (ret < 0) {
 		if (ret == -ENOSYS) {
