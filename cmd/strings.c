@@ -8,6 +8,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/string.h>
 
@@ -19,11 +20,17 @@ int do_strings(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return CMD_RET_USAGE;
 
 	if ((flag & CMD_FLAG_REPEAT) == 0) {
-		start_addr = (char *)hextoul(argv[1], NULL);
-		if (argc > 2)
-			last_addr = start_addr + hextoul(argv[2], NULL);
-		else
+		ulong start = hextoul(argv[1], NULL);
+
+		if (argc > 2) {
+			ulong count = hextoul(argv[2], NULL);
+
+			start_addr = map_sysmem(start, count);
+			last_addr = start_addr + count;
+		} else {
+			start_addr = map_sysmem(start, 0);
 			last_addr = (char *)-1;
+		}
 	}
 
 	char *addr = start_addr;
