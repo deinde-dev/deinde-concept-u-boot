@@ -118,6 +118,10 @@ config HAVE_PRIVATE_LIBGCC
 
 config LIB_UUID
 	bool
+	phases ppl spl
+
+config LIB_UUID
+	phases ppl
 	imply SHA1
 
 config RANDOM_UUID
@@ -126,10 +130,6 @@ config RANDOM_UUID
 	help
 	  Enable the generation of partitions with random UUIDs if none
 	  are provided.
-
-config SPL_LIB_UUID
-	depends on SPL
-	bool
 
 config SEMIHOSTING
 	bool "Support semihosting"
@@ -218,10 +218,11 @@ config STRTO
 
 config IMAGE_SPARSE
 	bool
+	phases ppl spl
 
-config SPL_IMAGE_SPARSE
-	bool
-	depends on SPL_SYS_MALLOC && !SPL_SYS_MALLOC_SIMPLE
+config IMAGE_SPARSE
+	phases spl
+	depends on SYS_MALLOC && !SYS_MALLOC_SIMPLE
 
 config IMAGE_SPARSE_FILLBUF_SIZE
 	hex "Android sparse image CHUNK_TYPE_FILL buffer size"
@@ -874,19 +875,17 @@ config VPL_CRC8
 
 config CRC16
 	bool "Support CRC16"
-	default y
+	phases ppl spl
 	help
-	  Enables CRC16 support. This is normally required. Two algorithms are
-	  provided:
+	  Enables CRC16 support. This is normally required in U-Boot proper
+	  but not in SPL. Two algorithms are provided:
 
 	    - CCITT, with a polynomical x^16 + x^12 + x^5 + 1
 	    - standard, with polynomial x^16 + x^15 + x^2 + 1 (0x8005)
 
-config SPL_CRC16
-	bool "Support CRC16 in SPL"
-	depends on SPL
-	help
-	  Enables CRC16 support in SPL. This is not normally required.
+config CRC16
+	phases ppl
+	default y
 
 config CRC32
 	def_bool y
@@ -1065,15 +1064,13 @@ config ERRNO_STR
 
 config HEXDUMP
 	bool "Enable hexdump"
+	phases ppl spl
 	help
 	  This enables functions for printing dumps of binary data.
 
-config SPL_HEXDUMP
-	bool "Enable hexdump in SPL"
-	depends on SPL && HEXDUMP
-	help
-	  This enables functions for printing dumps of binary data in
-	  SPL.
+config HEXDUMP
+	phases spl
+	depends on PPL_HEXDUMP
 
 config GETOPT
 	bool "Enable getopt"
@@ -1314,10 +1311,7 @@ config DDR5_SPD
 
 config LIB_RATIONAL
 	bool "enable continued fraction calculation routines"
-
-config SPL_LIB_RATIONAL
-	bool "enable continued fraction calculation routines for SPL"
-	depends on SPL
+	phases ppl spl
 
 config ASN1_COMPILER
 	bool
