@@ -114,6 +114,7 @@ eth_fail:
 	return ret;
 }
 
+#if IS_ENABLED(CONFIG_POWER_LEGACY)
 static struct pmic *pfuze_init(unsigned char i2cbus)
 {
 	struct pmic *p;
@@ -215,6 +216,7 @@ int power_init_board(void)
 
 	return 0;
 }
+#endif
 
 #ifdef CONFIG_USB_EHCI_MX6
 static iomux_v3_cfg_t const usb_otg_pads[] = {

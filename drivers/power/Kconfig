@@ -15,6 +15,7 @@ if POWER
 
 config POWER_LEGACY
 	bool "Legacy power support"
+	phases ppl spl
 	depends on !DM_PMIC
 	help
 	  Note: This is a legacy option. Use DM_PMIC instead.
@@ -28,21 +29,9 @@ config POWER_LEGACY
 	  in drivers/power, drivers/power/pmic and drivers/power/regulator
 	  as part of a build.
 
-config SPL_POWER_LEGACY
-	bool "Legacy power support in SPL"
-	depends on SPL && !SPL_DM_PMIC
-	default y if POWER_LEGACY
-	help
-	  Note: This is a legacy option. Use SPL_DM_PMIC instead.
-
-	  Enable support for power control in SPL. This includes support
-	  for PMICs (Power-management Integrated Circuits) and some of the
-	  features provided by PMICs. In particular, voltage regulators can
-	  be used to enable/disable power and vary its voltage. That can be
-	  useful in SPL to turn on boot peripherals and adjust CPU voltage
-	  so that the clock speed can be increased. This enables the drivers
-	  in drivers/power, drivers/power/pmic and drivers/power/regulator
-	  as part of a build.
+config POWER_LEGACY
+	phases spl
+	default y if PPL_POWER_LEGACY
 
 source "drivers/power/acpi_pmc/Kconfig"
 
@@ -493,6 +482,7 @@ config POWER_FSL
 
 config POWER_I2C
 	bool "I2C-based power control for legacy power"
+	phases ppl spl
 	depends on POWER_LEGACY
 	help
 	  Enable this to use the I2C driver designed for the legacy PMIC
@@ -501,20 +491,13 @@ config POWER_I2C
 	  Not to be used for new designs and existing ones should be moved to
 	  the new PMIC interface based on driver model.
 
+config POWER_I2C
+	phases spl
+	default y if PPL_POWER_I2C
+
 config POWER_SPI
 	bool "SPI-based power control for legacy power_fsl driver"
 	depends on POWER_FSL && !POWER_I2C
-
-config SPL_POWER_I2C
-	bool "I2C-based power control for legacy power"
-	depends on SPL_POWER_LEGACY
-	default y if POWER_I2C
-	help
-	  Enable this to use the I2C driver designed for the legacy PMIC
-	  interface.
-
-	  Not to be used for new designs and existing ones should be moved to
-	  the new PMIC interface based on driver model.
 
 choice
 	prompt "PMIC chip"
