@@ -243,7 +243,7 @@ static int do_ini(struct getopt_state *gs)
 	size_str = gs->argc < 4 ? env_get("filesize") : gs->argv[3];
 
 	if (!addr_str || !size_str) {
-		printf("ini: loadaddr/filesize not set\n");
+		cmd_err("ini: loadaddr/filesize not set\n");
 		return CMD_RET_USAGE;
 	}
 
