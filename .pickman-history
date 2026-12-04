@@ -112139,3 +112139,72 @@ All 20 commits (19 regular plus the merge) are on branch `cherry-35089b18cd8a`, 
 
 ---
 
+## 2026-12-04: us/next
+
+Branch: cherry-1587a685d231
+
+Commits:
+- 1587a685d231 tee: sandbox: keep zero bytes in persistent values
+- a9410d692f50 test: avb: test the hex persistent value commands
+- b6512b9a69e1 test: avb: test the lock and unlock commands
+- be7859acdad2 test: py: android: replace a disk image in one step
+- 51e9a1aa0784 test: py: create the bootstd images for a ut test run on its own
+- f1441be37f90 test: avb: test verification of preloaded partitions
+- 524feceaf96a test: dm: fastboot: test the flashing commands
+- bcc02b85d416 Merge tag 'u-boot-dfu-next-20261204' of https://git.u-boot-project.org/u-boot/custodians/u-boot-dfu into next
+
+### Conversation log
+I'll do the remaining picks one by one with checks.
+
+The target has moved this to test/py/img/android.py with a config/log interface; I'll adapt the change to it.
+
+I'm resolving a conflict in the 5th commit: the target has reorganised the bootstd image setup (into test/py/img/ with a config/log interface), so I'm adapting the change to fit it.
+
+Next commit: f1441be37f90.
+
+avb.o was built. Let me try running the new C test quickly.
+
+Possible clash: in the target, mmc12 is used for an Ubuntu FDE image. Checking.
+
+The target puts the AVB Android image on mmc17 rather than mmc12. Comparing the image definitions:
+
+Same image, just mmc17. I'll update avb.c to use mmc17.
+
+The test passes with mmc17. Amending:
+
+Next commit: 524feceaf96a.
+
+The merge re-applies the series, which is already picked. Checking that the merge contains nothing beyond these 7 commits:
+
+Identical content, so I'll keep the tree as is and record the merge as an empty commit.
+
+The conflict comment lines ended up in the message; cleaning that up.
+
+All 8 commits are present. Final build, then a run of the AVB Python tests and the run-on-its-own case that commit 5 targets:
+
+All 8 commits are now on `cherry-1587a685d231`, based on ci/master. The sandbox build passes with no warnings or errors. I didn't push it or merge it anywhere.
+
+| # | New | Original | Subject |
+|---|-----|----------|---------|
+| 1 | 9a54cf577463 | 1587a685d231 | tee: sandbox: keep zero bytes in persistent values |
+| 2 | b759c2a4a0be | a9410d692f50 | test: avb: test the hex persistent value commands |
+| 3 | 65baf02e49a2 | b6512b9a69e1 | test: avb: test the lock and unlock commands |
+| 4 | cf0851cece72 | be7859acdad2 | test: py: android: replace a disk image in one step (fix-up) |
+| 5 | edcd17c08da1 | 51e9a1aa0784 | test: py: create the bootstd images for a ut test run on its own (fix-up) |
+| 6 | 7edeee2122ae | f1441be37f90 | test: avb: test verification of preloaded partitions (fix-up) |
+| 7 | 973a2674ae66 | 524feceaf96a | test: dm: fastboot: test the flashing commands (split-check) |
+| 8 | b68e1682e185 | bcc02b85d416 | Merge tag 'u-boot-dfu-next-20261204' (empty) |
+
+**Tests:** `ut bootstd avb_preloaded`, `ut dm fastboot_flashing` and `ut dm fastboot_mmc_part` all pass. In test.py, `-k "test_avb or avb_preloaded"` gives 17 passed and 2 skipped; the 2 only run on real hardware, not sandbox.
+
+**Fix-ups** (each one has a note at the end of its commit message):
+- **Commit 4:** this tree has moved the image code to `test/py/img/android.py`, which takes config/log instead of ubman. I applied the temp-file-then-rename change there, using `config.persistent_data_dir` and `run_and_log_no_ubman()`.
+- **Commit 5:** I adapted it to the same config/log interface and reused this tree's existing setup code (including `setup_dm_images()` and the TKey/LUKS keys) as `setup_bootstd_images()`. Upstream restarts U-Boot every time it creates the images; this tree's `test_ut_dm_init_bootstd()` doesn't start U-Boot at all. So `ensure_bootstd_images()` now returns whether it created the images, and the `ut_ubman` fixture restarts U-Boot only in that case. This is my own design choice, so it's worth a look. The `conftest.py` part applied cleanly.
+- **Commit 6:** this tree keeps the AVB Android image on mmc17, not mmc12; mmc12 here is an Ubuntu disk-encryption image. Without a change the new `test/boot/avb.c` would have used the wrong disk, so I switched it to mmc17. There was also a small context conflict in `test/boot/Makefile`, which I fixed by keeping both sides.
+- **Commit 7:** split-check changed `CONFIG_IS_ENABLED(RANDOM_UUID)` to `IS_ENABLED(CONFIG_RANDOM_UUID)` in `test/dm/fastboot.c`, and I added its note.
+- **Commit 8:** this merge brings in exactly these 7 commits (the diff is the same: 10 files, +448/−10), so it conflicted with the picks above. I kept the tree unchanged and recorded the merge as an empty commit, with a note saying why.
+
+**Deltas:** commits 1–4, 6 and 7 have the same line counts as the originals. Commit 5 is about 17% larger (+75/−6 against +64/−6) because of the conditional-restart logic, which is under the 20% threshold.
+
+---
+
