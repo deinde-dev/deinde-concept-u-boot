@@ -1153,14 +1153,6 @@ config SPL_PCI_ENDPOINT
 	  a PCI controllers that can operate in endpoint mode (as a device
 	  connected to PCI host or bridge).
 
-config SPL_PCH
-	bool "Support PCH drivers"
-	help
-	  Enable support for PCH (Platform Controller Hub) devices in SPL.
-	  These are used to set up GPIOs and the SPI peripheral early in
-	  boot. This enables the drivers in drivers/pch as part of an SPL
-	  build.
-
 config SPL_POST_MEM_SUPPORT
 	bool "Support POST drivers"
 	help
