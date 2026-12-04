@@ -56,3 +56,4 @@ See also
 * :doc:`bmp<bmp>` for drawing a BMP image on the display
 * :doc:`2048<2048>` for a game which clears the screen for itself
 * :doc:`coninfo<coninfo>` for the console devices the sequence is sent to
+* :doc:`conitrace<conitrace>` for the codes the console input sends

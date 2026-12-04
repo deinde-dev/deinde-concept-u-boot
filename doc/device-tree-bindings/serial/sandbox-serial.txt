@@ -11,3 +11,7 @@ Optional properties:
         Supported values are:
         "black", "red", "green", "yellow", "blue", "megenta", "cyan",
         "white"
+  sandbox,loopback: If present, the port is not connected to the host
+        machine. Anything sent to it comes back as its input, as with a
+        loopback plug on a real port. This gives the tests a second serial
+        port which does not share the console.

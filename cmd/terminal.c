@@ -8,21 +8,34 @@
  * Boot support
  */
 #include <command.h>
+#include <dm.h>
+#include <getopt.h>
 #include <stdio_dev.h>
 #include <serial.h>
 
-int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
+static int do_terminal(struct getopt_state *gs)
 {
 	int last_tilde = 0;
 	struct stdio_dev *dev = NULL;
 
-	if (argc < 1)
-		return -1;
+	if (gs->argc < 2)
+		return CMD_RET_USAGE;
 
 	/* Scan for selected output/input device */
-	dev = stdio_get_by_name(argv[1]);
+	dev = stdio_get_by_name(gs->argv[1]);
+	if (!dev && IS_ENABLED(CONFIG_DM_SERIAL)) {
+		struct udevice *port;
+
+		/*
+		 * A driver-model serial port joins the stdio layer only when
+		 * it is probed, and nothing probes a spare one
+		 */
+		if (!uclass_get_device_by_name(UCLASS_SERIAL, gs->argv[1],
+					       &port))
+			dev = stdio_get_by_name(gs->argv[1]);
+	}
 	if (!dev)
-		return -1;
+		return CMD_RET_USAGE;
 
 	/*
 	 * serial_reinit_all() lives in drivers/serial/serial.c, which is
@@ -40,8 +53,8 @@ int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
 		int c;
 
 		/* read from console and display on serial port */
-		if (stdio_devices[0]->tstc(stdio_devices[0])) {
-			c = stdio_devices[0]->getc(stdio_devices[0]);
+		if (tstc()) {
+			c = getchar();
 			if (last_tilde == 1) {
 				if (c == '.') {
 					putc(c);
@@ -59,6 +72,8 @@ int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
 				last_tilde = 1;
 				puts("[u-boot]");
 				putc(c);
+				/* hold the tilde back until the next character */
+				continue;
 			}
 			dev->putc(dev, c);
 		}
@@ -74,7 +89,7 @@ int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
 
 /***************************************************/
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	terminal,	3,	1,	do_terminal,
 	"start terminal emulator",
 	""

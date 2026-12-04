@@ -17,8 +17,13 @@ Description
 -----------
 
 The *history* command shows a list of previously entered commands on the
-command line. When U-Boot starts, this it is initially empty. Each new command
-entered is added to the list.
+command line, oldest first. The list is empty when U-Boot starts and each new
+command entered is added to it. Only commands typed on the command line are
+added, so a command run from a script, or from the `bootcmd` environment
+variable, does not appear.
+
+The list holds the 19 most recently entered commands, which is also how far
+back the arrow keys reach. Each new command pushes the oldest one off the end.
 
 Normally these commands can be accessed by pressing the `up arrow` and
 `down arrow` keys, which cycle through the list. The `history` command provides
@@ -68,6 +73,17 @@ itself is added to the list.
     bootflow info
     history
     =>
+
+Configuration
+-------------
+
+The command is only available if CONFIG_CMD_HISTORY=y.
+
+Return value
+------------
+
+The return value $? is 0 (true) when the command runs. It has no options, so
+an argument starting with ``-`` is refused and the usage message is shown.
 
 See also
 --------

@@ -51,8 +51,15 @@ static void output_ansi_reset(void)
 
 static int sandbox_serial_probe(struct udevice *dev)
 {
+	struct sandbox_serial_plat *plat = dev_get_plat(dev);
 	struct sandbox_state *state = state_get_current();
 	struct sandbox_serial_priv *priv = dev_get_priv(dev);
+
+	membuf_init(&priv->buf, priv->serial_buf, sizeof(priv->serial_buf));
+
+	/* a loopback port has nothing to do with the host terminal */
+	if (plat->loopback)
+		return 0;
 
 	if (state->term_raw != STATE_TERM_COOKED)
 		os_tty_raw(0, state->term_raw == STATE_TERM_RAW_WITH_SIGS);
@@ -60,7 +67,6 @@ static int sandbox_serial_probe(struct udevice *dev)
 
 	if (state->term_raw != STATE_TERM_RAW)
 		disable_ctrlc(1);
-	membuf_init(&priv->buf, priv->serial_buf, sizeof(priv->serial_buf));
 
 	return 0;
 }
@@ -88,10 +94,37 @@ static void sandbox_print_color(struct udevice *dev)
 	}
 }
 
-static int sandbox_serial_putc(struct udevice *dev, const char ch)
+/**
+ * sandbox_serial_loop() - Send characters back to a loopback port's input
+ *
+ * Characters which do not fit in the input buffer are dropped, as a real
+ * port drops characters which arrive when its FIFO is full
+ *
+ * @dev: Serial device, with the sandbox,loopback property
+ * @s: Characters to send
+ * @len: Number of characters
+ * Return: @len, since the characters are either queued or dropped
+ */
+static ssize_t sandbox_serial_loop(struct udevice *dev, const char *s,
+				   size_t len)
 {
 	struct sandbox_serial_priv *priv = dev_get_priv(dev);
+
+	membuf_put(&priv->buf, s, len);
+
+	return len;
+}
+
+static int sandbox_serial_putc(struct udevice *dev, const char ch)
+{
+	struct sandbox_serial_plat *plat = dev_get_plat(dev);
+	struct sandbox_serial_priv *priv = dev_get_priv(dev);
 	ssize_t ret;
+
+	if (plat->loopback) {
+		sandbox_serial_loop(dev, &ch, 1);
+		return 0;
+	}
 
 	if (ch == '\n')
 		priv->start_of_line = true;
@@ -109,8 +142,12 @@ static int sandbox_serial_putc(struct udevice *dev, const char ch)
 static ssize_t sandbox_serial_puts(struct udevice *dev, const char *s,
 				   size_t len)
 {
+	struct sandbox_serial_plat *plat = dev_get_plat(dev);
 	struct sandbox_serial_priv *priv = dev_get_priv(dev);
 	ssize_t ret;
+
+	if (plat->loopback)
+		return sandbox_serial_loop(dev, s, len);
 
 	if (len && s[len - 1] == '\n')
 		priv->start_of_line = true;
@@ -134,6 +171,7 @@ static ssize_t sandbox_serial_puts(struct udevice *dev, const char *s,
 
 static int sandbox_serial_pending(struct udevice *dev, bool input)
 {
+	struct sandbox_serial_plat *plat = dev_get_plat(dev);
 	struct sandbox_serial_priv *priv = dev_get_priv(dev);
 	ssize_t count;
 	char *data;
@@ -141,6 +179,10 @@ static int sandbox_serial_pending(struct udevice *dev, bool input)
 
 	if (!input)
 		return 0;
+
+	/* a loopback port only ever receives what was sent to it */
+	if (plat->loopback)
+		return membuf_avail(&priv->buf);
 
 	os_usleep(100);
 	avail = membuf_putraw(&priv->buf, 100, false, &data);
@@ -241,6 +283,7 @@ static int sandbox_serial_of_to_plat(struct udevice *dev)
 	if (IS_ENABLED(CONFIG_OF_PLATDATA))
 		return 0;
 	plat->colour = -1;
+	plat->loopback = dev_read_bool(dev, "sandbox,loopback");
 	colour = dev_read_string(dev, "sandbox,text-colour");
 	if (colour) {
 		for (i = 0; i < ARRAY_SIZE(ansi_colour); i++) {

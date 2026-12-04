@@ -325,6 +325,7 @@ config CMD_HELP
 config CMD_HISTORY
 	bool "history"
 	depends on CMDLINE_EDITING
+	select GETOPT
 	help
 	  Show the command-line history, i.e. a list of commands that are in
 	  the history buffer.
@@ -2764,6 +2765,7 @@ config CMD_CACHE
 
 config CMD_CONITRACE
 	bool "conitrace - trace console input codes"
+	select GETOPT
 	help
 	  Enable the 'conitrace' command which displays the codes received
 	  from the console input as hexadecimal numbers.
@@ -3015,6 +3017,7 @@ source "cmd/mvebu/Kconfig"
 
 config CMD_TERMINAL
 	bool "terminal - provides a way to attach a serial terminal"
+	select GETOPT
 	help
 	  Provides a 'cu'-like serial terminal command. This can be used to
 	  access other serial ports from the system console. The terminal

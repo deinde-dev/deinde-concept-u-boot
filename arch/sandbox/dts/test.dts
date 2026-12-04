@@ -2101,6 +2101,12 @@
 		pinctrl-0 = <&pinmux_uart0_pins>;
 	};
 
+	/* a second port, whose output comes back as its input */
+	serial-loop {
+		compatible = "sandbox,serial";
+		sandbox,loopback;
+	};
+
 	usb_0: usb@0 {
 		compatible = "sandbox,usb";
 		status = "disabled";

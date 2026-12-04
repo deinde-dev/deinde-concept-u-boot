@@ -113,8 +113,8 @@ obj-$(CONFIG_CMD_GETTIME) += gettime.o
 obj-$(CONFIG_CMD_GREPENV) += grepenv.o
 obj-$(CONFIG_CMD_HASH) += hash.o
 obj-$(CONFIG_CMD_HELP) += help.o
-endif
 obj-$(CONFIG_CMD_HISTORY) += history.o
+endif
 obj-$(CONFIG_CMD_I3C) += i3c.o
 ifdef CONFIG_CONSOLE_RECORD
 ifdef CONFIG_BLKMAP
@@ -192,6 +192,7 @@ obj-$(CONFIG_CMD_SEAMA) += seama.o
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_SHA1SUM) += sha1sum.o
 obj-$(CONFIG_CMD_SM3SUM) += sm3sum.o
+obj-$(CONFIG_CMD_TERMINAL) += terminal.o
 endif
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_AES) += aes.o
