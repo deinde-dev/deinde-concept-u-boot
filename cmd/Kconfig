@@ -2757,6 +2757,7 @@ config CMD_BUTTON
 
 config CMD_CACHE
 	bool "icache or dcache"
+	select GETOPT
 	help
 	  Enable the "icache" and "dcache" commands
 
