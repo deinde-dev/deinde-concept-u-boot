@@ -43,12 +43,11 @@ static int do_icache(struct getopt_state *gs)
 	return 0;
 }
 
-static int do_dcache(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_dcache(struct getopt_state *gs)
 {
-	switch (argc) {
+	switch (gs->argc) {
 	case 2:			/* on / off / flush */
-		switch (parse_argv(argv[1])) {
+		switch (parse_argv(gs->argv[1])) {
 		case 0:
 			dcache_disable();
 			break;
@@ -94,7 +93,7 @@ U_BOOT_CMD_NOOPTS(
 	"    - enable, disable, or flush instruction cache"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	dcache,   2,   1,     do_dcache,
 	"enable or disable data cache",
 	"[on, off, flush]\n"
