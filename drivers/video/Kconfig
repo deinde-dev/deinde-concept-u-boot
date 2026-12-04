@@ -1240,11 +1240,19 @@ config BMP
 
 config VIDEO_BMP_GZIP
 	bool "Gzip compressed image support"
-	select GZIP
+	phases ppl spl
 	help
 	  If this option is set, images compressed with gzip can be drawn
 	  wherever an image can, e.g. with the bmp command, as a splash
 	  screen or in a menu. This works for every image format.
+
+config VIDEO_BMP_GZIP
+	phases spl
+	depends on SPLASH_SCREEN || BMP
+
+config VIDEO_BMP_GZIP
+	phases ppl
+	select GZIP
 
 config VIDEO_LOGO_MAX_SIZE
 	hex "Maximum size of an image in bytes"
@@ -1322,13 +1330,6 @@ config SPL_SYS_WHITE_ON_BLACK
 if SPL_SPLASH_SCREEN
 
 endif # SPL_SPLASH_SCREEN
-
-config SPL_VIDEO_BMP_GZIP
-	bool "Gzip compressed BMP image support at SPL"
-	depends on SPL_SPLASH_SCREEN || SPL_BMP
-	help
-	  If this option is set, images compressed with gzip can be drawn in
-	  SPL, e.g. as a splash screen. This works for every image format.
 
 endif
 
