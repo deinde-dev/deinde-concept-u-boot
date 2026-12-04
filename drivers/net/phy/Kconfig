@@ -111,9 +111,7 @@ config PHY_AQUANTIA_FW_MAX_SIZE
 
 config PHY_ATHEROS
 	bool "Atheros Ethernet PHYs support"
-
-config SPL_PHY_ATHEROS
-	bool "Atheros Ethernet PHYs support (SPL)"
+	phases ppl spl
 
 config PHY_BROADCOM
 	bool "Broadcom Ethernet PHYs support"
