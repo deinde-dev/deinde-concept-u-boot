@@ -90,7 +90,7 @@ config DM_REGULATOR_BD71837
 
 config SPL_DM_REGULATOR_BD71837
 	bool "Enable Driver Model for ROHM BD71837/BD71847 regulators in SPL"
-	depends on DM_REGULATOR_BD71837 && SPL
+	depends on SPL_DM_REGULATOR && SPL_DM_PMIC_BD71837
 	help
 	  This config enables implementation of driver-model regulator uclass
 	  features for regulators on ROHM BD71837 and BD71847 in SPL.
@@ -105,7 +105,7 @@ config DM_REGULATOR_PCA9450
 
 config SPL_DM_REGULATOR_PCA9450
 	bool "Enable Driver Model for NXP PCA9450 regulators in SPL"
-	depends on DM_REGULATOR_PCA9450 && SPL
+	depends on SPL_DM_REGULATOR && SPL_DM_PMIC_PCA9450
 	help
 	  This config enables implementation of driver-model regulator uclass
 	  features for regulators on ROHM PCA9450 in SPL.
@@ -120,7 +120,7 @@ config DM_REGULATOR_PF9453
 
 config SPL_DM_REGULATOR_PF9453
 	bool "Enable Driver Model for NXP PF9453 regulators in SPL"
-	depends on DM_REGULATOR_PF9453 && SPL
+	depends on SPL_DM_REGULATOR && SPL_DM_PMIC_PF9453
 	help
 	  This config enables implementation of driver-model regulator uclass
 	  features for regulators on ROHM PF9453 in SPL.
@@ -137,7 +137,7 @@ config DM_REGULATOR_DA9063
 
 config SPL_DM_REGULATOR_DA9063
 	bool "Enable Driver Model for REGULATOR DA9063 in SPL"
-	depends on DM_REGULATOR && DM_PMIC_DA9063  && SPL
+	depends on SPL_DM_REGULATOR && SPL_DM_PMIC_DA9063
 	help
 	  This config enables implementation of driver-model regulator uclass
 	  features for REGULATOR DA9063.
@@ -237,7 +237,7 @@ config DM_REGULATOR_COMMON
 
 config SPL_DM_REGULATOR_COMMON
 	bool
-	depends on DM_REGULATOR
+	depends on SPL_DM_REGULATOR
 
 config DM_REGULATOR_FIXED
 	bool "Enable Driver Model for REGULATOR Fixed value"
@@ -250,7 +250,7 @@ config DM_REGULATOR_FIXED
 
 config SPL_DM_REGULATOR_FIXED
 	bool "Enable Driver Model for REGULATOR Fixed value in SPL"
-	depends on DM_REGULATOR_FIXED && SPL
+	depends on SPL_DM_REGULATOR
 	select SPL_DM_REGULATOR_COMMON
 	help
 	  This config enables implementation of driver-model regulator uclass
@@ -283,7 +283,7 @@ config DM_REGULATOR_QCOM_USB_VBUS
 
 config SPL_DM_REGULATOR_GPIO
 	bool "Enable Driver Model for GPIO REGULATOR in SPL"
-	depends on DM_REGULATOR_GPIO && SPL_DM_GPIO
+	depends on SPL_DM_REGULATOR && SPL_DM_GPIO
 	select SPL_DM_REGULATOR_COMMON
 	help
 	  This config enables implementation of driver-model regulator uclass

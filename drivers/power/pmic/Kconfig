@@ -15,6 +15,7 @@ if DM_PMIC
 config SPL_DM_PMIC
 	bool "Enable Driver Model for PMIC drivers (UCLASS_PMIC) in SPL"
 	depends on SPL_DM
+	depends on SPL_POWER
 	default y
 	help
 	  This config enables the driver-model PMIC support in SPL.
@@ -483,11 +484,11 @@ config POWER_TPS62362
 config SPL_POWER_TPS62362
 	bool "Enable legacy driver for TPS62362 PMIC in SPL"
 	default y if POWER_TPS62362
-	depends on SPL
+	depends on SPL_POWER
 
 config SPL_POWER_TPS65910
 	bool "Enable legacy driver for TPS65910 PMIC in SPL"
-	depends on SPL
+	depends on SPL_POWER
 
 if POWER_LEGACY || SPL_POWER_LEGACY
 
