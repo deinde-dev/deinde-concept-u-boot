@@ -74,6 +74,8 @@ the same, since the functions behind the command return nothing.
 See also
 --------
 
+* :doc:`dcache<dcache>` for the data cache, which this command's argument list
+  matches
 * :doc:`bootelf<bootelf>` for starting a program in memory, which flushes the
   cache over the image first
 * :doc:`bootm<bootm>` for booting an operating system, which on most

@@ -459,6 +459,8 @@ See also
   configuration file on a local filesystem
 * :doc:`icache<icache>` for the state of the instruction cache, which this
   command leaves disabled on most architectures
+* :doc:`dcache<dcache>` for the data cache, which this command writes back and
+  leaves disabled on most architectures
 
 .. sectionauthor:: Bartlomiej Sieka <tur@semihalf.com>
 .. sectionauthor:: Simon Glass <sjg@chromium.org>
