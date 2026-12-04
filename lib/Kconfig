@@ -936,6 +936,7 @@ config LZMA_SIZE_OPTIMIZATION
 
 config LZO
 	bool "Enable LZO decompression support"
+	phases ppl spl
 	help
 	  This enables support for the LZO compression algorithm.
 
@@ -970,7 +971,8 @@ config ZLIB
 
 config ZSTD
 	bool "Enable Zstandard decompression support"
-	select XXHASH
+	phases ppl spl
+	select PPL_XXHASH
 	help
 	  This enables Zstandard decompression library.
 
@@ -1021,12 +1023,6 @@ config VPL_LZMA
 	help
 	  This enables support for LZMA compression algorithm for VPL boot.
 
-config SPL_LZO
-	bool "Enable LZO decompression support in SPL"
-	depends on SPL
-	help
-	  This enables support for LZO compression algorithm in the SPL.
-
 config SPL_GZIP
 	bool "Enable gzip decompression support for SPL build"
 	select SPL_ZLIB
@@ -1048,13 +1044,6 @@ config TPL_ZLIB
 	bool
 	help
 	  This enables compression lib for TPL
-
-config SPL_ZSTD
-	bool "Enable Zstandard decompression support in SPL"
-	depends on SPL
-	select XXHASH
-	help
-	  This enables Zstandard decompression library in the SPL.
 
 endmenu
 
