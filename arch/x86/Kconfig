@@ -64,11 +64,11 @@ config X86_32BIT_ENTRY
 
 config X86_64
 	bool
-	select 64BIT
+	phases ppl spl
 
-config SPL_X86_64
-	bool
-	depends on SPL
+config X86_64
+	phases ppl
+	select 64BIT
 
 choice
 	prompt "Mainboard vendor"
@@ -202,38 +202,37 @@ config X86_RESET_VECTOR
 # enabled (i.e. they are both in SPL, or both in U-Boot proper).
 config X86_16BIT_INIT
 	bool
+	phases ppl spl tpl
 	depends on X86_RESET_VECTOR
-	default y if X86_RESET_VECTOR && !SPL
 	help
 	  This is enabled when 16-bit init is in U-Boot proper
 
-config SPL_X86_16BIT_INIT
-	bool
-	depends on X86_RESET_VECTOR
-	default y if X86_RESET_VECTOR && SPL && !TPL
-	help
-	  This is enabled when 16-bit init is in SPL
+config X86_16BIT_INIT
+	phases ppl
+	default y if X86_RESET_VECTOR && !SPL
 
-config TPL_X86_16BIT_INIT
-	bool
-	depends on X86_RESET_VECTOR
-	default y if X86_RESET_VECTOR && TPL
-	help
-	  This is enabled when 16-bit init is in TPL
+config X86_16BIT_INIT
+	phases spl
+	default y if X86_RESET_VECTOR && !TPL
+
+config X86_16BIT_INIT
+	phases tpl
+	default y if X86_RESET_VECTOR
 
 config X86_32BIT_INIT
 	bool
+	phases ppl spl
 	depends on X86_RESET_VECTOR
-	default y if X86_RESET_VECTOR && !SPL && !X86_64
 	help
 	  This is enabled when 32-bit init is in U-Boot proper
 
-config SPL_X86_32BIT_INIT
-	bool
-	depends on X86_RESET_VECTOR
-	default y if X86_RESET_VECTOR && SPL
-	help
-	  This is enabled when 32-bit init is in SPL
+config X86_32BIT_INIT
+	phases ppl
+	default y if X86_RESET_VECTOR && !SPL && !X86_64
+
+config X86_32BIT_INIT
+	phases spl
+	default y if X86_RESET_VECTOR
 
 config USE_EARLY_BOARD_INIT
 	bool
@@ -571,7 +570,7 @@ config FSP_BROKEN_HOB
 
 config ENABLE_MRC_CACHE
 	bool "Enable MRC cache"
-	depends on !EFI_CLIENT && !SYS_COREBOOT
+	phases ppl spl
 	help
 	  Enable this feature to cause MRC data to be cached in NV storage
 	  to be used for speeding up boot time on future reboots and/or
@@ -584,20 +583,28 @@ config ENABLE_MRC_CACHE
 	  platform (eg: Intel Queensbay), which means selecting this option
 	  here does not make any difference.
 
-config SPL_ENABLE_MRC_CACHE
-	bool "Enable MRC cache in SPL"
-	depends on SPL && ENABLE_MRC_CACHE
+	  In SPL this looks for cached memory-training data and passes it to the
+	  FSP-M binary, so that it can skip the full memory training. This makes
+	  booting much faster, since training can take a minute or more. Without
+	  it, SPL saves training data but never uses it, so every boot trains
+	  from scratch.
+
+config ENABLE_MRC_CACHE
+	phases ppl
+	depends on !EFI_CLIENT
+	depends on !SYS_COREBOOT
+
+config ENABLE_MRC_CACHE
+	phases spl
+	depends on PPL_ENABLE_MRC_CACHE
+
+config ENABLE_MRC_CACHE
+	phases spl
 	default y
-	help
-	  Look for cached memory-training data in SPL and pass it to the
-	  FSP-M binary, so that it can skip the full memory training. This
-	  makes booting much faster, since training can take a minute or
-	  more. Without this option, SPL saves training data but never uses
-	  it, so every boot trains from scratch.
 
 config MRC_CACHE_SAVE
 	bool "Save the MRC cache in U-Boot proper"
-	depends on ENABLE_MRC_CACHE && SPL
+	phases ppl spl
 	help
 	  Save the memory-training data in U-Boot proper. The data is
 	  picked out of the FSP hand-off blocks by dram_init(), copied out
@@ -612,16 +619,23 @@ config MRC_CACHE_SAVE
 	  proper. Without this option, SPL saves at the end of its run
 	  instead, as Apollo Lake does.
 
-config SPL_MRC_CACHE_SAVE
-	bool "Save the MRC cache in SPL"
-	depends on ENABLE_MRC_CACHE && SPL
+	  Saving the data in SPL is needed on platforms where FSP-M requests a
+	  reset after training: the data only exists in the FSP's heap in
+	  Cache-as-RAM, so it must be written out before the reset, or the boot
+	  after the reset would have to train all over again.
+
+config MRC_CACHE_SAVE
+	phases ppl
+	depends on ENABLE_MRC_CACHE
+	depends on SPL
+
+config MRC_CACHE_SAVE
+	phases spl
+	depends on PPL_ENABLE_MRC_CACHE
+
+config MRC_CACHE_SAVE
+	phases spl
 	default y
-	help
-	  Save the memory-training data in SPL. This is needed on
-	  platforms where FSP-M requests a reset after training: the data
-	  only exists in the FSP's heap in Cache-as-RAM, so it must be
-	  written out before the reset, or the boot after the reset would
-	  have to train all over again.
 
 config HAVE_MRC
 	bool "Add a System Agent binary"
@@ -1059,30 +1073,7 @@ config X86_OFFSET_SPL
 
 config ACPI_GPE
 	bool "Support ACPI general-purpose events"
-	help
-	  Enable a driver for ACPI GPEs to allow peripherals to send interrupts
-	  via ACPI to the OS. In U-Boot this is only used when U-Boot itself
-	  needs access to these interrupts. This can happen when it uses a
-	  peripheral that is set up to use GPEs and so cannot use the normal
-	  GPIO mechanism for polling an input.
-
-	  See https://queue.acm.org/blogposting.cfm?id=18977 for more info
-
-config SPL_ACPI_GPE
-	bool "Support ACPI general-purpose events in SPL"
-	depends on SPL
-	help
-	  Enable a driver for ACPI GPEs to allow peripherals to send interrupts
-	  via ACPI to the OS. In U-Boot this is only used when U-Boot itself
-	  needs access to these interrupts. This can happen when it uses a
-	  peripheral that is set up to use GPEs and so cannot use the normal
-	  GPIO mechanism for polling an input.
-
-	  See https://queue.acm.org/blogposting.cfm?id=18977 for more info
-
-config TPL_ACPI_GPE
-	bool "Support ACPI general-purpose events in TPL"
-	depends on TPL
+	phases ppl spl tpl
 	help
 	  Enable a driver for ACPI GPEs to allow peripherals to send interrupts
 	  via ACPI to the OS. In U-Boot this is only used when U-Boot itself
@@ -1158,7 +1149,7 @@ endif # INTEL_SOC
 
 config COREBOOT_SYSINFO
 	bool "Support reading coreboot sysinfo"
-	default y if SYS_COREBOOT
+	phases ppl spl
 	help
 	  Select this option to read the coreboot sysinfo table on start-up,
 	  if present. This is written by coreboot before it exits and provides
@@ -1166,16 +1157,13 @@ config COREBOOT_SYSINFO
 	  display, memory and build information. It is stored in
 	  struct sysinfo_t after parsing by get_coreboot_info().
 
-config SPL_COREBOOT_SYSINFO
-	bool "Support reading coreboot sysinfo"
-	depends on SPL
-	default y if COREBOOT_SYSINFO
-	help
-	  Select this option to read the coreboot sysinfo table in SPL,
-	  if present. This is written by coreboot before it exits and provides
-	  various pieces of information about the running system, including
-	  display, memory and build information. It is stored in
-	  struct sysinfo_t after parsing by get_coreboot_info().
+config COREBOOT_SYSINFO
+	phases ppl
+	default y if SYS_COREBOOT
+
+config COREBOOT_SYSINFO
+	phases spl
+	default y if PPL_COREBOOT_SYSINFO
 
 config ZBOOT
 	bool "Support the zImage format"
