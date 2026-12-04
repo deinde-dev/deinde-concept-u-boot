@@ -52,6 +52,7 @@ obj-$(CONFIG_CMD_BOOTMENU) += bootmenu.o
 endif
 obj-$(CONFIG_CMD_BOOTSTAGE) += bootstage.o
 ifdef CONFIG_CONSOLE_RECORD
+obj-$(CONFIG_CMD_CACHE) += cache.o
 obj-$(CONFIG_CMD_CBFS) += cbfs.o
 obj-$(CONFIG_CMD_CHID) += chid.o
 obj-$(CONFIG_CMD_CLK) += clk.o
