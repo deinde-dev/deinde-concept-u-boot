@@ -281,6 +281,11 @@ def push_branch(remote, branch, force=False, skip_ci=True):
 # forever
 TIMEOUT = 120
 
+# Attempts at creating a merge request once its branch is pushed, and the
+# number of seconds to wait between them
+MR_TRIES = 3
+MR_RETRY_SECS = 30
+
 
 def connect(host, token):
     """Connect to a GitLab server
@@ -1033,8 +1038,17 @@ def push_and_create_mr(remote, branch, target, title, desc=''):
     except command.CommandExc:
         return None
 
+    # The branch is on the remote by now, so a failure here leaves it with
+    # no merge request. GitLab's problem may well pass, so try again
     tout.info(f'Creating merge request to {target}...')
-    mr_url = create_mr(host, proj_path, branch, target, title, desc)
+    for attempt in range(MR_TRIES):
+        if attempt:
+            tout.warning(f'Cannot create the merge request, so trying again '
+                         f'in {MR_RETRY_SECS} seconds')
+            time.sleep(MR_RETRY_SECS)
+        mr_url = create_mr(host, proj_path, branch, target, title, desc)
+        if mr_url:
+            break
 
     if mr_url:
         tout.info(f'Merge request created: {mr_url}')

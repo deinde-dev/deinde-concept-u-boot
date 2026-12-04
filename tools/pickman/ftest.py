@@ -2414,6 +2414,54 @@ class TestCreateMr(unittest.TestCase):
             source_branch='cherry-abc', state='opened')
 
 
+class TestPushAndCreateMr(unittest.TestCase):
+    """Tests for push_and_create_mr()"""
+
+    def _run(self, results):
+        """Push a branch, with create_mr() giving each of some results
+
+        Returns:
+            tuple: URL returned, mock for create_mr(), mock for sleep(),
+                stderr output
+        """
+        with mock.patch.object(gitlab, 'get_remote_url',
+                               return_value='git@gitlab.com:group/proj.git'), \
+                mock.patch.object(gitlab, 'push_branch') as push, \
+                mock.patch.object(gitlab, 'create_mr',
+                                  side_effect=results) as create, \
+                mock.patch.object(gitlab, 'ensure_mr_pipeline'), \
+                mock.patch('time.sleep') as sleep, \
+                terminal.capture() as (_, stderr):
+            url = gitlab.push_and_create_mr('ci', 'cherry-abc', 'master',
+                                            'Title')
+        push.assert_called_once_with('ci', 'cherry-abc', force=True)
+        return url, create, sleep, stderr.getvalue()
+
+    def test_retry(self):
+        """Test trying again to create a merge request for a pushed branch"""
+        url, create, sleep, err = self._run([None, TEST_MR_URL])
+        self.assertEqual(TEST_MR_URL, url)
+        self.assertEqual(2, create.call_count)
+        sleep.assert_called_once_with(gitlab.MR_RETRY_SECS)
+        self.assertIn('Cannot create the merge request, so trying again in '
+                      f'{gitlab.MR_RETRY_SECS} seconds', err)
+
+    def test_give_up(self):
+        """Test giving up on a merge request after a few tries"""
+        url, create, sleep, _ = self._run([None] * gitlab.MR_TRIES)
+        self.assertIsNone(url)
+        self.assertEqual(gitlab.MR_TRIES, create.call_count)
+        self.assertEqual(gitlab.MR_TRIES - 1, sleep.call_count)
+
+    def test_first_time(self):
+        """Test that a merge request created at once needs no wait"""
+        url, create, sleep, err = self._run([TEST_MR_URL])
+        self.assertEqual(TEST_MR_URL, url)
+        self.assertEqual(1, create.call_count)
+        sleep.assert_not_called()
+        self.assertEqual('', err)
+
+
 class TestParseApplyWithPush(unittest.TestCase):
     """Tests for apply command with push options."""
 
