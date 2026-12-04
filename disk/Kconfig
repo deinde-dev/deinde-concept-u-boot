@@ -139,14 +139,8 @@ config SPL_PARTITION_UUIDS
 
 config PARTITION_TYPE_GUID
 	bool "Enable support of GUID for partition type"
+	phases ppl spl
 	depends on EFI_PARTITION
-	help
-	  Activate the configuration of GUID type
-	  for EFI partition
-
-config SPL_PARTITION_TYPE_GUID
-	bool "Enable support of GUID for partition type (SPL)"
-	depends on SPL_EFI_PARTITION
 	help
 	  Activate the configuration of GUID type
 	  for EFI partition

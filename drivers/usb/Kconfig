@@ -88,9 +88,11 @@ comment "USB peripherals"
 
 config USB_STORAGE
 	bool "USB Mass Storage support"
+	phases ppl spl
 	help
 	  Say Y here if you want to connect USB mass storage devices to your
-	  board's USB port.
+	  board's USB port. In SPL this allows U-Boot to be loaded from a
+	  USB storage device.
 
 config USB_KEYBOARD
 	bool "USB Keyboard support"
@@ -126,15 +128,6 @@ config USB_HUB_DEBOUNCE_TIMEOUT
 if SPL_USB_HOST
 
 comment "USB peripherals in SPL"
-
-config SPL_USB_STORAGE
-	bool "Support loading from USB"
-	help
-	  Enable support for USB devices in SPL. This allows use of USB
-	  devices such as hard drives and flash drivers for loading U-Boot.
-	  The actual drivers are enabled separately using the normal U-Boot
-	  config options. This enables loading from USB using a configured
-	  device.
 
 config SYS_USB_FAT_BOOT_PARTITION
 	int "Partition on USB to use to load U-Boot from"

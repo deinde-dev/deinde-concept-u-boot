@@ -682,15 +682,6 @@ config SPL_CACHE
 	  future requests for that data can be served faster. Enable this option
 	  to build the drivers in drivers/cache as part of an SPL build.
 
-config SPL_CPU
-	bool "Support CPU drivers"
-	help
-	  Enable this to support CPU drivers in SPL. These drivers can set
-	  up CPUs and provide information about them such as the model and
-	  name. This can be useful in SPL since setting up the CPUs earlier
-	  may improve boot performance. Enable this option to build the
-	  drivers in drivers/cpu as part of an SPL build.
-
 config SPL_CRYPTO
 	bool "Support crypto drivers"
 	help
@@ -981,15 +972,6 @@ config SPL_MPC8XXX_INIT_DDR
 	  random-access memory) on the MPC8XXX family within SPL. This
 	  allows DRAM to be set up before loading U-Boot into that DRAM,
 	  where it can run.
-
-config SPL_MTD
-	bool "Support MTD drivers"
-	help
-	  Enable support for MTD (Memory Technology Device) within SPL. MTD
-	  provides a block interface over raw NAND and can also be used with
-	  SPI flash. This allows SPL to load U-Boot from supported MTD
-	  devices. See SPL_NAND_SUPPORT and SPL_ONENAND_SUPPORT for how
-	  to enable specific MTD drivers.
 
 config SPL_MUSB_NEW
 	bool "Support new Mentor Graphics USB"

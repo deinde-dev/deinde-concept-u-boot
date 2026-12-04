@@ -194,6 +194,7 @@ config FASTBOOT_MMC_BOOT_SUPPORT
 
 config FASTBOOT_MMC_BOOT1_NAME
 	string "Target name for updating EMMC_BOOT1"
+	phases ppl spl
 	depends on FASTBOOT_MMC_BOOT_SUPPORT
 	default "mmc0boot0"
 	help
@@ -205,6 +206,7 @@ config FASTBOOT_MMC_BOOT1_NAME
 
 config FASTBOOT_MMC_BOOT2_NAME
 	string "Target name for updating EMMC_BOOT2"
+	phases ppl spl
 	depends on FASTBOOT_MMC_BOOT_SUPPORT
 	default "mmc0boot1"
 	help
@@ -216,6 +218,7 @@ config FASTBOOT_MMC_BOOT2_NAME
 
 config FASTBOOT_MMC_USER_SUPPORT
 	bool "Enable eMMC userdata partition flash/erase"
+	phases ppl spl
 	depends on FASTBOOT_FLASH_MMC
 	help
 	  Define this to enable the support "flash" and "erase" command on
@@ -227,6 +230,7 @@ config FASTBOOT_MMC_USER_SUPPORT
 
 config FASTBOOT_MMC_USER_NAME
 	string "Target name for updating EMMC_USER"
+	phases ppl spl
 	depends on FASTBOOT_MMC_USER_SUPPORT
 	default "mmc0"
 	help
@@ -261,6 +265,7 @@ config FASTBOOT_FLASH_BLOCK_DEVICE_ID
 
 config FASTBOOT_GPT_NAME
 	string "Target name for updating GPT"
+	phases ppl spl
 	depends on FASTBOOT_FLASH_MMC && EFI_PARTITION
 	default "gpt"
 	help
@@ -274,6 +279,7 @@ config FASTBOOT_GPT_NAME
 
 config FASTBOOT_MBR_NAME
 	string "Target name for updating MBR"
+	phases ppl spl
 	depends on FASTBOOT_FLASH_MMC && DOS_PARTITION
 	default "mbr"
 	help
@@ -376,37 +382,5 @@ config SPL_FASTBOOT_MMC_BOOT_SUPPORT
 	help
 	  Enable the special fastboot targets used to flash or erase the eMMC
 	  boot hardware partitions from SPL.
-
-config SPL_FASTBOOT_MMC_BOOT1_NAME
-	string "Target name for updating eMMC boot partition 1 in SPL"
-	depends on SPL_FASTBOOT_MMC_BOOT_SUPPORT
-	default "mmc0boot0"
-
-config SPL_FASTBOOT_MMC_BOOT2_NAME
-	string "Target name for updating eMMC boot partition 2 in SPL"
-	depends on SPL_FASTBOOT_MMC_BOOT_SUPPORT
-	default "mmc0boot1"
-
-config SPL_FASTBOOT_MMC_USER_SUPPORT
-	bool "Enable eMMC user-area flash/erase in SPL"
-	depends on SPL_FASTBOOT_FLASH_MMC
-	help
-	  Enable a special fastboot target for flashing or erasing the complete
-	  eMMC user area from SPL.
-
-config SPL_FASTBOOT_MMC_USER_NAME
-	string "Target name for updating the eMMC user area in SPL"
-	depends on SPL_FASTBOOT_MMC_USER_SUPPORT
-	default "mmc0"
-
-config SPL_FASTBOOT_GPT_NAME
-	string "Target name for updating GPT from SPL"
-	depends on SPL_FASTBOOT_FLASH_MMC && SPL_EFI_PARTITION
-	default "gpt"
-
-config SPL_FASTBOOT_MBR_NAME
-	string "Target name for updating MBR from SPL"
-	depends on SPL_FASTBOOT_FLASH_MMC && SPL_DOS_PARTITION
-	default "mbr"
 
 endmenu
