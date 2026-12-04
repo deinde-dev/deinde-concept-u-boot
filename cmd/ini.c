@@ -13,6 +13,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/ctype.h>
@@ -226,7 +227,7 @@ static int ini_handler(void *user, char *section, char *name, char *value)
 	return 1;
 }
 
-static int do_ini(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_ini(struct getopt_state *gs)
 {
 	const char *section;
 	const char *addr_str, *size_str;
@@ -234,12 +235,12 @@ static int do_ini(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	size_t file_size;
 	int ret;
 
-	if (argc == 1)
+	if (gs->argc == 1)
 		return CMD_RET_USAGE;
 
-	section = argv[1];
-	addr_str = argc < 3 ? env_get("loadaddr") : argv[2];
-	size_str = argc < 4 ? env_get("filesize") : argv[3];
+	section = gs->argv[1];
+	addr_str = gs->argc < 3 ? env_get("loadaddr") : gs->argv[2];
+	size_str = gs->argc < 4 ? env_get("filesize") : gs->argv[3];
 
 	if (!addr_str || !size_str) {
 		printf("ini: loadaddr/filesize not set\n");
@@ -255,7 +256,7 @@ static int do_ini(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	ini, 4, 0, do_ini,
 	"parse an ini file in memory and merge the specified section into the env",
 	"section [[file-address] file-size]"

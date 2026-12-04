@@ -309,6 +309,11 @@ static int cmd_test_ini_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("ini board", 0));
 	ut_assert_nextline("ini: loadaddr/filesize not set");
 	restore_var("loadaddr", old_load);
+	console_record_reset();
+
+	/* an option the command does not have is refused before it runs */
+	ut_asserteq(1, run_commandf("ini -x board %lx 10", INI_ADDR));
+	ut_assert_nextline(USAGE_FIRST);
 
 	/* the rest is the usage message, which is checked above */
 	console_record_reset();

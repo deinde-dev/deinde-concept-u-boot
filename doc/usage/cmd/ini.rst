@@ -117,7 +117,8 @@ Return value
 The return value $? is 0 (true) if the file is parsed with no malformed line
 in it. It is the line number of the first malformed line if there is one, and
 1 (false) if no section is named, or if the address or the size is neither
-given nor in the environment.
+given nor in the environment. The command has no options, so a section name
+starting with ``-`` is refused and the usage message is shown.
 
 See also
 --------
