@@ -1,5 +1,6 @@
 config DM_PMIC
 	bool "Enable Driver Model for PMIC drivers (UCLASS_PMIC)"
+	phases ppl spl
 	depends on DM
 	help
 	  This config enables the driver-model PMIC support.
@@ -10,41 +11,23 @@ config DM_PMIC
 	  - 'drivers/power/pmic/pmic-uclass.c'
 	  - 'include/power/pmic.h'
 
-if DM_PMIC
+config DM_PMIC
+	phases spl
+	default y if PPL_DM_PMIC
 
-config SPL_DM_PMIC
-	bool "Enable Driver Model for PMIC drivers (UCLASS_PMIC) in SPL"
-	depends on SPL_DM
-	depends on SPL_POWER
-	default y
-	help
-	  This config enables the driver-model PMIC support in SPL.
-	  UCLASS_PMIC - designed to provide an I/O interface for PMIC devices.
-	  For the multi-function PMIC devices, this can be used as parent I/O
-	  device for each IC's interface. Then, each children uses its parent
-	  for read/write. For detailed description, please refer to the files:
-	  - 'drivers/power/pmic/pmic-uclass.c'
-	  - 'include/power/pmic.h'
+if DM_PMIC
 
 config PMIC_CHILDREN
 	bool "Allow child devices for PMICs"
+	phases ppl spl
 	default y
 	help
-	  This allows PMICs to support child devices (such as regulators) in
-	  SPL. This adds quite a bit of code so if you are not using this
-	  feature you can turn it off. Most likely you should turn it on for
-	  U-Boot proper.
-
-config SPL_PMIC_CHILDREN
-	bool "Allow child devices for PMICs in SPL"
-	depends on SPL_DM_PMIC
-	default y
-	help
-	  This allows PMICs to support child devices (such as regulators) in
-	  SPL. This adds quite a bit of code so if you are not using this
-	  feature you can turn it off. In this case you may need a 'back door'
-	  to call your regulator code (e.g. see rk8xx.c for direct functions
-	  for use in SPL).
+	  This allows PMICs to support child devices (such as regulators).
+	  This adds quite a bit of code so if you are not using this feature
+	  you can turn it off. Most likely you should turn it on for U-Boot
+	  proper. If it is off in SPL, you may need a 'back door' to call
+	  your regulator code (e.g. see rk8xx.c for direct functions for use
+	  in SPL).
 
 config PMIC_AB8500
 	bool "Enable driver for ST-Ericsson AB8500 PMIC via PRCMU"
@@ -66,29 +49,20 @@ config PMIC_ACT8846
 
 config PMIC_AXP
 	bool "Enable Driver Model for X-Powers AXP PMICs"
+	phases ppl spl
 	depends on DM_I2C
-	select SYSRESET_CMD_POWEROFF if SYSRESET && CMD_POWEROFF
-	imply CMD_POWEROFF if SYSRESET
 	help
 	  This config enables driver-model PMIC uclass features for
 	  X-Powers AXP152, AXP2xx, and AXP8xx PMICs.
 
-config SPL_PMIC_AXP
-	bool "Enable Driver Model for X-Powers AXP PMICs in SPL"
-	depends on SPL_DM_I2C && SPL_DM_PMIC
-	help
-	  This config enables driver-model PMIC uclass features in the SPL for
-	  X-Powers AXP152, AXP2xx, and AXP8xx PMICs.
+config PMIC_AXP
+	phases ppl
+	select SYSRESET_CMD_POWEROFF if SYSRESET && CMD_POWEROFF
+	imply CMD_POWEROFF if SYSRESET
 
 config DM_PMIC_DA9063
 	bool "Enable Driver Model for the Dialog DA9063 PMIC"
-	help
-	  This config enables implementation of driver-model pmic uclass features
-	  for PMIC DA9063. The driver implements read/write operations.
-
-config SPL_DM_PMIC_DA9063
-	bool "Enable Driver Model for the Dialog DA9063 PMIC in SPL"
-	depends on SPL_DM_PMIC
+	phases ppl spl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC DA9063. The driver implements read/write operations.
@@ -103,20 +77,14 @@ config PMIC_AS3722
 
 config DM_PMIC_BD71837
 	bool "Enable Driver Model for PMIC BD71837"
+	phases ppl spl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC BD71837. The driver implements read/write operations.
 
-config SPL_DM_PMIC_BD71837
-	bool "Enable Driver Model for PMIC BD71837 in SPL stage"
-	depends on SPL_DM_PMIC
-	help
-	  This config enables implementation of driver-model pmic uclass
-	  features for PMIC BD71837. The driver implements read/write
-	  operations.
-
 config DM_PMIC_FAN53555
 	bool "Enable support for OnSemi FAN53555"
+	phases ppl spl
 	depends on DM_REGULATOR && DM_I2C
 	select DM_REGULATOR_FAN53555
 	help
@@ -129,76 +97,35 @@ config DM_PMIC_FAN53555
 	  The driver implements read/write operations for use with the FAN53555
 	  regulator driver and binds the regulator driver to its node.
 
-config SPL_DM_PMIC_FAN53555
-	bool "Enable support for OnSemi FAN53555 in SPL"
-	depends on SPL_DM_REGULATOR && SPL_DM_I2C
-	select SPL_DM_REGULATOR_FAN53555
-	help
-	  This config enables implementation of driver-model PMIC
-	  uclass features for the FAN53555 regulator. The FAN53555 is
-	  a (family of) single-output regulators that supports
-	  transitioning between two different output voltages based on
-	  an voltage selection pin.
-
-	  The driver implements read/write operations for use with the FAN53555
-	  regulator driver and binds the regulator driver to its node.
-
 config DM_PMIC_MP5416
 	bool "Enable Driver Model for PMIC MP5416"
+	phases ppl spl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC MP5416. The driver implements read/write operations.
 
-config SPL_DM_PMIC_MP5416
-	bool "Enable Driver Model for PMIC MP5416 in SPL stage"
-	depends on SPL_DM_PMIC
-	help
-	  This config enables implementation of driver-model pmic uclass
-	  features for PMIC MP5416. The driver implements read/write
-	  operations.
-
 config DM_PMIC_PCA9450
 	bool "Enable Driver Model for PMIC PCA9450"
+	phases ppl spl
 	depends on DM_I2C
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC PCA9450. The driver implements read/write operations.
 
-config SPL_DM_PMIC_PCA9450
-	bool "Enable Driver Model for PMIC PCA9450 in SPL"
-	depends on SPL_DM_PMIC
-	depends on SPL_DM_I2C
-	help
-	  This config enables implementation of driver-model pmic uclass features
-	  for PMIC PCA9450 in SPL. The driver implements read/write operations.
-
 config DM_PMIC_PF9453
 	bool "Enable Driver Model for PMIC PF9453"
+	phases ppl spl
 	depends on DM_I2C
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC PF9453. The driver implements read/write operations.
 
-config SPL_DM_PMIC_PF9453
-	bool "Enable Driver Model for PMIC PF9453 in SPL"
-	depends on SPL_DM_PMIC
-	depends on SPL_DM_I2C
-	help
-	  This config enables implementation of driver-model pmic uclass features
-	  for PMIC PF9453 in SPL. The driver implements read/write operations.
-
 config DM_PMIC_PFUZE100
 	bool "Enable Driver Model for PMIC PFUZE100"
+	phases ppl spl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC PFUZE100. The driver implements read/write operations.
-
-config SPL_DM_PMIC_PFUZE100
-	bool "Enable Driver Model for PMIC PFUZE100 in SPL"
-	depends on SPL_DM_PMIC
-	help
-	  This config enables implementation of driver-model pmic uclass features
-	  for PMIC PFUZE100 in SPL. The driver implements read/write operations.
 
 config DM_PMIC_MAX8907
 	bool "Enable Driver Model for PMIC MAX8907"
@@ -267,21 +194,16 @@ config PMIC_QCOM
 
 config PMIC_RK8XX
 	bool "Enable support for Rockchip PMIC RK8XX"
-	select SYSRESET_CMD_POWEROFF if SYSRESET && CMD_POWEROFF
+	phases ppl spl
 	help
 	  The Rockchip RK808 PMIC provides four buck DC-DC convertors, 8 LDOs,
 	  an RTC and two low Rds (resistance (drain to source)) switches. It is
 	  accessed via an I2C interface. The device is used with Rockchip SoCs.
 	  This driver implements register read/write operations.
 
-config SPL_PMIC_RK8XX
-	bool "Enable support for Rockchip PMIC RK8XX in SPL"
-	depends on SPL_DM_PMIC
-	help
-	  The Rockchip RK808 PMIC provides four buck DC-DC convertors, 8 LDOs,
-	  an RTC and two low Rds (resistance (drain to source)) switches. It is
-	  accessed via an I2C interface. The device is used with Rockchip SoCs.
-	  This driver implements register read/write operations.
+config PMIC_RK8XX
+	phases ppl
+	select SYSRESET_CMD_POWEROFF if SYSRESET && CMD_POWEROFF
 
 config PMIC_S2MPS11
 	bool "Enable Driver Model for PMIC Samsung S2MPS11"
@@ -340,14 +262,7 @@ config PMIC_S5M8767
 
 config PMIC_RN5T567
 	bool "Enable driver for Ricoh RN5T567 PMIC"
-	help
-	  The RN5T567 is a PMIC with 4 step-down DC/DC converters, 5 LDO
-	  regulators Real-Time Clock and 4 GPIOs. This driver provides
-	  register access only.
-
-config SPL_PMIC_RN5T567
-	bool "Enable driver for Ricoh RN5T567 PMIC in SPL"
-	depends on SPL_DM_PMIC
+	phases ppl spl
 	help
 	  The RN5T567 is a PMIC with 4 step-down DC/DC converters, 5 LDO
 	  regulators Real-Time Clock and 4 GPIOs. This driver provides
@@ -363,18 +278,21 @@ config PMIC_TPS65090
 
 config PMIC_PALMAS
 	bool "Enable driver for Texas Instruments PALMAS PMIC"
+	phases ppl spl
 	help
 	  The PALMAS is a PMIC containing several LDOs, SMPS.
 	  This driver binds the pmic children.
 
 config PMIC_LP873X
 	bool "Enable driver for Texas Instruments LP873X PMIC"
+	phases ppl spl
 	help
 	  The LP873X is a PMIC containing couple of LDOs and couple of SMPS.
 	  This driver binds the pmic children.
 
 config PMIC_LP87565
 	bool "Enable driver for Texas Instruments LP87565 PMIC"
+	phases ppl spl
 	help
 	  The LP87565 is a PMIC containing a bunch of SMPS.
 	  This driver binds the pmic children.
@@ -405,27 +323,6 @@ config PMIC_STPMIC1
 	  The STPMIC1 PMIC provides 4 BUCKs, 6 LDOs, 1 VREF and 2 power switches.
 	  It is accessed via an I2C interface. The device is used with STM32MP1
 	  SoCs. This driver implements register read/write operations.
-
-config SPL_PMIC_PALMAS
-	bool "Enable driver for Texas Instruments PALMAS PMIC"
-	depends on SPL_DM_PMIC
-	help
-	  The PALMAS is a PMIC containing several LDOs, SMPS.
-	  This driver binds the pmic children in SPL.
-
-config SPL_PMIC_LP873X
-	bool "Enable driver for Texas Instruments LP873X PMIC"
-	depends on SPL_DM_PMIC
-	help
-	  The LP873X is a PMIC containing couple of LDOs and couple of SMPS.
-	  This driver binds the pmic children in SPL.
-
-config SPL_PMIC_LP87565
-	bool "Enable driver for Texas Instruments LP87565 PMIC"
-	depends on SPL_DM_PMIC
-	help
-	  The LP87565 is a PMIC containing a bunch of SMPS.
-	  This driver binds the pmic children in SPL.
 
 config PMIC_TPS65941
 	bool "Enable driver for Texas Instruments TPS65941 PMIC"
@@ -480,11 +377,11 @@ config POWER_TPS65218
 
 config POWER_TPS62362
 	bool "Enable legacy driver for TPS62362 PMIC"
+	phases ppl spl
 
-config SPL_POWER_TPS62362
-	bool "Enable legacy driver for TPS62362 PMIC in SPL"
-	default y if POWER_TPS62362
-	depends on SPL_POWER
+config POWER_TPS62362
+	phases spl
+	default y if PPL_POWER_TPS62362
 
 config SPL_POWER_TPS65910
 	bool "Enable legacy driver for TPS65910 PMIC in SPL"
