@@ -25,10 +25,19 @@ config HAS_TEE_IN_BUILD_ENV
 
 config OPTEE_IMAGE
 	bool "Support OPTEE images"
+	phases ppl spl
 	help
 	  Selecting this option to boot OPTEE images.
 	  This option enable the OPTEE specific checks done before booting
 	  an OPTEE image created with mkimage
+
+	  OP-TEE is an open source Trusted OS, which SPL can load. More detail
+	  at: https://github.com/OP-TEE/optee_os
+
+config OPTEE_IMAGE
+	phases spl
+	depends on ARM
+	depends on SPL_LOAD_FIT
 
 config OPTEE_TZDRAM_SIZE
 	hex "Amount of Trust-Zone RAM for the OPTEE image"

@@ -28,16 +28,6 @@ config VPL_CACHE
 	help
 	  Enable support for cache drivers in VPL.
 
-config VPL_CRC32
-	bool "Support CRC32 in VPL"
-	default y if VPL_ENV_SUPPORT || VPL_BLOBLIST
-	help
-	  Enable this to support CRC32 in uImages or FIT images within VPL.
-	  This is a 32-bit checksum value that can be used to verify images.
-	  For FIT images, this is the least secure type of checksum, suitable
-	  for detected accidental image corruption. For secure applications you
-	  should consider SHA1 or SHA256.
-
 config VPL_DM_SPI
 	bool "Support SPI DM drivers in VPL"
 	help
