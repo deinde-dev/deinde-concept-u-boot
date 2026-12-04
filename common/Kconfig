@@ -671,6 +671,7 @@ endif # CYCLIC
 
 config EVENT
 	bool
+	phases ppl spl
 	help
 	  This adds a framework for general purpose sending and processing of
 	  events, to allow interested parties to be alerted when something
@@ -703,22 +704,6 @@ config EVENT_DEBUG
 	  U-Boot so can be turned off for production builds.
 
 endif # EVENT
-
-config SPL_EVENT
-	bool  # General-purpose event-handling mechanism in SPL
-	depends on SPL
-	help
-	  This adds a framework for general purpose sending and processing of
-	  events, to allow interested parties to be alerted when something
-	  happens. This is an attempt to stem the flow of weak functions,
-	  hooks, functions in board_f.c and board_r.c and the Kconfig options
-	  below.
-
-	  See doc/develop/event.rst for more information.
-
-if SPL_EVENT
-
-endif # SPL_EVENT
 
 config ARCH_EARLY_INIT_R
 	bool
@@ -1343,19 +1328,12 @@ endmenu
 
 config PASSAGE_IN
 	bool "Support the standard-passage protocol (in)"
+	phases ppl spl
 	help
-	  This enables a standard protocol for entering U-Boot, providing
-	  parameters in a bloblist with a devicetree. It allows the various
-	  firmware phases to communicate state and settings to following
-	  phases.
-
-config SPL_PASSAGE_IN
-	bool "Support the standard-passage protocol in SPL (in)"
-	help
-	  This enables a standard protocol for entering SPL, providing
-	  parameters in a bloblist and a devicetree. It allows the various
-	  firmware phases to communicate state and settings to following
-	  phases.
+	  This enables a standard protocol for entering U-Boot proper or SPL,
+	  providing parameters in a bloblist with a devicetree. It allows the
+	  various firmware phases to communicate state and settings to
+	  following phases.
 
 config SPL_PASSAGE_OUT
 	bool "Support the standard-passage protocol in SPL (out)"
