@@ -26,6 +26,7 @@
 #include <i2c.h>
 #include <i2c_eeprom.h>
 #include <eeprom_layout.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/delay.h>
 
@@ -371,14 +372,16 @@ static int do_eeprom_rw(struct eeprom_dev_spec *dev, bool read,
 {
 	const char *const fmt =
 		"\nEEPROM @0x%lX %s: addr 0x%08lx  off 0x%04lx  count %ld ... ";
-	uchar *memloc = (uchar *)addr;
+	uchar *memloc;
 	int ret;
 
 	printf(fmt, dev->i2c_addr, read ? "read" : "write", addr, off, cnt);
+	memloc = map_sysmem(addr, cnt);
 	if (read)
 		ret = eeprom_dev_spec_read(dev, off, memloc, cnt);
 	else
 		ret = eeprom_dev_spec_write(dev, off, memloc, cnt);
+	unmap_sysmem(memloc);
 	puts("done\n");
 
 	return ret;
