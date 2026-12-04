@@ -374,19 +374,19 @@ config CMD_TCPM
 
 config CMD_TLV_EEPROM
 	bool "tlv_eeprom"
+	phases ppl spl
 	depends on I2C_EEPROM
 	select CRC32
 	help
 	  Display and program the system EEPROM data block in ONIE Tlvinfo
 	  format. TLV stands for Type-Length-Value.
 
-config SPL_CMD_TLV_EEPROM
-	bool "tlv_eeprom for SPL"
-	depends on SPL_I2C_EEPROM
-	select SPL_DRIVERS_MISC
-	select SPL_CRC32
-	help
-	  Read system EEPROM data block in ONIE Tlvinfo format from SPL.
+	  In SPL this provides only the code which reads the EEPROM data block,
+	  since SPL has no command line.
+
+config CMD_TLV_EEPROM
+	phases spl
+	select PPL_SPL_DRIVERS_MISC
 
 config CMD_SBI
 	bool "sbi"
@@ -688,7 +688,6 @@ config CMD_FDT
 	select GETOPT
 	help
 	  Do FDT related setup before booting into the Operating System.
-
 
 config CMD_FDT_RESERVED
 	bool "fdt subcommand to show reserved memory"
@@ -2148,9 +2147,7 @@ config CMD_AXI
 	  involving FPGAs (e.g.  communication with IP cores in Xilinx FPGAs).
 endmenu
 
-
 menu "Shell scripting commands"
-
 
 config CMD_C5_PL330_DMA
 	bool "Release Reset DMA Channels for PL330 Handshake"
