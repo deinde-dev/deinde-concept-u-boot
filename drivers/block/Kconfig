@@ -1,5 +1,6 @@
 config BLK
 	bool
+	phases ppl spl tpl vpl
 	help
 	  Enable support for block devices, such as SCSI, MMC and USB
 	  flash sticks. These provide a block-level interface which permits
@@ -7,6 +8,27 @@ config BLK
 	  devices often have a partition table which allows the device to
 	  be partitioned into several areas, called 'partitions' in U-Boot.
 	  A filesystem can be placed in each partition.
+
+config BLK
+	phases spl
+	prompt "Support block devices in SPL"
+
+config BLK
+	phases tpl
+	prompt "Support block devices in TPL"
+
+config BLK
+	phases vpl
+	prompt "Support block devices in VPL"
+
+config BLK
+	phases spl tpl vpl
+	depends on DM
+	depends on PPL_BLK
+
+config BLK
+	phases spl vpl
+	default y
 
 config SPL_LEGACY_BLOCK
 	bool # "Enable Legacy Block Device"
@@ -18,41 +40,6 @@ config SPL_LEGACY_BLOCK
 	  is only supported in SPL. With this, the blk uclass is not used, but
 	  instead a legacy implementation of block devices is used, with all
 	  devices consisting of 'struct blk_desc' records.
-
-config SPL_BLK
-	bool "Support block devices in SPL"
-	depends on SPL_DM && BLK
-	default y
-	help
-	  Enable support for block devices, such as SCSI, MMC and USB
-	  flash sticks. These provide a block-level interface which permits
-	  reading, writing and (in some cases) erasing blocks. Block
-	  devices often have a partition table which allows the device to
-	  be partitioned into several areas, called 'partitions' in U-Boot.
-	  A filesystem can be placed in each partition.
-
-config TPL_BLK
-	bool "Support block devices in TPL"
-	depends on TPL_DM && BLK
-	help
-	  Enable support for block devices, such as SCSI, MMC and USB
-	  flash sticks. These provide a block-level interface which permits
-	  reading, writing and (in some cases) erasing blocks. Block
-	  devices often have a partition table which allows the device to
-	  be partitioned into several areas, called 'partitions' in U-Boot.
-	  A filesystem can be placed in each partition.
-
-config VPL_BLK
-	bool "Support block devices in VPL"
-	depends on VPL_DM && BLK
-	default y
-	help
-	  Enable support for block devices, such as SCSI, MMC and USB
-	  flash sticks. These provide a block-level interface which permits
-	  reading, writing and (in some cases) erasing blocks. Block
-	  devices often have a partition table which allows the device to
-	  be partitioned into several areas, called 'partitions' in U-Boot.
-	  A filesystem can be placed in each partition.
 
 config BLOCK_CACHE
 	bool "Use block device cache"
