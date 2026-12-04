@@ -6,12 +6,20 @@ menu "Cache Controller drivers"
 
 config CACHE
 	bool "Enable Driver Model for Cache controllers"
-	depends on DM
+	phases ppl spl vpl
 	help
 	  Enable driver model for cache controllers that are found on
 	  most CPU's. Cache is memory that the CPU can access directly and
 	  is usually located on the same chip. This uclass can be used for
 	  configuring settings that be found from a device tree file.
+
+config CACHE
+	phases ppl
+	depends on DM
+
+config CACHE
+	phases vpl
+	depends on PPL_CACHE
 
 config L2X0_CACHE
 	bool "PL310 cache driver"
@@ -45,6 +53,5 @@ config SIFIVE_CCACHE
 	help
 	  This driver is for SiFive Composable L2/L3 cache. It enables cache
 	  ways of composable cache.
-
 
 endmenu

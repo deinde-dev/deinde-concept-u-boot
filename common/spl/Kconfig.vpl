@@ -22,12 +22,6 @@ config VPL_LDSCRIPT
 	  May be left empty to trigger the Makefile infrastructure to
 	  fall back to the linker-script used for the SPL stage.
 
-config VPL_CACHE
-	depends on CACHE
-	bool "Support cache drivers in VPL"
-	help
-	  Enable support for cache drivers in VPL.
-
 config VPL_DM_SPI
 	bool "Support SPI DM drivers in VPL"
 	help
