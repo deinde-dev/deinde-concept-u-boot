@@ -112046,3 +112046,96 @@ split-check reported nothing for the other commits.
 
 ---
 
+## 2026-12-04: us/next
+
+Branch: cherry-35089b18cd8a
+
+Commits:
+- 35089b18cd8a colibri_vf: move scriptaddr and pxefile_addr_r out of the U-Boot region
+- 24fe4c1f91a7 configs: tqma6: rename .defconfig to .config
+- 641f3f0f30e5 configs: tqma6: add memtest config
+- 0e9d0c4b34bb board: tqma6: add SPL support
+- 1c7ca75e2bf8 board: tqma6: unify mmc and spi configs
+- e525fecbc745 board: tqma6: add support for TQMa6 with 2GiB DRAM
+- 654a4823ee79 board: tqma6: add support for variants with i.MX6DP/QP CPU
+- 6ac25dfafd30 board: engicam: imx8mp: add 1GB LPDDR4 memory configuration
+- 5b8fb503b390 board: engicam: imx8mp: boot from the boot device first
+- 55d454adef3a arm64: dts: imx8mp: add Engicam i.Core MX8M Plus FE C.TOUCH 2.0 DTS
+- 16209a717ce1 board: engicam: imx8mp: support i.Core MX8M Plus FE C.TOUCH 2.0 board
+- 4d3e8f4df66d imx9: scmi: Fix cache issue in calling ele_get_info
+- 3c48576d6a8f imx9: scmi: Extend early DDR mapping to cover U-Boot
+- 5d1a6b2072bf board: phytec: phycore-imx8mm: Enable CAAM in SPL
+- 842839826ee5 configs: imx8mm-phygate-tauri-l: Enable USB Host support
+- ff881729cbca board: phycore_imx8mm: Add automatic overlay handling for fitImage boot
+- 0ff2e92e616c power: pf9453: define configuration value macros
+- 5c671d94f7fe arm: dts: imx91-9x9-qsb: add U-Boot specific dtsi
+- 91ae82868a7f board: imx91_qsb: add i.MX91 9x9 QSB support
+- b6e0e1132b4d Merge tag 'u-boot-imx-next-20261203' of https://git.u-boot-project.org/u-boot/custodians/u-boot-imx into next
+
+### Conversation log
+Order matches. Starting with the first commit.
+
+Build passes. I'll use a helper script for the remaining picks that stops on any conflict or split-check change.
+
+Delta matches the original (only pre-existing tree differences remain). Building:
+
+Now add a fix-up note to the commit message.
+
+Buildman's board scan fails on the new `tqma6qp_mba6_uuu_defconfig`. Let me look.
+
+`configs/tqma6_mba6_uuu.config` doesn't exist here. Checking whether upstream has it:
+
+I'll reset to commit 11, amend it with the defconfig change, then re-pick 12 and 13 one at a time.
+
+Commit 11 is now amended correctly. To check the new defconfig against this tree's conventions, I'll compare a sibling engicam defconfig between ci/master and us/next:
+
+Consistent with the sibling board. Re-picking 12:
+
+The conversion is correct: these addresses refer to U-Boot proper's text base, even when the code runs in SPL. Amending:
+
+Checking that `arch_misc_init()` is built into SPL under the split config:
+
+`FSL_CAAM` isn't in `conf_nospl`, so SPL keeps it and the commit does what it intends. Continuing:
+
+It matches the existing convention. Amending and building:
+
+Now the merge commit:
+
+The merge's content duplicates the 19 commits already picked, so the right resolution is to keep our side everywhere and end up with an empty commit. Checking what else it staged:
+
+Nothing is left staged, so this becomes an empty commit with a note:
+
+The `# Conflicts:` lines ended up in the message, so I'll strip them:
+
+Final verification and build:
+
+The overflow comes from pick 14 (Enable CAAM in SPL). The us/next run printed nothing, so I'm rerunning it on its own:
+
+That also confirms the uuu defconfig breaks the board scan upstream. Building upstream with make directly:
+
+Upstream SPL fits (text 123267 / data 26640), so the overflow is specific to this tree's split config. A quick comparison of what SPL pulls in:
+
+With make (LTO on) this tree's SPL fits. The buildman runs used `-L`, which turns LTO off. So the real comparison is upstream with LTO off too:
+
+Upstream overflows by even more (4168 bytes) without LTO, so the board just needs LTO after the CAAM-in-SPL commit. That is not a fault in the pick, and with LTO this tree's SPL fits.
+
+All 20 commits (19 regular plus the merge) are on branch `cherry-35089b18cd8a`, based on ci/master. The final sandbox build passes with no warnings or errors. The branch is clean, not pushed and not merged anywhere.
+
+**Fix-ups (each has a note at the end of its commit message):**
+- **board: tqma6: add SPL support:** there was a conflict in `tqma6.c`. The commit moves `tqma6_get_fdt_configuration()` earlier in the file, so I dropped the old copy. I also kept `IS_ENABLED(CONFIG_DM_PMIC)`, which ci/master already uses instead of `CONFIG_IS_ENABLED(DM_PMIC)`.
+- **board: tqma6: add support for variants with i.MX6DP/QP CPU:** I left out `configs/tqma6qp_mba6_uuu_defconfig`. It includes `configs/tqma6_mba6_uuu.config`, which doesn't exist here or in us/next, so buildman's board scan fails on it. This is an upstream bug: the series seems to be missing a patch that adds the uuu config. You may want to tell the tqma6 maintainers or pick their fix later.
+- **board: engicam: imx8mp: support i.Core MX8M Plus FE C.TOUCH 2.0 board:** split-check renamed `TEXT_BASE` to `PPL_TEXT_BASE` in the new defconfig (note `[pickman] use PPL_TEXT_BASE`).
+- **imx9: scmi: Extend early DDR mapping to cover U-Boot:** split-check renamed `CONFIG_TEXT_BASE` to `CONFIG_PPL_TEXT_BASE` in three places in `soc.c`. That is right, because the code means U-Boot proper's load address even when it runs in SPL.
+- **board: imx91_qsb: add i.MX91 9x9 QSB support:** split-check converted `CONFIG_IS_ENABLED(DM_PMIC_PF9453)` to `IS_ENABLED(...)` and renamed `TEXT_BASE` to `PPL_TEXT_BASE`. This matches the existing imx93_qsb board.
+- **Merge commit:** it conflicted only because its changes repeat the 19 picks. I kept the picked versions and left out the uuu defconfig again, so it is an empty commit.
+
+**Deltas:** every commit matches its original's file list and line counts, except the uuu defconfig above (2 lines). The whole branch is 67 files, +12552/−604, against 68 files, +12554/−604 upstream.
+
+**Process slip:** I sent picks 11–13 in one batch, so 12 and 13 were applied before 11's split-check change was committed. I reset those three of my own commits and redid them one at a time. The final history is correct.
+
+**Extra ARM builds (not requested):**
+- The tqma6, engicam imx8mp, imx91_qsb, colibri_vf and phygate-tauri-l boards build. The only warnings are missing firmware blobs and device-tree warnings.
+- `phycore-imx8mm` fails with `-L` (LTO off): SPL overflows SRAM by 240 bytes after "Enable CAAM in SPL". Upstream overflows by 4168 bytes with LTO off. With LTO, as in a normal build, this tree's SPL fits, so the pick didn't cause it.
+
+---
+
