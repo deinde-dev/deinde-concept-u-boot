@@ -56,7 +56,8 @@ static int adtimg_check_working_img(void)
 
 static int do_adtimg_dump(struct getopt_state *gs)
 {
-	if (gs->argc != 1)
+	/* nothing follows 'dump', but an extra argument is harmless */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 1)
 		return CMD_RET_USAGE;
 
 	if (adtimg_check_working_img() != CMD_RET_SUCCESS)
@@ -102,7 +103,8 @@ static int adtimg_getopt_index(int argc, char *const argv[], u32 *index,
 	if (!argv || !avar || !svar)
 		return CMD_RET_FAILURE;
 
-	if (argc > 3)
+	/* a fourth argument is ignored rather than used for anything */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 3)
 		return cmd_fail(0, "Error: Unexpected argument '%s'\n",
 				argv[3]);
 
