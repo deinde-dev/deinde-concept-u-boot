@@ -6992,6 +6992,58 @@ class TestProcessMergedMrs(unittest.TestCase):
 
             dbs.close()
 
+    @staticmethod
+    def _process(merged_mrs, dbs):
+        """Process some merged MRs for us/next
+
+        Returns:
+            tuple: Number of MRs processed, output
+        """
+        tout.init(tout.INFO)
+        try:
+            with mock.patch.object(gitlab, 'get_merged_pickman_mrs',
+                                   return_value=merged_mrs), \
+                    terminal.capture() as (stdout, _):
+                processed = control.process_merged_mrs('ci', 'us/next', dbs)
+        finally:
+            tout.init(tout.WARNING)
+        return processed, stdout.getvalue()
+
+    def test_process_merged_mrs_marks_merged(self):
+        """Test that each merged MR with a record is marked as merged"""
+        dbs = database.Database(self.db_path)
+        dbs.start()
+        self.addCleanup(dbs.close)
+        dbs.source_set('us/next', 'a' * 40)
+        sid = dbs.source_get_id('us/next')
+        for iid in (100, 101, 102):
+            dbs.mergereq_add(sid, f'cherry-{iid}', iid, 'open',
+                             f'https://gitlab.com/mr/{iid}', '2026-11-21')
+        dbs.mergereq_set_status(102, 'merged')
+        dbs.commit()
+
+        # An MR from another source, and one with no record, are fine too
+        merged_mrs = [gitlab.PickmanMr(
+            iid=iid, title='[pickman] Test MR',
+            description='## 2025-01-01: us/main\n\n- bbb222b Subject',
+            source_branch=f'cherry-{iid}',
+            web_url=f'https://gitlab.com/mr/{iid}') for iid in (100, 102, 103)]
+        processed, out = self._process(merged_mrs, dbs)
+        self.assertEqual(0, processed)
+        self.assertEqual('Marked 1 merge request(s) as merged\n', out)
+        self.assertEqual('merged', dbs.mergereq_get(100)[4])
+        self.assertEqual('open', dbs.mergereq_get(101)[4])
+        self.assertEqual('merged', dbs.mergereq_get(102)[4])
+
+        # The change is committed, so another connection sees it
+        conn = sqlite3.connect(self.db_path)
+        self.addCleanup(conn.close)
+        self.assertEqual([('merged',)], conn.execute(
+            'SELECT status FROM mergereq WHERE mr_id = 100').fetchall())
+
+        # Nothing more to mark, so nothing is said
+        self.assertEqual((0, ''), self._process(merged_mrs, dbs))
+
 
 class TestCheck(unittest.TestCase):
     """Tests for check command."""
