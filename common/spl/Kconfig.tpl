@@ -60,13 +60,6 @@ config TPL_HANDOFF
 	  proper. The information is also available to SPL if it is useful
 	  there.
 
-config TPL_BOARD_INIT
-	bool "Call board-specific initialization in TPL"
-	help
-	  If this option is enabled, U-Boot will call the function
-	  spl_board_init() from board_init_r(). This function should be
-	  provided by the board.
-
 config TPL_BOOTCOUNT_LIMIT
 	bool "Support bootcount in TPL"
 	depends on TPL_ENV_SUPPORT

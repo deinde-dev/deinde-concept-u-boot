@@ -302,13 +302,6 @@ config SPL_SOC_INIT
 	  spl_soc_init() from board_init_r(). This function should be
 	  provided by the SoC vendor.
 
-config SPL_BOARD_INIT
-	bool "Call board-specific initialization in SPL"
-	help
-	  If this option is enabled, U-Boot will call the function
-	  spl_board_init() from board_init_r(). This function should be
-	  provided by the board.
-
 config SPL_LOAD_BLOCK
 	bool
 	help
