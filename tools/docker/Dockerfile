@@ -125,6 +125,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	mtools \
 	net-tools \
 	ninja-build \
+	opensc \
 	openssl \
 	ovmf \
 	picocom \
