@@ -758,12 +758,13 @@ is a savedefconfig resync, which qconfig.py makes again, or if it only changes
 tools maintained as separate projects. If none of the commits is on the
 branch, nothing is pushed.
 
-If the push or the merge request fails, the commits are recorded as
-'unpushed' and the source moves on, since running the agent again each time
-would not help. The failure is logged as an error, every ``step`` and ``poll``
-round says how many commits are unpushed, and they are listed with the parked
-conflicts (see `Parked Conflicts`_), for ``parked --retry --push`` to try
-again.
+If GitLab cannot create the merge request once the branch is pushed, pickman
+tries twice more, 30 seconds apart. If the push or the merge request still
+fails, the commits are recorded as 'unpushed' and the source moves on, since
+running the agent again each time would not help. The failure is logged as an
+error, every ``step`` and ``poll`` round says how many commits are unpushed,
+and they are listed with the parked conflicts (see `Parked Conflicts`_), for
+``parked --retry --push`` to try again.
 
 Ad-hoc Cherry-picking
 ~~~~~~~~~~~~~~~~~~~~~

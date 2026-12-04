@@ -2413,6 +2413,97 @@ class TestCreateMr(unittest.TestCase):
         mock_project.mergerequests.list.assert_called_once_with(
             source_branch='cherry-abc', state='opened')
 
+    def _fail(self, exc):
+        """Try to create a merge request, with GitLab raising an error
+
+        Returns:
+            tuple: URL returned, stderr output
+        """
+        mock_project = mock.MagicMock()
+        mock_project.mergerequests.create.side_effect = exc
+        with mock.patch.object(gitlab, 'get_token', return_value='tok123'), \
+                mock.patch.object(gitlab, 'AVAILABLE', True), \
+                mock.patch('gitlab.Gitlab') as mock_gitlab, \
+                terminal.capture() as (_, stderr):
+            mock_gitlab.return_value.projects.get.return_value = mock_project
+            url = gitlab.create_mr('gitlab.com', 'group/project',
+                                   'cherry-abc', 'master', 'Test MR')
+        return url, stderr.getvalue()
+
+    def test_create_mr_error_reply(self):
+        """Test that a failure shows GitLab's status and reply"""
+        url, err = self._fail(gitlab.MrCreateError(
+            500, 'Failed to create object',
+            b'{"message": "boom for tok123"}'))
+        self.assertIsNone(url)
+        self.assertIn('GitLab API error: HTTP 500: Failed to create object; '
+                      'reply: {"message": "boom for <token>"}', err)
+        self.assertNotIn('tok123', err)
+
+        # Any other GitLab error is shown the same way
+        url, err = self._fail(gitlab.gitlab.exceptions.GitlabHttpError(
+            'Bad Gateway', 502, 'see https://user:tok@host/x'))
+        self.assertIsNone(url)
+        self.assertIn('GitLab API error: HTTP 502: Bad Gateway; reply: see '
+                      'https://<auth>@host/x', err)
+
+    def test_describe_error(self):
+        """Test describing GitLab errors which have little to say"""
+        self.assertEqual('oops', gitlab.describe_error(Exception('oops'),
+                                                       None))
+        exc = gitlab.MrCreateError(400, 'Bad', b'x' * 2000)
+        reply = 'x' * gitlab.ERROR_REPLY_MAX
+        self.assertEqual(f'HTTP 400: Bad; reply: {reply}',
+                         gitlab.describe_error(exc, 'tok'))
+
+
+class TestPushAndCreateMr(unittest.TestCase):
+    """Tests for push_and_create_mr()"""
+
+    def _run(self, results):
+        """Push a branch, with create_mr() giving each of some results
+
+        Returns:
+            tuple: URL returned, mock for create_mr(), mock for sleep(),
+                stderr output
+        """
+        with mock.patch.object(gitlab, 'get_remote_url',
+                               return_value='git@gitlab.com:group/proj.git'), \
+                mock.patch.object(gitlab, 'push_branch') as push, \
+                mock.patch.object(gitlab, 'create_mr',
+                                  side_effect=results) as create, \
+                mock.patch.object(gitlab, 'ensure_mr_pipeline'), \
+                mock.patch('time.sleep') as sleep, \
+                terminal.capture() as (_, stderr):
+            url = gitlab.push_and_create_mr('ci', 'cherry-abc', 'master',
+                                            'Title')
+        push.assert_called_once_with('ci', 'cherry-abc', force=True)
+        return url, create, sleep, stderr.getvalue()
+
+    def test_retry(self):
+        """Test trying again to create a merge request for a pushed branch"""
+        url, create, sleep, err = self._run([None, TEST_MR_URL])
+        self.assertEqual(TEST_MR_URL, url)
+        self.assertEqual(2, create.call_count)
+        sleep.assert_called_once_with(gitlab.MR_RETRY_SECS)
+        self.assertIn('Cannot create the merge request, so trying again in '
+                      f'{gitlab.MR_RETRY_SECS} seconds', err)
+
+    def test_give_up(self):
+        """Test giving up on a merge request after a few tries"""
+        url, create, sleep, _ = self._run([None] * gitlab.MR_TRIES)
+        self.assertIsNone(url)
+        self.assertEqual(gitlab.MR_TRIES, create.call_count)
+        self.assertEqual(gitlab.MR_TRIES - 1, sleep.call_count)
+
+    def test_first_time(self):
+        """Test that a merge request created at once needs no wait"""
+        url, create, sleep, err = self._run([TEST_MR_URL])
+        self.assertEqual(TEST_MR_URL, url)
+        self.assertEqual(1, create.call_count)
+        sleep.assert_not_called()
+        self.assertEqual('', err)
+
 
 class TestParseApplyWithPush(unittest.TestCase):
     """Tests for apply command with push options."""
@@ -10669,6 +10760,7 @@ class TestParked(unittest.TestCase):
         self.old_db_fname = control.DB_FNAME
         control.DB_FNAME = self.db_path
         database.Database.instances.clear()
+        self.head = 'work'
 
         with terminal.capture():
             dbs = database.Database(self.db_path)
@@ -10719,8 +10811,12 @@ class TestParked(unittest.TestCase):
             args = list(pipe_list[0])[1:]
             if args[0] == 'status':
                 return command.CommandResult(stdout='')
+            if args[:2] == ['rev-parse', '--abbrev-ref']:
+                return command.CommandResult(stdout=f'{self.head}\n')
             if args[0] == 'rev-parse':
                 return command.CommandResult(stdout='drift\n', return_code=0)
+            if args[0] == 'checkout':
+                self.head = args[2] if args[1] == '-b' else args[1]
             if args[0] in ('branch', 'checkout'):
                 return command.CommandResult()
             if args[0] == 'cherry-pick':
@@ -10787,12 +10883,23 @@ class TestParked(unittest.TestCase):
         """Test that a retry pushed to a merge request is applied"""
         self._add([('a' * 40, 'Now applies'), ('b' * 40, 'Still broken')])
         self._mock_git({'a' * 40})
+        heads = []
+
+        def mock_push(*_):
+            heads.append(self.head)
+            return MR_URL
+
         with mock.patch.object(gitlab, 'push_and_create_mr',
-                               return_value=MR_URL) as push:
+                               side_effect=mock_push) as push:
             with terminal.capture():
                 ret = control.do_pickman(self._args(retry=True, push=True))
         self.assertEqual(ret, 1)  # one still conflicts
         self.assertEqual('parked-retry', push.call_args[0][1])
+
+        # Only HEAD can be pushed, so the retry branch must be checked out
+        # for the push, with the original branch back afterwards
+        self.assertEqual(['parked-retry'], heads)
+        self.assertEqual('work', self.head)
 
         dbs = self._open()
         rec = dbs.commit_get('a' * 40)
@@ -10827,6 +10934,10 @@ class TestParked(unittest.TestCase):
         dbs.commit_add('a' * 40, sid, 'Applies', 'Me', status='unpushed')
         dbs.commit_add('b' * 40, sid, 'Needed the agent', 'Me',
                        status='unpushed')
+        dbs.commit_add('c' * 40, sid, 'Merge a series', 'Me',
+                       status='unpushed')
+        dbs.commit_add('d' * 40, sid, 'Merge a conflict', 'Me',
+                       status='conflict')
         dbs.commit()
         dbs.close()
         database.Database.instances.clear()
@@ -10837,10 +10948,17 @@ class TestParked(unittest.TestCase):
             with terminal.capture() as (stdout, _):
                 ret = control.do_pickman(self._args(retry=True, push=True))
         self.assertEqual(ret, 1)
-        self.assertIn('2 parked conflict(s) for us/master', stdout.getvalue())
+        self.assertIn('4 parked conflict(s) for us/master', stdout.getvalue())
         dbs = self._open()
         self.assertEqual(dbs.commit_get('a' * 40)[6], 'applied')
         self.assertEqual(dbs.commit_get('b' * 40)[6], 'conflict')
+
+        # An unpushed merge goes into the merge request, since it would
+        # otherwise stay unpushed for good
+        rec = dbs.commit_get('c' * 40)
+        self.assertEqual('applied', rec[6])
+        self.assertEqual(dbs.mergereq_get(5)[0], rec[3])
+        self.assertEqual(dbs.commit_get('d' * 40)[6], 'conflict')
 
     def test_retry_split_config(self):
         """Test that a retry adapts each commit to a split config"""

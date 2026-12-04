@@ -35,8 +35,10 @@ class MrCreateError(Exception):
     This mirrors gitlab.exceptions.GitlabCreateError so tests don't need
     to import the gitlab module.
     """
-    def __init__(self, response_code=None, message=''):
+    def __init__(self, response_code=None, message='', response_body=None):
         self.response_code = response_code
+        self.error_message = message
+        self.response_body = response_body
         super().__init__(message)
 
 
@@ -281,6 +283,14 @@ def push_branch(remote, branch, force=False, skip_ci=True):
 # forever
 TIMEOUT = 120
 
+# Attempts at creating a merge request once its branch is pushed, and the
+# number of seconds to wait between them
+MR_TRIES = 3
+MR_RETRY_SECS = 30
+
+# Most of GitLab's reply to an error to show, in characters
+ERROR_REPLY_MAX = 1000
+
 
 def connect(host, token):
     """Connect to a GitLab server
@@ -295,6 +305,32 @@ def connect(host, token):
     """
     return gitlab.Gitlab(f'https://{host}', private_token=token,
                          timeout=TIMEOUT)
+
+
+def describe_error(exc, token):
+    """Describe a GitLab error, with its HTTP status and the reply
+
+    The message alone often says little, e.g. 'Failed to create object', so
+    show what GitLab actually sent back. The token is kept out of it.
+
+    Args:
+        exc (Exception): Error from python-gitlab, or MrCreateError
+        token (str): GitLab API token, or None
+
+    Returns:
+        str: Description, e.g. "HTTP 500: Internal Server Error; reply: ..."
+    """
+    code = getattr(exc, 'response_code', None)
+    msg = getattr(exc, 'error_message', None) or str(exc)
+    text = f'HTTP {code}: {msg}' if code else str(msg)
+    body = getattr(exc, 'response_body', None)
+    if isinstance(body, bytes):
+        body = body.decode('utf-8', errors='replace')
+    if body:
+        text += f'; reply: {body[:ERROR_REPLY_MAX]}'
+    if token:
+        text = text.replace(token, '<token>')
+    return re.sub(r'(https?://)[^/@\s]+@', r'\1<auth>@', text)
 
 
 def create_mr(host, proj_path, source, target, title, desc=''):
@@ -340,10 +376,10 @@ def create_mr(host, proj_path, source, target, title, desc=''):
             if mrs:
                 tout.info(f'MR already exists: {mrs[0].web_url}')
                 return mrs[0].web_url
-        tout.error(f'GitLab API error: {exc}')
+        tout.error(f'GitLab API error: {describe_error(exc, token)}')
         return None
     except gitlab.exceptions.GitlabError as exc:
-        tout.error(f'GitLab API error: {exc}')
+        tout.error(f'GitLab API error: {describe_error(exc, token)}')
         return None
 
 
@@ -1033,8 +1069,17 @@ def push_and_create_mr(remote, branch, target, title, desc=''):
     except command.CommandExc:
         return None
 
+    # The branch is on the remote by now, so a failure here leaves it with
+    # no merge request. GitLab's problem may well pass, so try again
     tout.info(f'Creating merge request to {target}...')
-    mr_url = create_mr(host, proj_path, branch, target, title, desc)
+    for attempt in range(MR_TRIES):
+        if attempt:
+            tout.warning(f'Cannot create the merge request, so trying again '
+                         f'in {MR_RETRY_SECS} seconds')
+            time.sleep(MR_RETRY_SECS)
+        mr_url = create_mr(host, proj_path, branch, target, title, desc)
+        if mr_url:
+            break
 
     if mr_url:
         tout.info(f'Merge request created: {mr_url}')
