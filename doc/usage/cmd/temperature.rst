@@ -45,3 +45,9 @@ Configuration
 -------------
 
 The *temperature* command is only available if CONFIG_CMD_TEMPERATURE=y.
+
+See also
+--------
+
+* :doc:`adc<adc>` for reading a raw value from an analogue sensor which
+  reports no units of its own

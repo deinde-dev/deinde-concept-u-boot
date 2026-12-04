@@ -208,3 +208,5 @@ See also
 * :doc:`dm<dm>` for the driver-model devices these supplies are attached to
 * :doc:`pmbus<pmbus>` for the telemetry and the fault status of a supply which
   is a PMBus chip
+* :doc:`adc<adc>` for an analogue-to-digital converter which takes its
+  reference voltage from a supply
