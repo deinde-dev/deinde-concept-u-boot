@@ -4,8 +4,7 @@ if CMDLINE
 
 config FASTBOOT
 	bool
-	imply ANDROID_BOOT_IMAGE
-	imply CMD_FASTBOOT
+	phases ppl spl
 	help
 	  Fastboot is a protocol used in Android devices for
 	  communicating between the device and a computer during
@@ -18,14 +17,43 @@ config FASTBOOT
 	  commands to be executed on request. The CMDLINE option is required
 	  for anything other than simply booting the OS.
 
-config USB_FUNCTION_FASTBOOT
-	bool "Enable USB fastboot gadget"
+	  In SPL the board is responsible for starting the fastboot session.
+	  Full printf support is required there, since fastboot builds bounded
+	  responses with vsnprintf() and uses formats which the tiny
+	  implementation does not support.
+
+config FASTBOOT
+	phases spl
+	prompt "Support fastboot in SPL"
+	depends on PPL_USB_GADGET
 	depends on USB_GADGET
-	default y if ARCH_SUNXI && USB_MUSB_GADGET
-	select FASTBOOT
-	select USB_GADGET_DOWNLOAD
+	depends on !SPL_USE_TINY_PRINTF
+	select PPL_SPL_LIBCOMMON_SUPPORT
+	select PPL_SPL_LIBGENERIC_SUPPORT
+	select PRINTF
+	select USB_FUNCTION_FASTBOOT
+
+config FASTBOOT
+	phases ppl
+	imply ANDROID_BOOT_IMAGE
+	imply CMD_FASTBOOT
+
+config USB_FUNCTION_FASTBOOT
+	bool
+	phases ppl spl
 	help
 	  This enables the USB part of the fastboot gadget.
+
+config USB_FUNCTION_FASTBOOT
+	phases ppl
+	prompt "Enable USB fastboot gadget"
+	depends on USB_GADGET
+	select FASTBOOT
+	select USB_GADGET_DOWNLOAD
+
+config USB_FUNCTION_FASTBOOT
+	phases ppl
+	default y if ARCH_SUNXI && USB_MUSB_GADGET
 
 config UDP_FUNCTION_FASTBOOT
 	depends on NET_LEGACY
@@ -49,23 +77,6 @@ config TCP_FUNCTION_FASTBOOT
 	  This enables the fastboot protocol over TCP.
 
 endif # CMDLINE
-
-config SPL_FASTBOOT
-	bool "Support fastboot in SPL"
-	depends on USB_GADGET && SPL_USB_GADGET
-	depends on !SPL_USE_TINY_PRINTF
-	select SPL_LIBCOMMON_SUPPORT
-	select SPL_LIBGENERIC_SUPPORT
-	select SPL_PRINTF
-	select SPL_USB_FUNCTION_FASTBOOT
-	help
-	  Enable the USB fastboot protocol in SPL. The board is responsible
-	  for starting the fastboot session. Full printf support is required
-	  because fastboot builds bounded responses with vsnprintf() and uses
-	  formats which are not supported by the tiny implementation.
-
-config SPL_USB_FUNCTION_FASTBOOT
-	bool
 
 config SPL_FASTBOOT_REBOOT
 	bool "Enable fastboot reboot commands in SPL"
@@ -123,15 +134,27 @@ config FASTBOOT_USB_DEV
 	  CONFIG_BOOTCOMMAND).
 
 config FASTBOOT_FLASH
-	bool "Enable FASTBOOT FLASH command"
-	default y if ARCH_SUNXI && ( MMC || MTD_RAW_NAND )
-	default y if ARCH_ROCKCHIP && MMC
-	depends on MMC || (MTD_RAW_NAND && CMD_MTDPARTS) || DM_SPI_FLASH || BLK
+	bool
+	phases ppl spl
 	select IMAGE_SPARSE
 	help
 	  The fastboot protocol includes a "flash" command for writing
 	  the downloaded image to a non-volatile storage device. Define
 	  this to enable the "fastboot flash" command.
+
+config FASTBOOT_FLASH
+	phases ppl
+	prompt "Enable FASTBOOT FLASH command"
+	depends on MMC || (MTD_RAW_NAND && CMD_MTDPARTS) || DM_SPI_FLASH || BLK
+
+config FASTBOOT_FLASH
+	phases ppl
+	default y if ARCH_SUNXI && ( MMC || MTD_RAW_NAND )
+	default y if ARCH_ROCKCHIP && MMC
+
+config FASTBOOT_FLASH
+	phases spl
+	default y if FASTBOOT_FLASH_MMC
 
 config FASTBOOT_UUU_SUPPORT
 	bool "Enable UUU support"
@@ -166,14 +189,22 @@ endchoice
 
 config FASTBOOT_FLASH_MMC_DEV
 	int "Define FASTBOOT MMC FLASH default device"
+	phases ppl spl
 	depends on FASTBOOT_FLASH_MMC
-	default 0 if ARCH_ROCKCHIP
-	default 0 if ARCH_SUNXI && MMC_SUNXI_SLOT_EXTRA = -1
-	default 1 if ARCH_SUNXI && MMC_SUNXI_SLOT_EXTRA != -1
 	help
 	  The fastboot "flash" command requires additional information
 	  regarding the non-volatile storage device. Define this to
 	  the eMMC device that fastboot should use to store the image.
+
+config FASTBOOT_FLASH_MMC_DEV
+	phases ppl
+	default 0 if ARCH_ROCKCHIP
+	default 0 if ARCH_SUNXI && MMC_SUNXI_SLOT_EXTRA = -1
+	default 1 if ARCH_SUNXI && MMC_SUNXI_SLOT_EXTRA != -1
+
+config FASTBOOT_FLASH_MMC_DEV
+	phases spl
+	default 0
 
 config FASTBOOT_FLASH_NAND_TRIMFFS
 	bool "Skip empty pages when flashing NAND"
@@ -184,6 +215,7 @@ config FASTBOOT_FLASH_NAND_TRIMFFS
 
 config FASTBOOT_MMC_BOOT_SUPPORT
 	bool "Enable EMMC_BOOT flash/erase"
+	phases ppl spl
 	depends on FASTBOOT_FLASH_MMC
 	help
 	  The fastboot "flash" and "erase" commands normally does operations
@@ -191,6 +223,10 @@ config FASTBOOT_MMC_BOOT_SUPPORT
 	  flash/erase eMMC boot partition.
 	  The default target name for updating eMMC boot partition 1/2 is
 	  CONFIG_FASTBOOT_MMC_BOOT1_NAME/CONFIG_FASTBOOT_MMC_BOOT2_NAME.
+
+config FASTBOOT_MMC_BOOT_SUPPORT
+	phases spl
+	depends on SUPPORT_EMMC_BOOT
 
 config FASTBOOT_MMC_BOOT1_NAME
 	string "Target name for updating EMMC_BOOT1"
@@ -353,11 +389,6 @@ config FASTBOOT_OEM_BOARD
 
 endif # FASTBOOT
 
-config SPL_FASTBOOT_FLASH
-	bool
-	default y if SPL_FASTBOOT_FLASH_MMC
-	select SPL_IMAGE_SPARSE
-
 config SPL_FASTBOOT_FLASH_MMC
 	bool "Enable fastboot MMC flashing in SPL"
 	depends on SPL_FASTBOOT && SPL_MMC && SPL_DM_MMC && SPL_PARTITIONS
@@ -368,19 +399,5 @@ config SPL_FASTBOOT_FLASH_MMC
 	  fastboot flash and erase commands to operate on MMC partitions. A
 	  suitable SPL partition-table parser and a reclaiming malloc
 	  implementation must also be enabled.
-
-config SPL_FASTBOOT_FLASH_MMC_DEV
-	int "Define fastboot MMC flash device in SPL"
-	depends on SPL_FASTBOOT_FLASH_MMC
-	default 0
-	help
-	  Define the MMC device that the SPL fastboot flash backend uses.
-
-config SPL_FASTBOOT_MMC_BOOT_SUPPORT
-	bool "Enable eMMC boot-partition flash/erase in SPL"
-	depends on SPL_FASTBOOT_FLASH_MMC && SUPPORT_EMMC_BOOT
-	help
-	  Enable the special fastboot targets used to flash or erase the eMMC
-	  boot hardware partitions from SPL.
 
 endmenu
