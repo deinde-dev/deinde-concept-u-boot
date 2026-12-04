@@ -502,6 +502,9 @@ int do_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		off = parse_numeric_param(argv[index]);
 		NEXT_PARAM(argc, index);
 		cnt = parse_numeric_param(argv[index]);
+
+		if ((long)addr == -1 || (long)off == -1 || (long)cnt == -1)
+			return CMD_RET_USAGE;
 	}
 
 #ifdef CONFIG_CMD_EEPROM_LAYOUT
