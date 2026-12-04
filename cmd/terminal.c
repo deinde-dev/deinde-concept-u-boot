@@ -70,6 +70,8 @@ int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
 				last_tilde = 1;
 				puts("[u-boot]");
 				putc(c);
+				/* hold the tilde back until the next character */
+				continue;
 			}
 			dev->putc(dev, c);
 		}
