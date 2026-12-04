@@ -1,6 +1,6 @@
 config FS_SQUASHFS
 	bool "Enable SquashFS filesystem support"
-	select ZLIB_UNCOMPRESS
+	phases ppl spl
 	help
 	  This provides support for reading images from SquashFS filesystem.
 	  Squashfs is a compressed read-only filesystem for Linux.
@@ -9,3 +9,16 @@ config FS_SQUASHFS
 	  filesystem use, for archival use (i.e. in cases where a .tar.gz file
 	  may be used), and in constrained block device/memory systems (e.g.
 	  embedded systems) where low overhead is needed.
+
+	  In SPL this allows U-Boot (or Linux in Falcon mode) to be loaded from
+	  a SquashFS filesystem. Support for the underlying block device (e.g.
+	  MMC or USB) must be enabled separately.
+
+config FS_SQUASHFS
+	phases ppl
+	select ZLIB_UNCOMPRESS
+
+config FS_SQUASHFS
+	phases spl
+	select PPL_FS_SQUASHFS
+	select FS_LEGACY

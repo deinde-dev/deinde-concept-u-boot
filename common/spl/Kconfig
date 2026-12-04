@@ -700,36 +700,6 @@ config SPL_ETH
 	  is required since the network stack uses a number of environment
 	  variables. See also SPL_NET.
 
-config SPL_FS_EXT4
-	bool "Support EXT filesystems"
-	select SPL_CRC16 if EXT4_WRITE
-	select SPL_FS_LEGACY
-	help
-	  Enable support for EXT2/3/4 filesystems with SPL. This permits
-	  U-Boot (or Linux in Falcon mode) to be loaded from an EXT
-	  filesystem from within SPL. Support for the underlying block
-	  device (e.g. MMC or USB) must be enabled separately.
-
-config SPL_FS_SQUASHFS
-	bool "Support SquashFS filesystems"
-	select FS_SQUASHFS
-	select SPL_FS_LEGACY
-	help
-	  Enable support for SquashFS filesystems with SPL. This permits
-	  U-Boot (or Linux in Falcon mode) to be loaded from a SquashFS
-	  filesystem from within SPL. Support for the underlying block
-	  device (e.g. MMC or USB) must be enabled separately.
-
-config SPL_FS_FAT
-	bool "Support FAT filesystems"
-	select FS_FAT
-	select SPL_FS_LEGACY
-	help
-	  Enable support for FAT and VFAT filesystems with SPL. This
-	  permits U-Boot (or Linux in Falcon mode) to be loaded from a FAT
-	  filesystem from within SPL. Support for the underlying block
-	  device (e.g. MMC or USB) must be enabled separately.
-
 config SPL_FS_FAT_DMA_ALIGN
 	bool "Use DMA-aligned buffers with FAT"
 	depends on SPL_FS_FAT
@@ -773,13 +743,6 @@ config SPL_FS_LOAD_ARGS_NAME
 	help
 	  Filename to read to load for the OS kernel argument parameters from
 	  the filesystem.
-
-config SPL_FAT_WRITE
-	bool "Support write for FAT filesystems"
-	help
-	  Enable write support for FAT and VFAT filesystems with SPL.
-	  Support for the underlying block device (e.g. MMC or USB) must be
-	  enabled separately.
 
 config SPL_FPGA
 	bool "Support FPGAs"

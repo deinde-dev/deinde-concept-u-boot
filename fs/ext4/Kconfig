@@ -1,11 +1,24 @@
 config FS_EXT4
 	bool "Enable ext4 filesystem support"
-	depends on !FS_EXT4L
-	select CRC16
+	phases ppl spl
 	help
 	  This provides support for reading images from the ext4 filesystem.
 	  ext4 is a widely used general-purpose filesystem for Linux.
 	  You can also enable CMD_EXT4 to get access to ext4 commands.
+
+	  In SPL this allows U-Boot (or Linux in Falcon mode) to be loaded from
+	  an ext2/3/4 filesystem. Support for the underlying block device (e.g.
+	  MMC or USB) must be enabled separately.
+
+config FS_EXT4
+	phases ppl
+	depends on !FS_EXT4L
+	select CRC16
+
+config FS_EXT4
+	phases spl
+	select CRC16 if EXT4_WRITE
+	select FS_LEGACY
 
 config EXT4_WRITE
 	bool "Enable ext4 filesystem write support"

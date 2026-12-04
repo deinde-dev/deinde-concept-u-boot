@@ -6,22 +6,22 @@ menu "File systems"
 
 config FS
 	bool "Support for filesystems"
-	default y if SANDBOX || ARCH_QEMU_X86 || ARCH_QEMU_ARM
-	depends on EXPERT
+	phases ppl spl
 	help
 	  Provides an interface for filesystems, allowing them to be
 	  persistently mounted. Filesystem can contain files and directory.
 
-config SPL_FS
-	bool "Support for filesystems in SPL"
-	depends on SPL
-	help
-	  Provides the filesystem uclass in SPL, allowing filesystems to be
-	  persistently mounted. This is not normally needed in SPL, which
-	  typically loads U-Boot from a raw offset or a single filesystem
-	  without the uclass. It is disabled by default, so the fs uclass
-	  Makefile rule can use the per-phase CONFIG symbol like other
-	  options.
+	  This is not normally needed in SPL, which typically loads U-Boot from
+	  a raw offset or from a single filesystem without the uclass, so it is
+	  off by default there.
+
+config FS
+	phases ppl
+	depends on EXPERT
+
+config FS
+	phases ppl
+	default y if SANDBOX || ARCH_QEMU_X86 || ARCH_QEMU_ARM
 
 config DIR
 	bool "Support for directories"
@@ -68,19 +68,16 @@ config FS_LINUX
 	  any Linux-ported FS is enabled.
 
 config FS_LEGACY
-	def_bool y
+	bool
+	phases ppl spl
 	help
 	  Enables legacy support for filesystems. This provides an interface
 	  which can talk to one filesystem at a time, with the filesystem being
 	  re-mounted on each operation.
 
-config SPL_FS_LEGACY
-	bool
-	depends on SPL
-	help
-	  Enables legacy support for filesystems in SPL. This provides an
-	  interface which can talk to one filesystem at a time, with the
-	  filesystem being re-mounted on each operation.
+config FS_LEGACY
+	phases ppl
+	default y
 
 source "fs/btrfs/Kconfig"
 
