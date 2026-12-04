@@ -7,12 +7,16 @@ menu "PCI Endpoint"
 
 config PCI_ENDPOINT
 	bool "PCI Endpoint Support"
-	depends on DM
+	phases ppl spl
 	help
 	  Enable this configuration option to support configurable PCI
 	  endpoints. This should be enabled if the platform has a PCI
 	  controllers that can operate in endpoint mode (as a device
 	  connected to PCI host or bridge).
+
+config PCI_ENDPOINT
+	phases ppl
+	depends on DM
 
 config PCIE_CADENCE_EP
 	bool "Cadence PCIe endpoint controller"

@@ -1137,14 +1137,6 @@ config SPL_PAYLOAD
 	  TPL, tpl/u-boot-with-tpl.bin. For new boards, suggest to
 	  use u-boot.img.
 
-config SPL_PCI_ENDPOINT
-	bool "Support for PCI endpoint drivers"
-	help
-	  Enable this configuration option to support configurable PCI
-	  endpoints at SPL. This should be enabled if the platform has
-	  a PCI controllers that can operate in endpoint mode (as a device
-	  connected to PCI host or bridge).
-
 config SPL_POST_MEM_SUPPORT
 	bool "Support POST drivers"
 	help
