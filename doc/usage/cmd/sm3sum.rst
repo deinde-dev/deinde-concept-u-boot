@@ -13,21 +13,27 @@ Synopsis
 
 ::
 
-    sm3sum - compute SM3 message digest
-
-    Usage:
     sm3sum address count [[*]sum]
-      - compute SM3 message digest [save to sum]
     sm3sum -v address count [*]sum
-      - verify sm3sum of memory area
-
 
 Description
 -----------
 
 The sm3sum command calculates the SM3 hash of data of ``count`` bytes
-at address ``address``. If the ``-v`` option is passed to the command,
-it compares the calculated hash with the hash found at address ``sum``.
+at address ``address``, and prints it as a line of the form::
+
+    sm3_256 for <first> ... <last> ==> <digest>
+
+where ``first`` and ``last`` are the first and last addresses covered. The
+algorithm is named 'sm3_256' rather than 'sm3sum' on that line, since it is
+the name of the algorithm and not of the command. A count of zero gives the
+digest of the empty string, and ``last`` is then one below ``first``.
+
+If the ``-v`` option is passed to the command, it compares the calculated
+hash with the one named by the last argument and prints nothing when the two
+match. On a mismatch it shows both::
+
+    sm3_256 for <first> ... <last> ==> <computed> != <expected> ** ERROR **
 
 The SM3 secure hash is calculated as specified by OSCCA GM/T
 0004-2012 SM3 and described at
@@ -54,7 +60,10 @@ sum
 
     or if ``-v`` option is passed:
 
-    address of hash with which the calculated hash gets compared.
+    the hash which the calculated hash gets compared with: an address in
+    hexadecimal format if it starts with ``*``, an immediate hash if it is
+    exactly 64 hex digits long, and otherwise the name of an environment
+    variable holding one.
 
 Example
 -------
@@ -65,7 +74,7 @@ create some data
 
     u-boot=> mw 0x100000000 0x426f6f46 1
     u-boot=> md.b 0x100000000 4
-    00000000: 46 6f 6f 42                                      FooB
+    100000000: 46 6f 6f 42                                      FooB
 
 and calculate the sm3sum of 4 bytes starting from address ``0x100000000``
 and store it in environment variable ``hashval``
@@ -111,6 +120,13 @@ Enable the sm3sum command via Kconfig option ``CONFIG_CMD_SM3SUM``.
 The ``-v`` option is separate enabled through Kconfig option
 ``CONFIG_SM3SUM_VERIFY``.
 
+Return value
+------------
+
+The return value $? is 0 (true) if the digest is computed, and if ``-v`` is
+given, if it matches. It is 1 (false) if fewer than two arguments are given
+or if the digests differ.
+
 See also
 --------
 
@@ -119,4 +135,5 @@ See also
 * :doc:`crc32<crc32>` for a checksum, where a digest is not needed
 * :doc:`md5sum<md5sum>` for MD5, which takes the same three forms of argument
 * :doc:`sha1sum<sha1sum>` for SHA1
+* :doc:`md<md>` for looking at the memory being hashed
 
