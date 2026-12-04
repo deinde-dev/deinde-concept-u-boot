@@ -1403,15 +1403,6 @@ config SPL_UFS_RAW_U_BOOT_SECTOR
 	  Address on the block device to load U-Boot from.
 	  Units: UFS sectors (1 sector = 4096 bytes).
 
-config SPL_WATCHDOG
-	bool "Support watchdog drivers"
-	imply SPL_WDT if !HW_WATCHDOG
-	help
-	  Enable support for watchdog drivers in SPL. A watchdog is
-	  typically a hardware peripheral which can reset the system when it
-	  detects no activity for a while (such as a software crash). This
-	  enables the drivers in drivers/watchdog as part of an SPL build.
-
 config SPL_YMODEM_SUPPORT
 	bool "Support loading using Ymodem"
 	depends on SPL_SERIAL
