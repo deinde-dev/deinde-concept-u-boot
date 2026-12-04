@@ -23,9 +23,10 @@ special processing of characters, which is enough to talk to a board on a
 second serial port.
 
 dev
-    Name of the device to connect to, as shown by :doc:`coninfo<coninfo>`. Only
-    a device which is registered with the stdio layer can be named, so with
-    driver-model serial a port which has never been probed is not available.
+    Name of the device to connect to, as shown by :doc:`coninfo<coninfo>`.
+    With driver-model serial this can also be the name of a serial port which
+    has not been used yet, as shown by :doc:`dm uclass serial<dm>`; the port is
+    probed first, which adds it to the console devices.
 
 Press ``~.`` (tilde followed by period) to leave the terminal and return to
 U-Boot. The tilde is held back until the next character arrives, so a tilde
@@ -39,29 +40,16 @@ script.
 Example
 -------
 
-Sandbox has no second serial port, so this example uses the null device, which
-accepts characters and discards them::
+Sandbox's test devicetree has a loopback port, ``serial-loop``, whose output
+comes back as its input, so whatever is typed is shown as it returns from the
+port. The port is not in use until the terminal connects to it::
 
-    => coninfo
-    List of available devices
-
-    Device  File               Uclass
-    |-- sandbox_serial (IO)    serial
-    |-- cros-ec-keyb (I)       keyboard
-    |   |-- stdin
-    |-- serial (IO)
-    |   |-- stdin
-    |   |-- stdout
-    |   |-- stderr
-    |-- nulldev (IO)
-    |-- nc (IO)
-    |-- vidconsole (O)         vidconsole0
-    |   |-- stdout
-    |   |-- stderr
-    => terminal nulldev
-    Entering terminal mode for port nulldev
+    $ ./u-boot -d arch/sandbox/dts/test.dtb
+    ...
+    => terminal serial-loop
+    Entering terminal mode for port serial-loop
     Use '~.' to leave the terminal and get back to u-boot
-    [u-boot]~.
+    hello[u-boot]~.
     =>
 
 Configuration

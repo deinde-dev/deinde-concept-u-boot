@@ -8,6 +8,7 @@
  * Boot support
  */
 #include <command.h>
+#include <dm.h>
 #include <stdio_dev.h>
 #include <serial.h>
 
@@ -21,6 +22,16 @@ int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
 
 	/* Scan for selected output/input device */
 	dev = stdio_get_by_name(argv[1]);
+	if (!dev && argc > 1 && IS_ENABLED(CONFIG_DM_SERIAL)) {
+		struct udevice *port;
+
+		/*
+		 * A driver-model serial port joins the stdio layer only when
+		 * it is probed, and nothing probes a spare one
+		 */
+		if (!uclass_get_device_by_name(UCLASS_SERIAL, argv[1], &port))
+			dev = stdio_get_by_name(argv[1]);
+	}
 	if (!dev)
 		return -1;
 
