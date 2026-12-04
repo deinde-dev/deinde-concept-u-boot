@@ -101,4 +101,4 @@ See also
 * :doc:`random<random>` for filling memory with pseudo-random data, which is
   repeatable and not meant for keys
 * :doc:`tpm2<tpm2>` for the TPM which provides one of the generators
-* *kaslrseed* for passing entropy from such a device to Linux
+* :doc:`kaslrseed<kaslrseed>` for passing entropy from such a device to Linux

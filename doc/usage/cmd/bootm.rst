@@ -445,6 +445,8 @@ See also
   from the command line rather than from an image header
 * :doc:`fdt<fdt>` for examining and changing the device tree before it is
   passed to the Operating System
+* :doc:`kaslrseed<kaslrseed>` for replacing the random seed which this command
+  adds to the device tree
 * :doc:`bootefi<bootefi>` for booting a UEFI binary which is not packed in a
   FIT image
 * :doc:`fastboot<fastboot>` for downloading an image from a host and booting

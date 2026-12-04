@@ -154,3 +154,5 @@ See also
   disk into memory in the first place
 * :doc:`fdt<fdt>` for examining and changing the device tree before it is
   passed to the kernel
+* :doc:`kaslrseed<kaslrseed>` for replacing the random seed which this command
+  adds to the device tree
