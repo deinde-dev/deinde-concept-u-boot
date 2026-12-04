@@ -6856,6 +6856,9 @@ def parse_mr_description(desc):
 def process_merged_mrs(remote, source, dbs):
     """Check for merged MRs and update the database
 
+    Each merged MR which pickman has a record of is marked as merged, whatever
+    its source. The source position moves on for the MRs from this source.
+
     Args:
         remote (str): Remote name
         source (str): Source branch name to filter by
@@ -6867,6 +6870,16 @@ def process_merged_mrs(remote, source, dbs):
     merged_mrs = gitlab_api.get_merged_pickman_mrs(remote)
     if merged_mrs is None:
         return -1
+
+    marked = 0
+    for merge_req in merged_mrs:
+        rec = dbs.mergereq_get(merge_req.iid)
+        if rec and rec[4] != 'merged':
+            dbs.mergereq_set_status(merge_req.iid, 'merged')
+            marked += 1
+    if marked:
+        dbs.commit()
+        tout.info(f'Marked {marked} merge request(s) as merged')
 
     processed = 0
     for merge_req in merged_mrs:
