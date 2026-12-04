@@ -2,12 +2,16 @@ menu "LED Support"
 
 config LED
 	bool "Enable LED support"
+	phases ppl spl
 	depends on DM
 	help
 	  Many boards have LEDs which can be used to signal status or alerts.
 	  U-Boot provides a uclass API to implement this feature. LED drivers
 	  can provide access to board-specific LEDs. Use of the device tree
 	  for configuration is encouraged.
+
+	  In SPL the LED subsystem adds a small amount of overhead to the image,
+	  and device tree must be enabled there for it to work.
 
 if LED
 
@@ -113,17 +117,9 @@ config LED_SW_BLINK
 	  consuming commands (ex. flash reading). Also it completely
 	  stops during OS booting.
 
-config SPL_LED
-	bool "Enable LED support in SPL"
-	depends on SPL_DM
-	help
-	  The LED subsystem adds a small amount of overhead to the image.
-	  If this is acceptable and you have a need to use LEDs in SPL,
-	  enable this option. You will need to enable device tree in SPL
-	  for this to work.
-
 config LED_GPIO
 	bool "LED support for GPIO-connected LEDs"
+	phases ppl spl
 	depends on DM_GPIO
 	help
 	  Enable support for LEDs which are connected to GPIO lines. These
@@ -131,15 +127,10 @@ config LED_GPIO
 	  The GPIO driver must used driver model. LEDs are configured using
 	  the device tree.
 
-config SPL_LED_GPIO
-	bool "LED support for GPIO-connected LEDs in SPL"
-	depends on SPL_LED && SPL_DM_GPIO
-	help
-	  This option is an SPL-variant of the LED_GPIO option.
-	  See the help of LED_GPIO for details.
-
+config LED_GPIO
+	phases spl
+	depends on LED
 
 endif # LED
-
 
 endmenu
