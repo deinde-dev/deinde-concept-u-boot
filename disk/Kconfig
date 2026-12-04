@@ -3,6 +3,7 @@ menu "Partition Types"
 
 config PARTITIONS
 	bool
+	phases ppl spl tpl
 	help
 	  Partition Labels (disklabels) Supported:
 	  Zero or more of the following:
@@ -17,23 +18,13 @@ config PARTITIONS
 	  you must configure support for at least one non-MTD partition type
 	  as well.
 
-config SPL_PARTITIONS
-	bool
-	select SPL_SPRINTF
-	select SPL_STRTO
-	help
-	  Enable this for base partition support in SPL. The required
-	  partition table types shold be enabled separately. This adds a
-	  small amount of size to SPL, typically 500 bytes.
+	  In SPL and TPL this adds a small amount of code, typically 500 bytes.
+	  The partition-table types which are needed must be enabled separately.
 
-config TPL_PARTITIONS
-	bool
-	select TPL_SPRINTF
-	select TPL_STRTO
-	help
-	  Enable this for base partition support in TPL. The required
-	  partition table types shold be enabled separately. This adds a
-	  small amount of size to TPL, typically 500 bytes.
+config PARTITIONS
+	phases spl tpl
+	select SPRINTF
+	select STRTO
 
 config TEGRA_PARTITION
 	bool "Enable Nvidia Tegra partition table"
@@ -47,44 +38,62 @@ config TEGRA_PARTITION
 
 config DOS_PARTITION
 	bool "Enable Master Boot Record (MBR) partition table"
-	default y if BOOT_DEFAULTS
-	default y if X86 || CMD_FAT || USB_STORAGE
+	phases ppl spl
 	select PARTITIONS
 	help
 	  traditional on the Intel architecture, USB sticks, etc.
 
-config SPL_DOS_PARTITION
-	bool "Enable MS Dos partition table for SPL"
-	depends on SPL
+config DOS_PARTITION
+	phases ppl
+	default y if BOOT_DEFAULTS
+	default y if X86 || CMD_FAT || USB_STORAGE
+
+config DOS_PARTITION
+	phases spl
 	default n if ARCH_MVEBU
 	default n if ARCH_SUNXI
-	default y if DOS_PARTITION
-	select SPL_PARTITIONS
+	default y if PPL_DOS_PARTITION
 
 config ISO_PARTITION
+	# an El Torito boot image is a 512-byte-sector FAT on 2048-byte media
 	bool "Enable ISO partition table"
+	phases ppl spl
+	select PARTITIONS
+
+config ISO_PARTITION
+	phases ppl
 	default y if BOOT_DEFAULTS
 	default y if MIPS || ARCH_TEGRA
-	select PARTITIONS
-	# an El Torito boot image is a 512-byte-sector FAT on 2048-byte media
-	imply FS_FAT_HANDLE_SECTOR_SIZE_MISMATCH
 
-config SPL_ISO_PARTITION
-	bool "Enable ISO partition table for SPL"
-	depends on SPL
-	select SPL_PARTITIONS
+config ISO_PARTITION
+	phases ppl
+	imply FS_FAT_HANDLE_SECTOR_SIZE_MISMATCH
 
 config EFI_PARTITION
 	bool "Enable EFI GPT partition table"
-	default y if BOOT_DEFAULTS
-	default y if ARCH_TEGRA
+	phases ppl spl
 	select PARTITIONS
-	select LIB_UUID
 	help
 	  Say Y here if you would like to use device under U-Boot which
 	  were partitioned using EFI GPT.
 	  common when EFI is the bootloader.  Note 2TB partition limit;
 	  see disk/part_efi.c
+
+config EFI_PARTITION
+	phases ppl
+	default y if BOOT_DEFAULTS
+	default y if ARCH_TEGRA
+
+config EFI_PARTITION
+	phases spl
+	default n if ARCH_MVEBU
+	default n if ARCH_SOCFPGA
+	default n if ARCH_SUNXI
+	default y if PPL_EFI_PARTITION
+
+config EFI_PARTITION
+	phases ppl
+	select LIB_UUID
 
 config EFI_PARTITION_ENTRIES_NUMBERS
 	int "Number of the EFI partition entries"
@@ -112,15 +121,6 @@ config EFI_PARTITION_ENTRIES_OFF
 
 	  If unsure, leave at 0 (which will locate the partition
 	  entries at the first possible LBA following the GPT header).
-
-config SPL_EFI_PARTITION
-	bool "Enable EFI GPT partition table for SPL"
-	depends on  SPL
-	default n if ARCH_MVEBU
-	default n if ARCH_SOCFPGA
-	default n if ARCH_SUNXI
-	default y if EFI_PARTITION
-	select SPL_PARTITIONS
 
 config PARTITION_UUIDS
 	bool "Enable support of UUID for partition"
