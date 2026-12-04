@@ -195,6 +195,7 @@ obj-$(CONFIG_CMD_SM3SUM) += sm3sum.o
 obj-$(CONFIG_CMD_TERMINAL) += terminal.o
 endif
 ifdef CONFIG_SANDBOX
+obj-$(CONFIG_CMD_ADC) += adc.o
 obj-$(CONFIG_CMD_AES) += aes.o
 obj-$(CONFIG_CMD_BIND) += bind.o
 obj-$(CONFIG_CMD_BOOTCTL) += bootctl.o
