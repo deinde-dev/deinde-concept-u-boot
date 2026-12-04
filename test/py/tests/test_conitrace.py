@@ -34,3 +34,16 @@ def test_conitrace(ubman):
 
     response = ubman.run_command('echo $?')
     assert response == '0'
+
+@pytest.mark.buildconfigspec('cmd_conitrace')
+def test_conitrace_opt(ubman):
+    """Check that an option is refused before the command runs
+
+    Args:
+        ubman: U-Boot console
+    """
+    response = ubman.run_command('conitrace -x')
+    assert 'conitrace - trace console input' in response
+
+    response = ubman.run_command('echo $?')
+    assert response == '1'

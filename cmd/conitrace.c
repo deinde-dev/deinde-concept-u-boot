@@ -7,10 +7,10 @@
  */
 #include <command.h>
 #include <console.h>
+#include <getopt.h>
 #include <linux/delay.h>
 
-static int do_conitrace(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_conitrace(struct getopt_state *gs)
 {
 	bool first = true;
 
@@ -45,7 +45,7 @@ static int do_conitrace(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_LONGHELP(conitrace, "");
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	conitrace, 2, 0, do_conitrace,
 	"trace console input",
 	conitrace_help_text, NULL
