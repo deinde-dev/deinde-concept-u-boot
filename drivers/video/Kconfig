@@ -207,6 +207,7 @@ config VIDEO_MIPI_DSI
 
 config CONSOLE_NORMAL
 	bool "Support a simple text console"
+	phases ppl spl
 	default y
 	help
 	  Support drawing text on the frame buffer console so that it can be
@@ -1038,6 +1039,7 @@ source "drivers/video/nexell/Kconfig"
 
 config CONSOLE_SCROLL_LINES
 	int "Number of lines to scroll the console by"
+	phases ppl spl
 	default 1
 	help
 	  When the console need to be scrolled, this is the number of
@@ -1333,24 +1335,6 @@ config SPL_VIDEO_PCI_DEFAULT_FB_SIZE
 	  Note: the framebuffer needs to be large enough to store all pixels at
 	  maximum resolution. For example, at 2560 x 1600 with 32 bits per
 	  pixel, 2560 * 1600 * 32 / 8 = 0xfa0000 bytes are needed.
-
-config SPL_CONSOLE_SCROLL_LINES
-	int "Number of lines to scroll the console by at SPL"
-	default 1
-	help
-	  When the console need to be scrolled, this is the number of
-	  lines to scroll by. It defaults to 1. Increasing this makes the
-	  console jump but can help speed up operation when scrolling
-	  is slow.
-
-config SPL_CONSOLE_NORMAL
-	bool "Support a simple text console at SPL"
-	default y
-	help
-	  Support drawing text on the frame buffer console so that it can be
-	  used as a console. Rotation is not supported by this driver (see
-	  CONFIG_CONSOLE_ROTATION for that). A built-in 8x16 font is used
-	  for the display.
 
 config SPL_BACKLIGHT
 	bool "Enable panel backlight uclass support at SPL"
