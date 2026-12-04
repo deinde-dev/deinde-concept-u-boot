@@ -8,6 +8,7 @@
 
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <malloc.h>
 #include <rng.h>
@@ -19,7 +20,7 @@
 	"the FDT address via \"fdt addr <address>\" command.\n" \
 	"Aborting!\n"
 
-static int do_kaslr_seed(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_kaslr_seed(struct getopt_state *gs)
 {
 	int ret;
 
@@ -40,7 +41,7 @@ U_BOOT_LONGHELP(kaslrseed,
 	"\n"
 	"  - append random bytes to chosen kaslr-seed node\n");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	kaslrseed, 1, 0, do_kaslr_seed,
 	"feed bytes from the hardware random number generator to the kaslr-seed",
 	kaslrseed_help_text
