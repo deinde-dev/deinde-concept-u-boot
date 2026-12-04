@@ -1,3 +1,5 @@
+.. SPDX-License-Identifier: GPL-2.0+:
+
 .. index::
    single: conitrace (command)
 
@@ -22,6 +24,10 @@ To display escape sequences on a single line the output only advances to the
 next line after detecting a pause of a few milliseconds.
 
 The output is hexadecimal.
+
+Typing *x* or *X* ends the command, but only as the first key of a sequence.
+One arriving within a few milliseconds of the previous key is part of an escape
+sequence, so it is shown as a code like any other.
 
 Examples
 --------
@@ -55,3 +61,15 @@ Configuration
 -------------
 
 The conitrace command is only available if CONFIG_CMD_CONITRACE=y.
+
+Return value
+------------
+
+The return value $? is always 0 (true).
+
+See also
+--------
+
+* :doc:`coninfo<coninfo>` for the console devices the input can come from
+* :doc:`cls<cls>` for clearing the screen after a long trace
+* *terminal* for talking to a serial port rather than tracing the console

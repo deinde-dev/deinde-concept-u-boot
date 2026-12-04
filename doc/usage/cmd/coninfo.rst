@@ -92,3 +92,4 @@ See also
 * :doc:`cls<cls>` for clearing the display which these devices drive
 * :doc:`crosec<crosec>` for the embedded controller which provides the
   cros-ec-keyb keyboard
+* :doc:`conitrace<conitrace>` for the codes the input devices send
