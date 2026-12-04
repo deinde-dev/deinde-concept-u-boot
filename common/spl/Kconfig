@@ -1365,17 +1365,6 @@ config SPL_RTC
 	  needed. This enables the drivers in drivers/rtc as part of an SPL
 	  build.
 
-config SPL_SATA
-	bool "Support SATA in SPL"
-	depends on SATA
-	help
-	  Enable support for SATA (Serial AT attachment) in SPL. This allows
-	  use of SATA devices such as hard drives and flash drivers for
-	  loading U-Boot. SATA is used in higher-end embedded systems and
-	  can provide higher performance than MMC , at somewhat higher
-	  expense and power consumption. This enables loading from SATA
-	  using a configured device.
-
 config SYS_SATA_FAT_BOOT_PARTITION
 	int "Partition on the SATA disk to load U-Boot from"
 	depends on SPL_SATA && SPL_FS_FAT
