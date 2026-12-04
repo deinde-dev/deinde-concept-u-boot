@@ -93,6 +93,7 @@ config CURSOR
 
 config VIDEO_PCI_DEFAULT_FB_SIZE
 	hex "Default framebuffer size to use if no drivers request it"
+	phases ppl spl
 	default 0x1000000 if X86
 	default 0x800000 if !X86 && VIDEO_BOCHS
 	default 0x0 if !X86 && !VIDEO_BOCHS
@@ -1136,9 +1137,10 @@ config IHS_VIDEO_OUT
 
 config VIDEO_REMOVE
 	bool "Remove video driver"
+	phases ppl spl
 	help
-	  Use this option to specify if user wants to call remove method of
-	  video driver in u-boot proper stage.
+	  Use this option to call the remove method of the video driver at
+	  the end of the phase, before the next phase or the OS is started.
 
 config SPLASH_SCREEN
 	bool "Show a splash-screen image"
@@ -1309,25 +1311,6 @@ config SPL_SYS_WHITE_ON_BLACK
 	  This can be better in low-light situations or to reduce eye strain in
 	  some cases.
 
-config SPL_VIDEO_PCI_DEFAULT_FB_SIZE
-	hex "Default framebuffer size to use if no drivers request it at SPL"
-	default 0x1000000 if X86
-	default 0x800000 if !X86 && VIDEO_BOCHS
-	default 0x0 if !X86 && !VIDEO_BOCHS
-	help
-	  Generally, video drivers request the amount of memory they need for
-	  the frame buffer when they are bound, by setting the size field in
-	  struct video_uc_plat. That memory is then reserved for use after
-	  relocation. But PCI drivers cannot be bound before relocation unless
-	  they are mentioned in the devicetree.
-
-	  With this value set appropriately, it is possible for PCI video
-	  devices to have a framebuffer allocated by U-Boot.
-
-	  Note: the framebuffer needs to be large enough to store all pixels at
-	  maximum resolution. For example, at 2560 x 1600 with 32 bits per
-	  pixel, 2560 * 1600 * 32 / 8 = 0xfa0000 bytes are needed.
-
 config SPL_SYS_WHITE_ON_BLACK
 	bool "Display console as white on a black background at SPL"
 	help
@@ -1335,12 +1318,6 @@ config SPL_SYS_WHITE_ON_BLACK
 	  option to invert this, i.e. white on a black background at spl stage.
 	  This can be better in low-light situations or to reduce eye strain in
 	  some cases.
-
-config SPL_VIDEO_REMOVE
-	bool "Remove video driver after SPL stage"
-	help
-	  if this  option is enabled video driver will be removed at the end of
-	  SPL stage, before loading the next stage.
 
 if SPL_SPLASH_SCREEN
 
