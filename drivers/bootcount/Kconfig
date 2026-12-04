@@ -4,9 +4,22 @@
 
 menuconfig BOOTCOUNT_LIMIT
 	bool "Enable support for checking boot count limit"
+	phases ppl spl tpl
 	help
 	  Enable checking for exceeding the boot count limit.
 	  More information: https://docs.u-boot-project.org/en/latest/api/bootcount.html
+
+	  Boards which use 'falcon' mode do not run U-Boot proper in the normal
+	  boot flow, so they need to check and increment the boot count in SPL.
+	  In TPL this may be useful to choose the device to boot.
+
+config BOOTCOUNT_LIMIT
+	phases spl tpl
+	depends on ENV_SUPPORT
+
+config BOOTCOUNT_LIMIT
+	phases spl
+	depends on !TPL_BOOTCOUNT_LIMIT
 
 if BOOTCOUNT_LIMIT
 
