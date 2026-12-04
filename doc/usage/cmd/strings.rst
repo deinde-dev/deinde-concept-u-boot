@@ -82,3 +82,4 @@ See also
 * :doc:`mw<mw>` for writing bytes into memory, which strings then shows
 * :doc:`cat<cat>` for showing the text in a file rather than in memory
 * :doc:`env<env>` for the ``env export -b`` form which the example uses
+* :doc:`ini<ini>` for reading name/value pairs out of a text file in memory
