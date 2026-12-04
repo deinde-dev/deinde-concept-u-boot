@@ -118,6 +118,10 @@ config HAVE_PRIVATE_LIBGCC
 
 config LIB_UUID
 	bool
+	phases ppl spl
+
+config LIB_UUID
+	phases ppl
 	imply SHA1
 
 config RANDOM_UUID
@@ -127,12 +131,9 @@ config RANDOM_UUID
 	  Enable the generation of partitions with random UUIDs if none
 	  are provided.
 
-config SPL_LIB_UUID
-	depends on SPL
-	bool
-
 config SEMIHOSTING
 	bool "Support semihosting"
+	phases ppl spl
 	depends on ARM || RISCV
 	help
 	  Semihosting is a method for a target to communicate with a host
@@ -146,6 +147,7 @@ config SEMIHOSTING
 
 config SEMIHOSTING_FALLBACK
 	bool "Recover gracefully when semihosting fails"
+	phases ppl spl
 	depends on SEMIHOSTING
 	default y
 	help
@@ -154,29 +156,9 @@ config SEMIHOSTING_FALLBACK
 	  exception. This config adds an exception handler which will allow
 	  U-Boot to recover. Say 'y' if unsure.
 
-config SPL_SEMIHOSTING
-	bool "Support semihosting in SPL"
-	depends on SPL && (ARM || RISCV)
-	help
-	  Semihosting is a method for a target to communicate with a host
-	  debugger. It uses special instructions which the debugger will trap
-	  on and interpret. This allows U-Boot to read/write files, print to
-	  the console, and execute arbitrary commands on the host system.
-
-	  Enabling this option will add support for reading and writing files
-	  on the host system. If you don't have a debugger attached then trying
-	  to do this will likely cause U-Boot to hang. Say 'n' if you are unsure.
-
-config SPL_SEMIHOSTING_FALLBACK
-	bool "Recover gracefully when semihosting fails in SPL"
-	depends on SPL_SEMIHOSTING
-	select ARMV8_SPL_EXCEPTION_VECTORS if ARM64
-	default y
-	help
-	  Normally, if U-Boot makes a semihosting call and no debugger is
-	  attached, then it will panic due to a synchronous abort
-	  exception. This config adds an exception handler which will allow
-	  U-Boot to recover. Say 'y' if unsure.
+config SEMIHOSTING_FALLBACK
+	phases spl
+	select PPL_ARMV8_SPL_EXCEPTION_VECTORS if ARM64
 
 config PRINTF
 	bool
@@ -218,10 +200,11 @@ config STRTO
 
 config IMAGE_SPARSE
 	bool
+	phases ppl spl
 
-config SPL_IMAGE_SPARSE
-	bool
-	depends on SPL_SYS_MALLOC && !SPL_SYS_MALLOC_SIMPLE
+config IMAGE_SPARSE
+	phases spl
+	depends on SYS_MALLOC && !SYS_MALLOC_SIMPLE
 
 config IMAGE_SPARSE_FILLBUF_SIZE
 	hex "Android sparse image CHUNK_TYPE_FILL buffer size"
@@ -874,19 +857,17 @@ config VPL_CRC8
 
 config CRC16
 	bool "Support CRC16"
-	default y
+	phases ppl spl
 	help
-	  Enables CRC16 support. This is normally required. Two algorithms are
-	  provided:
+	  Enables CRC16 support. This is normally required in U-Boot proper
+	  but not in SPL. Two algorithms are provided:
 
 	    - CCITT, with a polynomical x^16 + x^12 + x^5 + 1
 	    - standard, with polynomial x^16 + x^15 + x^2 + 1 (0x8005)
 
-config SPL_CRC16
-	bool "Support CRC16 in SPL"
-	depends on SPL
-	help
-	  Enables CRC16 support in SPL. This is not normally required.
+config CRC16
+	phases ppl
+	default y
 
 config CRC32
 	def_bool y
@@ -936,6 +917,7 @@ config LZMA_SIZE_OPTIMIZATION
 
 config LZO
 	bool "Enable LZO decompression support"
+	phases ppl spl
 	help
 	  This enables support for the LZO compression algorithm.
 
@@ -970,7 +952,8 @@ config ZLIB
 
 config ZSTD
 	bool "Enable Zstandard decompression support"
-	select XXHASH
+	phases ppl spl
+	select PPL_XXHASH
 	help
 	  This enables Zstandard decompression library.
 
@@ -1021,12 +1004,6 @@ config VPL_LZMA
 	help
 	  This enables support for LZMA compression algorithm for VPL boot.
 
-config SPL_LZO
-	bool "Enable LZO decompression support in SPL"
-	depends on SPL
-	help
-	  This enables support for LZO compression algorithm in the SPL.
-
 config SPL_GZIP
 	bool "Enable gzip decompression support for SPL build"
 	select SPL_ZLIB
@@ -1049,13 +1026,6 @@ config TPL_ZLIB
 	help
 	  This enables compression lib for TPL
 
-config SPL_ZSTD
-	bool "Enable Zstandard decompression support in SPL"
-	depends on SPL
-	select XXHASH
-	help
-	  This enables Zstandard decompression library in the SPL.
-
 endmenu
 
 config STREAM_SINK
@@ -1076,15 +1046,13 @@ config ERRNO_STR
 
 config HEXDUMP
 	bool "Enable hexdump"
+	phases ppl spl
 	help
 	  This enables functions for printing dumps of binary data.
 
-config SPL_HEXDUMP
-	bool "Enable hexdump in SPL"
-	depends on SPL && HEXDUMP
-	help
-	  This enables functions for printing dumps of binary data in
-	  SPL.
+config HEXDUMP
+	phases spl
+	depends on PPL_HEXDUMP
 
 config GETOPT
 	bool "Enable getopt"
@@ -1325,10 +1293,7 @@ config DDR5_SPD
 
 config LIB_RATIONAL
 	bool "enable continued fraction calculation routines"
-
-config SPL_LIB_RATIONAL
-	bool "enable continued fraction calculation routines for SPL"
-	depends on SPL
+	phases ppl spl
 
 config ASN1_COMPILER
 	bool
