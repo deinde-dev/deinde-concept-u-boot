@@ -466,7 +466,15 @@ static int tftp_test_probe_timeout(struct unit_test_state *uts,
 			ut_assert(elapsed < 900);
 		} else {
 			ut_asserteq(3, ctx->probe_acks);
-			ut_assert(ctx->ack_delay >= 1000);
+			/*
+			 * lwIP arms its retransmit timer when the data arrives,
+			 * before it writes the block and sends the first ACK,
+			 * so on a busy host the second ACK can follow the first
+			 * a little sooner than the 1000ms timeout. Allow for
+			 * that while still checking that the client waited
+			 * for the timeout rather than resending at once.
+			 */
+			ut_assert(ctx->ack_delay >= 900);
 		}
 	}
 	/* The next ordinary transfer must not inherit the short probe. */
