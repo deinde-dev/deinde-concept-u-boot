@@ -185,6 +185,7 @@ config MULTI_DTB_FIT_USER_DEF_ADDR
 	default 0x49000000 if TARGET_ULCB
 
 config DM_RESET
+	phases ppl
 	default y if RCAR_GEN3
 
 endif
