@@ -3157,15 +3157,20 @@ def parked_retry(dbs, parked, branch, dry_run=False):
     return applied, still, name
 
 
-def _parked_keep(args, dbs, result):
+def _parked_keep(args, dbs, parked, result):
     """Report a retry of parked commits and keep what now applies
 
     This runs while the retry branch is checked out, since push_branch()
     only pushes HEAD.
 
+    A parked merge is not retried, since it carries no change. One which is
+    unpushed would otherwise stay so for good, so it goes into the merge
+    request with the commits.
+
     Args:
         args (Namespace): Parsed arguments, as for do_parked()
         dbs (Database): Database instance
+        parked (list of tuple): (id, hash, subject) from status_parked()
         result (tuple): (applied, still, name) from parked_retry()
 
     Return:
@@ -3197,8 +3202,10 @@ def _parked_keep(args, dbs, result):
                            'request (see the error above), so the commits '
                            'stay parked')
                 return False
+            merges = [rec[1] for rec in parked if rec[2].startswith('Merge')
+                      and dbs.commit_get(rec[1])[6] == UNPUSHED]
             record_mr(dbs, args.source, name, mr_url,
-                      [rec[1] for rec in applied])
+                      [rec[1] for rec in applied] + merges)
         else:
             tout.info(f'Created branch {name}; the commits stay parked until '
                       "it is in a merge request, e.g. with '--push'")
@@ -3254,7 +3261,7 @@ def do_parked(args, dbs):
         applied, still, name = parked_retry(dbs, parked, args.branch,
                                             args.dry_run)
         # Only HEAD can be pushed, so keep the retry branch checked out
-        ok = _parked_keep(args, dbs, (applied, still, name))
+        ok = _parked_keep(args, dbs, parked, (applied, still, name))
     finally:
         if gitutil.current_branch() != orig and gitutil.branch_exists(orig):
             gitutil.checkout_branch(orig)

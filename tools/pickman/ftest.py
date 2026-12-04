@@ -10843,6 +10843,10 @@ class TestParked(unittest.TestCase):
         dbs.commit_add('a' * 40, sid, 'Applies', 'Me', status='unpushed')
         dbs.commit_add('b' * 40, sid, 'Needed the agent', 'Me',
                        status='unpushed')
+        dbs.commit_add('c' * 40, sid, 'Merge a series', 'Me',
+                       status='unpushed')
+        dbs.commit_add('d' * 40, sid, 'Merge a conflict', 'Me',
+                       status='conflict')
         dbs.commit()
         dbs.close()
         database.Database.instances.clear()
@@ -10853,10 +10857,17 @@ class TestParked(unittest.TestCase):
             with terminal.capture() as (stdout, _):
                 ret = control.do_pickman(self._args(retry=True, push=True))
         self.assertEqual(ret, 1)
-        self.assertIn('2 parked conflict(s) for us/master', stdout.getvalue())
+        self.assertIn('4 parked conflict(s) for us/master', stdout.getvalue())
         dbs = self._open()
         self.assertEqual(dbs.commit_get('a' * 40)[6], 'applied')
         self.assertEqual(dbs.commit_get('b' * 40)[6], 'conflict')
+
+        # An unpushed merge goes into the merge request, since it would
+        # otherwise stay unpushed for good
+        rec = dbs.commit_get('c' * 40)
+        self.assertEqual('applied', rec[6])
+        self.assertEqual(dbs.mergereq_get(5)[0], rec[3])
+        self.assertEqual(dbs.commit_get('d' * 40)[6], 'conflict')
 
     def test_retry_split_config(self):
         """Test that a retry adapts each commit to a split config"""
