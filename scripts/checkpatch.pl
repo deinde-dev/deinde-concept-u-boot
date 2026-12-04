@@ -3761,12 +3761,21 @@ sub process {
 			my $needs_help = 0;
 			my $has_help = 0;
 			my $help_length = 0;
+			my $has_phases = 0;
+			my $has_type = 0;
 			while (defined $lines[$ln]) {
 				my $f = $lines[$ln++];
 
 				next if ($f =~ /^-/);
 				last if ($f !~ /^[\+ ]/);	# !patch context
 
+				if (!$has_help &&
+				    $f =~ /^[\+ ]\s*(?:bool|tristate|int|hex|string)\b/) {
+					$has_type = 1;
+				}
+				if (!$has_help && $f =~ /^[\+ ]\s*phases\s/) {
+					$has_phases = 1;
+				}
 				if ($f =~ /^\+\s*(?:bool|tristate|prompt)\s*["']/) {
 					$needs_help = 1;
 					next;
@@ -3792,6 +3801,9 @@ sub process {
 				}
 				$help_length++ if ($has_help);
 			}
+			# An entry with 'phases' and no type adds to an option
+			# defined elsewhere, whose main entry has the help
+			$needs_help = 0 if ($has_phases && !$has_type);
 			if ($needs_help &&
 			    $help_length < $min_conf_desc_length) {
 				my $stat_real = get_stat_real($linenr, $ln - 1);
