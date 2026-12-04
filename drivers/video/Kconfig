@@ -77,6 +77,7 @@ config VIDEO_LOGO
 
 config BACKLIGHT
 	bool "Enable panel backlight uclass support"
+	phases ppl spl
 	default y
 	help
 	  This provides backlight uclass driver that enables basic panel
@@ -359,12 +360,14 @@ config VIDEO_SYNC_CYCLIC_MS
 
 config PANEL
 	bool "Enable panel uclass support"
+	phases ppl spl
 	default y
 	help
 	  This provides panel uclass driver that enables basic panel support.
 
 config SIMPLE_PANEL
 	bool "Enable simple panel support"
+	phases ppl spl
 	depends on PANEL && BACKLIGHT && DM_GPIO
 	default y
 	help
@@ -1324,27 +1327,6 @@ config SPL_VIDEO_PCI_DEFAULT_FB_SIZE
 	  Note: the framebuffer needs to be large enough to store all pixels at
 	  maximum resolution. For example, at 2560 x 1600 with 32 bits per
 	  pixel, 2560 * 1600 * 32 / 8 = 0xfa0000 bytes are needed.
-
-config SPL_BACKLIGHT
-	bool "Enable panel backlight uclass support at SPL"
-	default y
-	help
-	  This provides backlight uclass driver that enables basic panel
-	  backlight support.
-
-config SPL_PANEL
-	bool "Enable panel uclass support at SPL"
-	default y
-	help
-	  This provides panel uclass driver that enables basic panel support.
-
-config SPL_SIMPLE_PANEL
-	bool "Enable simple panel support at SPL"
-	depends on SPL_PANEL && SPL_BACKLIGHT && SPL_DM_GPIO
-	default y
-	help
-	  This turns on a simple panel driver that enables a compatible
-	  video panel.
 
 config SPL_SYS_WHITE_ON_BLACK
 	bool "Display console as white on a black background at SPL"
