@@ -40,8 +40,8 @@ int do_terminal(struct cmd_tbl *cmd, int flag, int argc, char *const argv[])
 		int c;
 
 		/* read from console and display on serial port */
-		if (stdio_devices[0]->tstc(stdio_devices[0])) {
-			c = stdio_devices[0]->getc(stdio_devices[0]);
+		if (tstc()) {
+			c = getchar();
 			if (last_tilde == 1) {
 				if (c == '.') {
 					putc(c);
