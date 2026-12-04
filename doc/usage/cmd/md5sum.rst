@@ -110,5 +110,5 @@ See also
   on the command line
 * :doc:`crc32<crc32>` for a checksum, which is quicker and shorter
 * :doc:`sm3sum<sm3sum>` for SM3
-* *sha1sum* for SHA1, which has the same three forms
+* :doc:`sha1sum<sha1sum>` for SHA1, which has the same three forms
 * :doc:`md<md>` for looking at the memory being hashed

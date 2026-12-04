@@ -395,6 +395,7 @@ config CMD_SBI
 
 config CMD_SM3SUM
 	bool "sm3sum"
+	select GETOPT
 	select SM3
 	select HASH
 	help
@@ -1230,6 +1231,7 @@ endif
 
 config CMD_SHA1SUM
 	bool "sha1sum"
+	select GETOPT
 	select SHA1
 	help
 	  Compute SHA1 checksum.

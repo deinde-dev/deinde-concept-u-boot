@@ -8,34 +8,36 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <hash.h>
-#include <linux/string.h>
 #include <u-boot/sha1.h>
 
-int do_sha1sum(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_sha1sum(struct getopt_state *gs)
 {
 	int flags = HASH_FLAG_ENV;
-	int ac;
-	char * const *av;
+	int opt;
 
-	if (argc < 3)
+	while (IS_ENABLED(CONFIG_SHA1SUM_VERIFY) &&
+	       (opt = getopt(gs, "+v")) > 0) {
+		switch (opt) {
+		case 'v':
+			flags |= HASH_FLAG_VERIFY;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
+
+	/* Need at least: address count */
+	if (gs->argc - gs->index < 2)
 		return CMD_RET_USAGE;
 
-	av = argv + 1;
-	ac = argc - 1;
-#ifdef CONFIG_SHA1SUM_VERIFY
-	if (strcmp(*av, "-v") == 0) {
-		flags |= HASH_FLAG_VERIFY;
-		av++;
-		ac--;
-	}
-#endif
-
-	return hash_command("sha1", flags, ac, av);
+	return hash_command("sha1", flags, gs->argc - gs->index,
+			    &gs->argv[gs->index]);
 }
 
 #ifdef CONFIG_SHA1SUM_VERIFY
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	sha1sum,	5,	1,	do_sha1sum,
 	"compute SHA1 message digest",
 	"address count [[*]sum]\n"
@@ -44,7 +46,7 @@ U_BOOT_CMD(
 		"    - verify sha1sum of memory area"
 );
 #else
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	sha1sum,	4,	1,	do_sha1sum,
 	"compute SHA1 message digest",
 	"address count [[*]sum]\n"
