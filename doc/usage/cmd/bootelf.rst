@@ -144,3 +144,5 @@ See also
 * :doc:`bootvx<bootvx>` for starting a VxWorks image, which shares this
   command's file and its ELF loader but sets up a bootline first
 * :doc:`go<go>` for calling code at an address which is already known
+* :doc:`icache<icache>` for invalidating the instruction cache by hand, which
+  this command does over the image it loads

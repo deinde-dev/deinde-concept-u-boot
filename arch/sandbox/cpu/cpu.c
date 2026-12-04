@@ -50,17 +50,26 @@ int cleanup_before_linux_select(int flags)
 	return 0;
 }
 
+/*
+ * Sandbox has no caches, so these only record what the last request was, so
+ * that the icache and dcache commands can report it back
+ */
+static bool icache_on = true;
+static bool dcache_on = true;
+
 void dcache_enable(void)
 {
+	dcache_on = true;
 }
 
 void dcache_disable(void)
 {
+	dcache_on = false;
 }
 
 int dcache_status(void)
 {
-	return 1;
+	return dcache_on;
 }
 
 void flush_dcache_all(void)
@@ -77,15 +86,17 @@ void invalidate_dcache_range(unsigned long start, unsigned long stop)
 
 void icache_enable(void)
 {
+	icache_on = true;
 }
 
 void icache_disable(void)
 {
+	icache_on = false;
 }
 
 int icache_status(void)
 {
-	return 1;
+	return icache_on;
 }
 
 /**

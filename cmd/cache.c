@@ -9,17 +9,17 @@
  */
 #include <command.h>
 #include <cpu_func.h>
+#include <getopt.h>
 #include <linux/compiler.h>
 #include <linux/string.h>
 
 static int parse_argv(const char *);
 
-static int do_icache(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_icache(struct getopt_state *gs)
 {
-	switch (argc) {
+	switch (gs->argc) {
 	case 2:			/* on / off / flush */
-		switch (parse_argv(argv[1])) {
+		switch (parse_argv(gs->argv[1])) {
 		case 0:
 			icache_disable();
 			break;
@@ -43,12 +43,11 @@ static int do_icache(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_dcache(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_dcache(struct getopt_state *gs)
 {
-	switch (argc) {
+	switch (gs->argc) {
 	case 2:			/* on / off / flush */
-		switch (parse_argv(argv[1])) {
+		switch (parse_argv(gs->argv[1])) {
 		case 0:
 			dcache_disable();
 			break;
@@ -87,14 +86,14 @@ static int parse_argv(const char *s)
 	return -1;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	icache,   2,   1,     do_icache,
 	"enable or disable instruction cache",
 	"[on, off, flush]\n"
 	"    - enable, disable, or flush instruction cache"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	dcache,   2,   1,     do_dcache,
 	"enable or disable data cache",
 	"[on, off, flush]\n"
