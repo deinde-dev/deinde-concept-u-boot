@@ -108,13 +108,6 @@ config VPL_HASH
 	  this option to build system-specific drivers for hash acceleration
 	  as part of a VPL build.
 
-config VPL_I2C
-	bool "Support I2C in VPL"
-	default y if SPL_I2C
-	help
-	  Enable support for the I2C bus in VPL. See SPL_I2C for
-	  details.
-
 config VPL_MMC
 	bool "Support MMC in VPL"
 	depends on VPL && MMC

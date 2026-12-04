@@ -731,19 +731,6 @@ config SPL_GPIO
 	  for example. Enable this option to build the drivers in
 	  drivers/gpio as part of an SPL build.
 
-config SPL_I2C
-	bool "Support I2C"
-	help
-	  Enable support for the I2C (Inter-Integrated Circuit) bus in SPL.
-	  I2C works with a clock and data line which can be driven by a
-	  one or more masters or slaves. It is a fairly complex bus but is
-	  widely used as it only needs two lines for communication. Speeds of
-	  400kbps are typical but up to 3.4Mbps is supported by some
-	  hardware. I2C can be useful in SPL to configure power management
-	  ICs (PMICs) before raising the CPU clock speed, for example.
-	  Enable this option to build the drivers in drivers/i2c as part of
-	  an SPL build.
-
 config SPL_LIBCOMMON_SUPPORT
 	bool "Support common libraries"
 	help
