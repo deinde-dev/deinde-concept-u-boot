@@ -322,3 +322,5 @@ See also
   reaching its registers over I2C
 * :doc:`pmbus<pmbus>` for a power regulator on the bus which answers the PMBus
   command set, with its registers decoded rather than shown raw
+* :doc:`eeprom<eeprom>` for an EEPROM on the bus, addressed by byte offset
+  rather than by register
