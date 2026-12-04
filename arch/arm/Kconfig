@@ -512,13 +512,9 @@ config TPL_SYS_THUMB_BUILD
 
 config SYS_L2_PL310
 	bool "ARM PL310 L2 cache controller"
+	phases ppl spl
 	help
-	  Enable support for ARM PL310 L2 cache controller in U-Boot
-
-config SPL_SYS_L2_PL310
-	bool "ARM PL310 L2 cache controller in SPL"
-	help
-	  Enable support for ARM PL310 L2 cache controller in SPL
+	  Enable support for ARM PL310 L2 cache controller
 
 config SYS_L2CACHE_OFF
 	bool "L2cache off"
