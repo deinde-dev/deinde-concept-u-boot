@@ -186,6 +186,12 @@ static int cmd_test_sha1sum_usage(struct unit_test_state *uts)
 	}
 	ut_assert_console_end();
 
+	/* an option the command does not have is refused before it runs */
+	ut_asserteq(1, run_commandf("sha1sum -z %lx %x", SHA1_ADDR,
+				    SHA1_SIZE));
+	ut_assert_nextline("sha1sum - compute SHA1 message digest");
+	console_record_reset();
+
 	return 0;
 }
 CMD_TEST(cmd_test_sha1sum_usage, UTF_CONSOLE);

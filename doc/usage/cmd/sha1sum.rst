@@ -94,14 +94,15 @@ Configuration
 -------------
 
 The command is only available if CONFIG_CMD_SHA1SUM=y. The ``-v`` option needs
-CONFIG_SHA1SUM_VERIFY=y as well.
+CONFIG_SHA1SUM_VERIFY=y as well; without it the option is refused and the
+usage message is shown.
 
 Return value
 ------------
 
 The return value $? is 0 (true) if the digest is computed, and if ``-v`` is
-given, if it matches. It is 1 (false) if fewer than two arguments are given
-or if the digests differ.
+given, if it matches. It is 1 (false) if fewer than two arguments are given,
+if an option other than ``-v`` is used, or if the digests differ.
 
 See also
 --------
