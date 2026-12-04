@@ -3017,6 +3017,7 @@ source "cmd/mvebu/Kconfig"
 
 config CMD_TERMINAL
 	bool "terminal - provides a way to attach a serial terminal"
+	select GETOPT
 	help
 	  Provides a 'cu'-like serial terminal command. This can be used to
 	  access other serial ports from the system console. The terminal
