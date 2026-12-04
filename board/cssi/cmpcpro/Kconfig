@@ -21,6 +21,7 @@ config FPGA_BASE
 	default 0x80000000
 
 config PCI
+	phases ppl
 	default no
 
 endif

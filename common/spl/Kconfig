@@ -1137,14 +1137,6 @@ config SPL_PAYLOAD
 	  TPL, tpl/u-boot-with-tpl.bin. For new boards, suggest to
 	  use u-boot.img.
 
-config SPL_PCI
-	bool "Support PCI drivers"
-	help
-	  Enable support for PCI in SPL. For platforms that need PCI to boot,
-	  or must perform some init using PCI in SPL, this provides the
-	  necessary driver support. This enables the drivers in drivers/pci
-	  as part of an SPL build.
-
 config SPL_PCI_ENDPOINT
 	bool "Support for PCI endpoint drivers"
 	help
