@@ -144,25 +144,8 @@ config ULIB_SHARED_LIB
 	  meaningful for bare-metal targets.
 
 config OPTIMIZE_INLINING
-	bool "Allow compiler to uninline functions marked 'inline' in full U-Boot"
-	help
-	  This option determines if U-Boot forces gcc to inline the functions
-	  developers have marked 'inline'. Doing so takes away freedom from gcc to
-	  do what it thinks is best, which is desirable in some cases for size
-	  reasons.
-
-config SPL_OPTIMIZE_INLINING
-	bool "Allow compiler to uninline functions marked 'inline' in SPL"
-	depends on SPL
-	help
-	  This option determines if U-Boot forces gcc to inline the functions
-	  developers have marked 'inline'. Doing so takes away freedom from gcc to
-	  do what it thinks is best, which is desirable in some cases for size
-	  reasons.
-
-config TPL_OPTIMIZE_INLINING
-	bool "Allow compiler to uninline functions marked 'inline' in TPL"
-	depends on TPL
+	bool "Allow compiler to uninline functions marked 'inline'"
+	phases ppl spl tpl
 	help
 	  This option determines if U-Boot forces gcc to inline the functions
 	  developers have marked 'inline'. Doing so takes away freedom from gcc to
