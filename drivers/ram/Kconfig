@@ -2,7 +2,7 @@ menu "RAM drivers using Driver Model"
 
 config RAM
 	bool "Enable RAM drivers using Driver Model"
-	depends on DM
+	phases ppl spl tpl vpl
 	help
 	  This allows drivers to be provided for SDRAM and other RAM
 	  controllers and their type to be specified in the board's device
@@ -10,32 +10,18 @@ config RAM
 	  the RAM size can either be statically defined or dynamically
 	  detected.
 
-config SPL_RAM
-	bool "Enable RAM support in SPL"
-	depends on RAM && SPL_DM
-	help
-	  The RAM subsystem adds a small amount of overhead to the image.
-	  If this is acceptable and you have a need to use RAM drivers in
-	  SPL, enable this option. It might provide a cleaner interface to
-	  setting up RAM (e.g. SDRAM / DDR) within SPL.
+	  In SPL, TPL and VPL the RAM subsystem adds a small amount of overhead
+	  to the image. If this is acceptable and you need RAM drivers there,
+	  enable this option. It might provide a cleaner interface to setting up
+	  RAM (e.g. SDRAM / DDR).
 
-config TPL_RAM
-	bool "Enable RAM support in TPL"
-	depends on RAM && TPL
-	help
-	  The RAM subsystem adds a small amount of overhead to the image.
-	  If this is acceptable and you have a need to use RAM drivers in
-	  TPL, enable this option. It might provide a cleaner interface to
-	  setting up RAM (e.g. SDRAM / DDR) within TPL.
+config RAM
+	phases ppl spl
+	depends on DM
 
-config VPL_RAM
-	bool "Enable RAM support in VPL"
-	depends on RAM && VPL
-	help
-	  The RAM subsystem adds a small amount of overhead to the image.
-	  If this is acceptable and you have a need to use RAM drivers in
-	  VPL, enable this option. It might provide a cleaner interface to
-	  setting up RAM (e.g. SDRAM / DDR) within VPL.
+config RAM
+	phases spl tpl vpl
+	depends on PPL_RAM
 
 config SPL_CLEAR_RAM_ON_INIT
 	bool "Clear all RAM once it has been set up in SPL"
