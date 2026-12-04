@@ -10,8 +10,9 @@ if USB_CDNS3
 
 config USB_CDNS3_GADGET
 	bool "Cadence USB3 device controller"
+	phases ppl spl
 	depends on USB_GADGET
-	select USB_GADGET_DUALSPEED
+	select PPL_USB_GADGET_DUALSPEED
 	help
 	  Say Y here to enable device controller functionality of the
 	  Cadence USBSS-DEV driver.
@@ -28,17 +29,6 @@ config USB_CDNS3_HOST
 
 	  Host controller is compliant with XHCI so it will use
 	  standard XHCI driver.
-
-config SPL_USB_CDNS3_GADGET
-	bool "SPL support for Cadence USB3 device controller"
-	depends on SPL_USB_GADGET
-	select USB_GADGET_DUALSPEED
-	help
-	  Say Y here to enable device controller functionality of the
-	  Cadence USBSS-DEV driver in SPL.
-
-	  This controller supports FF and HS mode. It doesn't support
-	  LS and SSP mode.
 
 config SPL_USB_CDNS3_HOST
 	bool "Cadence USB3 host controller"
