@@ -76,4 +76,5 @@ See also
 
 * :doc:`coninfo<coninfo>` for the console devices the input can come from
 * :doc:`cls<cls>` for clearing the screen after a long trace
-* *terminal* for talking to a serial port rather than tracing the console
+* :doc:`terminal<terminal>` for talking to a serial port rather than tracing
+  the console

@@ -93,3 +93,4 @@ See also
 * :doc:`crosec<crosec>` for the embedded controller which provides the
   cros-ec-keyb keyboard
 * :doc:`conitrace<conitrace>` for the codes the input devices send
+* :doc:`terminal<terminal>` for connecting the console to one of these devices
