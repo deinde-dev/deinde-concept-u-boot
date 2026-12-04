@@ -277,7 +277,7 @@ static int parse_eeprom_dev_spec(struct eeprom_dev_spec *dev, int argc,
 		 * not numeric (and so won't be handled later), fail.
 		 */
 		if (parse_numeric_param(argv[0]) == -1) {
-			printf("Can't get eeprom device: %s\n", argv[0]);
+			cmd_err("Can't get eeprom device: %s\n", argv[0]);
 			return CMD_RET_USAGE;
 		}
 	}
