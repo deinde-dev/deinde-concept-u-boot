@@ -119,6 +119,7 @@ ifdef CONFIG_BLKMAP
 obj-$(CONFIG_CMD_GPT) += gpt.o
 endif
 obj-$(CONFIG_CMD_IDE) += diskboot.o ide.o
+obj-$(CONFIG_CMD_INI) += ini.o
 endif
 ifdef CONFIG_LEGACY_IMAGE_FORMAT
 obj-$(CONFIG_CMD_IMI) += iminfo.o
