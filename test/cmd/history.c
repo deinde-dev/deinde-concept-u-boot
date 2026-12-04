@@ -83,3 +83,16 @@ static int cmd_test_history_base(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_history_base, UTF_CONSOLE);
+
+/* Check that an option is refused before the command runs */
+static int cmd_test_history_opt(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("history -x", 0));
+	ut_assert_nextline("history - print command history");
+
+	/* the rest is the usage message */
+	console_record_reset();
+
+	return 0;
+}
+CMD_TEST(cmd_test_history_opt, UTF_CONSOLE);

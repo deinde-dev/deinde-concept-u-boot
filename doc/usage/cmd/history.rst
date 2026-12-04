@@ -82,7 +82,8 @@ The command is only available if CONFIG_CMD_HISTORY=y.
 Return value
 ------------
 
-The return value $? is always 0 (true).
+The return value $? is 0 (true) when the command runs. It has no options, so
+an argument starting with ``-`` is refused and the usage message is shown.
 
 See also
 --------

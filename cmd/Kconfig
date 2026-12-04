@@ -325,6 +325,7 @@ config CMD_HELP
 config CMD_HISTORY
 	bool "history"
 	depends on CMDLINE_EDITING
+	select GETOPT
 	help
 	  Show the command-line history, i.e. a list of commands that are in
 	  the history buffer.
