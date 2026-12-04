@@ -108,3 +108,37 @@ static int dm_test_serial_putsn(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_serial_putsn, UTF_SCAN_FDT);
+
+/* Check that a loopback port returns what is sent to it */
+static int dm_test_serial_loopback(struct unit_test_state *uts)
+{
+	struct dm_serial_ops *ops;
+	struct udevice *dev;
+	int i;
+
+	ut_assertok(uclass_get_device_by_name(UCLASS_SERIAL, "serial-loop",
+					      &dev));
+	ops = serial_get_ops(dev);
+	ut_asserteq(0, ops->pending(dev, true));
+
+	ut_assertok(ops->putc(dev, 'a'));
+	ut_asserteq(3, ops->puts(dev, "bcd", 3));
+	ut_asserteq(4, ops->pending(dev, true));
+	ut_asserteq('a', ops->getc(dev));
+	ut_asserteq('b', ops->getc(dev));
+	ut_asserteq('c', ops->getc(dev));
+	ut_asserteq('d', ops->getc(dev));
+	ut_asserteq(0, ops->pending(dev, true));
+	ut_asserteq(-EAGAIN, ops->getc(dev));
+
+	/* characters beyond the size of the input buffer are dropped */
+	for (i = 0; i < 20; i++)
+		ut_assertok(ops->putc(dev, 'A' + i));
+	ut_asserteq(15, ops->pending(dev, true));
+	for (i = 0; i < 15; i++)
+		ut_asserteq('A' + i, ops->getc(dev));
+	ut_asserteq(-EAGAIN, ops->getc(dev));
+
+	return 0;
+}
+DM_TEST(dm_test_serial_loopback, UTF_SCAN_FDT);

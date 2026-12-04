@@ -9,6 +9,7 @@
 
 struct sandbox_serial_plat {
 	int colour;	/* Text colour to use for output, -1 for none */
+	bool loopback;	/* Send output back to the input, not to the host */
 };
 
 /**
