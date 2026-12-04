@@ -910,6 +910,7 @@ config LZMA
 
 config LZMA_SIZE_OPTIMIZATION
 	bool "Optimize the LZMA algorithm for smaller binary size"
+	phases ppl spl
 	help
 	  This enables building the LZMA library optimized for size, rather
 	  than performance. This can be a loss of 15-20% in decompression
@@ -941,6 +942,7 @@ config GZIP_COMPRESSED
 
 config BZIP2
 	bool "Enable bzip2 decompression support"
+	phases ppl spl
 	help
 	  This enables support for BZIP2 compression algorithm.
 
@@ -972,24 +974,11 @@ config ZSTD_LIB_MINIFY
 
 endif
 
-config SPL_BZIP2
-	bool "Enable bzip2 decompression support for SPL build"
-	depends on SPL
-	help
-	  This enables support for bzip2 compression algorithm for SPL boot.
-
 config SPL_LZMA
 	bool "Enable LZMA decompression support for SPL build"
 	depends on SPL
 	help
 	  This enables support for LZMA compression algorithm for SPL boot.
-
-config SPL_LZMA_SIZE_OPTIMIZATION
-	bool "Optimize the LZMA algorithm for smaller binary size in SPL"
-	help
-	  This enables building the LZMA library optimized for size, rather
-	  than performance. This can be a loss of 15-20% in decompression
-	  speed, but a savings of close to two kilobytes in many cases.
 
 config TPL_LZMA
 	bool "Enable LZMA decompression support for TPL build"
