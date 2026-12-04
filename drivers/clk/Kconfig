@@ -74,13 +74,6 @@ config SPL_CLK_CCF
 	  Enable this option if you want to (re-)use the Linux kernel's Common
 	  Clock Framework [CCF] code in U-Boot's SPL.
 
-config SPL_CLK_COMPOSITE_CCF
-	bool "SPL Common Clock Framework [CCF] composite clk support"
-	depends on SPL_CLK_CCF
-	help
-	  Enable this option if you want to (re-)use the Linux kernel's Common
-	  Clock Framework [CCF] composite code in U-Boot's SPL.
-
 config CLK_CCF
 	bool "Common Clock Framework [CCF] support"
 	help
@@ -89,6 +82,7 @@ config CLK_CCF
 
 config CLK_COMPOSITE_CCF
 	bool "Common Clock Framework [CCF] composite clk support"
+	phases ppl spl
 	depends on CLK_CCF
 	help
 	  Enable this option if you want to (re-)use the Linux kernel's Common
