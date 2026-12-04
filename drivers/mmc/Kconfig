@@ -21,18 +21,15 @@ config MMC_WRITE
 
 config MMC_PWRSEQ
 	bool "HW reset support for eMMC"
+	phases ppl spl
 	depends on PWRSEQ && DM_GPIO
 	help
 	  This select Hardware reset support aka pwrseq-emmc for eMMC
 	  devices.
 
-config SPL_MMC_PWRSEQ
-	bool "HW reset support for eMMC in SPL"
-	depends on SPL_PWRSEQ && SPL_DM_GPIO
-	default y if MMC_PWRSEQ
-	help
-	  This select Hardware reset support aka pwrseq-emmc for eMMC
-	  devices in SPL.
+config MMC_PWRSEQ
+	phases spl
+	default y if PPL_MMC_PWRSEQ
 
 config MMC_BROKEN_CD
 	bool "Poll for broken card detection case"
@@ -151,15 +148,7 @@ config SUPPORT_EMMC_BOOT
 
 config MMC_IO_VOLTAGE
 	bool "Support IO voltage configuration"
-	help
-	  IO voltage configuration allows selecting the voltage level of the IO
-	  lines (not the level of main supply). This is required for UHS
-	  support. For eMMC this not mandatory, but not enabling this option may
-	  prevent the driver of using the faster modes.
-
-config SPL_MMC_IO_VOLTAGE
-	bool "Support IO voltage configuration in SPL"
-	depends on SPL_MMC
+	phases ppl spl
 	help
 	  IO voltage configuration allows selecting the voltage level of the IO
 	  lines (not the level of main supply). This is required for UHS
@@ -182,43 +171,23 @@ config MMC_UHS_SUPPORT
 
 config MMC_HS400_ES_SUPPORT
 	bool "enable HS400 Enhanced Strobe support"
-	help
-	  The HS400 Enhanced Strobe mode is support by some eMMC. The bus
-	  frequency is up to 200MHz. This mode does not tune the IO.
-
-config SPL_MMC_HS400_ES_SUPPORT
-	bool "enable HS400 Enhanced Strobe support in SPL"
-	depends on SPL_MMC
+	phases ppl spl
 	help
 	  The HS400 Enhanced Strobe mode is support by some eMMC. The bus
 	  frequency is up to 200MHz. This mode does not tune the IO.
 
 config MMC_HS400_SUPPORT
 	bool "enable HS400 support"
+	phases ppl spl
 	select MMC_HS200_SUPPORT
-	help
-	  The HS400 mode is support by some eMMC. The bus frequency is up to
-	  200MHz. This mode requires tuning the IO.
-
-config SPL_MMC_HS400_SUPPORT
-	bool "enable HS400 support in SPL"
-	depends on SPL_MMC
-	select SPL_MMC_HS200_SUPPORT
 	help
 	  The HS400 mode is support by some eMMC. The bus frequency is up to
 	  200MHz. This mode requires tuning the IO.
 
 config MMC_HS200_SUPPORT
 	bool "enable HS200 support"
+	phases ppl spl
 	select MMC_SUPPORTS_TUNING
-	help
-	  The HS200 mode is support by some eMMC. The bus frequency is up to
-	  200MHz. This mode requires tuning the IO.
-
-config SPL_MMC_HS200_SUPPORT
-	bool "enable HS200 support in SPL"
-	depends on SPL_MMC
-	select SPL_MMC_SUPPORTS_TUNING
 	help
 	  The HS200 mode is support by some eMMC. The bus frequency is up to
 	  200MHz. This mode requires tuning the IO.
