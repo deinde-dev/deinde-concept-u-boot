@@ -10,7 +10,18 @@ menu "Remote Processor drivers"
 # All users should depend on DM
 config REMOTEPROC
 	bool "Support for Remote Processor subsystem"
+	phases ppl spl
+	help
+	  Enable support for remote processors. In SPL this allows
+	  remote-processor firmware to be loaded.
+
+config REMOTEPROC
+	phases ppl
 	depends on DM
+
+config REMOTEPROC
+	phases spl
+	default y if (CPU_V7R && ARCH_K3)
 
 # Please keep the configuration alphabetically sorted.
 
