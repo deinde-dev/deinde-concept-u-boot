@@ -107,24 +107,24 @@ config ROCKCHIP_OTP
 
 config ROCKCHIP_IODOMAIN
 	bool "Rockchip IO-domain driver support"
+	phases ppl spl
 	depends on DM_REGULATOR && ARCH_ROCKCHIP
-	default y if ROCKCHIP_PX30
-	default y if ROCKCHIP_RK3308
-	default y if ROCKCHIP_RK3328
-	default y if ROCKCHIP_RK3399
-	default y if ROCKCHIP_RK3568
 	help
 	  Enable support for IO-domains in Rockchip SoCs. It is necessary
 	  for the IO-domain setting of the SoC to match the voltage supplied
 	  by the regulators.
 
-config SPL_ROCKCHIP_IODOMAIN
-	bool "Rockchip IO-domain driver support in SPL"
-	depends on SPL_MISC && SPL_DM_REGULATOR && ARCH_ROCKCHIP
-	help
-	  Enable support for IO-domains in Rockchip SoCs in SPL. It is necessary
-	  for the IO-domain setting of the SoC to match the voltage supplied
-	  by the regulators.
+config ROCKCHIP_IODOMAIN
+	phases spl
+	depends on MISC
+
+config ROCKCHIP_IODOMAIN
+	phases ppl
+	default y if ROCKCHIP_PX30
+	default y if ROCKCHIP_RK3308
+	default y if ROCKCHIP_RK3328
+	default y if ROCKCHIP_RK3399
+	default y if ROCKCHIP_RK3568
 
 config SIFIVE_OTP
 	bool "SiFive eMemory OTP driver"
@@ -255,12 +255,21 @@ config LS2_SFP
 
 config MXC_OCOTP
 	bool "Enable MXC OCOTP Driver"
-	depends on ARCH_IMX8M || ARCH_MX6 || ARCH_MX7 || ARCH_MX7ULP || ARCH_VF610
+	phases ppl spl
 	default y
 	help
 	  If you say Y here, you will get support for the One Time
 	  Programmable memory pages that are stored on the some
 	  Freescale i.MX processors.
+
+config MXC_OCOTP
+	phases ppl
+	depends on ARCH_IMX8M || ARCH_MX6 || ARCH_MX7 || ARCH_MX7ULP || ARCH_VF610
+
+config MXC_OCOTP
+	phases spl
+	depends on SPL_DRIVERS_MISC
+	depends on (ARCH_IMX8M || ARCH_MX6 || ARCH_MX7 || ARCH_MX7ULP || ARCH_VF610)
 
 config MXS_OCOTP
 	bool "Enable MXS OCOTP Driver"
@@ -276,15 +285,6 @@ config NPCM_HOST
 	select REGMAP
 	help
 	  Enable NPCM BMC espi or LPC support for Host reading and writing.
-
-config SPL_MXC_OCOTP
-	bool "Enable MXC OCOTP driver in SPL"
-	depends on SPL_DRIVERS_MISC && (ARCH_IMX8M || ARCH_MX6 || ARCH_MX7 || ARCH_MX7ULP || ARCH_VF610)
-	default y
-	help
-	  If you say Y here, you will get support for the One Time
-	  Programmable memory pages, that are stored on some
-	  Freescale i.MX processors, in SPL.
 
 config NPCM_OTP
 	bool "Nnvoton NPCM BMC On-Chip OTP Memory Support"
@@ -311,7 +311,7 @@ config NUVOTON_NCT6102D
 
 config P2SB
 	bool "Intel Primary to Sideband Bridge"
-	depends on X86 || SANDBOX
+	phases ppl spl tpl
 	help
 	  This enables support for the Intel Primary to Sideband Bridge,
 	  abbreviated to P2SB. The P2SB is used to access various peripherals
@@ -322,43 +322,32 @@ config P2SB
 	  Peripheral Channel Register? (PCR) API is provided to access those
 	  devices - see pcr_readl(), etc.
 
-config SPL_P2SB
-	bool "Intel Primary to Sideband Bridge in SPL"
-	depends on SPL_MISC && (X86 || SANDBOX)
-	help
-	  The Primary to Sideband Bridge is used to access various peripherals
-	  through memory-mapped I/O in a large chunk of PCI space. The space is
-	  segmented into different channels and peripherals are accessed by
-	  device-specific means within those channels. Devices should be added
-	  in the device tree as subnodes of the p2sb.
+config P2SB
+	phases ppl
+	depends on X86 || SANDBOX
 
-config TPL_P2SB
-	bool "Intel Primary to Sideband Bridge in TPL"
-	depends on TPL_MISC && (X86 || SANDBOX)
-	help
-	  The Primary to Sideband Bridge is used to access various peripherals
-	  through memory-mapped I/O in a large chunk of PCI space. The space is
-	  segmented into different channels and peripherals are accessed by
-	  device-specific means within those channels. Devices should be added
-	  in the device tree as subnodes of the p2sb.
+config P2SB
+	phases spl tpl
+	depends on MISC
+	depends on (X86 || SANDBOX)
 
 config PWRSEQ
 	bool "Enable power-sequencing drivers"
-	depends on DM
+	phases ppl spl
 	help
 	  Power-sequencing drivers provide support for controlling power for
 	  devices. They are typically referenced by a phandle from another
 	  device. When the device is started up, its power sequence can be
 	  initiated.
 
-config SPL_PWRSEQ
-	bool "Enable power-sequencing drivers for SPL"
-	depends on SPL_MISC && PWRSEQ
-	help
-	  Power-sequencing drivers provide support for controlling power for
-	  devices. They are typically referenced by a phandle from another
-	  device. When the device is started up, its power sequence can be
-	  initiated.
+config PWRSEQ
+	phases ppl
+	depends on DM
+
+config PWRSEQ
+	phases spl
+	depends on MISC
+	depends on PPL_PWRSEQ
 
 config STM32MP_FUSE
 	bool "Enable STM32MP fuse wrapper providing the fuse API"
@@ -546,6 +535,7 @@ config MPC83XX_SERDES
 
 config FS_LOADER
 	bool "Enable loader driver for file system"
+	phases ppl spl
 	help
 	  This is file system generic loader which can be used to load
 	  the file image from the storage into target such as memory.
@@ -553,16 +543,9 @@ config FS_LOADER
 	  The consumer driver would then use this loader to program whatever,
 	  ie. the FPGA device.
 
-config SPL_FS_LOADER
-	bool "Enable loader driver for file system in SPL"
-	depends on SPL
-	select SPL_FS_LEGACY
-	help
-	  This is file system generic loader which can be used to load
-	  the file image from the storage into target such as memory.
-
-	  The consumer driver would then use this loader to program whatever,
-	  ie. the FPGA device.
+config FS_LOADER
+	phases spl
+	select FS_LEGACY
 
 config GDSYS_SOC
 	bool "Enable gdsys SOC driver"
