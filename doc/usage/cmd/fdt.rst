@@ -404,3 +404,5 @@ See also
 * :doc:`bdinfo<bdinfo>` for the address of the control FDT, among the rest of
   the board's data
 * :doc:`cp<cp>` for copying a device tree to memory which can be written to
+* :doc:`adtimg<adtimg>` for finding a device tree in an Android DTB/DTBO
+  image, so that its address can be set here

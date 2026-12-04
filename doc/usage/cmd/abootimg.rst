@@ -150,6 +150,8 @@ See also
 
 * :doc:`bootm<bootm>` for booting an Android boot image once its pieces have
   been found
+* :doc:`adtimg<adtimg>` for an Android DTB/DTBO image, which holds a table of
+  DT blobs rather than a boot image
 * :doc:`fdt<fdt>` for working with a DT blob from the DTB area
 * :doc:`bcb<bcb>` for the Bootloader Control Block, which says what to boot
   and which A/B slot to take it from
