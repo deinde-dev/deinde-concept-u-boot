@@ -7,6 +7,7 @@ obj-$(CONFIG_BOOTSTD) += bootdev.o bootstd_common.o bootflow.o bootmeth.o
 obj-$(CONFIG_CMD_BOOTSTD) += bootstd.o
 obj-$(CONFIG_BOOTMETH_BLS) += bls_parse.o
 obj-$(CONFIG_CMDLINE) += pxe.o
+obj-$(CONFIG_AVB_VERIFY) += avb.o
 obj-$(CONFIG_FIT) += image.o
 obj-$(CONFIG_FIT_PRINT) += fit_print.o
 obj-$(CONFIG_BLK_LUKS) += luks.o
