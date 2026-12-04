@@ -118,4 +118,5 @@ See also
   on the command line
 * :doc:`crc32<crc32>` for a checksum, where a digest is not needed
 * :doc:`md5sum<md5sum>` for MD5, which takes the same three forms of argument
+* :doc:`sha1sum<sha1sum>` for SHA1
 
