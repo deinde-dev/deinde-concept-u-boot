@@ -5,7 +5,7 @@ comment "USB Host Controller Drivers"
 
 config USB_HOST
 	bool
-	select DM_USB
+	phases ppl spl
 	help
 	  Enable access to USB (Universal Serial Bus) host devices so that
 	  SPL can load U-Boot from a connected USB peripheral, such as a USB
@@ -13,12 +13,13 @@ config USB_HOST
 	  buses, it is very flexible since many different types of storage
 	  device can be attached.
 
-config SPL_USB_HOST
-	bool "Support USB host drivers"
-	depends on SPL
-	help
-	  For detailed help see USB_HOST Kconfig symbol. This option enables
-	  the drivers in drivers/usb/host as part of an SPL build.
+config USB_HOST
+	phases spl
+	prompt "Support USB host drivers"
+
+config USB_HOST
+	phases ppl
+	select DM_USB
 
 config USB_XHCI_HCD
 	bool "xHCI HCD (USB 3.0) support"

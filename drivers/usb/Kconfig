@@ -36,7 +36,8 @@ if USB
 
 config DM_USB
 	bool
-	depends on DM && OF_CONTROL
+	phases ppl spl
+	depends on DM
 	help
 	  Enable driver model for USB. The USB interface is then implemented
 	  by the USB uclass. Multiple USB controllers of different types
@@ -48,9 +49,17 @@ config DM_USB
 	  declared with the U_BOOT_USB_DEVICE() macro and will be
 	  automatically probed when found on the bus.
 
-config SPL_DM_USB
-	bool "Enable driver model for USB host mode in SPL"
-	depends on SPL_DM && DM_USB
+config DM_USB
+	phases spl
+	prompt "Enable driver model for USB host mode in SPL"
+	depends on PPL_DM_USB
+
+config DM_USB
+	phases ppl
+	depends on OF_CONTROL
+
+config DM_USB
+	phases spl
 	default n if ARCH_MVEBU
 	default y
 

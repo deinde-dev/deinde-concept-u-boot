@@ -4,7 +4,7 @@
 
 config USB_MTU3
 	bool "MediaTek USB3 Dual Role controller"
-	depends on USB_XHCI_HCD || USB_GADGET
+	phases ppl spl
 	depends on ARCH_MEDIATEK
 	help
 	  Say Y here if your system runs on MediaTek SoCs with
@@ -12,6 +12,15 @@ config USB_MTU3
 	  mode as peripheral role or host role.
 
 	  If you don't know what this is, please say N.
+
+config USB_MTU3
+	phases ppl
+	depends on USB_XHCI_HCD || USB_GADGET
+
+config USB_MTU3
+	phases spl
+	depends on DM_USB
+	depends on USB_HOST || (DM_USB_GADGET && USB_GADGET)
 
 if USB_MTU3
 choice
@@ -42,15 +51,6 @@ config USB_MTU3_DEBUG
 	  Say Y here to enable debugging messages in the MTU3 Driver.
 
 endif
-
-config SPL_USB_MTU3
-	bool "MediaTek USB3 controller support in SPL"
-	depends on ARCH_MEDIATEK
-	depends on SPL_DM_USB
-	depends on SPL_USB_HOST || (SPL_DM_USB_GADGET && SPL_USB_GADGET)
-	help
-	  Enable the MediaTek USB3 controller in SPL. Select host or peripheral
-	  mode below.
 
 if SPL_USB_MTU3
 

@@ -15,9 +15,7 @@
 
 menuconfig USB_GADGET
 	bool "USB Gadget Support"
-	depends on DM
-	select DM_USB
-	imply CMD_BIND
+	phases ppl spl
 	help
 	  USB is a master/slave protocol, organized with one master
 	  host (such as a PC) controlling up to 127 peripheral devices.
@@ -37,12 +35,15 @@ menuconfig USB_GADGET
 	   peripheral/device side bus controller, and a "gadget driver" for
 	   your peripheral protocol.
 
-config SPL_USB_GADGET
-	bool "USB Gadget Support in SPL"
+config USB_GADGET
+	phases ppl
+	depends on DM
+	select DM_USB
+	imply CMD_BIND
+
+config USB_GADGET
+	phases spl
 	depends on SPL_FRAMEWORK
-	help
-	  Enable USB Gadget API which allows to enable USB device functions
-	  in SPL.
 
 if USB_GADGET
 
@@ -243,8 +244,8 @@ endif # USB_GADGET_DOWNLOAD
 
 config USB_ETHER
 	bool "USB Ethernet Gadget"
+	phases ppl spl
 	depends on NET
-	default y if ARCH_SUNXI && USB_MUSB_GADGET
 	help
 	  Creates an Ethernet network device through a USB peripheral
 	  controller. This will create a network interface on both the device
@@ -252,6 +253,14 @@ config USB_ETHER
 	  other nework interface.
 	  It will bind on the peripheral USB controller, ignoring the USB hosts
 	  controllers in the system.
+
+	  In SPL this allows U-Boot to be loaded over a USB-connected Ethernet
+	  link. Environment support is required, since the network stack uses a
+	  number of environment variables. See also NET and ETH.
+
+config USB_ETHER
+	phases ppl
+	default y if ARCH_SUNXI && USB_MUSB_GADGET
 
 if USB_ETHER
 
@@ -302,17 +311,6 @@ endif # USB_ETHER
 endif # USB_GADGET
 
 if SPL_USB_GADGET
-
-config SPL_USB_ETHER
-	bool "Support USB Ethernet drivers in SPL"
-	depends on SPL_NET
-	help
-	  Enable access to the USB network subsystem and associated
-	  drivers in SPL. This permits SPL to load U-Boot over a
-	  USB-connected Ethernet link (such as a USB Ethernet dongle) rather
-	  than from an onboard peripheral. Environment support is required
-	  since the network stack uses a number of environment variables.
-	  See also SPL_NET and SPL_ETH.
 
 if SPL_USB_ETHER
 
