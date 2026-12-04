@@ -571,16 +571,8 @@ config SYS_I2C_RZ_RIIC
 
 config SYS_I2C_SANDBOX
 	bool "Sandbox I2C driver"
+	phases ppl spl
 	depends on SANDBOX && DM_I2C
-	default y
-	help
-	  Enable I2C support for sandbox. This is an emulation of a real I2C
-	  bus. Devices can be attached to the bus using the device tree
-	  which specifies the driver to use.  See sandbox.dts as an example.
-
-config SPL_SYS_I2C_SANDBOX
-	bool "Sandbox I2C driver (SPL)"
-	depends on SPL && SANDBOX && DM_I2C
 	default y
 	help
 	  Enable I2C support for sandbox. This is an emulation of a real I2C

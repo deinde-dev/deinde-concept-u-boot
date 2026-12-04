@@ -266,16 +266,8 @@ config RTC_M41T62
 
 config RTC_SANDBOX
 	bool "Enable sandbox RTC driver"
+	phases ppl spl
 	depends on SANDBOX && DM_RTC
-	default y
-	help
-	  Enable the sandbox RTC driver. This driver connects to the RTC
-	  emulator and is used to test the RTC uclasses and associated code,
-	  as well as the I2C subsystem.
-
-config SPL_RTC_SANDBOX
-	bool "Enable sandbox RTC driver (SPL)"
-	depends on SANDBOX && SPL_DM_RTC
 	default y
 	help
 	  Enable the sandbox RTC driver. This driver connects to the RTC
