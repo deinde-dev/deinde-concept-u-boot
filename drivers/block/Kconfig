@@ -56,13 +56,17 @@ config VPL_BLK
 
 config BLOCK_CACHE
 	bool "Use block device cache"
+	phases ppl spl tpl
 	depends on BLK
-	default y
 	help
 	  This option enables a disk-block cache for all block devices.
 	  This is most useful when accessing filesystems under U-Boot since
 	  it will prevent repeated reads from directory structures and other
 	  filesystem data structures.
+
+config BLOCK_CACHE
+	phases ppl
+	default y
 
 config BLKMAP
 	bool "Composable virtual block devices (blkmap)"
@@ -81,18 +85,6 @@ config BLKMAP
             access filesystems that aren't stored at an exact partition
             boundary. A common example is a filesystem image embedded in an FIT
             image.
-
-config SPL_BLOCK_CACHE
-	bool "Use block device cache in SPL"
-	depends on SPL_BLK
-	help
-	  This option enables the disk-block cache in SPL
-
-config TPL_BLOCK_CACHE
-	bool "Use block device cache in TPL"
-	depends on TPL_BLK
-	help
-	  This option enables the disk-block cache in TPL
 
 config EFI_MEDIA
 	bool "Support EFI media drivers"
