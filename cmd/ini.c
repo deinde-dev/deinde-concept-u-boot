@@ -13,6 +13,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/ctype.h>
 #include <linux/string.h>
@@ -232,6 +233,7 @@ static int do_ini(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	const char *addr_str, *size_str;
 	char *file_address;
 	size_t file_size;
+	int ret;
 
 	if (argc == 1)
 		return CMD_RET_USAGE;
@@ -245,10 +247,13 @@ static int do_ini(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return CMD_RET_USAGE;
 	}
 
-	file_address = (char *)hextoul(addr_str, NULL);
 	file_size = (size_t)hextoul(size_str, NULL);
+	file_address = map_sysmem(hextoul(addr_str, NULL), file_size);
 
-	return ini_parse(file_address, file_size, ini_handler, (void *)section);
+	ret = ini_parse(file_address, file_size, ini_handler, (void *)section);
+	unmap_sysmem(file_address);
+
+	return ret;
 }
 
 U_BOOT_CMD(
