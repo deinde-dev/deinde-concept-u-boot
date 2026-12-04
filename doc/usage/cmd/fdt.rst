@@ -406,3 +406,5 @@ See also
 * :doc:`cp<cp>` for copying a device tree to memory which can be written to
 * :doc:`adtimg<adtimg>` for finding a device tree in an Android DTB/DTBO
   image, so that its address can be set here
+* :doc:`kaslrseed<kaslrseed>` for replacing the random seed which
+  *fdt chosen* adds to the working FDT

@@ -128,6 +128,7 @@ obj-$(CONFIG_CMD_IMI) += iminfo.o
 endif
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_XIMG) += imxtract.o
+obj-$(CONFIG_CMD_KASLRSEED) += kaslrseed.o
 endif
 obj-$(CONFIG_CMD_LICENSE) += license.o
 ifdef CONFIG_CONSOLE_RECORD

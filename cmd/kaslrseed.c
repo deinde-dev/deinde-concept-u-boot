@@ -8,35 +8,40 @@
 
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <malloc.h>
 #include <rng.h>
 #include <fdt_support.h>
 
-static int do_kaslr_seed(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+/* shown when no working FDT has been set, as it is too long to write inline */
+#define NO_FDT_MSG \
+	"No FDT memory address configured. Please configure\n" \
+	"the FDT address via \"fdt addr <address>\" command.\n" \
+	"Aborting!\n"
+
+static int do_kaslr_seed(struct getopt_state *gs)
 {
-	int err = CMD_RET_SUCCESS;
+	int ret;
 
 	printf("Notice: a /chosen/kaslr-seed is automatically added to the device-tree when booted via booti/bootm/bootz therefore using this command is likely no longer needed\n");
 
-	if (!working_fdt) {
-		printf("No FDT memory address configured. Please configure\n"
-		       "the FDT address via \"fdt addr <address>\" command.\n"
-		       "Aborting!\n");
-		err = CMD_RET_FAILURE;
-	} else {
-		if (fdt_kaslrseed(working_fdt, true) < 0)
-			err = CMD_RET_FAILURE;
-	}
+	if (!working_fdt)
+		return cmd_fail(0, NO_FDT_MSG);
 
-	return cmd_process_error(cmdtp, err);
+	ret = fdt_kaslrseed(working_fdt, true);
+	if (ret < 0)
+		return cmd_fail(ret, "Cannot set the kaslr-seed (err=%d)\n",
+				ret);
+
+	return 0;
 }
 
 U_BOOT_LONGHELP(kaslrseed,
 	"\n"
 	"  - append random bytes to chosen kaslr-seed node\n");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	kaslrseed, 1, 0, do_kaslr_seed,
 	"feed bytes from the hardware random number generator to the kaslr-seed",
 	kaslrseed_help_text
