@@ -112267,3 +112267,56 @@ The branch is ready to push and hasn't been merged anywhere.
 
 ---
 
+## 2026-12-04: us/next
+
+Branch: cherry-8a66c840a8c2
+
+Commits:
+- 8a66c840a8c2 board: ti: am43xx: Remove am4372-generic devicetree
+- a16548aa8b1b arm: dts: am43xx: Add missing board u-boot.dtsi files
+- 331667d0bffc arm: dts: am4372-u-boot.dtsi: Add tick-timer
+- 05ac4af4407d configs: am43xx: Enable PHANDLE_CHECK_SEQ
+- 60e149f4b31b board: ti: am43xx: Use aliases for USB controllers
+- a9d68c9c07cb configs: am43xx: Switch to upstream devicetree
+- 7b5abcb00f7a arm: dts: am43xx: Remove local devicetrees for migrated boards
+- e82ab63cb18f Merge patch series "arm: dts: am43xx: Switch to OF_UPSTREAM"
+
+### Conversation log
+The first two picks applied cleanly and the sandbox build passes. Building the second one now, then I'll continue with the rest.
+
+Simple conflict: keep the target's IS_ENABLED() form with the new alias.
+
+Conflicts are just adjacent context (the target has CONFIG_SPL_MAX_SIZE lines); keep both.
+
+The target accepts SPL_-prefixed lines in defconfigs (am335x_evm.config already uses CONFIG_SPL_POWER_LEGACY=y), so these are fine. Building:
+
+The merge's first-parent diff re-applies the whole series, which is already present. Resolve by keeping HEAD's version and check that nothing else is staged:
+
+Sandbox doesn't build any of this code, so I'll also try a couple of the affected boards:
+
+All 8 commits are on branch `cherry-8a66c840a8c2` (based on ci/master), and the sandbox build passes with no warnings or errors. The branch is ready to push.
+
+```
+caf00ec1b7c5 Merge patch series "arm: dts: am43xx: Switch to OF_UPSTREAM"  (empty)
+88539740f674 arm: dts: am43xx: Remove local devicetrees for migrated boards
+9dfaa265f5f8 configs: am43xx: Switch to upstream devicetree
+ad4475537cc0 board: ti: am43xx: Use aliases for USB controllers
+1fc8092879c8 configs: am43xx: Enable PHANDLE_CHECK_SEQ
+771dcfee640e arm: dts: am4372-u-boot.dtsi: Add tick-timer
+7e532ca50fb4 arm: dts: am43xx: Add missing board u-boot.dtsi files
+8c64f316f1b0 board: ti: am43xx: Remove am4372-generic devicetree
+```
+
+**Builds:** sandbox passed after every pick and again at the end. Sandbox doesn't build any of this code, so I also built am43xx_evm, cm_t43 and am43xx_evm_qspiboot on the final branch, and all three are clean.
+
+**Fix-ups** (each has a one-line note at the end of its commit message):
+- **"Use aliases for USB controllers":** there was a conflict in `board/ti/am43xx/board.c`. I kept this tree's `IS_ENABLED(CONFIG_DM_USB) && IS_ENABLED(CONFIG_OF_CONTROL)` line and took the new `device_okay("usb0")` / `"usb1"` calls.
+- **"Switch to upstream devicetree":** five defconfigs conflicted (am43xx_evm, am43xx_evm_rtconly, am43xx_evm_usbhost_boot, am43xx_hs_evm, cm_t43). The only clash was that this tree has a `CONFIG_SPL_MAX_SIZE` line where upstream adds `CONFIG_SPL_OPTIMIZE_INLINING=y`, so I kept both lines.
+- **Merge commit:** with `-m 1` it tried to apply the whole series again and conflicted, because those changes were already in place. I kept HEAD's files and committed it as an empty commit with the original merge message.
+
+**split-check:** it changed nothing in any commit. The series adds some SPL_ options that have no separate Kconfig entry here (such as `CONFIG_SPL_POWER_LEGACY` and `CONFIG_SPL_SIMPLE_PM_BUS`). I left them as they are, because existing defconfigs here already use that form (e.g. `am335x_evm.config`) and the board builds accept them.
+
+**Deltas:** every commit's file list and line counts match the original exactly, so none are concerning.
+
+---
+
