@@ -720,17 +720,6 @@ config SPL_FS_LOAD_ARGS_NAME
 	  Filename to read to load for the OS kernel argument parameters from
 	  the filesystem.
 
-config SPL_FPGA
-	bool "Support FPGAs"
-	help
-	  Enable support for FPGAs in SPL. Field-programmable Gate Arrays
-	  provide software-configurable hardware which is typically used to
-	  implement peripherals (such as UARTs, LCD displays, MMC) or
-	  accelerate custom processing functions, such as image processing
-	  or machine learning. Sometimes it is useful to program the FPGA
-	  as early as possible during boot, and this option can enable that
-	  within SPL.
-
 config SPL_GPIO
 	bool "Support GPIO in SPL"
 	help
