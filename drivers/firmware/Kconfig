@@ -1,9 +1,10 @@
 config FIRMWARE
 	bool "Enable Firmware driver support"
+	phases ppl spl
 
-config SPL_FIRMWARE
-	bool "Enable Firmware driver support in SPL"
-	depends on FIRMWARE && SPL
+config FIRMWARE
+	phases spl
+	depends on PPL_FIRMWARE
 
 config ARM_PSCI_FW
 	bool
