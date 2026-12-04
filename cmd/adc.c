@@ -40,10 +40,8 @@ static int do_adc_info(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	ret = uclass_get_device_by_name(UCLASS_ADC, argv[1], &dev);
-	if (ret) {
-		printf("Unknown ADC device %s\n", argv[1]);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Unknown ADC device %s\n", argv[1]);
 
 	printf("ADC Device '%s' :\n", argv[1]);
 
@@ -83,11 +81,10 @@ static int do_adc_single(struct getopt_state *gs)
 
 	ret = adc_channel_single_shot(argv[1], simple_strtol(argv[2], NULL, 0),
 				      &data);
-	if (ret) {
-		printf("Error getting single shot for device %s channel %s (ret=%d)\n",
-		       argv[1], argv[2], ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret,
+				"Error getting single shot for device %s channel %s (ret=%d)\n",
+				argv[1], argv[2], ret);
 
 	ret = uclass_get_device_by_name(UCLASS_ADC, argv[1], &dev);
 	if (!ret && !adc_raw_to_uV(dev, data, &uV)) {
