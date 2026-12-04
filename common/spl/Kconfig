@@ -657,14 +657,6 @@ config SPL_CRYPTO
 	  this option to build the drivers in drivers/crypto as part of an
 	  SPL build.
 
-config SPL_DMA
-	bool "Support DMA drivers"
-	help
-	  Enable DMA (direct-memory-access) drivers in SPL. These drivers
-	  can be used to handle memory-to-peripheral data transfer without
-	  the CPU moving the data. Enable this option to build the drivers
-	  in drivers/dma as part of an SPL build.
-
 config SPL_DRIVERS_MISC
 	bool "Support misc drivers"
 	help
