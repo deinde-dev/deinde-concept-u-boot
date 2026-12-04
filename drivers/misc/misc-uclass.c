@@ -19,7 +19,7 @@ int misc_read(struct udevice *dev, int offset, void *buf, int size)
 {
 	const struct misc_ops *ops = device_get_ops(dev);
 
-	if (!ops->read)
+	if (!ops || !ops->read)
 		return -ENOSYS;
 
 	return ops->read(dev, offset, buf, size);
@@ -29,7 +29,7 @@ int misc_write(struct udevice *dev, int offset, const void *buf, int size)
 {
 	const struct misc_ops *ops = device_get_ops(dev);
 
-	if (!ops->write)
+	if (!ops || !ops->write)
 		return -ENOSYS;
 
 	return ops->write(dev, offset, buf, size);
@@ -39,7 +39,7 @@ int misc_ioctl(struct udevice *dev, unsigned long request, void *buf)
 {
 	const struct misc_ops *ops = device_get_ops(dev);
 
-	if (!ops->ioctl)
+	if (!ops || !ops->ioctl)
 		return -ENOSYS;
 
 	return ops->ioctl(dev, request, buf);
@@ -50,7 +50,7 @@ int misc_call(struct udevice *dev, int msgid, void *tx_msg, int tx_size,
 {
 	const struct misc_ops *ops = device_get_ops(dev);
 
-	if (!ops->call)
+	if (!ops || !ops->call)
 		return -ENOSYS;
 
 	return ops->call(dev, msgid, tx_msg, tx_size, rx_msg, rx_size);
@@ -60,7 +60,7 @@ int misc_set_enabled(struct udevice *dev, bool val)
 {
 	const struct misc_ops *ops = device_get_ops(dev);
 
-	if (!ops->set_enabled)
+	if (!ops || !ops->set_enabled)
 		return -ENOSYS;
 
 	return ops->set_enabled(dev, val);
