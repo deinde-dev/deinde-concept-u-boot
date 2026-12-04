@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <vsprintf.h>
 #include <image-android-dt.h>
 
@@ -18,18 +19,17 @@
  */
 static ulong working_img;
 
-static int do_adtimg_addr(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_adtimg_addr(struct getopt_state *gs)
 {
 	char *endp;
 	ulong hdr_addr;
 
-	if (argc != 2)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	hdr_addr = hextoul(argv[1], &endp);
+	hdr_addr = hextoul(gs->argv[1], &endp);
 	if (*endp != '\0') {
-		printf("Error: Wrong image address '%s'\n", argv[1]);
+		printf("Error: Wrong image address '%s'\n", gs->argv[1]);
 		return CMD_RET_FAILURE;
 	}
 
@@ -57,10 +57,9 @@ static int adtimg_check_working_img(void)
 	return CMD_RET_SUCCESS;
 }
 
-static int do_adtimg_dump(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_adtimg_dump(struct getopt_state *gs)
 {
-	if (argc != 1)
+	if (gs->argc != 1)
 		return CMD_RET_USAGE;
 
 	if (adtimg_check_working_img() != CMD_RET_SUCCESS)
@@ -182,9 +181,11 @@ static int adtimg_get_dt(int argc, char *const argv[])
 	return CMD_RET_FAILURE;
 }
 
-static int do_adtimg_get(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_adtimg_get(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
+
 	if (argc < 2) {
 		printf("Error: No arguments passed to '%s'\n", argv[0]);
 		return CMD_RET_FAILURE;
@@ -205,31 +206,21 @@ static int do_adtimg_get(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_adtimg_sub[] = {
-	U_BOOT_CMD_MKENT(addr, CONFIG_SYS_MAXARGS, 1, do_adtimg_addr, "", ""),
-	U_BOOT_CMD_MKENT(dump, CONFIG_SYS_MAXARGS, 1, do_adtimg_dump, "", ""),
-	U_BOOT_CMD_MKENT(get, CONFIG_SYS_MAXARGS, 1, do_adtimg_get, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(addr, CONFIG_SYS_MAXARGS, 1, do_adtimg_addr,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, CONFIG_SYS_MAXARGS, 1, do_adtimg_dump,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(get, CONFIG_SYS_MAXARGS, 1, do_adtimg_get,
+				"", ""),
 };
 
-static int do_adtimg(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_adtimg(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	cp = find_cmd_tbl(argv[1], cmd_adtimg_sub, ARRAY_SIZE(cmd_adtimg_sub));
-
-	/* Strip off leading 'adtimg' command argument */
-	argc--;
-	argv++;
-
-	if (!cp || argc > cp->maxargs)
-		return CMD_RET_USAGE;
-	if (flag == CMD_FLAG_REPEAT && !cmd_is_repeatable(cp))
-		return CMD_RET_SUCCESS;
-
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_adtimg_sub,
+				   ARRAY_SIZE(cmd_adtimg_sub));
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	adtimg, CONFIG_SYS_MAXARGS, 0, do_adtimg,
 	"manipulate dtb/dtbo Android image",
 	"addr <addr> - Set image location to <addr>\n"

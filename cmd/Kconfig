@@ -618,6 +618,7 @@ config CMD_BOOTMENU
 
 config CMD_ADTIMG
 	bool "adtimg"
+	select GETOPT
 	help
 	  Android DTB/DTBO image manipulation commands. Read dtb/dtbo files from
 	  image into RAM, dump image structure information, etc. Those dtb/dtbo

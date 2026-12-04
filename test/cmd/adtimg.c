@@ -208,6 +208,15 @@ static int cmd_test_adtimg_usage(struct unit_test_state *uts)
 		"adtimg addr",
 		"adtimg addr 100 200",
 		"adtimg dump extra",
+
+		/*
+		 * an argument starting with '-' is refused by the command
+		 * framework, since neither the command nor any of its
+		 * sub-commands takes an option there
+		 */
+		"adtimg -i",
+		"adtimg addr -5",
+		"adtimg get --index=0",
 	};
 	int i;
 
