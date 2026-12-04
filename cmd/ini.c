@@ -13,6 +13,8 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/ctype.h>
 #include <linux/string.h>
@@ -89,10 +91,9 @@ static char *memgets(char *str, int num, char **mem, size_t *memsize)
 		end = *mem + *memsize;
 		newline = 0;
 	}
-	len = min((int)(end - *mem) + newline, num);
+	len = min((int)(end - *mem) + newline, num - 1);
 	memcpy(str, *mem, len);
-	if (len < num)
-		str[len] = '\0';
+	str[len] = '\0';
 
 	/* prepare the mem vars for the next call */
 	*memsize -= (end - *mem) + newline;
@@ -226,32 +227,36 @@ static int ini_handler(void *user, char *section, char *name, char *value)
 	return 1;
 }
 
-static int do_ini(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_ini(struct getopt_state *gs)
 {
 	const char *section;
 	const char *addr_str, *size_str;
 	char *file_address;
 	size_t file_size;
+	int ret;
 
-	if (argc == 1)
+	if (gs->argc == 1)
 		return CMD_RET_USAGE;
 
-	section = argv[1];
-	addr_str = argc < 3 ? env_get("loadaddr") : argv[2];
-	size_str = argc < 4 ? env_get("filesize") : argv[3];
+	section = gs->argv[1];
+	addr_str = gs->argc < 3 ? env_get("loadaddr") : gs->argv[2];
+	size_str = gs->argc < 4 ? env_get("filesize") : gs->argv[3];
 
 	if (!addr_str || !size_str) {
-		printf("ini: loadaddr/filesize not set\n");
+		cmd_err("ini: loadaddr/filesize not set\n");
 		return CMD_RET_USAGE;
 	}
 
-	file_address = (char *)hextoul(addr_str, NULL);
 	file_size = (size_t)hextoul(size_str, NULL);
+	file_address = map_sysmem(hextoul(addr_str, NULL), file_size);
 
-	return ini_parse(file_address, file_size, ini_handler, (void *)section);
+	ret = ini_parse(file_address, file_size, ini_handler, (void *)section);
+	unmap_sysmem(file_address);
+
+	return ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	ini, 4, 0, do_ini,
 	"parse an ini file in memory and merge the specified section into the env",
 	"section [[file-address] file-size]"

@@ -156,3 +156,4 @@ See also
 * :doc:`bmp<bmp>` for showing a BMP image once it has been loaded
 * :doc:`fpga<fpga>` for configuring an FPGA from a bitstream read in this way
 * :doc:`host<host>` for the sandbox form which reads from the host filesystem
+* :doc:`ini<ini>` for importing settings from an INI file loaded this way

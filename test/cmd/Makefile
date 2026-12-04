@@ -119,6 +119,7 @@ ifdef CONFIG_BLKMAP
 obj-$(CONFIG_CMD_GPT) += gpt.o
 endif
 obj-$(CONFIG_CMD_IDE) += diskboot.o ide.o
+obj-$(CONFIG_CMD_INI) += ini.o
 endif
 ifdef CONFIG_LEGACY_IMAGE_FORMAT
 obj-$(CONFIG_CMD_IMI) += iminfo.o
@@ -277,6 +278,7 @@ endif
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_SLEEP) += sleep.o
 obj-$(CONFIG_CMD_SOURCE) += source.o
+obj-$(CONFIG_CMD_STRINGS) += strings.o
 obj-$(CONFIG_CMD_CPU) += subcmd.o
 obj-$(CONFIG_CMD_SYSBOOT) += sysboot.o
 endif

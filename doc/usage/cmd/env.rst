@@ -454,3 +454,7 @@ See also
 * :doc:`run<run>` for *env run*, which runs the commands held in a variable
 * :doc:`setexpr<setexpr>` for setting a variable to the result of an
   expression
+* :doc:`strings<strings>` for showing the strings which *env export -b*
+  writes to memory
+* :doc:`ini<ini>` for importing a group of variables from an INI file in
+  memory
