@@ -170,11 +170,6 @@ config TPL_DRIVERS_MISC
 	  option to build the drivers in drivers/misc as part of an TPL
 	  build, for those that support building in TPL (not all drivers do).
 
-config TPL_ENV_SUPPORT
-	bool "Support an environment"
-	help
-	  Enable environment support in TPL. See SPL_ENV_SUPPORT for details.
-
 config TPL_GPIO
 	bool "Support GPIO in TPL"
 	help

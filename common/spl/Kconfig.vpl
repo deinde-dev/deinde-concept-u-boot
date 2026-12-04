@@ -92,14 +92,6 @@ config VPL_DRIVERS_MISC
 	  option to build the drivers in drivers/misc as part of a VPL
 	  build, for those that support building in VPL (not all drivers do).
 
-config VPL_ENV_SUPPORT
-	bool "Support an environment"
-	help
-	  Enable environment support in VPL. The U-Boot environment provides
-	  a number of settings (essentially name/value pairs) which can
-	  control many aspects of U-Boot's operation. Enabling this option will
-	  make env_get() and env_set() available in VSPL.
-
 config VPL_GPIO
 	bool "Support GPIO in VPL"
 	default y if SPL_GPIO

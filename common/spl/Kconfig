@@ -689,32 +689,6 @@ config SPL_DRIVERS_MISC
 	  option to build the drivers in drivers/misc as part of an SPL
 	  build, for those that support building in SPL (not all drivers do).
 
-config SPL_ENV_SUPPORT
-	bool "Support an environment"
-	help
-	  Enable environment support in SPL. The U-Boot environment provides
-	  a number of settings (essentially name/value pairs) which can
-	  control many aspects of U-Boot's operation. Normally this is not
-	  needed in SPL as it has a much simpler task with less
-	  configuration. But some boards use this to support 'Falcon' boot
-	  on EXT2 and FAT, where SPL boots directly into Linux without
-	  starting U-Boot first. Enabling this option will make env_get()
-	  and env_set() available in SPL.
-
-config SPL_SAVEENV
-	bool "Support save environment"
-	depends on SPL_ENV_SUPPORT
-	select SPL_MMC_WRITE if SPL_ENV_IS_IN_MMC
-	help
-	  Enable save environment support in SPL after setenv. By default
-	  the saveenv option is not provided in SPL, but some boards need
-	  this support in 'Falcon' boot, where SPL need to boot from
-	  different images based on environment variable set by OS. For
-	  example OS may set "reboot_image" environment variable to
-	  "recovery" inorder to boot recovery image by SPL. The SPL read
-	  "reboot_image" and act accordingly and change the reboot_image
-	  to default mode using setenv and save the environment.
-
 config SPL_ETH
 	bool "Support Ethernet"
 	depends on SPL_ENV_SUPPORT
