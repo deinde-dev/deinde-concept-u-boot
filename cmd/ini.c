@@ -90,10 +90,9 @@ static char *memgets(char *str, int num, char **mem, size_t *memsize)
 		end = *mem + *memsize;
 		newline = 0;
 	}
-	len = min((int)(end - *mem) + newline, num);
+	len = min((int)(end - *mem) + newline, num - 1);
 	memcpy(str, *mem, len);
-	if (len < num)
-		str[len] = '\0';
+	str[len] = '\0';
 
 	/* prepare the mem vars for the next call */
 	*memsize -= (end - *mem) + newline;
