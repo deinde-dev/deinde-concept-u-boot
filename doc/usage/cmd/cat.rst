@@ -95,3 +95,4 @@ See also
 * :doc:`ls<ls>` for listing the files which can be printed
 * :doc:`size<size>` for the size of a file without reading it
 * :doc:`mount<mount>` for making a filesystem available to the VFS form
+* :doc:`strings<strings>` for showing the text in memory rather than in a file

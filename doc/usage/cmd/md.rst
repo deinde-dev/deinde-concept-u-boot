@@ -137,3 +137,4 @@ See also
 * :doc:`bloblist<bloblist>` for the addresses of the blobs passed through from
   an earlier phase of the boot, which md then shows
 * :doc:`md5sum<md5sum>` for the MD5 digest of a region of memory
+* :doc:`strings<strings>` for showing the text in memory without the hex
