@@ -395,6 +395,7 @@ config CMD_SBI
 
 config CMD_SM3SUM
 	bool "sm3sum"
+	select GETOPT
 	select SM3
 	select HASH
 	help

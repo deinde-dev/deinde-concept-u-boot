@@ -118,14 +118,15 @@ Configuration
 
 Enable the sm3sum command via Kconfig option ``CONFIG_CMD_SM3SUM``.
 The ``-v`` option is separate enabled through Kconfig option
-``CONFIG_SM3SUM_VERIFY``.
+``CONFIG_SM3SUM_VERIFY``; without it the option is refused and the usage
+message is shown.
 
 Return value
 ------------
 
 The return value $? is 0 (true) if the digest is computed, and if ``-v`` is
-given, if it matches. It is 1 (false) if fewer than two arguments are given
-or if the digests differ.
+given, if it matches. It is 1 (false) if fewer than two arguments are given,
+if an option other than ``-v`` is used, or if the digests differ.
 
 See also
 --------

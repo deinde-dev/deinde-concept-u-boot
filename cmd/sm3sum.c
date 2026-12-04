@@ -8,41 +8,45 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <hash.h>
 
-static int do_sm3sum(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_sm3sum(struct getopt_state *gs)
 {
 	int flags = HASH_FLAG_ENV;
-	int ac;
-	char *const *av;
+	int opt;
 
-	if (argc < 3)
-		return CMD_RET_USAGE;
-
-	av = argv + 1;
-	ac = argc - 1;
-	if (IS_ENABLED(CONFIG_SM3SUM_VERIFY) && strcmp(*av, "-v") == 0) {
-		flags |= HASH_FLAG_VERIFY;
-		av++;
-		ac--;
+	while (IS_ENABLED(CONFIG_SM3SUM_VERIFY) &&
+	       (opt = getopt(gs, "+v")) > 0) {
+		switch (opt) {
+		case 'v':
+			flags |= HASH_FLAG_VERIFY;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
 	}
 
-	return hash_command("sm3_256", flags, ac, av);
+	/* Need at least: address count */
+	if (gs->argc - gs->index < 2)
+		return CMD_RET_USAGE;
+
+	return hash_command("sm3_256", flags, gs->argc - gs->index,
+			    &gs->argv[gs->index]);
 }
 
 #if IS_ENABLED(CONFIG_SM3SUM_VERIFY)
-U_BOOT_CMD(sm3sum, 5, 1, do_sm3sum,
-	   "compute SM3 message digest",
-	   "address count [[*]sum]\n"
-	   "  - compute SM3 message digest [save to sum]\n"
-	   "sm3sum -v address count [*]sum\n"
-	   "  - verify sm3sum of memory area"
+U_BOOT_CMD_GETOPT(sm3sum, 5, 1, do_sm3sum,
+		  "compute SM3 message digest",
+		  "address count [[*]sum]\n"
+		  "  - compute SM3 message digest [save to sum]\n"
+		  "sm3sum -v address count [*]sum\n"
+		  "  - verify sm3sum of memory area"
 );
 #else
-U_BOOT_CMD(sm3sum, 4, 1, do_sm3sum,
-	   "compute SM3 message digest",
-	   "address count [[*]sum]\n"
-	   "  - compute SM3 message digest [save to sum]"
+U_BOOT_CMD_NOOPTS(sm3sum, 4, 1, do_sm3sum,
+		  "compute SM3 message digest",
+		  "address count [[*]sum]\n"
+		  "  - compute SM3 message digest [save to sum]"
 );
 #endif /* IS_ENABLED(CONFIG_SM3SUM_VERIFY) */

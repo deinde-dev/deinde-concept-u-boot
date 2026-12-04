@@ -189,6 +189,11 @@ static int cmd_test_sm3sum_usage(struct unit_test_state *uts)
 	}
 	ut_assert_console_end();
 
+	/* an option the command does not have is refused before it runs */
+	ut_asserteq(1, run_commandf("sm3sum -z %lx %x", SM3_ADDR, SM3_SIZE));
+	ut_assert_nextline("sm3sum - compute SM3 message digest");
+	console_record_reset();
+
 	return 0;
 }
 CMD_TEST(cmd_test_sm3sum_usage, UTF_CONSOLE);
