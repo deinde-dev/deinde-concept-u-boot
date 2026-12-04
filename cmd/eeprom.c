@@ -22,6 +22,7 @@
 #include <config.h>
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <eeprom.h>
 #include <i2c.h>
 #include <i2c_eeprom.h>
@@ -449,8 +450,10 @@ static int eeprom_action_expected_argc(enum eeprom_action action)
 }
 
 #define NEXT_PARAM(argc, index)	{ (argc)--; (index)++; }
-int do_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_eeprom(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	enum eeprom_action action = EEPROM_ACTION_INVALID;
 	struct eeprom_dev_spec dev = {};
 	ulong addr = 0, cnt = 0, off = 0;
@@ -547,7 +550,7 @@ int do_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 # define EEPROM_DEV_SPEC	"[[bus] devaddr]"
 #endif
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	eeprom,	8,	1,	do_eeprom,
 	"EEPROM sub-system",
 #if IS_ENABLED(CONFIG_I2C_EEPROM)
