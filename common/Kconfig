@@ -1011,9 +1011,14 @@ config TPL_HASH
 
 config STACKPROTECTOR
 	bool "Stack Protector buffer overflow detection"
+	phases ppl spl tpl
 	help
 	  Enable stack smash detection through compiler's stack-protector
 	  canary logic
+
+config STACKPROTECTOR
+	phases spl tpl
+	depends on PPL_STACKPROTECTOR
 
 config MMU_PGPROT
 	bool "Enable RO, RW and RX mappings"
@@ -1028,14 +1033,6 @@ config MMU_PGPROT
 	  Enabling this feature can expose bugs in U-Boot where we have
 	  code that violates read-only permissions for example. Use this
 	  feature with caution.
-
-config SPL_STACKPROTECTOR
-	bool "Stack Protector buffer overflow detection for SPL"
-	depends on STACKPROTECTOR && SPL
-
-config TPL_STACKPROTECTOR
-	bool "Stack Protector buffer overflow detection for TPL"
-	depends on STACKPROTECTOR && TPL
 
 config FDT_RNG_SEED
 	bool "Provide /chosen/rng-seed property to the linux kernel"
