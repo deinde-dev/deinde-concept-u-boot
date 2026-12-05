@@ -266,6 +266,7 @@ if USB_ETHER
 
 choice
 	prompt "USB Ethernet Gadget Model"
+	phases ppl spl
 	default USB_ETH_RNDIS
 	help
 	  There is several models (protocols) to implement Ethernet over USB
@@ -276,6 +277,7 @@ choice
 
 config USB_ETH_CDC
 	bool "CDC-ECM Protocol"
+	phases ppl
 	help
 	  CDC (Communications Device Class) is the standard for Ethernet over
 	  USB devices. While there's several alternatives, the most widely used
@@ -311,30 +313,6 @@ endif # USB_ETHER
 endif # USB_GADGET
 
 if SPL_USB_GADGET
-
-if SPL_USB_ETHER
-
-choice
-	prompt "USB Ethernet Gadget Model in SPL"
-	default SPL_USB_ETH_RNDIS
-	help
-	  There is several models (protocols) to implement Ethernet over USB
-	  devices. The main ones are Microsoft's RNDIS and USB's CDC-Ethernet
-	  (also called CDC-ECM). RNDIS is obviously compatible with Windows,
-	  while CDC-ECM is not. Most other operating systems support both, so
-	  if inter-operability is a concern, RNDIS is to be preferred.
-
-config SPL_USB_ETH_RNDIS
-	bool "RNDIS Protocol"
-	help
-	  The RNDIS (Remote Network Driver Interface Specification) is a
-	  Microsoft proprietary protocol to create an Ethernet device over USB.
-	  Windows obviously supports it, as well as all the major operating
-	  systems, so it's the best option for compatibility.
-
-endchoice
-
-endif # SPL_USB_ETHER
 
 choice
 	bool "DFU device selection in SPL"
