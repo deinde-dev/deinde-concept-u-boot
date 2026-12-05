@@ -5,6 +5,7 @@
  */
 
 #include <blk.h>
+#include <command.h>
 #include <dm.h>
 #include <fwu.h>
 #include <fwu_mdata.h>
@@ -20,6 +21,9 @@
 
 /* Block size of compressed disk image */
 #define COMPRESSED_DISK_IMAGE_BLOCK_SIZE 8
+
+/* Location GUID shared by both image entries of the test metadata */
+#define LOCATION_GUID	"49272BEB-8DD8-46DF-8D75-356C65EFF417"
 
 static struct udevice *mmc_dev;
 static struct blk_desc *dev_desc;
@@ -180,3 +184,86 @@ static int dm_test_fwu_mdata_get_image_guid(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_fwu_mdata_get_image_guid, UTF_SCAN_FDT);
+
+/**
+ * check_image_info() - Check the lines printed for one image entry
+ *
+ * @uts: Test state
+ * @type_guid: Image-type GUID expected in the output
+ * @bank0_guid: Image GUID expected for bank 0
+ * @bank1_guid: Image GUID expected for bank 1
+ * Return: 0 if OK, other value on error
+ */
+static int check_image_info(struct unit_test_state *uts, const char *type_guid,
+			    const char *bank0_guid, const char *bank1_guid)
+{
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Image Type Guid: %s", type_guid);
+	ut_assert_nextline("Location Guid: %s", LOCATION_GUID);
+	ut_assert_nextline("Image Guid:  %s", bank0_guid);
+	ut_assert_nextline("Image Acceptance: yes");
+	ut_assert_nextline("Image Guid:  %s", bank1_guid);
+	ut_assert_nextline("Image Acceptance: yes");
+
+	return 0;
+}
+
+/* Test the fwu_mdata_read command */
+static int dm_test_fwu_mdata_cmd_base(struct unit_test_state *uts)
+{
+	ut_assertok(setup_mdata(uts));
+	console_record_reset();
+
+	ut_assertok(run_command("fwu_mdata_read", 0));
+	ut_assert_nextline("\tFWU Metadata");
+	ut_assert_nextline("crc32: 0x433fd54e");
+	ut_assert_nextline("version: 0x1");
+	ut_assert_nextline("size: 0xb0");
+	ut_assert_nextline("active_index: 0x0");
+	ut_assert_nextline("previous_active_index: 0x1");
+	ut_assert_nextline("\tImage Info");
+	ut_assertok(check_image_info(uts,
+				     "09D7CF52-0720-4710-91D1-08469B7FE9C8",
+				     "10057A86-DAF1-4F93-BA7F-B195F7FA4170",
+				     "DB62ED3E-6237-4FB4-80C4-1B74D846A8E7"));
+	ut_assertok(check_image_info(uts,
+				     "5A7021F5-FEF2-48B4-AABA-832E777418C0",
+				     "0BD20E3B-AB9F-4986-B790-8DF39C9CA382",
+				     "0E25E46D-B615-4CD3-94DA-51798FB19EB1"));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_fwu_mdata_cmd_base, UTF_CONSOLE | UTF_SCAN_FDT);
+
+/**
+ * check_usage() - Check that a command line shows the usage message
+ *
+ * @uts: Test state
+ * @cmd: Command line to run
+ * Return: 0 if OK, other value on error
+ */
+static int check_usage(struct unit_test_state *uts, const char *cmd)
+{
+	ut_asserteq(1, run_command(cmd, 0));
+	ut_assert_nextline("fwu_mdata_read - Read and print FWU metadata");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("fwu_mdata_read ");
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/*
+ * Test that the fwu_mdata_read command accepts neither an argument nor an
+ * option
+ */
+static int dm_test_fwu_mdata_cmd_args(struct unit_test_state *uts)
+{
+	ut_assertok(check_usage(uts, "fwu_mdata_read extra"));
+	ut_assertok(check_usage(uts, "fwu_mdata_read -x"));
+
+	return 0;
+}
+DM_TEST(dm_test_fwu_mdata_cmd_args, UTF_CONSOLE | UTF_SCAN_FDT);
