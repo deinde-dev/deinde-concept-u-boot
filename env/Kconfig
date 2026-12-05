@@ -151,12 +151,26 @@ config ENV_IS_IN_SANDBOX
 
 config ENV_IS_NOWHERE
 	bool "Environment is not stored"
+	phases ppl spl tpl vpl
 	help
 	  Define this if you don't care whether or not an environment is stored
 	  on a storage medium. In this case the environment will still exist
 	  while U-Boot is running, but once U-Boot exits it may not be
 	  stored. If no other ENV_IS_IN_ is defined, U-Boot will always start
 	  up with the default environment.
+
+config ENV_IS_NOWHERE
+	phases spl
+	default y if PPL_ENV_IS_NOWHERE
+	default y if SPL_OS_BOOT_SECURE
+
+config ENV_IS_NOWHERE
+	phases tpl vpl
+	default y if PPL_ENV_IS_NOWHERE
+
+config ENV_IS_NOWHERE
+	phases spl tpl vpl
+	depends on ENV_SUPPORT
 
 config ENV_IS_IN_EEPROM
 	bool "Environment in EEPROM"
@@ -181,14 +195,29 @@ config ENV_IS_IN_EEPROM
 
 config ENV_IS_IN_FAT
 	bool "Environment is in a FAT filesystem"
+	phases ppl spl tpl
+	help
+	  Define this if you want to use the FAT file system for the environment.
+
+config ENV_IS_IN_FAT
+	phases ppl
 	depends on !CHAIN_OF_TRUST
+	select FS_FAT
+	select FAT_WRITE
 	default y if ARCH_BCM283X
 	default y if ARCH_SUNXI && MMC
 	default y if MMC_OMAP_HS && TI_COMMON_CMD_OPTIONS
-	select FS_FAT
-	select FAT_WRITE
-	help
-	  Define this if you want to use the FAT file system for the environment.
+
+config ENV_IS_IN_FAT
+	phases spl tpl
+	depends on !ENV_IS_NOWHERE
+	depends on PPL_ENV_IS_IN_FAT
+	depends on ENV_SUPPORT
+	default y
+
+config ENV_IS_IN_FAT
+	phases spl
+	depends on !SPL_OS_BOOT_SECURE
 
 config ENV_IS_IN_EXT4
 	bool "Environment is in a EXT4 filesystem"
@@ -222,14 +251,7 @@ config ENV_IS_IN_EXT4
 
 config ENV_IS_IN_FLASH
 	bool "Environment in flash memory"
-	depends on !CHAIN_OF_TRUST
-	default y if ARCH_CINTEGRATOR
-	default y if ARCH_INTEGRATOR_CP
-	default y if M548x || M547x || M5282
-	default y if MCF532x || MCF52x2
-	default y if MPC86xx || MPC83xx
-	default y if ARCH_MPC8548
-	default y if SH && !CPU_SH4
+	phases ppl spl tpl
 	help
 	  Define this if you have a flash device which you want to use for the
 	  environment.
@@ -297,14 +319,31 @@ config ENV_IS_IN_FLASH
 	  source code will make it necessary to adapt <board>/u-boot.lds*
 	  accordingly!
 
+config ENV_IS_IN_FLASH
+	phases ppl
+	depends on !CHAIN_OF_TRUST
+	default y if ARCH_CINTEGRATOR
+	default y if ARCH_INTEGRATOR_CP
+	default y if M548x || M547x || M5282
+	default y if MCF532x || MCF52x2
+	default y if MPC86xx || MPC83xx
+	default y if ARCH_MPC8548
+	default y if SH && !CPU_SH4
+
+config ENV_IS_IN_FLASH
+	phases spl tpl
+	depends on !ENV_IS_NOWHERE
+	depends on PPL_ENV_IS_IN_FLASH
+	depends on ENV_SUPPORT
+	default y
+
+config ENV_IS_IN_FLASH
+	phases spl
+	depends on !SPL_OS_BOOT_SECURE
+
 config ENV_IS_IN_MMC
 	bool "Environment in an MMC device"
-	depends on !CHAIN_OF_TRUST
-	depends on MMC
-	default y if ARCH_EXYNOS4
-	default y if MX6SX || MX7D
-	default y if TEGRA30 || TEGRA124
-	default y if TEGRA_ARMV8_COMMON
+	phases ppl spl tpl
 	help
 	  Define this if you have an MMC device which you want to use for the
 	  environment.
@@ -350,10 +389,32 @@ config ENV_IS_IN_MMC
 	  offset: "u-boot,mmc-env-offset", "u-boot,mmc-env-offset-redundant".
 	  CONFIG_ENV_OFFSET and CONFIG_ENV_OFFSET_REDUND are not used.
 
+config ENV_IS_IN_MMC
+	phases ppl
+	depends on !CHAIN_OF_TRUST
+	default y if ARCH_EXYNOS4
+	default y if MX6SX || MX7D
+	default y if TEGRA30 || TEGRA124
+	default y if TEGRA_ARMV8_COMMON
+
+config ENV_IS_IN_MMC
+	phases ppl spl
+	depends on MMC
+
+config ENV_IS_IN_MMC
+	phases spl tpl
+	depends on !ENV_IS_NOWHERE
+	depends on PPL_ENV_IS_IN_MMC
+	depends on ENV_SUPPORT
+	default y
+
+config ENV_IS_IN_MMC
+	phases spl
+	depends on !SPL_OS_BOOT_SECURE
+
 config ENV_IS_IN_NAND
 	bool "Environment in a NAND device"
-	depends on !CHAIN_OF_TRUST
-	depends on MTD_RAW_NAND
+	phases ppl spl tpl
 	help
 	  Define this if you have a NAND device which you want to use for the
 	  environment.
@@ -380,6 +441,22 @@ config ENV_IS_IN_NAND
 	  "nand env.oob" command can be used to record this offset.
 	  Currently, CONFIG_ENV_OFFSET_REDUND is not supported when
 	  using CONFIG_ENV_OFFSET_OOB.
+
+config ENV_IS_IN_NAND
+	phases ppl
+	depends on !CHAIN_OF_TRUST
+	depends on MTD_RAW_NAND
+
+config ENV_IS_IN_NAND
+	phases spl tpl
+	depends on !ENV_IS_NOWHERE
+	depends on PPL_ENV_IS_IN_NAND
+	depends on ENV_SUPPORT
+	default y
+
+config ENV_IS_IN_NAND
+	phases spl
+	depends on !SPL_OS_BOOT_SECURE
 
 config ENV_IS_IN_SCSI
 	bool "Environment in an SCSI device"
@@ -462,15 +539,7 @@ config ENV_IS_IN_REMOTE
 
 config ENV_IS_IN_SPI_FLASH
 	bool "Environment is in SPI flash"
-	depends on !CHAIN_OF_TRUST && (SPI_FLASH || DM_SPI_FLASH)
-	default y if ARMADA_XP
-	default y if INTEL_BAYTRAIL
-	default y if INTEL_BRASWELL
-	default y if INTEL_BROADWELL
-	default y if NORTHBRIDGE_INTEL_IVYBRIDGE
-	default y if INTEL_QUARK
-	default y if INTEL_QUEENSBAY
-	default y if ARCH_SUNXI
+	phases ppl spl tpl
 	help
 	  Define this if you have a SPI Flash memory device which you
 	  want to use for the environment.
@@ -493,6 +562,30 @@ config ENV_IS_IN_SPI_FLASH
 	  that there is a valid backup copy in case there is a power failure
 	  during a "saveenv" operation. CONFIG_ENV_OFFSET_REDUND must be
 	  aligned to an erase sector boundary.
+
+config ENV_IS_IN_SPI_FLASH
+	phases ppl
+	depends on !CHAIN_OF_TRUST
+	depends on (SPI_FLASH || DM_SPI_FLASH)
+	default y if ARMADA_XP
+	default y if INTEL_BAYTRAIL
+	default y if INTEL_BRASWELL
+	default y if INTEL_BROADWELL
+	default y if NORTHBRIDGE_INTEL_IVYBRIDGE
+	default y if INTEL_QUARK
+	default y if INTEL_QUEENSBAY
+	default y if ARCH_SUNXI
+
+config ENV_IS_IN_SPI_FLASH
+	phases spl tpl
+	depends on !ENV_IS_NOWHERE
+	depends on PPL_ENV_IS_IN_SPI_FLASH
+	depends on ENV_SUPPORT
+	default y
+
+config ENV_IS_IN_SPI_FLASH
+	phases spl
+	depends on !SPL_OS_BOOT_SECURE
 
 config ENV_IS_IN_MTD
 	bool "Environment is in MTD flash"
@@ -979,118 +1072,13 @@ config ENV_ACCESS_IGNORE_FORCE
 	  access flags.
 
 if SPL_ENV_SUPPORT
-config SPL_ENV_IS_NOWHERE
-	bool "SPL Environment is not stored"
-	default y if ENV_IS_NOWHERE
-	default y if SPL_OS_BOOT_SECURE
-	help
-	  Similar to ENV_IS_NOWHERE, used for SPL environment.
-
-config SPL_ENV_IS_IN_MMC
-	bool "SPL Environment in an MMC device"
-	depends on !SPL_ENV_IS_NOWHERE
-	depends on !SPL_OS_BOOT_SECURE
-	depends on SPL_MMC
-	depends on ENV_IS_IN_MMC
-	default y
-	help
-	  Similar to ENV_IS_IN_MMC, used for SPL environment.
-
-config SPL_ENV_IS_IN_FAT
-	bool "SPL Environment is in a FAT filesystem"
-	depends on !SPL_ENV_IS_NOWHERE
-	depends on !SPL_OS_BOOT_SECURE
-	depends on ENV_IS_IN_FAT
-	default y
-	help
-	  Similar to ENV_IS_IN_FAT, used for SPL environment.
-
-config SPL_ENV_IS_IN_NAND
-	bool "SPL Environment in a NAND device"
-	depends on !SPL_ENV_IS_NOWHERE
-	depends on !SPL_OS_BOOT_SECURE
-	depends on ENV_IS_IN_NAND
-	default y
-	help
-	  Similar to ENV_IS_IN_NAND, used for SPL environment.
-
-config SPL_ENV_IS_IN_SPI_FLASH
-	bool "SPL Environment is in SPI flash"
-	depends on !SPL_ENV_IS_NOWHERE
-	depends on !SPL_OS_BOOT_SECURE
-	depends on ENV_IS_IN_SPI_FLASH
-	default y
-	help
-	  Similar to ENV_IS_IN_SPI_FLASH, used for SPL environment.
-
-config SPL_ENV_IS_IN_FLASH
-	bool "SPL Environment in flash memory"
-	depends on !SPL_ENV_IS_NOWHERE
-	depends on !SPL_OS_BOOT_SECURE
-	depends on ENV_IS_IN_FLASH
-	default y
-	help
-	  Similar to ENV_IS_IN_FLASH, used for SPL environment.
-
 endif
 
 if TPL_ENV_SUPPORT
 
-config TPL_ENV_IS_NOWHERE
-	bool "TPL Environment is not stored"
-	default y if ENV_IS_NOWHERE
-	help
-	  Similar to ENV_IS_NOWHERE, used for TPL environment.
-
-config TPL_ENV_IS_IN_MMC
-	bool "TPL Environment in an MMC device"
-	depends on !TPL_ENV_IS_NOWHERE
-	depends on ENV_IS_IN_MMC
-	default y
-	help
-	  Similar to ENV_IS_IN_MMC, used for TPL environment.
-
-config TPL_ENV_IS_IN_FAT
-	bool "TPL Environment is in a FAT filesystem"
-	depends on !TPL_ENV_IS_NOWHERE
-	depends on ENV_IS_IN_FAT
-	default y
-	help
-	  Similar to ENV_IS_IN_FAT, used for TPL environment.
-
-config TPL_ENV_IS_IN_NAND
-	bool "TPL Environment in a NAND device"
-	depends on !TPL_ENV_IS_NOWHERE
-	depends on ENV_IS_IN_NAND
-	default y
-	help
-	  Similar to ENV_IS_IN_NAND, used for TPL environment.
-
-config TPL_ENV_IS_IN_SPI_FLASH
-	bool "TPL Environment is in SPI flash"
-	depends on !TPL_ENV_IS_NOWHERE
-	depends on ENV_IS_IN_SPI_FLASH
-	default y
-	help
-	  Similar to ENV_IS_IN_SPI_FLASH, used for TPL environment.
-
-config TPL_ENV_IS_IN_FLASH
-	bool "TPL Environment in flash memory"
-	depends on !TPL_ENV_IS_NOWHERE
-	depends on ENV_IS_IN_FLASH
-	default y
-	help
-	  Similar to ENV_IS_IN_FLASH, used for TPL environment.
-
 endif
 
 if VPL_ENV_SUPPORT
-
-config VPL_ENV_IS_NOWHERE
-	bool "VPL Environment is not stored"
-	default y if ENV_IS_NOWHERE
-	help
-	  Similar to ENV_IS_NOWHERE, used for VPL environment.
 
 endif  # VPL_ENV_SUPPORT
 
