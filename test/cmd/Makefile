@@ -213,6 +213,7 @@ obj-$(CONFIG_CMD_DHRYSTONE) += dhry.o
 obj-$(CONFIG_CMD_EEPROM) += eeprom.o
 obj-$(CONFIG_CMD_FASTBOOT) += fastboot.o
 obj-$(CONFIG_CONSOLE_TRUETYPE) += font.o
+obj-$(CONFIG_SANDBOX_FUSE) += fuse.o
 obj-$(CONFIG_CMD_GO) += go.o
 obj-$(CONFIG_CMD_GPIO) += gpio.o
 obj-$(CONFIG_CMD_I2C) += i2c.o
