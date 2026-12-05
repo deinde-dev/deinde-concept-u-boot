@@ -1,0 +1,27 @@
+#
+# Automatically generated file; DO NOT EDIT.
+# Main menu
+#
+CONFIG_SPL=y
+CONFIG_TPL=y
+CONFIG_DM=y
+CONFIG_CONSOLE_UART=y
+# CONFIG_CONSOLE_NONE is not set
+CONFIG_UART_RATE=115200
+
+#
+# TPL phase options
+#
+# CONFIG_TPL_DM is not set
+# CONFIG_TPL_LOADER_MMC is not set
+CONFIG_TPL_LOADER_SPI=y
+
+#
+# SPL phase options
+#
+CONFIG_SPL_DM=y
+# CONFIG_SPL_CONSOLE_UART is not set
+CONFIG_SPL_CONSOLE_NONE=y
+CONFIG_SPL_LOADER_MMC=y
+# CONFIG_SPL_LOADER_SPI is not set
+# CONFIG_SPL_LOADER_NAND is not set

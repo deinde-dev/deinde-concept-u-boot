@@ -72,8 +72,8 @@ void menu_add_phase(const char *name, bool negate)
 {
 	unsigned int mask;
 
-	if (!current_entry->sym || sym_is_choice(current_entry->sym)) {
-		zconf_error("'phases' is only supported in a config entry");
+	if (!current_entry->sym) {
+		zconf_error("'phases' is only supported in a config or choice entry");
 		return;
 	}
 	mask = u_boot_phase_mask(name);
@@ -466,6 +466,56 @@ static struct menu *phase_clone_entry(struct menu *org, int phase)
 static struct menu *phase_clone_list(struct menu *list, struct menu *parent,
 				     int phase);
 
+/**
+ * phase_clone_choice() - Create the choice for one phase
+ *
+ * Each xPL phase has a choice of its own, holding that phase's version of
+ * each option in the choice. The primary phase keeps the original choice.
+ *
+ * @org: Entry of the phased choice
+ * @phase: Bit number of the phase
+ * @list: For the primary phase, the options in the choice, which are already
+ *	updated for that phase; NULL for the other phases, whose options are
+ *	copied from @org
+ * Return: new entry for the choice
+ */
+static struct menu *phase_clone_choice(struct menu *org, int phase,
+				       struct menu *list)
+{
+	struct symbol *base = org->sym;
+	struct property *prop, *copy;
+	struct symbol *sym;
+	struct menu *menu, *child;
+
+	if (phase == PHASE_PRIMARY) {
+		sym = base;
+	} else {
+		sym = sym_lookup(NULL, SYMBOL_CHOICE);
+		sym->flags = base->flags;
+		sym->type = base->type;
+	}
+
+	menu = phase_alloc_menu(org, phase);
+	menu->sym = sym;
+	for (prop = base->prop; prop; prop = prop->next) {
+		if (prop->menu != org)
+			continue;
+		copy = phase_copy_prop(prop, sym, menu, phase);
+		if (copy && prop == org->prompt)
+			menu->prompt = copy;
+	}
+
+	if (phase == PHASE_PRIMARY) {
+		menu->list = list;
+		for (child = list; child; child = child->next)
+			child->parent = menu;
+	} else {
+		menu->list = phase_clone_list(org->list, menu, phase);
+	}
+
+	return menu;
+}
+
 /* Copy a menu or 'if' block for a phase, if it holds any phased entries */
 static struct menu *phase_clone_menu(struct menu *org, int phase)
 {
@@ -506,7 +556,9 @@ static struct menu *phase_clone_list(struct menu *list, struct menu *parent,
 		if (org->sym) {
 			if (org->sym->phase_home &&
 			    org->sym->phase_home[phase] == org)
-				menu = phase_clone_entry(org, phase);
+				menu = sym_is_choice(org->sym) ?
+					phase_clone_choice(org, phase, NULL) :
+					phase_clone_entry(org, phase);
 		} else if (org->phases & PHASE_BIT(phase)) {
 			menu = phase_clone_menu(org, phase);
 		}
@@ -546,6 +598,20 @@ static void phase_set_home(struct menu *menu)
 	}
 }
 
+/*
+ * The options in a phased choice exist in the same phases as the choice,
+ * unless they have a 'phases' line listing only some of them
+ */
+static void phase_inherit(struct menu *choice)
+{
+	struct menu *menu;
+
+	for (menu = choice->list; menu; menu = menu->next) {
+		if (menu->sym && !menu->phases)
+			menu->phases = choice->phases;
+	}
+}
+
 /**
  * phase_collect() - Collect the phases of each symbol
  *
@@ -561,6 +627,8 @@ static unsigned int phase_collect(struct menu *list)
 	struct menu *menu;
 
 	for (menu = list; menu; menu = menu->next) {
+		if (menu->sym && sym_is_choice(menu->sym) && menu->phases)
+			phase_inherit(menu);
 		if (menu->sym && menu->phases) {
 			menu->sym->phases |= menu->phases;
 			mask |= menu->phases;
@@ -621,22 +689,29 @@ static void phase_check_written(struct menu *menu)
  * phase_check() - Check that the 'phases' lines can be supported
  *
  * Every entry for a phased option needs a 'phases' line, so that it is clear
- * which phases it applies to. Choices cannot hold phased options. A symbol
- * which a phased option creates cannot have an entry of its own.
+ * which phases it applies to. The options in a phased choice take its phases
+ * unless they list some of them, while a choice without phases cannot hold
+ * phased options. A symbol which a
+ * phased option creates cannot have an entry of its own.
  *
  * @list: First entry in the list to check
- * @in_choice: true if the list is inside a choice
+ * @choice: Entry of the choice which holds the list, or NULL if none
  */
-static void phase_check(struct menu *list, bool in_choice)
+static void phase_check(struct menu *list, const struct menu *choice)
 {
 	struct menu *menu;
 
 	for (menu = list; menu; menu = menu->next) {
-		bool choice = menu->sym && sym_is_choice(menu->sym);
+		bool is_choice = menu->sym && sym_is_choice(menu->sym);
 
-		if (menu->sym && menu->phases && in_choice)
+		if (menu->sym && menu->phases && choice && !choice->phases)
 			phase_error(menu,
-				    "'phases' is not supported in a choice");
+				    "'phases' is not supported in a choice without phases");
+		else if (menu->sym && choice &&
+			 (menu->phases & ~choice->phases))
+			phase_error(menu,
+				    "'%s' is in a choice, so cannot have phases which the choice does not",
+				    menu->sym->name);
 		else if (menu->sym && menu->sym->phases && !menu->phases)
 			phase_error(menu,
 				    "'%s' has phases, so each of its entries needs a 'phases' line",
@@ -644,7 +719,7 @@ static void phase_check(struct menu *list, bool in_choice)
 		else if (menu->sym && menu->phases)
 			phase_check_written(menu);
 		if (menu->list)
-			phase_check(menu->list, in_choice || choice);
+			phase_check(menu->list, is_choice ? menu : choice);
 	}
 }
 
@@ -674,7 +749,10 @@ static void phase_fix_primary(struct menu **listp)
 			*listp = org->next;
 			continue;
 		}
-		menu = phase_clone_entry(org, PHASE_PRIMARY);
+		if (sym_is_choice(org->sym))
+			menu = phase_clone_choice(org, PHASE_PRIMARY, org->list);
+		else
+			menu = phase_clone_entry(org, PHASE_PRIMARY);
 		menu->parent = org->parent;
 		menu->next = org->next;
 		*listp = menu;
@@ -713,7 +791,7 @@ void u_boot_expand_phases(void)
 
 	if (!phase_collect(rootmenu.list))
 		return;
-	phase_check(rootmenu.list, false);
+	phase_check(rootmenu.list, NULL);
 	if (yynerrs)
 		return;
 
@@ -763,8 +841,12 @@ void u_boot_expand_phases(void)
 		if (sym->phases == PHASE_BIT(PHASE_PRIMARY))
 			sym->flags |= SYMBOL_NO_XPL;
 
-		/* An option not in the primary phase has no symbol there */
+		/*
+		 * An option not in the primary phase has no symbol there. A
+		 * choice not in the primary phase is left with no entry, so
+		 * hide it from the code which goes through all symbols
+		 */
 		if (!(sym->phases & PHASE_BIT(PHASE_PRIMARY)))
-			sym->type = S_UNKNOWN;
+			sym->type = sym_is_choice(sym) ? S_OTHER : S_UNKNOWN;
 	}
 }

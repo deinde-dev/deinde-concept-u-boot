@@ -274,9 +274,10 @@ applicable everywhere (see syntax).
 
   If a config option with this attribute is defined multiple times, every
   definition needs the attribute. The definitions are combined for each
-  phase, so dependencies in one of them apply to them all. The attribute
-  cannot be used within a choice. A symbol which it creates, e.g. SPL_SERIAL,
-  cannot have an entry of its own.
+  phase, so dependencies in one of them apply to them all. A choice can
+  have the attribute too, giving each phase a choice of its own; the options
+  in it then take the phases of the choice, or list only some of them. A
+  symbol which it creates, e.g. SPL_SERIAL, cannot have an entry of its own.
 
   See "Options for each phase" in :doc:`spl` for more information.
 

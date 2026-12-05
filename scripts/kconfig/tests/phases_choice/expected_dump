@@ -1,0 +1,145 @@
+
+config SPL
+	bool
+	prompt "Enable SPL"
+
+config TPL
+	bool
+	prompt "Enable TPL"
+
+config DM
+	bool
+	prompt "Driver model"
+
+choice
+	bool
+	depends on DM
+	prompt "Console" if DM
+	default CONSOLE_UART if DM
+
+config CONSOLE_UART
+	bool
+	depends on <choice>
+	prompt "UART" if <choice>
+
+config CONSOLE_NONE
+	bool
+	depends on <choice>
+	prompt "None" if <choice>
+
+endchoice
+
+config UART_RATE
+	int
+	depends on CONSOLE_UART
+	prompt "UART rate" if CONSOLE_UART
+	default 115200 if CONSOLE_UART
+
+menu "TPL phase options"
+	depends on TPL
+
+config TPL_DM
+	bool
+	depends on TPL
+	prompt "Driver model" if TPL
+
+choice
+	bool
+	depends on TPL && TPL_DM
+	prompt "Console" if TPL && TPL_DM
+	default TPL_CONSOLE_UART if TPL && TPL_DM
+
+config TPL_CONSOLE_UART
+	bool
+	depends on <choice>
+	prompt "UART" if <choice>
+
+config TPL_CONSOLE_NONE
+	bool
+	depends on <choice>
+	prompt "None" if <choice>
+
+endchoice
+
+config TPL_UART_RATE
+	int
+	depends on TPL && TPL_CONSOLE_UART
+	prompt "UART rate" if TPL && TPL_CONSOLE_UART
+	default 115200 if TPL && TPL_CONSOLE_UART
+
+choice
+	bool
+	depends on TPL
+	prompt "Loader" if TPL
+	default TPL_LOADER_MMC if TPL
+
+config TPL_LOADER_MMC
+	bool
+	depends on <choice>
+	prompt "MMC" if <choice>
+
+config TPL_LOADER_SPI
+	bool
+	depends on <choice>
+	prompt "SPI" if <choice>
+
+endchoice
+
+endmenu
+
+menu "SPL phase options"
+	depends on SPL
+
+config SPL_DM
+	bool
+	depends on SPL
+	prompt "Driver model" if SPL
+
+choice
+	bool
+	depends on SPL && SPL_DM
+	prompt "Console" if SPL && SPL_DM
+	default SPL_CONSOLE_UART if SPL && SPL_DM
+
+config SPL_CONSOLE_UART
+	bool
+	depends on <choice>
+	prompt "UART" if <choice>
+
+config SPL_CONSOLE_NONE
+	bool
+	depends on <choice>
+	prompt "None" if <choice>
+
+endchoice
+
+config SPL_UART_RATE
+	int
+	depends on SPL && SPL_CONSOLE_UART
+	prompt "UART rate" if SPL && SPL_CONSOLE_UART
+	default 115200 if SPL && SPL_CONSOLE_UART
+
+choice
+	bool
+	depends on SPL
+	prompt "Loader" if SPL
+	default SPL_LOADER_MMC if SPL
+
+config SPL_LOADER_MMC
+	bool
+	depends on <choice>
+	prompt "MMC" if <choice>
+
+config SPL_LOADER_SPI
+	bool
+	depends on <choice>
+	prompt "SPI" if <choice>
+
+config SPL_LOADER_NAND
+	bool
+	depends on <choice>
+	prompt "NAND" if <choice>
+
+endchoice
+
+endmenu
