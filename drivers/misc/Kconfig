@@ -310,6 +310,13 @@ config NPCM_HOST
 	help
 	  Enable NPCM BMC espi or LPC support for Host reading and writing.
 
+config ASPEED_OTP
+	bool "ASPEED AST2600 OTP read support"
+	depends on ASPEED_AST2600 && MISC
+	help
+	  Enable read-only access to the ASPEED AST2600 OTP controller.
+	  AST2600 secure boot controller through Driver Model
+
 config NPCM_OTP
 	bool "Nnvoton NPCM BMC On-Chip OTP Memory Support"
 	depends on (ARM && ARCH_NPCM)
