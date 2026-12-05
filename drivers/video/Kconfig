@@ -1242,6 +1242,17 @@ config BMP
 	  BMP is a simple graphics-image file format designed to store bitmap
 	  images. It is primarily used on Windows devices.
 
+config VIDEO_PNG
+	bool "PNG image support"
+	phases ppl spl
+	depends on VIDIMG
+	select ZLIB
+	help
+	  Enable drawing images in the Portable Network Graphics (PNG) format,
+	  wherever an image can be drawn, e.g. with the bmp command, as a
+	  splash screen or in a menu. All colour types and bit depths are
+	  supported, along with transparency, but not interlaced images.
+
 config VIDEO_BMP_GZIP
 	bool "Gzip compressed image support"
 	phases ppl spl
@@ -1295,7 +1306,7 @@ config BMP_32BPP
 config VIDEO_BLEND
 	bool
 	phases ppl spl
-	default y if BMP_16BPP || BMP_32BPP
+	default y if BMP_16BPP || BMP_32BPP || VIDEO_PNG
 	help
 	  Blend images which have an alpha channel with what is on the
 	  display. This is enabled for the image formats which can have one.
