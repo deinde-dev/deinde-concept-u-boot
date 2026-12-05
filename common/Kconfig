@@ -803,12 +803,19 @@ endmenu		# Init options
 menu "Security support"
 
 config HASH
-	bool # "Support hashing API (SHA1, SHA256, etc.)"
+	bool
+	phases ppl spl tpl vpl
 	help
 	  This provides a way to hash data in memory using various supported
 	  algorithms (such as SHA1, MD5, CRC32). The API is defined in hash.h
 	  and the algorithms it supports are defined in common/hash.c. See
 	  also CMD_HASH for command-line access.
+
+config HASH
+	phases vpl
+	prompt "Support hashing drivers in VPL"
+	select PPL_SHA1
+	select PPL_SHA256
 
 config HASH_CRC8
 	bool "Make crc8 available via the hash API"
@@ -911,22 +918,6 @@ config SCP03
 	help
 	  This option allows U-Boot to enable and or provision SCP03 on an OPTEE
 	  controlled Secured Element.
-
-config SPL_HASH
-	bool # "Support hashing API (SHA1, SHA256, etc.)"
-	help
-	  This provides a way to hash data in memory using various supported
-	  algorithms (such as SHA1, MD5, CRC32). The API is defined in hash.h
-	  and the algorithms it supports are defined in common/hash.c. See
-	  also CMD_HASH for command-line access.
-
-config TPL_HASH
-	bool # "Support hashing API (SHA1, SHA256, etc.)"
-	help
-	  This provides a way to hash data in memory using various supported
-	  algorithms (such as SHA1, MD5, CRC32). The API is defined in hash.h
-	  and the algorithms it supports are defined in common/hash.c. See
-	  also CMD_HASH for command-line access.
 
 config STACKPROTECTOR
 	bool "Stack Protector buffer overflow detection"
