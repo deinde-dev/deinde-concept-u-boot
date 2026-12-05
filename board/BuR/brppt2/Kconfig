@@ -12,8 +12,8 @@ config SYS_SOC
 config SYS_CONFIG_NAME
 	default "brppt2"
 
-config SPL_DM_SPI
-	depends on SPL_SPI
-	def_bool y
+config DM_SPI
+	phases spl
+	default y
 
 endif

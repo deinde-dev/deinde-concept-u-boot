@@ -27,7 +27,7 @@ if SPI
 
 config DM_SPI
 	bool "Enable Driver Model for SPI drivers"
-	depends on DM
+	phases ppl spl tpl vpl
 	help
 	  Enable driver model for SPI. The SPI slave interface
 	  (spi_setup_slave(), spi_xfer(), etc.) is then implemented by
@@ -37,6 +37,10 @@ config DM_SPI
 	  as 'parent data' to every slave on each bus. Slaves
 	  typically use driver-private data instead of extending the
 	  spi_slave structure.
+
+config DM_SPI
+	phases ppl spl
+	depends on DM
 
 config SPI_MEM
 	bool
@@ -227,10 +231,16 @@ config DAVINCI_SPI
 
 config DESIGNWARE_SPI
 	bool "Designware SPI driver"
+	phases ppl spl
 	help
 	  Enable the Designware SPI driver. This driver can be used to
 	  access the SPI NOR flash on platforms embedding this Designware
 	  IP core.
+
+config DESIGNWARE_SPI
+	phases spl
+	depends on DM_SPI
+	default y if PPL_DESIGNWARE_SPI
 
 config EXYNOS_SPI
 	bool "Samsung Exynos SPI driver"
@@ -698,14 +708,6 @@ config SH_QSPI
 	help
 	  Enable the Renesas Quad SPI controller driver. This driver can be
 	  used on Renesas SoCs.
-
-config SPL_DESIGNWARE_SPI
-	bool "Designware SPI driver in SPL"
-	depends on SPL_DM_SPI
-	default y if DESIGNWARE_SPI
-	help
-	  Enable the Designware SPI driver during SPL.
-	  See the help of DESIGNWARE_SPI for details.
 
 config MXC_SPI
 	bool "MXC SPI Driver"
