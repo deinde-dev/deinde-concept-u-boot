@@ -1299,7 +1299,6 @@ config VIDEO_BLEND
 endif # VIDEO
 
 if SPL_VIDEO
-source "drivers/video/tidss/Kconfig"
 
 config SPL_VIDEO_HANDOFF
 	bool "Pass the video frame-buffer through to U-Boot proper"
