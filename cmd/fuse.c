@@ -11,6 +11,7 @@
 #include <command.h>
 #include <console.h>
 #include <fuse.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/errno.h>
@@ -31,9 +32,10 @@ static int confirm_prog(void)
 	return 0;
 }
 
-static int do_fuse(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_fuse(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *op = cmd_arg1(argc, argv);
 	int confirmed = argc >= 3 && !strcmp(argv[2], "-y");
 	u32 bank, word, cnt, val, cmp;
@@ -192,7 +194,7 @@ err:
 	return CMD_RET_FAILURE;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fuse, CONFIG_SYS_MAXARGS, 0, do_fuse,
 	"Fuse sub-system",
 	     "read <bank> <word> [<cnt>] - read 1 or 'cnt' fuse words,\n"
