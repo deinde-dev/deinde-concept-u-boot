@@ -130,5 +130,5 @@ U_BOOT_CMD(
 	"set environment variable to content of EFI variable",
 	"[-s] name guid envvar\n"
 	"    - set environment variable 'envvar' to the EFI variable 'name'-'guid'\n"
-	"      \"-s\": Interpret the EFI variable value as a UTF-16 string\n"
+	"      \"-s\": Interpret the EFI variable value as a UTF-16 string"
 );
