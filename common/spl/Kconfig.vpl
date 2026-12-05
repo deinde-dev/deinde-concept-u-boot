@@ -40,16 +40,6 @@ config VPL_FRAMEWORK
 	  This framework supports MMC, NAND and YMODEM and other methods
 	  loading of U-Boot's next stage. If unsure, say Y.
 
-config VPL_HANDOFF
-	bool "Pass hand-off information from VPL to SPL"
-	depends on HANDOFF && VPL_BLOBLIST
-	default y
-	help
-	  This option enables VPL to write handoff information. This can be
-	  used to pass information like the size of SDRAM from VPL to SPL. Also
-	  VPL can receive information from TPL in the same place if that is
-	  enabled.
-
 config VPL_LIBCOMMON_SUPPORT
 	bool "Support common libraries"
 	default y if SPL_LIBCOMMON_SUPPORT
@@ -75,16 +65,6 @@ config VPL_DRIVERS_MISC
 	  tasks that don't fall nicely into other categories, Enable this
 	  option to build the drivers in drivers/misc as part of a VPL
 	  build, for those that support building in VPL (not all drivers do).
-
-config VPL_HANDOFF
-	bool "Pass hand-off information from VPL to SPL and U-Boot proper"
-	depends on HANDOFF && VPL_BLOBLIST
-	default y
-	help
-	  This option enables VPL to write handoff information. This can be
-	  used to pass information like the size of SDRAM from VPL to U-Boot
-	  proper. The information is also available to VPL if it is useful
-	  there.
 
 config VPL_RELOC_LOADER
 	bool "Allow relocating the next phase"

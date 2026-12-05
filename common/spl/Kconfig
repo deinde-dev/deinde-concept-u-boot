@@ -224,7 +224,7 @@ source "common/spl/Kconfig.nxp"
 
 config HANDOFF
 	bool "Pass hand-off information from SPL to U-Boot proper"
-	depends on BLOBLIST_FIXED
+	phases ppl spl tpl vpl
 	help
 	  It is useful to be able to pass information from SPL to U-Boot
 	  proper to preserve state that is known in SPL and is needed in U-Boot.
@@ -232,15 +232,19 @@ config HANDOFF
 	  in boot. It is available in gd->handoff. The state state is set up
 	  in SPL (or TPL if that is being used).
 
-config SPL_HANDOFF
-	bool "Pass hand-off information from SPL to U-Boot proper"
-	depends on HANDOFF && SPL_BLOBLIST
+	  In SPL, TPL and VPL this writes the handoff information, such as the
+	  size of SDRAM, for the phases which follow. A phase can also read
+	  the information written by an earlier one.
+
+config HANDOFF
+	phases ppl
+	depends on BLOBLIST_FIXED
+
+config HANDOFF
+	phases spl tpl vpl
+	depends on PPL_HANDOFF
+	depends on BLOBLIST
 	default y
-	help
-	  This option enables SPL to write handoff information. This can be
-	  used to pass information like the size of SDRAM from SPL to U-Boot
-	  proper. Also SPL can receive information from TPL in the same place
-	  if that is enabled.
 
 config SPL_REMAKE_ELF_LDSCRIPT
 	string "Linker script for SPL ELF"

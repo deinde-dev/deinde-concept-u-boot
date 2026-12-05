@@ -160,6 +160,7 @@ config CONTROL_DTB_AS_FIT
 
 config FIT_SIGNATURE
 	bool "Enable signature verification of FIT uImages"
+	phases ppl spl vpl
 	depends on DM
 	select HASH
 	imply RSA
@@ -178,6 +179,19 @@ config FIT_SIGNATURE
 	  unsigned images cannot be loaded. If a board needs the legacy image
 	  format support in this case, enable it using
 	  CONFIG_LEGACY_IMAGE_FORMAT.
+
+config FIT_SIGNATURE
+	phases spl
+	depends on SPL_LOAD_FIT
+	select PPL_SPL_CRYPTO
+
+config FIT_SIGNATURE
+	phases spl vpl
+	select PPL_FIT_SIGNATURE
+
+config FIT_SIGNATURE
+	phases vpl
+	default y
 
 config FIT_REQUIRE_CONFIG_SIGS
 	bool "Require configuration signature verification of FIT uImages"
@@ -300,19 +314,6 @@ config FIT_PRINT
 	phases ppl vpl
 	default y
 
-config SPL_FIT_SIGNATURE
-	bool "Enable signature verification of FIT firmware within SPL"
-	depends on SPL_DM
-	depends on SPL_LOAD_FIT
-	select FIT_SIGNATURE
-	select SPL_FIT
-	select SPL_CRYPTO
-	select SPL_HASH
-	imply SPL_RSA
-	imply SPL_RSA_VERIFY
-	select SPL_IMAGE_SIGN_INFO
-	select SPL_FIT_FULL_CHECK
-
 config SPL_LOAD_FIT
 	bool "Enable SPL loading U-Boot as a FIT (basic fitImage features)"
 	depends on SPL
@@ -425,18 +426,6 @@ config VPL_LOAD_FIT_FULL
 	  of a FIT (Flat Image Tree) which provides more flexibility. In
 	  particular it can handle selecting from multiple device tree
 	  and passing the correct one to U-Boot.
-
-config VPL_FIT_SIGNATURE
-	bool "Enable signature verification of FIT firmware within VPL"
-	depends on VPL_DM
-	default y
-	select FIT_SIGNATURE
-	select VPL_FIT
-	select VPL_HASH
-	imply VPL_RSA
-	imply VPL_RSA_VERIFY
-	select VPL_IMAGE_SIGN_INFO
-	select VPL_FIT_FULL_CHECK
 
 endif # VPL
 
