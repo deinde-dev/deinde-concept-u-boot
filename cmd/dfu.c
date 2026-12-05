@@ -48,8 +48,10 @@ static int do_dfu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return update_tftp(value, interface, devstring);
 #endif
 	ret = dfu_init_env_entities(interface, devstring);
-	if (ret)
+	if (ret) {
+		ret = CMD_RET_FAILURE;
 		goto done;
+	}
 
 #ifdef CONFIG_DFU_TIMEOUT
 	dfu_set_timeout(value * 1000);
@@ -70,8 +72,10 @@ static int do_dfu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		if (dfu_reinit_needed) {
 			dfu_free_entities();
 			ret = dfu_init_env_entities(interface, devstring);
-			if (ret)
+			if (ret) {
+				ret = CMD_RET_FAILURE;
 				goto done;
+			}
 			retry = true;
 		}
 	} while (retry);
