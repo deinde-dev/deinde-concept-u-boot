@@ -9,7 +9,8 @@
 #include <u-boot/uuid.h>
 
 /* Set a U-Boot environment variable to the contents of a UEFI variable */
-int do_efi_get_env(struct cmd_tbl *cmdtb, int flat, int argc, char *const argv[])
+static int do_efi_get_env(struct cmd_tbl *cmdtb, int flat, int argc,
+			  char *const argv[])
 {
 	u16 *var_name = NULL;
 	char *strdata = NULL;
