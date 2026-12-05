@@ -163,6 +163,10 @@ static int cmd_test_thordown_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("thordown 0 sf", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command takes no options, so one is refused up front */
+	ut_asserteq(1, run_command("thordown -x 0 sf 0:0", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_thordown_usage, UTF_CONSOLE);

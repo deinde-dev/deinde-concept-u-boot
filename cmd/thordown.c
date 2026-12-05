@@ -13,8 +13,10 @@
 #include <usb.h>
 #include <linux/printk.h>
 
-int do_thor_down(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_thor_down(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *interface, *devstring;
 	int controller_index;
 	struct udevice *udc;
@@ -77,10 +79,10 @@ done:
 	return ret;
 }
 
-U_BOOT_CMD(thordown, CONFIG_SYS_MAXARGS, 1, do_thor_down,
-	   "TIZEN \"THOR\" downloader",
-	   "<USB_controller> <interface> <dev>\n"
-	   "  - device software upgrade via LTHOR TIZEN download\n"
-	   "    program via <USB_controller> on device <dev>,\n"
-	   "	attached to interface <interface>\n"
+U_BOOT_CMD_NOOPTS(thordown, CONFIG_SYS_MAXARGS, 1, do_thor_down,
+		  "TIZEN \"THOR\" downloader",
+		  "<USB_controller> <interface> <dev>\n"
+		  "  - device software upgrade via LTHOR TIZEN download\n"
+		  "    program via <USB_controller> on device <dev>,\n"
+		  "	attached to interface <interface>\n"
 );

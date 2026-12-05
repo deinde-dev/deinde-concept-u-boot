@@ -818,6 +818,7 @@ config CMD_SPL_WRITE_SIZE
 config CMD_THOR_DOWNLOAD
 	bool "thor - TIZEN 'thor' download"
 	select DFU
+	select GETOPT
 	select USB_FUNCTION_THOR
 	depends on USB_GADGET_DOWNLOAD
 	help
