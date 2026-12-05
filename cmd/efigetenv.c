@@ -126,7 +126,7 @@ out:
 }
 
 U_BOOT_CMD(
-	efigetenv, 5, 4, do_efi_get_env,
+	efigetenv, 5, 0, do_efi_get_env,
 	"set environment variable to content of EFI variable",
 	"[-s] name guid envvar\n"
 	"    - set environment variable 'envvar' to the EFI variable 'name'-'guid'\n"
