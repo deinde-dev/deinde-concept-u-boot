@@ -116,4 +116,6 @@ See also
 * :doc:`fatls<fatls>` for the same operation on a FAT filesystem
 * :doc:`sqfsls<sqfsls>` for the same operation on a SquashFS filesystem
 * :doc:`erofsls<erofsls>` for the same operation on an EROFS filesystem
+* :doc:`zfsls<zfsls>` for the same operation on a ZFS pool, which the
+  generic filesystem layer cannot read
 * :doc:`ls<ls>` for listing a directory on any supported filesystem

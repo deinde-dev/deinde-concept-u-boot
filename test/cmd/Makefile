@@ -309,4 +309,7 @@ obj-$(CONFIG_CMD_W1) += w1.o
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_XXD) += xxd.o
 endif
+ifdef CONFIG_BLKMAP
+obj-$(CONFIG_CMD_ZFS) += zfs.o
+endif
 endif

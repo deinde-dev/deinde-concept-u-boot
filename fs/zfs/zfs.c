@@ -1413,8 +1413,8 @@ dnode_get_fullpath(const char *fullpath, dnode_end_t *mdn,
 			filename = ptr_slash;
 		else
 			filename = "/";
-		printf("zfs fsname = '%s' snapname='%s' filename = '%s'\n",
-			   fsname, snapname, filename);
+		debug("zfs fsname = '%s' snapname='%s' filename = '%s'\n",
+		      fsname, snapname, filename);
 	}
 
 	err = get_filesystem_dnode(&(data->mos), fsname, dn, data);
@@ -1502,7 +1502,7 @@ nvlist_find_value(char *nvlist, char *name, int valtype, char **val,
 	if (nvlist[0] != NV_ENCODE_XDR || (nvlist[1] != NV_LITTLE_ENDIAN
 									   && nvlist[1] != NV_BIG_ENDIAN)) {
 		printf("zfs incorrect nvlist header\n");
-		return ZFS_ERR_BAD_FS;
+		return 0;
 	}
 
 	/* skip the header, nvl_version, and nvl_nvflag */
@@ -1528,7 +1528,7 @@ nvlist_find_value(char *nvlist, char *name, int valtype, char **val,
 		nelm = be32_to_cpu(*(uint32_t *) nvpair);
 		if (nelm < 1) {
 			printf("empty nvpair\n");
-			return ZFS_ERR_BAD_FS;
+			return 0;
 		}
 
 		nvpair += 4;
@@ -1562,7 +1562,7 @@ zfs_nvlist_lookup_uint64(char *nvlist, char *name, uint64_t *out)
 		return 0;
 	if (size < sizeof(uint64_t)) {
 		printf("invalid uint64\n");
-		return ZFS_ERR_BAD_FS;
+		return 0;
 	}
 
 	/* On arm64, calling be64_to_cpu() on a value stored at a memory address

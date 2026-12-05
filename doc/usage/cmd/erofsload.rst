@@ -153,4 +153,6 @@ See also
 * :doc:`fatload<fatload>` for the same operation on a FAT filesystem
 * :doc:`cramfsload<cramfsload>` for reading from another read-only
   compressed filesystem, held in memory rather than on a block device
+* :doc:`zfsload<zfsload>` for reading from another read-only filesystem,
+  which the generic filesystem layer cannot read
 * :doc:`load<load>` for reading a file from any supported filesystem

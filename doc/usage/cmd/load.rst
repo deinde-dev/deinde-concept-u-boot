@@ -145,6 +145,8 @@ See also
 * :doc:`fatload<fatload>` for the FAT-only form of this command
 * :doc:`sqfsload<sqfsload>` for the SquashFS-only form of this command
 * :doc:`erofsload<erofsload>` for the EROFS-only form of this command
+* :doc:`zfsload<zfsload>` for reading a file from a ZFS pool, which this
+  command cannot read
 * :doc:`fstypes<fstypes>` for the filesystem types this command can read
 * :doc:`save<save>` for writing memory back to a file
 * :doc:`size<size>` for finding a file's size without reading it
