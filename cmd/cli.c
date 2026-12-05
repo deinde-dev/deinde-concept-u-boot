@@ -120,7 +120,7 @@ static int do_cli(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_LONGHELP(cli,
 	"get - print current cli\n"
-	"set - set the current cli, possible value are: old, modern\n");
+	"cli set - set the current cli, possible values are: old, modern\n");
 
 U_BOOT_CMD(cli, 3, 1, do_cli,
 	   "cli",
