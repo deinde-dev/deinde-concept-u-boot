@@ -533,6 +533,125 @@ config SYS_NONCACHED_MEMORY
 	  Size of non-cached memory area. This area of memory will be typically
 	  located right below the malloc() area and mapped uncached in the MMU.
 
+config SYS_ICACHE_OFF
+	bool "Do not enable icache"
+	phases ppl spl
+	depends on ARC || ARM || RISCV || XTENSA
+	help
+	  Do not enable the instruction cache in this phase, so that the phase
+	  runs with the instruction cache turned off.
+
+config SYS_ICACHE_OFF
+	phases spl
+	default PPL_SYS_ICACHE_OFF
+
+config SYS_DCACHE_OFF
+	bool "Do not enable dcache"
+	phases ppl spl tpl
+	depends on ARC || ARM || RISCV || XTENSA
+	help
+	  Do not enable the data cache in this phase, so that the phase runs
+	  with the data cache turned off.
+
+	  In TPL this is needed where TPL runs from memory which the memory
+	  map does not describe as normal memory, such as an SRAM in the
+	  middle of the device region, since the MMU cannot be turned on
+	  there.
+
+config SYS_DCACHE_OFF
+	phases spl tpl
+	default PPL_SYS_DCACHE_OFF
+
+config SYS_DCACHE_OFF
+	phases tpl
+	depends on ARM
+
+config SMP
+	bool "Symmetric Multi-Processing"
+	phases ppl spl
+	depends on RISCV || X86
+	help
+	  This enables support for systems with more than one CPU.
+
+	  On RISC-V, if you say N here, U-Boot will run on single and
+	  multiprocessor machines, but will use only one CPU of a
+	  multiprocessor machine. If you say Y here, U-Boot will run on many,
+	  but not all, single processor machines.
+
+	  On x86, each CPU is started up and information can be obtained
+	  using the 'cpu' command. The CPUs are also available to the
+	  Operating System when it is loaded. If this option is disabled, then
+	  only one CPU is enabled regardless of the number of CPUs available.
+
+config SMP
+	phases ppl
+	depends on SBI_V01 || !RISCV_SMODE
+
+config SMP
+	phases spl
+	depends on RISCV && SPL_RISCV_MMODE
+	default y
+
+menu "Use assembly optimized implementation of memory routines"
+
+config USE_ARCH_MEMCPY
+	bool "Use an assembly optimized implementation of memcpy"
+	phases ppl spl tpl
+	depends on ARM || RISCV
+	help
+	  Enable the generation of an optimized version of memcpy.
+	  Such an implementation may be faster under some conditions
+	  but may increase the binary size.
+
+config USE_ARCH_MEMCPY
+	phases ppl
+	depends on !ARM64 || GCC_VERSION >= 90400
+	default y if !ARM64
+
+config USE_ARCH_MEMCPY
+	phases spl tpl
+	default n if ARCH_ROCKCHIP
+	default y if PPL_USE_ARCH_MEMCPY
+
+config USE_ARCH_MEMMOVE
+	bool "Use an assembly optimized implementation of memmove" if RISCV
+	phases ppl spl tpl
+	depends on ARM64 || RISCV
+	help
+	  Enable the generation of an optimized version of memmove.
+	  Such an implementation may be faster under some conditions
+	  but may increase the binary size.
+
+config USE_ARCH_MEMMOVE
+	phases ppl
+	default USE_ARCH_MEMCPY if ARM64
+	default y
+
+config USE_ARCH_MEMMOVE
+	phases spl tpl
+	default USE_ARCH_MEMCPY if ARM64
+	default y if PPL_USE_ARCH_MEMCPY
+
+config USE_ARCH_MEMSET
+	bool "Use an assembly optimized implementation of memset"
+	phases ppl spl tpl
+	depends on ARM || RISCV
+	help
+	  Enable the generation of an optimized version of memset.
+	  Such an implementation may be faster under some conditions
+	  but may increase the binary size.
+
+config USE_ARCH_MEMSET
+	phases ppl
+	depends on !ARM64 || GCC_VERSION >= 90400
+	default y if !ARM64
+
+config USE_ARCH_MEMSET
+	phases spl tpl
+	default y if PPL_USE_ARCH_MEMSET
+
+endmenu
+
 source "arch/arc/Kconfig"
 source "arch/arm/Kconfig"
 source "arch/m68k/Kconfig"

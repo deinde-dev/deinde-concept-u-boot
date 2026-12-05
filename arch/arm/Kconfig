@@ -185,40 +185,6 @@ config ARM_ASM_UNIFIED
 config THUMB2_KERNEL
 	bool
 
-config SYS_ICACHE_OFF
-	bool "Do not enable icache"
-	help
-	  Do not enable instruction cache in U-Boot.
-
-config SPL_SYS_ICACHE_OFF
-	bool "Do not enable icache in SPL"
-	depends on SPL
-	default SYS_ICACHE_OFF
-	help
-	  Do not enable instruction cache in SPL.
-
-config SYS_DCACHE_OFF
-	bool "Do not enable dcache"
-	help
-	  Do not enable data cache in U-Boot.
-
-config SPL_SYS_DCACHE_OFF
-	bool "Do not enable dcache in SPL"
-	depends on SPL
-	default SYS_DCACHE_OFF
-	help
-	  Do not enable data cache in SPL.
-
-config TPL_SYS_DCACHE_OFF
-	bool "Do not enable dcache in TPL"
-	depends on TPL
-	default SYS_DCACHE_OFF
-	help
-	  Do not enable the data cache in TPL. This is needed where TPL runs
-	  from memory which the memory map does not describe as normal memory,
-	  such as an SRAM in the middle of the device region, since the MMU
-	  cannot be turned on there.
-
 config SYS_ARM_CACHE_CP15
 	bool "CP15 based cache enabling support"
 	depends on !CPU_V7M
@@ -513,89 +479,6 @@ config ENABLE_ARM_SOC_BOOT0_HOOK
 	  If the SoC's BOOT0 requires a header area filled with (magic)
 	  values, then choose this option, and create a file included as
 	  <asm/arch/boot0.h> which contains the required assembler code.
-
-config USE_ARCH_MEMCPY
-	bool "Use an assembly optimized implementation of memcpy"
-	default y if !ARM64
-	depends on !ARM64 || (ARM64 && (GCC_VERSION >= 90400))
-	help
-	  Enable the generation of an optimized version of memcpy.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config SPL_USE_ARCH_MEMCPY
-	bool "Use an assembly optimized implementation of memcpy for SPL"
-	default n if ARCH_ROCKCHIP
-	default y if USE_ARCH_MEMCPY
-	depends on SPL
-	help
-	  Enable the generation of an optimized version of memcpy.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config TPL_USE_ARCH_MEMCPY
-	bool "Use an assembly optimized implementation of memcpy for TPL"
-	default n if ARCH_ROCKCHIP
-	default y if USE_ARCH_MEMCPY
-	depends on TPL
-	help
-	  Enable the generation of an optimized version of memcpy.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config USE_ARCH_MEMMOVE
-	bool "Use an assembly optimized implementation of memmove" if !ARM64
-	default USE_ARCH_MEMCPY if ARM64
-	depends on ARM64
-	help
-	  Enable the generation of an optimized version of memmove.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config SPL_USE_ARCH_MEMMOVE
-	bool "Use an assembly optimized implementation of memmove for SPL" if !ARM64
-	default SPL_USE_ARCH_MEMCPY if ARM64
-	depends on SPL && ARM64
-	help
-	  Enable the generation of an optimized version of memmove.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config TPL_USE_ARCH_MEMMOVE
-	bool "Use an assembly optimized implementation of memmove for TPL" if !ARM64
-	default TPL_USE_ARCH_MEMCPY if ARM64
-	depends on TPL && ARM64
-	help
-	  Enable the generation of an optimized version of memmove.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config USE_ARCH_MEMSET
-	bool "Use an assembly optimized implementation of memset"
-	default y if !ARM64
-	depends on !ARM64 || (ARM64 && (GCC_VERSION >= 90400))
-	help
-	  Enable the generation of an optimized version of memset.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config SPL_USE_ARCH_MEMSET
-	bool "Use an assembly optimized implementation of memset for SPL"
-	default y if USE_ARCH_MEMSET
-	depends on SPL
-	help
-	  Enable the generation of an optimized version of memset.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
-
-config TPL_USE_ARCH_MEMSET
-	bool "Use an assembly optimized implementation of memset for TPL"
-	default y if USE_ARCH_MEMSET
-	depends on TPL
-	help
-	  Enable the generation of an optimized version of memset.
-	  Such an implementation may be faster under some conditions
-	  but may increase the binary size.
 
 config ARM64_SUPPORT_AARCH32
 	bool "ARM64 system support AArch32 execution state"
