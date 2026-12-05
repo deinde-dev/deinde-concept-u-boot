@@ -105,6 +105,16 @@ static int cmd_test_optee_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("optee hello 1 2", 0));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * The command has no options, so the framework refuses one given in
+	 * the place of the value. Without the check hextoul() reads it as
+	 * zero and the TA is invoked as if no value had been given
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("optee hello -x", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_optee_usage, UTF_CONSOLE);

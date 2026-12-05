@@ -4,6 +4,7 @@
  */
 #include <command.h>
 #include <errno.h>
+#include <getopt.h>
 #include <tee.h>
 #include <vsprintf.h>
 #include <linux/string.h>
@@ -54,13 +55,12 @@ static int hello_world_ta(unsigned int value)
 	return tee_close_session(tee, session_arg.session);
 }
 
-static int do_optee_hello_world_ta(struct cmd_tbl *cmdtp, int flag, int argc,
-				   char * const argv[])
+static int do_optee_hello_world_ta(struct getopt_state *gs)
 {
 	int ret, value = 0;
 
-	if (argc > 1)
-		value = hextoul(argv[1], NULL);
+	if (gs->argc > 1)
+		value = hextoul(gs->argv[1], NULL);
 
 	ret = hello_world_ta(value);
 	if (ret)
@@ -73,4 +73,4 @@ U_BOOT_LONGHELP(optee,
 	"hello [<value>]   Invoke the OP-TEE 'Hello World' TA");
 
 U_BOOT_CMD_WITH_SUBCMDS(optee, "OP-TEE commands", optee_help_text,
-	U_BOOT_SUBCMD_MKENT(hello, 2, 1, do_optee_hello_world_ta));
+	U_BOOT_CMD_MKENT_NOOPTS(hello, 2, 1, do_optee_hello_world_ta, "", ""));
