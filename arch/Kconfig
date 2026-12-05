@@ -566,6 +566,66 @@ config SYS_DCACHE_OFF
 	phases tpl
 	depends on ARM
 
+menu "Use assembly optimized implementation of memory routines"
+
+config USE_ARCH_MEMCPY
+	bool "Use an assembly optimized implementation of memcpy"
+	phases ppl spl tpl
+	depends on ARM || RISCV
+	help
+	  Enable the generation of an optimized version of memcpy.
+	  Such an implementation may be faster under some conditions
+	  but may increase the binary size.
+
+config USE_ARCH_MEMCPY
+	phases ppl
+	depends on !ARM64 || GCC_VERSION >= 90400
+	default y if !ARM64
+
+config USE_ARCH_MEMCPY
+	phases spl tpl
+	default n if ARCH_ROCKCHIP
+	default y if PPL_USE_ARCH_MEMCPY
+
+config USE_ARCH_MEMMOVE
+	bool "Use an assembly optimized implementation of memmove" if RISCV
+	phases ppl spl tpl
+	depends on ARM64 || RISCV
+	help
+	  Enable the generation of an optimized version of memmove.
+	  Such an implementation may be faster under some conditions
+	  but may increase the binary size.
+
+config USE_ARCH_MEMMOVE
+	phases ppl
+	default USE_ARCH_MEMCPY if ARM64
+	default y
+
+config USE_ARCH_MEMMOVE
+	phases spl tpl
+	default USE_ARCH_MEMCPY if ARM64
+	default y if PPL_USE_ARCH_MEMCPY
+
+config USE_ARCH_MEMSET
+	bool "Use an assembly optimized implementation of memset"
+	phases ppl spl tpl
+	depends on ARM || RISCV
+	help
+	  Enable the generation of an optimized version of memset.
+	  Such an implementation may be faster under some conditions
+	  but may increase the binary size.
+
+config USE_ARCH_MEMSET
+	phases ppl
+	depends on !ARM64 || GCC_VERSION >= 90400
+	default y if !ARM64
+
+config USE_ARCH_MEMSET
+	phases spl tpl
+	default y if PPL_USE_ARCH_MEMSET
+
+endmenu
+
 source "arch/arc/Kconfig"
 source "arch/arm/Kconfig"
 source "arch/m68k/Kconfig"
