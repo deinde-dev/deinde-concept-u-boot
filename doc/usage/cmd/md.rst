@@ -140,3 +140,5 @@ See also
 * :doc:`strings<strings>` for showing the text in memory without the hex
 * :doc:`misc<misc>` for reading a device of the misc uclass into memory, which
   md then shows
+* :doc:`eeprom<eeprom>` for reading an I2C EEPROM into memory, which md then
+  shows

@@ -80,3 +80,5 @@ See also
 * :doc:`boot<boot>` for running *bootcmd*, which is what the counter guards
 * :doc:`reset<reset>` for the reset which steps the counter on
 * :doc:`env<env>` for setting *bootlimit* and *altbootcmd*
+* :doc:`eeprom<eeprom>` for reading the EEPROM which a board may keep the
+  counter in

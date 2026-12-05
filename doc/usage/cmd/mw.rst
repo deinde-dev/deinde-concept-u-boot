@@ -95,3 +95,5 @@ See also
 * :doc:`strings<strings>` for showing bytes which mw has written as text
 * :doc:`misc<misc>` for writing memory which mw has prepared to a device of
   the misc uclass
+* :doc:`eeprom<eeprom>` for writing memory which mw has prepared to an I2C
+  EEPROM

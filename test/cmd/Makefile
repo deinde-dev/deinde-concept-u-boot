@@ -209,6 +209,7 @@ obj-$(CONFIG_CMD_ELF) += bootelf.o
 obj-$(CONFIG_CMD_ELF_BOOTVX) += bootvx.o
 obj-$(CONFIG_CMD_DATE) += date.o
 obj-$(CONFIG_CMD_DHRYSTONE) += dhry.o
+obj-$(CONFIG_CMD_EEPROM) += eeprom.o
 obj-$(CONFIG_CMD_FASTBOOT) += fastboot.o
 obj-$(CONFIG_CONSOLE_TRUETYPE) += font.o
 obj-$(CONFIG_CMD_GO) += go.o

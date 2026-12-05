@@ -161,6 +161,7 @@ config ENV_IS_NOWHERE
 config ENV_IS_IN_EEPROM
 	bool "Environment in EEPROM"
 	depends on !CHAIN_OF_TRUST
+	select GETOPT
 	help
 	  Use this if you have an EEPROM or similar serial access
 	  device and a driver for it.

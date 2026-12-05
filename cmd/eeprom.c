@@ -22,10 +22,12 @@
 #include <config.h>
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <eeprom.h>
 #include <i2c.h>
 #include <i2c_eeprom.h>
 #include <eeprom_layout.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/delay.h>
 
@@ -275,7 +277,7 @@ static int parse_eeprom_dev_spec(struct eeprom_dev_spec *dev, int argc,
 		 * not numeric (and so won't be handled later), fail.
 		 */
 		if (parse_numeric_param(argv[0]) == -1) {
-			printf("Can't get eeprom device: %s\n", argv[0]);
+			cmd_err("Can't get eeprom device: %s\n", argv[0]);
 			return CMD_RET_USAGE;
 		}
 	}
@@ -371,14 +373,16 @@ static int do_eeprom_rw(struct eeprom_dev_spec *dev, bool read,
 {
 	const char *const fmt =
 		"\nEEPROM @0x%lX %s: addr 0x%08lx  off 0x%04lx  count %ld ... ";
-	uchar *memloc = (uchar *)addr;
+	uchar *memloc;
 	int ret;
 
 	printf(fmt, dev->i2c_addr, read ? "read" : "write", addr, off, cnt);
+	memloc = map_sysmem(addr, cnt);
 	if (read)
 		ret = eeprom_dev_spec_read(dev, off, memloc, cnt);
 	else
 		ret = eeprom_dev_spec_write(dev, off, memloc, cnt);
+	unmap_sysmem(memloc);
 	puts("done\n");
 
 	return ret;
@@ -446,8 +450,10 @@ static int eeprom_action_expected_argc(enum eeprom_action action)
 }
 
 #define NEXT_PARAM(argc, index)	{ (argc)--; (index)++; }
-int do_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_eeprom(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	enum eeprom_action action = EEPROM_ACTION_INVALID;
 	struct eeprom_dev_spec dev = {};
 	ulong addr = 0, cnt = 0, off = 0;
@@ -499,6 +505,9 @@ int do_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		off = parse_numeric_param(argv[index]);
 		NEXT_PARAM(argc, index);
 		cnt = parse_numeric_param(argv[index]);
+
+		if ((long)addr == -1 || (long)off == -1 || (long)cnt == -1)
+			return CMD_RET_USAGE;
 	}
 
 #ifdef CONFIG_CMD_EEPROM_LAYOUT
@@ -541,7 +550,7 @@ int do_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 # define EEPROM_DEV_SPEC	"[[bus] devaddr]"
 #endif
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	eeprom,	8,	1,	do_eeprom,
 	"EEPROM sub-system",
 #if IS_ENABLED(CONFIG_I2C_EEPROM)
