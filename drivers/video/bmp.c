@@ -18,17 +18,34 @@
 #include <vidimg.h>
 #include <asm/unaligned.h>
 
+/* Names of the image formats, for 'bmp info' */
+static const char *const fmt_name[] = {
+	[VIDIMG_FMT_UNKNOWN]	= "unknown",
+	[VIDIMG_FMT_BMP]	= "BMP",
+	[VIDIMG_FMT_PNG]	= "PNG",
+};
+
 int bmp_info(ulong addr)
 {
 	const struct bmp_header *hdr;
+	struct vidimg_info info;
 	struct abuf img, buf;
 
 	abuf_init_const(&img, map_sysmem(addr, 0), VIDIMG_SIZE_UNKNOWN);
 	vidimg_unpack(&img, &buf);
 	hdr = abuf_data(&buf);
 	if (!hdr || hdr->signature[0] != 'B' || hdr->signature[1] != 'M') {
-		printf("There is no valid bmp file at the given address\n");
 		abuf_uninit(&buf);
+
+		/* show what is known about an image in another format */
+		if (!vidimg_probe(&img, &info) &&
+		    info.fmt < ARRAY_SIZE(fmt_name)) {
+			printf("Image size    : %d x %d\n", info.width,
+			       info.height);
+			printf("Format        : %s\n", fmt_name[info.fmt]);
+			return 0;
+		}
+		printf("There is no valid bmp file at the given address\n");
 		return 1;
 	}
 

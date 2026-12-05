@@ -17,8 +17,8 @@ image and passes it to the core one row at a time, as 32-bit pixels of the form
 - blending pixels which are partly transparent with what is on the display
 - packing each pixel for the display's format, with ``video_rgb_to_pixel()``
 
-so that each of these works the same way for every format. Only BMP is
-supported at present.
+so that each of these works the same way for every format. BMP and PNG images
+are supported.
 
 Drawing an image
 ----------------
@@ -67,9 +67,9 @@ Transparency
 
 An image with an alpha channel is blended with what is on the display. A pixel
 with an alpha of zero is not drawn at all. Blending needs
-``CONFIG_VIDEO_BLEND``, which is enabled for the formats which can have an
-alpha channel, e.g. with ``CONFIG_BMP_32BPP``. Without it, a pixel which is
-partly transparent is drawn as it is.
+``CONFIG_VIDEO_BLEND``, which is enabled for the formats which can have an alpha
+channel, e.g. with ``CONFIG_BMP_32BPP`` or ``CONFIG_VIDEO_PNG``. Without it, a
+pixel which is partly transparent is drawn as it is.
 
 For an image without an alpha channel, ``VIDIMG_F_KEY`` treats one colour, given
 as 0xRRGGBB, as transparent. The expo mouse pointer uses this with white.
@@ -100,6 +100,22 @@ for example with a delta escape, are left as they are on the display.
 A display with a palette, with 8 bits per pixel, can only show 8-bit images,
 whose palette entries are written to the display unchanged.
 
+PNG images
+----------
+
+With ``CONFIG_VIDEO_PNG``, PNG images of every colour type and bit depth are
+supported: grey, RGB and palette images, with or without an alpha channel, and
+with 1 to 16 bits per sample. A ``tRNS`` chunk gives a palette image an alpha
+value for each entry, or makes one grey level or RGB colour transparent.
+
+The image is decompressed and unfiltered one row at a time as it is drawn, so
+it needs little memory beyond the image itself. Rows below the display are not
+decompressed. Interlaced images are not supported, nor are images more than
+16384 pixels wide or high. The CRC of each chunk is not checked, but the
+compressed data has its own Adler-32 checksum, which is.
+
+PNG images need a display with 16 or 32 bits per pixel.
+
 Adding a decoder
 ----------------
 
@@ -108,6 +124,7 @@ which adds it to a linker list::
 
     VIDIMG_DECODER(bmp) = {
         .name = "bmp",
+        .desc = "Windows bitmap",
         .fmt = VIDIMG_FMT_BMP,
         .detect = bmp_detect,
         .probe = bmp_probe,

@@ -44,6 +44,7 @@ obj-$(CONFIG_CMD_BLOCK_CACHE) += blkcache.o
 obj-$(CONFIG_CMD_BLKMAP) += blkmap.o
 endif
 obj-$(CONFIG_CMD_BMP) += bmp.o
+obj-$(CONFIG_CMD_VIDIMG) += vidimg.o
 ifdef CONFIG_DM_BOOTCOUNT
 obj-$(CONFIG_CMD_BOOTCOUNT) += bootcount.o
 endif

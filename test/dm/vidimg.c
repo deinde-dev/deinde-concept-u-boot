@@ -15,6 +15,7 @@
 #include <vidimg.h>
 #include <asm/sdl.h>
 #include <asm/unaligned.h>
+#include <u-boot/crc.h>
 #include <dm/device-internal.h>
 #include <dm/test.h>
 #include <dm/uclass-internal.h>
@@ -296,14 +297,14 @@ static int dm_test_vidimg_bmp_files(struct unit_test_state *uts)
 	ut_assertok(get_video(uts, VIDEO_BPP16, &dev));
 	ut_assertok(check_file(uts, dev, "tools/logos/denx.bmp", 1368));
 	ut_assertok(check_file(uts, dev, "tools/logos/denx-comp.bmp", 1368));
-	ut_assertok(check_file(uts, dev, "tools/logos/denx-16bpp.bmp.gz",
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-16bpp.bmp.gz",
 			       3700));
-	ut_assertok(check_file(uts, dev, "tools/logos/denx-24bpp.bmp.gz",
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.bmp.gz",
 			       3656));
 
 	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
 	ut_assertok(check_file(uts, dev, "tools/logos/denx.bmp", 2024));
-	ut_assertok(check_file(uts, dev, "tools/logos/denx-24bpp.bmp.gz",
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.bmp.gz",
 			       6827));
 
 	ut_assertok(get_video(uts, VIDEO_BPP8, &dev));
@@ -324,7 +325,7 @@ static int dm_test_vidimg_gzip(struct unit_test_state *uts)
 	if (!all_depths() || !IS_ENABLED(CONFIG_VIDEO_BMP_GZIP))
 		return -EAGAIN;
 
-	ut_assertok(os_read_file("tools/logos/denx-24bpp.bmp.gz", &buf,
+	ut_assertok(os_read_file("tools/logos/u-boot_logo-24bpp.bmp.gz", &buf,
 				 &size));
 	ut_assertok(probe_img(buf, size, &info));
 	ut_asserteq(VIDIMG_FMT_BMP, info.fmt);
@@ -686,3 +687,376 @@ static int dm_test_vidimg_align(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vidimg_align, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* PNG colour types used by the tests */
+#define PNG_GREY	0
+#define PNG_RGB		2
+#define PNG_PALETTE	3
+#define PNG_GREY_ALPHA	4
+#define PNG_RGBA	6
+
+/**
+ * put_chunk() - Write a PNG chunk, with its CRC
+ *
+ * @p: Place to write the chunk
+ * @type: Chunk type, e.g. "IHDR"
+ * @data: Chunk data
+ * @len: Length of @data in bytes
+ * Return: pointer to the byte after the chunk
+ */
+static u8 *put_chunk(u8 *p, const char *type, const void *data, uint len)
+{
+	put_unaligned_be32(len, p);
+	memcpy(p + 4, type, 4);
+	if (len)
+		memcpy(p + 8, data, len);
+	put_unaligned_be32(crc32(0, p + 4, len + 4), p + 8 + len);
+
+	return p + 12 + len;
+}
+
+/**
+ * struct png_img - Description of a PNG image to build
+ *
+ * @width: Width in pixels
+ * @height: Height in pixels
+ * @depth: Bits per sample
+ * @colour: Colour type
+ * @interlace: Interlace method
+ * @rows: Pixel data, each row starting with its filter type
+ * @rows_len: Length of @rows in bytes
+ * @plte: Palette data, or NULL for none
+ * @plte_len: Length of @plte in bytes
+ * @trns: Transparency data, or NULL for none
+ * @trns_len: Length of @trns in bytes
+ */
+struct png_img {
+	uint width;
+	uint height;
+	uint depth;
+	uint colour;
+	uint interlace;
+	const u8 *rows;
+	uint rows_len;
+	const u8 *plte;
+	uint plte_len;
+	const u8 *trns;
+	uint trns_len;
+};
+
+/**
+ * make_png() - Write a PNG image
+ *
+ * The pixel data is held in a single stored (uncompressed) deflate block
+ *
+ * @buf: Buffer to write to, at least BUF_SIZE bytes
+ * @img: Image to write
+ * Return: size of the image in bytes
+ */
+static size_t make_png(u8 *buf, const struct png_img *img)
+{
+	u8 ihdr[13], zdata[BUF_SIZE / 2];
+	uint a = 1, b = 0, i, zlen;
+	u8 *p = buf;
+
+	memcpy(p, "\x89PNG\r\n\x1a\n", 8);
+	p += 8;
+	put_unaligned_be32(img->width, ihdr);
+	put_unaligned_be32(img->height, ihdr + 4);
+	ihdr[8] = img->depth;
+	ihdr[9] = img->colour;
+	ihdr[10] = 0;
+	ihdr[11] = 0;
+	ihdr[12] = img->interlace;
+	p = put_chunk(p, "IHDR", ihdr, sizeof(ihdr));
+	if (img->plte)
+		p = put_chunk(p, "PLTE", img->plte, img->plte_len);
+	if (img->trns)
+		p = put_chunk(p, "tRNS", img->trns, img->trns_len);
+
+	/* zlib header, then a final stored block, then the Adler-32 */
+	zdata[0] = 0x78;
+	zdata[1] = 0x01;
+	zdata[2] = 1;
+	put_unaligned_le16(img->rows_len, zdata + 3);
+	put_unaligned_le16(~img->rows_len, zdata + 5);
+	memcpy(zdata + 7, img->rows, img->rows_len);
+	for (i = 0; i < img->rows_len; i++) {
+		a = (a + img->rows[i]) % 65521;
+		b = (b + a) % 65521;
+	}
+	zlen = 7 + img->rows_len;
+	put_unaligned_be32(b << 16 | a, zdata + zlen);
+	zlen += 4;
+	p = put_chunk(p, "IDAT", zdata, zlen);
+	p = put_chunk(p, "IEND", NULL, 0);
+
+	return p - buf;
+}
+
+/* Test that PNG files come out the same as the BMP files they came from */
+static int dm_test_vidimg_png_files(struct unit_test_state *uts)
+{
+	struct udevice *dev;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+
+	/* each file uses the five filter types in turn, on successive rows */
+	ut_assertok(get_video(uts, VIDEO_BPP16, &dev));
+	ut_assertok(check_file(uts, dev, "tools/logos/denx.png", 1368));
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.png",
+			       3656));
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_assertok(check_file(uts, dev, "tools/logos/denx.png", 2024));
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.png",
+			       6827));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_files, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test reading information about PNG images, and images which are not valid */
+static int dm_test_vidimg_png_probe(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66 };
+	static const u8 plte[] = { 0, 0, 0, 0xff, 0xff, 0xff };
+	static const u8 trns[] = { 0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_RGB,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+	struct vidimg_info info;
+	struct udevice *dev;
+	size_t size;
+	u8 *buf;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+
+	buf = malloc(BUF_SIZE);
+	ut_assertnonnull(buf);
+	size = make_png(buf, &img);
+	ut_assertok(probe_img(buf, size, &info));
+	ut_asserteq(VIDIMG_FMT_PNG, info.fmt);
+	ut_asserteq(2, info.width);
+	ut_asserteq(1, info.height);
+	ut_assert(!info.has_alpha);
+	ut_assertok(probe_img(buf, VIDIMG_SIZE_UNKNOWN, &info));
+
+	/* the image must end with an IEND chunk */
+	ut_asserteq(-EINVAL, probe_img(buf, size - 1, &info));
+
+	/* RGB with a depth of four is not valid */
+	img.depth = 4;
+	size = make_png(buf, &img);
+	ut_asserteq(-EINVAL, probe_img(buf, size, &info));
+
+	/* interlaced images are not supported */
+	img.depth = 8;
+	img.interlace = 1;
+	size = make_png(buf, &img);
+	ut_asserteq(-EPROTONOSUPPORT, probe_img(buf, size, &info));
+
+	/* a palette image needs a palette; with tRNS it has alpha */
+	img.interlace = 0;
+	img.colour = PNG_PALETTE;
+	size = make_png(buf, &img);
+	ut_asserteq(-EINVAL, probe_img(buf, size, &info));
+	img.plte = plte;
+	img.plte_len = sizeof(plte);
+	img.trns = trns;
+	img.trns_len = sizeof(trns);
+	size = make_png(buf, &img);
+	ut_assertok(probe_img(buf, size, &info));
+	ut_assert(info.has_alpha);
+
+	/* problems in the pixel data show up when drawing */
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	img.plte = NULL;
+	img.trns = NULL;
+	img.colour = PNG_RGB;
+	size = make_png(buf, &img);
+	ut_assertok(draw_img(dev, buf, size, 0, 0, 0, 0));
+
+	/* a filter type which is not valid */
+	memcpy(buf + BUF_SIZE / 2, rows, sizeof(rows));
+	buf[BUF_SIZE / 2] = 5;
+	img.rows = buf + BUF_SIZE / 2;
+	size = make_png(buf, &img);
+	ut_asserteq(-EINVAL, draw_img(dev, buf, size, 0, 0, 0, 0));
+
+	/* too little pixel data */
+	img.rows = rows;
+	img.rows_len = sizeof(rows) - 1;
+	size = make_png(buf, &img);
+	ut_asserteq(-EINVAL, draw_img(dev, buf, size, 0, 0, 0, 0));
+
+	memcpy(buf, "not an image", 12);
+	ut_asserteq(-ENOENT, probe_img(buf, size, &info));
+	free(buf);
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_probe, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/**
+ * check_png() - Draw a PNG image of one row and check its pixels
+ *
+ * The image is drawn on a display at 32 bits per pixel, which is cleared
+ * first, so a pixel which is not drawn has the background colour
+ *
+ * @uts: Test state
+ * @img: Image to draw
+ * @expect: Expected colour of each pixel as 0xRRGGBB, or ~0 if the pixel is
+ *	transparent, so the background shows
+ * Return: 0 if OK, -ve on error
+ */
+static int check_png(struct unit_test_state *uts, const struct png_img *img,
+		     const u32 *expect)
+{
+	struct udevice *dev;
+	size_t size;
+	u32 bg;
+	uint x;
+	u8 *buf;
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	buf = malloc(BUF_SIZE);
+	ut_assertnonnull(buf);
+	size = make_png(buf, img);
+	ut_assertok(video_clear(dev));
+	bg = get_pix(dev, 0, 0);
+	ut_assertok(draw_img(dev, buf, size, 0, 0, 0, 0));
+	for (x = 0; x < img->width; x++) {
+		u32 want = expect[x] == ~0U ? bg : expect[x];
+
+		ut_asserteq(want, get_pix(dev, x, 0) & 0xffffff);
+	}
+	free(buf);
+
+	return 0;
+}
+
+/* Test drawing a grey PNG image with one bit per pixel, so eight in a byte */
+static int dm_test_vidimg_png_grey(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0xa0 };
+	static const u32 expect[] = { 0xffffff, 0, 0xffffff, 0 };
+	struct png_img img = {
+		.width = 4, .height = 1, .depth = 1, .colour = PNG_GREY,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_grey, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test 16-bit grey, where a tRNS value makes one level transparent */
+static int dm_test_vidimg_png_grey16(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x12, 0x34, 0x80, 0x00 };
+	static const u8 trns[] = { 0x80, 0x00 };
+	static const u32 expect[] = { 0x121212, ~0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 16, .colour = PNG_GREY,
+		.rows = rows, .rows_len = sizeof(rows),
+		.trns = trns, .trns_len = sizeof(trns),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_grey16, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test RGB, where a tRNS colour is transparent */
+static int dm_test_vidimg_png_rgb(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x11, 0x22, 0x33, 1, 2, 3 };
+	static const u8 trns[] = { 0, 1, 0, 2, 0, 3 };
+	static const u32 expect[] = { 0x112233, ~0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_RGB,
+		.rows = rows, .rows_len = sizeof(rows),
+		.trns = trns, .trns_len = sizeof(trns),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_rgb, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test a two-bit palette, where index 2 is transparent */
+static int dm_test_vidimg_png_palette(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x1b };
+	static const u8 plte[] = {
+		0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90,
+		0xa0, 0xb0, 0xc0,
+	};
+	static const u8 trns[] = { 0xff, 0xff, 0 };
+	static const u32 expect[] = { 0x102030, 0x405060, ~0, 0xa0b0c0 };
+	struct png_img img = {
+		.width = 4, .height = 1, .depth = 2, .colour = PNG_PALETTE,
+		.rows = rows, .rows_len = sizeof(rows),
+		.plte = plte, .plte_len = sizeof(plte),
+		.trns = trns, .trns_len = sizeof(trns),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_palette, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test grey with an alpha channel */
+static int dm_test_vidimg_png_grey_alpha(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x44, 0xff, 0x55, 0 };
+	static const u32 expect[] = { 0x444444, ~0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_GREY_ALPHA,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_grey_alpha, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test RGBA with 16 bits per sample */
+static int dm_test_vidimg_png_rgba16(struct unit_test_state *uts)
+{
+	static const u8 rows[] = {
+		0, 0x12, 0, 0x34, 0, 0x56, 0, 0xff, 0xff,
+		0xff, 0, 0xff, 0, 0xff, 0, 0, 0,
+	};
+	static const u32 expect[] = { 0x123456, ~0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 16, .colour = PNG_RGBA,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_rgba16, UTF_SCAN_PDATA | UTF_SCAN_FDT);

@@ -866,7 +866,8 @@ static int dm_test_video_bmp16(struct unit_test_state *uts)
 	ut_assertnonnull(dev);
 	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
 
-	ut_assertok(read_file(uts, "tools/logos/denx-16bpp.bmp.gz", &src));
+	ut_assertok(read_file(uts, "tools/logos/u-boot_logo-16bpp.bmp.gz",
+			      &src));
 	ut_assertok(gunzip(map_sysmem(dst, 0), dst_len, map_sysmem(src, 0),
 			   &src_len));
 
@@ -890,7 +891,8 @@ static int dm_test_video_bmp24(struct unit_test_state *uts)
 	ut_assertnonnull(dev);
 	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP16));
 
-	ut_assertok(read_file(uts, "tools/logos/denx-24bpp.bmp.gz", &src));
+	ut_assertok(read_file(uts, "tools/logos/u-boot_logo-24bpp.bmp.gz",
+			      &src));
 	ut_assertok(gunzip(map_sysmem(dst, 0), dst_len, map_sysmem(src, 0),
 			   &src_len));
 
@@ -914,7 +916,8 @@ static int dm_test_video_bmp24_32(struct unit_test_state *uts)
 	ut_assertnonnull(dev);
 	ut_assertok(sandbox_sdl_set_bpp(dev, VIDEO_BPP32));
 
-	ut_assertok(read_file(uts, "tools/logos/denx-24bpp.bmp.gz", &src));
+	ut_assertok(read_file(uts, "tools/logos/u-boot_logo-24bpp.bmp.gz",
+			      &src));
 	ut_assertok(gunzip(map_sysmem(dst, 0), dst_len, map_sysmem(src, 0),
 			   &src_len));
 

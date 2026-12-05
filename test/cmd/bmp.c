@@ -11,6 +11,7 @@
 #include <dm.h>
 #include <image.h>
 #include <mapmem.h>
+#include <os.h>
 #include <video.h>
 #include <test/cmd.h>
 #include <test/ut.h>
@@ -206,6 +207,30 @@ static int cmd_test_bmp_default(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_bmp_default, UTF_CONSOLE);
+
+/* Test 'bmp info' with a PNG image */
+static int cmd_test_bmp_png(struct unit_test_state *uts)
+{
+	void *buf, *ptr;
+	int size;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+
+	ut_assertok(os_read_file("tools/logos/denx.png", &buf, &size));
+	ptr = map_sysmem(BMP_ADDR, size);
+	memcpy(ptr, buf, size);
+	os_free(buf);
+
+	ut_assertok(run_commandf("bmp info %lx", BMP_ADDR));
+	ut_assert_nextline("Image size    : 160 x 96");
+	ut_assert_nextline("Format        : PNG");
+	ut_assert_console_end();
+	unmap_sysmem(ptr);
+
+	return 0;
+}
+CMD_TEST(cmd_test_bmp_png, UTF_CONSOLE);
 
 /* Test both sub-commands on memory which holds no image */
 static int cmd_test_bmp_invalid(struct unit_test_state *uts)

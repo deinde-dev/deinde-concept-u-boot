@@ -22,10 +22,12 @@ struct video_priv;
  *
  * @VIDIMG_FMT_UNKNOWN: Not recognised
  * @VIDIMG_FMT_BMP: Windows bitmap
+ * @VIDIMG_FMT_PNG: Portable Network Graphics
  */
 enum vidimg_fmt {
 	VIDIMG_FMT_UNKNOWN,
 	VIDIMG_FMT_BMP,
+	VIDIMG_FMT_PNG,
 };
 
 /*
@@ -104,10 +106,12 @@ struct vidimg_ctx {
  * struct vidimg_decoder - A decoder for an image format
  *
  * @name: Name of the format, e.g. "bmp"
+ * @desc: Description of the format, e.g. "Windows bitmap"
  * @fmt: Format which this decoder handles
  */
 struct vidimg_decoder {
 	const char *name;
+	const char *desc;
 	enum vidimg_fmt fmt;
 
 	/**
