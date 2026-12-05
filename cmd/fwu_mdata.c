@@ -7,6 +7,7 @@
 #include <dm.h>
 #include <fwu.h>
 #include <fwu_mdata.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <log.h>
 #include <stdio.h>
@@ -72,8 +73,7 @@ static void print_mdata(struct fwu_data *data)
 	}
 }
 
-int do_fwu_mdata_read(struct cmd_tbl *cmdtp, int flag,
-		     int argc, char * const argv[])
+static int do_fwu_mdata_read(struct getopt_state *gs)
 {
 	struct fwu_data *data = fwu_get_data();
 
@@ -82,7 +82,7 @@ int do_fwu_mdata_read(struct cmd_tbl *cmdtp, int flag,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fwu_mdata_read,	1,	1,	do_fwu_mdata_read,
 	"Read and print FWU metadata",
 	""

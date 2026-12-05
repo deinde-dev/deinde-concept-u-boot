@@ -760,7 +760,7 @@ static int fwu_boottime_checks(void)
 	ret = uclass_first_device_err(UCLASS_FWU_MDATA, &g_dev);
 	if (ret) {
 		log_err("Cannot find fwu device\n");
-		return ret;
+		return 0;
 	}
 
 	/* Don't have boot time checks on sandbox */
@@ -772,7 +772,7 @@ static int fwu_boottime_checks(void)
 	ret = fwu_init();
 	if (ret) {
 		log_err("fwu_init() failed\n");
-		return ret;
+		return 0;
 	}
 
 	/*

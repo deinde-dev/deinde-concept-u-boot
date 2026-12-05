@@ -416,3 +416,5 @@ See also
   menu
 * :doc:`efi<efi>` for the EFI information available when U-Boot itself is
   started by EFI
+* :doc:`fwu_mdata_read<fwu_mdata>` for the FWU metadata which records the
+  bank a capsule update writes to
