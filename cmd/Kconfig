@@ -2506,6 +2506,7 @@ config CMD_ETHSW
 
 config CMD_WOL
 	bool "wol"
+	select GETOPT
 	help
 	  Wait for a Wake-on-LAN magic packet on the active Ethernet interface.
 	  Accept Ethernet packets and IPv4 UDP packets on ports 0, 7 and 9.

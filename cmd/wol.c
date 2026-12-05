@@ -8,19 +8,20 @@
  * Wake-on-LAN support
  */
 #include <command.h>
+#include <getopt.h>
 #include <net.h>
 #include <net/wol.h>
 #include <linux/ctype.h>
 
-int do_wol(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_wol(struct getopt_state *gs)
 {
 	ulong timeout = 0;
 	const char *p;
 
 	/* Validate arguments */
-	if (argc != 2 || !*argv[1])
+	if (gs->argc != 2 || !*gs->argv[1])
 		return CMD_RET_USAGE;
-	for (p = argv[1]; *p; p++) {
+	for (p = gs->argv[1]; *p; p++) {
 		if (!isdigit(*p) || timeout > (ULONG_MAX / 1000 - (*p - '0')) / 10)
 			return CMD_RET_USAGE;
 		timeout = timeout * 10 + (*p - '0');
@@ -30,7 +31,7 @@ int do_wol(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	wol,	2,	1,	do_wol,
 	"wait for an incoming wake-on-lan packet",
 	"Timeout"

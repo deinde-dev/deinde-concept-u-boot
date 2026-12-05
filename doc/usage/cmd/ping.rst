@@ -88,3 +88,4 @@ See also
 * :doc:`ping6<ping6>` for the same thing over IPv6
 * :doc:`dhcp<dhcp>` for obtaining the network settings automatically
 * :doc:`net<net>` for listing the Ethernet devices which can be made current
+* :doc:`wol<wol>` for waiting for a packet rather than sending one
