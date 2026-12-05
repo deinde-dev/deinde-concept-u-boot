@@ -37,7 +37,7 @@ int do_thor_down(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	if (ret) {
 		pr_err("USB init failed: %d\n", ret);
 		ret = CMD_RET_FAILURE;
-		goto exit;
+		goto done;
 	}
 
 	ret = g_dnl_register("usb_dnl_thor");
