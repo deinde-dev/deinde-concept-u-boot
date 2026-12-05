@@ -315,12 +315,16 @@ endif
 
 config SYS_WHITE_ON_BLACK
 	bool "Display console as white on a black background"
-	default y if ARCH_AT91 || ARCH_EXYNOS || ARCH_ROCKCHIP || ARCH_TEGRA || X86 || ARCH_SUNXI
+	phases ppl spl
 	help
 	  Normally the display is black on a white background, Enable this
 	  option to invert this, i.e. white on a black background. This can be
 	  better in low-light situations or to reduce eye strain in some
 	  cases.
+
+config SYS_WHITE_ON_BLACK
+	phases ppl
+	default y if ARCH_AT91 || ARCH_EXYNOS || ARCH_ROCKCHIP || ARCH_TEGRA || X86 || ARCH_SUNXI
 
 config NO_FB_CLEAR
 	bool "Skip framebuffer clear"
@@ -1309,14 +1313,6 @@ config SPL_VIDEO_HANDOFF
 	  picked up in U-Boot proper. This includes the frame buffer and
 	  various other pieces of information. With this enabled, SPL can set
 	  up video and avoid re-initing it later.
-
-config SPL_SYS_WHITE_ON_BLACK
-	bool "Display console as white on a black background at SPL"
-	help
-	  Normally the display is black on a white background, Enable this
-	  option to invert this, i.e. white on a black background at spl stage.
-	  This can be better in low-light situations or to reduce eye strain in
-	  some cases.
 
 if SPL_SPLASH_SCREEN
 
