@@ -93,75 +93,93 @@ Commands
 Examples
 --------
 
-fuse read
-~~~~~~~~~
+These examples are from sandbox, whose emulated fusebox has four banks of
+eight words each, all of them reading as zero at startup.
 
-::
+A word which has not been programmed reads as zero. Programming it sets the
+bits given, so that a later read sees them::
 
-    u-boot=> fuse read 0 1
-      Reading bank 0:
+    => fuse read 0 1
+    Reading bank 0:
 
-      Word 0x00000001: 00000001
+    Word 0x00000001: 00000000
+    => fuse prog -y 0 1 2
+    Programming bank 0 word 0x00000001 to 0x00000002...
+    => fuse read 0 1
+    Reading bank 0:
 
-fuse cmp
-~~~~~~~~
+    Word 0x00000001: 00000002
 
-::
+An override changes the shadow cache alone, so a read shows the new value
+while a sense still shows what the fusebox holds::
 
-    u-boot=> fuse cmp 0 1 0x1
-      Comparing bank 0:
+    => fuse override 0 1 3
+    Overriding bank 0 word 0x00000001 with 0x00000003...
+    => fuse read 0 1
+    Reading bank 0:
 
-      Word 0x00000001:
-      Value 0x00000001:0x00000001
-      passed
+    Word 0x00000001: 00000003
+    => fuse sense 0 1
+    Sensing bank 0:
 
-fuse readm
-~~~~~~~~~~
+    Word 0x00000001: 00000002
 
-::
+A compare reports whether the word holds the value given. A readm writes the
+words to memory rather than showing them, so md is needed to see them::
 
-    u-boot=> fuse readm 0 1 0x83000000
-      Reading bank 0 len 1 to 0x83000000
+    => fuse cmp 0 1 3
+    Comparing bank 0:
 
-fuse sense
-~~~~~~~~~~
+    Word 0x00000001:
+    Value 0x00000003:0x00000003
+    passed
+    => fuse readm 0 0 1000000 2
+    Reading bank 0 len 2 to 0x1000000
+    => md 1000000 2
+    01000000: 00000000 00000003                    ........
 
-::
+Each implementation defines its own layout for the writebuff buffer.
+Sandbox's is the magic number 0x46555345, a count, and that many bank, word
+and value triples, so this buffer programs word 0 of bank 1 to 0x11 and word
+1 to 0x22::
 
-    u-boot=> fuse sense 0 1
-      Sensing bank 0:
+    => mw 1000000 46555345
+    => mw 1000004 2
+    => mw 1000008 1
+    => mw 100000c 0
+    => mw 1000010 11
+    => mw 1000014 1
+    => mw 1000018 1
+    => mw 100001c 22
+    => fuse writebuff -y 1000000
+    Programming fuses using a structured buffer in memory starting at addr 0x1000000
+    => fuse read 1 0 2
+    Reading bank 1:
 
-      Word 0x00000001: 00000001
+    Word 0x00000000: 00000011 00000022
 
-fuse prog
-~~~~~~~~~
+Without -y, prog and writebuff ask for confirmation first::
 
-::
+    => fuse prog 0 2 4
+    Programming bank 0 word 0x00000002 to 0x00000004...
+    Warning: Programming fuses is an irreversible operation!
+             This may brick your system.
+             Use this command only if you are sure of what you are doing!
 
-    u-boot=> fuse prog 0 1 0x00000002
-      Programming bank 0 word 0x00000001 to 0x00000002...
-      Warning: Programming fuses is an irreversible operation!
-               This may brick your system.
-               Use this command only if you are sure of what you are doing!
+    Really perform this fuse programming? <y/N>
 
-      Really perform this fuse programming? <y/N>
-      y
+Typing ``y`` or ``yes``, then Enter, goes ahead with the programming.
+Anything else prints ``Fuse programming aborted`` and the command fails,
+leaving the fuses as they were. prog asks once for each word it is given.
 
-fuse override
-~~~~~~~~~~~~~
+Return value
+------------
 
-::
-
-    u-boot=> fuse override 0 1 0x00000003
-      Overriding bank 0 word 0x00000001 with 0x00000003...
-
-fuse writebuff
-~~~~~~~~~~~~~~
-
-::
-
-    u-boot=> fuse writebuff -y 0x84000000
-      Programming fuses with buffer at addr 0x84000000
+The return value $? is 0 (true) if the sub-command did its work. It is 1
+(false) if the fuse API reported an error, in which case the command prints
+``ERROR``, if a compare found a different value, if the confirmation was
+refused, or if the arguments were wrong, in which case the usage message is
+shown.
 
 Configuration
 -------------
@@ -174,3 +192,5 @@ See also
 
 * :doc:`misc<misc>` for reading and writing a device of the misc uclass, which
   is how some boards reach their one-time-programmable memory
+* :doc:`md<md>` for showing the memory which readm has filled
+* :doc:`mw<mw>` for building the buffer which writebuff reads
