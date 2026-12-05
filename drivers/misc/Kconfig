@@ -366,6 +366,17 @@ config K3_FUSE
 	  If you say Y here, you will get support for the fuse API (OTP)
 	  for TI K3 architecture.
 
+config SANDBOX_FUSE
+	bool "Enable the sandbox fusebox providing the fuse API"
+	depends on SANDBOX && CMD_FUSE
+	default y
+	help
+	  If you say Y here, you will get an emulated fusebox for sandbox,
+	  which provides the fuse API. The fuses live in memory, so nothing is
+	  permanent, but a programmed bit cannot be cleared within a single
+	  run, as on real hardware. This allows the fuse command to be built
+	  and tested on sandbox.
+
 config STM32_RCC
 	bool "Enable RCC driver for the STM32 SoC's family"
 	depends on (ARCH_STM32 || ARCH_STM32MP) && MISC
