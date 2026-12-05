@@ -1261,7 +1261,7 @@ config UPL_READ
 	  and device information, etc.
 
 config UPL_WRITE
-	bool "upl - Support writing a Universal Payload handoff"
+	bool
 	phases ppl spl
 	help
 	  Provides support for encoding a UPL-format payload from a C structure
@@ -1269,6 +1269,10 @@ config UPL_WRITE
 	  implementation, useful for trying it out. See SPL_UPL_OUT
 	  for how to tell U-Boot SPL to actually write it before jumping to
 	  the next phase.
+
+config UPL_WRITE
+	phases ppl
+	prompt "upl - Support writing a Universal Payload handoff"
 
 config UPL_WRITE
 	phases spl
