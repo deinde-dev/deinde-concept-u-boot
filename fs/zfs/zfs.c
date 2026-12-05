@@ -1413,8 +1413,8 @@ dnode_get_fullpath(const char *fullpath, dnode_end_t *mdn,
 			filename = ptr_slash;
 		else
 			filename = "/";
-		printf("zfs fsname = '%s' snapname='%s' filename = '%s'\n",
-			   fsname, snapname, filename);
+		debug("zfs fsname = '%s' snapname='%s' filename = '%s'\n",
+		      fsname, snapname, filename);
 	}
 
 	err = get_filesystem_dnode(&(data->mos), fsname, dn, data);
