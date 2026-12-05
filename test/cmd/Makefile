@@ -64,6 +64,11 @@ obj-$(CONFIG_CMD_CLONE) += clone.o
 endif
 obj-$(CONFIG_CMD_CLS) += cls.o
 obj-$(CONFIG_CMD_DEMO) += demo.o
+ifdef CONFIG_SANDBOX
+ifdef CONFIG_DFU_SF
+obj-$(CONFIG_CMD_DFU) += dfu.o
+endif
+endif
 obj-$(CONFIG_CMD_DIAG) += diag.o
 obj-$(CONFIG_CMD_DM) += dm.o
 endif
