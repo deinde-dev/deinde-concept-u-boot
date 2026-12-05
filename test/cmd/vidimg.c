@@ -15,6 +15,7 @@ static int cmd_test_vidimg_info(struct unit_test_state *uts)
 	ut_assertok(run_command("vidimg info", 0));
 	ut_assert_nextline("Formats:");
 	ut_assert_nextline("   bmp   Windows bitmap");
+	ut_assert_nextline("   jpeg  Joint Photographic Experts Group");
 	ut_assert_nextline("   png   Portable Network Graphics");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Options:");
