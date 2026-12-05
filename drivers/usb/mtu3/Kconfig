@@ -25,8 +25,12 @@ config USB_MTU3
 if USB_MTU3
 choice
 	bool "MTU3 Mode Selection"
+	phases ppl spl
 	default USB_MTU3_GADGET if USB_GADGET
 	default USB_MTU3_HOST if (USB_HOST && !USB_GADGET)
+	help
+	  Select whether the MTU3 controller operates as an xHCI host or a USB
+	  peripheral.
 
 config USB_MTU3_HOST
 	bool "Host only mode"
@@ -35,49 +39,34 @@ config USB_MTU3_HOST
 	  Select this when you want to use MTU3 in host mode only,
 	  thereby the gadget feature will be regressed.
 
+	  In SPL this enables the MTU3 xHCI host controller, so that USB
+	  devices can be accessed before U-Boot proper starts.
+
 config USB_MTU3_GADGET
 	bool "Gadget only mode"
 	depends on USB_GADGET
-	select USB_GADGET_DUALSPEED
+	select PPL_USB_GADGET_DUALSPEED
 	help
 	  Select this when you want to use MTU3 in gadget mode only,
 	  thereby the host feature will be regressed.
 
+	  In SPL this enables the MTU3 peripheral controller, so that USB
+	  gadget functions can use it before U-Boot proper starts.
+
 endchoice
+
+config USB_MTU3_HOST
+	phases spl
+	depends on USB_HOST
+	select OF_TRANSLATE
+
+config USB_MTU3_GADGET
+	phases spl
+	depends on DM_USB_GADGET
 
 config USB_MTU3_DEBUG
 	bool "Enable Debugging Messages"
 	help
 	  Say Y here to enable debugging messages in the MTU3 Driver.
-
-endif
-
-if SPL_USB_MTU3
-
-choice
-	bool "MTU3 SPL Mode Selection"
-	default SPL_USB_MTU3_GADGET if SPL_USB_GADGET
-	default SPL_USB_MTU3_HOST if (SPL_USB_HOST && !SPL_USB_GADGET)
-	help
-	  Select whether the MTU3 controller operates as an xHCI host or a USB
-	  peripheral in SPL.
-
-config SPL_USB_MTU3_HOST
-	bool "Host mode in SPL"
-	depends on SPL_USB_HOST && USB_XHCI_HCD
-	select SPL_OF_TRANSLATE
-	help
-	  Enable the MTU3 xHCI host controller in SPL so USB devices can be
-	  accessed before U-Boot proper starts.
-
-config SPL_USB_MTU3_GADGET
-	bool "Gadget mode in SPL"
-	depends on SPL_DM_USB_GADGET && SPL_USB_GADGET
-	select USB_GADGET_DUALSPEED
-	help
-	  Enable the MTU3 peripheral controller in SPL so USB gadget
-	  functions can use it before U-Boot proper starts.
-
-endchoice
 
 endif
