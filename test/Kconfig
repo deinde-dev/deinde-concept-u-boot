@@ -144,7 +144,7 @@ endif  # UNIT_TEST
 
 config POST
 	bool "Power On Self Test support"
-	depends on ARM || PPC
+	depends on ARM || PPC || SANDBOX
 	help
 	  See doc/README.POST for more details
 
