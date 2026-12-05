@@ -21,10 +21,9 @@ static int do_cli_get(struct getopt_state *gs)
 {
 	const char *current = gd_flags_to_parser_name();
 
-	if (!current) {
-		printf("current cli value is not valid, this should not happen!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!current)
+		return cmd_fail(0,
+				"current cli value is not valid, this should not happen!\n");
 
 	printf("%s\n", current);
 
@@ -68,19 +67,19 @@ static int do_cli_set(struct getopt_state *gs)
 
 	parser_flag = parser_string_to_gd_flags(parser_name);
 	if (parser_flag == -1) {
-		printf("Bad value for parser name: %s\n", parser_name);
+		cmd_err("Bad value for parser name: %s\n", parser_name);
 		return CMD_RET_USAGE;
 	}
 
 	parser_config = gd_flags_to_parser_config(parser_flag);
 	switch (parser_config) {
 	case -1:
-		printf("Bad value for parser flags: %d\n", parser_flag);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Bad value for parser flags: %d\n",
+				parser_flag);
 	case 0:
-		printf("Want to set current parser to %s, but its code was not compiled!\n",
-			parser_name);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0,
+				"Want to set current parser to %s, but its code was not compiled!\n",
+				parser_name);
 	}
 
 	reset_parser_gd_flags();
