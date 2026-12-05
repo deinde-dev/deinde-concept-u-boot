@@ -184,5 +184,6 @@ See also
 * :doc:`tftpput<tftpput>` for copying the finished capture to a server
 * :doc:`save<save>` for writing it to a file on a filesystem instead
 * :doc:`md<md>` for examining the capture buffer by hand
+* :doc:`wol<wol>` for a command which waits for packets to arrive
 * :doc:`iotrace<iotrace>` for recording I/O accesses to a buffer in the same
   way
