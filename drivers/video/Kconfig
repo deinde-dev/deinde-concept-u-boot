@@ -1253,6 +1253,18 @@ config VIDEO_PNG
 	  splash screen or in a menu. All colour types and bit depths are
 	  supported, along with transparency, but not interlaced images.
 
+config VIDEO_JPEG
+	bool "JPEG image support"
+	phases ppl spl
+	depends on VIDIMG
+	help
+	  Enable drawing images in the JPEG format, wherever an image can be
+	  drawn, e.g. with the bmp command, as a splash screen or in a menu.
+	  Baseline images are supported, which is what most tools write: grey
+	  or colour, with any subsampling of the colour. Progressive images
+	  are not supported, nor are those with arithmetic coding, 12-bit
+	  samples or four components (CMYK).
+
 config VIDEO_BMP_GZIP
 	bool "Gzip compressed image support"
 	phases ppl spl

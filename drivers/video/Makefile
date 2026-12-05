@@ -25,6 +25,7 @@ obj-$(CONFIG_VIDEO_MIPI_DSI) += dsi-host-uclass.o
 obj-$(CONFIG_VIDEO) += video-uclass.o vidconsole-uclass.o
 obj-$(CONFIG_VIDIMG) += video_bmp.o vidimg.o vidimg_bmp.o
 obj-$(CONFIG_VIDEO_PNG) += vidimg_png.o
+obj-$(CONFIG_VIDEO_JPEG) += vidimg_jpeg.o
 obj-$(CONFIG_PANEL) += panel-uclass.o
 obj-$(CONFIG_PANEL_HX8238D) += hx8238d.o
 obj-$(CONFIG_PANEL_STARTEK_KD070FHFID015) += panel-startek-kd070fhfid015.o

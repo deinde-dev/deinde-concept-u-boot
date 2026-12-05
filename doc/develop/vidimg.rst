@@ -17,8 +17,8 @@ image and passes it to the core one row at a time, as 32-bit pixels of the form
 - blending pixels which are partly transparent with what is on the display
 - packing each pixel for the display's format, with ``video_rgb_to_pixel()``
 
-so that each of these works the same way for every format. BMP and PNG images
-are supported.
+so that each of these works the same way for every format. BMP, PNG and JPEG
+images are supported.
 
 Drawing an image
 ----------------
@@ -115,6 +115,33 @@ decompressed. Interlaced images are not supported, nor are images more than
 compressed data has its own Adler-32 checksum, which is.
 
 PNG images need a display with 16 or 32 bits per pixel.
+
+JPEG images
+-----------
+
+With ``CONFIG_VIDEO_JPEG``, baseline JPEG images are supported, which is what
+most tools write by default: grey or colour images, with any subsampling of the
+colour (e.g. 4:2:0 or 4:2:2) and with or without restart markers. Colour images
+are normally YCbCr; Adobe's marker for RGB images is understood as well. The
+colour is scaled up by repeating each sample, rather than by smoothing it.
+
+Progressive images are not supported, nor are those with arithmetic coding,
+12-bit samples or four components (CMYK), nor images more than 16384 pixels wide
+or high. A tool can convert an image to baseline, e.g.::
+
+    jpegtran -copy none in.jpg > out.jpg
+
+A JPEG image is a sequence of MCUs (minimum coded units), each covering 8 x 8
+pixels, or 16 x 16 with the usual 4:2:0 subsampling, running across the image
+and then down. Each line of pixels passes through a whole row of MCUs, so
+drawing a line at a time would mean keeping a whole row of them, 24 bytes for
+each pixel of width with 4:2:0 subsampling. Instead, each MCU is drawn as soon
+as it is decoded, as a few short lines. This needs no memory from the heap,
+only about 3.3KB of stack on 64-bit ARM, and keeps the samples in the cache.
+Rows below the display are not decoded. The result is within a few levels of
+libjpeg in each colour.
+
+JPEG images need a display with 16 or 32 bits per pixel.
 
 Adding a decoder
 ----------------

@@ -23,11 +23,13 @@ struct video_priv;
  * @VIDIMG_FMT_UNKNOWN: Not recognised
  * @VIDIMG_FMT_BMP: Windows bitmap
  * @VIDIMG_FMT_PNG: Portable Network Graphics
+ * @VIDIMG_FMT_JPEG: Joint Photographic Experts Group
  */
 enum vidimg_fmt {
 	VIDIMG_FMT_UNKNOWN,
 	VIDIMG_FMT_BMP,
 	VIDIMG_FMT_PNG,
+	VIDIMG_FMT_JPEG,
 };
 
 /*
