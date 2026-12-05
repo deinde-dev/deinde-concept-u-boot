@@ -87,10 +87,15 @@ static int write_mmc_blk_device(struct unit_test_state *uts)
 	return 0;
 }
 
-static int dm_test_fwu_mdata_read(struct unit_test_state *uts)
+/**
+ * setup_mdata() - Put the test metadata on mmc 0 and read it in
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int setup_mdata(struct unit_test_state *uts)
 {
 	struct udevice *dev;
-	struct fwu_mdata mdata = { 0 };
 
 	ut_assertok(setup_blk_device(uts));
 	ut_assertok(populate_mmc_disk_image(uts));
@@ -104,6 +109,15 @@ static int dm_test_fwu_mdata_read(struct unit_test_state *uts)
 
 	ut_assertok(uclass_first_device_err(UCLASS_FWU_MDATA, &dev));
 	ut_assertok(fwu_init());
+
+	return 0;
+}
+
+static int dm_test_fwu_mdata_read(struct unit_test_state *uts)
+{
+	struct fwu_mdata mdata = { 0 };
+
+	ut_assertok(setup_mdata(uts));
 
 	ut_assertok(fwu_get_mdata(&mdata));
 
@@ -116,22 +130,10 @@ DM_TEST(dm_test_fwu_mdata_read, UTF_SCAN_FDT);
 static int dm_test_fwu_mdata_write(struct unit_test_state *uts)
 {
 	u32 active_idx;
-	struct udevice *dev;
 	struct fwu_mdata mdata = { 0 };
 
-	ut_assertok(setup_blk_device(uts));
-	ut_assertok(populate_mmc_disk_image(uts));
-	ut_assertok(write_mmc_blk_device(uts));
+	ut_assertok(setup_mdata(uts));
 
-	/*
-	 * Trigger lib/fwu_updates/fwu.c fwu_boottime_checks()
-	 * to populate g_dev global pointer in that library.
-	 */
-	ut_assertok(event_notify_null(EVT_POST_PREBOOT));
-
-	ut_assertok(uclass_first_device_err(UCLASS_FWU_MDATA, &dev));
-
-	ut_assertok(fwu_init());
 	ut_assertok(fwu_get_mdata(&mdata));
 
 	active_idx = (mdata.active_index + 1) % CONFIG_FWU_NUM_BANKS;
@@ -158,22 +160,9 @@ static int dm_test_fwu_mdata_get_image_guid(struct unit_test_state *uts)
 	efi_guid_t wrong_image_type_guid =
 		EFI_GUID(0x12345678, 0x1302, 0x133f, \
 			 0x18, 0x0a, 0x14, 0x05, 0x18, 0x05, 0x14, 0x0b);
-	struct udevice *dev;
 	efi_guid_t image_guid;
 
-	ut_assertok(setup_blk_device(uts));
-	ut_assertok(populate_mmc_disk_image(uts));
-	ut_assertok(write_mmc_blk_device(uts));
-
-	/*
-	 * Trigger lib/fwu_updates/fwu.c fwu_boottime_checks()
-	 * to populate g_dev global pointer in that library.
-	 */
-	ut_assertok(event_notify_null(EVT_POST_PREBOOT));
-
-	ut_assertok(uclass_first_device_err(UCLASS_FWU_MDATA, &dev));
-
-	ut_assertok(fwu_init());
+	ut_assertok(setup_mdata(uts));
 
 	ut_assertok(fwu_mdata_get_image_guid(&image_guid, &image_type_guid, 0));
 	ut_assertok(guidcmp(&image_guid, &bank_0_image_guid));
