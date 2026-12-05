@@ -4,15 +4,11 @@
  */
 #include <command.h>
 #include <errno.h>
+#include <getopt.h>
 #include <tee.h>
 #include <vsprintf.h>
 #include <linux/string.h>
-
-#define TA_HELLO_WORLD_CMD_INC_VALUE 0
-/* This needs to match the UUID of the Hello World TA. */
-#define TA_HELLO_WORLD_UUID \
-	{ 0x8aaaf200, 0x2450, 0x11e4, \
-	{ 0xab, 0xe2, 0x00, 0x02, 0xa5, 0xd5, 0xc5, 0x1b} }
+#include <tee/optee_ta_hello_world.h>
 
 static int hello_world_ta(unsigned int value)
 {
@@ -30,8 +26,10 @@ static int hello_world_ta(unsigned int value)
 	memset(&session_arg, 0, sizeof(session_arg));
 	tee_optee_ta_uuid_to_octets(session_arg.uuid, &uuid);
 	rc = tee_open_session(tee, &session_arg, 0, NULL);
+	if (!rc && session_arg.ret)
+		rc = -EIO;
 	if (rc) {
-		printf("tee_open_session(): failed(%d)\n", rc);
+		cmd_err("tee_open_session(): failed(%d)\n", rc);
 		return rc;
 	}
 
@@ -43,19 +41,26 @@ static int hello_world_ta(unsigned int value)
 
 	printf("Value before: 0x%x\n", (int)param[0].u.value.a);
 	printf("Calling TA\n");
-	tee_invoke_func(tee, &arg, 1, param);
+	rc = tee_invoke_func(tee, &arg, 1, param);
+	if (!rc && arg.ret)
+		rc = -EIO;
+	if (rc) {
+		cmd_err("tee_invoke_func(): failed(%d)\n", rc);
+		tee_close_session(tee, session_arg.session);
+		return rc;
+	}
 
 	printf("Value after: 0x%x\n", (int)param[0].u.value.a);
+
 	return tee_close_session(tee, session_arg.session);
 }
 
-static int do_optee_hello_world_ta(struct cmd_tbl *cmdtp, int flag, int argc,
-				   char * const argv[])
+static int do_optee_hello_world_ta(struct getopt_state *gs)
 {
 	int ret, value = 0;
 
-	if (argc > 1)
-		value = hextoul(argv[1], NULL);
+	if (gs->argc > 1)
+		value = hextoul(gs->argv[1], NULL);
 
 	ret = hello_world_ta(value);
 	if (ret)
@@ -65,7 +70,7 @@ static int do_optee_hello_world_ta(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_LONGHELP(optee,
-	"hello [<value>]   Invoke the OP-TEE 'Hello World' TA\n");
+	"hello [<value>]   Invoke the OP-TEE 'Hello World' TA");
 
 U_BOOT_CMD_WITH_SUBCMDS(optee, "OP-TEE commands", optee_help_text,
-	U_BOOT_SUBCMD_MKENT(hello, 2, 1, do_optee_hello_world_ta));
+	U_BOOT_CMD_MKENT_NOOPTS(hello, 2, 1, do_optee_hello_world_ta, "", ""));

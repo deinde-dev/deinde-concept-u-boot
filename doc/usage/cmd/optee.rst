@@ -11,29 +11,30 @@ Synopsis
 
 ::
 
-    optee hello
-    optee hello <value>
+    optee hello [<value>]
 
 Description
 -----------
 
 This is an OP-TEE sanity test which invokes the "Hello World"
 Trusted Application (TA). The TA does two things:
-- It prints debug and information messages to the secure console (if logging is enabled)
-- It increments the integer value passed as a parameter and returns it
 
+- it prints debug and information messages to the secure console, if
+  logging is enabled
+- it increments the integer value passed as a parameter and returns it
 
 value
-	Integer value that the TA is expected to increment and return.
-	The default value is 0.
+	Value that the TA is expected to increment and return, in hex. The
+	default value is 0.
 
-To enable the OP-TEE Hello World example please refer
+To enable the OP-TEE Hello World example please refer to
 https://optee.readthedocs.io/en/latest/building/gits/optee_examples/optee_examples.html
 
 Examples
 --------
 
-::
+This shows the command on a board with OP-TEE and the example TA, the lines
+from the secure console being the TA's own::
 
 	==> optee hello
 	D/TA:  TA_CreateEntryPoint:39 has been called
@@ -59,10 +60,31 @@ Examples
 	I/TA: Goodbye!
 	D/TA:  TA_DestroyEntryPoint:50 has been called
 
+On sandbox the TA is emulated, so it has no console of its own and only the
+command's own output appears::
+
+	=> optee hello 5
+	Value before: 0x5
+	Calling TA
+	Value after: 0x6
+
 Configuration
 -------------
 
-The optee command is enabled by CONFIG_OPTEE=y and CONFIG_CMD_OPTEE=y.
+The command is only available if CONFIG_CMD_OPTEE=y, which needs either
+CONFIG_OPTEE=y for a real Trusted OS or CONFIG_SANDBOX_TEE=y for the
+sandbox emulation.
+
+On sandbox the "Hello World" TA itself is provided by
+CONFIG_OPTEE_TA_HELLO_WORLD=y, without which the command reports
+'Cannot find TA'.
+
+Return value
+------------
+
+The return value $? is set to 0 (true) if the TA was invoked and returned a
+value. If no TEE device is present, the session cannot be opened or the TA
+reports an error, the return value $? is set to 1 (false).
 
 See also
 --------

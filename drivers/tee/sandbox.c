@@ -9,6 +9,7 @@
 #include <sandboxtee.h>
 #include <tee.h>
 #include <tee/optee_ta_avb.h>
+#include <tee/optee_ta_hello_world.h>
 #include <tee/optee_ta_rpc_test.h>
 #include <tee/optee_ta_scp03.h>
 
@@ -17,8 +18,8 @@
 
 /*
  * The sandbox tee driver tries to emulate a generic Trusted Execution
- * Environment (TEE) with the Trusted Applications (TA) OPTEE_TA_AVB and
- * OPTEE_TA_RPC_TEST available.
+ * Environment (TEE) with the Trusted Applications (TA) OPTEE_TA_AVB,
+ * OPTEE_TA_RPC_TEST and OPTEE_TA_HELLO_WORLD available.
  */
 
 static const u32 pstorage_max = 16;
@@ -71,7 +72,8 @@ void *optee_alloc_and_init_page_list(void *buf, ulong len,
 	return NULL;
 }
 
-#if defined(CONFIG_OPTEE_TA_SCP03) || defined(CONFIG_OPTEE_TA_AVB)
+#if defined(CONFIG_OPTEE_TA_SCP03) || defined(CONFIG_OPTEE_TA_AVB) || \
+	defined(CONFIG_OPTEE_TA_HELLO_WORLD)
 static u32 get_attr(uint n, uint num_params, struct tee_param *params)
 {
 	if (n >= num_params)
@@ -433,6 +435,41 @@ out:
 }
 #endif /* CONFIG_OPTEE_TA_RPC_TEST */
 
+#ifdef CONFIG_OPTEE_TA_HELLO_WORLD
+static u32 ta_hello_world_open_session(struct udevice *dev, uint num_params,
+				       struct tee_param *params)
+{
+	/*
+	 * We don't expect additional parameters when opening a session to
+	 * this TA.
+	 */
+	return check_params(TEE_PARAM_ATTR_TYPE_NONE, TEE_PARAM_ATTR_TYPE_NONE,
+			    TEE_PARAM_ATTR_TYPE_NONE, TEE_PARAM_ATTR_TYPE_NONE,
+			    num_params, params);
+}
+
+static u32 ta_hello_world_invoke_func(struct udevice *dev, u32 func,
+				      uint num_params,
+				      struct tee_param *params)
+{
+	u32 res;
+
+	if (func != TA_HELLO_WORLD_CMD_INC_VALUE)
+		return TEE_ERROR_NOT_SUPPORTED;
+
+	res = check_params(TEE_PARAM_ATTR_TYPE_VALUE_INOUT,
+			   TEE_PARAM_ATTR_TYPE_NONE,
+			   TEE_PARAM_ATTR_TYPE_NONE,
+			   TEE_PARAM_ATTR_TYPE_NONE, num_params, params);
+	if (res)
+		return res;
+
+	params[0].u.value.a++;
+
+	return TEE_SUCCESS;
+}
+#endif /* CONFIG_OPTEE_TA_HELLO_WORLD */
+
 static const struct ta_entry ta_entries[] = {
 #ifdef CONFIG_OPTEE_TA_AVB
 	{ .uuid = TA_AVB_UUID,
@@ -444,6 +481,12 @@ static const struct ta_entry ta_entries[] = {
 	{ .uuid = TA_RPC_TEST_UUID,
 	  .open_session = ta_rpc_test_open_session,
 	  .invoke_func = ta_rpc_test_invoke_func,
+	},
+#endif
+#ifdef CONFIG_OPTEE_TA_HELLO_WORLD
+	{ .uuid = TA_HELLO_WORLD_UUID,
+	  .open_session = ta_hello_world_open_session,
+	  .invoke_func = ta_hello_world_invoke_func,
 	},
 #endif
 #ifdef CONFIG_OPTEE_TA_SCP03
