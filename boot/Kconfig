@@ -304,8 +304,8 @@ config SPL_FIT_SIGNATURE
 	bool "Enable signature verification of FIT firmware within SPL"
 	depends on SPL_DM
 	depends on SPL_LOAD_FIT
+	depends on SPL_FIT
 	select FIT_SIGNATURE
-	select SPL_FIT
 	select SPL_CRYPTO
 	select SPL_HASH
 	imply SPL_RSA
@@ -429,9 +429,9 @@ config VPL_LOAD_FIT_FULL
 config VPL_FIT_SIGNATURE
 	bool "Enable signature verification of FIT firmware within VPL"
 	depends on VPL_DM
+	depends on VPL_FIT
 	default y
 	select FIT_SIGNATURE
-	select VPL_FIT
 	select VPL_HASH
 	imply VPL_RSA
 	imply VPL_RSA_VERIFY
