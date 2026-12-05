@@ -77,10 +77,8 @@ static int do_zfs_load(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 	}
 
-	if (!filename) {
-		puts("** No boot file defined **\n");
-		return 1;
-	}
+	if (!filename)
+		return cmd_fail(0, "** No boot file defined **\n");
 
 	part = blk_get_device_part_str(argv[1], argv[2], &dev_desc, &info, 1);
 	if (part < 0)
@@ -96,17 +94,15 @@ static int do_zfs_load(struct getopt_state *gs)
 
 	memset(&zfile, 0, sizeof(zfile));
 	zfile.device = &vdev;
-	if (zfs_open(&zfile, filename)) {
-		printf("** File not found %s **\n", filename);
-		return 1;
-	}
+	if (zfs_open(&zfile, filename))
+		return cmd_fail(0, "** File not found %s **\n", filename);
 
 	if ((count < zfile.size) && (count != 0))
 		zfile.size = (uint64_t)count;
 
 	if (zfs_read(&zfile, (char *)addr, zfile.size) != zfile.size) {
-		printf("** Unable to read \"%s\" from %s %d:%d **\n",
-			   filename, argv[1], dev, part);
+		cmd_err("** Unable to read \"%s\" from %s %d:%d **\n",
+			filename, argv[1], dev, part);
 		zfs_close(&zfile);
 		return 1;
 	}
