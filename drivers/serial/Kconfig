@@ -827,20 +827,17 @@ config PIC32_SERIAL
 
 config SYS_NS16550_SERIAL
 	bool "NS16550 UART or compatible legacy driver"
+	phases ppl spl tpl
 	depends on !DM_SERIAL
-	select SYS_NS16550
+	select PPL_SYS_NS16550
 
-config SPL_SYS_NS16550_SERIAL
-	bool "NS16550 UART or compatible legacy driver in SPL"
-	depends on SPL && !SPL_DM_SERIAL
-	default y if SYS_NS16550_SERIAL || ARCH_SUNXI || ARCH_OMAP2PLUS
-	select SYS_NS16550
+config SYS_NS16550_SERIAL
+	phases spl
+	default y if PPL_SYS_NS16550_SERIAL || ARCH_SUNXI || ARCH_OMAP2PLUS
 
-config TPL_SYS_NS16550_SERIAL
-	bool "NS16550 UART or compatible legacy driver in TPL"
-	depends on TPL && !TPL_DM_SERIAL
+config SYS_NS16550_SERIAL
+	phases tpl
 	default y if SPL_SYS_NS16550_SERIAL
-	select SYS_NS16550
 
 config SYS_NS16550
 	bool "NS16550 UART or compatible"

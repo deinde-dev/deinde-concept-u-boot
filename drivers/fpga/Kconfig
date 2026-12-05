@@ -2,6 +2,19 @@ menu "FPGA support"
 
 config FPGA
 	bool
+	phases ppl spl
+	help
+	  Enable support for FPGAs. Field-programmable Gate Arrays provide
+	  software-configurable hardware which is typically used to implement
+	  peripherals (such as UARTs, LCD displays, MMC) or accelerate custom
+	  processing functions, such as image processing or machine learning.
+
+	  Sometimes it is useful to program the FPGA as early as possible during
+	  boot, which this option allows in SPL.
+
+config FPGA
+	phases spl
+	prompt "Support FPGAs"
 
 config FPGA_ALTERA
 	bool "Enable Altera FPGA drivers"

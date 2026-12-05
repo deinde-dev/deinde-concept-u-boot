@@ -13,18 +13,20 @@ config TI_PWMSS
 
 config TI_SYSC
 	bool "TI sysc interconnect target module driver"
-	depends on DM && ARCH_OMAP2PLUS
-	select CLK
+	phases ppl spl
+	depends on DM
 	help
 	  Generic driver for Texas Instruments interconnect target module
 	  found on many TI SoCs.
 
-config SPL_TI_SYSC
-	bool "Support TI sysc interconnect in SPL"
-	depends on SPL_DM && TI_SYSC
-	help
-	  Generic driver for Texas Instruments interconnect target module
-	  found on many TI SoCs.
+config TI_SYSC
+	phases ppl
+	depends on ARCH_OMAP2PLUS
+	select CLK
+
+config TI_SYSC
+	phases spl
+	depends on PPL_TI_SYSC
 
 config UNIPHIER_SYSTEM_BUS
 	bool "UniPhier System Bus driver"

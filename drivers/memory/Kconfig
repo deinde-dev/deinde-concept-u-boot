@@ -6,12 +6,16 @@ menu "Memory Controller drivers"
 
 config MEMORY
 	bool "Enable Driver Model for Memory Controller drivers"
-	depends on DM
+	phases ppl spl
 	help
 	  Enable driver model for Memory Controller devices.
 	  These devices provide Memory bus interface to various devices like
 	  SRAM, Ethernet adapters, FPGAs, etc.
 	  For now this uclass has no methods yet.
+
+config MEMORY
+	phases ppl
+	depends on DM
 
 config ATMEL_EBI
 	bool

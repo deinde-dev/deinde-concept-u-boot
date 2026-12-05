@@ -2,8 +2,8 @@ menu "Reset Controller Support"
 
 config DM_RESET
 	bool "Enable reset controllers using Driver Model"
-	depends on DM && OF_CONTROL
-	select DEVRES
+	phases ppl spl
+	depends on DM
 	help
 	  Enable support for the reset controller driver class. Many hardware
 	  modules are equipped with a reset signal, typically driven by some
@@ -12,6 +12,11 @@ config DM_RESET
 	  cases this API is applicable to chips outside the CPU as well,
 	  although driving such reset isgnals using GPIOs may be more
 	  appropriate in this case.
+
+config DM_RESET
+	phases ppl
+	depends on OF_CONTROL
+	select DEVRES
 
 config SANDBOX_RESET
 	bool "Enable the sandbox reset test driver"
@@ -202,19 +207,16 @@ config RESET_SIFIVE
 
 config RESET_JH7110
 	bool "Reset driver for StarFive JH7110 SoC"
-	depends on DM_RESET && STARFIVE_JH7110
+	phases ppl spl
+	depends on STARFIVE_JH7110
 	default y
 	help
 	  Support for reset controller on StarFive
 	  JH7110 SoCs.
 
-config SPL_RESET_JH7110
-	bool "SPL Reset driver for StarFive JH7110 SoC"
-	depends on SPL && STARFIVE_JH7110
-	default y
-	help
-	  Support for reset controller on StarFive
-	  JH7110 SoCs in SPL.
+config RESET_JH7110
+	phases ppl
+	depends on DM_RESET
 
 config RESET_SYSCON
 	bool "Enable generic syscon reset driver support"

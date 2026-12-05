@@ -10,7 +10,7 @@ config AHCI
 
 config SATA
 	bool "Support SATA controllers"
-	select BLK
+	phases ppl spl
 	help
 	  This enables support for SATA (Serial Advanced Technology
 	  Attachment), a serial bus standard for connecting to hard drives and
@@ -21,6 +21,17 @@ config SATA
 	  computer released in 1984.
 
 	  See also CMD_SATA which provides command-line support.
+
+	  In SPL this allows U-Boot to be loaded from a SATA device such as a
+	  hard drive.
+
+config SATA
+	phases spl
+	depends on PPL_SATA
+
+config SATA
+	phases ppl
+	select BLK
 
 config LIBATA
 	bool
@@ -37,19 +48,20 @@ menu "SATA/SCSI device support"
 
 config AHCI_PCI
 	bool "Support for PCI-based AHCI controller"
-	depends on PCI
-	depends on SCSI
-	depends on SCSI_AHCI
+	phases ppl spl
+	depends on PCI && SCSI
 	help
 	  Enables support for the PCI-based AHCI controller.
 
-if AHCI
+config AHCI_PCI
+	phases ppl
+	depends on SCSI_AHCI
 
-config SPL_AHCI_PCI
-	bool "Support for PCI-based AHCI controller for SPL"
-	depends on SPL
-	depends on SPL_PCI
-	depends on SPL_SATA && SCSI
+config AHCI_PCI
+	phases spl
+	depends on SATA
+
+if AHCI
 
 config DWC_AHCI
 	bool "Enable Synopsys DWC AHCI driver support"

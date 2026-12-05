@@ -1,49 +1,43 @@
 menu "Generic Driver Options"
 
 config DM
-	def_bool y
+	bool
+	phases ppl spl tpl vpl
 	help
 	  This config option enables Driver Model. This brings in the core
 	  support, including scanning of platform data on start-up. If
 	  CONFIG_OF_CONTROL is enabled, the device tree will be scanned also
 	  when available.
 
-config SPL_DM
-	bool "Enable Driver Model for SPL"
-	depends on DM && SPL
-	help
-	  Enable driver model in SPL. You will need to provide a
-	  suitable malloc() implementation. If you are not using the
-	  full malloc() enabled by CFG_SPL_SYS_MALLOC_START,
-	  consider using CONFIG_SPL_SYS_MALLOC_SIMPLE. In that case you
-	  must provide CONFIG_SPL_SYS_MALLOC_F_LEN to set the size.
-	  In most cases driver model will only allocate a few uclasses
-	  and devices in SPL, so 1KB should be enough. See
-	  CONFIG_SPL_SYS_MALLOC_F_LEN for more details on how to enable it.
+	  In SPL, TPL and VPL you will need to provide a suitable malloc()
+	  implementation. If you are not using the full malloc(), consider using
+	  SYS_MALLOC_SIMPLE for that phase, in which case SYS_MALLOC_F_LEN sets
+	  the size. In most cases driver model only allocates a few uclasses and
+	  devices there, so 1KB should be enough.
 
-config TPL_DM
-	bool "Enable Driver Model for TPL"
-	depends on DM && TPL
-	help
-	  Enable driver model in TPL. You will need to provide a
-	  suitable malloc() implementation. If you are not using the
-	  full malloc() enabled by CFG_TPL_SYS_MALLOC_START,
-	  consider using CONFIG_TPL_SYS_MALLOC_SIMPLE. In that case you
-	  must provide CONFIG_TPL_SYS_MALLOC_F_LEN to set the size.
-	  In most cases driver model will only allocate a few uclasses
-	  and devices in TPL, so 1KB should be enough. See
-	  CONFIG_TPL_SYS_MALLOC_F_LEN for more details on how to enable it.
-	  Disable this for very small implementations.
+config DM
+	phases spl
+	prompt "Enable Driver Model for SPL"
 
-config VPL_DM
-	bool "Enable Driver Model for VPL"
-	depends on DM && VPL
+config DM
+	phases tpl
+	prompt "Enable Driver Model for TPL"
+
+config DM
+	phases vpl
+	prompt "Enable Driver Model for VPL"
+
+config DM
+	phases spl tpl vpl
+	depends on PPL_DM
+
+config DM
+	phases ppl
+	default y
+
+config DM
+	phases vpl
 	default y if SPL_DM
-	help
-	  Enable driver model in VPL. You will need to provide a
-	  suitable malloc() implementation. If you are not using the
-	  full malloc() enabled by CFG_TPL_SYS_MALLOC_START,
-	  consider using CONFIG_TPL_SYS_MALLOC_SIMPLE.
 
 config DM_WARN
 	bool "Enable warnings in driver model"

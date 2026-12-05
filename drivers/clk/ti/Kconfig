@@ -62,24 +62,30 @@ config CLK_TI_SCI
 
 config CLK_K3_PLL
 	bool "PLL clock support for K3 SoC family of devices"
-	depends on CLK && LIB_RATIONAL
+	phases ppl spl
 	help
 	  Enables PLL clock support for K3 SoC family of devices.
 
-config SPL_CLK_K3_PLL
-	bool "PLL clock support for K3 SoC family of devices in SPL"
-	depends on CLK && LIB_RATIONAL && SPL
-	help
-	  Enables PLL clock support for K3 SoC family of devices.
+config CLK_K3_PLL
+	phases ppl
+	depends on CLK
+	depends on LIB_RATIONAL
+
+config CLK_K3_PLL
+	phases spl
+	depends on PPL_CLK
+	depends on PPL_LIB_RATIONAL
 
 config CLK_K3
 	bool "Clock support for K3 SoC family of devices"
-	depends on CLK
+	phases ppl spl
 	help
 	  Enables the clock translation layer from DT to device clocks.
 
-config SPL_CLK_K3
-	bool "Clock support for K3 SoC family of devices in SPL"
-	depends on CLK && SPL
-	help
-	  Enables the clock translation layer from DT to device clocks.
+config CLK_K3
+	phases ppl
+	depends on CLK
+
+config CLK_K3
+	phases spl
+	depends on PPL_CLK

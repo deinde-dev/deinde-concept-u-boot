@@ -320,15 +320,6 @@ config SPL_BOOTROM_SUPPORT
 	  BOOT_DEVICE_BOOTROM (or fall-through to the next boot device in the
 	  boot device list, if not implemented for a given board)
 
-config SPL_BOOTCOUNT_LIMIT
-	bool "Support bootcount in SPL"
-	depends on SPL_ENV_SUPPORT && !TPL_BOOTCOUNT_LIMIT
-	help
-	  On some boards, which use 'falcon' mode, it is necessary to check
-	  and increment the number of boot attempts. Such boards do not
-	  use proper U-Boot for normal boot flow and hence needs those
-	  adjustments to be done in the SPL.
-
 config SPL_RAW_IMAGE_SUPPORT
 	bool "Support SPL loading and booting of RAW images"
 	default n if ARCH_MVEBU
@@ -658,13 +649,6 @@ config SPL_FIT_IMAGE_TINY
 	  ensure this information is available to the next image
 	  invoked).
 
-config SPL_CACHE
-	bool "Support CACHE drivers"
-	help
-	  Enable CACHE drivers in SPL. These drivers can keep data so that
-	  future requests for that data can be served faster. Enable this option
-	  to build the drivers in drivers/cache as part of an SPL build.
-
 config SPL_CRYPTO
 	bool "Support crypto drivers"
 	help
@@ -673,14 +657,6 @@ config SPL_CRYPTO
 	  this option to build the drivers in drivers/crypto as part of an
 	  SPL build.
 
-config SPL_DMA
-	bool "Support DMA drivers"
-	help
-	  Enable DMA (direct-memory-access) drivers in SPL. These drivers
-	  can be used to handle memory-to-peripheral data transfer without
-	  the CPU moving the data. Enable this option to build the drivers
-	  in drivers/dma as part of an SPL build.
-
 config SPL_DRIVERS_MISC
 	bool "Support misc drivers"
 	help
@@ -688,17 +664,6 @@ config SPL_DRIVERS_MISC
 	  tasks that don't fall nicely into other categories, Enable this
 	  option to build the drivers in drivers/misc as part of an SPL
 	  build, for those that support building in SPL (not all drivers do).
-
-config SPL_ETH
-	bool "Support Ethernet"
-	depends on SPL_ENV_SUPPORT
-	depends on SPL_NET
-	help
-	  Enable access to the network subsystem and associated Ethernet
-	  drivers in SPL. This permits SPL to load U-Boot over an Ethernet
-	  link rather than from an on-board peripheral. Environment support
-	  is required since the network stack uses a number of environment
-	  variables. See also SPL_NET.
 
 config SPL_FS_FAT_DMA_ALIGN
 	bool "Use DMA-aligned buffers with FAT"
@@ -744,17 +709,6 @@ config SPL_FS_LOAD_ARGS_NAME
 	  Filename to read to load for the OS kernel argument parameters from
 	  the filesystem.
 
-config SPL_FPGA
-	bool "Support FPGAs"
-	help
-	  Enable support for FPGAs in SPL. Field-programmable Gate Arrays
-	  provide software-configurable hardware which is typically used to
-	  implement peripherals (such as UARTs, LCD displays, MMC) or
-	  accelerate custom processing functions, such as image processing
-	  or machine learning. Sometimes it is useful to program the FPGA
-	  as early as possible during boot, and this option can enable that
-	  within SPL.
-
 config SPL_GPIO
 	bool "Support GPIO in SPL"
 	help
@@ -765,19 +719,6 @@ config SPL_GPIO
 	  input. GPIOs can be useful in SPL to enable a 'sign-of-life' LED,
 	  for example. Enable this option to build the drivers in
 	  drivers/gpio as part of an SPL build.
-
-config SPL_I2C
-	bool "Support I2C"
-	help
-	  Enable support for the I2C (Inter-Integrated Circuit) bus in SPL.
-	  I2C works with a clock and data line which can be driven by a
-	  one or more masters or slaves. It is a fairly complex bus but is
-	  widely used as it only needs two lines for communication. Speeds of
-	  400kbps are typical but up to 3.4Mbps is supported by some
-	  hardware. I2C can be useful in SPL to configure power management
-	  ICs (PMICs) before raising the CPU clock speed, for example.
-	  Enable this option to build the drivers in drivers/i2c as part of
-	  an SPL build.
 
 config SPL_LIBCOMMON_SUPPORT
 	bool "Support common libraries"
@@ -810,22 +751,6 @@ config SPL_LIBGENERIC_SUPPORT
 	  printf(), compression and the like. This option is enabled on many
 	  boards. Enable this option to build the code in lib/ as part of an
 	  SPL build.
-
-config SPL_DM_MAILBOX
-	bool "Support Mailbox"
-	depends on SPL_DM
-	help
-	  Enable support for Mailbox within SPL. This enable the inter
-	  processor communication protocols tobe used within SPL. Enable
-	  this option to build the drivers in drivers/mailbox as part of
-	  SPL build.
-
-config SPL_MEMORY
-	bool "Support Memory controller drivers"
-	help
-	  Enable support for Memory Controller drivers within SPL.
-	  These devices provide Memory bus interface to various devices like
-	  SRAM, Ethernet adapters, FPGAs, etc.
 
 config SPL_MMC
 	bool "Support MMC"
@@ -870,12 +795,6 @@ config SPL_MMC_TINY
 	  one MMC driver. The MMC driver can be adjusted to avoid any malloc
 	  operations too, which can remove the need for malloc support in SPL
 	  and thus further reduce footprint.
-
-config SPL_MMC_WRITE
-	bool "MMC/SD/SDIO card support for write operations in SPL"
-	depends on SPL_MMC
-	help
-	  Enable write access to MMC and SD Cards in SPL
 
 config SPL_MPC8XXX_INIT_DDR
 	bool "Support MPC8XXX DDR init"
@@ -1218,30 +1137,6 @@ config SPL_PAYLOAD
 	  TPL, tpl/u-boot-with-tpl.bin. For new boards, suggest to
 	  use u-boot.img.
 
-config SPL_PCI
-	bool "Support PCI drivers"
-	help
-	  Enable support for PCI in SPL. For platforms that need PCI to boot,
-	  or must perform some init using PCI in SPL, this provides the
-	  necessary driver support. This enables the drivers in drivers/pci
-	  as part of an SPL build.
-
-config SPL_PCI_ENDPOINT
-	bool "Support for PCI endpoint drivers"
-	help
-	  Enable this configuration option to support configurable PCI
-	  endpoints at SPL. This should be enabled if the platform has
-	  a PCI controllers that can operate in endpoint mode (as a device
-	  connected to PCI host or bridge).
-
-config SPL_PCH
-	bool "Support PCH drivers"
-	help
-	  Enable support for PCH (Platform Controller Hub) devices in SPL.
-	  These are used to set up GPIOs and the SPI peripheral early in
-	  boot. This enables the drivers in drivers/pch as part of an SPL
-	  build.
-
 config SPL_POST_MEM_SUPPORT
 	bool "Support POST drivers"
 	help
@@ -1250,15 +1145,6 @@ config SPL_POST_MEM_SUPPORT
 	  be functionally correctly. It is a sanity check that can be
 	  performed before booting. This enables the drivers in post/drivers
 	  as part of an SPL build.
-
-config SPL_DM_RESET
-	bool "Support reset drivers"
-	depends on SPL_DM
-	help
-	  Enable support for reset control in SPL.
-	  That can be useful in SPL to handle IP reset in driver, as in U-Boot,
-	  by using the generic reset API provided by driver model.
-	  This enables the drivers in drivers/reset as part of an SPL build.
 
 config SPL_POWER
 	bool "Support power drivers"
@@ -1349,13 +1235,6 @@ config SPL_PCI_DFU_BOOT_PHASE
 
 endif
 
-config SPL_REMOTEPROC
-	bool "Support REMOTEPROCS"
-	default y if (CPU_V7R && ARCH_K3)
-	help
-	  Enable support for REMOTEPROCs in SPL. This permits to load
-	  a remote processor firmware in SPL.
-
 config SPL_RTC
 	bool "Support RTC drivers"
 	help
@@ -1364,17 +1243,6 @@ config SPL_RTC
 	  non-volatile (battery-backed) memory which is accessible if
 	  needed. This enables the drivers in drivers/rtc as part of an SPL
 	  build.
-
-config SPL_SATA
-	bool "Support SATA in SPL"
-	depends on SATA
-	help
-	  Enable support for SATA (Serial AT attachment) in SPL. This allows
-	  use of SATA devices such as hard drives and flash drivers for
-	  loading U-Boot. SATA is used in higher-end embedded systems and
-	  can provide higher performance than MMC , at somewhat higher
-	  expense and power consumption. This enables loading from SATA
-	  using a configured device.
 
 config SYS_SATA_FAT_BOOT_PARTITION
 	int "Partition on the SATA disk to load U-Boot from"
@@ -1397,21 +1265,6 @@ config SPL_SATA_RAW_U_BOOT_SECTOR
 	  Sector on the SATA disk to load U-Boot from, when the SATA disk is being
 	  used in raw mode. Units: SATA disk sectors (1 sector = 512 bytes).
 
-config SPL_NVME
-	bool "NVM Express device support"
-	depends on SPL_BLK
-	select SPL_BLK_FS
-	help
-	  This option enables support for NVM Express devices.
-	  It supports basic functions of NVMe (read/write).
-
-config SPL_NVME_PCI
-	bool "NVM Express PCI device support for SPL"
-	depends on SPL_PCI && SPL_NVME
-	help
-	  This option enables support for NVM Express PCI devices.
-	  This allows use of NVMe devices for loading u-boot.
-
 config SPL_NVME_BOOT_DEVICE
 	hex "NVMe boot device number"
 	depends on SPL_NVME
@@ -1432,16 +1285,6 @@ config SPL_SERIAL
 	  printf() and panic() functions. This should normally be enabled
 	  unless there are space reasons not to. Even then, consider
 	  enabling SPL_USE_TINY_PRINTF which is a small printf() version.
-
-config SPL_SPI
-	bool "Support SPI drivers"
-	help
-	  Enable support for using SPI in SPL. This is used for connecting
-	  to SPI flash for loading U-Boot. See SPL_SPI_FLASH_SUPPORT for
-	  more details on that. The SPI driver provides the transport for
-	  data between the SPI flash and the CPU. This option can be used to
-	  enable SPI drivers that are needed for other purposes also, such
-	  as a SPI PMIC.
 
 config SPL_SPI_FLASH_SUPPORT
 	bool "Support SPI flash drivers"
@@ -1559,15 +1402,6 @@ config SPL_UFS_RAW_U_BOOT_SECTOR
 	help
 	  Address on the block device to load U-Boot from.
 	  Units: UFS sectors (1 sector = 4096 bytes).
-
-config SPL_WATCHDOG
-	bool "Support watchdog drivers"
-	imply SPL_WDT if !HW_WATCHDOG
-	help
-	  Enable support for watchdog drivers in SPL. A watchdog is
-	  typically a hardware peripheral which can reset the system when it
-	  detects no activity for a while (such as a software crash). This
-	  enables the drivers in drivers/watchdog as part of an SPL build.
 
 config SPL_YMODEM_SUPPORT
 	bool "Support loading using Ymodem"

@@ -4,7 +4,7 @@
 
 menuconfig I2C
 	bool "I2C support"
-	default y
+	phases ppl spl tpl vpl
 	help
 	  Note:
 	  This is a stand-in for an option to enable I2C support. In fact this
@@ -23,6 +23,17 @@ menuconfig I2C
 	  400kbps are typical but up to 3.4Mbps is supported by some
 	  hardware. Enable this option to build the drivers in drivers/i2c as
 	  part of a U-Boot build.
+
+	  In SPL, I2C can be useful to configure power-management ICs (PMICs)
+	  before raising the CPU clock speed, for example.
+
+config I2C
+	phases ppl
+	default y
+
+config I2C
+	phases vpl
+	default y if SPL_I2C
 
 if I2C
 

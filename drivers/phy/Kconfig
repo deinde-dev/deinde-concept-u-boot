@@ -3,8 +3,7 @@ menu "PHY Subsystem"
 
 config PHY
 	bool "PHY Core"
-	depends on DM
-	select DEVRES
+	phases ppl spl
 	help
 	  PHY support.
 
@@ -18,21 +17,14 @@ config PHY
 	  compatible as possible with the equivalent framework found in the
 	  linux kernel.
 
-config SPL_PHY
-	bool "PHY Core in SPL"
-	depends on DM && SPL
-	help
-	  PHY support in SPL.
+config PHY
+	phases ppl
+	depends on DM
+	select DEVRES
 
-	  This framework is designed to provide a generic interface for PHY
-	  devices. PHY devices are dedicated hardware that handle the physical
-	  layer of the protocols (https://en.wikipedia.org/wiki/OSI_model).
-	  PHYs are commonly used for high speed interfaces such as Serial-ATA
-	  or PCI express.
-	  The API provides functions to initialize/deinitialize the
-	  PHY, power on/off the PHY, and reset the PHY. It's meant to be as
-	  compatible as possible with the equivalent framework found in the
-	  linux kernel.
+config PHY
+	phases spl
+	depends on PPL_DM
 
 config PHY_SANDBOX
 	bool "Sandbox PHY support"
@@ -226,7 +218,6 @@ config OMAP_USB2_PHY
 	  Support for the OMAP's USB2 PHY.
 
 	  This PHY is found on OMAP devices supporting USB2.
-
 
 config KEYSTONE_USB_PHY
 	bool "Support TI Keystone USB PHY"

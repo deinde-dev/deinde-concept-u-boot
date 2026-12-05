@@ -265,7 +265,8 @@ config PINCTRL_STM32
 
 config PINCTRL_STMFX
 	bool "STMicroelectronics STMFX I2C GPIO expander pinctrl driver"
-	depends on DM && PINCTRL_FULL
+	phases ppl spl
+	depends on PINCTRL_FULL
 	help
 	  I2C driver for STMicroelectronics Multi-Function eXpander (STMFX)
 	  GPIO expander.
@@ -275,12 +276,9 @@ config PINCTRL_STMFX
 	  the GPIO definitions and pin control functions for each available
 	  multiplex function.
 
-config SPL_PINCTRL_STMFX
-	bool "STMicroelectronics STMFX I2C GPIO expander pinctrl driver in SPL"
-	depends on SPL_PINCTRL_FULL
-	help
-	  This option is an SPL-variant of the SPL_PINCTRL_STMFX option.
-	  See the help of PINCTRL_STMFX for details.
+config PINCTRL_STMFX
+	phases ppl
+	depends on DM
 
 config PINCTRL_TH1520
 	bool "T-Head TH1520 pinctrl driver"
@@ -338,20 +336,22 @@ config PINCTRL_K210
 
 config PINCTRL_ZYNQMP
 	bool "Xilinx ZynqMP pin control driver"
+	phases ppl spl
 	depends on DM && PINCTRL_GENERIC && ARCH_ZYNQMP
-	default y
 	help
 	  Support pin multiplexing control on Xilinx ZynqMP. The driver uses
 	  Generic Pinctrl framework and is compatible with the Linux driver,
 	  i.e. it uses the same device tree configuration.
 
-config SPL_PINCTRL_ZYNQMP
-	bool "Xilinx ZynqMP pin control driver in SPL"
-	depends on SPL_DM && SPL_PINCTRL_GENERIC && ARCH_ZYNQMP
-	default PINCTRL_ZYNQMP
-	help
-	  Support pin multiplexing control in SPL on Xilinx ZynqMP. Only "pins"
-	  can be muxed; "groups" are not supported.
+	  In SPL only "pins" can be muxed; "groups" are not supported.
+
+config PINCTRL_ZYNQMP
+	phases ppl
+	default y
+
+config PINCTRL_ZYNQMP
+	phases spl
+	default PPL_PINCTRL_ZYNQMP
 
 endif
 

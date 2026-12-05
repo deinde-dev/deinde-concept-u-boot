@@ -327,14 +327,11 @@ config PHY_TI
 	  Adds PHY registration support for TI PHYs.
 
 config PHY_TI_DP83867
-	select PHY_TI
 	bool "Texas Instruments Ethernet DP83867 PHY support"
+	phases ppl spl
+	select PPL_PHY_TI
 	help
 	  Adds support for the TI DP83867 1Gbit PHY.
-
-config SPL_PHY_TI_DP83867
-	select PHY_TI
-	bool "Texas Instruments Ethernet DP83867 PHY support (SPL)"
 
 config PHY_TI_DP83869
 	select PHY_TI

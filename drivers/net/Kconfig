@@ -1,9 +1,27 @@
 config ETH
-	def_bool y
+	bool
+	phases ppl spl
+	help
+	  Enable access to the network subsystem and associated Ethernet
+	  drivers. Environment support is required since the network stack uses
+	  a number of environment variables. See also NET.
+
+	  In SPL this allows U-Boot to be loaded over an Ethernet link rather
+	  than from an on-board peripheral.
+
+config ETH
+	phases spl
+	prompt "Support Ethernet"
+	depends on ENV_SUPPORT
+	depends on NET
+
+config ETH
+	phases ppl
+	default y
 
 config DM_ETH
 	bool
-	depends on DM
+	phases ppl spl
 	help
 	  Enable driver model for Ethernet.
 
@@ -11,9 +29,17 @@ config DM_ETH
 	  This is currently implemented in net/eth-uclass.c
 	  Look in include/net.h for details.
 
-config SPL_DM_ETH
-	depends on SPL_NET
-	def_bool y
+config DM_ETH
+	phases ppl
+	depends on DM
+
+config DM_ETH
+	phases spl
+	depends on NET
+
+config DM_ETH
+	phases spl
+	default y
 
 config DM_MDIO
 	bool "Enable Driver Model for MDIO devices"

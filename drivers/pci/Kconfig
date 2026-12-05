@@ -1,13 +1,27 @@
 menuconfig PCI
 	bool "PCI support"
-	depends on DM
-	default y if PPC
+	phases ppl spl tpl vpl
 	help
 	  Enable support for PCI (Peripheral Interconnect Bus), a type of bus
 	  used on some devices to allow the CPU to communicate with its
 	  peripherals.
 
 	  This subsystem requires driver model.
+
+	  In SPL, TPL and VPL this is for platforms which need PCI to boot, or
+	  which must perform some init using PCI.
+
+config PCI
+	phases ppl
+	depends on DM
+
+config PCI
+	phases ppl
+	default y if PPC
+
+config PCI
+	phases vpl
+	default y if SPL_PCI
 
 if PCI
 
@@ -36,21 +50,22 @@ config PCI_AARDVARK
 
 config PCI_PNP
 	bool "Enable Plug & Play support for PCI"
+	phases ppl spl
+	help
+	  Enable PCI memory and I/O space resource allocation and assignment.
+
+	  This is required to configure the enumerated devices automatically. It
+	  is not normally done in SPL, but can be enabled if devices must be set
+	  up there. Often it is enough to configure one device manually, so this
+	  option can be left off.
+
+config PCI_PNP
+	phases spl
+	depends on PCI
+
+config PCI_PNP
+	phases ppl
 	default y
-	help
-	  Enable PCI memory and I/O space resource allocation and assignment.
-
-config SPL_PCI_PNP
-	bool "Enable Plug & Play support for PCI in SPL"
-	depends on SPL_PCI
-	help
-	  Enable PCI memory and I/O space resource allocation and assignment.
-
-	  This is required to auto configure the enumerated devices.
-
-	  This is normally not done in SPL, but can be enabled if devices must
-	  be set up in the SPL phase. Often it is enough to manually configure
-	  one device, so this option can be disabled.
 
 config PCI_PNP_LARGEST_FIRST
 	bool "Place the largest PCI resources first"

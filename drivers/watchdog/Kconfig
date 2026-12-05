@@ -2,14 +2,25 @@ menu "Watchdog Timer Support"
 
 config WATCHDOG
 	bool "Enable U-Boot watchdog reset"
-	depends on !HW_WATCHDOG
-	select CYCLIC
-	imply SPL_CYCLIC if SPL
+	phases ppl spl
 	help
 	  This option enables U-Boot watchdog support where U-Boot is using
 	  watchdog_reset function to service watchdog device in U-Boot. Enable
 	  this option if you want to service enabled watchdog by U-Boot. Disable
 	  this option if you want U-Boot to start watchdog but never service it.
+
+	  In SPL this enables the watchdog drivers, so that SPL can service the
+	  watchdog.
+
+config WATCHDOG
+	phases ppl
+	depends on !HW_WATCHDOG
+	select CYCLIC
+	imply SPL_CYCLIC if SPL
+
+config WATCHDOG
+	phases spl
+	imply WDT if !HW_WATCHDOG
 
 config WATCHDOG_AUTOSTART
 	bool "Automatically start watchdog timer"
@@ -81,15 +92,23 @@ config DESIGNWARE_WATCHDOG
 
 config WDT
 	bool "Enable driver model for watchdog timer drivers"
+	phases ppl spl
 	depends on DM
-	imply WATCHDOG
-	select CYCLIC
 	help
 	  Enable driver model for watchdog timer. At the moment the API
 	  is very simple and only supports four operations:
 	  start, stop, reset and expire_now (expire immediately).
 	  What exactly happens when the timer expires is up to a particular
 	  device/driver.
+
+config WDT
+	phases ppl
+	imply WATCHDOG
+	select CYCLIC
+
+config WDT
+	phases spl
+	select CYCLIC if PPL_CYCLIC
 
 config WDT_APPLE
 	bool "Apple watchdog timer support"
@@ -198,21 +217,20 @@ config WDT_DAVINCI
 
 config WDT_GPIO
 	bool "External gpio watchdog support"
-	depends on WDT
-	depends on DM_GPIO
+	phases ppl spl
+	depends on WDT && DM_GPIO
 	help
 	  Support for external watchdog fed by toggling a gpio. See
 	  doc/device-tree-bindings/watchdog/gpio-wdt.txt for
 	  information on how to describe the watchdog in device tree.
 
-config SPL_WDT_GPIO
-	bool "External gpio watchdog support in SPL"
-	depends on SPL_WDT
-	depends on SPL_DM_GPIO
-	depends on SPL_OF_REAL
-	default WDT_GPIO
-	help
-	  Support for external watchdog fed by toggling a gpio in SPL.
+config WDT_GPIO
+	phases spl
+	depends on OF_REAL
+
+config WDT_GPIO
+	phases spl
+	default PPL_WDT_GPIO
 
 config WDT_MAX6370
 	bool "MAX6370 watchdog timer support"
@@ -478,14 +496,6 @@ config WDT_ARM_SMC
 	help
 	  Select this to enable Arm SMC watchdog timer. This watchdog will manage
 	  a watchdog based on ARM SMCCC communication.
-
-config SPL_WDT
-	bool "Enable driver model for watchdog timer drivers in SPL"
-	depends on SPL_DM
-	select SPL_CYCLIC if CYCLIC
-	help
-	  Enable driver model for watchdog timer in SPL.
-	  This is similar to CONFIG_WDT in U-Boot.
 
 config WDT_FTWDT010
 	bool "Faraday Technology ftwdt010 watchdog timer support"

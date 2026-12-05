@@ -14,10 +14,14 @@ config MMC
 
 config MMC_WRITE
 	bool "support for MMC/SD write operations"
+	phases ppl spl vpl
 	depends on MMC
-	default y
 	help
 	  Enable write access to MMC and SD Cards
+
+config MMC_WRITE
+	phases ppl vpl
+	default y
 
 config MMC_PWRSEQ
 	bool "HW reset support for eMMC"
@@ -38,6 +42,7 @@ config MMC_BROKEN_CD
 
 config DM_MMC
 	bool
+	phases ppl spl tpl vpl
 	depends on DM
 	help
 	  This enables the MultiMediaCard (MMC) driver model uclass which
@@ -46,29 +51,34 @@ config DM_MMC
 	  supported. These appear as block devices in U-Boot and can support
 	  filesystems such as EXT4 and FAT.
 
-config SPL_DM_MMC
-	bool "Enable MMC controllers using Driver Model in SPL"
-	depends on SPL_DM && DM_MMC
+config DM_MMC
+	phases spl
+	prompt "Enable MMC controllers using Driver Model in SPL"
+
+config DM_MMC
+	phases tpl
+	prompt "Enable MMC controllers using Driver Model in TPL"
+
+config DM_MMC
+	phases vpl
+	prompt "Enable MMC controllers using Driver Model in VPL"
+
+config DM_MMC
+	phases spl tpl vpl
+	depends on PPL_DM_MMC
+
+config DM_MMC
+	phases spl
 	default n if ARCH_MVEBU && !MVEBU_SPL_BOOT_DEVICE_MMC
 	default y
-	select SPL_BLK
-	help
-	  This enables the MultiMediaCard (MMC) uclass which supports MMC and
-	  Secure Digital I/O (SDIO) cards. Both removable (SD, micro-SD, etc.)
-	  and non-removable (e.g. eMMC chip) devices are supported. These
-	  appear as block devices in U-Boot and can support filesystems such
-	  as EXT4 and FAT.
 
-config TPL_DM_MMC
-	bool "Enable MMC controllers using Driver Model in TPL"
-	depends on TPL_DM && DM_MMC
-	select TPL_BLK
-	help
-	  This enables the MultiMediaCard (MMC) uclass which supports MMC and
-	  Secure Digital I/O (SDIO) cards. Both removable (SD, micro-SD, etc.)
-	  and non-removable (e.g. eMMC chip) devices are supported. These
-	  appear as block devices in U-Boot and can support filesystems such
-	  as EXT4 and FAT.
+config DM_MMC
+	phases vpl
+	default y
+
+config DM_MMC
+	phases spl tpl
+	select BLK
 
 if MMC
 
@@ -490,34 +500,32 @@ config MMC_SDHCI_IO_ACCESSORS
 
 config MMC_SDHCI_SDMA
 	bool "Support SDHCI SDMA"
+	phases ppl spl
 	depends on MMC_SDHCI
 	help
 	  This enables support for the SDMA (Single Operation DMA) defined
 	  in the SD Host Controller Standard Specification Version 1.00 .
 
-config SPL_MMC_SDHCI_SDMA
-	bool "Support SDHCI SDMA in SPL"
-	depends on SPL_MMC && MMC_SDHCI
-	default y if MMC_SDHCI_SDMA
-	help
-	  This enables support for the SDMA (Single Operation DMA) defined
-	  in the SD Host Controller Standard Specification Version 1.00 in SPL.
+config MMC_SDHCI_SDMA
+	phases spl
+	depends on MMC
+
+config MMC_SDHCI_SDMA
+	phases spl
+	default y if PPL_MMC_SDHCI_SDMA
 
 config MMC_SDHCI_ADMA
 	bool "Support SDHCI ADMA2"
+	phases ppl spl
 	depends on MMC_SDHCI
-	select MMC_SDHCI_ADMA_HELPERS
+	select PPL_MMC_SDHCI_ADMA_HELPERS
 	help
 	  This enables support for the ADMA (Advanced DMA) defined
 	  in the SD Host Controller Standard Specification Version 3.00
 
-config SPL_MMC_SDHCI_ADMA
-	bool "Support SDHCI ADMA2 in SPL"
-	depends on SPL_MMC && MMC_SDHCI
-	select MMC_SDHCI_ADMA_HELPERS
-	help
-	  This enables support for the ADMA (Advanced DMA) defined
-	  in the SD Host Controller Standard Specification Version 3.00 in SPL.
+config MMC_SDHCI_ADMA
+	phases spl
+	depends on MMC
 
 config MMC_SDHCI_ADMA_FORCE_32BIT
 	bool "Force 32 bit mode for ADMA on 64 bit platforms"

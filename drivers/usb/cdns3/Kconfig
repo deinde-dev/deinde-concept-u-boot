@@ -22,6 +22,7 @@ config USB_CDNS3_GADGET
 
 config USB_CDNS3_HOST
 	bool "Cadence USB3 host controller"
+	phases ppl spl
 	depends on USB_XHCI_HCD
 	help
 	  Say Y here to enable host controller functionality of the
@@ -30,15 +31,9 @@ config USB_CDNS3_HOST
 	  Host controller is compliant with XHCI so it will use
 	  standard XHCI driver.
 
-config SPL_USB_CDNS3_HOST
-	bool "Cadence USB3 host controller"
-	depends on USB_XHCI_HCD && SPL_USB_HOST
-	help
-	  Say Y here to enable host controller functionality of the
-	  Cadence driver.
-
-	  Host controller is compliant with XHCI so it will use
-	  standard XHCI driver.
+config USB_CDNS3_HOST
+	phases spl
+	depends on USB_HOST
 
 config USB_CDNS3_STARFIVE
 	bool "Cadence USB3 support on Starfive platforms"

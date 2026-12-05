@@ -4,10 +4,19 @@
 
 config NVME
 	bool "NVM Express device support"
-	select BLK
+	phases ppl spl
 	help
 	  This option enables support for NVM Express devices.
 	  It supports basic functions of NVMe (read/write).
+
+config NVME
+	phases spl
+	depends on BLK
+	select PPL_SPL_BLK_FS
+
+config NVME
+	phases ppl
+	select BLK
 
 config NVME_SANDBOX
 	bool "Emulated NVMe controller for sandbox"
@@ -33,8 +42,18 @@ config NVME_APPLE
 
 config NVME_PCI
 	bool "NVM Express PCI device support"
+	phases ppl spl
 	depends on PCI
-	select NVME
 	help
 	  This option enables support for NVM Express PCI
 	  devices.
+
+	  In SPL this allows U-Boot to be loaded from an NVMe device.
+
+config NVME_PCI
+	phases spl
+	depends on NVME
+
+config NVME_PCI
+	phases ppl
+	select NVME
