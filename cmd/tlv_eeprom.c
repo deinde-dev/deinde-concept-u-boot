@@ -454,6 +454,11 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		 /* 'dev' command */
 		unsigned int devnum;
 
+		if (argc == 2) {
+			show_tlv_devices(current_dev);
+			return 0;
+		}
+
 		devnum = simple_strtoul(argv[2], NULL, 0);
 		if (devnum >= MAX_TLV_DEVICES) {
 			printf("Invalid device number\n");
@@ -500,9 +505,6 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			break;
 		case 'l':   /* list */
 			show_tlv_code_list();
-			break;
-		case 'd':   /* dev */
-			show_tlv_devices(current_dev);
 			break;
 		default:
 			return CMD_RET_USAGE;
