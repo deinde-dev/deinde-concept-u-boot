@@ -25,6 +25,8 @@ static int hello_world_ta(unsigned int value)
 	memset(&session_arg, 0, sizeof(session_arg));
 	tee_optee_ta_uuid_to_octets(session_arg.uuid, &uuid);
 	rc = tee_open_session(tee, &session_arg, 0, NULL);
+	if (!rc && session_arg.ret)
+		rc = -EIO;
 	if (rc) {
 		printf("tee_open_session(): failed(%d)\n", rc);
 		return rc;
@@ -38,9 +40,17 @@ static int hello_world_ta(unsigned int value)
 
 	printf("Value before: 0x%x\n", (int)param[0].u.value.a);
 	printf("Calling TA\n");
-	tee_invoke_func(tee, &arg, 1, param);
+	rc = tee_invoke_func(tee, &arg, 1, param);
+	if (!rc && arg.ret)
+		rc = -EIO;
+	if (rc) {
+		printf("tee_invoke_func(): failed(%d)\n", rc);
+		tee_close_session(tee, session_arg.session);
+		return rc;
+	}
 
 	printf("Value after: 0x%x\n", (int)param[0].u.value.a);
+
 	return tee_close_session(tee, session_arg.session);
 }
 
