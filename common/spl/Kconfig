@@ -952,12 +952,6 @@ config UBI_SPL_SILENCE_MSG
 
 endmenu
 
-config SPL_DM_SPI
-	bool "Support SPI DM drivers in SPL"
-	depends on SPL_DM
-	help
-	  Enable support for SPI DM drivers in SPL.
-
 config SPL_DM_SPI_FLASH
 	bool "Support SPI DM FLASH drivers in SPL"
 	depends on SPL_DM_SPI

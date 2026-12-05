@@ -208,11 +208,6 @@ config TPL_SPI_LOAD
 	  Enable support for loading next stage, U-Boot or otherwise, from
 	  SPI NOR in U-Boot TPL.
 
-config TPL_DM_SPI
-	bool "Support SPI DM drivers in TPL"
-	help
-	  Enable support for SPI DM drivers in TPL.
-
 config TPL_DM_SPI_FLASH
 	bool "Support SPI DM FLASH drivers in TPL"
 	help
