@@ -296,14 +296,14 @@ static int dm_test_vidimg_bmp_files(struct unit_test_state *uts)
 	ut_assertok(get_video(uts, VIDEO_BPP16, &dev));
 	ut_assertok(check_file(uts, dev, "tools/logos/denx.bmp", 1368));
 	ut_assertok(check_file(uts, dev, "tools/logos/denx-comp.bmp", 1368));
-	ut_assertok(check_file(uts, dev, "tools/logos/denx-16bpp.bmp.gz",
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-16bpp.bmp.gz",
 			       3700));
-	ut_assertok(check_file(uts, dev, "tools/logos/denx-24bpp.bmp.gz",
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.bmp.gz",
 			       3656));
 
 	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
 	ut_assertok(check_file(uts, dev, "tools/logos/denx.bmp", 2024));
-	ut_assertok(check_file(uts, dev, "tools/logos/denx-24bpp.bmp.gz",
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.bmp.gz",
 			       6827));
 
 	ut_assertok(get_video(uts, VIDEO_BPP8, &dev));
@@ -324,7 +324,7 @@ static int dm_test_vidimg_gzip(struct unit_test_state *uts)
 	if (!all_depths() || !IS_ENABLED(CONFIG_VIDEO_BMP_GZIP))
 		return -EAGAIN;
 
-	ut_assertok(os_read_file("tools/logos/denx-24bpp.bmp.gz", &buf,
+	ut_assertok(os_read_file("tools/logos/u-boot_logo-24bpp.bmp.gz", &buf,
 				 &size));
 	ut_assertok(probe_img(buf, size, &info));
 	ut_asserteq(VIDIMG_FMT_BMP, info.fmt);
