@@ -150,8 +150,8 @@ static int do_zfs_ls(struct cmd_tbl *cmdtp, int flag, int argc,
 	zfs_set_blk_dev(dev_desc, &info);
 	vdev.part_length = info.size;
 
-	zfs_ls(&vdev, filename,
-		   zfs_print);
+	if (zfs_ls(&vdev, filename, zfs_print))
+		return 1;
 
 	return 0;
 }
