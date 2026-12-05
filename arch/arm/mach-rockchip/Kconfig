@@ -775,7 +775,7 @@ config TPL_ROCKCHIP_EARLYRETURN_TO_BROM
 	  to allow multiple entries.
 
 config SPL_MMC
-	depends on SPL
+	depends on SPL && MMC
 	default y if !SPL_ROCKCHIP_BACK_TO_BROM
 
 config TPL_MMC
