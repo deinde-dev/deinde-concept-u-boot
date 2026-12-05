@@ -31,6 +31,16 @@ config OPTEE_TA_RPC_TEST
 	  permits to test reverse RPC calls to TEE supplicant. Should
 	  be used only in sandbox env.
 
+config OPTEE_TA_HELLO_WORLD
+	bool "Support Hello World TA"
+	depends on SANDBOX_TEE
+	default y
+	help
+	  Enables support for emulation of the Hello World Trusted
+	  Application (TA) from optee_examples, which increments the value it
+	  is given by one. This allows the "optee hello" command to be tested
+	  without a Trusted OS. Should be used only in sandbox.
+
 config OPTEE_TA_SCP03
 	bool "Support SCP03 TA"
 	default y
