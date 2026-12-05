@@ -11,8 +11,10 @@
 #include <post.h>
 #include <linux/string.h>
 
-int do_diag(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_diag(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	unsigned int i;
 
 	if (argc == 1 || strcmp (argv[1], "run") != 0) {
@@ -27,7 +29,7 @@ int do_diag(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		} else {
 			for (i = 1; i < argc; i++) {
 			    if (post_info (argv[i]) != 0)
-				printf ("%s - no such test\n", argv[i]);
+				cmd_err("%s - no such test\n", argv[i]);
 			}
 		}
 	} else {
@@ -37,7 +39,7 @@ int do_diag(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		} else {
 			for (i = 2; i < argc; i++) {
 			    if (post_run (argv[i], POST_RAM | POST_MANUAL) != 0)
-				printf ("%s - unable to execute the test\n",
+				cmd_err("%s - unable to execute the test\n",
 					argv[i]);
 			}
 		}
@@ -47,7 +49,7 @@ int do_diag(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 /***************************************************/
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	diag,	CONFIG_SYS_MAXARGS,	0,	do_diag,
 	"perform board diagnostics",
 	     "    - print list of available tests\n"
