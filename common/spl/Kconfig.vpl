@@ -108,18 +108,6 @@ config VPL_HASH
 	  this option to build system-specific drivers for hash acceleration
 	  as part of a VPL build.
 
-config VPL_MMC
-	bool "Support MMC in VPL"
-	depends on VPL && MMC
-	default y if MMC
-	help
-	  Enable support for MMC (Multimedia Card) within VPL This enables
-	  the MMC protocol implementation and allows any enabled drivers to
-	  be used within VPL. MMC can be used with or without disk partition
-	  support depending on the application (SPL_LIBDISK_SUPPORT). Enable
-	  this option to build the drivers in drivers/mmc as part of an VPL
-	  build.
-
 config VPL_RELOC_LOADER
 	bool "Allow relocating the next phase"
 	help

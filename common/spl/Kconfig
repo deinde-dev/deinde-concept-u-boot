@@ -752,17 +752,6 @@ config SPL_LIBGENERIC_SUPPORT
 	  boards. Enable this option to build the code in lib/ as part of an
 	  SPL build.
 
-config SPL_MMC
-	bool "Support MMC"
-	depends on MMC
-	help
-	  Enable support for MMC (Multimedia Card) within SPL. This enables
-	  the MMC protocol implementation and allows any enabled drivers to
-	  be used within SPL. MMC can be used with or without disk partition
-	  support depending on the application (SPL_LIBDISK_SUPPORT). Enable
-	  this option to build the drivers in drivers/mmc as part of an SPL
-	  build.
-
 config SYS_MMCSD_FS_BOOT
 	bool "MMC FS Boot mode"
 	depends on SPL_MMC

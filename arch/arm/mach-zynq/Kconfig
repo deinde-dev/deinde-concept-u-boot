@@ -13,7 +13,8 @@ config SPL_LIBDISK_SUPPORT
 config SPL_LIBGENERIC_SUPPORT
 	default y
 
-config SPL_MMC
+config MMC
+	phases spl
 	default y if MMC_SDHCI_ZYNQ
 
 config SPL_SERIAL

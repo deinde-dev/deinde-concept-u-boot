@@ -170,12 +170,6 @@ config TPL_MPC8XXX_INIT_DDR
 	  Enable support for DDR-SDRAM on the MPC8XXX family within TPL. See
 	  SPL_MPC8XXX_INIT_DDR for details.
 
-config TPL_MMC
-	bool "Support MMC"
-	depends on MMC
-	help
-	  Enable support for MMC within TPL. See SPL_MMC for details.
-
 config TPL_NAND_SUPPORT
 	bool "Support NAND flash"
 	help
