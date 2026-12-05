@@ -152,10 +152,14 @@ static int cmd_test_dfu_gadget(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_dfu_gadget, UTF_CONSOLE);
 
-/* Test the usage message, which an argument short of the minimum shows */
-static int cmd_test_dfu_usage(struct unit_test_state *uts)
+/**
+ * check_usage() - Check the usage message
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int check_usage(struct unit_test_state *uts)
 {
-	ut_asserteq(1, run_command("dfu", 0));
 	ut_assert_nextline("dfu - Device Firmware Upgrade");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
@@ -167,6 +171,19 @@ static int cmd_test_dfu_usage(struct unit_test_state *uts)
 		ut_assert_nextline_empty();
 	}
 	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test the usage message, which an argument short of the minimum shows */
+static int cmd_test_dfu_usage(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("dfu", 0));
+	ut_assertok(check_usage(uts));
+
+	/* the command takes no options, so one is refused up front */
+	ut_asserteq(1, run_command("dfu -x 0 sf 0:0 list", 0));
+	ut_assertok(check_usage(uts));
 
 	return 0;
 }

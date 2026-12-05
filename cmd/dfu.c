@@ -18,8 +18,10 @@
 #include <usb.h>
 #include <net.h>
 
-static int do_dfu(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_dfu(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
@@ -86,7 +88,8 @@ done:
 	return ret;
 }
 
-U_BOOT_CMD(dfu, CONFIG_SYS_MAXARGS, 1, do_dfu,
+U_BOOT_CMD_NOOPTS(
+	dfu, CONFIG_SYS_MAXARGS, 1, do_dfu,
 	"Device Firmware Upgrade",
 	""
 #ifdef CONFIG_DFU_OVER_USB
