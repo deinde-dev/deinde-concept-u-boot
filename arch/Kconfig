@@ -566,6 +566,32 @@ config SYS_DCACHE_OFF
 	phases tpl
 	depends on ARM
 
+config SMP
+	bool "Symmetric Multi-Processing"
+	phases ppl spl
+	depends on RISCV || X86
+	help
+	  This enables support for systems with more than one CPU.
+
+	  On RISC-V, if you say N here, U-Boot will run on single and
+	  multiprocessor machines, but will use only one CPU of a
+	  multiprocessor machine. If you say Y here, U-Boot will run on many,
+	  but not all, single processor machines.
+
+	  On x86, each CPU is started up and information can be obtained
+	  using the 'cpu' command. The CPUs are also available to the
+	  Operating System when it is loaded. If this option is disabled, then
+	  only one CPU is enabled regardless of the number of CPUs available.
+
+config SMP
+	phases ppl
+	depends on SBI_V01 || !RISCV_SMODE
+
+config SMP
+	phases spl
+	depends on RISCV && SPL_RISCV_MMODE
+	default y
+
 menu "Use assembly optimized implementation of memory routines"
 
 config USE_ARCH_MEMCPY

@@ -359,27 +359,6 @@ config ANDES_PLICSW
 	  The Andes PLICSW block holds memory-mapped claim and pending
 	  registers associated with software interrupt.
 
-config SMP
-	bool "Symmetric Multi-Processing"
-	depends on SBI_V01 || !RISCV_SMODE
-	help
-	  This enables support for systems with more than one CPU. If
-	  you say N here, U-Boot will run on single and multiprocessor
-	  machines, but will use only one CPU of a multiprocessor
-	  machine. If you say Y here, U-Boot will run on many, but not
-	  all, single processor machines.
-
-config SPL_SMP
-	bool "Symmetric Multi-Processing in SPL"
-	depends on SPL && SPL_RISCV_MMODE
-	default y
-	help
-	  This enables support for systems with more than one CPU in SPL.
-	  If you say N here, U-Boot SPL will run on single and multiprocessor
-	  machines, but will use only one CPU of a multiprocessor
-	  machine. If you say Y here, U-Boot SPL will run on many, but not
-	  all, single processor machines.
-
 config NR_CPUS
 	int "Maximum number of CPUs (2-32)"
 	range 2 32

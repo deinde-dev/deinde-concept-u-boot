@@ -718,15 +718,6 @@ config HAVE_MICROCODE
 	  some older boards, it must be programmed by U-Boot, and that form
 	  part of the image.
 
-config SMP
-	bool "Enable Symmetric Multiprocessing"
-	help
-	  Enable use of more than one CPU in U-Boot and the Operating System
-	  when loaded. Each CPU will be started up and information can be
-	  obtained using the 'cpu' command. If this option is disabled, then
-	  only one CPU will be enabled regardless of the number of CPUs
-	  available.
-
 config SMP_AP_WORK
 	bool
 	depends on SMP
