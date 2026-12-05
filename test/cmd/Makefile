@@ -259,6 +259,9 @@ obj-$(CONFIG_CMD_SPI) += sspi.o
 obj-$(CONFIG_CMD_SPL) += spl.o
 obj-$(CONFIG_CMD_SQUASHFS) += sqfsload.o sqfsls.o
 obj-$(CONFIG_CMD_TEMPERATURE) += temperature.o
+ifdef CONFIG_DFU_SF
+obj-$(CONFIG_CMD_THOR_DOWNLOAD) += thordown.o
+endif
 obj-$(CONFIG_CMD_TIMER) += timer.o
 obj-$(CONFIG_CMD_TPM_V1) += tpm.o
 obj-$(CONFIG_CMD_TPM_V2) += tpm2.o
