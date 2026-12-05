@@ -314,6 +314,12 @@ choice_option_list:
 	| choice_option_list option_error
 ;
 
+/* U-Boot: phases in which the choice exists, each with its own choice */
+choice_option: T_PHASES phase_list T_EOL
+{
+	printd(DEBUG_PARSE, "%s:%d:phases\n", zconf_curname(), zconf_lineno());
+};
+
 choice_option: T_PROMPT prompt if_expr T_EOL
 {
 	menu_add_prompt(P_PROMPT, $2, $3);

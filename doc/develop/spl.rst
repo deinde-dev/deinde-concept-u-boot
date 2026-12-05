@@ -339,7 +339,28 @@ Some rules apply to such an entry:
   options', which depends on the phase being enabled. It mirrors the main
   menu, so a menu or ``if`` block around the entry applies to each phase in
   the same way, e.g. ``if SERIAL`` becomes ``if SPL_SERIAL``
-- ``phases`` cannot be used inside a ``choice``
+- A ``choice`` can have a ``phases`` line, which gives each phase listed a
+  choice of its own, holding that phase's version of each option in it. The
+  ``default`` and ``depends on`` of the choice use the symbols for the phase.
+  The options in the choice take its phases, so they do not need a
+  ``phases`` line. An option which is only in some of those phases lists
+  them, e.g. here SPL only offers RNDIS. An option in a choice without a
+  ``phases`` line cannot have one::
+
+    choice
+	prompt "USB Ethernet Gadget Model"
+	phases ppl spl
+	default USB_ETH_RNDIS
+
+    config USB_ETH_CDC
+	bool "CDC-ECM Protocol"
+	phases ppl
+
+    config USB_ETH_RNDIS
+	bool "RNDIS Protocol"
+
+    endchoice
+
 - A symbol which comes from a ``phases`` line, e.g. ``SPL_SERIAL``, cannot
   also have an entry of its own. When adding ``phases`` to an option, remove
   the entries which are written out for each phase

@@ -20,6 +20,19 @@ config CONSOLE_NONE
 
 endchoice
 
+choice
+	prompt "Bus"
+	phases spl
+
+config BUS_A
+	bool "A"
+	phases ppl spl
+
+config BUS_B
+	bool "B"
+
+endchoice
+
 config DM
 	bool "Driver model"
 	phases all

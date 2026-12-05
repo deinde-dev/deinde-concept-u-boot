@@ -1,0 +1,46 @@
+config SPL
+	bool "Enable SPL"
+
+config TPL
+	bool "Enable TPL"
+
+config DM
+	bool "Driver model"
+	phases all
+
+choice
+	prompt "Console"
+	phases all
+	depends on DM
+	default CONSOLE_UART
+
+config CONSOLE_UART
+	bool "UART"
+
+config CONSOLE_NONE
+	bool "None"
+
+endchoice
+
+config UART_RATE
+	int "UART rate"
+	phases all
+	depends on CONSOLE_UART
+	default 115200
+
+choice
+	prompt "Loader"
+	phases spl tpl
+	default LOADER_MMC
+
+config LOADER_MMC
+	bool "MMC"
+
+config LOADER_SPI
+	bool "SPI"
+
+config LOADER_NAND
+	bool "NAND"
+	phases spl
+
+endchoice
