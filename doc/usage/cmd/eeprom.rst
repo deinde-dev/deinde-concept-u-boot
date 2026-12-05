@@ -150,5 +150,5 @@ See also
 * :doc:`md<md>` for showing the data a read has brought in
 * :doc:`bootcount<bootcount>` for a counter which a board may keep in a
   partition of its EEPROM
-* *tlv_eeprom* for reading and writing the same sort of chip in the ONIE
-  TlvInfo format
+* :doc:`tlv_eeprom<tlv_eeprom>` for reading and writing the same sort of chip
+  in the ONIE TlvInfo format
