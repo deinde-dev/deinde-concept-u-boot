@@ -2,6 +2,7 @@
 
 #include <cli.h>
 #include <command.h>
+#include <getopt.h>
 #include <string.h>
 #include <asm/global_data.h>
 
@@ -16,15 +17,13 @@ static const char *gd_flags_to_parser_name(void)
 	return NULL;
 }
 
-static int do_cli_get(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_cli_get(struct getopt_state *gs)
 {
 	const char *current = gd_flags_to_parser_name();
 
-	if (!current) {
-		printf("current cli value is not valid, this should not happen!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!current)
+		return cmd_fail(0,
+				"current cli value is not valid, this should not happen!\n");
 
 	printf("%s\n", current);
 
@@ -55,33 +54,32 @@ static void reset_parser_gd_flags(void)
 	gd->flags &= ~GD_FLG_HUSH_MODERN_PARSER;
 }
 
-static int do_cli_set(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_cli_set(struct getopt_state *gs)
 {
 	char *parser_name;
 	int parser_config;
 	int parser_flag;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	parser_name = argv[1];
+	parser_name = gs->argv[1];
 
 	parser_flag = parser_string_to_gd_flags(parser_name);
 	if (parser_flag == -1) {
-		printf("Bad value for parser name: %s\n", parser_name);
+		cmd_err("Bad value for parser name: %s\n", parser_name);
 		return CMD_RET_USAGE;
 	}
 
 	parser_config = gd_flags_to_parser_config(parser_flag);
 	switch (parser_config) {
 	case -1:
-		printf("Bad value for parser flags: %d\n", parser_flag);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Bad value for parser flags: %d\n",
+				parser_flag);
 	case 0:
-		printf("Want to set current parser to %s, but its code was not compiled!\n",
-			parser_name);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0,
+				"Want to set current parser to %s, but its code was not compiled!\n",
+				parser_name);
 	}
 
 	reset_parser_gd_flags();
@@ -95,34 +93,20 @@ static int do_cli_set(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl parser_sub[] = {
-	U_BOOT_CMD_MKENT(get, 1, 1, do_cli_get, "", ""),
-	U_BOOT_CMD_MKENT(set, 2, 1, do_cli_set, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(get, 1, 1, do_cli_get, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(set, 2, 1, do_cli_set, "", ""),
 };
 
-static int do_cli(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_cli(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	/* drop initial "parser" arg */
-	argc--;
-	argv++;
-
-	cp = find_cmd_tbl(argv[0], parser_sub, ARRAY_SIZE(parser_sub));
-	if (cp)
-		return cmd_invoke(cp, flag, argc, argv);
-
-	return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, parser_sub, ARRAY_SIZE(parser_sub));
 }
 
 U_BOOT_LONGHELP(cli,
 	"get - print current cli\n"
-	"set - set the current cli, possible value are: old, modern\n");
+	"cli set - set the current cli, possible values are: old, modern\n");
 
-U_BOOT_CMD(cli, 3, 1, do_cli,
-	   "cli",
-	   cli_help_text
+U_BOOT_CMD_NOOPTS(cli, 3, 1, do_cli,
+		  "cli",
+		  cli_help_text
 );

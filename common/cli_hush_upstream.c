@@ -10579,8 +10579,8 @@ static int run_list(struct pipe *pi)
 			char *var = pi->cmds[0].argv[0];
 			char *val = *for_lcur++;
 
-			/* + 1 to take into account =. */
-			full_var = xmalloc(strlen(var) + strlen(val) + 1);
+			/* + 2 to take into account = and the terminator. */
+			full_var = xmalloc(strlen(var) + strlen(val) + 2);
 			sprintf(full_var, "%s=%s", var, val);
 
 			set_local_var_modern(full_var, /*flag:*/ 0);

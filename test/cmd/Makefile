@@ -56,6 +56,7 @@ ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_CACHE) += cache.o
 obj-$(CONFIG_CMD_CBFS) += cbfs.o
 obj-$(CONFIG_CMD_CHID) += chid.o
+obj-$(CONFIG_HUSH_SELECTABLE) += cli.o
 obj-$(CONFIG_CMD_CLK) += clk.o
 ifdef CONFIG_BLKMAP
 obj-$(CONFIG_CMD_CLONE) += clone.o
