@@ -418,3 +418,5 @@ See also
   started by EFI
 * :doc:`fwu_mdata_read<fwu_mdata>` for the FWU metadata which records the
   bank a capsule update writes to
+* :doc:`efigetenv<efigetenv>` for reading a single UEFI variable into the
+  environment

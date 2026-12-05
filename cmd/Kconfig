@@ -969,6 +969,8 @@ config CMD_NVEDIT_SELECT
 
 config CMD_EFI_GET_ENV
 	bool "efi get env"
+	depends on EFI_LOADER
+	select GETOPT
 	help
 	  Set an environment variable to the contents of an EFI variable
 endmenu

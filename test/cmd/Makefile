@@ -81,6 +81,7 @@ ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_EDITENV) += editenv.o
 obj-$(CONFIG_CMD_EFICONFIG) += eficonfig.o
 obj-$(CONFIG_CMD_EFIDEBUG) += efidebug.o
+obj-$(CONFIG_CMD_EFI_GET_ENV) += efigetenv.o
 obj-$(CONFIG_ENV_SUPPORT) += env.o
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_EROFS) += erofsload.o erofsls.o

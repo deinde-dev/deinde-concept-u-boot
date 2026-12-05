@@ -458,3 +458,5 @@ See also
   writes to memory
 * :doc:`ini<ini>` for importing a group of variables from an INI file in
   memory
+* :doc:`efigetenv<efigetenv>` for setting a variable to the contents of a
+  UEFI variable
