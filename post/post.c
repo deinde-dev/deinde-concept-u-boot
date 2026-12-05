@@ -420,15 +420,16 @@ int post_log(char *format, ...)
  * Some tests (e.g. SYSMON) need the time when post_init_f started,
  * but we cannot use get_timer() at this point.
  *
- * On PowerPC we implement it using the timebase register.
+ * On PowerPC we implement it using the timebase register. An architecture
+ * with no timebase this early provides its own version, else post_init_f()
+ * reports that there is none.
  */
-unsigned long post_time_ms(unsigned long base)
+__weak unsigned long post_time_ms(unsigned long base)
 {
 #if defined(CONFIG_PPC) || defined(CONFIG_ARM)
 	return (unsigned long)lldiv(get_ticks(), get_tbclk() / CONFIG_SYS_HZ)
 		- base;
 #else
-#warning "Not implemented yet"
-	return 0; /* Not implemented yet */
+	return 0;
 #endif
 }
