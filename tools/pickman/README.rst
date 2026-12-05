@@ -864,6 +864,11 @@ Otherwise each rebase would need a full pipeline, using a lot of CI time each
 time the target moves. Until its pipeline passes, such an MR is rebased only
 while the agent is addressing comments.
 
+Pushing to an MR's branch resets its approvals, so an approved MR which is only
+behind is left alone: GitLab's own rebase, used when the MR is merged, keeps
+them. A conflict in ``.pickman-history`` still needs pickman's rebase, so the
+note on the MR then says that it needs approving again.
+
 A pipeline which fails only in jobs which the pipeline fix leaves alone, since
 they also fail in other MRs or the lab board was not usable, counts as
 passing here, since the series is not to blame. pickman waits for the pipeline
