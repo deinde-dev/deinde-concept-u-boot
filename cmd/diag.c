@@ -29,7 +29,7 @@ int do_diag(struct getopt_state *gs)
 		} else {
 			for (i = 1; i < argc; i++) {
 			    if (post_info (argv[i]) != 0)
-				printf ("%s - no such test\n", argv[i]);
+				cmd_err("%s - no such test\n", argv[i]);
 			}
 		}
 	} else {
@@ -39,7 +39,7 @@ int do_diag(struct getopt_state *gs)
 		} else {
 			for (i = 2; i < argc; i++) {
 			    if (post_run (argv[i], POST_RAM | POST_MANUAL) != 0)
-				printf ("%s - unable to execute the test\n",
+				cmd_err("%s - unable to execute the test\n",
 					argv[i]);
 			}
 		}
