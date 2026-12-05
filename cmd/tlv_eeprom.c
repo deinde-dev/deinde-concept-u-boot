@@ -169,7 +169,7 @@ static void show_eeprom(int devnum, u8 *eeprom)
 	struct tlvinfo_tlv    *eeprom_tlv;
 
 	if (!is_valid_tlvinfo_header(eeprom_hdr)) {
-		printf("EEPROM does not contain data in a valid TlvInfo format.\n");
+		cmd_err("EEPROM does not contain data in a valid TlvInfo format.\n");
 		return;
 	}
 
@@ -186,8 +186,8 @@ static void show_eeprom(int devnum, u8 *eeprom)
 	while (curr_tlv < tlv_end) {
 		eeprom_tlv = to_entry(&eeprom[curr_tlv]);
 		if (!is_valid_tlv(eeprom_tlv)) {
-			printf("Invalid TLV field starting at EEPROM offset %d\n",
-			       curr_tlv);
+			cmd_err("Invalid TLV field starting at EEPROM offset %d\n",
+				curr_tlv);
 			return;
 		}
 		decode_tlv(eeprom_tlv);
@@ -393,7 +393,7 @@ static int prog_eeprom(int devnum, u8 *eeprom)
 	eeprom_len = HDR_SIZE + be16_to_cpu(eeprom_hdr->totallen);
 	ret = write_tlv_eeprom(eeprom, eeprom_len, devnum);
 	if (ret) {
-		printf("Programming failed.\n");
+		cmd_err("Programming failed.\n");
 		return -1;
 	}
 
@@ -436,7 +436,7 @@ int do_tlv_eeprom(struct getopt_state *gs)
 		if (!has_been_read) {
 			ret = read_eeprom(current_dev, eeprom);
 			if (ret) {
-				printf("Failed to read EEPROM data from device.\n");
+				cmd_err("Failed to read EEPROM data from device.\n");
 				return 0;
 			}
 
@@ -462,7 +462,7 @@ int do_tlv_eeprom(struct getopt_state *gs)
 
 		devnum = simple_strtoul(gs->argv[2], NULL, 0);
 		if (devnum >= MAX_TLV_DEVICES) {
-			printf("Invalid device number\n");
+			cmd_err("Invalid device number\n");
 			return 0;
 		}
 		current_dev = devnum;
@@ -476,7 +476,7 @@ int do_tlv_eeprom(struct getopt_state *gs)
 		has_been_read = 0;
 		ret = read_eeprom(current_dev, eeprom);
 		if (ret) {
-			printf("Failed to read EEPROM data from device.\n");
+			cmd_err("Failed to read EEPROM data from device.\n");
 			return 0;
 		}
 
@@ -487,7 +487,7 @@ int do_tlv_eeprom(struct getopt_state *gs)
 
 	// Subsequent commands require that the EEPROM has already been read.
 	if (!has_been_read) {
-		printf("Please read the EEPROM data first, using the 'tlv_eeprom read' command.\n");
+		cmd_err("Please read the EEPROM data first, using the 'tlv_eeprom read' command.\n");
 		return 0;
 	}
 
@@ -654,8 +654,8 @@ static bool tlvinfo_add_tlv(u8 *eeprom, int tcode, char *strval)
 	case TLV_CODE_DEVICE_VERSION:
 		value = simple_strtoul(strval, NULL, 0);
 		if (value >= 256) {
-			printf("ERROR: Device version must be 255 or less. Value supplied: %u\n",
-			       value);
+			cmd_err("ERROR: Device version must be 255 or less. Value supplied: %u\n",
+				value);
 			return false;
 		}
 		data[0] = value & 0xFF;
@@ -664,8 +664,8 @@ static bool tlvinfo_add_tlv(u8 *eeprom, int tcode, char *strval)
 	case TLV_CODE_MAC_SIZE:
 		value = simple_strtoul(strval, NULL, 0);
 		if (value >= 65536) {
-			printf("ERROR: MAC Size must be 65535 or less. Value supplied: %u\n",
-			       value);
+			cmd_err("ERROR: MAC Size must be 65535 or less. Value supplied: %u\n",
+				value);
 			return false;
 		}
 		data[0] = (value >> 8) & 0xFF;
@@ -683,7 +683,7 @@ static bool tlvinfo_add_tlv(u8 *eeprom, int tcode, char *strval)
 		new_tlv_len = 6;
 		break;
 	case TLV_CODE_CRC_32:
-		printf("WARNING: The CRC TLV is set automatically and cannot be set manually.\n");
+		cmd_err("WARNING: The CRC TLV is set automatically and cannot be set manually.\n");
 		return false;
 	case TLV_CODE_VENDOR_EXT:
 	default:
@@ -695,7 +695,7 @@ static bool tlvinfo_add_tlv(u8 *eeprom, int tcode, char *strval)
 	// Is there room for this TLV?
 	if ((be16_to_cpu(eeprom_hdr->totallen) + ENT_SIZE + new_tlv_len) >
 			TLV_TOTAL_LEN_MAX) {
-		printf("ERROR: There is not enough room in the EEPROM to save data.\n");
+		cmd_err("ERROR: There is not enough room in the EEPROM to save data.\n");
 		return false;
 	}
 
@@ -737,13 +737,13 @@ static int set_mac(char *buf, const char *string)
 	char *end;
 
 	if (!p) {
-		printf("ERROR: NULL mac addr string passed in.\n");
+		cmd_err("ERROR: NULL mac addr string passed in.\n");
 		return -1;
 	}
 
 	if (strlen(p) != 17) {
-		printf("ERROR: MAC address strlen() != 17 -- %zu\n", strlen(p));
-		printf("ERROR: Bad MAC address format: %s\n", string);
+		cmd_err("ERROR: MAC address strlen() != 17 -- %zu\n", strlen(p));
+		cmd_err("ERROR: Bad MAC address format: %s\n", string);
 		return -1;
 	}
 
@@ -751,21 +751,21 @@ static int set_mac(char *buf, const char *string)
 		if ((i % 3) == 2) {
 			if (p[i] != ':') {
 				err++;
-				printf("ERROR: mac: p[%i] != :, found: `%c'\n",
-				       i, p[i]);
+				cmd_err("ERROR: mac: p[%i] != :, found: `%c'\n",
+					i, p[i]);
 				break;
 			}
 			continue;
 		} else if (!is_hex(p[i])) {
 			err++;
-			printf("ERROR: mac: p[%i] != hex digit, found: `%c'\n",
-			       i, p[i]);
+			cmd_err("ERROR: mac: p[%i] != hex digit, found: `%c'\n",
+				i, p[i]);
 			break;
 		}
 	}
 
 	if (err != 0) {
-		printf("ERROR: Bad MAC address format: %s\n", string);
+		cmd_err("ERROR: Bad MAC address format: %s\n", string);
 		return -1;
 	}
 
@@ -777,8 +777,8 @@ static int set_mac(char *buf, const char *string)
 	}
 
 	if (!is_valid_ethaddr((u8 *)buf)) {
-		printf("ERROR: MAC address must not be 00:00:00:00:00:00, a multicast address or FF:FF:FF:FF:FF:FF.\n");
-		printf("ERROR: Bad MAC address format: %s\n", string);
+		cmd_err("ERROR: MAC address must not be 00:00:00:00:00:00, a multicast address or FF:FF:FF:FF:FF:FF.\n");
+		cmd_err("ERROR: Bad MAC address format: %s\n", string);
 		return -1;
 	}
 
@@ -799,14 +799,14 @@ static int set_date(char *buf, const char *string)
 	int i;
 
 	if (!string) {
-		printf("ERROR: NULL date string passed in.\n");
+		cmd_err("ERROR: NULL date string passed in.\n");
 		return -1;
 	}
 
 	if (strlen(string) != 19) {
-		printf("ERROR: Date strlen() != 19 -- %zu\n", strlen(string));
-		printf("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
-		       string);
+		cmd_err("ERROR: Date strlen() != 19 -- %zu\n", strlen(string));
+		cmd_err("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
+			string);
 		return -1;
 	}
 
@@ -815,30 +815,30 @@ static int set_date(char *buf, const char *string)
 		case 2:
 		case 5:
 			if (string[i] != '/') {
-				printf("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
-				       string);
+				cmd_err("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
+					string);
 				return -1;
 			}
 			break;
 		case 10:
 			if (string[i] != ' ') {
-				printf("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
-				       string);
+				cmd_err("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
+					string);
 				return -1;
 			}
 			break;
 		case 13:
 		case 16:
 			if (string[i] != ':') {
-				printf("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
-				       string);
+				cmd_err("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
+					string);
 				return -1;
 			}
 			break;
 		default:
 			if (!is_digit(string[i])) {
-				printf("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
-				       string);
+				cmd_err("ERROR: Bad date format (MM/DD/YYYY hh:mm:ss): %s\n",
+					string);
 				return -1;
 			}
 			break;
@@ -866,7 +866,7 @@ static int set_bytes(char *buf, const char *string, int *converted_accum)
 	uint  byte;
 
 	if (!p) {
-		printf("ERROR: NULL string passed in.\n");
+		cmd_err("ERROR: NULL string passed in.\n");
 		return -1;
 	}
 
@@ -879,14 +879,14 @@ static int set_bytes(char *buf, const char *string, int *converted_accum)
 		}
 		if (*p != 0) {
 			if (!is_digit(*p)) {
-				printf("ERROR: Non-digit found in byte string: (%s)\n",
-				       string);
+				cmd_err("ERROR: Non-digit found in byte string: (%s)\n",
+					string);
 				return -1;
 			}
 			byte = simple_strtoul(p, &p, 0);
 			if (byte >= 256) {
-				printf("ERROR: The value specified is greater than 255: (%u) in string: %s\n",
-				       byte, string);
+				cmd_err("ERROR: The value specified is greater than 255: (%u) in string: %s\n",
+					byte, string);
 				return -1;
 			}
 			buf[i] = byte & 0xFF;
@@ -894,8 +894,8 @@ static int set_bytes(char *buf, const char *string, int *converted_accum)
 	}
 
 	if (i == TLV_VALUE_MAX_LEN && (*p != 0)) {
-		printf("ERROR: Trying to assign too many bytes (max: %d) in string: %s\n",
-		       TLV_VALUE_MAX_LEN, string);
+		cmd_err("ERROR: Trying to assign too many bytes (max: %d) in string: %s\n",
+			TLV_VALUE_MAX_LEN, string);
 		return -1;
 	}
 
