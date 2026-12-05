@@ -41,6 +41,9 @@ static int do_fuse(struct cmd_tbl *cmdtp, int flag, int argc,
 	void *buf, *start;
 	int ret, i;
 
+	if (!op)
+		return CMD_RET_USAGE;
+
 	argc -= 2 + confirmed;
 	argv += 2 + confirmed;
 
