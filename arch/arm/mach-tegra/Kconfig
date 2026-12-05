@@ -1,7 +1,7 @@
 if ARCH_TEGRA
 
-config SPL_GPIO
-	depends on SPL
+config GPIO
+	phases spl
 	default y
 
 config SPL_LIBCOMMON_SUPPORT
