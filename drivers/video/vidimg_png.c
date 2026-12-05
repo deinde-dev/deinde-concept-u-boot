@@ -585,6 +585,7 @@ out:
 
 VIDIMG_DECODER(png) = {
 	.name		= "png",
+	.desc		= "Portable Network Graphics",
 	.fmt		= VIDIMG_FMT_PNG,
 	.detect		= png_detect,
 	.probe		= png_probe,

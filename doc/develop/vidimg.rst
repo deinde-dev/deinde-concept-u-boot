@@ -124,6 +124,7 @@ which adds it to a linker list::
 
     VIDIMG_DECODER(bmp) = {
         .name = "bmp",
+        .desc = "Windows bitmap",
         .fmt = VIDIMG_FMT_BMP,
         .detect = bmp_detect,
         .probe = bmp_probe,

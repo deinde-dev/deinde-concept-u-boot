@@ -550,6 +550,7 @@ static int bmp_decode(struct vidimg_ctx *ctx)
 
 VIDIMG_DECODER(bmp) = {
 	.name		= "bmp",
+	.desc		= "Windows bitmap",
 	.fmt		= VIDIMG_FMT_BMP,
 	.detect		= bmp_detect,
 	.probe		= bmp_probe,
