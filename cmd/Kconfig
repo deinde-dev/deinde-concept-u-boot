@@ -385,6 +385,10 @@ config CMD_TLV_EEPROM
 	  since SPL has no command line.
 
 config CMD_TLV_EEPROM
+	phases ppl
+	select GETOPT
+
+config CMD_TLV_EEPROM
 	phases spl
 	select PPL_SPL_DRIVERS_MISC
 

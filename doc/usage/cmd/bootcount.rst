@@ -82,3 +82,5 @@ See also
 * :doc:`env<env>` for setting *bootlimit* and *altbootcmd*
 * :doc:`eeprom<eeprom>` for reading the EEPROM which a board may keep the
   counter in
+* :doc:`tlv_eeprom<tlv_eeprom>` for the board information in the EEPROM which
+  on some boards also holds the counter
