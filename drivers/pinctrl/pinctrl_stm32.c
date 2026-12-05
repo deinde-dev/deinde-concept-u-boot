@@ -533,7 +533,7 @@ static int stm32_pinctrl_set_state_simple(struct udevice *dev,
 }
 #endif /* PINCTRL_FULL */
 
-static struct pinctrl_ops stm32_pinctrl_ops = {
+static const struct pinctrl_ops stm32_pinctrl_ops = {
 #if IS_ENABLED(CONFIG_PINCTRL_FULL)
 	.set_state		= stm32_pinctrl_set_state,
 #else /* PINCTRL_FULL */
