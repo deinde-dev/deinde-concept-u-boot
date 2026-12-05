@@ -86,16 +86,6 @@ config VPL_HANDOFF
 	  proper. The information is also available to VPL if it is useful
 	  there.
 
-config VPL_HASH
-	bool "Support hashing drivers in VPL"
-	select SHA1
-	select SHA256
-	help
-	  Enable hashing drivers in VPL. These drivers can be used to
-	  accelerate secure boot processing in secure applications. Enable
-	  this option to build system-specific drivers for hash acceleration
-	  as part of a VPL build.
-
 config VPL_RELOC_LOADER
 	bool "Allow relocating the next phase"
 	help

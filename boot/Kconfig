@@ -81,10 +81,8 @@ config BUTTON_CMD
 
 menuconfig FIT
 	bool "Flattened Image Tree (FIT)"
+	phases ppl spl tpl vpl
 	select HASH
-	imply MD5
-	imply SHA1
-	imply SHA256
 	help
 	  This option allows you to boot the new uImage structure,
 	  Flattened Image Tree.  FIT is formally a FDT, which can include
@@ -94,6 +92,29 @@ menuconfig FIT
 	  FIT is very flexible, supporting compression, multiple images,
 	  multiple configurations, verification through hashing and also
 	  verified boot (secure boot using RSA).
+
+config FIT
+	phases vpl
+	default y
+
+config FIT
+	phases ppl
+	imply MD5
+	imply SHA1
+	imply SHA256
+
+config FIT
+	phases spl
+	select PPL_SPL_LIBGENERIC_SUPPORT
+
+config FIT
+	phases spl tpl vpl
+	depends on PPL_FIT
+	select OF_LIBFDT
+
+config FIT
+	phases tpl
+	select PPL_TPL_LIBGENERIC_SUPPORT
 
 if FIT
 
@@ -279,13 +300,6 @@ config FIT_PRINT
 	phases ppl vpl
 	default y
 
-config SPL_FIT
-	bool "Support Flattened Image Tree within SPL"
-	depends on SPL
-	select SPL_HASH
-	select SPL_LIBGENERIC_SUPPORT
-	select SPL_OF_LIBFDT
-
 config SPL_FIT_SIGNATURE
 	bool "Enable signature verification of FIT firmware within SPL"
 	depends on SPL_DM
@@ -372,13 +386,6 @@ config SPL_LOAD_FIT_FULL
 	  particular it can handle selecting from multiple device tree
 	  and passing the correct one to U-Boot.
 
-config TPL_FIT
-	bool "Support Flattened Image Tree within TPL"
-	depends on TPL
-	select TPL_HASH
-	select TPL_LIBGENERIC_SUPPORT
-	select TPL_OF_LIBFDT
-
 config TPL_LOAD_FIT
 	bool "Enable TPL loading U-Boot as a FIT (basic fitImage features)"
 	depends on TPL
@@ -402,13 +409,6 @@ config TPL_LOAD_FIT
 	     "linux" images are also supported with Falcon boot mode.
 
 if VPL
-
-config VPL_FIT
-	bool "Support Flattened Image Tree within VPL"
-	depends on VPL
-	default y
-	select VPL_HASH
-	select VPL_OF_LIBFDT
 
 config VPL_LOAD_FIT
 	bool "Enable VPL loading U-Boot as a FIT (basic fitImage features)"
@@ -1261,7 +1261,7 @@ config UPL_READ
 	  and device information, etc.
 
 config UPL_WRITE
-	bool "upl - Support writing a Universal Payload handoff"
+	bool
 	phases ppl spl
 	help
 	  Provides support for encoding a UPL-format payload from a C structure
@@ -1269,6 +1269,10 @@ config UPL_WRITE
 	  implementation, useful for trying it out. See SPL_UPL_OUT
 	  for how to tell U-Boot SPL to actually write it before jumping to
 	  the next phase.
+
+config UPL_WRITE
+	phases ppl
+	prompt "upl - Support writing a Universal Payload handoff"
 
 config UPL_WRITE
 	phases spl

@@ -77,7 +77,7 @@ config SPECIFY_CONSOLE_INDEX
 
 config SERIAL_PRESENT
 	bool "Provide a serial driver"
-	depends on DM_SERIAL
+	phases ppl spl tpl vpl
 	default y
 	help
 	  In very space-constrained devices even the full UART driver is too
@@ -85,35 +85,13 @@ config SERIAL_PRESENT
 	  This option enables the full UART in U-Boot, so if is it disabled,
 	  the full UART driver will be omitted, thus saving space.
 
-config SPL_SERIAL_PRESENT
-	bool "Provide a serial driver in SPL"
-	depends on DM_SERIAL && SPL
-	default y
-	help
-	  In very space-constrained devices even the full UART driver is too
-	  large. In this case the debug UART can still be used in some cases.
-	  This option enables the full UART in SPL, so if is it disabled,
-	  the full UART driver will be omitted, thus saving space.
+config SERIAL_PRESENT
+	phases ppl
+	depends on DM_SERIAL
 
-config TPL_SERIAL_PRESENT
-	bool "Provide a serial driver in TPL"
-	depends on DM_SERIAL && TPL
-	default y
-	help
-	  In very space-constrained devices even the full UART driver is too
-	  large. In this case the debug UART can still be used in some cases.
-	  This option enables the full UART in TPL, so if is it disabled,
-	  the full UART driver will be omitted, thus saving space.
-
-config VPL_SERIAL_PRESENT
-	bool "Provide a serial driver in VPL"
-	depends on DM_SERIAL && VPL
-	default y
-	help
-	  In very space-constrained devices even the full UART driver is too
-	  large. In this case the debug UART can still be used in some cases.
-	  This option enables the full UART in TPL, so if is it disabled,
-	  the full UART driver will be omitted, thus saving space.
+config SERIAL_PRESENT
+	phases spl tpl vpl
+	depends on PPL_DM_SERIAL
 
 config CONS_INDEX
 	int "UART used for console"
