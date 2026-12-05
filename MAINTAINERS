@@ -2038,10 +2038,13 @@ VIDEO
 M:	Anatolij Gustschin <ag.dev.uboot@gmail.com>
 S:	Maintained
 T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-video.git
+F:	cmd/vidimg.c
 F:	doc/develop/vidimg.rst
+F:	doc/usage/cmd/vidimg.rst
 F:	drivers/video/
 F:	include/video*.h
 F:	include/vidimg.h
+F:	test/cmd/vidimg.c
 F:	test/dm/vidimg.c
 
 VirtIO

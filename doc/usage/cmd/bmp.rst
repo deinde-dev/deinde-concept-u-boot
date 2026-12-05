@@ -154,6 +154,7 @@ See also
 * :doc:`load<load>` for reading the image into memory
 * :doc:`video<video>` for the display the image is drawn on
 * :doc:`cls<cls>` for clearing the display before drawing an image on it
+* :doc:`vidimg<vidimg>` for listing the image formats which can be drawn
 * the `BMP file format`_, which Microsoft documents
 
 .. _`BMP file format`: https://learn.microsoft.com/en-us/windows/win32/gdi/bitmap-storage
