@@ -13,6 +13,10 @@ config LED
 	  In SPL the LED subsystem adds a small amount of overhead to the image,
 	  and device tree must be enabled there for it to work.
 
+config LED
+	phases spl
+	depends on PPL_LED
+
 if LED
 
 config LED_BOOT

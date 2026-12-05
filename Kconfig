@@ -591,6 +591,10 @@ config SKIP_RELOCATE
 	  Skips relocation of U-Boot allowing for systems that have extremely
 	  limited RAM to run U-Boot.
 
+config SKIP_RELOCATE
+	phases spl
+	depends on PPC && !SPL_FRAMEWORK
+
 config SKIP_RELOCATE_CODE
 	bool
 	help

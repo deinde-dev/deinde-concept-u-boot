@@ -12,6 +12,10 @@ config TEST_KCONFIG
 	phases ppl
 	depends on SANDBOX
 
+config TEST_KCONFIG
+	phases spl
+	depends on PPL_TEST_KCONFIG
+
 if TEST_KCONFIG
 
 config TEST_KCONFIG_ENABLE

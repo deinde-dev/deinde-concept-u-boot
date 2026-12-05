@@ -61,6 +61,10 @@ config AHCI_PCI
 	phases spl
 	depends on SATA
 
+config AHCI_PCI
+	phases spl
+	depends on AHCI
+
 if AHCI
 
 config DWC_AHCI
