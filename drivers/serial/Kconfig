@@ -87,6 +87,7 @@ config SERIAL_PRESENT
 
 config SPL_SERIAL_PRESENT
 	bool "Provide a serial driver in SPL"
+	depends on SPL_SERIAL
 	depends on DM_SERIAL && SPL
 	default y
 	help
@@ -97,6 +98,7 @@ config SPL_SERIAL_PRESENT
 
 config TPL_SERIAL_PRESENT
 	bool "Provide a serial driver in TPL"
+	depends on TPL_SERIAL
 	depends on DM_SERIAL && TPL
 	default y
 	help
@@ -107,6 +109,7 @@ config TPL_SERIAL_PRESENT
 
 config VPL_SERIAL_PRESENT
 	bool "Provide a serial driver in VPL"
+	depends on VPL_SERIAL
 	depends on DM_SERIAL && VPL
 	default y
 	help
