@@ -113,15 +113,6 @@ config VPL_RTC
 	  needed. This enables the drivers in drivers/rtc as part of a VPL
 	  build.
 
-config VPL_SERIAL
-	bool "Support serial"
-	default y if TPL_SERIAL
-	select VPL_PRINTF
-	select VPL_STRTO
-	help
-	  Enable support for serial in VPL. See SPL_SERIAL for
-	  details.
-
 config VPL_SIZE_LIMIT
 	hex "Maximum size of VPL image"
 	default 0x0

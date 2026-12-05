@@ -72,7 +72,8 @@ config SYS_MALLOC_F_LEN
 	phases ppl
 	default 0x400 if !SPL_SHARES_INIT_SP_ADDR
 
-config SPL_SERIAL
+config SERIAL
+	phases spl
 	default y
 
 config TPL_LDSCRIPT

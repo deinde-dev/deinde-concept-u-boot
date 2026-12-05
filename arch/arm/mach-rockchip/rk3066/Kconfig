@@ -31,7 +31,8 @@ config SPL_LIBCOMMON_SUPPORT
 config SPL_LIBGENERIC_SUPPORT
 	default y
 
-config SPL_SERIAL
+config SERIAL
+	phases spl
 	default y
 
 config TPL_LIBCOMMON_SUPPORT
@@ -40,7 +41,8 @@ config TPL_LIBCOMMON_SUPPORT
 config TPL_LIBGENERIC_SUPPORT
 	default y
 
-config TPL_SERIAL
+config SERIAL
+	phases tpl
 	default y
 
 source "board/rikomagic/mk808/Kconfig"

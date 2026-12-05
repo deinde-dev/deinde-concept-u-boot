@@ -10,8 +10,8 @@ config SPL_LIBCOMMON_SUPPORT
 config SPL_LIBGENERIC_SUPPORT
 	default y
 
-config SPL_SERIAL
-	depends on SPL
+config SERIAL
+	phases spl
 	default y
 
 config TEGRA_CLKRST

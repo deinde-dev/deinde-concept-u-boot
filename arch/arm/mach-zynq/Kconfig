@@ -17,7 +17,8 @@ config MMC
 	phases spl
 	default y if MMC_SDHCI_ZYNQ
 
-config SPL_SERIAL
+config SERIAL
+	phases spl
 	default y
 
 config SPL_SPI_FLASH_SUPPORT

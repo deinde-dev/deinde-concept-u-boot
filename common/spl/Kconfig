@@ -1241,17 +1241,6 @@ config SYS_NVME_BOOT_PARTITION
 	depends on SPL_NVME
 	default	0x1
 
-config SPL_SERIAL
-	bool "Support serial"
-	select SPL_PRINTF
-	select SPL_STRTO
-	help
-	  Enable support for serial in SPL. This allows use of a serial UART
-	  for displaying messages while SPL is running. It also brings in
-	  printf() and panic() functions. This should normally be enabled
-	  unless there are space reasons not to. Even then, consider
-	  enabling SPL_USE_TINY_PRINTF which is a small printf() version.
-
 config SPL_SPI_FLASH_SUPPORT
 	bool "Support SPI flash drivers"
 	depends on SPL_SPI
