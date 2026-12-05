@@ -3555,6 +3555,7 @@ config CMD_CYCLIC
 config CMD_DIAG
 	bool "diag - Board diagnostics"
 	depends on POST
+	select GETOPT
 	help
 	  This command provides access to board diagnostic tests. These are
 	  called Power-on Self Tests (POST). The command allows listing of

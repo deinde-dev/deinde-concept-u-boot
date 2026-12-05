@@ -48,6 +48,21 @@ static int cmd_test_diag_info(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_diag_info, UTF_CONSOLE);
 
+/* Test that an option is refused */
+static int cmd_test_diag_opt(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("diag -x", 0));
+	ut_assert_nextline("diag - perform board diagnostics");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("diag     - print list of available tests");
+	ut_assert_skip_to_line("         - run specified tests");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_diag_opt, UTF_CONSOLE);
+
 /* Test running tests */
 static int cmd_test_diag_run(struct unit_test_state *uts)
 {

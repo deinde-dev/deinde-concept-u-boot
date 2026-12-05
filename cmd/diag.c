@@ -11,8 +11,10 @@
 #include <post.h>
 #include <linux/string.h>
 
-int do_diag(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_diag(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	unsigned int i;
 
 	if (argc == 1 || strcmp (argv[1], "run") != 0) {
@@ -47,7 +49,7 @@ int do_diag(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 /***************************************************/
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	diag,	CONFIG_SYS_MAXARGS,	0,	do_diag,
 	"perform board diagnostics",
 	     "    - print list of available tests\n"
