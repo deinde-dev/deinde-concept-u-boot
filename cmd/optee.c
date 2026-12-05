@@ -29,7 +29,7 @@ static int hello_world_ta(unsigned int value)
 	if (!rc && session_arg.ret)
 		rc = -EIO;
 	if (rc) {
-		printf("tee_open_session(): failed(%d)\n", rc);
+		cmd_err("tee_open_session(): failed(%d)\n", rc);
 		return rc;
 	}
 
@@ -45,7 +45,7 @@ static int hello_world_ta(unsigned int value)
 	if (!rc && arg.ret)
 		rc = -EIO;
 	if (rc) {
-		printf("tee_invoke_func(): failed(%d)\n", rc);
+		cmd_err("tee_invoke_func(): failed(%d)\n", rc);
 		tee_close_session(tee, session_arg.session);
 		return rc;
 	}
