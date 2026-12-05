@@ -402,6 +402,10 @@ static int cmd_test_tlv_eeprom_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("tlv_eeprom set 0x21 a b", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command has no options, so the framework refuses one */
+	ut_asserteq(1, run_command("tlv_eeprom -x", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_tlv_eeprom_usage, UTF_CONSOLE);

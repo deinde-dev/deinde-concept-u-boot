@@ -14,6 +14,7 @@
 #include <i2c.h>
 #include <i2c_eeprom.h>
 #include <env.h>
+#include <getopt.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -421,7 +422,7 @@ void show_tlv_code_list(void)
  *
  *  This function implements the tlv_eeprom command.
  */
-int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_tlv_eeprom(struct getopt_state *gs)
 {
 	char cmd;
 	struct tlvinfo_header *eeprom_hdr = to_header(eeprom);
@@ -431,7 +432,7 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	int ret;
 
 	// If no arguments, read the EEPROM and display its contents
-	if (argc == 1) {
+	if (gs->argc == 1) {
 		if (!has_been_read) {
 			ret = read_eeprom(current_dev, eeprom);
 			if (ret) {
@@ -447,19 +448,19 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 	// We only look at the first character to the command, so "read" and
 	// "reset" will both be treated as "read".
-	cmd = argv[1][0];
+	cmd = gs->argv[1][0];
 
 	// select device
 	if (cmd == 'd') {
 		 /* 'dev' command */
 		unsigned int devnum;
 
-		if (argc == 2) {
+		if (gs->argc == 2) {
 			show_tlv_devices(current_dev);
 			return 0;
 		}
 
-		devnum = simple_strtoul(argv[2], NULL, 0);
+		devnum = simple_strtoul(gs->argv[2], NULL, 0);
 		if (devnum >= MAX_TLV_DEVICES) {
 			printf("Invalid device number\n");
 			return 0;
@@ -491,7 +492,7 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	}
 
 	// Handle the commands that don't take parameters
-	if (argc == 2) {
+	if (gs->argc == 2) {
 		switch (cmd) {
 		case 'w':   /* write */
 			prog_eeprom(current_dev, eeprom);
@@ -513,7 +514,7 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	}
 
 	// The set command takes one or two args.
-	if (argc > 4)
+	if (gs->argc > 4)
 		return CMD_RET_USAGE;
 
 	// Set command. If the TLV exists in the EEPROM, delete it. Then if
@@ -522,10 +523,10 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	if (cmd == 's') {
 		int tcode;
 
-		tcode = simple_strtoul(argv[2], NULL, 0);
+		tcode = simple_strtoul(gs->argv[2], NULL, 0);
 		tlvinfo_delete_tlv(eeprom, tcode);
-		if (argc == 4)
-			tlvinfo_add_tlv(eeprom, tcode, argv[3]);
+		if (gs->argc == 4)
+			tlvinfo_add_tlv(eeprom, tcode, gs->argv[3]);
 	} else {
 		return CMD_RET_USAGE;
 	}
@@ -536,28 +537,29 @@ int do_tlv_eeprom(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 /**
  *  This macro defines the tlv_eeprom command line command.
  */
-U_BOOT_CMD(tlv_eeprom, 4, 1,  do_tlv_eeprom,
-	   "Display and program the system EEPROM data block.",
-	   "[read|write|set <type_code> <string_value>|erase|list]\n"
-	   "tlv_eeprom\n"
-	   "    - With no arguments display the current contents.\n"
-	   "tlv_eeprom dev [dev]\n"
-	   "    - List devices or set current EEPROM device.\n"
-	   "tlv_eeprom read\n"
-	   "    - Load EEPROM data from device to memory.\n"
-	   "tlv_eeprom write\n"
-	   "    - Write the EEPROM data to persistent storage.\n"
-	   "tlv_eeprom set <type_code> <string_value>\n"
-	   "    - Set a field to a value.\n"
-	   "    - If no string_value, field is deleted.\n"
-	   "    - Use 'tlv_eeprom write' to make changes permanent.\n"
-	   "tlv_eeprom erase\n"
-	   "    - Reset the in memory EEPROM data.\n"
-	   "    - Use 'tlv_eeprom read' to refresh the in memory EEPROM data.\n"
-	   "    - Use 'tlv_eeprom write' to make changes permanent.\n"
-	   "tlv_eeprom list\n"
-	   "    - List the understood TLV codes and names.\n"
-	);
+U_BOOT_CMD_NOOPTS(
+	tlv_eeprom, 4, 1, do_tlv_eeprom,
+	"Display and program the system EEPROM data block.",
+	"[read|write|set <type_code> <string_value>|erase|list]\n"
+	"tlv_eeprom\n"
+	"    - With no arguments display the current contents.\n"
+	"tlv_eeprom dev [dev]\n"
+	"    - List devices or set current EEPROM device.\n"
+	"tlv_eeprom read\n"
+	"    - Load EEPROM data from device to memory.\n"
+	"tlv_eeprom write\n"
+	"    - Write the EEPROM data to persistent storage.\n"
+	"tlv_eeprom set <type_code> <string_value>\n"
+	"    - Set a field to a value.\n"
+	"    - If no string_value, field is deleted.\n"
+	"    - Use 'tlv_eeprom write' to make changes permanent.\n"
+	"tlv_eeprom erase\n"
+	"    - Reset the in memory EEPROM data.\n"
+	"    - Use 'tlv_eeprom read' to refresh the in memory EEPROM data.\n"
+	"    - Use 'tlv_eeprom write' to make changes permanent.\n"
+	"tlv_eeprom list\n"
+	"    - List the understood TLV codes and names.\n"
+);
 
 /**
  *  tlvinfo_find_tlv
