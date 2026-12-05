@@ -1769,7 +1769,7 @@ config CMD_OPTEE_RPMB
 
 config CMD_OPTEE
 	bool "Enable OP-TEE commands"
-	depends on OPTEE
+	depends on OPTEE || SANDBOX_TEE
 	help
 	  OP-TEE commands support.
 
