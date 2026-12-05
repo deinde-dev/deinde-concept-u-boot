@@ -652,7 +652,7 @@ static bool tlvinfo_add_tlv(u8 *eeprom, int tcode, char *strval)
 	case TLV_CODE_DEVICE_VERSION:
 		value = simple_strtoul(strval, NULL, 0);
 		if (value >= 256) {
-			printf("ERROR: Device version must be 255 or less. Value supplied: %u",
+			printf("ERROR: Device version must be 255 or less. Value supplied: %u\n",
 			       value);
 			return false;
 		}
@@ -662,7 +662,7 @@ static bool tlvinfo_add_tlv(u8 *eeprom, int tcode, char *strval)
 	case TLV_CODE_MAC_SIZE:
 		value = simple_strtoul(strval, NULL, 0);
 		if (value >= 65536) {
-			printf("ERROR: MAC Size must be 65535 or less. Value supplied: %u",
+			printf("ERROR: MAC Size must be 65535 or less. Value supplied: %u\n",
 			       value);
 			return false;
 		}
