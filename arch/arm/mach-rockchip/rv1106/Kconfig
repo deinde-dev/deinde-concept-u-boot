@@ -21,6 +21,7 @@ config SYS_SOC
 	default "rv1106"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x400
 
 source "board/luckfox/pico/Kconfig"

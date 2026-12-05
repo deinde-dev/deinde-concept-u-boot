@@ -114,7 +114,8 @@ config EXYNOS5420
 config EXYNOS5_DT
 	bool
 
-config SPL_GPIO
+config GPIO
+	phases spl
 	default y
 
 config SPL_LIBCOMMON_SUPPORT

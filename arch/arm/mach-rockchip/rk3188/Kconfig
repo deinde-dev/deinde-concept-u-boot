@@ -16,6 +16,7 @@ config SYS_SOC
 	default "rk3188"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x0800
 
 config SPL_LIBCOMMON_SUPPORT
@@ -24,7 +25,8 @@ config SPL_LIBCOMMON_SUPPORT
 config SPL_LIBGENERIC_SUPPORT
 	default y
 
-config SPL_SERIAL
+config SERIAL
+	phases spl
 	default y
 
 config TPL_LIBCOMMON_SUPPORT

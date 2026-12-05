@@ -2,6 +2,28 @@ menu "DFU support"
 
 config DFU
 	bool
+	phases ppl spl
+	help
+	  This enables DFU (Device Firmware Upgrade). In U-Boot proper it has
+	  no prompt, since the commands and features which use DFU select it.
+
+	  In SPL it provides DFU with RAM memory device support. The ROM code
+	  loads and runs the SPL built with DFU, then the user can load
+	  binaries (u-boot/kernel) to the selected device partition from the
+	  host PC using dfu-util. This is useful for flashing the binaries to
+	  factory or bare-metal boards over USB.
+
+config DFU
+	phases spl
+	depends on DFU_OVER_USB
+	depends on USB && USB_GADGET
+	prompt "Support DFU (Device Firmware Upgrade) in SPL"
+	select HASH
+	select PPL_SPL_DFU_NO_RESET
+	select PPL_SPL_RAM_SUPPORT
+
+config DFU
+	phases ppl
 	imply DFU_OVER_USB if USB_GADGET
 
 config DFU_OVER_USB

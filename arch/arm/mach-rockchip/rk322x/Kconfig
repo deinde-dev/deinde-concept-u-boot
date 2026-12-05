@@ -1,6 +1,5 @@
 if ROCKCHIP_RK322X
 
-
 config TARGET_EVB_RK3229
 	bool "EVB_RK3229"
 	select BOARD_LATE_INIT
@@ -15,6 +14,7 @@ config SYS_SOC
 	default "rk322x"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x800
 
 config SPL_LIBCOMMON_SUPPORT
@@ -23,7 +23,8 @@ config SPL_LIBCOMMON_SUPPORT
 config SPL_LIBGENERIC_SUPPORT
 	default y
 
-config SPL_SERIAL
+config SERIAL
+	phases spl
 	default y
 
 config TPL_STACK

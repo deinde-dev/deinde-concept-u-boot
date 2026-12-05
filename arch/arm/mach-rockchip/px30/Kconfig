@@ -69,9 +69,11 @@ config SYS_SOC
 	default "px30"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x400 if !SPL_SHARES_INIT_SP_ADDR
 
-config SPL_SERIAL
+config SERIAL
+	phases spl
 	default y
 
 config TPL_LDSCRIPT
@@ -83,7 +85,8 @@ config TPL_TEXT_BASE
 config TPL_STACK
 	default 0xff0e4000
 
-config TPL_SYS_MALLOC_F_LEN
+config SYS_MALLOC_F_LEN
+	phases tpl
 	default 0x200
 
 config DEBUG_UART_CHANNEL

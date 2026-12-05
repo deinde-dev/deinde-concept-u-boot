@@ -58,6 +58,7 @@ config SYS_CONFIG_NAME
 	default "integratorcp" if ARCH_INTEGRATOR_CP
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x2000
 
 config CM_INIT

@@ -1,6 +1,7 @@
 if RCAR_64
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x8000 if RCAR_64
 
 config OF_LIBFDT_OVERLAY

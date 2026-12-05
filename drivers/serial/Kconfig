@@ -4,7 +4,7 @@
 
 menuconfig SERIAL
 	bool "Serial"
-	default y
+	phases ppl spl tpl vpl
 	help
 	  Enable support for serial drivers. This allows use of a serial UART
 	  for displaying messages while U-Boot is running. It also brings in
@@ -12,6 +12,22 @@ menuconfig SERIAL
 	  unless there are space reasons not to. If you just need to disable
 	  the console you can adjust the stdout environment variable or use
 	  SILENT_CONSOLE.
+
+	  In SPL, TPL and VPL, if space is tight, consider enabling
+	  SPL_USE_TINY_PRINTF, which provides a smaller printf().
+
+config SERIAL
+	phases ppl
+	default y
+
+config SERIAL
+	phases vpl
+	default y if TPL_SERIAL
+
+config SERIAL
+	phases spl tpl vpl
+	select PRINTF
+	select STRTO
 
 if SERIAL
 

@@ -23,6 +23,7 @@ config SYS_MALLOC_LEN
 	default 0x4000000
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x4000
 
 config LNX_KRNL_IMG_TEXT_OFFSET_BASE

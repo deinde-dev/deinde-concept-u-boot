@@ -15,6 +15,7 @@ config SYS_SOC
 	default "rv1103b"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x400
 
 source "board/onion/omega4_rv1103b/Kconfig"

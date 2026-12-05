@@ -1,6 +1,6 @@
 menuconfig POWER
 	bool "Power"
-	default y
+	phases ppl spl tpl
 	help
 	  Enable support for power control in U-Boot. This includes support
 	  for PMICs (Power-management Integrated Circuits) and some of the
@@ -10,6 +10,10 @@ menuconfig POWER
 	  so that the clock speed can be increased. This enables the drivers
 	  in drivers/power, drivers/power/pmic and drivers/power/regulator
 	  as part of a build.
+
+config POWER
+	phases ppl
+	default y
 
 if POWER
 
