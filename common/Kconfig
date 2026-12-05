@@ -138,39 +138,25 @@ config LOGLEVEL
 
 config SILENT_CONSOLE
 	bool "Support a silent console"
+	phases ppl spl tpl
 	help
 	  This option allows the console to be silenced, meaning that no
 	  output will appear on the console devices. This is controlled by
 	  setting the environment variable 'silent' to a non-empty value.
 	  Note this also silences the console when booting Linux.
 
+	  In SPL and TPL this drops some output messages. The GD_FLG_SILENT
+	  flag is not used in those phases, so there is no run-time control
+	  of console messages there. Future work may allow the console to be
+	  silenced completely in those phases.
+
 	  When the console is set up, the variable is checked, and the
 	  GD_FLG_SILENT flag is set. Changing the environment variable later
 	  will update the flag.
 
-config SPL_SILENT_CONSOLE
-	bool "Use a silent console in SPL"
-	depends on SPL
-	default y if SILENT_CONSOLE && !SANDBOX
-	help
-	  This selects a silent console in SPL. When enabled it drops some
-	  output messages. The GD_FLG_SILENT flag is not used in SPL so there
-	  is no run-time control of console messages in SPL.
-
-	  Future work may allow the SPL console to be silenced completely using
-	  this option.
-
-config TPL_SILENT_CONSOLE
-	bool "Use a silent console in TPL"
-	depends on TPL
-	default y if SILENT_CONSOLE && !SANDBOX
-	help
-	  This selects a silent console in TPL. When enabled it drops some
-	  output messages. The GD_FLG_SILENT flag is not used in TPL so there
-	  is no run-time control of console messages in TPL.
-
-	  Future work may allow the TPL console to be silenced completely using
-	  this option.
+config SILENT_CONSOLE
+	phases spl tpl
+	default y if PPL_SILENT_CONSOLE && !SANDBOX
 
 config SILENT_U_BOOT_ONLY
 	bool "Only silence the U-Boot console"
