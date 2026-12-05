@@ -85,8 +85,10 @@ config DM_GPIO_LOOKUP_LABEL
 	  for the same functionality in board code.
 
 config DM_GPIO_LOOKUP_LINE_NAME
-	def_bool y
+	bool
+	phases ppl spl
 	depends on OF_CONTROL && OF_LIBFDT
+	default y
 	help
 	  This option enables specifying a GPIO by referring to its
 	  name as defined by the "gpio-line-names" property in the
@@ -724,11 +726,3 @@ config MPFS_GPIO
 	  Enable to support the GPIO driver on Polarfire SoC
 
 endif
-
-config SPL_DM_GPIO_LOOKUP_LINE_NAME
-	def_bool y
-	depends on SPL_GPIO && SPL_OF_CONTROL && SPL_OF_LIBFDT
-	help
-	  This option enables specifying a GPIO by referring to its
-	  name as defined by the "gpio-line-names" property in the
-	  gpio controller's devicetree node.
