@@ -138,3 +138,5 @@ See also
   different boot items
 * :doc:`efidebug<efidebug>` manages the same UEFI variables from the command
   line
+* :doc:`efigetenv<efigetenv>` for reading a single UEFI variable into the
+  environment
