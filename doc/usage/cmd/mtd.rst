@@ -285,3 +285,5 @@ See also
   this command cannot address
 * :doc:`ubi<ubi>` for the volume layer which sits on a partition this
   command can address, handling wear levelling and bad blocks itself
+* :doc:`dfu<dfu>` for letting a USB host write the partitions which
+  dfu_alt_info names

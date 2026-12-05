@@ -283,6 +283,8 @@ See also
   does not reach
 * :doc:`cbfsinit<cbfsinit>` for reading a coreboot filesystem out of a flash
   device which the chipset maps into memory
+* :doc:`dfu<dfu>` for letting a USB host write the areas of the flash which
+  dfu_alt_info names
 
 .. _SPI documentation:
    https://en.wikipedia.org/wiki/Serial_Peripheral_Interface

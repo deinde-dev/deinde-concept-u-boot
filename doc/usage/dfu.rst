@@ -91,6 +91,9 @@ dfu_hash_algo
 Commands
 --------
 
+See :doc:`cmd/dfu` for the command's own page, which lists its arguments and
+return value.
+
 dfu <USB_controller> [<interface> <dev>] list
     List the alternate device defined in *dfu_alt_info*.
 
