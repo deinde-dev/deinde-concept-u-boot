@@ -112,6 +112,20 @@ static void boot_fdt_handle_region(u64 addr, u64 size, u32 flags, bool free)
 	}
 
 	rsv_addr = (phys_addr_t)addr;
+
+	/*
+	 * LMB reserves the region which U-Boot uses, up to the top of RAM, so
+	 * a region inside it is already safe from LMB allocations. It needs no
+	 * entry of its own and freeing it would make a hole in U-Boot's region.
+	 * The OS still sees the region in the devicetree passed to it
+	 */
+	if (lmb_in_uboot_region(rsv_addr, size)) {
+		debug("   skip %s fdt memory region inside U-Boot's: addr=%llx size=%llx flags=%x\n",
+		      free ? "freeing" : "reserving", (unsigned long long)addr,
+		      (unsigned long long)size, flags);
+		return;
+	}
+
 	if (free)
 		ret = lmb_free(rsv_addr, size, flags);
 	else

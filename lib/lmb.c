@@ -554,6 +554,27 @@ static long lmb_reserve(phys_addr_t base, phys_size_t size, u32 flags)
 	return lmb_map_update_notify(base, size, LMB_MAP_OP_RESERVE, flags);
 }
 
+long lmb_reserve_uboot(phys_addr_t base, phys_size_t size)
+{
+	long ret;
+
+	ret = lmb_reserve(base, size, LMB_NOOVERWRITE);
+	if (ret)
+		return ret;
+	lmb.uboot_base = base;
+	lmb.uboot_size = size;
+
+	return 0;
+}
+
+bool lmb_in_uboot_region(phys_addr_t base, phys_size_t size)
+{
+	phys_addr_t end = lmb.uboot_base + lmb.uboot_size - 1;
+
+	return lmb.uboot_size && size && base >= lmb.uboot_base &&
+		base <= end && size - 1 <= end - base;
+}
+
 static void lmb_reserve_uboot_region(void)
 {
 	int bank;
@@ -588,8 +609,7 @@ static void lmb_reserve_uboot_region(void)
 		if (bank_end > end)
 			bank_end = end - 1;
 
-		lmb_reserve(rsv_start, bank_end - rsv_start - pram + 1,
-			    LMB_NOOVERWRITE);
+		lmb_reserve_uboot(rsv_start, bank_end - rsv_start - pram + 1);
 
 		if (!IS_ENABLED(CONFIG_EFI_APP) &&
 		    (gd->flags & GD_FLG_SKIP_RELOC))
@@ -955,6 +975,8 @@ static int lmb_setup(bool test)
 	}
 
 	lmb.test = test;
+	lmb.uboot_base = 0;
+	lmb.uboot_size = 0;
 
 	return 0;
 }
@@ -1044,6 +1066,8 @@ int lmb_save(struct lmb *store)
 		return ret;
 	}
 	store->test = lmb.test;
+	store->uboot_base = lmb.uboot_base;
+	store->uboot_size = lmb.uboot_size;
 
 	return 0;
 }
@@ -1076,5 +1100,7 @@ void lmb_restore(struct lmb *store)
 	lmb_restore_list(&lmb.available_mem, &store->available_mem);
 	lmb_restore_list(&lmb.used_mem, &store->used_mem);
 	lmb.test = store->test;
+	lmb.uboot_base = store->uboot_base;
+	lmb.uboot_size = store->uboot_size;
 }
 #endif /* UNIT_TEST */
