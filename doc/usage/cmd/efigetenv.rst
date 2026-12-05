@@ -11,7 +11,7 @@ Synopsis
 
 ::
 
-    efigetenv [-s] name guid envvar
+    efigetenv [-s] [--] name guid envvar
 
 Description
 -----------
@@ -32,6 +32,9 @@ The command starts the UEFI sub-system if it is not running already.
     Interpret the value as a UTF-16 string and store it as UTF-8, rather than
     as hexadecimal. An invalid code unit becomes a question mark, and the
     string ends at the first L'\\0', so any bytes after it are lost.
+
+--
+    End the options, so that a name beginning with a dash can be given.
 
 name
     name of the UEFI variable, for example *SecureBoot*

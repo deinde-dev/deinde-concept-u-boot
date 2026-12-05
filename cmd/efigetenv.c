@@ -4,14 +4,15 @@
 #include <efi_loader.h>
 #include <efi_variable.h>
 #include <env.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <malloc.h>
 #include <u-boot/uuid.h>
 
 /* Set a U-Boot environment variable to the contents of a UEFI variable */
-static int do_efi_get_env(struct cmd_tbl *cmdtb, int flat, int argc,
-			  char *const argv[])
+static int do_efi_get_env(struct getopt_state *gs)
 {
+	char *const *argv;
 	u16 *var_name = NULL;
 	char *strdata = NULL;
 	efi_uintn_t size = 0;
@@ -23,6 +24,7 @@ static int do_efi_get_env(struct cmd_tbl *cmdtb, int flat, int argc,
 	size_t len;
 	u64 time;
 	u16 *p;
+	int opt;
 
 	ret = efi_init_obj_list();
 	if (ret != EFI_SUCCESS) {
@@ -31,19 +33,19 @@ static int do_efi_get_env(struct cmd_tbl *cmdtb, int flat, int argc,
 		return CMD_RET_FAILURE;
 	}
 
-	argv++;
-	argc--;
-
-	if (argc != 3 && argc != 4)
-		return CMD_RET_USAGE;
-
-	if (argc == 4) {
-		if (strcmp(argv[0], "-s"))
+	while ((opt = getopt(gs, "+s")) > 0) {
+		switch (opt) {
+		case 's':
+			var_content_is_utf16_string = true;
+			break;
+		default:
 			return CMD_RET_USAGE;
-		var_content_is_utf16_string = true;
-		argv++;
-		argc--;
+		}
 	}
+
+	if (gs->argc - gs->index != 3)
+		return CMD_RET_USAGE;
+	argv = gs->argv + gs->index;
 
 	len = utf8_utf16_strnlen(argv[0], strlen(argv[0]));
 	var_name = malloc((len + 1) * 2);
@@ -125,7 +127,7 @@ out:
 	return ret;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	efigetenv, 5, 0, do_efi_get_env,
 	"set environment variable to content of EFI variable",
 	"[-s] name guid envvar\n"

@@ -167,3 +167,29 @@ static int cmd_test_efigetenv_usage(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_efigetenv_usage, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
+
+/* Test that -- ends the options, so that a name can start with a dash */
+static int cmd_test_efigetenv_optend(struct unit_test_state *uts)
+{
+	static const u8 data[] = { 0x7f };
+
+	ut_assertok(setup(uts));
+	ut_asserteq(EFI_SUCCESS,
+		    efi_set_variable_int(u"-Odd", &test_guid, ATTRS,
+					 sizeof(data), data, false));
+
+	/* without the marker the name looks like an option */
+	ut_asserteq(1, run_commandf("efigetenv -Odd %s %s", TEST_GUID_STR,
+				    ENVVAR));
+	ut_assertok(check_usage(uts));
+
+	ut_assertok(run_commandf("efigetenv -- -Odd %s %s", TEST_GUID_STR,
+				 ENVVAR));
+	ut_assert_console_end();
+	ut_asserteq_str("7f", env_get(ENVVAR));
+
+	ut_assertok(env_set(ENVVAR, NULL));
+
+	return 0;
+}
+CMD_TEST(cmd_test_efigetenv_optend, UTF_CONSOLE | UTF_SCAN_FDT | UTF_EFI);
