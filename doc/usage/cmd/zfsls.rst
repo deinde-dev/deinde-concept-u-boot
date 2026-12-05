@@ -130,7 +130,7 @@ message instead.
 See also
 --------
 
-* *zfsload* for reading one of the listed files into memory
+* :doc:`zfsload<zfsload>` for reading one of the listed files into memory
 * :doc:`erofsls<erofsls>` for the same operation on an EROFS filesystem,
   which is read-only as well
 * :doc:`ext4ls<ext4ls>` for the same operation on an ext4 filesystem

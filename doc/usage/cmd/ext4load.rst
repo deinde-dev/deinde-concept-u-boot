@@ -124,5 +124,7 @@ See also
 * :doc:`fatload<fatload>` for the same operation on a FAT filesystem
 * :doc:`sqfsload<sqfsload>` for the same operation on a SquashFS filesystem
 * :doc:`erofsload<erofsload>` for the same operation on an EROFS filesystem
+* :doc:`zfsload<zfsload>` for the same operation on a ZFS pool, which the
+  generic filesystem layer cannot read
 * :doc:`sysboot<sysboot>` for reading a syslinux configuration file from the
   filesystem and booting what it names
