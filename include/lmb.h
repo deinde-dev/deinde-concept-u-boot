@@ -92,11 +92,15 @@ struct lmb_region {
  * @available_mem: List of memory available to LMB
  * @used_mem: List of used/reserved memory regions
  * @test: Is structure being used for LMB tests
+ * @uboot_base: Start of the region which U-Boot itself uses
+ * @uboot_size: Size of that region, or 0 if it is not reserved yet
  */
 struct lmb {
 	struct alist available_mem;
 	struct alist used_mem;
 	bool test;
+	phys_addr_t uboot_base;
+	phys_size_t uboot_size;
 };
 
 /**
@@ -180,6 +184,30 @@ int lmb_alloc_random(phys_size_t size, ulong align, u32 flags, ulong rnd,
  * Return: 1 if matching reservation exists, 0 otherwise.
  */
 int lmb_is_reserved_flags(phys_addr_t addr, int flags);
+
+/**
+ * lmb_reserve_uboot() - Reserve the region which U-Boot itself uses
+ * @base: Start of the region
+ * @size: Size of the region in bytes
+ *
+ * This covers U-Boot's stack, heap, code and data, along with the areas set
+ * aside for it at the top of RAM. LMB records the region, so that
+ * lmb_in_uboot_region() can check against it.
+ *
+ * Return: 0 if OK, -EEXIST if the region overlaps an existing reservation,
+ * other -ve value on other error
+ */
+long lmb_reserve_uboot(phys_addr_t base, phys_size_t size);
+
+/**
+ * lmb_in_uboot_region() - Check whether a range lies in U-Boot's own region
+ * @base: Start of the range
+ * @size: Size of the range in bytes
+ *
+ * Return: true if the whole range lies within the region reserved by
+ * lmb_reserve_uboot(), false if any of it is outside, or if @size is 0
+ */
+bool lmb_in_uboot_region(phys_addr_t base, phys_size_t size);
 
 /**
  * lmb_free() - Free up a region of memory

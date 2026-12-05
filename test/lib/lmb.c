@@ -5,6 +5,7 @@
 
 #include <alist.h>
 #include <dm.h>
+#include <image.h>
 #include <lmb.h>
 #include <log.h>
 #include <malloc.h>
@@ -12,7 +13,11 @@
 #include <test/lib.h>
 #include <test/test.h>
 #include <test/ut.h>
+#include <asm/global_data.h>
+#include <linux/libfdt.h>
 #include <linux/sizes.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 static inline bool lmb_is_nomap(struct lmb_region *m)
 {
@@ -632,6 +637,71 @@ static int lib_test_lmb_overlapping_reserve(struct unit_test_state *uts)
 	return 0;
 }
 LIB_TEST(lib_test_lmb_overlapping_reserve, 0);
+
+/* Check a region inside the one which U-Boot itself uses */
+static int lib_test_lmb_uboot_region(struct unit_test_state *uts)
+{
+	const phys_addr_t ram = SZ_16M;
+	const phys_size_t ram_size = SZ_16M;
+	const phys_addr_t uboot = ram + SZ_8M;
+	const phys_size_t uboot_size = ram_size - SZ_8M;
+	const phys_addr_t top = ram + ram_size - 0x2000;
+	struct alist *mem_lst, *used_lst;
+	struct lmb store;
+	phys_addr_t addr;
+	char fdt[512];
+	int node;
+
+	/*
+	 * With LMB_LIMIT_DMA_BELOW_RAM_TOP the devicetree code ignores regions
+	 * above ram_top, so keep below it
+	 */
+	ut_assert(ram + ram_size <= gd->ram_top);
+
+	ut_assertok(setup_lmb_test(uts, &store, &mem_lst, &used_lst));
+	ut_assertok(lmb_add(ram, ram_size));
+	ut_assert(!lmb_in_uboot_region(top, 0x2000));
+
+	ut_assertok(lmb_reserve_uboot(uboot, uboot_size));
+	ASSERT_LMB(mem_lst, used_lst, ram, ram_size, 1, uboot, uboot_size,
+		   0, 0, 0, 0);
+
+	/* a region at the top of RAM, like sandbox's TPM event log */
+	ut_assert(lmb_in_uboot_region(top, 0x2000));
+	ut_assert(lmb_in_uboot_region(uboot, uboot_size));
+
+	/* regions which reach outside it, or are empty, are not inside */
+	ut_assert(!lmb_in_uboot_region(uboot - 0x1000, 0x2000));
+	ut_assert(!lmb_in_uboot_region(top, 0x3000));
+	ut_assert(!lmb_in_uboot_region(ram, 0x1000));
+	ut_assert(!lmb_in_uboot_region(top, 0));
+
+	/* other users still cannot reserve memory there */
+	addr = top;
+	ut_asserteq(-EEXIST, lmb_alloc_mem(LMB_MEM_ALLOC_ADDR, 0, &addr, 0x2000,
+					   LMB_NOMAP));
+
+	/* a no-map region in the devicetree is accepted, with no new entry */
+	ut_assertok(fdt_create_empty_tree(fdt, sizeof(fdt)));
+	node = fdt_add_subnode(fdt, 0, "reserved-memory");
+	ut_assert(node >= 0);
+	ut_assertok(fdt_setprop_u32(fdt, node, "#address-cells", 2));
+	ut_assertok(fdt_setprop_u32(fdt, node, "#size-cells", 2));
+	node = fdt_add_subnode(fdt, node, "tcg_event_log");
+	ut_assert(node >= 0);
+	ut_assertok(fdt_setprop_u64(fdt, node, "reg", top));
+	ut_assertok(fdt_appendprop_u64(fdt, node, "reg", 0x2000));
+	ut_assertok(fdt_setprop_empty(fdt, node, "no-map"));
+	boot_fdt_add_mem_rsv_regions(fdt);
+	ut_assert_console_end();
+	ASSERT_LMB(mem_lst, used_lst, ram, ram_size, 1, uboot, uboot_size,
+		   0, 0, 0, 0);
+
+	lmb_pop(&store);
+
+	return 0;
+}
+LIB_TEST(lib_test_lmb_uboot_region, UTF_CONSOLE);
 
 /*
  * Simulate 512 MiB RAM, reserve 3 blocks, allocate addresses in between.
