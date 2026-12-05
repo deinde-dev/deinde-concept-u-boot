@@ -954,6 +954,7 @@ endmenu
 
 config SPL_DM_SPI
 	bool "Support SPI DM drivers in SPL"
+	depends on SPL_SPI
 	depends on SPL_DM
 	help
 	  Enable support for SPI DM drivers in SPL.

@@ -210,6 +210,7 @@ config TPL_SPI_LOAD
 
 config TPL_DM_SPI
 	bool "Support SPI DM drivers in TPL"
+	depends on TPL_SPI
 	help
 	  Enable support for SPI DM drivers in TPL.
 

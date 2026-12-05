@@ -24,6 +24,7 @@ config VPL_LDSCRIPT
 
 config VPL_DM_SPI
 	bool "Support SPI DM drivers in VPL"
+	depends on VPL_SPI
 	help
 	  Enable support for SPI DM drivers in VPL.
 
