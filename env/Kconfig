@@ -216,6 +216,10 @@ config ENV_IS_IN_EXT4
 	phases spl tpl
 	default y
 
+config ENV_IS_IN_EXT4
+	phases spl tpl
+	depends on ENV_SUPPORT
+
 config ENV_IS_IN_FLASH
 	bool "Environment in flash memory"
 	depends on !CHAIN_OF_TRUST

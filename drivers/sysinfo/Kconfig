@@ -11,6 +11,10 @@ config SYSINFO
 	phases spl
 	depends on DM
 
+config SYSINFO
+	phases spl
+	depends on PPL_SYSINFO
+
 if SYSINFO
 
 config SYSINFO_EXTRA

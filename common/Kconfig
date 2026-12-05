@@ -1324,6 +1324,10 @@ config IMAGE_SIGN_INFO
 	imply PPL_SHA1
 	select PPL_SHA256
 
+config IMAGE_SIGN_INFO
+	phases spl vpl
+	depends on PPL_IMAGE_SIGN_INFO
+
 if IMAGE_SIGN_INFO
 
 endif

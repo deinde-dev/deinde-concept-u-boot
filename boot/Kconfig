@@ -631,6 +631,10 @@ config BOOTSTD
 	phases vpl
 	default y
 
+config BOOTSTD
+	phases spl vpl
+	depends on PPL_BOOTSTD
+
 if BOOTSTD
 
 config BOOTSTD_FULL
@@ -1243,6 +1247,10 @@ config UPL
 	imply UPL_READ
 	imply UPL_WRITE
 	imply SPL_UPL if SPL
+
+config UPL
+	phases spl
+	depends on PPL_UPL
 
 if UPL
 
