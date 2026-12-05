@@ -28,7 +28,8 @@ static int confirm_prog(void)
 	if (confirm_yesno())
 		return 1;
 
-	puts("Fuse programming aborted\n");
+	cmd_err("Fuse programming aborted\n");
+
 	return 0;
 }
 
@@ -190,8 +191,7 @@ static int do_fuse(struct getopt_state *gs)
 	return 0;
 
 err:
-	puts("ERROR\n");
-	return CMD_RET_FAILURE;
+	return cmd_fail(ret, "ERROR\n");
 }
 
 U_BOOT_CMD_NOOPTS(
