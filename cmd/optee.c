@@ -70,7 +70,7 @@ static int do_optee_hello_world_ta(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_LONGHELP(optee,
-	"hello [<value>]   Invoke the OP-TEE 'Hello World' TA\n");
+	"hello [<value>]   Invoke the OP-TEE 'Hello World' TA");
 
 U_BOOT_CMD_WITH_SUBCMDS(optee, "OP-TEE commands", optee_help_text,
 	U_BOOT_SUBCMD_MKENT(hello, 2, 1, do_optee_hello_world_ta));
