@@ -80,6 +80,7 @@ config SYS_SOC
 	default "meson"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x2000
 
 config SYS_VENDOR
@@ -105,7 +106,8 @@ config SYS_BOARD
 	  be used.
 
 if MESON_GX && SPL
-config SPL_SYS_MALLOC_F_LEN
+config SYS_MALLOC_F_LEN
+	phases spl
 	default 0x2000
 
 choice

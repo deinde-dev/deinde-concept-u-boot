@@ -193,6 +193,7 @@ config CI_UDC_HAS_HOSTPC
 	depends on CI_UDC && !TEGRA20
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x1800
 
 source "arch/arm/mach-tegra/tegra20/Kconfig"

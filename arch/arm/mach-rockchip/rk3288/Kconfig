@@ -158,6 +158,7 @@ config SYS_SOC
 	default "rk3288"
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x2000 if !SPL_SHARES_INIT_SP_ADDR
 
 config SPL_DRIVERS_MISC
@@ -175,8 +176,8 @@ config SPL_SERIAL
 config TPL_STACK
 	default 0xff718000
 
-config TPL_SYS_MALLOC_F_LEN
-	depends on TPL
+config SYS_MALLOC_F_LEN
+	phases tpl
 	default 0x2000
 
 config TPL_TEXT_BASE

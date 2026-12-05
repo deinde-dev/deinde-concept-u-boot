@@ -44,13 +44,15 @@ config SPL_SIZE_LIMIT_PROVIDE_STACK
 config SPL_STACK_R_ADDR
 	default 0x00800000 if ARCH_SOCFPGA_GEN5
 
-config SPL_SYS_MALLOC_F_LEN
+config SYS_MALLOC_F_LEN
+	phases spl
 	default 0x800 if ARCH_SOCFPGA_GEN5
 
 config SYS_MMCSD_RAW_MODE_U_BOOT_PARTITION_TYPE
 	default 0xa2
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x2000 if ARCH_SOCFPGA_ARRIA10
 	default 0x2000 if ARCH_SOCFPGA_GEN5
 

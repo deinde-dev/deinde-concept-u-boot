@@ -5,6 +5,7 @@ config SYS_VENDOR
 	default "mediatek" if BOARD_MT7628_RFB || BOARD_MT7620_RFB || BOARD_MT7620_MT7530_RFB
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x1000
 
 config SYS_SOC

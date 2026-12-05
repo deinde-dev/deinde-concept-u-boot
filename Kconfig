@@ -287,29 +287,34 @@ config CUSTOM_SYS_INIT_SP_ADDR
 
 config SYS_MALLOC_F
 	bool "Enable malloc() pool before relocation"
-	default y if DM
-
+	phases ppl spl tpl vpl
 	help
 	  Before relocation, memory is very limited on many platforms. Still,
 	  we can provide a small malloc() pool if needed. Driver model in
 	  particular needs this to operate, so that it can allocate the
 	  initial serial device and any others that are needed.
 
+config SYS_MALLOC_F
+	phases spl
+	depends on SPL_FRAMEWORK
+	default y
+
+config SYS_MALLOC_F
+	phases spl tpl vpl
+	depends on PPL_SYS_MALLOC_F
+
+config SYS_MALLOC_F
+	phases ppl
+	default y if DM
+
+config SYS_MALLOC_F
+	phases tpl vpl
+	default y if SPL_SYS_MALLOC_F
+
 config SYS_MALLOC_F_LEN
 	hex "Size of malloc() pool before relocation"
+	phases ppl spl tpl vpl
 	depends on SYS_MALLOC_F
-	default 0x400 if M68K || PPC || ROCKCHIP_PX30 || ROCKCHIP_RK3036 || \
-			 ROCKCHIP_RV1108
-	default 0x600 if ARCH_ZYNQMP_R5 || ARCH_ZYNQMP
-	default 0x800 if ARCH_ZYNQ || ROCKCHIP_RK3128 || ROCKCHIP_RK3188 || \
-			 ROCKCHIP_RK322X
-	default 0x1000 if ARCH_MESON || ARCH_BMIPS || ARCH_MTMIPS || X86
-	default 0x1800 if ARCH_TEGRA
-	default 0x4000 if SANDBOX || RISCV || ARCH_APPLE || ROCKCHIP_RK3368 || \
-			  ROCKCHIP_RK3399
-	default 0x8000 if RCAR_GEN3
-	default 0x10000 if ARCH_IMX8 || ARCH_IMX8M
-	default 0x2000
 	help
 	  Size of the malloc() pool for use before relocation. If
 	  this is defined, then a very simple malloc() implementation
@@ -317,11 +322,36 @@ config SYS_MALLOC_F_LEN
 	  below the global data, and the stack is moved down to make
 	  space.
 
+	  In SPL it is possible to enable CFG_SPL_SYS_MALLOC_START to start a
+	  new malloc() region in SDRAM once that is set up.
+
 		This feature allocates regions with increasing addresses
 		within the region. calloc() is supported, but realloc()
 		is not available. free() is supported but does nothing.
 		The memory will be freed (or in fact just forgotten) when
 		U-Boot relocates itself.
+
+config SYS_MALLOC_F_LEN
+	phases ppl
+	default 0x400 if M68K || PPC || ROCKCHIP_PX30 || ROCKCHIP_RK3036 || ROCKCHIP_RV1108
+	default 0x600 if ARCH_ZYNQMP_R5 || ARCH_ZYNQMP
+	default 0x800 if ARCH_ZYNQ || ROCKCHIP_RK3128 || ROCKCHIP_RK3188 || ROCKCHIP_RK322X
+	default 0x1000 if ARCH_MESON || ARCH_BMIPS || ARCH_MTMIPS || X86
+	default 0x1800 if ARCH_TEGRA
+	default 0x4000 if SANDBOX || RISCV || ARCH_APPLE || ROCKCHIP_RK3368 || ROCKCHIP_RK3399
+	default 0x8000 if RCAR_GEN3
+	default 0x10000 if ARCH_IMX8 || ARCH_IMX8M
+	default 0x2000
+
+config SYS_MALLOC_F_LEN
+	phases spl
+	default 0x2800 if RCAR_GEN3
+	default 0x2000 if IMX8MQ
+	default PPL_SYS_MALLOC_F_LEN
+
+config SYS_MALLOC_F_LEN
+	phases tpl vpl
+	default SPL_SYS_MALLOC_F_LEN
 
 config SYS_MALLOC_LEN
 	hex "Define memory for Dynamic allocation"
@@ -398,49 +428,6 @@ config MCHECK_LOG_SIZE
 	  affect U-Boot's heap. Use 'malloc log start' to begin logging and
 	  'malloc log' to dump the log.
 
-config SPL_SYS_MALLOC_F
-	bool "Enable malloc() pool in SPL"
-	depends on SPL_FRAMEWORK && SYS_MALLOC_F && SPL
-	default y
-	help
-	  In SPL memory is very limited on many platforms. Still,
-	  we can provide a small malloc() pool if needed. Driver model in
-	  particular needs this to operate, so that it can allocate the
-	  initial serial device and any others that are needed.
-
-config SPL_SYS_MALLOC_F_LEN
-	hex "Size of malloc() pool in SPL"
-	depends on SPL_SYS_MALLOC_F
-	default 0x2800 if RCAR_GEN3
-	default 0x2000 if IMX8MQ
-	default SYS_MALLOC_F_LEN
-	help
-	  Sets the size of the malloc() pool in SPL. This is used for
-	  driver model and other features, which must allocate memory for
-	  data structures.
-
-	  It is possible to enable CFG_SPL_SYS_MALLOC_START to start a new
-	  malloc() region in SDRAM once it is inited.
-
-config TPL_SYS_MALLOC_F
-	bool "Enable malloc() pool in TPL"
-	depends on SYS_MALLOC_F && TPL
-	default y if SPL_SYS_MALLOC_F
-	help
-	  In TPL memory is very limited on many platforms. Still,
-	  we can provide a small malloc() pool if needed. Driver model in
-	  particular needs this to operate, so that it can allocate the
-	  initial serial device and any others that are needed.
-
-config TPL_SYS_MALLOC_F_LEN
-	hex "Size of malloc() pool in TPL"
-	depends on TPL_SYS_MALLOC_F
-	default SPL_SYS_MALLOC_F_LEN
-	help
-	  Sets the size of the malloc() pool in TPL. This is used for
-	  driver model and other features, which must allocate memory for
-	  data structures.
-
 config VALGRIND
 	bool "Inform valgrind about memory allocations"
 	depends on !RISCV
@@ -455,25 +442,6 @@ config VALGRIND
 	  Enable this option to annotate U-Boot's malloc implementation so that
 	  it can be handled accurately by Valgrind. If you aren't planning on
 	  using valgrind to debug U-Boot, say 'n'.
-
-config VPL_SYS_MALLOC_F
-	bool "Enable malloc() pool in VPL"
-	depends on SYS_MALLOC_F && VPL
-	default y if SPL_SYS_MALLOC_F
-	help
-	  In VPL memory is very limited on many platforms. Still,
-	  we can provide a small malloc() pool if needed. Driver model in
-	  particular needs this to operate, so that it can allocate the
-	  initial serial device and any others that are needed.
-
-config VPL_SYS_MALLOC_F_LEN
-	hex "Size of malloc() pool in VPL before relocation"
-	depends on VPL_SYS_MALLOC_F
-	default SPL_SYS_MALLOC_F_LEN
-	help
-	  Sets the size of the malloc() pool in VPL. This is used for
-	  driver model and other features, which must allocate memory for
-	  data structures.
 
 menuconfig EXPERT
 	bool "Configure standard U-Boot features (expert users)"

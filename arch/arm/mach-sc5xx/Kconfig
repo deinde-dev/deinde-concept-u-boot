@@ -172,6 +172,7 @@ config SYS_FLASH_BASE
 	default 0x60000000
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x14000
 
 config SYS_LOAD_ADDR

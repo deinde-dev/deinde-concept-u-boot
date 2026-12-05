@@ -2,6 +2,7 @@ menu "Broadcom MIPS platforms"
 	depends on ARCH_BMIPS
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x1000
 
 config SYS_SOC

@@ -12,14 +12,15 @@ config SYS_VENDOR
 	  will be used as the custom board directory.
 
 config SYS_MALLOC_F_LEN
+	phases ppl
 	default 0x20000
 
-config SPL_SYS_MALLOC_F
-	depends on SPL
+config SYS_MALLOC_F
+	phases spl
 	default y
 
-config SPL_SYS_MALLOC_F_LEN
-	depends on SPL
+config SYS_MALLOC_F_LEN
+	phases spl
 	default 0x2000
 
 config SYS_MALLOC_LEN
