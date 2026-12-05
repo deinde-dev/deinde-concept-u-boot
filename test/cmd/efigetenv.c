@@ -157,6 +157,11 @@ static int cmd_test_efigetenv_usage(struct unit_test_state *uts)
 				    ENVVAR));
 	ut_assertok(check_usage(uts));
 
+	/* a stray argument, which CONFIG_CMD_ARG_CHECK refuses */
+	ut_asserteq(1, run_commandf("efigetenv TestData %s %s extra",
+				    TEST_GUID_STR, ENVVAR));
+	ut_assertok(check_usage(uts));
+
 	/* one word too many, which the command framework refuses */
 	ut_asserteq(1, run_commandf("efigetenv -s TestData %s %s extra",
 				    TEST_GUID_STR, ENVVAR));

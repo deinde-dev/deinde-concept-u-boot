@@ -24,6 +24,7 @@ static int do_efi_get_env(struct getopt_state *gs)
 	size_t len;
 	u64 time;
 	u16 *p;
+	int argc;
 	int opt;
 
 	ret = efi_init_obj_list();
@@ -43,7 +44,12 @@ static int do_efi_get_env(struct getopt_state *gs)
 		}
 	}
 
-	if (gs->argc - gs->index != 3)
+	argc = gs->argc - gs->index;
+	if (argc < 3)
+		return CMD_RET_USAGE;
+
+	/* a fourth argument is ignored, so refusing it is only a nicety */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 3)
 		return CMD_RET_USAGE;
 	argv = gs->argv + gs->index;
 
