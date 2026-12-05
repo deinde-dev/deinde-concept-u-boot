@@ -90,7 +90,8 @@ See also
 
 * :doc:`../dfu` for the DFU feature itself: *dfu_alt_info*, the mediums and
   the dfu-util commands which drive a session from the host
-* *thordown* for Tizen's download protocol, which uses the same alt settings
+* :doc:`thordown<thordown>` for Tizen's download protocol, which uses the
+  same alt settings but lets the host drive the session
 * :doc:`fastboot<fastboot>` for the Android way of taking images from a host
   over USB
 * :doc:`ums<ums>` for exporting a block device to a host instead, so that the

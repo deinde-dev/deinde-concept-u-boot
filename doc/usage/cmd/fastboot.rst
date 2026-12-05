@@ -161,3 +161,5 @@ See also
   fastboot flash
 * :doc:`dfu<dfu>` for updating firmware over USB using the DFU protocol
   instead
+* :doc:`thordown<thordown>` for Tizen's protocol, which flashes several
+  images in one batch

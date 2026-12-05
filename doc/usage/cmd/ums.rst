@@ -71,5 +71,7 @@ See also
   where the host sends images rather than reading blocks
 * :doc:`dfu<dfu>` for letting a host write named areas of a medium over USB,
   rather than exporting raw blocks for it to use as a disk
+* :doc:`thordown<thordown>` for Tizen's protocol, which writes the same named
+  areas as a batch
 * :doc:`rkmtd<rkmtd>` for making a block device out of the Rockchip boot
   blocks of a NAND chip, so that this command can export them
