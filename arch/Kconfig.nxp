@@ -202,17 +202,19 @@ config FSL_USE_PCA9547_MUX
 
 config VID
 	bool "Enable Freescale VID"
-	depends on (PPC || ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3) && (I2C || DM_I2C)
+	phases ppl spl
+	depends on (PPC || ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3)
 	help
 	 This option enables setting core voltage based on individual
 	 values saved in SoC fuses.
 
-config SPL_VID
-	bool "Enable Freescale VID in SPL"
-	depends on (PPC || ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3) && (SPL_I2C || DM_SPL_I2C)
-	help
-	 This option enables setting core voltage based on individual
-	 values saved in SoC fuses, in SPL.
+config VID
+	phases ppl
+	depends on (I2C || DM_I2C)
+
+config VID
+	phases spl
+	depends on (I2C || DM_SPL_I2C)
 
 if VID || SPL_VID
 

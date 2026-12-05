@@ -64,26 +64,42 @@ config XILINX_MICROBLAZE0_VECTOR_BASE_ADDR
 	  configurable via the C_BASE_VECTORS hdl parameter.
 
 config XILINX_MICROBLAZE0_USE_WDC
-	bool "MicroBlaze wdc instruction support"
-	default y
+	bool
+	phases ppl spl
 	help
 	  Enable this option if the MicroBlaze processor is configured with
 	  support for the "wdc" (Write to Data Cache) instruction.
 
-config SPL_XILINX_MICROBLAZE0_USE_WDC
-	bool
-	default XILINX_MICROBLAZE0_USE_WDC
+config XILINX_MICROBLAZE0_USE_WDC
+	phases ppl
+	prompt "MicroBlaze wdc instruction support"
+
+config XILINX_MICROBLAZE0_USE_WDC
+	phases ppl
+	default y
+
+config XILINX_MICROBLAZE0_USE_WDC
+	phases spl
+	default PPL_XILINX_MICROBLAZE0_USE_WDC
 
 config XILINX_MICROBLAZE0_USE_WIC
-	bool "MicroBlaze wic instruction support"
-	default y
+	bool
+	phases ppl spl
 	help
 	  Enable this option if the MicroBlaze processor is configured with
 	  support for the "wic" (Write to Instruction Cache) instruction.
 
-config SPL_XILINX_MICROBLAZE0_USE_WIC
-	bool
-	default XILINX_MICROBLAZE0_USE_WIC
+config XILINX_MICROBLAZE0_USE_WIC
+	phases ppl
+	prompt "MicroBlaze wic instruction support"
+
+config XILINX_MICROBLAZE0_USE_WIC
+	phases ppl
+	default y
+
+config XILINX_MICROBLAZE0_USE_WIC
+	phases spl
+	default PPL_XILINX_MICROBLAZE0_USE_WIC
 
 config XILINX_MICROBLAZE0_DCACHE_SIZE
 	int "Default data cache size"

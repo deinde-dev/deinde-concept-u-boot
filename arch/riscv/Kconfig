@@ -278,81 +278,51 @@ menu "Use assembly optimized implementation of string routines"
 
 config USE_ARCH_STRLEN
 	bool "Use an assembly optimized implementation of strlen"
+	phases ppl spl tpl
+	depends on RISCV_ISA_ZBB
+	help
+	  Enable the generation of an optimized version of strlen using
+	  Zbb extension.
+
+config USE_ARCH_STRLEN
+	phases ppl
 	default y
-	depends on RISCV_ISA_ZBB
-	help
-	  Enable the generation of an optimized version of strlen using
-	  Zbb extension.
 
-config SPL_USE_ARCH_STRLEN
-	bool "Use an assembly optimized implementation of strlen for SPL"
-	default y if USE_ARCH_STRLEN
-	depends on RISCV_ISA_ZBB
-	depends on SPL
-	help
-	  Enable the generation of an optimized version of strlen using
-	  Zbb extension.
-
-config TPL_USE_ARCH_STRLEN
-	bool "Use an assembly optimized implementation of strlen for TPL"
-	default y if USE_ARCH_STRLEN
-	depends on RISCV_ISA_ZBB
-	depends on TPL
-	help
-	  Enable the generation of an optimized version of strlen using
-	  Zbb extension.
+config USE_ARCH_STRLEN
+	phases spl tpl
+	default y if PPL_USE_ARCH_STRLEN
 
 config USE_ARCH_STRCMP
 	bool "Use an assembly optimized implementation of strcmp"
+	phases ppl spl tpl
+	depends on RISCV_ISA_ZBB
+	help
+	  Enable the generation of an optimized version of strcmp using
+	  Zbb extension.
+
+config USE_ARCH_STRCMP
+	phases ppl
 	default y
-	depends on RISCV_ISA_ZBB
-	help
-	  Enable the generation of an optimized version of strcmp using
-	  Zbb extension.
 
-config SPL_USE_ARCH_STRCMP
-	bool "Use an assembly optimized implementation of strcmp for SPL"
-	default y if USE_ARCH_STRCMP
-	depends on RISCV_ISA_ZBB
-	depends on SPL
-	help
-	  Enable the generation of an optimized version of strcmp using
-	  Zbb extension.
-
-config TPL_USE_ARCH_STRCMP
-	bool "Use an assembly optimized implementation of strcmp for TPL"
-	default y if USE_ARCH_STRCMP
-	depends on RISCV_ISA_ZBB
-	depends on TPL
-	help
-	  Enable the generation of an optimized version of strcmp using
-	  Zbb extension.
+config USE_ARCH_STRCMP
+	phases spl tpl
+	default y if PPL_USE_ARCH_STRCMP
 
 config USE_ARCH_STRNCMP
 	bool "Use an assembly optimized implementation of strncmp"
+	phases ppl spl tpl
+	depends on RISCV_ISA_ZBB
+	help
+	  Enable the generation of an optimized version of strncmp using
+	  Zbb extension.
+
+config USE_ARCH_STRNCMP
+	phases ppl
 	default y
-	depends on RISCV_ISA_ZBB
-	help
-	  Enable the generation of an optimized version of strncmp using
-	  Zbb extension.
 
-config SPL_USE_ARCH_STRNCMP
-	bool "Use an assembly optimized implementation of strncmp for SPL"
-	default y if USE_ARCH_STRNCMP
-	depends on RISCV_ISA_ZBB
-	depends on SPL
-	help
-	  Enable the generation of an optimized version of strncmp using
-	  Zbb extension.
-
-config TPL_USE_ARCH_STRNCMP
-	bool "Use an assembly optimized implementation of strncmp for TPL"
-	default y if USE_ARCH_STRNCMP
-	depends on RISCV_ISA_ZBB
-	depends on TPL
-	help
-	  Enable the generation of an optimized version of strncmp using
-	  Zbb extension.
+config USE_ARCH_STRNCMP
+	phases spl tpl
+	default y if PPL_USE_ARCH_STRNCMP
 
 endmenu
 
@@ -499,20 +469,16 @@ config AVAILABLE_HARTS
 	  If disable this, it will send IPI by CPUs node numbers of device tree.
 
 config SHOW_REGS
-	default y
 	bool "Show registers on unhandled exception"
+	phases ppl spl
 	help
 	  By default only the program counter and the return address register
 	  are shown in crash dumps. Enable this symbol to show all registers in
 	  main U-Boot.
 
-config SPL_SHOW_REGS
-	bool "In SPL show registers on unhandled exception"
-	depends on SPL
-	help
-	  By default only the program counter and the return address register
-	  are shown in crash dumps. Enable this symbol to show all registers in
-	  SPL.
+config SHOW_REGS
+	phases ppl
+	default y
 
 config RISCV_PRIV_1_9
 	bool "Use version 1.9 of the RISC-V priviledged specification"
