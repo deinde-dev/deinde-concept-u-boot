@@ -2580,6 +2580,30 @@ class TestPushAndCreateMr(unittest.TestCase):
         self.assertEqual('', err)
 
 
+class TestGetMrApprovers(unittest.TestCase):
+    """Tests for get_mr_approvers()"""
+
+    def test_approvers(self):
+        """Test reading who has approved a merge request"""
+        project = mock.MagicMock()
+        merge_req = project.mergerequests.get.return_value
+        merge_req.approvals.get.return_value.approved_by = [
+            {'user': {'username': 'sjg', 'id': 1}}]
+        with mock.patch.object(gitlab, 'get_project', return_value=project):
+            self.assertEqual(['sjg'], gitlab.get_mr_approvers('ci', 100))
+        project.mergerequests.get.assert_called_once_with(100, lazy=True)
+
+        # No project, e.g. with no token, or an error, gives None
+        with mock.patch.object(gitlab, 'get_project', return_value=None):
+            self.assertIsNone(gitlab.get_mr_approvers('ci', 100))
+        merge_req.approvals.get.side_effect = (
+            gitlab.gitlab.exceptions.GitlabGetError('Not found', 404))
+        with mock.patch.object(gitlab, 'get_project', return_value=project), \
+                terminal.capture() as (_, stderr):
+            self.assertIsNone(gitlab.get_mr_approvers('ci', 100))
+        self.assertIn('GitLab API error: 404: Not found', stderr.getvalue())
+
+
 class TestParseApplyWithPush(unittest.TestCase):
     """Tests for apply command with push options."""
 
@@ -13345,8 +13369,9 @@ class TestHistoryConflict(HistoryRepo):
         database.Database.instances.clear()
         super().tearDown()
 
+    # pylint: disable-next=too-many-arguments
     def _review(self, last=(200, 'failed'), push_error=None,
-                conflicts=True, fix=None):
+                conflicts=True, fix=None, approvers=None):
         """Process the MR, as GitLab reports that it needs a rebase
 
         Args:
@@ -13357,6 +13382,8 @@ class TestHistoryConflict(HistoryRepo):
                 conflicts, False if it is just behind
             fix (str): How the pipeline fix handled pipeline 200, '' if it
                 has yet to look at it, or None if it does not run
+            approvers (list of str): Users who have approved the MR, or
+                None if the approvals cannot be read
 
         Returns:
             tuple: (result, Mock, Mock, Mock) for the result of
@@ -13381,7 +13408,9 @@ class TestHistoryConflict(HistoryRepo):
                                    return_value=(False, 'No')) as m_agent, \
                  mock.patch.object(gitlab, 'push_branch',
                                    side_effect=push_error) as push, \
-                 mock.patch.object(gitlab, 'reply_to_mr') as reply:
+                 mock.patch.object(gitlab, 'reply_to_mr') as reply, \
+                 mock.patch.object(gitlab, 'get_mr_approvers',
+                                   return_value=approvers):
                 result = control.process_single_mr('ci', merge_req, dbs,
                                                    'master',
                                                    fix is not None)
@@ -13450,6 +13479,47 @@ class TestHistoryConflict(HistoryRepo):
                           'Initial'], self._log('cherry'))
         push.assert_called_once_with('ci', 'cherry', force=True, skip_ci=True)
         reply.assert_not_called()
+
+    def test_behind_approved(self):
+        """Test that an approved branch which is behind is left alone
+
+        A push would reset the approval, while GitLab's rebase when the MR
+        is merged keeps it.
+        """
+        with mock.patch.object(control.tout, 'info') as info:
+            result, m_agent, push, reply = self._review(
+                (200, 'success'), conflicts=False, approvers=['sjg'])
+        self.assertEqual(0, result)
+        m_agent.assert_not_called()
+        push.assert_not_called()
+        reply.assert_not_called()
+        self.assertEqual(['Record cherry', 'Change a.c', 'Initial'],
+                         self._log('cherry'))
+        info.assert_any_call(
+            'MR !100: approved, so leaving the rebase to the merge')
+
+        # With no approvals, or none which can be read, it is rebased
+        for approvers in ([], None):
+            result, _, push, _ = self._review((200, 'success'),
+                                              conflicts=False,
+                                              approvers=approvers)
+            self.assertEqual(1, result)
+            push.assert_called_once()
+
+    def test_rebased_approved(self):
+        """Test that an approved MR is told that it needs approving again"""
+        result, _, push, reply = self._review((200, 'success'),
+                                              approvers=['sjg'])
+        self.assertEqual(1, result)
+        push.assert_called_once_with('ci', 'cherry', force=True, skip_ci=True)
+        self.assertTrue(reply.call_args[0][2].endswith(
+            'Pipeline 200 passed, so it is not run again. The push resets '
+            'the approval, so this needs approving again.'))
+
+        # Without an approval, nothing is said about it
+        result, _, push, reply = self._review((200, 'success'))
+        self.assertEqual(1, result)
+        self.assertNotIn('approv', reply.call_args[0][2])
 
     def test_waits_for_fix(self):
         """Test that a failure is left to the pipeline fix to look at"""

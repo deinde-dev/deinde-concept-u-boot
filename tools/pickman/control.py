@@ -5998,6 +5998,7 @@ def _push_review(remote, merge_req, dbs, target, rebase_only):
     return note
 
 
+# pylint: disable-next=too-many-return-statements
 def _rebase_without_agent(remote, merge_req, dbs, target, *, fixing):
     """Rebase a branch if that needs no agent
 
@@ -6013,6 +6014,11 @@ def _rebase_without_agent(remote, merge_req, dbs, target, *, fixing):
     pipeline to finish first, and for the pipeline fix to look at a failure,
     so that the results are not lost. A subtree update is pulled again
     instead, so is left alone.
+
+    Pushing to the branch resets its approvals. An approved MR which is
+    just behind is rebased by GitLab when it is merged, which keeps them,
+    so leave it alone. A conflict in the history needs the rebase here, so
+    the MR is told that it needs approving again.
 
     Args:
         remote (str): Remote name
@@ -6049,6 +6055,11 @@ def _rebase_without_agent(remote, merge_req, dbs, target, *, fixing):
         return 0
     if not conflicts and not good:
         return None
+    approved = bool(gitlab_api.get_mr_approvers(remote, mr_iid))
+    if approved and not conflicts:
+        tout.info(f'MR !{mr_iid}: approved, so leaving the rebase to the '
+                  'merge')
+        return 0
 
     tout.info('')
     why = f'conflicts only in {HISTORY_FILE}' if conflicts else 'is behind'
@@ -6071,6 +6082,9 @@ def _rebase_without_agent(remote, merge_req, dbs, target, *, fixing):
                    f'kept and no other change is made.')
             if good:
                 msg += f' {good}, so it is not run again.'
+            if approved:
+                msg += (' The push resets the approval, so this needs '
+                        'approving again.')
             gitlab_api.reply_to_mr(remote, mr_iid, msg)
     return 1
 

@@ -968,6 +968,29 @@ def get_project(remote):
     return glab.projects.get(proj_path)
 
 
+def get_mr_approvers(remote, mr_iid):
+    """Get the users who have approved a merge request
+
+    Args:
+        remote (str): Remote name
+        mr_iid (int): Merge request IID
+
+    Returns:
+        list of str: Username of each approver, or None if the approvals
+            cannot be read
+    """
+    try:
+        project = get_project(remote)
+        if not project:
+            return None
+        merge_req = project.mergerequests.get(mr_iid, lazy=True)
+        approvals = merge_req.approvals.get()
+        return [item['user']['username'] for item in approvals.approved_by]
+    except gitlab.exceptions.GitlabError as exc:
+        tout.error(f'GitLab API error: {exc}')
+        return None
+
+
 def get_pipeline_jobs(remote, pipeline_id):
     """Get the status of each job in a pipeline
 
