@@ -1,17 +1,31 @@
 config FS_FAT
 	bool "Enable FAT filesystem support"
+	phases ppl spl
 	help
 	  This provides support for reading images from File Allocation Table
 	  (FAT) filesystem. FAT filesystem is a legacy, lightweight filesystem.
 	  It is useful mainly for its wide compatibility with various operating
 	  systems. You can also enable CMD_FAT to get access to fat commands.
 
+	  In SPL this allows U-Boot (or Linux in Falcon mode) to be loaded from
+	  a FAT filesystem. Support for the underlying block device (e.g. MMC or
+	  USB) must be enabled separately.
+
+config FS_FAT
+	phases spl
+	select PPL_FS_FAT
+	select FS_LEGACY
+
 config FAT_WRITE
 	bool "Enable FAT filesystem write support"
-	depends on FS_FAT
+	phases ppl spl
 	help
 	  This provides support for creating and writing new files to an
 	  existing FAT filesystem partition.
+
+config FAT_WRITE
+	phases ppl
+	depends on FS_FAT
 
 config FAT_RENAME
 	bool "Enable filesystem rename support"

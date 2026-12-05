@@ -487,7 +487,7 @@ menuconfig EXPERT
 if EXPERT
 config SYS_MALLOC_CLEAR_ON_INIT
 	bool "Init with zeros the memory reserved for malloc (slow)"
-	default y
+	phases ppl spl
 	help
 	  This setting is enabled by default. The reserved malloc
 	  memory is initialized with zeros, so first malloc calls
@@ -501,16 +501,18 @@ config SYS_MALLOC_CLEAR_ON_INIT
 	  When disabling this, please check if malloc calls, maybe
 	  should be replaced by calloc - if one expects zeroed memory.
 
-config SPL_SYS_MALLOC_CLEAR_ON_INIT
-	bool "Init with zeros the memory reserved for malloc (slow) in SPL"
-	depends on SPL
-	default SYS_MALLOC_CLEAR_ON_INIT
-	help
-	  Same as SYS_MALLOC_CLEAR_ON_INIT, but for SPL. It's possible to
-	  Enable it without SYS_MALLOC_CLEAR_ON_INIT. It's useful for boards
-	  that must have particular memory regions zero'ed before first use.
-	  If SYS_SPL_MALLOC_START is configured to be in such region, this
-	  option should be enabled.
+	  In SPL this can be enabled without enabling it in U-Boot proper. It is
+	  useful for boards which must have particular memory regions zeroed
+	  before first use: if SYS_SPL_MALLOC_START is in such a region, enable
+	  it.
+
+config SYS_MALLOC_CLEAR_ON_INIT
+	phases ppl
+	default y
+
+config SYS_MALLOC_CLEAR_ON_INIT
+	phases spl
+	default PPL_SYS_MALLOC_CLEAR_ON_INIT
 
 config SYS_MALLOC_DEFAULT_TO_INIT
 	bool "Default malloc to init while reserving the memory for it"
@@ -527,6 +529,7 @@ config SYS_MALLOC_DEFAULT_TO_INIT
 
 config SYS_MALLOC_SMALL
 	bool "Optimise malloc for code size"
+	phases ppl spl
 	help
 	  Enable code-size optimisations for dlmalloc. This:
 
@@ -549,28 +552,13 @@ config SYS_MALLOC_SMALL
 
 	  If unsure, say N.
 
-config SPL_SYS_MALLOC_SMALL
-	bool "Optimise malloc for code size in SPL"
-	depends on SPL && !SPL_SYS_MALLOC_SIMPLE
+config SYS_MALLOC_SMALL
+	phases spl
+	depends on !SPL_SYS_MALLOC_SIMPLE
+
+config SYS_MALLOC_SMALL
+	phases spl
 	default y
-	help
-	  Enable code-size optimisations for dlmalloc in SPL. This:
-
-	  - Disables tree bins for allocations >= 256 bytes, using simple
-	    linked-list bins instead. This changes large-allocation performance
-	    from O(log n) to O(n) but saves ~1.5-2KB.
-
-	  - Simplifies memalign() by removing fallback retry logic. This saves
-	    ~100-150 bytes.
-
-	  - Disables in-place realloc optimisation. This saves ~200 bytes.
-
-	  - Uses static malloc parameters instead of runtime-configurable ones.
-
-	  SPL typically has predictable memory usage where these optimisations
-	  have minimal impact, making the code size savings worthwhile.
-
-	  If unsure, say Y to minimize SPL code size.
 
 config SYS_MALLOC_LEGACY
 	bool "Use legacy dlmalloc 2.6.6 instead of dlmalloc 2.8.6"
@@ -598,6 +586,7 @@ config TOOLS_DEBUG
 
 config SKIP_RELOCATE
 	bool "Skips relocation of U-Boot to end of RAM"
+	phases ppl spl
 	help
 	  Skips relocation of U-Boot allowing for systems that have extremely
 	  limited RAM to run U-Boot.
@@ -682,11 +671,18 @@ config SPL_IMAGE
 
 config REMAKE_ELF
 	bool "Recreate an ELF image from raw U-Boot binary"
-	depends on !COMPILE_TEST
+	phases ppl spl
 	help
 	  Enable this to recreate an ELF image (u-boot.elf) from the raw
 	  U-Boot binary (u-boot.bin), which may already have been statically
 	  relocated and may already have a device-tree appended to it.
+
+	  In SPL this recreates spl/u-boot-spl.elf from spl/u-boot-spl.bin in
+	  the same way.
+
+config REMAKE_ELF
+	phases ppl
+	depends on !COMPILE_TEST
 
 config BUILD_TARGET
 	string "Build target special images"
@@ -878,22 +874,25 @@ config HAVE_SYS_MONITOR_BASE
 	default y
 
 config SYS_MONITOR_BASE
-	depends on HAVE_SYS_MONITOR_BASE
 	hex "Physical start address of boot monitor code"
-	default PPL_TEXT_BASE
+	phases ppl spl tpl
+	depends on HAVE_SYS_MONITOR_BASE
 	help
 	  The physical start address of boot monitor code (which is the same as
 	  CONFIG_PPL_TEXT_BASE when linking) and the same as CFG_SYS_FLASH_BASE
 	  when booting from flash.
 
-config SPL_SYS_MONITOR_BASE
-	depends on MPC85xx && SPL && HAVE_SYS_MONITOR_BASE
-	hex "Physical start address of SPL monitor code"
-	default SPL_TEXT_BASE
+config SYS_MONITOR_BASE
+	phases spl tpl
+	depends on MPC85xx
 
-config TPL_SYS_MONITOR_BASE
-	depends on MPC85xx && TPL && HAVE_SYS_MONITOR_BASE
-	hex "Physical start address of TPL monitor code"
+config SYS_MONITOR_BASE
+	phases ppl
+	default PPL_TEXT_BASE
+
+config SYS_MONITOR_BASE
+	phases spl
+	default SPL_TEXT_BASE
 
 config DYNAMIC_SYS_CLK_FREQ
 	bool "Determine CPU clock frequency at run-time"

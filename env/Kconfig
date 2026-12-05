@@ -1,7 +1,28 @@
 menu "Environment"
 
 config ENV_SUPPORT
-	def_bool y
+	bool
+	phases ppl spl tpl vpl
+	help
+	  Enable support for the U-Boot environment, which provides a number of
+	  settings (essentially name/value pairs) which can control many aspects
+	  of U-Boot's operation. This makes env_get() and env_set() available.
+
+	  This is not normally needed in SPL, which has a much simpler task with
+	  less configuration, but some boards use it to support 'Falcon' boot on
+	  EXT2 and FAT, where SPL boots directly into Linux without starting
+	  U-Boot first.
+
+config ENV_SUPPORT
+	phases spl tpl vpl
+	prompt "Support an environment"
+
+config ENV_SUPPORT
+	phases ppl
+	default y
+
+config ENV_SUPPORT
+	phases ppl
 	select GETOPT
 
 config ENV_SOURCE_FILE
@@ -59,7 +80,25 @@ config ENV_FLAGS_LIST_STATIC
 	  Spaces are also allowed anywhere in the list.
 
 config SAVEENV
-	def_bool y if CMD_SAVEENV
+	bool
+	phases ppl spl
+	help
+	  Enable saving the environment. This is not normally provided in SPL,
+	  but some boards need it for 'Falcon' boot, where SPL boots different
+	  images based on an environment variable set by the OS. For example,
+	  the OS may set "reboot_image" to "recovery" to boot the recovery
+	  image; SPL reads it, acts accordingly, then sets it back to the
+	  default and saves the environment.
+
+config SAVEENV
+	phases spl
+	prompt "Support save environment"
+	depends on ENV_SUPPORT
+	select MMC_WRITE if ENV_IS_IN_MMC
+
+config SAVEENV
+	phases ppl
+	default y if CMD_SAVEENV
 
 config ENV_OVERWRITE
 	bool "Enable overwriting environment"
@@ -152,11 +191,29 @@ config ENV_IS_IN_FAT
 
 config ENV_IS_IN_EXT4
 	bool "Environment is in a EXT4 filesystem"
-	depends on !CHAIN_OF_TRUST && !FS_EXT4L
-	select FS_EXT4 if !FS_EXT4L
-	select EXT4_WRITE if !FS_EXT4L
+	phases ppl spl tpl
 	help
 	  Define this if you want to use the EXT4 file system for the environment.
+
+config ENV_IS_IN_EXT4
+	phases ppl
+	depends on !CHAIN_OF_TRUST
+	depends on !FS_EXT4L
+	select FS_EXT4 if !FS_EXT4L
+	select EXT4_WRITE if !FS_EXT4L
+
+config ENV_IS_IN_EXT4
+	phases spl tpl
+	depends on !ENV_IS_NOWHERE
+	depends on PPL_ENV_IS_IN_EXT4
+
+config ENV_IS_IN_EXT4
+	phases spl
+	depends on !SPL_OS_BOOT_SECURE
+
+config ENV_IS_IN_EXT4
+	phases spl tpl
+	default y
 
 config ENV_IS_IN_FLASH
 	bool "Environment in flash memory"
@@ -202,7 +259,6 @@ config ENV_IS_IN_FLASH
 	  CONFIG_ENV_SECT_SIZE:
 
 	   Size of the sector containing the environment.
-
 
 	  b) Sometimes flash chips have few, equal sized, BIG sectors.
 	   In such a case you don't want to spend a whole sector for
@@ -342,7 +398,6 @@ config ENV_IS_IN_SCSI
 	  - CONFIG_ENV_SCSI_PART_UUID:
 
 	  UUID of the SCSI partition where the environment is stored.
-
 
 config ENV_RANGE
 	hex "Length of the region in which the environment can be written"
@@ -945,15 +1000,6 @@ config SPL_ENV_IS_IN_FAT
 	help
 	  Similar to ENV_IS_IN_FAT, used for SPL environment.
 
-config SPL_ENV_IS_IN_EXT4
-	bool "SPL Environment is in a EXT4 filesystem"
-	depends on !SPL_ENV_IS_NOWHERE
-	depends on !SPL_OS_BOOT_SECURE
-	depends on ENV_IS_IN_EXT4
-	default y
-	help
-	  Similar to ENV_IS_IN_EXT4, used for SPL environment.
-
 config SPL_ENV_IS_IN_NAND
 	bool "SPL Environment in a NAND device"
 	depends on !SPL_ENV_IS_NOWHERE
@@ -1006,14 +1052,6 @@ config TPL_ENV_IS_IN_FAT
 	default y
 	help
 	  Similar to ENV_IS_IN_FAT, used for TPL environment.
-
-config TPL_ENV_IS_IN_EXT4
-	bool "TPL Environment is in a EXT4 filesystem"
-	depends on !TPL_ENV_IS_NOWHERE
-	depends on ENV_IS_IN_EXT4
-	default y
-	help
-	  Similar to ENV_IS_IN_EXT4, used for TPL environment.
 
 config TPL_ENV_IS_IN_NAND
 	bool "TPL Environment in a NAND device"

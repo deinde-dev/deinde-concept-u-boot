@@ -9,7 +9,29 @@ config NO_NET
 
 menuconfig NET
 	bool "Networking"
+	phases ppl spl
+	help
+	  Enable support for network devices (such as Ethernet). Environment
+	  support is required since the network stack uses a number of
+	  environment variables. See also ETH.
+
+	  In SPL this allows U-Boot to be loaded over a network link rather than
+	  from an on-board peripheral.
+
+config NET
+	phases ppl
 	depends on !NO_NET
+
+config NET
+	phases spl
+	depends on PPL_NET_LEGACY || PPL_NET_LWIP
+	depends on !PPL_NET_LWIP || (DM && SPL_LIBGENERIC_SUPPORT && ENV_SUPPORT)
+	depends on !PPL_NET_LWIP || (SPL_SYS_MALLOC && !SPL_SYS_MALLOC_SIMPLE)
+	depends on !PPL_NET_LWIP || (CMD_TFTPBOOT && (CMD_BOOTP || CMD_DHCP))
+	select PPL_SPL_USE_TINY_PRINTF_POINTER_SUPPORT if SPL_USE_TINY_PRINTF
+
+config NET
+	phases ppl
 	default y
 
 if NET

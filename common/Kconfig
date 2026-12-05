@@ -97,9 +97,8 @@ config IDENT_STRING
 	  This options adds the board specific name to u-boot version.
 
 config LOGLEVEL
-	int "loglevel"
-	default 4
-	range 0 10
+	int
+	phases ppl spl tpl vpl
 	help
 	  All Messages with a loglevel smaller than the console loglevel will
 	  be compiled in. The loglevels are defined as follows:
@@ -115,25 +114,27 @@ config LOGLEVEL
 	    8 - debug content
 	    9 - debug hardware I/O
 
-config SPL_LOGLEVEL
-	int
-	depends on SPL
-	default LOGLEVEL
+	  In VPL, a value above 4 may increase the code size significantly.
 
-config TPL_LOGLEVEL
-	int
-	depends on TPL
-	default LOGLEVEL
+config LOGLEVEL
+	phases ppl
+	prompt "loglevel"
 
-config VPL_LOGLEVEL
-	int "loglevel for VPL"
-	depends on VPL
-	default LOGLEVEL
-	help
-	  All Messages with a loglevel smaller than the console loglevel will
-	  be compiled in to VPL. See LOGLEVEL for a list of available log
-	  levels. Setting this to a value above 4 may increase the code size
-	  significantly.
+config LOGLEVEL
+	phases vpl
+	prompt "loglevel for VPL"
+
+config LOGLEVEL
+	phases ppl
+	default 4
+
+config LOGLEVEL
+	phases spl tpl vpl
+	default PPL_LOGLEVEL
+
+config LOGLEVEL
+	phases ppl
+	range 0 10
 
 config SILENT_CONSOLE
 	bool "Support a silent console"
@@ -367,19 +368,26 @@ menu "Logging"
 
 config LOG
 	bool "Enable logging support"
-	depends on DM
+	phases ppl spl tpl vpl
 	help
 	  This enables support for logging of status and debug messages. These
 	  can be displayed on the console, recorded in a memory buffer, or
 	  discarded if not needed. Logging supports various categories and
 	  levels of severity.
 
+config LOG
+	phases ppl
+	depends on DM
+
+config LOG
+	phases spl tpl vpl
+	depends on PPL_LOG
+
 if LOG
 
 config LOG_MAX_LEVEL
 	int "Maximum log level to record"
-	default 6
-	range 0 9
+	phases ppl spl tpl vpl
 	help
 	  This selects the maximum log level that will be recorded. Any value
 	  higher than this will be ignored. If possible log statements below
@@ -395,6 +403,22 @@ config LOG_MAX_LEVEL
 	    7 - debug
 	    8 - debug content
 	    9 - debug hardware I/O
+
+config LOG_MAX_LEVEL
+	phases spl tpl
+	depends on LOG
+
+config LOG_MAX_LEVEL
+	phases ppl
+	default 6
+
+config LOG_MAX_LEVEL
+	phases spl tpl vpl
+	default 3
+
+config LOG_MAX_LEVEL
+	phases ppl spl tpl
+	range 0 9
 
 config LOG_DEFAULT_LEVEL
 	int "Default logging level to display"
@@ -468,103 +492,15 @@ config LOG_FILE
 	  'log_file' environment variable to the filename to use, or call
 	  log_file_set_fname() to set it programmatically.
 
-config SPL_LOG
-	bool "Enable logging support in SPL"
-	depends on LOG && SPL
-	help
-	  This enables support for logging of status and debug messages. These
-	  can be displayed on the console, recorded in a memory buffer, or
-	  discarded if not needed. Logging supports various categories and
-	  levels of severity.
-
 if SPL_LOG
 
-config SPL_LOG_MAX_LEVEL
-	int "Maximum log level to record in SPL"
-	depends on SPL_LOG
-	default 3
-	range 0 9
-	help
-	  This selects the maximum log level that will be recorded. Any value
-	  higher than this will be ignored. If possible log statements below
-	  this level will be discarded at build time. Levels:
-
-	    0 - emergency
-	    1 - alert
-	    2 - critical
-	    3 - error
-	    4 - warning
-	    5 - note
-	    6 - info
-	    7 - debug
-	    8 - debug content
-	    9 - debug hardware I/O
-
 endif
-
-config TPL_LOG
-	bool "Enable logging support in TPL"
-	depends on LOG && TPL
-	help
-	  This enables support for logging of status and debug messages. These
-	  can be displayed on the console, recorded in a memory buffer, or
-	  discarded if not needed. Logging supports various categories and
-	  levels of severity.
 
 if TPL_LOG
 
-config TPL_LOG_MAX_LEVEL
-	int "Maximum log level to record in TPL"
-	depends on TPL_LOG
-	default 3
-	range 0 9
-	help
-	  This selects the maximum log level that will be recorded. Any value
-	  higher than this will be ignored. If possible log statements below
-	  this level will be discarded at build time. Levels:
-
-	    0 - emergency
-	    1 - alert
-	    2 - critical
-	    3 - error
-	    4 - warning
-	    5 - note
-	    6 - info
-	    7 - debug
-	    8 - debug content
-	    9 - debug hardware I/O
-
 endif
 
-config VPL_LOG
-	bool "Enable logging support in VPL"
-	depends on LOG && VPL
-	help
-	  This enables support for logging of status and debug messages. These
-	  can be displayed on the console, recorded in a memory buffer, or
-	  discarded if not needed. Logging supports various categories and
-	  levels of severity.
-
 if VPL_LOG
-
-config VPL_LOG_MAX_LEVEL
-	int "Maximum log level to record in VPL"
-	default 3
-	help
-	  This selects the maximum log level that will be recorded. Any value
-	  higher than this will be ignored. If possible log statements below
-	  this level will be discarded at build time. Levels:
-
-	    0 - emergency
-	    1 - alert
-	    2 - critical
-	    3 - error
-	    4 - warning
-	    5 - note
-	    6 - info
-	    7 - debug
-	    8 - debug content
-	    9 - debug hardware I/O
 
 endif
 
@@ -742,11 +678,21 @@ config BOARD_EARLY_INIT_R
 
 config BOARD_INIT
 	bool "Call board-specific init board_init() during init-calls"
-	depends on !COMPILE_TEST
-	default y if ARM || RISCV || SANDBOX
+	phases ppl spl tpl vpl
 	help
 	  Some boards need an board_init() function called during the initcall
 	  phase of startup.
+
+	  In SPL, TPL and VPL this calls spl_board_init() from board_init_r()
+	  instead. The board must provide this function.
+
+config BOARD_INIT
+	phases ppl
+	depends on !COMPILE_TEST
+
+config BOARD_INIT
+	phases ppl
+	default y if ARM || RISCV || SANDBOX
 
 config BOARD_POSTCLK_INIT
 	bool "Call board_postclk_init"
@@ -1111,7 +1057,7 @@ menu "Blob list"
 
 config BLOBLIST
 	bool "Support for a bloblist"
-	select CRC32
+	phases ppl spl tpl vpl
 	help
 	  This enables support for a bloblist in U-Boot, which can be passed
 	  from TPL to SPL to U-Boot proper (and potentially to Linux). The
@@ -1119,32 +1065,37 @@ config BLOBLIST
 	  so that different U-Boot components can store data which can survive
 	  through to the next phase of the boot.
 
-config SPL_BLOBLIST
-	bool "Support for a bloblist in SPL"
-	depends on BLOBLIST && SPL_LIBGENERIC_SUPPORT && SPL_LIBCOMMON_SUPPORT
-	select SPL_CRC32
-	default y if SPL
-	help
-	  This enables a bloblist in SPL. If this is the first part of U-Boot
-	  to run, then the bloblist is set up in SPL and passed to U-Boot
-	  proper. If TPL also has a bloblist, then SPL uses the one from there.
+	  In SPL, if this is the first phase of U-Boot to run, the bloblist is
+	  set up there and passed to U-Boot proper; if TPL also has a bloblist,
+	  SPL uses that one. In TPL and VPL the bloblist is set up and passed to
+	  the following phases.
 
-config TPL_BLOBLIST
-	bool "Support for a bloblist in TPL"
-	depends on BLOBLIST && TPL_LIBGENERIC_SUPPORT && TPL_LIBCOMMON_SUPPORT
-	select TPL_CRC32
-	default y if TPL
-	help
-	  This enables a bloblist in TPL. The bloblist is set up in TPL and
-	  passed to SPL and U-Boot proper.
+config BLOBLIST
+	phases spl tpl vpl
+	depends on PPL_BLOBLIST
 
-config VPL_BLOBLIST
-	bool "Support for a bloblist in VPL"
-	depends on BLOBLIST && VPL_LIBGENERIC_SUPPORT && VPL_LIBCOMMON_SUPPORT
-	default y if VPL
-	help
-	  This enables a bloblist in VPL. The bloblist is set up in VPL and
-	  passed to SPL and U-Boot proper.
+config BLOBLIST
+	phases spl
+	depends on SPL_LIBGENERIC_SUPPORT
+	depends on SPL_LIBCOMMON_SUPPORT
+
+config BLOBLIST
+	phases tpl
+	depends on TPL_LIBGENERIC_SUPPORT
+	depends on TPL_LIBCOMMON_SUPPORT
+
+config BLOBLIST
+	phases vpl
+	depends on VPL_LIBGENERIC_SUPPORT
+	depends on VPL_LIBCOMMON_SUPPORT
+
+config BLOBLIST
+	phases spl tpl vpl
+	default y
+
+config BLOBLIST
+	phases ppl spl tpl
+	select CRC32
 
 if BLOBLIST
 
@@ -1359,26 +1310,21 @@ source "common/spl/Kconfig"
 
 config IMAGE_SIGN_INFO
 	bool
-	imply SHA1
-	select SHA256
+	phases ppl spl vpl
 	help
 	  Enable image_sign_info helper functions.
 
+config IMAGE_SIGN_INFO
+	phases ppl
+	imply SHA1
+	select SHA256
+
+config IMAGE_SIGN_INFO
+	phases spl vpl
+	imply PPL_SHA1
+	select PPL_SHA256
+
 if IMAGE_SIGN_INFO
-
-config SPL_IMAGE_SIGN_INFO
-	bool
-	imply SHA1
-	select SHA256
-	help
-	  Enable image_sign_info helper functions in SPL.
-
-config VPL_IMAGE_SIGN_INFO
-	bool
-	imply SHA1
-	select SHA256
-	help
-	  Enable image_sign_info helper functions in SPL.
 
 endif
 

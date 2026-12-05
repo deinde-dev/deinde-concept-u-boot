@@ -1,6 +1,7 @@
 if ARCH_ZYNQ
 
-config SPL_FS_FAT
+config FS_FAT
+	phases spl
 	default y
 
 config SPL_LIBCOMMON_SUPPORT

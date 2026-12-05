@@ -24,7 +24,8 @@ config CUSTOM_SYS_INIT_SP_ADDR
 
 # SPL
 
-config SPL_OF_LIBFDT_ASSUME_MASK
+config OF_LIBFDT_ASSUME_MASK
+	phases spl
 	default 0x0
 
 # SPI Flash
