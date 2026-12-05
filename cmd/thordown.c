@@ -29,8 +29,10 @@ int do_thor_down(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	devstring = argv[3];
 
 	ret = dfu_init_env_entities(interface, devstring);
-	if (ret)
+	if (ret) {
+		ret = CMD_RET_FAILURE;
 		goto done;
+	}
 
 	controller_index = simple_strtoul(argv[1], NULL, 0);
 	ret = udc_device_get_by_index(controller_index, &udc);
