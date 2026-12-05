@@ -3511,6 +3511,7 @@ config MTDPARTS_DEFAULT
 
 config CMD_ZFS
 	bool "zfs - Access of ZFS filesystem"
+	select GETOPT
 	help
 	  This provides commands to accessing a ZFS filesystem, commonly used
 	  on Solaris systems. Two sub-commands are provided:

@@ -12,6 +12,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <image.h>
 #include <linux/ctype.h>
 #include <asm/byteorder.h>
@@ -31,9 +32,10 @@
 #define DOS_FS_TYPE_OFFSET	0x36
 #define DOS_FS32_TYPE_OFFSET	0x52
 
-static int do_zfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_zfs_load(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *filename = NULL;
 	int dev;
 	int part;
@@ -72,7 +74,7 @@ static int do_zfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
 		break;
 
 	default:
-		return cmd_usage(cmdtp);
+		return CMD_RET_USAGE;
 	}
 
 	if (!filename) {
@@ -128,9 +130,10 @@ int zfs_print(const char *entry, const struct zfs_dirhook_info *data)
 	return 0; /* 0 continue, 1 stop */
 }
 
-static int do_zfs_ls(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_zfs_ls(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *filename = "/";
 	int part;
 	struct blk_desc *dev_desc;
@@ -138,7 +141,7 @@ static int do_zfs_ls(struct cmd_tbl *cmdtp, int flag, int argc,
 	struct device_s vdev;
 
 	if (argc < 2)
-		return cmd_usage(cmdtp);
+		return CMD_RET_USAGE;
 
 	if (argc == 4)
 		filename = argv[3];
@@ -156,13 +159,13 @@ static int do_zfs_ls(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(zfsls, 4, 1, do_zfs_ls,
-		   "list files in a directory (default /)",
-		   "<interface> <dev[:part]> [directory]\n"
-		   "	  - list files from 'dev' on 'interface' in a '/DATASET/@/$dir/'");
+U_BOOT_CMD_NOOPTS(zfsls, 4, 1, do_zfs_ls,
+		  "list files in a directory (default /)",
+		  "<interface> <dev[:part]> [directory]\n"
+		  "	  - list files from 'dev' on 'interface' in a '/DATASET/@/$dir/'");
 
-U_BOOT_CMD(zfsload, 6, 0, do_zfs_load,
-		   "load binary file from a ZFS filesystem",
-		   "<interface> <dev[:part]> [addr] [filename] [bytes]\n"
-		   "	  - load binary file '/DATASET/@/$dir/$file' from 'dev' on 'interface'\n"
-		   "		 to address 'addr' from ZFS filesystem");
+U_BOOT_CMD_NOOPTS(zfsload, 6, 0, do_zfs_load,
+		  "load binary file from a ZFS filesystem",
+		  "<interface> <dev[:part]> [addr] [filename] [bytes]\n"
+		  "	  - load binary file '/DATASET/@/$dir/$file' from 'dev' on 'interface'\n"
+		  "		 to address 'addr' from ZFS filesystem");

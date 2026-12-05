@@ -231,6 +231,15 @@ static int cmd_test_zfsls_nodev(struct unit_test_state *uts)
 	ut_assert_nextline("** No device specified **");
 	ut_assert_console_end();
 
+	/*
+	 * A dash asks for $bootdevice as well, and reaches the same place.
+	 * The command takes no options, yet the dash is not read as one:
+	 * option parsing stops at the interface name in front of it
+	 */
+	ut_asserteq(1, run_command("zfsls mmc -", 0));
+	ut_assert_nextline("** No device specified **");
+	ut_assert_console_end();
+
 	ut_assertok(env_set("bootdevice", prev));
 	free(prev);
 
@@ -248,6 +257,10 @@ static int cmd_test_zfsls_usage(struct unit_test_state *uts)
 
 	/* and one argument more than the command takes is refused */
 	ut_asserteq(1, run_command("zfsls mmc 0 /@/ extra", 0));
+	ut_assertok(check_zfsls_usage(uts));
+
+	/* the command has no options, so any of them is refused */
+	ut_asserteq(1, run_command("zfsls -x mmc 0", 0));
 	ut_assertok(check_zfsls_usage(uts));
 
 	return 0;
@@ -356,6 +369,10 @@ static int cmd_test_zfsload_usage(struct unit_test_state *uts)
 
 	/* and one argument more than the command takes is refused */
 	ut_asserteq(1, run_command("zfsload mmc 0 1000 /@/x 10 extra", 0));
+	ut_assertok(check_zfsload_usage(uts));
+
+	/* the command has no options, so any of them is refused */
+	ut_asserteq(1, run_command("zfsload -x mmc 0", 0));
 	ut_assertok(check_zfsload_usage(uts));
 
 	return 0;
