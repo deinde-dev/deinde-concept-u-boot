@@ -28,9 +28,9 @@ static int do_efi_get_env(struct getopt_state *gs)
 
 	ret = efi_init_obj_list();
 	if (ret != EFI_SUCCESS) {
-		printf("Error: Cannot initialize UEFI sub-system, r = %lu\n",
-		       ret & ~EFI_ERROR_MASK);
-		return CMD_RET_FAILURE;
+		return cmd_fail(0,
+				"Error: Cannot initialize UEFI sub-system, r = %lu\n",
+				ret & ~EFI_ERROR_MASK);
 	}
 
 	while ((opt = getopt(gs, "+s")) > 0) {
@@ -49,10 +49,8 @@ static int do_efi_get_env(struct getopt_state *gs)
 
 	len = utf8_utf16_strnlen(argv[0], strlen(argv[0]));
 	var_name = malloc((len + 1) * 2);
-	if (!var_name) {
-		printf("## Out of memory\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!var_name)
+		return cmd_fail(0, "## Out of memory\n");
 	p = var_name;
 	utf8_utf16_strncpy(&p, argv[0], len + 1);
 
@@ -66,8 +64,7 @@ static int do_efi_get_env(struct getopt_state *gs)
 	if (ret == EFI_BUFFER_TOO_SMALL) {
 		data = malloc(size);
 		if (!data) {
-			printf("## Out of memory\n");
-			ret = CMD_RET_FAILURE;
+			ret = cmd_fail(0, "## Out of memory\n");
 			goto out;
 		}
 		ret = efi_get_variable_int(var_name, &guid, &attributes,
@@ -75,15 +72,13 @@ static int do_efi_get_env(struct getopt_state *gs)
 	}
 
 	if (ret == EFI_NOT_FOUND) {
-		printf("Error: \"%ls\" not defined\n", var_name);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Error: \"%ls\" not defined\n", var_name);
 		goto out;
 	}
 
 	if (ret != EFI_SUCCESS) {
-		printf("Error: Cannot read variable, r = %lu\n",
-		       ret & ~EFI_ERROR_MASK);
-		ret = CMD_RET_FAILURE;
+		ret = cmd_fail(0, "Error: Cannot read variable, r = %lu\n",
+			       ret & ~EFI_ERROR_MASK);
 		goto out;
 	}
 
@@ -93,8 +88,7 @@ static int do_efi_get_env(struct getopt_state *gs)
 		len = utf16_utf8_strnlen((u16 *)data, size / 2);
 		strdata = malloc(len + 1);
 		if (!strdata) {
-			printf("## Out of memory\n");
-			ret = CMD_RET_FAILURE;
+			ret = cmd_fail(0, "## Out of memory\n");
 			goto out;
 		}
 		p = strdata;
@@ -103,8 +97,7 @@ static int do_efi_get_env(struct getopt_state *gs)
 		len = size * 2;
 		strdata = malloc(len + 1);
 		if (!strdata) {
-			printf("## Out of memory\n");
-			ret = CMD_RET_FAILURE;
+			ret = cmd_fail(0, "## Out of memory\n");
 			goto out;
 		}
 		bin2hex(strdata, data, size);
