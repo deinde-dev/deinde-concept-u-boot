@@ -533,6 +533,39 @@ config SYS_NONCACHED_MEMORY
 	  Size of non-cached memory area. This area of memory will be typically
 	  located right below the malloc() area and mapped uncached in the MMU.
 
+config SYS_ICACHE_OFF
+	bool "Do not enable icache"
+	phases ppl spl
+	depends on ARC || ARM || RISCV || XTENSA
+	help
+	  Do not enable the instruction cache in this phase, so that the phase
+	  runs with the instruction cache turned off.
+
+config SYS_ICACHE_OFF
+	phases spl
+	default PPL_SYS_ICACHE_OFF
+
+config SYS_DCACHE_OFF
+	bool "Do not enable dcache"
+	phases ppl spl tpl
+	depends on ARC || ARM || RISCV || XTENSA
+	help
+	  Do not enable the data cache in this phase, so that the phase runs
+	  with the data cache turned off.
+
+	  In TPL this is needed where TPL runs from memory which the memory
+	  map does not describe as normal memory, such as an SRAM in the
+	  middle of the device region, since the MMU cannot be turned on
+	  there.
+
+config SYS_DCACHE_OFF
+	phases spl tpl
+	default PPL_SYS_DCACHE_OFF
+
+config SYS_DCACHE_OFF
+	phases tpl
+	depends on ARM
+
 source "arch/arc/Kconfig"
 source "arch/arm/Kconfig"
 source "arch/m68k/Kconfig"
