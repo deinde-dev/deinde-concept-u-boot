@@ -920,13 +920,28 @@ config BOOTMETH_VBE_REQUEST
 
 config BOOTMETH_VBE_SIMPLE
 	bool "Bootdev support for VBE 'simple' method"
-	default y
-	imply SPL_CRC8 if SPL
-	imply VPL_CRC8 if VPL
+	phases ppl spl vpl
 	help
 	  Enables support for VBE 'simple' boot. This allows updating a single
 	  firmware image in boot media such as MMC. It does not support any sort
 	  of rollback, recovery or A/B boot.
+
+config BOOTMETH_VBE_SIMPLE
+	phases ppl vpl
+	default y
+
+config BOOTMETH_VBE_SIMPLE
+	phases spl
+	default y if VPL
+
+config BOOTMETH_VBE_SIMPLE
+	phases ppl
+	imply SPL_CRC8 if SPL
+	imply VPL_CRC8 if VPL
+
+config BOOTMETH_VBE_SIMPLE
+	phases spl vpl
+	depends on PPL_BOOTMETH_VBE_SIMPLE
 
 config BOOTMETH_VBE_ABREC
 	bool "Bootdev support for VBE 'a/b/recovery' method"
@@ -970,24 +985,6 @@ config BOOTMETH_VBE_SIMPLE_OS
 	  fixing up the device tree with the required VBE information, ready
 	  for booting into the OS. This option is only enabled for U-Boot
 	  proper, since it is the phase where device tree fixups happen.
-
-config SPL_BOOTMETH_VBE_SIMPLE
-	bool "Bootdev support for VBE 'simple' method (SPL)"
-	depends on SPL
-	default y if VPL
-	help
-	  Enables support for VBE 'simple' boot. This allows updating a single
-	  firmware image in boot media such as MMC. It does not support any sort
-	  of rollback, recovery or A/B boot.
-
-config VPL_BOOTMETH_VBE_SIMPLE
-	bool "Bootdev support for VBE 'simple' method (VPL)"
-	depends on VPL
-	default y
-	help
-	  Enables support for VBE 'simple' boot. This allows updating a single
-	  firmware image in boot media such as MMC. It does not support any sort
-	  of rollback, recovery or A/B boot.
 
 config SPL_BOOTMETH_VBE_SIMPLE_FW
 	bool "Bootdev support for VBE 'simple' method firmware phase (SPL)"
