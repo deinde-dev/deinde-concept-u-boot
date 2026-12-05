@@ -84,6 +84,7 @@ config TPL_STACK
 	default 0xff0e4000
 
 config TPL_SYS_MALLOC_F_LEN
+	depends on TPL
 	default 0x200
 
 config DEBUG_UART_CHANNEL

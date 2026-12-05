@@ -15,9 +15,11 @@ config SYS_MALLOC_F_LEN
 	default 0x20000
 
 config SPL_SYS_MALLOC_F
+	depends on SPL
 	default y
 
 config SPL_SYS_MALLOC_F_LEN
+	depends on SPL
 	default 0x2000
 
 config SYS_MALLOC_LEN

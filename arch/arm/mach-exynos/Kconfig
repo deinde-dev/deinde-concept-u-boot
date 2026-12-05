@@ -115,6 +115,7 @@ config EXYNOS5_DT
 	bool
 
 config SPL_GPIO
+	depends on SPL
 	default y
 
 config SPL_LIBCOMMON_SUPPORT

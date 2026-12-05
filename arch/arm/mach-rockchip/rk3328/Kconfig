@@ -31,6 +31,7 @@ config TPL_STACK
 	default 0xff098000
 
 config TPL_SYS_MALLOC_F_LEN
+	depends on TPL
 	default 0x800
 
 source "board/rockchip/evb_rk3328/Kconfig"

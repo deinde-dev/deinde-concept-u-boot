@@ -1,6 +1,7 @@
 if ARCH_TEGRA
 
 config SPL_GPIO
+	depends on SPL
 	default y
 
 config SPL_LIBCOMMON_SUPPORT
@@ -10,6 +11,7 @@ config SPL_LIBGENERIC_SUPPORT
 	default y
 
 config SPL_SERIAL
+	depends on SPL
 	default y
 
 config TEGRA_CLKRST

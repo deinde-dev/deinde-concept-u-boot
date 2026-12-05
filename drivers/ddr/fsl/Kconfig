@@ -299,9 +299,11 @@ config COMMON_INIT_DDR
 
 config SPL_COMMON_INIT_DDR
 	bool "Do not have a TLB entry to cover common DDR init with SPD in SPL"
+	depends on SPL
 
 config TPL_COMMON_INIT_DDR
 	bool "Do not have a TLB entry to cover common DDR init with SPD in TPL"
+	depends on TPL
 
 endif
 
