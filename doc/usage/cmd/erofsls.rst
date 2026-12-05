@@ -128,6 +128,8 @@ See also
   which holds no . and .. entries
 * :doc:`ext4ls<ext4ls>` for the same operation on an ext4 filesystem
 * :doc:`fatls<fatls>` for the same operation on a FAT filesystem
+* :doc:`zfsls<zfsls>` for listing another read-only filesystem, which the
+  generic filesystem layer cannot read
 * :doc:`cramfsls<cramfsls>` for listing another read-only compressed
   filesystem, held in memory rather than on a block device
 * :doc:`ls<ls>` for listing a directory on any supported filesystem

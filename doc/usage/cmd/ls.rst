@@ -114,6 +114,8 @@ See also
 * :doc:`erofsls<erofsls>` for listing an EROFS filesystem without mounting it
 * :doc:`cramfsls<cramfsls>` for listing a CRAMFS image held in memory,
   which has no block device to mount
+* :doc:`zfsls<zfsls>` for listing a ZFS pool, which this command cannot
+  read
 * :doc:`fstypes<fstypes>` for the filesystem types this command can read
 * :doc:`mount<mount>` for making a filesystem available to this command
 * :doc:`size<size>` for asking about one file rather than listing them all
