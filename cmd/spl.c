@@ -8,6 +8,7 @@
 #include <command.h>
 #include <cmd_spl.h>
 #include <env.h>
+#include <getopt.h>
 #include <image.h>
 #include <log.h>
 #include <mapmem.h>
@@ -129,27 +130,28 @@ static struct cmd_tbl cmd_spl_sub[] = {
 	U_BOOT_CMD_MKENT(export, 0, 1, (void *)SPL_EXPORT, "", ""),
 };
 
-static int do_spl(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_spl(struct getopt_state *gs)
 {
 	const struct cmd_tbl *c;
 
-	if (argc < 2) /* no subcommand */
+	if (gs->argc < 2) /* no subcommand */
 		return CMD_RET_USAGE;
 
-	c = find_cmd_tbl(argv[1], &cmd_spl_sub[0], ARRAY_SIZE(cmd_spl_sub));
+	c = find_cmd_tbl(gs->argv[1], &cmd_spl_sub[0],
+			 ARRAY_SIZE(cmd_spl_sub));
 	if (!c)
 		return CMD_RET_USAGE;
 
 	switch ((long)c->cmd) {
 	case SPL_EXPORT:
-		return spl_export(argc - 1, argv + 1);
+		return spl_export(gs->argc - 1, gs->argv + 1);
 	default:
 		/* unrecognized command */
 		return CMD_RET_USAGE;
 	}
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	spl, 6 , 1, do_spl, "SPL configuration",
 	"export fdt [kernel_addr] [initrd_addr] [fdt_addr]\n"
 	"\tkernel_addr\taddress where a kernel image is stored.\n"
