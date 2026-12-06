@@ -13,6 +13,7 @@
 #include <blk.h>
 #include <dm.h>
 #include <command.h>
+#include <getopt.h>
 #include <part.h>
 #include <sata.h>
 #include <dm/device-internal.h>
@@ -78,9 +79,10 @@ int sata_probe(int devnum)
 #endif
 }
 
-static int do_sata(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_sata(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int rc = 0;
 
 	if (argc >= 2) {
@@ -120,7 +122,7 @@ static int do_sata(struct cmd_tbl *cmdtp, int flag, int argc,
 	return blk_common_cmd(argc, argv, UCLASS_AHCI, &sata_curr_device);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	sata, 5, 1, do_sata,
 	"SATA sub system",
 	"init - init SATA sub system\n"
