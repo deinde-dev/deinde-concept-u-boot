@@ -1,7 +1,8 @@
 # For U-Boot Proper
 
 choice
-	prompt "Crypto libraries (U-Boot Proper)"
+	prompt "Crypto libraries"
+	phases ppl spl tpl vpl
 	default LEGACY_HASHING_AND_CRYPTO
 	help
 	  Select crypto libraries.
@@ -11,12 +12,18 @@ choice
 config LEGACY_HASHING_AND_CRYPTO
 	bool "legacy crypto libraries"
 	select LEGACY_HASHING
-	select LEGACY_CRYPTO
 
 config MBEDTLS_LIB
 	bool "MbedTLS libraries"
-	select MBEDTLS_LIB_X509
 endchoice
+
+config LEGACY_HASHING_AND_CRYPTO
+	phases ppl spl tpl
+	select LEGACY_CRYPTO
+
+config MBEDTLS_LIB
+	phases ppl spl
+	select MBEDTLS_LIB_X509
 
 if LEGACY_HASHING_AND_CRYPTO || MBEDTLS_LIB_HASHING_ALT
 
@@ -364,74 +371,3 @@ config MBEDTLS_LIB_TLS
 	  in wget
 
 endif # MBEDTLS_LIB
-
-# For SPL
-
-if SPL
-
-choice
-	prompt "Crypto libraries (SPL)"
-	default SPL_LEGACY_HASHING_AND_CRYPTO
-	help
-	  Select crypto libraries in SPL.
-	  SPL_LEGACY_HASHING_AND_CRYPTO for legacy crypto libraries,
-	  SPL_MBEDTLS_LIB for MbedTLS libraries.
-
-config SPL_LEGACY_HASHING_AND_CRYPTO
-	bool "legacy crypto libraries"
-	select SPL_LEGACY_HASHING
-	select SPL_LEGACY_CRYPTO
-
-config SPL_MBEDTLS_LIB
-	bool "MbedTLS libraries"
-	select SPL_MBEDTLS_LIB_X509
-endchoice
-
-endif # SPL
-
-# For TPL
-
-if TPL
-
-choice
-	prompt "Crypto libraries (TPL)"
-	default TPL_LEGACY_HASHING_AND_CRYPTO
-	help
-	  Select crypto libraries in TPL.
-	  TPL_LEGACY_HASHING_AND_CRYPTO for legacy crypto libraries,
-	  TPL_MBEDTLS_LIB for MbedTLS libraries.
-
-config TPL_LEGACY_HASHING_AND_CRYPTO
-	bool "legacy crypto libraries"
-	select TPL_LEGACY_HASHING
-	select TPL_LEGACY_CRYPTO
-
-config TPL_MBEDTLS_LIB
-	bool "MbedTLS libraries"
-
-endchoice
-
-endif # TPL
-
-# For VPL
-
-if VPL
-
-choice
-	prompt "Crypto libraries (VPL)"
-	default VPL_LEGACY_HASHING_AND_CRYPTO
-	help
-	  Select crypto libraries in VPL.
-	  VPL_LEGACY_HASHING_AND_CRYPTO for legacy crypto libraries,
-	  VPL_MBEDTLS_LIB for MbedTLS libraries.
-
-config VPL_LEGACY_HASHING_AND_CRYPTO
-	bool "legacy crypto libraries"
-	select VPL_LEGACY_HASHING
-
-config VPL_MBEDTLS_LIB
-	bool "MbedTLS libraries"
-
-endchoice
-
-endif # VPL

@@ -340,12 +340,13 @@ endchoice
 
 choice
 	prompt "Location of uncompressed DTBs"
+	phases ppl spl
 	depends on (MULTI_DTB_FIT_GZIP || MULTI_DTB_FIT_LZO)
-	default MULTI_DTB_FIT_DYN_ALLOC if SYS_MALLOC_F
+	default MULTI_DTB_FIT_DYN_ALLOC if PPL_SYS_MALLOC_F
 
 config MULTI_DTB_FIT_DYN_ALLOC
 	bool "Dynamically allocate the memory"
-	depends on SYS_MALLOC_F
+	depends on PPL_SYS_MALLOC_F
 
 config MULTI_DTB_FIT_USER_DEFINED_AREA
 	bool "User-defined location"
@@ -429,19 +430,6 @@ config SPL_MULTI_DTB_FIT_NO_COMPRESSION
 	help
 	  Do not compress the FIT image containing the DTBs available for the SPL.
 	  Use this options only if LZO is not available and the DTBs are very small.
-endchoice
-
-choice
-	prompt "Location of uncompressed DTBs"
-	depends on (SPL_MULTI_DTB_FIT_GZIP || SPL_MULTI_DTB_FIT_LZO)
-	default SPL_MULTI_DTB_FIT_DYN_ALLOC if SYS_MALLOC_F
-
-config SPL_MULTI_DTB_FIT_DYN_ALLOC
-	bool "Dynamically allocate the memory"
-	depends on SYS_MALLOC_F
-
-config SPL_MULTI_DTB_FIT_USER_DEFINED_AREA
-	bool "User-defined location"
 endchoice
 
 config OF_SPL_REMOVE_PROPS
