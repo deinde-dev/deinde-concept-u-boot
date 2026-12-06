@@ -156,5 +156,5 @@ U_BOOT_CMD(
 	"\t\t\tkernel is loaded as part of the boot process, but it is not started.\n"
 	"\tinitrd_addr\taddress of initial ramdisk\n"
 	"\t\t\tcan be set to \"-\" if fdt_addr without initrd_addr is used.\n"
-	"\tfdt_addr\tthe address of the device tree.\n"
+	"\tfdt_addr\tthe address of the device tree."
 	);
