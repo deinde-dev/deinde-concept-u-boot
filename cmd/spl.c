@@ -102,6 +102,10 @@ static int spl_export(int argc, char *const argv[])
 	switch ((long)c->cmd) {
 #ifdef CONFIG_OF_LIBFDT
 	case SPL_EXPORT_FDT:
+		if (!images.ft_addr) {
+			printf("No devicetree to export\n");
+			return CMD_RET_FAILURE;
+		}
 		printf("Argument image is now in RAM: 0x%p\n",
 		       (void *)images.ft_addr);
 		env_set_addr("fdtargsaddr", images.ft_addr);
