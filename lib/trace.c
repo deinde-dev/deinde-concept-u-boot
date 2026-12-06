@@ -342,6 +342,13 @@ void notrace trace_set_enabled(int enabled)
 
 static int get_func_count(void)
 {
+	/*
+	 * A library build has no monitor length by design, so tracing cannot
+	 * work and there is no board to tell the user about
+	 */
+	if (gd_ulib())
+		return -ENOTSUPP;
+
 	/* Detect no support for mon_len since this means tracing cannot work */
 	if (IS_ENABLED(CONFIG_SANDBOX) && !gd->mon_len) {
 		puts("Tracing is not supported on this board\n");
