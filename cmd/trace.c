@@ -5,6 +5,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <trace.h>
 #include <vsprintf.h>
@@ -76,26 +77,28 @@ static int create_call_list(int argc, char *const argv[])
 	return 0;
 }
 
-int do_trace(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_trace(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *cmd = argc < 2 ? NULL : argv[1];
 
 	if (!cmd)
-		return cmd_usage(cmdtp);
+		return CMD_RET_USAGE;
 	switch (*cmd) {
 	case 'p':
 		trace_set_enabled(0);
 		break;
 	case 'c':
 		if (create_call_list(argc, argv))
-			return cmd_usage(cmdtp);
+			return CMD_RET_USAGE;
 		break;
 	case 'r':
 		trace_set_enabled(1);
 		break;
 	case 'f':
 		if (create_func_list(argc, argv))
-			return cmd_usage(cmdtp);
+			return CMD_RET_USAGE;
 		break;
 	case 's':
 		trace_print_stats();
@@ -111,7 +114,7 @@ int do_trace(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	trace,	4,	1,	do_trace,
 	"trace utility commands",
 	"stats                        - display tracing statistics\n"

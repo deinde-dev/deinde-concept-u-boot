@@ -247,6 +247,15 @@ static int cmd_test_trace_usage(struct unit_test_state *uts)
 	ut_assert_skip_to_linen("trace calls ");
 	ut_assert_console_end();
 
+	/*
+	 * An option is refused by the command framework, which shows the same
+	 * message, so this holds whether CMD_ARG_CHECK is enabled or not
+	 */
+	ut_asserteq(1, run_command("trace -x", 0));
+	ut_assert_nextline("trace - trace utility commands");
+	ut_assert_skip_to_linen("trace calls ");
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_trace_usage, UTF_CONSOLE);
