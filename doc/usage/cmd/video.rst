@@ -144,3 +144,5 @@ See also
   display
 * :doc:`mouse<mouse>` for the pointer position, which is measured against the
   size of the display
+* :doc:`read_edid<read_edid>` for what the attached monitor says about itself,
+  including the video modes it accepts

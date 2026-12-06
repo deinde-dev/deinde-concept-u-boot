@@ -326,3 +326,5 @@ See also
   rather than by register
 * :doc:`tlv_eeprom<tlv_eeprom>` for a board-information EEPROM on the bus,
   with its ONIE TlvInfo fields decoded rather than shown as bytes
+* :doc:`read_edid<read_edid>` for the EDID of a display which has a driver of
+  its own, read through that driver rather than over I2C
