@@ -57,13 +57,13 @@ int sata_probe(int devnum)
 
 	rc = uclass_get_device(UCLASS_AHCI, devnum, &dev);
 	if (rc)
-		rc = uclass_find_first_device(UCLASS_AHCI, &dev);
-	if (rc) {
-		printf("Cannot probe SATA device %d (err=%d)\n", devnum, rc);
+		rc = uclass_first_device_err(UCLASS_AHCI, &dev);
+	if (rc == -ENODEV) {
+		printf("No SATA device found!\n");
 		return CMD_RET_FAILURE;
 	}
-	if (!dev) {
-		printf("No SATA device found!\n");
+	if (rc) {
+		printf("Cannot probe SATA device %d (err=%d)\n", devnum, rc);
 		return CMD_RET_FAILURE;
 	}
 	rc = sata_scan(dev);
