@@ -244,6 +244,9 @@ obj-$(CONFIG_CMD_PMC) += pmc.o
 obj-$(CONFIG_CMD_POWEROFF) += poweroff.o
 obj-$(CONFIG_CMD_PWM) += pwm.o
 obj-$(CONFIG_CMD_READ) += rw.o
+ifdef CONFIG_SANDBOX_DISPLAY
+obj-$(CONFIG_CMD_READ_EDID) += read_edid.o
+endif
 ifdef CONFIG_REMOTEPROC_SANDBOX
 obj-$(CONFIG_CMD_REMOTEPROC) += rproc.o
 endif
