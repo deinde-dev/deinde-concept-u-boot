@@ -14,6 +14,7 @@ Synopsis
     trace stats
     trace pause
     trace resume
+    trace wipe
     trace funclist [<addr> <size>]
     trace calls [<addr> <size>]
 
@@ -21,14 +22,22 @@ Description
 -----------
 
 The *trace* command is used to control the U-Boot tracing system. It allows
-tracing to be paused and resumed, shows statistics for traces and provides a
-way to dump out the trace information.
+tracing to be paused, resumed and wiped, shows statistics for traces and
+provides a way to dump out the trace information.
+
+Only the first letter of the sub-command is examined, so *trace s* does the
+same as *trace stats*.
+
+The command is available where CONFIG_TRACE is enabled. Recording the calls
+themselves also needs the build to be instrumented, which is done by building
+with FTRACE=1; without it the counts below are all zero and *trace stats* says
+so.
 
 
 trace stats
 ~~~~~~~~~~~
 
-This display tracing statistics, as follows:
+This displays tracing statistics, as follows:
 
 function sites
     Functions are binned as a way of reducing the amount of space needed to
@@ -86,26 +95,42 @@ Resumes tracing, so that new function calls are added to the trace buffer if
 there is sufficient space.
 
 
+trace wipe
+~~~~~~~~~~
+
+Discards the records collected so far and starts again with an empty trace
+buffer, leaving tracing enabled or paused as it was. Setting the buffer up
+again produces the same line as it does on boot::
+
+    => trace wipe
+    trace: initialized, enabled
+
+
 trace funclist [<addr> <size>]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Dumps a list of functions into the provided buffer. The file uses a format
-specific to U-Boot: a header, following by the function offset and call count.
+specific to U-Boot: a header, followed by the function offset and call count.
 
 If the address and size are not given, these are obtained from
 :ref:`develop/trace:environment variables`. In any case the environment
 variables are updated after the command runs.
 
 The resulting data should be written out to the host, e.g. using Ethernet or
-a filesystem. There are no tools provided to read this sdata.
+a filesystem. There are no tools provided to read this data.
+
+Where the buffer is too small for the whole list, the command reports how many
+bytes are needed and writes as much as fits.
 
 
 trace calls [<addr> <size>]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Dumps a list of function calls into the provided buffer. The file uses a format
-specific to U-Boot: a header, following by the list of calls. The proftool
+specific to U-Boot: a header, followed by the list of calls. The proftool
 tool can be used to convert this information ready for further analysis.
+
+The address and size are handled as for *trace funclist*.
 
 
 Example
@@ -140,12 +165,11 @@ This shows that resuming the trace causes the buffer to overflow::
          22,190,112 max function calls
 
     trace buffer 6c000000 call records 6c20de78
-    => trace funcs 30000000 0x100000
+    => trace funclist 30000000 0x100000
     Function trace dumped to 30000000, size 0x1e70
 
-This shows collecting and writing out the result trace data:
+This shows collecting and writing out the result trace data::
 
-::
     => trace calls 20000000 0x10000000
     Call list dumped to 20000000, size 0xfdf21a0
     => save mmc 1:1 20000000 /trace ${profoffset}
@@ -163,6 +187,14 @@ From here you can use proftool to convert it:
     tools/proftool -m System.map -t trace -o asc.fg dump-ftrace
 
 
+Return value
+------------
+
+The return value $? is 0 (true) if the sub-command runs. It is 1 (false) if no
+sub-command is given, if the first letter matches none of them, or if 'trace
+wipe' cannot set the trace buffer up again.
+
+
 See also
 --------
 
@@ -174,6 +206,3 @@ See also
 * :doc:`backtrace<backtrace>` for the call stack at one moment, rather than a
   recording of every call
 * :doc:`/develop/trace` for the tracing system behind this command
-
-
-.. _`ACPI specification`: https://uefi.org/sites/default/files/resources/ACPI_6_3_final_Jan30.pdf
