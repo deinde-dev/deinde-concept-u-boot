@@ -145,6 +145,17 @@ long sandbox_i2c_rtc_get_set_base_time(struct udevice *dev, long base_time);
 int sandbox_usb_keyb_add_string(struct udevice *dev, const char *str);
 
 /**
+ * sandbox_display_set_detached() - unplug or plug in the emulated monitor
+ *
+ * With the monitor detached the emulator refuses to provide its EDID block,
+ * reporting -ENOTCONN as a real display does when nothing is connected.
+ *
+ * @dev: Display device to update
+ * @detached: true to unplug the monitor, false to plug it back in
+ */
+void sandbox_display_set_detached(struct udevice *dev, bool detached);
+
+/**
  * sandbox_osd_get_mem() - get the internal memory of a sandbox OSD
  *
  * @dev:	OSD device for which to access the internal memory for

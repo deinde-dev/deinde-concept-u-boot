@@ -54,6 +54,10 @@
 		compatible = "google,cros-ec-sandbox";
 	};
 
+	display: display {
+		compatible = "sandbox,display";
+	};
+
 	dsi_host: dsi_host {
 		compatible = "sandbox,dsi-host";
 		status = "okay";

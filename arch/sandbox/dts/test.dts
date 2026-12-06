@@ -340,6 +340,10 @@
 
 	};
 
+	display: display {
+		compatible = "sandbox,display";
+	};
+
 	dsi_host: dsi_host {
 		compatible = "sandbox,dsi-host";
 	};
