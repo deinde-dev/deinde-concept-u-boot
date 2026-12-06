@@ -159,4 +159,7 @@ See also
   to
 * :doc:`gpt<gpt>` for writing a partition table by hand rather than through
   fastboot flash
-* :doc:`../dfu` for updating firmware over USB using the DFU protocol instead
+* :doc:`dfu<dfu>` for updating firmware over USB using the DFU protocol
+  instead
+* :doc:`thordown<thordown>` for Tizen's protocol, which flashes several
+  images in one batch

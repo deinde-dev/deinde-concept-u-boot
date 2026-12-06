@@ -32,7 +32,8 @@ Today the supported DFU backends are:
 These DFU backends are also used by
 
 - the dfutftp (see README.dfutftp)
-- the thordown command (cmd/thordown.c and gadget/f_thor.c)
+- the :doc:`thordown<cmd/thordown>` command (cmd/thordown.c and
+  gadget/f_thor.c)
 
 The "virtual" backend is a generic DFU backend to support a board specific
 target (for example OTP), only based on the weak functions:
@@ -90,6 +91,9 @@ dfu_hash_algo
 
 Commands
 --------
+
+See :doc:`cmd/dfu` for the command's own page, which lists its arguments and
+return value.
 
 dfu <USB_controller> [<interface> <dev>] list
     List the alternate device defined in *dfu_alt_info*.

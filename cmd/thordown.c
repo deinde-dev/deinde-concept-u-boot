@@ -13,8 +13,10 @@
 #include <usb.h>
 #include <linux/printk.h>
 
-int do_thor_down(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_thor_down(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *interface, *devstring;
 	int controller_index;
 	struct udevice *udc;
@@ -29,15 +31,17 @@ int do_thor_down(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	devstring = argv[3];
 
 	ret = dfu_init_env_entities(interface, devstring);
-	if (ret)
+	if (ret) {
+		ret = CMD_RET_FAILURE;
 		goto done;
+	}
 
 	controller_index = simple_strtoul(argv[1], NULL, 0);
 	ret = udc_device_get_by_index(controller_index, &udc);
 	if (ret) {
 		pr_err("USB init failed: %d\n", ret);
 		ret = CMD_RET_FAILURE;
-		goto exit;
+		goto done;
 	}
 
 	ret = g_dnl_register("usb_dnl_thor");
@@ -75,10 +79,10 @@ done:
 	return ret;
 }
 
-U_BOOT_CMD(thordown, CONFIG_SYS_MAXARGS, 1, do_thor_down,
-	   "TIZEN \"THOR\" downloader",
-	   "<USB_controller> <interface> <dev>\n"
-	   "  - device software upgrade via LTHOR TIZEN download\n"
-	   "    program via <USB_controller> on device <dev>,\n"
-	   "	attached to interface <interface>\n"
+U_BOOT_CMD_NOOPTS(thordown, CONFIG_SYS_MAXARGS, 1, do_thor_down,
+		  "TIZEN \"THOR\" downloader",
+		  "<USB_controller> <interface> <dev>\n"
+		  "  - device software upgrade via LTHOR TIZEN download\n"
+		  "    program via <USB_controller> on device <dev>,\n"
+		  "	attached to interface <interface>\n"
 );
