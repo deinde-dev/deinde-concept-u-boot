@@ -160,6 +160,8 @@ See also
   along with the enumeration of the bus it sits on
 * :doc:`scsi<scsi>` for the same set of sub-commands on a SCSI drive, along
   with the scan and erase which that interface provides
+* :doc:`sata<sata>` for the same set of sub-commands on a SATA drive, along
+  with the init and stop which that interface provides
 * :doc:`scsiboot<scsiboot>` for loading and starting an image held on a SCSI
   drive, which is the same command as diskboot with another interface
 * :doc:`usbboot<usbboot>` for the same on a USB storage device

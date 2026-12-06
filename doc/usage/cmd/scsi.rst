@@ -189,6 +189,8 @@ See also
 * :doc:`read<read>` for reading blocks from a partition rather than from the
   start of the drive
 * :doc:`write<write>` for writing blocks to a partition
+* :doc:`sata<sata>` for the same set of sub-commands on an AHCI controller
+  driven through the SATA uclass rather than the SCSI one
 * :doc:`ide<ide>` for the same set of sub-commands on an IDE drive, along with
   the reset which that interface provides
 * :doc:`nvme<nvme>` for the same set of sub-commands on an NVMe namespace,
