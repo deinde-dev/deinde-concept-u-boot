@@ -158,4 +158,6 @@ See also
 * :doc:`bmp<bmp>` for showing a BMP image once it has been loaded
 * :doc:`fpga<fpga>` for configuring an FPGA from a bitstream read in this way
 * :doc:`host<host>` for the sandbox form which reads from the host filesystem
+* :doc:`spl<spl>` for preparing a kernel and a device tree read this way, so
+  that an SPL can boot them
 * :doc:`ini<ini>` for importing settings from an INI file loaded this way

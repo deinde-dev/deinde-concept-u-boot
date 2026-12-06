@@ -449,6 +449,8 @@ See also
   adds to the device tree
 * :doc:`bootefi<bootefi>` for booting a UEFI binary which is not packed in a
   FIT image
+* :doc:`spl<spl>` for doing everything this command does except entering the
+  Operating System, so that an SPL can boot it later
 * :doc:`fastboot<fastboot>` for downloading an image from a host and booting
   it, which uses this command to start what it has downloaded
 * :doc:`abootimg<abootimg>` for finding the kernel, ramdisk and DT in an

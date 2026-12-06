@@ -408,3 +408,5 @@ See also
   image, so that its address can be set here
 * :doc:`kaslrseed<kaslrseed>` for replacing the random seed which
   *fdt chosen* adds to the working FDT
+* :doc:`spl<spl>` for exporting a device tree with the boot-time fix-ups in
+  it, which it leaves as the working FDT
