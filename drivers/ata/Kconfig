@@ -163,6 +163,19 @@ config SATA_SIL
 	  Enable this driver to support the SIL3131, SIL3132 and SIL3124
 	  SATA controllers.
 
+config SANDBOX_SATA
+	bool "Enable a SATA controller emulator for sandbox"
+	depends on SANDBOX
+	select AHCI
+	help
+	  Enable an emulated SATA controller with a single drive held in
+	  memory, so that sandbox can exercise the SATA subsystem and the
+	  sata command without any hardware.
+
+	  The drive is created by 'sata init' and lasts until the controller
+	  is removed again, so each probe starts with an empty drive. Its size
+	  comes from the sandbox,blocks devicetree property.
+
 config SYS_SATA_MAX_DEVICE
 	int "Maximum number of SATA devices"
 	depends on !AHCI || FSL_SATA || SATA_MV || LEGACY_API

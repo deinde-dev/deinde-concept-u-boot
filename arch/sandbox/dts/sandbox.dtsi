@@ -269,6 +269,10 @@
 		compatible = "sandbox,sandbox-rng";
 	};
 
+	sata {
+		compatible = "sandbox,sata";
+	};
+
 	scsi {
 		compatible = "sandbox,scsi";
 	};

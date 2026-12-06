@@ -1925,6 +1925,11 @@
 		};
 	};
 
+	sata {
+		compatible = "sandbox,sata";
+		sandbox,blocks = <0x1000>;
+	};
+
 	scsi {
 		compatible = "sandbox,scsi";
 		sandbox,filepath = "scsi.img";
