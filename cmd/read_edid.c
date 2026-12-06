@@ -17,16 +17,12 @@ static int do_read_edid(struct getopt_state *gs)
 
 	/* Get the first display device (UCLASS_DISPLAY) */
 	ret = uclass_first_device_err(UCLASS_DISPLAY, &dev);
-	if (ret) {
-		printf("Cannot get display device: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Cannot get display device: %d\n", ret);
 
 	ret = display_read_edid(dev, edid, EDID_EXT_SIZE);
-	if (ret < 0) {
-		printf("Cannot read edid: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "Cannot read edid: %d\n", ret);
 
 	edid_print_info((struct edid1_info *)edid);
 
