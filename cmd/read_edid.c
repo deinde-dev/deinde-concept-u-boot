@@ -7,8 +7,9 @@
 #include <dm.h>
 #include <display.h>
 #include <edid.h>
+#include <getopt.h>
 
-static int do_read_edid(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[])
+static int do_read_edid(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret;
@@ -32,7 +33,8 @@ static int do_read_edid(struct cmd_tbl *cmdtp, int flag, int argc, char * const 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(read_edid, 1, 0, do_read_edid,
+U_BOOT_CMD_NOOPTS(
+	read_edid, 1, 0, do_read_edid,
 	"Read and print EDID from display",
 	""
 );
