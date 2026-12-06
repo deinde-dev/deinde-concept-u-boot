@@ -88,14 +88,21 @@ static int do_sata(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		if (argc == 3)
 			devnum = (int)dectoul(argv[2], NULL);
-		if (!strcmp(argv[1], "stop"))
-			return sata_remove(devnum);
+		if (!strcmp(argv[1], "stop")) {
+			rc = sata_remove(devnum);
+			if (rc)
+				return rc;
+			sata_curr_device = -1;
+
+			return 0;
+		}
 
 		if (!strcmp(argv[1], "init")) {
 			if (sata_curr_device != -1) {
 				rc = sata_remove(devnum);
 				if (rc)
 					return rc;
+				sata_curr_device = -1;
 			}
 
 			return sata_probe(devnum);
