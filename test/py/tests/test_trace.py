@@ -306,6 +306,12 @@ def check_flamegraph(ubman, fname, proftool, map_fname, trace_fg):
 def test_trace(ubman):
     """Test we can build sandbox with trace, collect and process a trace"""
 
+    # CONFIG_TRACE provides the command and the buffer, but the calls are
+    # recorded only where the build is instrumented, which comes from the
+    # FTRACE=1 make option rather than from a CONFIG
+    if 'make U-Boot with FTRACE' in ubman.run_command('trace stats'):
+        pytest.skip('build has no function instrumentation')
+
     if not os.path.exists(TMPDIR):
         os.mkdir(TMPDIR)
     proftool = os.path.join(ubman.config.build_dir, 'tools', 'proftool')
