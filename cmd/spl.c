@@ -10,6 +10,7 @@
 #include <env.h>
 #include <image.h>
 #include <log.h>
+#include <mapmem.h>
 #include <linux/libfdt.h>
 
 static const char **subcmd_list[] = {
@@ -101,20 +102,23 @@ static int spl_export(int argc, char *const argv[])
 
 	switch ((long)c->cmd) {
 #ifdef CONFIG_OF_LIBFDT
-	case SPL_EXPORT_FDT:
+	case SPL_EXPORT_FDT: {
+		ulong addr;
+
 		if (!images.ft_addr) {
 			printf("No devicetree to export\n");
 			return CMD_RET_FAILURE;
 		}
-		printf("Argument image is now in RAM: 0x%p\n",
-		       (void *)images.ft_addr);
-		env_set_addr("fdtargsaddr", images.ft_addr);
+		addr = map_to_sysmem(images.ft_addr);
+		printf("Argument image is now in RAM: 0x%lx\n", addr);
+		env_set_hex("fdtargsaddr", addr);
 		env_set_hex("fdtargslen", fdt_totalsize(images.ft_addr));
 #ifdef CONFIG_CMD_SPL_WRITE_SIZE
 		if (fdt_totalsize(images.ft_addr) > CONFIG_CMD_SPL_WRITE_SIZE)
 			puts("WARN: FDT size > CMD_SPL_WRITE_SIZE\n");
 #endif
 		break;
+	}
 #endif
 	}
 
