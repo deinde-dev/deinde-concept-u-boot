@@ -82,39 +82,36 @@ static struct cmd_tbl cmd_spl_export_sub[] = {
 	U_BOOT_CMD_MKENT(fdt, 0, 1, (void *)SPL_EXPORT_FDT, "", ""),
 };
 
-static int spl_export(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int spl_export(int argc, char *const argv[])
 {
 	const struct cmd_tbl *c;
 
 	if (argc < 2) /* no subcommand */
-		return cmd_usage(cmdtp);
+		return CMD_RET_USAGE;
 
 	c = find_cmd_tbl(argv[1], &cmd_spl_export_sub[0],
 		ARRAY_SIZE(cmd_spl_export_sub));
-	if ((c) && ((long)c->cmd <= SPL_EXPORT_LAST)) {
-		argc -= 2;
-		argv += 2;
-		if (call_bootm(argc, argv, subcmd_list[(long)c->cmd]))
-			return -1;
-		switch ((long)c->cmd) {
+	if (!c || (long)c->cmd > SPL_EXPORT_LAST) /* unrecognized subcommand */
+		return CMD_RET_USAGE;
+
+	argc -= 2;
+	argv += 2;
+	if (call_bootm(argc, argv, subcmd_list[(long)c->cmd]))
+		return CMD_RET_FAILURE;
+
+	switch ((long)c->cmd) {
 #ifdef CONFIG_OF_LIBFDT
-		case SPL_EXPORT_FDT:
-			printf("Argument image is now in RAM: 0x%p\n",
-				(void *)images.ft_addr);
-			env_set_addr("fdtargsaddr", images.ft_addr);
-			env_set_hex("fdtargslen", fdt_totalsize(images.ft_addr));
+	case SPL_EXPORT_FDT:
+		printf("Argument image is now in RAM: 0x%p\n",
+		       (void *)images.ft_addr);
+		env_set_addr("fdtargsaddr", images.ft_addr);
+		env_set_hex("fdtargslen", fdt_totalsize(images.ft_addr));
 #ifdef CONFIG_CMD_SPL_WRITE_SIZE
-			if (fdt_totalsize(images.ft_addr) >
-			    CONFIG_CMD_SPL_WRITE_SIZE)
-				puts("WARN: FDT size > CMD_SPL_WRITE_SIZE\n");
+		if (fdt_totalsize(images.ft_addr) > CONFIG_CMD_SPL_WRITE_SIZE)
+			puts("WARN: FDT size > CMD_SPL_WRITE_SIZE\n");
 #endif
-			break;
+		break;
 #endif
-		}
-	} else {
-		/* Unrecognized command */
-		return cmd_usage(cmdtp);
 	}
 
 	return 0;
@@ -127,30 +124,21 @@ static struct cmd_tbl cmd_spl_sub[] = {
 static int do_spl(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
 	const struct cmd_tbl *c;
-	int cmd;
 
 	if (argc < 2) /* no subcommand */
-		return cmd_usage(cmdtp);
+		return CMD_RET_USAGE;
 
 	c = find_cmd_tbl(argv[1], &cmd_spl_sub[0], ARRAY_SIZE(cmd_spl_sub));
-	if (c) {
-		cmd = (long)c->cmd;
-		switch (cmd) {
-		case SPL_EXPORT:
-			argc--;
-			argv++;
-			if (spl_export(cmdtp, flag, argc, argv))
-				printf("Subcommand failed\n");
-			break;
-		default:
-			/* unrecognized command */
-			return cmd_usage(cmdtp);
-		}
-	} else {
-		/* Unrecognized command */
-		return cmd_usage(cmdtp);
+	if (!c)
+		return CMD_RET_USAGE;
+
+	switch ((long)c->cmd) {
+	case SPL_EXPORT:
+		return spl_export(argc - 1, argv + 1);
+	default:
+		/* unrecognized command */
+		return CMD_RET_USAGE;
 	}
-	return 0;
 }
 
 U_BOOT_CMD(
