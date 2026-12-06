@@ -325,6 +325,7 @@ void trace_print_stats(void)
 
 	/* Add in minimum depth since the trace did not start at top level */
 	printf("\n%15d maximum observed call depth\n",
+	       hdr->min_depth == INT_MAX ? 0 :
 	       hdr->max_depth - hdr->min_depth);
 	printf("%15d call depth limit\n", hdr->depth_limit);
 	print_grouped_ull(hdr->ftrace_too_deep_count, 10);
