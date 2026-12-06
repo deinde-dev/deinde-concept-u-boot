@@ -22,7 +22,7 @@ static int do_read_edid(struct cmd_tbl *cmdtp, int flag, int argc, char * const 
 	}
 
 	ret = display_read_edid(dev, edid, EDID_EXT_SIZE);
-	if (ret) {
+	if (ret < 0) {
 		printf("Cannot read edid: %d\n", ret);
 		return CMD_RET_FAILURE;
 	}
