@@ -338,3 +338,5 @@ See also
   this command cannot address
 * :doc:`ubi<ubi>` for named volumes on these chips, which hide the bad
   blocks this command exposes
+* :doc:`spl<spl>` for preparing the device tree which Falcon mode reads from
+  these chips

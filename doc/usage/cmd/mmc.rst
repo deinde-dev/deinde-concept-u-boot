@@ -418,3 +418,5 @@ See also
 * :doc:`part<part>` for the partitions on a device of any type
 * :doc:`mmcinfo<mmcinfo>` for the older name of 'mmc info', which shows the
   same report
+* :doc:`spl<spl>` for preparing the device tree which Falcon mode reads from
+  one of these devices

@@ -781,6 +781,7 @@ config CMD_SHIM
 config CMD_SPL
 	bool "spl export - Export boot information for Falcon boot"
 	depends on SPL
+	select GETOPT
 	help
 	  Falcon mode allows booting directly from SPL into an Operating
 	  System such as Linux, thus skipping U-Boot proper. See

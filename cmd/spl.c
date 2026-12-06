@@ -8,8 +8,10 @@
 #include <command.h>
 #include <cmd_spl.h>
 #include <env.h>
+#include <getopt.h>
 #include <image.h>
 #include <log.h>
+#include <mapmem.h>
 #include <linux/libfdt.h>
 
 static const char **subcmd_list[] = {
@@ -70,10 +72,8 @@ static int call_bootm(int argc, char *const argv[], const char *subcommand[])
 		i++;
 	}
 
-	if (ret) {
-		printf("ERROR prep subcommand failed!\n");
-		return -1;
-	}
+	if (ret)
+		return cmd_fail(ret, "ERROR prep subcommand failed!\n");
 
 	return 0;
 }
@@ -82,39 +82,41 @@ static struct cmd_tbl cmd_spl_export_sub[] = {
 	U_BOOT_CMD_MKENT(fdt, 0, 1, (void *)SPL_EXPORT_FDT, "", ""),
 };
 
-static int spl_export(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int spl_export(int argc, char *const argv[])
 {
 	const struct cmd_tbl *c;
 
 	if (argc < 2) /* no subcommand */
-		return cmd_usage(cmdtp);
+		return CMD_RET_USAGE;
 
 	c = find_cmd_tbl(argv[1], &cmd_spl_export_sub[0],
 		ARRAY_SIZE(cmd_spl_export_sub));
-	if ((c) && ((long)c->cmd <= SPL_EXPORT_LAST)) {
-		argc -= 2;
-		argv += 2;
-		if (call_bootm(argc, argv, subcmd_list[(long)c->cmd]))
-			return -1;
-		switch ((long)c->cmd) {
+	if (!c || (long)c->cmd > SPL_EXPORT_LAST) /* unrecognized subcommand */
+		return CMD_RET_USAGE;
+
+	argc -= 2;
+	argv += 2;
+	if (call_bootm(argc, argv, subcmd_list[(long)c->cmd]))
+		return CMD_RET_FAILURE;
+
+	switch ((long)c->cmd) {
 #ifdef CONFIG_OF_LIBFDT
-		case SPL_EXPORT_FDT:
-			printf("Argument image is now in RAM: 0x%p\n",
-				(void *)images.ft_addr);
-			env_set_addr("fdtargsaddr", images.ft_addr);
-			env_set_hex("fdtargslen", fdt_totalsize(images.ft_addr));
+	case SPL_EXPORT_FDT: {
+		ulong addr;
+
+		if (!images.ft_addr)
+			return cmd_fail(-ENOENT, "No devicetree to export\n");
+		addr = map_to_sysmem(images.ft_addr);
+		printf("Argument image is now in RAM: 0x%lx\n", addr);
+		env_set_hex("fdtargsaddr", addr);
+		env_set_hex("fdtargslen", fdt_totalsize(images.ft_addr));
 #ifdef CONFIG_CMD_SPL_WRITE_SIZE
-			if (fdt_totalsize(images.ft_addr) >
-			    CONFIG_CMD_SPL_WRITE_SIZE)
-				puts("WARN: FDT size > CMD_SPL_WRITE_SIZE\n");
+		if (fdt_totalsize(images.ft_addr) > CONFIG_CMD_SPL_WRITE_SIZE)
+			puts("WARN: FDT size > CMD_SPL_WRITE_SIZE\n");
 #endif
-			break;
+		break;
+	}
 #endif
-		}
-	} else {
-		/* Unrecognized command */
-		return cmd_usage(cmdtp);
 	}
 
 	return 0;
@@ -124,41 +126,33 @@ static struct cmd_tbl cmd_spl_sub[] = {
 	U_BOOT_CMD_MKENT(export, 0, 1, (void *)SPL_EXPORT, "", ""),
 };
 
-static int do_spl(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_spl(struct getopt_state *gs)
 {
 	const struct cmd_tbl *c;
-	int cmd;
 
-	if (argc < 2) /* no subcommand */
-		return cmd_usage(cmdtp);
+	if (gs->argc < 2) /* no subcommand */
+		return CMD_RET_USAGE;
 
-	c = find_cmd_tbl(argv[1], &cmd_spl_sub[0], ARRAY_SIZE(cmd_spl_sub));
-	if (c) {
-		cmd = (long)c->cmd;
-		switch (cmd) {
-		case SPL_EXPORT:
-			argc--;
-			argv++;
-			if (spl_export(cmdtp, flag, argc, argv))
-				printf("Subcommand failed\n");
-			break;
-		default:
-			/* unrecognized command */
-			return cmd_usage(cmdtp);
-		}
-	} else {
-		/* Unrecognized command */
-		return cmd_usage(cmdtp);
+	c = find_cmd_tbl(gs->argv[1], &cmd_spl_sub[0],
+			 ARRAY_SIZE(cmd_spl_sub));
+	if (!c)
+		return CMD_RET_USAGE;
+
+	switch ((long)c->cmd) {
+	case SPL_EXPORT:
+		return spl_export(gs->argc - 1, gs->argv + 1);
+	default:
+		/* unrecognized command */
+		return CMD_RET_USAGE;
 	}
-	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	spl, 6 , 1, do_spl, "SPL configuration",
 	"export fdt [kernel_addr] [initrd_addr] [fdt_addr]\n"
 	"\tkernel_addr\taddress where a kernel image is stored.\n"
 	"\t\t\tkernel is loaded as part of the boot process, but it is not started.\n"
 	"\tinitrd_addr\taddress of initial ramdisk\n"
 	"\t\t\tcan be set to \"-\" if fdt_addr without initrd_addr is used.\n"
-	"\tfdt_addr\tthe address of the device tree.\n"
+	"\tfdt_addr\tthe address of the device tree."
 	);

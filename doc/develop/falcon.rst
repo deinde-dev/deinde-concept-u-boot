@@ -122,6 +122,8 @@ falcon_image_file
 Using spl command
 -----------------
 
+See :doc:`/usage/cmd/spl` for the command's own documentation.
+
 spl - SPL configuration
 
 Usage::
