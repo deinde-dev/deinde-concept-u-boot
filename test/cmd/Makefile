@@ -251,6 +251,7 @@ ifdef CONFIG_SOUND_SANDBOX
 obj-$(CONFIG_CMD_SOUND) += sound.o
 endif
 obj-$(CONFIG_CMD_SPI) += sspi.o
+obj-$(CONFIG_CMD_SPL) += spl.o
 obj-$(CONFIG_CMD_SQUASHFS) += sqfsload.o sqfsls.o
 obj-$(CONFIG_CMD_TEMPERATURE) += temperature.o
 obj-$(CONFIG_CMD_TIMER) += timer.o
