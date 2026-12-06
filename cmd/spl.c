@@ -72,10 +72,8 @@ static int call_bootm(int argc, char *const argv[], const char *subcommand[])
 		i++;
 	}
 
-	if (ret) {
-		printf("ERROR prep subcommand failed!\n");
-		return -1;
-	}
+	if (ret)
+		return cmd_fail(ret, "ERROR prep subcommand failed!\n");
 
 	return 0;
 }
@@ -106,10 +104,8 @@ static int spl_export(int argc, char *const argv[])
 	case SPL_EXPORT_FDT: {
 		ulong addr;
 
-		if (!images.ft_addr) {
-			printf("No devicetree to export\n");
-			return CMD_RET_FAILURE;
-		}
+		if (!images.ft_addr)
+			return cmd_fail(-ENOENT, "No devicetree to export\n");
 		addr = map_to_sysmem(images.ft_addr);
 		printf("Argument image is now in RAM: 0x%lx\n", addr);
 		env_set_hex("fdtargsaddr", addr);
