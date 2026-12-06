@@ -33,15 +33,14 @@ int sata_remove(int devnum)
 	if (!rc && !dev)
 		rc = uclass_find_first_device(UCLASS_AHCI, &dev);
 	if (rc || !dev) {
-		printf("Cannot find SATA device %d (err=%d)\n", devnum, rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot find SATA device %d (err=%d)\n",
+				devnum, rc);
 	}
 
 	rc = device_remove(dev, DM_REMOVE_NORMAL);
 	if (rc) {
-		printf("Cannot remove SATA device '%s' (err=%d)\n", dev->name,
-		       rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot remove SATA device '%s' (err=%d)\n",
+				dev->name, rc);
 	}
 
 	return 0;
@@ -59,18 +58,16 @@ int sata_probe(int devnum)
 	rc = uclass_get_device(UCLASS_AHCI, devnum, &dev);
 	if (rc)
 		rc = uclass_first_device_err(UCLASS_AHCI, &dev);
-	if (rc == -ENODEV) {
-		printf("No SATA device found!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (rc == -ENODEV)
+		return cmd_fail(rc, "No SATA device found!\n");
 	if (rc) {
-		printf("Cannot probe SATA device %d (err=%d)\n", devnum, rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot probe SATA device %d (err=%d)\n",
+				devnum, rc);
 	}
 	rc = sata_scan(dev);
 	if (rc) {
-		printf("Cannot scan SATA device %d (err=%d)\n", devnum, rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot scan SATA device %d (err=%d)\n",
+				devnum, rc);
 	}
 
 	return 0;
