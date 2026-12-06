@@ -141,6 +141,13 @@ only about 3.3KB of stack on 64-bit ARM, and keeps the samples in the cache.
 Rows below the display are not decoded. The result is within a few levels of
 libjpeg in each colour.
 
+The inverse DCT, which turns each block of coefficients back into samples, is a
+large part of the work. By default this uses a factored version, with 12
+multiplications for each row and column of a block. Disabling
+``CONFIG_VIDEO_JPEG_FAST_IDCT`` uses a matrix multiplication instead, with 64,
+which saves about 300 bytes but makes the inverse DCT about three times as
+slow.
+
 JPEG images need a display with 16 or 32 bits per pixel.
 
 Adding a decoder

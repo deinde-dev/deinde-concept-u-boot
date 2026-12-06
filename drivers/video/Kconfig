@@ -1265,6 +1265,18 @@ config VIDEO_JPEG
 	  are not supported, nor are those with arithmetic coding, 12-bit
 	  samples or four components (CMYK).
 
+config VIDEO_JPEG_FAST_IDCT
+	bool "Use a faster inverse DCT for JPEG images"
+	phases ppl spl
+	depends on VIDEO_JPEG
+	default y
+	help
+	  Use a factored inverse DCT to turn each block of a JPEG image into
+	  samples. This needs 12 multiplications for each row and column of
+	  the block, rather than 64, so it is about three times as fast as the
+	  simple version, for about 300 bytes more. The two are equally
+	  accurate.
+
 config VIDEO_BMP_GZIP
 	bool "Gzip compressed image support"
 	phases ppl spl

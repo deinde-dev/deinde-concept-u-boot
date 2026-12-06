@@ -1194,9 +1194,13 @@ static const u8 quad_grey_jpeg[] = {
 	0x3f, 0x00, 0x8b, 0xe4, 0xa0, 0x06, 0xed, 0xc4, 0x1f, 0xff, 0xd9,
 };
 
-/* Test that a JPEG file comes out the same each time */
+/*
+ * Test that a JPEG file comes out the same each time. The two inverse DCTs
+ * round differently, so each gives its own result.
+ */
 static int dm_test_vidimg_jpeg_files(struct unit_test_state *uts)
 {
+	bool fast = IS_ENABLED(CONFIG_VIDEO_JPEG_FAST_IDCT);
 	struct udevice *dev;
 
 	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
@@ -1205,11 +1209,11 @@ static int dm_test_vidimg_jpeg_files(struct unit_test_state *uts)
 	/* the colour has half the resolution and there are restart markers */
 	ut_assertok(get_video(uts, VIDEO_BPP16, &dev));
 	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.jpg",
-			       13789));
+			       fast ? 13823 : 13789));
 
 	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
 	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.jpg",
-			       32075));
+			       fast ? 32135 : 32075));
 
 	return 0;
 }

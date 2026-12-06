@@ -63,6 +63,36 @@ enum {
 #define JPEG_COS_BITS		11
 #define JPEG_COL_BITS		16
 
+/*
+ * Bits after the binary point in the constants for the fast inverse DCT, and
+ * the extra bits kept between its two passes
+ */
+#define JPEG_FIX_BITS		13
+#define JPEG_PASS_BITS		2
+
+/*
+ * Limit of the values between the two passes of the fast inverse DCT. The
+ * values from an image are well within this, but coefficients which no image
+ * would give could otherwise make a sum in the second pass overflow.
+ */
+#define JPEG_PASS_MAX		0x7fff
+
+/* Constants for the fast inverse DCT, scaled by 2^JPEG_FIX_BITS */
+enum {
+	FIX_0_298631336	= 2446,
+	FIX_0_390180644	= 3196,
+	FIX_0_541196100	= 4433,
+	FIX_0_765366865	= 6270,
+	FIX_0_899976223	= 7373,
+	FIX_1_175875602	= 9633,
+	FIX_1_501321110	= 12299,
+	FIX_1_847759065	= 15137,
+	FIX_1_961570560	= 16069,
+	FIX_2_053119869	= 16819,
+	FIX_2_562915447	= 20995,
+	FIX_3_072711026	= 25172,
+};
+
 /* Position in a block of each coefficient, taken in zigzag order */
 static const u8 zigzag[JPEG_BLOCK] = {
 	 0,  1,  8, 16,  9,  2,  3, 10, 17, 24, 32, 25, 18, 11,  4,  5,
@@ -367,17 +397,17 @@ static int decode_block(const struct jpeg_layout *lay, struct jpeg_bits *bits,
 }
 
 /**
- * idct() - Turn the coefficients of a block into samples
+ * idct_matrix() - Turn the coefficients of a block into samples, simply
  *
  * This applies the inverse DCT in one dimension to each row, then to each
- * column. A row with no AC coefficients, which is common, gives the same
- * value at each position.
+ * column, by multiplying by a matrix of cosines. A row with no AC
+ * coefficients, which is common, gives the same value at each position.
  *
  * @coef: Coefficients, dequantised, in their natural order
  * @out: Place to write the top-left sample of the block
  * @stride: Number of samples in each line of @out
  */
-static void idct(const int *coef, u8 *out, uint stride)
+static void idct_matrix(const int *coef, u8 *out, uint stride)
 {
 	int tmp[JPEG_BLOCK];
 	uint x, y, u;
@@ -414,6 +444,123 @@ static void idct(const int *coef, u8 *out, uint stride)
 			out[y * stride + x] = clamp(sum, 0, 255);
 		}
 	}
+}
+
+/**
+ * idct_1d() - Apply the inverse DCT to eight values
+ *
+ * This uses the factorisation of Loeffler, Ligtenberg and Moschytz, which
+ * needs 12 multiplications rather than 64. The even coefficients (0, 2, 4
+ * and 6) form a four-point inverse DCT, giving the parts of the outputs
+ * which are symmetric about the centre of the block. The odd coefficients
+ * give the parts which are antisymmetric, so each pair of outputs at the
+ * same distance from the centre is the sum and the difference of the two.
+ *
+ * The outputs are 2 * sqrt(2) times those of idct_matrix(), scaled by
+ * 2^JPEG_FIX_BITS more than the inputs.
+ *
+ * @in: Coefficients, @step apart
+ * @step: Distance between the coefficients in @in
+ * @out: Returns the eight outputs
+ */
+static inline void idct_1d(const int *in, uint step, int *out)
+{
+	int even0, even1, even2, even3, odd0, odd1, odd2, odd3;
+	int c1 = in[step], c2 = in[2 * step], c3 = in[3 * step];
+	int c5 = in[5 * step], c6 = in[6 * step], c7 = in[7 * step];
+	int a, b, sum15, sum37;
+
+	/* even part: rotate coefficients 2 and 6, then add 0 and 4 */
+	a = (c2 + c6) * FIX_0_541196100;
+	b = a - c6 * FIX_1_847759065;
+	a += c2 * FIX_0_765366865;
+	even0 = (in[0] + in[4 * step]) * (1 << JPEG_FIX_BITS);
+	even1 = (in[0] - in[4 * step]) * (1 << JPEG_FIX_BITS);
+	even3 = even0 - a;
+	even0 += a;
+	even2 = even1 - b;
+	even1 += b;
+
+	/* odd part: a rotation of the sums, then of each coefficient */
+	a = (c1 + c3 + c5 + c7) * FIX_1_175875602;
+	sum15 = (c1 + c5) * -FIX_0_390180644 + a;
+	sum37 = (c3 + c7) * -FIX_1_961570560 + a;
+	a = (c1 + c7) * -FIX_0_899976223;
+	b = (c3 + c5) * -FIX_2_562915447;
+	odd0 = c7 * FIX_0_298631336 + a + sum37;
+	odd1 = c5 * FIX_2_053119869 + b + sum15;
+	odd2 = c3 * FIX_3_072711026 + b + sum37;
+	odd3 = c1 * FIX_1_501321110 + a + sum15;
+
+	out[0] = even0 + odd3;
+	out[7] = even0 - odd3;
+	out[1] = even1 + odd2;
+	out[6] = even1 - odd2;
+	out[2] = even2 + odd1;
+	out[5] = even2 - odd1;
+	out[3] = even3 + odd0;
+	out[4] = even3 - odd0;
+}
+
+/**
+ * idct_fast() - Turn the coefficients of a block into samples, quickly
+ *
+ * This applies idct_1d() to each row, then to each column. Like
+ * idct_matrix(), it takes a short cut for a row with no AC coefficients.
+ *
+ * @coef: Coefficients, dequantised, in their natural order
+ * @out: Place to write the top-left sample of the block
+ * @stride: Number of samples in each line of @out
+ */
+static void idct_fast(const int *coef, u8 *out, uint stride)
+{
+	const int shift = JPEG_FIX_BITS + JPEG_PASS_BITS + 3;
+	int tmp[JPEG_BLOCK], vals[8];
+	uint x, y;
+
+	/* rows, keeping JPEG_PASS_BITS more bits than the result needs */
+	for (y = 0; y < 8; y++) {
+		const int *in = coef + y * 8;
+		int *row = tmp + y * 8;
+
+		if (!(in[1] | in[2] | in[3] | in[4] | in[5] | in[6] | in[7])) {
+			for (x = 0; x < 8; x++)
+				row[x] = in[0] * (1 << JPEG_PASS_BITS);
+			continue;
+		}
+		idct_1d(in, 1, vals);
+		for (x = 0; x < 8; x++) {
+			int val = descale(vals[x],
+					  JPEG_FIX_BITS - JPEG_PASS_BITS);
+
+			row[x] = clamp(val, -JPEG_PASS_MAX - 1, JPEG_PASS_MAX);
+		}
+	}
+
+	/* columns, then move back to the range of a sample */
+	for (x = 0; x < 8; x++) {
+		idct_1d(tmp + x, 8, vals);
+		for (y = 0; y < 8; y++) {
+			int val = descale(vals[y], shift) + 128;
+
+			out[y * stride + x] = clamp(val, 0, 255);
+		}
+	}
+}
+
+/**
+ * idct() - Turn the coefficients of a block into samples
+ *
+ * @coef: Coefficients, dequantised, in their natural order
+ * @out: Place to write the top-left sample of the block
+ * @stride: Number of samples in each line of @out
+ */
+static void idct(const int *coef, u8 *out, uint stride)
+{
+	if (IS_ENABLED(CONFIG_VIDEO_JPEG_FAST_IDCT))
+		idct_fast(coef, out, stride);
+	else
+		idct_matrix(coef, out, stride);
 }
 
 /**
