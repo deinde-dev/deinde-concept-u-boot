@@ -201,7 +201,8 @@ static int cmd_test_trace_truncated(struct unit_test_state *uts)
 	ut_assertok(run_command("trace calls", 0));
 
 	/* the number of bytes needed depends on what the build has recorded */
-	ut_assert_nextlinen("Error: truncated (");
+	if (IS_ENABLED(CONFIG_CMD_ERR_MSG))
+		ut_assert_nextlinen("Error: truncated (");
 	ut_assert_nextline("Call list dumped to 00000000, size 0x0");
 	ut_assert_console_end();
 
