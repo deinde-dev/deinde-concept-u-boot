@@ -427,6 +427,9 @@ static uint sample(const struct png_layout *lay, const u8 *row, uint idx)
  */
 static uint to8(uint val, uint depth)
 {
+	/* avoid a division, which is slow on small cores */
+	if (depth == 8)
+		return val;
 	if (depth == 16)
 		return val >> 8;
 
@@ -485,6 +488,25 @@ static void decode_row(const struct png_layout *lay, const u8 *data,
 	const u8 *trns = lay->trns ? data + lay->trns : NULL;
 	bool rgb = lay->colour & PNG_COLOUR_RGB;
 	uint x;
+
+	/*
+	 * Most images are RGB or RGBA with 8 bits per sample, so handle these
+	 * directly, rather than reading each sample with sample() and to8()
+	 */
+	if (lay->depth == 8 && !trns) {
+		if (lay->colour == PNG_COLOUR_RGB) {
+			for (x = 0; x < lay->width; x++, row += 3)
+				argb[x] = 0xff000000 | row[0] << 16 |
+					row[1] << 8 | row[2];
+			return;
+		}
+		if (lay->colour == (PNG_COLOUR_RGB | PNG_COLOUR_ALPHA)) {
+			for (x = 0; x < lay->width; x++, row += 4)
+				argb[x] = (u32)row[3] << 24 | row[0] << 16 |
+					row[1] << 8 | row[2];
+			return;
+		}
+	}
 
 	for (x = 0; x < lay->width; x++) {
 		uint idx = x * lay->chans;

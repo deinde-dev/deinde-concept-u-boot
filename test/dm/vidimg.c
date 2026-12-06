@@ -997,6 +997,24 @@ static int dm_test_vidimg_png_rgb(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vidimg_png_rgb, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test RGB with no tRNS chunk, which the decoder handles separately */
+static int dm_test_vidimg_png_rgb_opaque(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66 };
+	static const u32 expect[] = { 0x112233, 0x445566 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_RGB,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_rgb_opaque, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test a two-bit palette, where index 2 is transparent */
 static int dm_test_vidimg_png_palette(struct unit_test_state *uts)
 {
@@ -1039,6 +1057,26 @@ static int dm_test_vidimg_png_grey_alpha(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vidimg_png_grey_alpha, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test RGBA with 8 bits per sample, which the decoder handles separately */
+static int dm_test_vidimg_png_rgba(struct unit_test_state *uts)
+{
+	static const u8 rows[] = {
+		0, 0x12, 0x34, 0x56, 0xff, 0x78, 0x9a, 0xbc, 0,
+	};
+	static const u32 expect[] = { 0x123456, ~0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_RGBA,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_rgba, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
 /* Test RGBA with 16 bits per sample */
 static int dm_test_vidimg_png_rgba16(struct unit_test_state *uts)
