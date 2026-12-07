@@ -86,6 +86,16 @@ config UFS_ROCKCHIP
 	  Select this if you have UFS controller on Rockchip chipset.
 	  If unsure, say N.
 
+config UFS_SANDBOX
+	bool "Emulated UFS controller for sandbox"
+	depends on UFS && SANDBOX
+	help
+	  This provides an emulated UFS host controller with a device behind
+	  it, so that the UFS uclass and the ufs command can be tested on
+	  sandbox. It presents the register interface which the uclass
+	  drives, answers its UIC commands and requests, and offers one
+	  logical unit whose data is held in memory.
+
 config UFS_TI_J721E
 	bool "Glue Layer driver for UFS on TI J721E devices"
 	help

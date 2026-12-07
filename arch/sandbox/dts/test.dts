@@ -2692,6 +2692,15 @@
 		compatible = "sandbox,nvme";
 	};
 
+	/*
+	 * Bound only by the tests which use it, since a working controller
+	 * adds a SCSI device, which would change what every SCSI scan finds
+	 */
+	ufs-test {
+		compatible = "sandbox,ufs";
+		status = "disabled";
+	};
+
 	nand-controller {
 		#address-cells = <1>;
 		#size-cells = <0>;
