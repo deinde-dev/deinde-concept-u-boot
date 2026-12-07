@@ -30,19 +30,23 @@ Install concept releases using snap::
 Next Release
 ------------
 
-The next final release is scheduled for **2026.12**
-on Monday, December 07, 2026.
+The next final release is scheduled for **2027.02**
+on Monday, February 01, 2027.
 
 Release candidate schedule:
 
-* **2026.12-rc1**: Mon 26-Oct-2026
-* **2026.12-rc2**: Mon 09-Nov-2026
-* **2026.12-rc3**: Mon 23-Nov-2026
-* **2026.12** (Final): Mon 07-Dec-2026
+* **2027.02-rc1**: Mon 21-Dec-2026
+* **2027.02-rc2**: Mon 04-Jan-2027
+* **2027.02-rc3**: Mon 18-Jan-2027
+* **2027.02** (Final): Mon 01-Feb-2027
 
 Release History
 ---------------
 
+**2026.12** - Final Release
+   :Date: 2026-12-07
+   :Commit: 3451191f910f6f7ef7c0f4197fc94125d3e3423c
+   :Subject: N/A
 **2026.12-rc3** - Release Candidate
    :Date: 2026-11-23
    :Commit: 13f587e4caf45b38c36d8a0c303096e069e656c0
@@ -74,6 +78,7 @@ Release History
 
 *Releases will be automatically added here by the CI system when version*
 *bumps occur.*
+
 
 
 
