@@ -1148,6 +1148,7 @@ F:	drivers/fastboot/
 F:	test/cmd/fastboot.c
 F:	drivers/usb/gadget/f_fastboot.c
 F:	lib/image-sparse.c
+F:	net/fastboot-udp-common.c
 F:	net/fastboot_tcp.c
 F:	net/fastboot_udp.c
 F:	test/dm/fastboot.c
