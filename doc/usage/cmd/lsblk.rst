@@ -94,3 +94,5 @@ See also
 * :doc:`mmcinfo<mmcinfo>` for the details of the current MMC device
 * :doc:`rkmtd<rkmtd>` for the devices the rkmtd_blk driver lists, which hold
   the Rockchip boot blocks of a NAND chip
+* :doc:`ufs<ufs>` for starting a Universal Flash Storage controller, so that
+  its logical units are listed here
