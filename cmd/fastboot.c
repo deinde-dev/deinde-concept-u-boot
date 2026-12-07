@@ -11,12 +11,12 @@
 #include <fastboot.h>
 #include <getopt.h>
 #include <net.h>
+#include <net/fastboot_udp.h>
 #include <string.h>
 #include <vsprintf.h>
 #include <linux/printk.h>
 #include <linux/stringify.h>
 
-#if IS_ENABLED(CONFIG_NET_LEGACY)
 static int do_fastboot_udp(int argc, char *const argv[],
 			   uintptr_t buf_addr, size_t buf_size)
 {
@@ -27,7 +27,11 @@ static int do_fastboot_udp(int argc, char *const argv[],
 		return CMD_RET_FAILURE;
 	}
 
+#if IS_ENABLED(CONFIG_NET_LEGACY)
 	err = net_loop(FASTBOOT_UDP);
+#else
+	err = fastboot_udp_run();
+#endif
 
 	if (err < 0)
 		return cmd_fail(err, "fastboot udp error: %d\n", err);
@@ -35,6 +39,7 @@ static int do_fastboot_udp(int argc, char *const argv[],
 	return CMD_RET_SUCCESS;
 }
 
+#if IS_ENABLED(CONFIG_NET_LEGACY)
 static int do_fastboot_tcp(int argc, char *const argv[],
 			   uintptr_t buf_addr, size_t buf_size)
 {
@@ -119,9 +124,9 @@ static int do_fastboot(struct getopt_state *gs)
 
 	fastboot_init((void *)buf_addr, buf_size);
 
-#if IS_ENABLED(CONFIG_NET_LEGACY)
 	if (!strcmp(argv[1], "udp"))
 		return do_fastboot_udp(argc, argv, buf_addr, buf_size);
+#if IS_ENABLED(CONFIG_NET_LEGACY)
 	if (!strcmp(argv[1], "tcp"))
 		return do_fastboot_tcp(argc, argv, buf_addr, buf_size);
 #endif
