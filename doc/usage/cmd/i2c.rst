@@ -328,3 +328,5 @@ See also
   with its ONIE TlvInfo fields decoded rather than shown as bytes
 * :doc:`read_edid<read_edid>` for the EDID of a display which has a driver of
   its own, read through that driver rather than over I2C
+* :doc:`tcpm<tcpm>` for a Type-C port controller on the bus, with the power it
+  has negotiated shown rather than its registers

@@ -573,3 +573,5 @@ See also
 * :doc:`sound<sound>` for a device which reaches the audio codec and i2s
   devices it plays through by phandle, so ``dm tree`` shows the three side by
   side rather than nested
+* :doc:`tcpm<tcpm>` for the devices of the Type-C port manager uclass, listed
+  with the parent each of them is bound under
