@@ -2072,6 +2072,7 @@ config CMD_TEMPERATURE
 config CMD_UFS
 	bool "ufs - Universal Flash Storage commands"
 	depends on UFS
+	select GETOPT
 	help
 	  "This provides commands to initialise and configure universal flash
 	  subsystem devices"
