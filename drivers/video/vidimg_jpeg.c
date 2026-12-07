@@ -149,6 +149,8 @@ struct jpeg_huff {
  * @ta: Huffman table to use for the AC coefficients
  * @pred: Value of the DC coefficient of the previous block, which the next
  *	one is relative to
+ * @hdup: Number of pixels across which each sample covers
+ * @vdup: Number of pixels down which each sample covers
  * @stride: Number of samples in each line of @plane, i.e. @h * 8
  * @plane: Samples for the current MCU, @v * 8 lines of @stride samples each
  */
@@ -156,6 +158,8 @@ struct jpeg_comp {
 	uint id;
 	uint h;
 	uint v;
+	uint hdup;
+	uint vdup;
 	uint tq;
 	uint td;
 	uint ta;
@@ -689,9 +693,13 @@ static int read_frame(struct jpeg_layout *lay, const u8 *seg, uint len)
 		lay->vmax = 1;
 	}
 	for (i = 0, blocks = 0; i < lay->ncomps; i++) {
-		if (lay->hmax % lay->comps[i].h || lay->vmax % lay->comps[i].v)
+		struct jpeg_comp *comp = &lay->comps[i];
+
+		if (lay->hmax % comp->h || lay->vmax % comp->v)
 			return -EPROTONOSUPPORT;
-		blocks += lay->comps[i].h * lay->comps[i].v;
+		comp->hdup = lay->hmax / comp->h;
+		comp->vdup = lay->vmax / comp->v;
+		blocks += comp->h * comp->v;
 	}
 	if (blocks > JPEG_MCU_BLOCKS)
 		return -EINVAL;
@@ -930,6 +938,10 @@ static int decode_mcu(struct jpeg_layout *lay, struct jpeg_bits *bits)
  * Components with fewer samples than others are scaled up by repeating each
  * sample. YCbCr is converted to RGB.
  *
+ * The scaling is done for the whole line of the MCU first, so that the loop
+ * over the pixels does not need a division to find each sample, which is
+ * slow on small cores
+ *
  * @lay: Layout of the image
  * @line: Line within the MCU
  * @width: Number of pixels to convert
@@ -939,32 +951,41 @@ static int decode_mcu(struct jpeg_layout *lay, struct jpeg_bits *bits)
 static void decode_line(const struct jpeg_layout *lay, uint line, uint width,
 			u32 *argb)
 {
+	u8 wide[JPEG_MAX_COMPS][JPEG_MAX_SAMP * 8];
 	const u8 *src[JPEG_MAX_COMPS];
 	uint x, i;
 
 	for (i = 0; i < lay->ncomps; i++) {
 		const struct jpeg_comp *comp = &lay->comps[i];
+		const u8 *in = comp->plane + line / comp->vdup * comp->stride;
+		u8 *out = wide[i];
+		uint s, d;
 
-		src[i] = comp->plane +
-			line * comp->v / lay->vmax * comp->stride;
+		src[i] = in;
+		if (comp->hdup == 1)
+			continue;
+		for (s = 0; s < comp->stride; s++) {
+			for (d = 0; d < comp->hdup; d++)
+				*out++ = in[s];
+		}
+		src[i] = wide[i];
 	}
 
+	if (lay->ncomps == 1) {
+		for (x = 0; x < width; x++)
+			argb[x] = 0xff000000 | src[0][x] * 0x010101;
+		return;
+	}
 	for (x = 0; x < width; x++) {
-		int col[JPEG_MAX_COMPS], r, g, b;
+		int r, g, b;
 
-		for (i = 0; i < lay->ncomps; i++)
-			col[i] = src[i][x * lay->comps[i].h / lay->hmax];
-		if (lay->ncomps == 1) {
-			argb[x] = 0xff000000 | col[0] * 0x010101;
-			continue;
-		}
 		if (lay->rgb) {
-			r = col[0];
-			g = col[1];
-			b = col[2];
+			r = src[0][x];
+			g = src[1][x];
+			b = src[2][x];
 		} else {
-			int y = col[0] << JPEG_COL_BITS;
-			int cb = col[1] - 128, cr = col[2] - 128;
+			int y = src[0][x] << JPEG_COL_BITS;
+			int cb = src[1][x] - 128, cr = src[2][x] - 128;
 
 			r = descale(y + 91881 * cr, JPEG_COL_BITS);
 			g = descale(y - 22553 * cb - 46802 * cr, JPEG_COL_BITS);
