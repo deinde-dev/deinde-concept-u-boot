@@ -1981,6 +1981,7 @@ config CMD_READ
 config CMD_READ_EDID
 	bool "read_edid - Read display EDID"
 	depends on DISPLAY
+	select GETOPT
 	help
 	  Read and parse edid from connected display device.
 
