@@ -190,6 +190,8 @@ noinline void vidimg_put_pixels(struct vidimg_ctx *ctx, uint x, uint y,
 	struct video_priv *priv = ctx->priv;
 	bool is32 = IS_ENABLED(CONFIG_VIDEO_BPP32) && priv->bpix == VIDEO_BPP32;
 	bool is16 = IS_ENABLED(CONFIG_VIDEO_BPP16) && priv->bpix == VIDEO_BPP16;
+	bool use_key = ctx->flags & VIDIMG_F_KEY;
+	bool same32;
 	uint i, start, end;
 	void *fb;
 
@@ -198,6 +200,14 @@ noinline void vidimg_put_pixels(struct vidimg_ctx *ctx, uint x, uint y,
 	start = max(x, ctx->col_start);
 	end = min(x + count, ctx->col_end);
 	fb = pixel_addr(ctx, start, y);
+
+	/*
+	 * video_rgb_to_pixel() leaves the colour as it is for these 32-bit
+	 * formats and always uses RGB565 for 16 bits. Handle opaque pixels in
+	 * those formats here, since a call for each pixel is slow.
+	 */
+	same32 = is32 && priv->format != VIDEO_X2R10G10B10 &&
+		priv->format != VIDEO_RGBA8888;
 	for (i = start; i < end; i++) {
 		u32 col = argb[i - x];
 		uint alpha = col >> 24;
@@ -205,7 +215,18 @@ noinline void vidimg_put_pixels(struct vidimg_ctx *ctx, uint x, uint y,
 
 		fb += is32 ? 4 : 2;
 		col &= 0xffffff;
-		if (!alpha || (ctx->flags & VIDIMG_F_KEY && col == ctx->key))
+		if (alpha == 0xff && !use_key) {
+			if (same32) {
+				*(u32 *)pos = col;
+				continue;
+			}
+			if (is16) {
+				*(u16 *)pos = (col >> 8 & 0xf800) |
+					(col >> 5 & 0x7e0) | (col >> 3 & 0x1f);
+				continue;
+			}
+		}
+		if (!alpha || (use_key && col == ctx->key))
 			continue;
 		if (IS_ENABLED(CONFIG_VIDEO_BLEND) && alpha != 0xff) {
 			u32 dst = is32 ? *(u32 *)pos : *(u16 *)pos;
