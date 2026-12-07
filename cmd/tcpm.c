@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <dm.h>
 #include <dm/uclass-internal.h>
+#include <getopt.h>
 #include <usb/tcpm.h>
 
 #define LIMIT_DEV	32
@@ -14,8 +15,10 @@
 
 static struct udevice *currdev;
 
-static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_dev(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int devnum, ret;
 
 	switch (argc) {
@@ -38,8 +41,7 @@ static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret, err = 0;
@@ -94,8 +96,7 @@ static int do_print_info(struct udevice *dev)
 	return 0;
 }
 
-static int do_info(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_info(struct getopt_state *gs)
 {
 	if (!currdev) {
 		printf("First, set the TCPM device!\n");
@@ -106,29 +107,20 @@ static int do_info(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl subcmd[] = {
-	U_BOOT_CMD_MKENT(dev, 2, 1, do_dev, "", ""),
-	U_BOOT_CMD_MKENT(list, 1, 1, do_list, "", ""),
-	U_BOOT_CMD_MKENT(info, 1, 1, do_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev, 2, 1, do_dev, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 1, 1, do_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 1, 1, do_info, "", ""),
 };
 
-static int do_tcpm(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_tcpm(struct getopt_state *gs)
 {
-	struct cmd_tbl *cmd;
-
-	argc--;
-	argv++;
-
-	cmd = find_cmd_tbl(argv[0], subcmd, ARRAY_SIZE(subcmd));
-	if (!cmd || argc > cmd->maxargs)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cmd, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, subcmd, ARRAY_SIZE(subcmd));
 }
 
  /**************************************************/
 
-U_BOOT_CMD(tcpm, CONFIG_SYS_MAXARGS, 1, do_tcpm,
+U_BOOT_CMD_NOOPTS(
+	tcpm, CONFIG_SYS_MAXARGS, 1, do_tcpm,
 	"TCPM sub-system",
 	"list          - list TCPM devices\n"
 	"tcpm dev [ID]      - show or [set] operating TCPM device\n"

@@ -370,6 +370,7 @@ config CMD_REGINFO
 config CMD_TCPM
 	bool "tcpm"
 	depends on TYPEC_TCPM
+	select GETOPT
 	help
 	  Show voltage and current negotiated via USB PD as well as the
 	  current state of the Type C Port Manager (TCPM) state machine.
