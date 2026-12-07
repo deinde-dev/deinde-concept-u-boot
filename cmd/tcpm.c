@@ -132,5 +132,5 @@ U_BOOT_CMD(tcpm, CONFIG_SYS_MAXARGS, 1, do_tcpm,
 	"TCPM sub-system",
 	"list          - list TCPM devices\n"
 	"tcpm dev [ID]      - show or [set] operating TCPM device\n"
-	"tcpm info          - dump information\n"
+	"tcpm info          - dump information"
 );
