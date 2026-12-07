@@ -23,6 +23,7 @@ static const char *const fmt_name[] = {
 	[VIDIMG_FMT_UNKNOWN]	= "unknown",
 	[VIDIMG_FMT_BMP]	= "BMP",
 	[VIDIMG_FMT_PNG]	= "PNG",
+	[VIDIMG_FMT_JPEG]	= "JPEG",
 };
 
 int bmp_info(ulong addr)

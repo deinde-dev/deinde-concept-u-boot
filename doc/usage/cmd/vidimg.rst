@@ -32,6 +32,9 @@ The formats are:
 bmp
     Windows bitmap, always available
 
+jpeg
+    Joint Photographic Experts Group, with CONFIG_VIDEO_JPEG=y
+
 png
     Portable Network Graphics, with CONFIG_VIDEO_PNG=y
 
@@ -46,6 +49,7 @@ Example
     => vidimg info
     Formats:
        bmp   Windows bitmap
+       jpeg  Joint Photographic Experts Group
        png   Portable Network Graphics
 
     Options:

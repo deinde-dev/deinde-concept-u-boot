@@ -232,6 +232,31 @@ static int cmd_test_bmp_png(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_bmp_png, UTF_CONSOLE);
 
+/* Test 'bmp info' with a JPEG image */
+static int cmd_test_bmp_jpeg(struct unit_test_state *uts)
+{
+	void *buf, *ptr;
+	int size;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
+		return -EAGAIN;
+
+	ut_assertok(os_read_file("tools/logos/u-boot_logo-24bpp.jpg", &buf,
+				 &size));
+	ptr = map_sysmem(BMP_ADDR, size);
+	memcpy(ptr, buf, size);
+	os_free(buf);
+
+	ut_assertok(run_commandf("bmp info %lx", BMP_ADDR));
+	ut_assert_nextline("Image size    : 160 x 160");
+	ut_assert_nextline("Format        : JPEG");
+	ut_assert_console_end();
+	unmap_sysmem(ptr);
+
+	return 0;
+}
+CMD_TEST(cmd_test_bmp_jpeg, UTF_CONSOLE);
+
 /* Test both sub-commands on memory which holds no image */
 static int cmd_test_bmp_invalid(struct unit_test_state *uts)
 {

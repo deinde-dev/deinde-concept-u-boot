@@ -393,6 +393,50 @@ static int dm_test_vidimg_clip(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vidimg_clip, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test drawing parts of rows, as a decoder which works in tiles does */
+static int dm_test_vidimg_put_pixels(struct unit_test_state *uts)
+{
+	static const u32 argb[] = { 0xff112233, 0xff445566, 0xff778899 };
+	struct vidimg_ctx ctx = {};
+	struct udevice *dev;
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_assertok(video_fill(dev, 0));
+
+	/* a 10 x 4 image at (5, 2), with columns 2-7 and rows 1-2 visible */
+	ctx.dev = dev;
+	ctx.priv = dev_get_uclass_priv(dev);
+	ctx.info.width = 10;
+	ctx.info.height = 4;
+	ctx.x = 5;
+	ctx.y = 2;
+	ctx.col_start = 2;
+	ctx.col_end = 8;
+	ctx.row_start = 1;
+	ctx.row_end = 3;
+
+	/* the first pixel is clipped on the left */
+	vidimg_put_pixels(&ctx, 1, 1, 3, argb);
+	ut_asserteq(0, get_pix(dev, 6, 3));
+	ut_asserteq(0x445566, get_pix(dev, 7, 3));
+	ut_asserteq(0x778899, get_pix(dev, 8, 3));
+
+	/* the last pixel is clipped on the right */
+	vidimg_put_pixels(&ctx, 6, 2, 3, argb);
+	ut_asserteq(0x112233, get_pix(dev, 11, 4));
+	ut_asserteq(0x445566, get_pix(dev, 12, 4));
+	ut_asserteq(0, get_pix(dev, 13, 4));
+
+	/* nothing is drawn in a hidden row, nor past the right edge */
+	vidimg_put_pixels(&ctx, 3, 0, 3, argb);
+	vidimg_put_pixels(&ctx, 8, 1, 2, argb);
+	ut_asserteq(0, get_pix(dev, 8, 2));
+	ut_asserteq(0, get_pix(dev, 13, 3));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_put_pixels, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test row order, row padding and 16-bit pixels without masks */
 static int dm_test_vidimg_layout(struct unit_test_state *uts)
 {
@@ -997,6 +1041,24 @@ static int dm_test_vidimg_png_rgb(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vidimg_png_rgb, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test RGB with no tRNS chunk, which the decoder handles separately */
+static int dm_test_vidimg_png_rgb_opaque(struct unit_test_state *uts)
+{
+	static const u8 rows[] = { 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66 };
+	static const u32 expect[] = { 0x112233, 0x445566 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_RGB,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_rgb_opaque, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test a two-bit palette, where index 2 is transparent */
 static int dm_test_vidimg_png_palette(struct unit_test_state *uts)
 {
@@ -1040,6 +1102,26 @@ static int dm_test_vidimg_png_grey_alpha(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vidimg_png_grey_alpha, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test RGBA with 8 bits per sample, which the decoder handles separately */
+static int dm_test_vidimg_png_rgba(struct unit_test_state *uts)
+{
+	static const u8 rows[] = {
+		0, 0x12, 0x34, 0x56, 0xff, 0x78, 0x9a, 0xbc, 0,
+	};
+	static const u32 expect[] = { 0x123456, ~0 };
+	struct png_img img = {
+		.width = 2, .height = 1, .depth = 8, .colour = PNG_RGBA,
+		.rows = rows, .rows_len = sizeof(rows),
+	};
+
+	if (!IS_ENABLED(CONFIG_VIDEO_PNG))
+		return -EAGAIN;
+	ut_assertok(check_png(uts, &img, expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_png_rgba, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test RGBA with 16 bits per sample */
 static int dm_test_vidimg_png_rgba16(struct unit_test_state *uts)
 {
@@ -1060,3 +1142,277 @@ static int dm_test_vidimg_png_rgba16(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vidimg_png_rgba16, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/*
+ * A 16 x 16 JPEG image with red, green, blue and white quarters, written by
+ * cjpeg with no subsampling of the colour
+ */
+static const u8 quad_jpeg[] = {
+	0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+	0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xff, 0xdb, 0x00, 0x43,
+	0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0xff, 0xdb, 0x00, 0x43, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, 0x03,
+	0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xc4, 0x00,
+	0x16, 0x00, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x09, 0x0b, 0xff, 0xc4, 0x00,
+	0x14, 0x10, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xc4, 0x00, 0x17, 0x01,
+	0x00, 0x03, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x09, 0x0a, 0x0b, 0x08, 0xff, 0xc4, 0x00, 0x14,
+	0x11, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xda, 0x00, 0x0c, 0x03, 0x01,
+	0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3f, 0x00, 0x8b, 0xe1, 0x4e, 0x7f,
+	0x82, 0x50, 0x0b, 0x74, 0x2b, 0xc0, 0xdd, 0x69, 0x83, 0x58, 0x37, 0x10,
+	0x20, 0x3b, 0x54, 0x3f, 0xff, 0xd9,
+};
+
+/* The same image in grey */
+static const u8 quad_grey_jpeg[] = {
+	0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+	0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xff, 0xdb, 0x00, 0x43,
+	0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x01, 0x01, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x10,
+	0x00, 0x10, 0x01, 0x01, 0x11, 0x00, 0xff, 0xc4, 0x00, 0x16, 0x00, 0x01,
+	0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x0a, 0x09, 0x0b, 0xff, 0xc4, 0x00, 0x14, 0x10, 0x01,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00,
+	0x3f, 0x00, 0x8b, 0xe4, 0xa0, 0x06, 0xed, 0xc4, 0x1f, 0xff, 0xd9,
+};
+
+/*
+ * Test that a JPEG file comes out the same each time. The two inverse DCTs
+ * round differently, so each gives its own result.
+ */
+static int dm_test_vidimg_jpeg_files(struct unit_test_state *uts)
+{
+	bool fast = IS_ENABLED(CONFIG_VIDEO_JPEG_FAST_IDCT);
+	struct udevice *dev;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
+		return -EAGAIN;
+
+	/* the colour has half the resolution and there are restart markers */
+	ut_assertok(get_video(uts, VIDEO_BPP16, &dev));
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.jpg",
+			       fast ? 13823 : 13789));
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_assertok(check_file(uts, dev, "tools/logos/u-boot_logo-24bpp.jpg",
+			       fast ? 32135 : 32075));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_jpeg_files, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Check that two colours, as 0xRRGGBB, differ by at most @tol in each part */
+static bool colour_near(u32 col, u32 expect, uint tol)
+{
+	uint shift;
+
+	for (shift = 0; shift < 24; shift += 8) {
+		int diff = (int)(col >> shift & 0xff) -
+			(int)(expect >> shift & 0xff);
+
+		if (abs(diff) > tol)
+			return false;
+	}
+
+	return true;
+}
+
+/**
+ * check_quad() - Draw a 16 x 16 JPEG image and check the colour of each quarter
+ *
+ * JPEG is lossy, so each colour may be a little out
+ *
+ * @uts: Test state
+ * @data: Image data
+ * @size: Size of @data in bytes
+ * @expect: Expected colour of the top-left, top-right, bottom-left and
+ *	bottom-right quarters, as 0xRRGGBB
+ * Return: 0 if OK, -ve on error
+ */
+static int check_quad(struct unit_test_state *uts, const u8 *data, uint size,
+		      const u32 *expect)
+{
+	struct udevice *dev;
+	uint i;
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_assertok(video_clear(dev));
+	ut_assertok(draw_img(dev, data, size, 0, 0, 0, 0));
+	for (i = 0; i < 4; i++) {
+		uint x = i & 1 ? 13 : 2, y = i & 2 ? 13 : 2;
+		u32 col = get_pix(dev, x, y) & 0xffffff;
+
+		if (!colour_near(col, expect[i], 2))
+			ut_reportf("pixel %d,%d is %06x, expected %06x", x, y,
+				   col, expect[i]);
+	}
+
+	return 0;
+}
+
+/* Test the colours in a JPEG image */
+static int dm_test_vidimg_jpeg_colour(struct unit_test_state *uts)
+{
+	static const u32 expect[] = { 0xff0000, 0x00ff00, 0x0000ff, 0xffffff };
+
+	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
+		return -EAGAIN;
+	ut_assertok(check_quad(uts, quad_jpeg, sizeof(quad_jpeg), expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_jpeg_colour, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test a grey JPEG image */
+static int dm_test_vidimg_jpeg_grey(struct unit_test_state *uts)
+{
+	static const u32 expect[] = { 0x4c4c4c, 0x969696, 0x1d1d1d, 0xffffff };
+
+	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
+		return -EAGAIN;
+	ut_assertok(check_quad(uts, quad_grey_jpeg, sizeof(quad_grey_jpeg),
+			       expect));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_jpeg_grey, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/* Test drawing a JPEG image which is partly off each edge of the display */
+static int dm_test_vidimg_jpeg_clip(struct unit_test_state *uts)
+{
+	struct video_priv *priv;
+	struct udevice *dev;
+	int xmax, ymax;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
+		return -EAGAIN;
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_assertok(video_fill(dev, 0));
+	priv = dev_get_uclass_priv(dev);
+	xmax = priv->xsize - 1;
+	ymax = priv->ysize - 1;
+
+	/* off the top left, so the display shows the green and white parts */
+	ut_assertok(draw_img(dev, quad_jpeg, sizeof(quad_jpeg), -10, -3, 0, 0));
+	ut_assert(colour_near(get_pix(dev, 0, 0), 0x00ff00, 2));
+	ut_assert(colour_near(get_pix(dev, 5, 12), 0xffffff, 2));
+	ut_asserteq(0, get_pix(dev, 6, 0));
+	ut_asserteq(0, get_pix(dev, 0, 13));
+
+	/* off the bottom right, so only the red part shows */
+	ut_assertok(draw_img(dev, quad_jpeg, sizeof(quad_jpeg), xmax - 1,
+			     ymax - 1, 0, 0));
+	ut_assert(colour_near(get_pix(dev, xmax - 1, ymax - 1), 0xff0000, 2));
+	ut_assert(colour_near(get_pix(dev, xmax, ymax), 0xff0000, 2));
+	ut_asserteq(0, get_pix(dev, xmax - 2, ymax));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_jpeg_clip, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/**
+ * find_marker() - Find a segment in a JPEG image
+ *
+ * @data: Image data
+ * @size: Size of @data in bytes
+ * @marker: Marker of the segment to find, e.g. 0xc0 for the start of frame
+ * Return: offset of the 0xff byte before the marker, or 0 if not found
+ */
+static uint find_marker(const u8 *data, uint size, uint marker)
+{
+	uint pos;
+
+	pos = 2;
+	while (pos + 4 <= size) {
+		if (data[pos + 1] == marker)
+			return pos;
+		if (data[pos + 1] == 0xda)
+			break;
+		pos += 2 + get_unaligned_be16(data + pos + 2);
+	}
+
+	return 0;
+}
+
+/* Test reading information about JPEG images, and images which are not valid */
+static int dm_test_vidimg_jpeg_probe(struct unit_test_state *uts)
+{
+	uint size = sizeof(quad_jpeg), sof, sos;
+	struct vidimg_info info;
+	struct udevice *dev;
+	u8 *buf;
+
+	if (!IS_ENABLED(CONFIG_VIDEO_JPEG))
+		return -EAGAIN;
+
+	buf = malloc(size);
+	ut_assertnonnull(buf);
+	memcpy(buf, quad_jpeg, size);
+	ut_assertok(probe_img(buf, size, &info));
+	ut_asserteq(VIDIMG_FMT_JPEG, info.fmt);
+	ut_asserteq(16, info.width);
+	ut_asserteq(16, info.height);
+	ut_assert(!info.has_alpha);
+	ut_assertok(probe_img(buf, VIDIMG_SIZE_UNKNOWN, &info));
+	sof = find_marker(buf, size, 0xc0);
+	sos = find_marker(buf, size, 0xda);
+	ut_assert(sof);
+	ut_assert(sos);
+
+	/* progressive and arithmetic coding are not supported */
+	buf[sof + 1] = 0xc2;
+	ut_asserteq(-EPROTONOSUPPORT, probe_img(buf, size, &info));
+	buf[sof + 1] = 0xc9;
+	ut_asserteq(-EPROTONOSUPPORT, probe_img(buf, size, &info));
+	buf[sof + 1] = 0xc0;
+
+	/* nor are 12-bit samples */
+	buf[sof + 4] = 12;
+	ut_asserteq(-EPROTONOSUPPORT, probe_img(buf, size, &info));
+	buf[sof + 4] = 8;
+
+	/* an MCU may have ten blocks: 4 x 2 for Y, one each for Cb and Cr */
+	buf[sof + 11] = 0x42;
+	ut_assertok(probe_img(buf, size, &info));
+	buf[sof + 11] = 0x44;
+	ut_asserteq(-EINVAL, probe_img(buf, size, &info));
+	buf[sof + 11] = 0x11;
+
+	/* the scan must use Huffman tables which the image has */
+	buf[sos + 6] = 0x33;
+	ut_asserteq(-EINVAL, probe_img(buf, size, &info));
+	memcpy(buf, quad_jpeg, size);
+
+	/* the image must have the segments before the image data */
+	ut_asserteq(-EINVAL, probe_img(buf, sos, &info));
+
+	/* problems in the image data show up when drawing */
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_asserteq(-EINVAL, draw_img(dev, buf, size - 40, 0, 0, 0, 0));
+
+	memcpy(buf, "not an image", 12);
+	ut_asserteq(-ENOENT, probe_img(buf, size, &info));
+	free(buf);
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_jpeg_probe, UTF_SCAN_PDATA | UTF_SCAN_FDT);
