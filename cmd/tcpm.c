@@ -99,7 +99,7 @@ static int do_print_info(struct udevice *dev)
 static int do_info(struct getopt_state *gs)
 {
 	if (!currdev) {
-		printf("First, set the TCPM device!\n");
+		cmd_err("First, set the TCPM device!\n");
 		return CMD_RET_USAGE;
 	}
 
