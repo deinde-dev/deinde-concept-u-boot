@@ -152,6 +152,11 @@ on the display. ``vidimg_row_wanted()`` says whether a row is on the display, so
 a decoder which can find a row directly need not decode the others. The core
 provides a buffer for one row in ``ctx->row``.
 
+A decoder which produces the image in tiles, such as JPEG, can draw part of a
+row with ``vidimg_put_pixels()``, so that it need not keep a whole row of
+tiles. It should then call ``schedule()`` from time to time, which
+``vidimg_put_row()`` does for each row.
+
 For a display with a palette, a decoder can use ``vidimg_put_raw_row()`` to copy
 pixels which are already in the display's format, and
 ``vidimg_get_raw_row()`` to read what is on the display.

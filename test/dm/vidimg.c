@@ -393,6 +393,50 @@ static int dm_test_vidimg_clip(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vidimg_clip, UTF_SCAN_PDATA | UTF_SCAN_FDT);
 
+/* Test drawing parts of rows, as a decoder which works in tiles does */
+static int dm_test_vidimg_put_pixels(struct unit_test_state *uts)
+{
+	static const u32 argb[] = { 0xff112233, 0xff445566, 0xff778899 };
+	struct vidimg_ctx ctx = {};
+	struct udevice *dev;
+
+	ut_assertok(get_video(uts, VIDEO_BPP32, &dev));
+	ut_assertok(video_fill(dev, 0));
+
+	/* a 10 x 4 image at (5, 2), with columns 2-7 and rows 1-2 visible */
+	ctx.dev = dev;
+	ctx.priv = dev_get_uclass_priv(dev);
+	ctx.info.width = 10;
+	ctx.info.height = 4;
+	ctx.x = 5;
+	ctx.y = 2;
+	ctx.col_start = 2;
+	ctx.col_end = 8;
+	ctx.row_start = 1;
+	ctx.row_end = 3;
+
+	/* the first pixel is clipped on the left */
+	vidimg_put_pixels(&ctx, 1, 1, 3, argb);
+	ut_asserteq(0, get_pix(dev, 6, 3));
+	ut_asserteq(0x445566, get_pix(dev, 7, 3));
+	ut_asserteq(0x778899, get_pix(dev, 8, 3));
+
+	/* the last pixel is clipped on the right */
+	vidimg_put_pixels(&ctx, 6, 2, 3, argb);
+	ut_asserteq(0x112233, get_pix(dev, 11, 4));
+	ut_asserteq(0x445566, get_pix(dev, 12, 4));
+	ut_asserteq(0, get_pix(dev, 13, 4));
+
+	/* nothing is drawn in a hidden row, nor past the right edge */
+	vidimg_put_pixels(&ctx, 3, 0, 3, argb);
+	vidimg_put_pixels(&ctx, 8, 1, 2, argb);
+	ut_asserteq(0, get_pix(dev, 8, 2));
+	ut_asserteq(0, get_pix(dev, 13, 3));
+
+	return 0;
+}
+DM_TEST(dm_test_vidimg_put_pixels, UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
 /* Test row order, row padding and 16-bit pixels without masks */
 static int dm_test_vidimg_layout(struct unit_test_state *uts)
 {

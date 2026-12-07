@@ -168,36 +168,38 @@ static u32 blend(u32 col, u32 dst, uint alpha)
 }
 
 /**
- * row_start() - Get the frame-buffer address of the first visible pixel
+ * pixel_addr() - Get the frame-buffer address of a pixel of the image
  *
  * @ctx: Drawing state
+ * @x: Column within the image
  * @y: Row within the image
  * Return: address in the frame buffer
  */
-static void *row_start(struct vidimg_ctx *ctx, uint y)
+static void *pixel_addr(struct vidimg_ctx *ctx, uint x, uint y)
 {
 	struct video_priv *priv = ctx->priv;
 
 	return priv->fb + (ctx->y + y) * priv->line_length +
-		(ctx->x + ctx->col_start) * VNBYTES(priv->bpix);
+		(ctx->x + x) * VNBYTES(priv->bpix);
 }
 
-/* This is called once per row, so it is not worth inlining */
-noinline void vidimg_put_row(struct vidimg_ctx *ctx, uint y,
-			     const u32 *argb)
+/* This is called once per row or part of a row, so not worth inlining */
+noinline void vidimg_put_pixels(struct vidimg_ctx *ctx, uint x, uint y,
+				uint count, const u32 *argb)
 {
 	struct video_priv *priv = ctx->priv;
 	bool is32 = IS_ENABLED(CONFIG_VIDEO_BPP32) && priv->bpix == VIDEO_BPP32;
 	bool is16 = IS_ENABLED(CONFIG_VIDEO_BPP16) && priv->bpix == VIDEO_BPP16;
+	uint i, start, end;
 	void *fb;
-	uint i;
 
 	if (!vidimg_row_wanted(ctx, y) || (!is16 && !is32))
 		return;
-	schedule();
-	fb = row_start(ctx, y);
-	for (i = ctx->col_start; i < ctx->col_end; i++) {
-		u32 col = argb[i];
+	start = max(x, ctx->col_start);
+	end = min(x + count, ctx->col_end);
+	fb = pixel_addr(ctx, start, y);
+	for (i = start; i < end; i++) {
+		u32 col = argb[i - x];
 		uint alpha = col >> 24;
 		void *pos = fb;
 
@@ -218,6 +220,14 @@ noinline void vidimg_put_row(struct vidimg_ctx *ctx, uint y,
 	}
 }
 
+void vidimg_put_row(struct vidimg_ctx *ctx, uint y, const u32 *argb)
+{
+	if (!vidimg_row_wanted(ctx, y))
+		return;
+	schedule();
+	vidimg_put_pixels(ctx, 0, y, ctx->info.width, argb);
+}
+
 void vidimg_put_raw_row(struct vidimg_ctx *ctx, uint y, const void *pix)
 {
 	uint bytes = VNBYTES(ctx->priv->bpix);
@@ -225,7 +235,7 @@ void vidimg_put_raw_row(struct vidimg_ctx *ctx, uint y, const void *pix)
 	if (!vidimg_row_wanted(ctx, y))
 		return;
 	schedule();
-	memcpy(row_start(ctx, y), pix + ctx->col_start * bytes,
+	memcpy(pixel_addr(ctx, ctx->col_start, y), pix + ctx->col_start * bytes,
 	       (ctx->col_end - ctx->col_start) * bytes);
 }
 
@@ -235,7 +245,7 @@ void vidimg_get_raw_row(struct vidimg_ctx *ctx, uint y, void *pix)
 
 	if (!vidimg_row_wanted(ctx, y))
 		return;
-	memcpy(pix + ctx->col_start * bytes, row_start(ctx, y),
+	memcpy(pix + ctx->col_start * bytes, pixel_addr(ctx, ctx->col_start, y),
 	       (ctx->col_end - ctx->col_start) * bytes);
 }
 

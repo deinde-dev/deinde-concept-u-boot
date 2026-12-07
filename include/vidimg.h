@@ -257,6 +257,24 @@ static inline bool vidimg_row_wanted(const struct vidimg_ctx *ctx, uint y)
 void vidimg_put_row(struct vidimg_ctx *ctx, uint y, const u32 *argb);
 
 /**
+ * vidimg_put_pixels() - Draw part of a row of the image
+ *
+ * This is like vidimg_put_row() but draws only @count pixels, starting at
+ * column @x. It suits a decoder which produces the image in tiles, such as the
+ * blocks of a JPEG image. Unlike vidimg_put_row(), it does not call
+ * schedule(), since it is called many times for each row, so the decoder
+ * should do that from time to time.
+ *
+ * @ctx: Drawing state
+ * @x: Column within the image of the first pixel
+ * @y: Row within the image
+ * @count: Number of pixels
+ * @argb: The pixels, as 0xAARRGGBB, with @count entries
+ */
+void vidimg_put_pixels(struct vidimg_ctx *ctx, uint x, uint y, uint count,
+		       const u32 *argb);
+
+/**
  * vidimg_put_raw_row() - Copy a row of the image to the display unchanged
  *
  * This is for a decoder which already has pixels in the display's format, such
