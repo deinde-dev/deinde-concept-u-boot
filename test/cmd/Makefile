@@ -317,6 +317,7 @@ endif
 obj-$(CONFIG_CMD_LZMADEC) += lzmadec.o
 obj-$(CONFIG_CMD_UNLZ4) += unlz4.o
 ifdef CONFIG_CONSOLE_RECORD
+obj-$(CONFIG_CMD_TCPM) += tcpm.o
 obj-$(CONFIG_CMD_TIME) += time.o
 obj-$(CONFIG_CMD_UBIFS) += ubifs.o
 obj-$(CONFIG_CMD_UFS) += ufs.o
