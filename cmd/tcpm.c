@@ -68,7 +68,7 @@ static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-int do_print_info(struct udevice *dev)
+static int do_print_info(struct udevice *dev)
 {
 	enum typec_orientation orientation = tcpm_get_orientation(dev);
 	const char *state = tcpm_get_state(dev);
