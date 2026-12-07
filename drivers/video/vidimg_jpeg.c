@@ -933,14 +933,62 @@ static int decode_mcu(struct jpeg_layout *lay, struct jpeg_bits *bits)
 }
 
 /**
+ * ycc_pixel() - Convert a pixel from YCbCr to RGB
+ *
+ * @y: Luma, scaled by 2^JPEG_COL_BITS
+ * @dr: What the chroma adds to red, scaled likewise and including rounding
+ * @dg: What the chroma adds to green, likewise
+ * @db: What the chroma adds to blue, likewise
+ * Return: the pixel, as 0xAARRGGBB, opaque
+ */
+static inline u32 ycc_pixel(int y, int dr, int dg, int db)
+{
+	return 0xff000000 | clamp((y + dr) >> JPEG_COL_BITS, 0, 255) << 16 |
+		clamp((y + dg) >> JPEG_COL_BITS, 0, 255) << 8 |
+		clamp((y + db) >> JPEG_COL_BITS, 0, 255);
+}
+
+/**
+ * ycc_line() - Convert a line of YCbCr samples to pixels
+ *
+ * Each chroma sample covers @step pixels, so what it adds to each colour is
+ * worked out once for all of them
+ *
+ * @ys: Luma samples, one for each pixel
+ * @cbs: Blue-difference samples
+ * @crs: Red-difference samples
+ * @step: Number of pixels covered by each chroma sample
+ * @width: Number of pixels to convert
+ * @argb: Returns @width pixels, as 0xAARRGGBB
+ */
+static void ycc_line(const u8 *ys, const u8 *cbs, const u8 *crs, uint step,
+		     uint width, u32 *argb)
+{
+	const int half = 1 << (JPEG_COL_BITS - 1);
+	uint x = 0;
+
+	while (x < width) {
+		int cb = *cbs++ - 128, cr = *crs++ - 128;
+		int dr = half + 91881 * cr;
+		int dg = half - 22553 * cb - 46802 * cr;
+		int db = half + 116130 * cb;
+		uint end = min(x + step, width);
+
+		for (; x < end; x++)
+			argb[x] = ycc_pixel(ys[x] << JPEG_COL_BITS, dr, dg, db);
+	}
+}
+
+/**
  * decode_line() - Convert a line of the current MCU to pixels
  *
  * Components with fewer samples than others are scaled up by repeating each
  * sample. YCbCr is converted to RGB.
  *
- * The scaling is done for the whole line of the MCU first, so that the loop
- * over the pixels does not need a division to find each sample, which is
- * slow on small cores
+ * Usually the luma is at full resolution and the two chroma components have
+ * the same resolution as each other, which ycc_line() handles directly.
+ * Otherwise the scaling is done for the whole line of the MCU first, so that
+ * finding each sample does not need a division, which is slow on small cores.
  *
  * @lay: Layout of the image
  * @line: Line within the MCU
@@ -951,48 +999,47 @@ static int decode_mcu(struct jpeg_layout *lay, struct jpeg_bits *bits)
 static void decode_line(const struct jpeg_layout *lay, uint line, uint width,
 			u32 *argb)
 {
+	const struct jpeg_comp *comps = lay->comps;
 	u8 wide[JPEG_MAX_COMPS][JPEG_MAX_SAMP * 8];
 	const u8 *src[JPEG_MAX_COMPS];
+	uint ncomps = lay->ncomps;
+	bool rgb = lay->rgb;
 	uint x, i;
 
-	for (i = 0; i < lay->ncomps; i++) {
-		const struct jpeg_comp *comp = &lay->comps[i];
-		const u8 *in = comp->plane + line / comp->vdup * comp->stride;
-		u8 *out = wide[i];
-		uint s, d;
-
-		src[i] = in;
-		if (comp->hdup == 1)
-			continue;
-		for (s = 0; s < comp->stride; s++) {
-			for (d = 0; d < comp->hdup; d++)
-				*out++ = in[s];
-		}
-		src[i] = wide[i];
+	for (i = 0; i < ncomps; i++) {
+		src[i] = comps[i].plane +
+			line / comps[i].vdup * comps[i].stride;
 	}
-
-	if (lay->ncomps == 1) {
+	if (ncomps == 1) {
 		for (x = 0; x < width; x++)
 			argb[x] = 0xff000000 | src[0][x] * 0x010101;
 		return;
 	}
-	for (x = 0; x < width; x++) {
-		int r, g, b;
+	if (!rgb && comps[0].hdup == 1 && comps[1].hdup == comps[2].hdup) {
+		ycc_line(src[0], src[1], src[2], comps[1].hdup, width, argb);
+		return;
+	}
 
-		if (lay->rgb) {
-			r = src[0][x];
-			g = src[1][x];
-			b = src[2][x];
-		} else {
-			int y = src[0][x] << JPEG_COL_BITS;
-			int cb = src[1][x] - 128, cr = src[2][x] - 128;
+	for (i = 0; i < ncomps; i++) {
+		const u8 *in = src[i];
+		u8 *out = wide[i];
+		uint s, d;
 
-			r = descale(y + 91881 * cr, JPEG_COL_BITS);
-			g = descale(y - 22553 * cb - 46802 * cr, JPEG_COL_BITS);
-			b = descale(y + 116130 * cb, JPEG_COL_BITS);
+		if (comps[i].hdup == 1)
+			continue;
+		for (s = 0; s < comps[i].stride; s++) {
+			for (d = 0; d < comps[i].hdup; d++)
+				*out++ = in[s];
 		}
-		argb[x] = 0xff000000 | clamp(r, 0, 255) << 16 |
-			clamp(g, 0, 255) << 8 | clamp(b, 0, 255);
+		src[i] = wide[i];
+	}
+	if (!rgb) {
+		ycc_line(src[0], src[1], src[2], 1, width, argb);
+		return;
+	}
+	for (x = 0; x < width; x++) {
+		argb[x] = 0xff000000 | src[0][x] << 16 | src[1][x] << 8 |
+			src[2][x];
 	}
 }
 
