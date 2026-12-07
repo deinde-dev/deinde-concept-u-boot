@@ -10,6 +10,7 @@ obj-$(CONFIG_SCSI_AHCI) += ahci.o
 obj-$(CONFIG_DWC_AHSATA) += dwc_ahsata.o
 obj-$(CONFIG_FSL_SATA) += fsl_sata.o
 obj-$(CONFIG_LIBATA) += libata.o
+obj-$(CONFIG_SANDBOX_SATA) += sandbox_sata.o
 obj-$(CONFIG_SATA) += sata.o
 ifdef CONFIG_SATA
 obj-$(CONFIG_BOOTSTD) += sata_bootdev.o

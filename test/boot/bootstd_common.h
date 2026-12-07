@@ -29,11 +29,14 @@ enum {
 	HUNTER_NVME,
 	HUNTER_QFW,
 	HUNTER_HOST,		/* ID of sandbox host hunter */
+#if IS_ENABLED(CONFIG_SATA)
+	HUNTER_SATA,		/* ID of SATA hunter, only some sandbox builds */
+#endif
 	HUNTER_SCSI,		/* ID of SCSI hunter */
 	HUNTER_SF,
 	HUNTER_USB,		/* ID of USB hunter */
 	HUNTER_VIRTIO,
-	HUNTER_COUNT	= 11,
+	HUNTER_COUNT	= 11 + IS_ENABLED(CONFIG_SATA),
 	HUNTER_MAX	= HUNTER_COUNT - 1,
 };
 

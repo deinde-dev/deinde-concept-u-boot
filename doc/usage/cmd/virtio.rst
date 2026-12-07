@@ -294,5 +294,7 @@ See also
   along with the enumeration of the bus it sits on
 * :doc:`scsi<scsi>` for the same set of sub-commands on a SCSI drive, along
   with the erase which that interface provides
+* :doc:`sata<sata>` for the same set of sub-commands on a SATA drive, along
+  with the init and stop which that interface provides
 * :doc:`blkcache<blkcache>` for the cache which sits in front of the reads
   these sub-commands do

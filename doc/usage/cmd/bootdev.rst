@@ -201,11 +201,12 @@ This shows running one of the available hunters, then listing them::
        4        nvme             nvme_bootdev
        4        qfw              qfw_bootdev
        4        host             sandbox_bootdev
+       4        ahci             sata_bootdev
        4        scsi             scsi_bootdev
        4        spi_flash        sf_bootdev
        5        usb              usb_bootdev
        2        virtio           virtio_bootdev
-    (total hunters: 11)
+    (total hunters: 12)
 
 This shows viewing and changing the ordering::
 

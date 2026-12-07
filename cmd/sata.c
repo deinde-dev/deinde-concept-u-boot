@@ -13,6 +13,7 @@
 #include <blk.h>
 #include <dm.h>
 #include <command.h>
+#include <getopt.h>
 #include <part.h>
 #include <sata.h>
 #include <dm/device-internal.h>
@@ -32,15 +33,14 @@ int sata_remove(int devnum)
 	if (!rc && !dev)
 		rc = uclass_find_first_device(UCLASS_AHCI, &dev);
 	if (rc || !dev) {
-		printf("Cannot find SATA device %d (err=%d)\n", devnum, rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot find SATA device %d (err=%d)\n",
+				devnum, rc);
 	}
 
 	rc = device_remove(dev, DM_REMOVE_NORMAL);
 	if (rc) {
-		printf("Cannot remove SATA device '%s' (err=%d)\n", dev->name,
-		       rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot remove SATA device '%s' (err=%d)\n",
+				dev->name, rc);
 	}
 
 	return 0;
@@ -57,19 +57,17 @@ int sata_probe(int devnum)
 
 	rc = uclass_get_device(UCLASS_AHCI, devnum, &dev);
 	if (rc)
-		rc = uclass_find_first_device(UCLASS_AHCI, &dev);
+		rc = uclass_first_device_err(UCLASS_AHCI, &dev);
+	if (rc == -ENODEV)
+		return cmd_fail(rc, "No SATA device found!\n");
 	if (rc) {
-		printf("Cannot probe SATA device %d (err=%d)\n", devnum, rc);
-		return CMD_RET_FAILURE;
-	}
-	if (!dev) {
-		printf("No SATA device found!\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot probe SATA device %d (err=%d)\n",
+				devnum, rc);
 	}
 	rc = sata_scan(dev);
 	if (rc) {
-		printf("Cannot scan SATA device %d (err=%d)\n", devnum, rc);
-		return CMD_RET_FAILURE;
+		return cmd_fail(rc, "Cannot scan SATA device %d (err=%d)\n",
+				devnum, rc);
 	}
 
 	return 0;
@@ -78,9 +76,10 @@ int sata_probe(int devnum)
 #endif
 }
 
-static int do_sata(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_sata(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int rc = 0;
 
 	if (argc >= 2) {
@@ -88,14 +87,21 @@ static int do_sata(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		if (argc == 3)
 			devnum = (int)dectoul(argv[2], NULL);
-		if (!strcmp(argv[1], "stop"))
-			return sata_remove(devnum);
+		if (!strcmp(argv[1], "stop")) {
+			rc = sata_remove(devnum);
+			if (rc)
+				return rc;
+			sata_curr_device = -1;
+
+			return 0;
+		}
 
 		if (!strcmp(argv[1], "init")) {
 			if (sata_curr_device != -1) {
 				rc = sata_remove(devnum);
 				if (rc)
 					return rc;
+				sata_curr_device = -1;
 			}
 
 			return sata_probe(devnum);
@@ -113,7 +119,7 @@ static int do_sata(struct cmd_tbl *cmdtp, int flag, int argc,
 	return blk_common_cmd(argc, argv, UCLASS_AHCI, &sata_curr_device);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	sata, 5, 1, do_sata,
 	"SATA sub system",
 	"init - init SATA sub system\n"

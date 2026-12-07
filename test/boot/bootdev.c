@@ -487,8 +487,12 @@ static int bootdev_test_prio(struct unit_test_state *uts)
 
 	ut_asserteq(-ENODEV, bootflow_scan_next(&iter, &bflow));
 
-	/* the emulated NVMe controller brings a bootdev of its own */
-	ut_asserteq(IS_ENABLED(CONFIG_NVME_SANDBOX) ? 10 : 9, iter.num_devs);
+	/*
+	 * the emulated NVMe and SATA controllers each bring a bootdev of their
+	 * own
+	 */
+	ut_asserteq(9 + IS_ENABLED(CONFIG_NVME_SANDBOX) +
+		    IS_ENABLED(CONFIG_SANDBOX_SATA), iter.num_devs);
 	ut_asserteq_str("hub1.p1.usb_mass_storage.lun0.bootdev",
 			iter.dev_used[0]->name);
 	ut_asserteq_str("mmc2.bootdev", iter.dev_used[1]->name);
@@ -518,6 +522,8 @@ static int bootdev_test_hunter(struct unit_test_state *uts)
 	ut_assert_nextline("   4        nvme             nvme_bootdev");
 	ut_assert_nextline("   4        qfw              qfw_bootdev");
 	ut_assert_nextline("   4        host             sandbox_bootdev");
+	if (IS_ENABLED(CONFIG_SATA))
+		ut_assert_nextline("   4        ahci             sata_bootdev");
 	ut_assert_nextline("   4        scsi             scsi_bootdev");
 	ut_assert_nextline("   4        spi_flash        sf_bootdev");
 	ut_assert_nextline("   5        usb              usb_bootdev");
@@ -579,6 +585,11 @@ static int bootdev_test_cmd_hunt(struct unit_test_state *uts)
 	ut_assert_nextline("Hunting with: nvme");
 	ut_assert_nextline("Hunting with: qfw");
 	ut_assert_nextline("Hunting with: host");
+	if (IS_ENABLED(CONFIG_SATA)) {
+		ut_assert_nextline("Hunting with: ahci");
+		ut_assert_nextline("scanning bus for devices...");
+		ut_assert_nextline("Rescanning SATA bus for devices...");
+	}
 	ut_assert_nextline("Hunting with: scsi");
 	ut_assert_nextline("scanning bus for devices...");
 	ut_assert_skip_to_line("Hunting with: spi_flash");
@@ -598,6 +609,8 @@ static int bootdev_test_cmd_hunt(struct unit_test_state *uts)
 	ut_assert_nextline("   4     *  nvme             nvme_bootdev");
 	ut_assert_nextline("   4     *  qfw              qfw_bootdev");
 	ut_assert_nextline("   4     *  host             sandbox_bootdev");
+	if (IS_ENABLED(CONFIG_SATA))
+		ut_assert_nextline("   4     *  ahci             sata_bootdev");
 	ut_assert_nextline("   4     *  scsi             scsi_bootdev");
 	ut_assert_nextline("   4     *  spi_flash        sf_bootdev");
 	ut_assert_nextline("   5     *  usb              usb_bootdev");
