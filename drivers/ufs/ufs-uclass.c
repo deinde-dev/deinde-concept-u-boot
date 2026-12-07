@@ -2211,7 +2211,12 @@ int ufshcd_probe(struct udevice *ufs_dev, struct ufs_hba_ops *hba_ops)
 		return -ENODEV;
 
 	scsi_plat = dev_get_uclass_plat(scsi_dev);
-	scsi_plat->max_id = UFSHCD_MAX_ID;
+	/*
+	 * max_id is the highest target the scan tries, not the number of
+	 * targets. A UFS device is a single target and the UPIU has no field
+	 * for one, so every target would find the same logical units again
+	 */
+	scsi_plat->max_id = UFSHCD_MAX_ID - 1;
 	scsi_plat->max_lun = UFS_MAX_LUNS;
 	scsi_plat->max_bytes_per_req = UFS_MAX_BYTES;
 
