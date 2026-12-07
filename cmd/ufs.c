@@ -10,6 +10,8 @@
 #include <vsprintf.h>
 #include <linux/string.h>
 
+#define INIT_ERR	"Cannot initialise UFS device %d (err=%dE)\n"
+
 static int do_ufs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
 	int dev, ret;
@@ -20,7 +22,8 @@ static int do_ufs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 				dev = dectoul(argv[2], NULL);
 				ret = ufs_probe_dev(dev);
 				if (ret)
-					return CMD_RET_FAILURE;
+					return cmd_fail(ret, INIT_ERR,
+							dev, ret);
 			} else {
 				ufs_probe();
 			}
