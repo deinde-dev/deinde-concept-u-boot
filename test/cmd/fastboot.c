@@ -63,10 +63,12 @@ static int check_log(struct unit_test_state *uts, const char *func,
  */
 static int check_usage(struct unit_test_state *uts)
 {
-	ut_assert_nextline("fastboot - run as a fastboot usb or udp device");
+	ut_assert_nextline("fastboot - %s",
+			   "run as a fastboot USB, UDP or TCP device");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
-	ut_assert_nextline("fastboot [-l addr] [-s size] usb <controller> | udp");
+	ut_assert_nextline("fastboot %s",
+			   "[-l addr] [-s size] usb <controller> | udp | tcp");
 	ut_assert_skip_to_linen("\tsize - size of buffer");
 	ut_assert_console_end();
 
