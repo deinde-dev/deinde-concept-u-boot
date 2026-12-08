@@ -306,3 +306,5 @@ See also
   other kinds of drive
 * :doc:`dm<dm>` for showing the driver-model tree the USB devices are bound
   into
+* :doc:`tcpm<tcpm>` for the Type-C port manager, which negotiates power on a
+  USB-C port rather than looking at what is attached to it

@@ -2000,6 +2000,7 @@ F:	doc/usage/cmd/tcpm.rst
 F:	drivers/usb/tcpm/
 F:	include/usb/pd.h
 F:	include/usb/tcpm.h
+F:	test/cmd/tcpm.c
 
 USB xHCI
 M:	Bin Meng <bmeng.cn@gmail.com>
