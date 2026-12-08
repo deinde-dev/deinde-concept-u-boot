@@ -8,6 +8,7 @@
  * FLASH support
  */
 #include <command.h>
+#include <getopt.h>
 #include <log.h>
 #include <vsprintf.h>
 #include <linux/string.h>
@@ -269,10 +270,11 @@ flash_fill_sect_ranges(ulong addr_first, ulong addr_last,
 }
 #endif /* CONFIG_MTD_NOR_FLASH */
 
-static int do_flinfo(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_flinfo(struct getopt_state *gs)
 {
 #ifdef CONFIG_MTD_NOR_FLASH
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	ulong bank;
 #endif
 
@@ -298,10 +300,11 @@ static int do_flinfo(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_flerase(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_flerase(struct getopt_state *gs)
 {
 #ifdef CONFIG_MTD_NOR_FLASH
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	flash_info_t *info = NULL;
 	ulong bank, addr_first, addr_last;
 	int n, sect_first = 0, sect_last = 0;
@@ -430,11 +433,12 @@ int flash_sect_erase(ulong addr_first, ulong addr_last)
 }
 #endif /* CONFIG_MTD_NOR_FLASH */
 
-static int do_protect(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_protect(struct getopt_state *gs)
 {
+	int argc = gs->argc;
 	int rcode = 0;
 #ifdef CONFIG_MTD_NOR_FLASH
+	char *const *argv = gs->argv;
 	flash_info_t *info = NULL;
 	ulong bank;
 	int i, n, sect_first = 0, sect_last = 0;
@@ -652,14 +656,14 @@ int flash_sect_protect(int p, ulong addr_first, ulong addr_last)
 # define TMP_PROT_OFF	/* empty */
 #endif
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	flinfo,    2,    1,    do_flinfo,
 	"print FLASH memory information",
 	"\n    - print information for all FLASH memory banks\n"
 	"flinfo N\n    - print information for FLASH memory bank # N"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	erase,   3,   0,  do_flerase,
 	"erase FLASH memory",
 	"start end\n"
@@ -672,7 +676,7 @@ U_BOOT_CMD(
 	"erase all\n    - erase all FLASH banks"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	protect,  4,  0,   do_protect,
 	"enable or disable FLASH write protection",
 	"on  start end\n"
