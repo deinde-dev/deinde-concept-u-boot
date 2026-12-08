@@ -96,5 +96,7 @@ See also
   over USB
 * :doc:`ums<ums>` for exporting a block device to a host instead, so that the
   host decides what to write
+* :doc:`sdp<sdp>` for the i.MX boot ROM's protocol, which writes to memory
+  rather than to a medium
 * :doc:`sf<sf>` and :doc:`mtd<mtd>` for reading and writing the same flash
   from U-Boot itself

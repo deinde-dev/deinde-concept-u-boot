@@ -86,3 +86,4 @@ See also
 * :doc:`loadb<loadb>` for the same transfer over the kermit protocol
 * :doc:`loads<loads>` for loading a file in S-Record format
 * :doc:`loadm<loadm>` for copying an image which is already in memory
+* :doc:`sdp<sdp>` for downloading an image over USB rather than a serial line

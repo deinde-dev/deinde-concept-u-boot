@@ -82,5 +82,7 @@ See also
   to
 * :doc:`fastboot<fastboot>` for the Android protocol, which also takes images
   from a host over USB
+* :doc:`sdp<sdp>` for the i.MX boot ROM's protocol, which writes to memory
+  rather than to a medium
 * :doc:`ums<ums>` for exporting a block device to the host instead, so that
   the host decides what to write

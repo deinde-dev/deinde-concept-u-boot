@@ -8,23 +8,24 @@
 
 #include <command.h>
 #include <g_dnl.h>
+#include <getopt.h>
 #include <sdp.h>
 #include <usb.h>
 #include <linux/printk.h>
 
-static int do_sdp(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_sdp(struct getopt_state *gs)
 {
 	int controller_index;
 	struct udevice *udc;
 	int ret;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	controller_index = simple_strtoul(argv[1], NULL, 0);
+	controller_index = simple_strtoul(gs->argv[1], NULL, 0);
 	ret = udc_device_get_by_index(controller_index, &udc);
 	if (ret)
-		return ret;
+		return CMD_RET_FAILURE;
 
 	g_dnl_clear_detach();
 	ret = g_dnl_register("usb_dnl_sdp");
@@ -51,7 +52,7 @@ exit_register:
 	return CMD_RET_FAILURE;
 }
 
-U_BOOT_CMD(sdp, 2, 1, do_sdp,
+U_BOOT_CMD_NOOPTS(sdp, 2, 1, do_sdp,
 	"Serial Downloader Protocol",
 	"<USB_controller>\n"
 	"  - serial downloader protocol via <USB_controller>\n"

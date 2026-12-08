@@ -257,6 +257,7 @@ obj-$(CONFIG_CMD_SATA) += sata.o
 obj-y += sb.o
 obj-$(CONFIG_CMD_SCP03) += scp03.o
 obj-$(CONFIG_CMD_SCSI) += scsi.o scsiboot.o
+obj-$(CONFIG_CMD_USB_SDP) += sdp.o
 obj-$(CONFIG_CMD_SETEXPR) += setexpr.o
 obj-$(CONFIG_CMD_SF) += sf.o
 obj-$(CONFIG_CMD_SMBIOS) += smbios.o
@@ -277,6 +278,9 @@ obj-$(CONFIG_CMD_TPM_TEST) += tpmtest.o
 obj-$(CONFIG_CMD_TKEY) += tkey.o
 obj-$(CONFIG_CMD_TLV_EEPROM) += tlv_eeprom.o
 obj-$(CONFIG_CMD_UFETCH) += ufetch.o
+ifdef CONFIG_BLKMAP
+obj-$(CONFIG_CMD_USB_MASS_STORAGE) += ums.o
+endif
 ifdef CONFIG_CMD_USB
 obj-y += usb.o
 obj-$(CONFIG_USB_STORAGE) += usbboot.o
