@@ -238,3 +238,5 @@ See also
   shown here
 * :doc:`fdt<fdt>` for the contents of the control device tree whose address is
   shown here
+* :doc:`flinfo<flinfo>` for the flash banks behind the flashstart and
+  flashsize shown here
