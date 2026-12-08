@@ -596,8 +596,7 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("DIR          0 tmp");
-	ut_assert_nextline("             5 top");
+	ut_assert_nextline("tmp/    top");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("cat /tmp/sub/file", 0));
@@ -614,8 +613,7 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assertok(run_command("cd /tmp; pwd", 0));
 	ut_assert_nextline("/tmp");
 	ut_assertok(run_command("ls", 0));
-	ut_assert_nextline("DIR          0 sub");
-	ut_assert_nextline("             5 top");
+	ut_assert_nextline("sub/    top");
 	ut_assert_console_end();
 	ut_assertok(run_command("cd /", 0));
 
@@ -653,6 +651,282 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vfs_root_files, UTF_SCAN_FDT);
+
+/* Test the ls command */
+static int dm_test_vfs_ls(struct unit_test_state *uts)
+{
+	char expect[100];
+	int i;
+
+	ut_assertok(vfs_init());
+
+	/* each column fits the longest name, with as many as fit across */
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	for (i = 0; i < 10; i++)
+		ut_assertok(run_commandf("save 1000 /file%d 5", i));
+	ut_assertok(run_command("mkdir /dir", 0));
+	ut_assertok(run_command("ln file1 /link", 0));
+	console_record_reset_enable();
+
+	ut_assertok(run_command("ls /", 0));
+	*expect = '\0';
+	strcat(expect, "dir/     ");
+	for (i = 0; i < 7; i++)
+		sprintf(expect + strlen(expect), "file%d    ", i);
+	expect[strlen(expect) - 4] = '\0';
+	ut_assert_nextline("%s", expect);
+	ut_assert_nextline("file7    file8    file9    link@");
+	ut_assert_console_end();
+
+	/* a long listing shows the type, size and target of a link */
+	ut_assertok(run_command("ls -l /", 0));
+	ut_assert_nextline("d          0 dir");
+	for (i = 0; i < 10; i++)
+		ut_assert_nextline("-          5 file%d", i);
+	ut_assert_nextline("l          5 link -> file1");
+	ut_assert_console_end();
+
+	/* a file, or a link, is shown by itself */
+	ut_assertok(run_command("ls /file3", 0));
+	ut_assert_nextline("/file3");
+	ut_assertok(run_command("ls /link", 0));
+	ut_assert_nextline("/link@");
+	ut_assertok(run_command("ls -l /link", 0));
+	ut_assert_nextline("l          5 /link -> file1");
+	ut_assert_console_end();
+
+	/* an empty directory shows nothing */
+	ut_assertok(run_command("ls /dir", 0));
+	ut_assert_console_end();
+
+	/* -R lists each directory within, each with its path */
+	ut_assertok(run_command("mkdir /dir/sub", 0));
+	ut_assertok(run_command("save 1000 /dir/sub/inner 5", 0));
+	console_record_reset_enable();
+	ut_assertok(run_command("ls -R /dir", 0));
+	ut_assert_nextline("/dir:");
+	ut_assert_nextline("sub/");
+	ut_assert_nextline("/dir/sub:");
+	ut_assert_nextline("inner");
+	ut_assert_console_end();
+
+	/* several paths are listed in turn, carrying on after a failure */
+	ut_asserteq(1, run_command("ls /dir /nowhere /file2 /dir/sub", 0));
+	ut_assert_nextline("/dir:");
+	ut_assert_nextline("sub/");
+	ut_assert_nextline(
+		"Cannot list '/nowhere': -2: No such file or directory");
+	ut_assert_nextline("/file2");
+	ut_assert_nextline("/dir/sub:");
+	ut_assert_nextline("inner");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("ls /nowhere", 0));
+	ut_assert_nextline(
+		"Cannot list '/nowhere': -2: No such file or directory");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("ls -x", 0));
+	ut_assert_nextline("ls - list files in a directory (default cwd)");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_ls, UTF_SCAN_FDT);
+
+/* Test copying several files, and directories */
+static int dm_test_vfs_cp_dirs(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir -p /a/b /into", 0));
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /a/f 5", 0));
+	ut_assertok(run_command("save 1000 /a/b/g 3", 0));
+	console_record_reset_enable();
+
+	/* files go into a directory, keeping their names */
+	ut_assertok(run_command("fs cp /a/f /a/b/g /into", 0));
+	ut_assert_nextline("8 bytes copied");
+	ut_assertok(run_command("ls -l /into", 0));
+	ut_assert_nextline("-          5 f");
+	ut_assert_nextline("-          3 g");
+	ut_assert_console_end();
+
+	/* a directory needs -r, then comes with what is in it */
+	ut_asserteq(1, run_command("fs cp /a /copy", 0));
+	ut_assert_nextline("Cannot copy directory '/a' without -r");
+	ut_assert_console_end();
+	ut_assertok(run_command("fs cp -r /a /copy", 0));
+	ut_assert_nextline("8 bytes copied");
+	ut_assertok(run_command("ls -R /copy", 0));
+	ut_assert_nextline("/copy:");
+	ut_assert_nextline("b/    f");
+	ut_assert_nextline("/copy/b:");
+	ut_assert_nextline("g");
+	ut_assert_console_end();
+
+	/* several sources need a directory to go into */
+	ut_asserteq(1, run_command("fs cp /a/f /a/b/g /a/f2", 0));
+	ut_assert_nextline("Cannot copy into '/a/f2': -20: Not a directory");
+	ut_assert_console_end();
+
+	/* nothing is copied onto itself or into itself */
+	ut_asserteq(1, run_command("fs cp /a/f /a/../a/f", 0));
+	ut_assert_nextline("Cannot copy '/a/f' to '/a/../a/f'");
+	ut_asserteq(1, run_command("fs cp -r /a /a/b", 0));
+	ut_assert_nextline("Cannot copy '/a' to '/a/b/a'");
+	ut_assert_console_end();
+	ut_assertok(run_command("cat /a/f", 0));
+	ut_assert_nextline("hello");
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cp_dirs, UTF_SCAN_FDT);
+
+/* Test the cp command with paths, which copies files */
+static int dm_test_vfs_cp_cmd(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mkdir /d", 0));
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /d/f 5", 0));
+	console_record_reset_enable();
+
+	ut_assertok(run_command("cp /d/f /d/copy", 0));
+	ut_assert_nextline("5 bytes copied");
+	ut_assertok(run_command("cp -r /d /e", 0));
+	ut_assert_nextline("10 bytes copied");
+	ut_assertok(run_command("ls /e", 0));
+	ut_assert_nextline("copy    f");
+	ut_assert_console_end();
+
+	/* a name which is a hex number needs a directory to be a path */
+	ut_assertok(run_command("cd /d", 0));
+	ut_assertok(run_command("cp f ./cafe", 0));
+	ut_assert_nextline("5 bytes copied");
+	ut_assertok(run_command("cat /d/cafe", 0));
+	ut_assert_nextline("hello");
+	ut_assertok(run_command("cd /", 0));
+	ut_assert_console_end();
+
+	/* hex numbers still copy memory */
+	memset(map_sysmem(0x2000, 5), '\0', 5);
+	ut_assertok(run_command("cp.b 1000 2000 5", 0));
+	ut_asserteq_mem("hello", map_sysmem(0x2000, 5), 5);
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cp_cmd, UTF_SCAN_FDT);
+
+/* Test the cmp command with paths, which compares files */
+static int dm_test_vfs_cmp_cmd(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	memset(map_sysmem(0x1000, 0x10), 'A', 0x10);
+	ut_assertok(run_command("save 1000 /a 10", 0));
+	ut_assertok(run_command("save 1000 /b 10", 0));
+	ut_assertok(run_command("save 1000 /short 8", 0));
+	*(char *)map_sysmem(0x1005, 1) = 'B';
+	ut_assertok(run_command("save 1000 /diff 10", 0));
+	console_record_reset_enable();
+
+	/* nothing is printed when the files are the same */
+	ut_assertok(run_command("cmp /a /b", 0));
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("cmp /a /diff", 0));
+	ut_assert_nextline("'/a' and '/diff' differ at offset 0x5");
+	ut_asserteq(1, run_command("cmp /a /short", 0));
+	ut_assert_nextline("'/a' and '/short' differ in size");
+	ut_asserteq(1, run_command("cmp /a /nowhere", 0));
+	ut_assert_nextline(
+		"Cannot open '/nowhere': -2: No such file or directory");
+	ut_assert_console_end();
+
+	/* it takes exactly two paths */
+	ut_asserteq(1, run_command("cmp /a", 0));
+	ut_assert_nextline("cmp - compare memory or files");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_cmp_cmd, UTF_SCAN_FDT);
+
+/* Test the readlink command */
+static int dm_test_vfs_readlink(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("ln ../some/where /link", 0));
+	ut_assertok(run_command("mkdir /dir", 0));
+	ut_assertok(run_command("readlink /link", 0));
+	ut_assert_nextline("../some/where");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("readlink /link target", 0));
+	ut_assert_console_end();
+	ut_asserteq_str("../some/where", env_get("target"));
+
+	ut_asserteq(1, run_command("readlink /dir", 0));
+	ut_assert_nextline("Cannot read link '/dir': -22: Invalid argument");
+	ut_asserteq(1, run_command("readlink /nowhere", 0));
+	ut_assert_nextline(
+		"Cannot read link '/nowhere': -2: No such file or directory");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("readlink", 0));
+	ut_assert_nextline("readlink - show the target of a symbolic link");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_readlink, UTF_SCAN_FDT);
+
+/* Test the basename and dirname commands */
+static int dm_test_vfs_basename(struct unit_test_state *uts)
+{
+	static const struct {
+		const char *path, *base, *dir;
+	} cases[] = {
+		{ "/a/b/c", "c", "/a/b" },
+		{ "/a/b/", "b", "/a" },
+		{ "/a//b", "b", "/a" },
+		{ "/a", "a", "/" },
+		{ "a/b", "b", "a" },
+		{ "a", "a", "." },
+		{ "/", "/", "/" },
+	};
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(cases); i++) {
+		ut_assertok(run_commandf("basename %s", cases[i].path));
+		ut_assert_nextline("%s", cases[i].base);
+		ut_assertok(run_commandf("dirname %s", cases[i].path));
+		ut_assert_nextline("%s", cases[i].dir);
+		ut_assert_console_end();
+	}
+
+	ut_assertok(run_command("basename /mnt/boot/ name", 0));
+	ut_asserteq_str("boot", env_get("name"));
+	ut_assertok(run_command("dirname /mnt/boot/ name", 0));
+	ut_asserteq_str("/mnt", env_get("name"));
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("basename", 0));
+	ut_assert_nextline("basename - show the last component of a path");
+	console_record_reset_enable();
+	ut_asserteq(1, run_command("dirname", 0));
+	ut_assert_nextline("dirname - show the directory part of a path");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_basename, UTF_SCAN_FDT);
 
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
@@ -792,7 +1066,7 @@ static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 	ut_assertok(run_command("save 1000 /mnt/a/file 5", 0));
 	ut_assert_nextline("5 bytes written");
 	ut_assertok(run_command("ls /mnt/a", 0));
-	ut_assert_nextline("             5 file");
+	ut_assert_nextline("file");
 	ut_assert_console_end();
 	ut_assertok(run_command("ls /mnt/b", 0));
 	ut_assert_console_end();
@@ -883,12 +1157,12 @@ static int dm_test_vfs_cmd(struct unit_test_state *uts)
 
 	/* Root should show the "host" mount point */
 	ut_assertok(run_command("fs ls /", 0));
-	ut_assert_nextline("DIR %10u host", 0);
+	ut_assert_nextline("host/");
 	ut_assert_console_end();
 
 	/* Listing /host should show sandbox directory contents */
 	ut_assertok(run_command("fs ls /host", 0));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assert_skip_to_linen("Kbuild");
 	console_record_reset_enable();
 
 	/* Unmount */
@@ -926,21 +1200,21 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 	ut_assert_nextline(
 		"fs mount [<dev> <mountpoint>]  - list or create mounts");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* a sub-command which does not exist shows the same message */
 	ut_asserteq(1, run_command("fs nosuch", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* mount needs a mount point as well as a device */
 	ut_asserteq(1, run_command("fs mount hostfs", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* the mount point must be an absolute path */
@@ -965,7 +1239,7 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("fs umount", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* a path which is not a mount point */
@@ -975,57 +1249,58 @@ static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 
 	/* ls on a path which is not there */
 	ut_asserteq(1, run_command("fs ls /nosuch", 0));
-	ut_assert_nextline("fs ls failed: -2: No such file or directory");
+	ut_assert_nextline(
+		"Cannot list '/nosuch': -2: No such file or directory");
 	ut_assert_console_end();
 
 	/* ls on a file rather than a directory */
-	ut_asserteq(1, run_command("fs ls /host/Kbuild", 0));
-	ut_assert_nextline("fs ls failed: -20: Not a directory");
+	ut_assertok(run_command("fs ls /host/Kbuild", 0));
+	ut_assert_nextline("/host/Kbuild");
 	ut_assert_console_end();
 
 	/* cp needs both paths */
 	ut_asserteq(1, run_command("fs cp /host/Kbuild", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* a source which is not there */
 	ut_asserteq(1, run_command("fs cp /nosuch /host/.cp_err", 0));
 	ut_assert_nextline(
-		"Source '/nosuch' not found: -2: No such file or directory");
+		"Cannot open '/nosuch': -2: No such file or directory");
 	ut_assert_console_end();
 
 	/* a destination which cannot be created */
 	ut_asserteq(1, run_command("fs cp /host/Kbuild /nodir/.cp_err", 0));
 	ut_assert_nextline(
-		"Dest '/nodir/.cp_err' failed: -2: No such file or directory");
+		"Cannot create '/nodir/.cp_err': -2: No such file or directory");
 	ut_assert_console_end();
 
-	/* only umount has an option, so the rest refuse one */
+	/* an option which a sub-command does not have */
 	ut_asserteq(1, run_command("fs mount -t ext4", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	ut_asserteq(1, run_command("fs ls -x", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	ut_asserteq(1, run_command("fs cp -x /host/Kbuild", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	/* umount takes -a and nothing else */
 	ut_asserteq(1, run_command("fs umount -z", 0));
 	ut_assert_nextline("fs - Filesystem operations");
 	ut_assert_skip_to_line(
-		"fs cp <source> <dest>          - copy a file");
+		"fs cp [-r] <src>... <dest>     - copy files");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("fs umount /host", 0));
@@ -1056,10 +1331,10 @@ static int dm_test_vfs_cwd(struct unit_test_state *uts)
 	ut_assertok(vfs_chdir("/host"));
 	ut_asserteq_str("/host", vfs_getcwd());
 
-	/* ls with NULL should list cwd (i.e. /host) */
+	/* ls with no path lists cwd (i.e. /host) */
 	console_record_reset_enable();
-	ut_assertok(vfs_ls(NULL));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assertok(run_command("ls", 0));
+	ut_assert_skip_to_linen("Kbuild");
 	console_record_reset_enable();
 
 	/* cd back to root */
@@ -1101,8 +1376,7 @@ static int dm_test_vfs_umount_all(struct unit_test_state *uts)
 
 	/* Verify both mounts are there */
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("DIR %10u host", 0);
-	ut_assert_nextline("DIR %10u other", 0);
+	ut_assert_nextline("host/     other/");
 	ut_assert_console_end();
 
 	/* Unmount all */
@@ -1194,7 +1468,7 @@ static int dm_test_vfs_cd(struct unit_test_state *uts)
 
 	/* ls without a path should list cwd */
 	ut_assertok(run_command("ls", 0));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assert_skip_to_linen("Kbuild");
 	console_record_reset_enable();
 
 	/* Test relative file access from cwd */
@@ -1330,7 +1604,7 @@ static int dm_test_vfs_path(struct unit_test_state *uts)
 
 	/* ls a nested subdirectory */
 	ut_assertok(run_command("ls /host/arch", 0));
-	ut_assert_skip_to_linen("DIR ");
+	ut_assert_skip_to_linen("arm/");
 	console_record_reset_enable();
 
 	ut_assertok(run_command("umount /host", 0));
@@ -1941,7 +2215,7 @@ static int dm_test_vfs_fstab(struct unit_test_state *uts)
 
 	/* Verify mount worked */
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("DIR %10u host", 0);
+	ut_assert_nextline("host/");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("umount /host", 0));
@@ -1985,20 +2259,19 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assert_skip_to_linen("/df");
 	console_record_reset_enable();
 
-	/* a filesystem which does not report its usage shows dashes */
+	/* the host filesystem reports the usage of the host's own one */
 	ut_assertok(run_command("mount hostfs /host", 0));
 	ut_assert_console_end();
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
 	ut_assert_nextlinen("/                  1024");
 	ut_assert_nextlinen("/df");
-	ut_assert_nextline("%-16s %6s %10s %10s %10s", "/host", "-", "-", "-",
-			   "-");
+	ut_assert_nextline_regex("^/host +[0-9]+ +[0-9]+ +[0-9]+ +[0-9]+$");
 	ut_assert_console_end();
 
-	/* naming that filesystem fails, since it has no statfs function */
-	ut_asserteq(1, run_command("df /host", 0));
-	ut_assert_nextline("Error: -38: Function not implemented");
+	ut_assertok(run_command("df /host", 0));
+	ut_assert_nextline(DF_HEADER);
+	ut_assert_nextline_regex("^/host +[0-9]+ +[0-9]+ +[0-9]+ +[0-9]+  ");
 	ut_assert_console_end();
 
 	/* so does a path with no filesystem mounted behind it */

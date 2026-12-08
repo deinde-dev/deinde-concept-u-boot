@@ -11,7 +11,7 @@ Synopsis
 
 ::
 
-    ls [<path>]
+    ls [-lR] [<path>...]
     ls <interface> [<dev[:part]> [directory]]
 
 Description
@@ -22,19 +22,31 @@ The ls command lists the contents of a directory.
 VFS form
 ~~~~~~~~
 
-When the VFS is enabled, the first form is used. Entries are sorted
-alphabetically. If no path is given, the current working directory is
-listed.
+When the VFS is enabled, the first form is used. The names of the
+entries are shown in columns, sorted alphabetically, with each directory
+ending in ``/`` and each symbolic link in ``@``. The ``.`` and ``..``
+entries are not shown. If no path is given, the current working
+directory is listed. If the path is a file rather than a directory, the
+path is shown. With more than one path, each is listed in turn, with the
+path of each directory shown before its listing. A path which cannot be
+listed is reported and the others are still listed.
 
-Directories are shown with the ``DIR`` prefix. Regular files show their
-size in bytes.
+-l
+    Show each entry on a line of its own: its type (``d`` for a
+    directory, ``l`` for a symbolic link and ``-`` for a file), its size
+    in bytes and its name, followed by ``->`` and the target for a link.
+
+-R
+    List each directory within the directory, and each directory within
+    those, and so on, showing the path of each directory before its
+    listing. Symbolic links are not followed.
+
+path
+    absolute or relative path to list (default: current working directory)
 
 The filesystem must be mounted first using ``mount``.
 
 The ``ls`` command is also available as ``fs ls``; see :doc:`fs`.
-
-path
-    absolute or relative path to list (default: current working directory)
 
 Legacy form
 ~~~~~~~~~~~
@@ -70,10 +82,19 @@ VFS::
 
     => mount host 0:0 /mnt
     => ls /mnt
-    DIR          0 .
-    DIR          0 ..
-    DIR          0 subdir
-                12 testfile.txt
+    Kbuild         lost+found/    testing
+    => ls /mnt/Kbuild
+    /mnt/Kbuild
+    => ln Kbuild /mnt/link
+    => ls -l /mnt
+    -        913 Kbuild
+    l          6 link -> Kbuild
+    d      16384 lost+found
+    -       4096 testing
+    => ls -R /mnt
+    /mnt:
+    Kbuild         link@          lost+found/    testing
+    /mnt/lost+found:
 
 Legacy, here with a FAT image attached to sandbox's host device::
 

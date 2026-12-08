@@ -109,26 +109,15 @@ static int do_fs_umount(struct getopt_state *gs)
 	return CMD_RET_SUCCESS;
 }
 
-static int do_fs_ls(struct getopt_state *gs)
-{
-	const char *path = gs->argc >= 2 ? gs->argv[1] : "/";
-	int ret;
-
-	ret = vfs_ls(path);
-	if (ret)
-		return cmd_fail(ret, "fs ls failed: %dE\n", ret);
-
-	return CMD_RET_SUCCESS;
-}
-
 U_BOOT_LONGHELP(fs,
 	"mount [<dev> <mountpoint>]  - list or create mounts\n"
 	"fs umount <mountpoint> | -a    - unmount one or all filesystems\n"
-	"fs ls [<path>]                 - list a directory (default /)\n"
-	"fs cp <source> <dest>          - copy a file");
+	"fs ls [-lR] [<path>...]        - list directories (default cwd)\n"
+	"fs cp [-r] <src>... <dest>     - copy files");
 
 U_BOOT_CMD_WITH_SUBCMDS(fs, "Filesystem operations", fs_help_text,
 	U_BOOT_CMD_MKENT_NOOPTS(mount, 3, 1, do_fs_mount, "", ""),
 	U_BOOT_CMD_MKENT_GETOPT(umount, 2, 1, do_fs_umount, "", ""),
-	U_BOOT_CMD_MKENT_NOOPTS(ls, 2, 1, do_fs_ls, "", ""),
-	U_BOOT_CMD_MKENT_NOOPTS(cp, 3, 0, do_cp, "", ""));
+	U_BOOT_CMD_MKENT_GETOPT(ls, CONFIG_SYS_MAXARGS, 1, do_vfs_ls,
+				"", ""),
+	U_BOOT_CMD_MKENT_GETOPT(cp, CONFIG_SYS_MAXARGS, 0, do_cp, "", ""));

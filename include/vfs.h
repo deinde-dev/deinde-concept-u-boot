@@ -189,17 +189,6 @@ bool vfs_is_mount_point(struct udevice *dir);
 void vfs_print_mounts(void);
 
 /**
- * vfs_ls() - List directory contents
- *
- * Resolves the path through the mount table and lists directory entries
- * using dir_open(), dir_read() and dir_close().
- *
- * @path: Absolute path to list, or "/" for root
- * Return: 0 if OK, -ve on error
- */
-int vfs_ls(const char *path);
-
-/**
  * struct vfs_dir - A directory which is open for reading its entries
  *
  * This is set up by vfs_opendir() and must be passed to vfs_closedir() when
@@ -318,6 +307,15 @@ int vfs_unlink(const char *path);
 int vfs_unlink_recursive(const char *path);
 
 /**
+ * vfs_join() - Join a directory and a name into a new path
+ *
+ * @dir: Path of the directory
+ * @name: Name within the directory
+ * Return: allocated path, or NULL if out of memory
+ */
+char *vfs_join(const char *dir, const char *name);
+
+/**
  * vfs_rename() - Rename or move a file or directory
  *
  * Both paths must be on the same mounted filesystem.
@@ -426,6 +424,28 @@ void vfs_print_df(void);
  * Return: CMD_RET_... value
  */
 int do_cp(struct getopt_state *gs);
+
+/**
+ * do_vfs_ls() - List a directory, or show a file
+ *
+ * Implements the 'ls' command and the 'fs ls' subcommand. Defined in
+ * cmd/fs.c, declared here so that cmd/vfs.c can reference it.
+ *
+ * @gs: getopt state, holding the path to list
+ * Return: CMD_RET_... value
+ */
+int do_vfs_ls(struct getopt_state *gs);
+
+/**
+ * do_vfs_cmp() - Compare two files
+ *
+ * Implements the file form of the 'cmp' command. This prints nothing if the
+ * files are the same, otherwise it shows where they first differ.
+ *
+ * @gs: getopt state, holding the two paths
+ * Return: CMD_RET_SUCCESS if the files are the same, else CMD_RET_FAILURE
+ */
+int do_vfs_cmp(struct getopt_state *gs);
 
 #ifdef CONFIG_AUTO_COMPLETE
 /**

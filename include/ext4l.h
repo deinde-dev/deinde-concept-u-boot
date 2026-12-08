@@ -101,6 +101,18 @@ int ext4l_mkdir(struct ext4l_state *state, const char *dirname);
 int ext4l_rmdir(struct ext4l_state *state, const char *dirname);
 int ext4l_ln(struct ext4l_state *state, const char *filename,
 	     const char *linkname);
+
+/**
+ * ext4l_readlink() - Read the target of a symbolic link
+ *
+ * @state: Per-mount state
+ * @path: Path of the link, which is not followed
+ * @buf: Buffer for the target, which is nul-terminated
+ * @size: Size of @buf
+ * Return: length of the target, -EINVAL if not a link, other -ve on error
+ */
+int ext4l_readlink(struct ext4l_state *state, const char *path, char *buf,
+		   int size);
 int ext4l_rename(struct ext4l_state *state, const char *old_path,
 		 const char *new_path);
 int ext4l_opendir(struct ext4l_state *state, const char *filename,

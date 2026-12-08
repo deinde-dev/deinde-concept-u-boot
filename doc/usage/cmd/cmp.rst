@@ -12,12 +12,21 @@ Synopsis
 ::
 
     cmp [.b, .w, .l, .q] addr1 addr2 count
+    cmp <path1> <path2>
 
 Description
 -----------
 
-The cmp command is used to compare two memory areas. By default it works on
-four byte (32-bit) values. By appending .b, .w, .l, .q the size of the
+The cmp command compares two memory areas, or two files in the VFS. The
+memory form takes hexadecimal numbers. An argument which is not a
+hexadecimal number, such as a path, selects the file form. A file whose
+name is also a hexadecimal number, such as ``cafe``, needs a directory as
+well, as in ``./cafe``.
+
+Comparing memory
+~~~~~~~~~~~~~~~~
+
+By default the cmp command works on four byte (32-bit) values. By appending .b, .w, .l, .q the size of the
 values is controlled:
 
 cmp.b
@@ -43,6 +52,16 @@ addr2
 count
     Number of values to compare (as hexadecimal number), which is not the
     same as the number of bytes unless cmp.b is used.
+
+Comparing files
+~~~~~~~~~~~~~~~
+
+Nothing is printed if the two files are the same. Otherwise the command
+shows the offset of the first byte which differs, or reports that the
+files differ in size if one is the same as the start of the other.
+
+path1, path2
+    Paths of the two files to compare
 
 Example
 -------
@@ -96,18 +115,25 @@ to memory and then compared.
     double word at 0x01000000 (0x6f77206f6c6c6548) != double word at 0x00101000 (0x6f57206f6c6c6548)
     Total of 0 double word(s) were the same
 
+Compare two files::
+
+    => cmp /host/Kbuild /tmp/Kbuild
+    => cmp /host/Kbuild /host/Makefile
+    '/host/Kbuild' and '/host/Makefile' differ at offset 0x22
+
 Configuration
 -------------
 
 The cmp command is only available if CONFIG_CMD_MEMORY=y. The cmp.q command is
-only available on 64-bit targets.
+only available on 64-bit targets. Comparing files needs CONFIG_CMD_VFS=y as
+well.
 
 Return value
 ------------
 
-The return value $? is true (0) if the compared memory areas are equal. The
-return value is false (1) if the compared memory areas differ, or if the data
-size is not one of those listed above.
+The return value $? is true (0) if the compared memory areas, or files, are
+equal. The return value is false (1) if they differ, if the data size is not
+one of those listed above, or if a file cannot be read.
 
 The command reports how many values it found the same before stopping, which
 is the position of the first difference where there is one.

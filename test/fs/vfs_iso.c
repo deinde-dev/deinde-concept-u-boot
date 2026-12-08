@@ -77,10 +77,7 @@ static int fs_test_vfs_iso_ls_norun(struct unit_test_state *uts)
 	ut_assertok(iso_mount_image(uts, fs_image, &dev));
 
 	ut_assertok(run_command("ls /mnt", 0));
-	ut_assert_nextline("DIR          0 .");
-	ut_assert_nextline("DIR          0 ..");
-	ut_assert_nextline("DIR          0 subdir");
-	ut_assert_nextline("            12 testfile.txt");
+	ut_assert_nextline("%-16s%s", "subdir/", "testfile.txt");
 	ut_assert_console_end();
 
 	ut_assertok(iso_umount_image(uts, dev));
@@ -200,10 +197,7 @@ static int fs_test_vfs_iso_cd_norun(struct unit_test_state *uts)
 
 	/* ls without path should list cwd */
 	ut_assertok(run_command("ls", 0));
-	ut_assert_nextline("DIR          0 .");
-	ut_assert_nextline("DIR          0 ..");
-	ut_assert_nextline("DIR          0 subdir");
-	ut_assert_nextline("            12 testfile.txt");
+	ut_assert_nextline("%-16s%s", "subdir/", "testfile.txt");
 	ut_assert_console_end();
 
 	/* cd back to root */

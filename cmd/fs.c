@@ -8,6 +8,7 @@
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
+#include <alist.h>
 #include <blk.h>
 #include <command.h>
 #include <dm.h>
@@ -19,6 +20,7 @@
 #include <malloc.h>
 #include <mapmem.h>
 #include <part.h>
+#include <sort.h>
 #include <vfs.h>
 #include <dm/uclass.h>
 
@@ -253,91 +255,530 @@ U_BOOT_CMD_NOOPTS(
 	"\n    - Print the current VFS working directory"
 );
 
-static int do_ls(struct cmd_tbl *cmdtp, int flag, int argc,
-		 char *const argv[])
+enum {
+	/* Width of the listing, in characters */
+	LS_WIDTH	= 80,
+};
+
+/**
+ * enum ls_flags_t - Options for the ls command
+ *
+ * @LS_LONG: Show each entry on a line of its own, with its type and size
+ * @LS_RECURSIVE: List each directory within, and so on
+ * @LS_SHOWARG: Show the path of each directory before listing it
+ */
+enum ls_flags_t {
+	LS_LONG		= BIT(0),
+	LS_RECURSIVE	= BIT(1),
+	LS_SHOWARG	= BIT(2),
+};
+
+/**
+ * ls_mark() - Get the mark which shows the type of an entry
+ *
+ * @dent: Entry to check
+ * Return: "/" for a directory, "@" for a symbolic link, otherwise ""
+ */
+static const char *ls_mark(const struct fs_dirent *dent)
 {
-	const char *path = argc >= 2 ? argv[1] : NULL;
+	if (dent->type == FS_DT_DIR)
+		return "/";
+	if (dent->type == FS_DT_LNK)
+		return "@";
+
+	return "";
+}
+
+static int ls_cmp(const void *a, const void *b)
+{
+	const struct fs_dirent *da = a, *db = b;
+
+	return strcmp(da->name, db->name);
+}
+
+/**
+ * ls_read_dir() - Read the entries of a directory, sorted by name
+ *
+ * The '.' and '..' entries are left out
+ *
+ * @path: VFS path of the directory
+ * @ents: Returns the entries, as an alist of struct fs_dirent, which the
+ *	caller must uninit
+ * Return: 0 if OK, -ve on error
+ */
+static int ls_read_dir(const char *path, struct alist *ents)
+{
+	struct fs_dirent dent;
+	struct vfs_dir dir;
 	int ret;
 
-	ret = vfs_ls(path);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
+	alist_init_struct(ents, struct fs_dirent);
+	ret = vfs_opendir(path, &dir);
+	if (ret)
+		return ret;
+	while (!vfs_readdir(&dir, &dent)) {
+		if (!strcmp(dent.name, ".") || !strcmp(dent.name, ".."))
+			continue;
+		if (!alist_add(ents, dent)) {
+			ret = -ENOMEM;
+			break;
+		}
 	}
+	vfs_closedir(&dir);
+	if (ret) {
+		alist_uninit(ents);
+		return ret;
+	}
+	qsort(ents->data, ents->count, sizeof(struct fs_dirent), ls_cmp);
+
+	return 0;
+}
+
+/**
+ * ls_show_columns() - Show the names of some entries in columns
+ *
+ * Each column is wide enough for the longest name, with a gap, and as many
+ * fit across the listing as possible. Entries go across, then down.
+ *
+ * @ents: Entries to show, as an alist of struct fs_dirent
+ */
+static void ls_show_columns(struct alist *ents)
+{
+	const struct fs_dirent *dent;
+	int width = 0, num, i = 0;
+
+	alist_for_each(dent, ents) {
+		int len = strlen(dent->name) + strlen(ls_mark(dent)) + 4;
+
+		width = max(width, len);
+	}
+	num = max(LS_WIDTH / (width + 1), 1);
+
+	alist_for_each(dent, ents) {
+		char name[FS_DIRENT_NAME_LEN + 2];
+		bool eol = i % num == num - 1 || i == ents->count - 1;
+
+		snprintf(name, sizeof(name), "%s%s", dent->name, ls_mark(dent));
+		if (eol)
+			printf("%s\n", name);
+		else
+			printf("%-*s", width, name);
+		i++;
+	}
+}
+
+/**
+ * ls_show_long() - Show an entry on a line of its own
+ *
+ * This shows the type ('d' for a directory, 'l' for a symbolic link, '-' for
+ * a file), the size and the name, followed by the target of a link
+ *
+ * @path: VFS path of the entry, used to read a link
+ * @name: Name to show
+ * @dent: Entry to show
+ */
+static void ls_show_long(const char *path, const char *name,
+			 const struct fs_dirent *dent)
+{
+	char target[FILE_MAX_PATH_LEN];
+	char type = '-';
+
+	if (dent->type == FS_DT_DIR)
+		type = 'd';
+	else if (dent->type == FS_DT_LNK)
+		type = 'l';
+	printf("%c %10llu %s", type, dent->size, name);
+	if (dent->type == FS_DT_LNK &&
+	    vfs_readlink(path, target, sizeof(target)) >= 0)
+		printf(" -> %s", target);
+	printf("\n");
+}
+
+/**
+ * ls_path() - List a directory, or show a file
+ *
+ * @path: VFS path to list
+ * @flags: Options to use (enum ls_flags_t)
+ * Return: 0 if OK, -ve on error
+ */
+static int ls_path(const char *path, uint flags)
+{
+	const struct fs_dirent *ent;
+	struct fs_dirent dent;
+	struct alist ents;
+	int ret;
+
+	ret = vfs_stat(path, &dent);
+	if (ret)
+		return ret;
+	if (dent.type != FS_DT_DIR) {
+		if (flags & LS_LONG)
+			ls_show_long(path, path, &dent);
+		else
+			printf("%s%s\n", path, ls_mark(&dent));
+		return 0;
+	}
+
+	ret = ls_read_dir(path, &ents);
+	if (ret)
+		return ret;
+	if (flags & LS_SHOWARG)
+		printf("%s:\n", path);
+	if (flags & LS_LONG) {
+		alist_for_each(ent, &ents) {
+			char *full = vfs_join(path, ent->name);
+
+			if (!full) {
+				ret = -ENOMEM;
+				break;
+			}
+			ls_show_long(full, ent->name, ent);
+			free(full);
+		}
+	} else {
+		ls_show_columns(&ents);
+	}
+
+	/* A directory which cannot be listed does not stop the others */
+	if (flags & LS_RECURSIVE) {
+		alist_for_each(ent, &ents) {
+			char *full;
+			int err;
+
+			if (ent->type != FS_DT_DIR)
+				continue;
+			full = vfs_join(path, ent->name);
+			if (!full) {
+				ret = -ENOMEM;
+				break;
+			}
+			err = ls_path(full, flags);
+			if (err) {
+				cmd_err("Cannot list '%s': %dE\n", full, err);
+				ret = ret ?: err;
+			}
+			free(full);
+		}
+	}
+	alist_uninit(&ents);
+
+	return ret;
+}
+
+int do_vfs_ls(struct getopt_state *gs)
+{
+	const char *path;
+	int opt, ret, err;
+	uint flags = 0;
+
+	while ((opt = getopt(gs, "+lR")) > 0) {
+		switch (opt) {
+		case 'l':
+			flags |= LS_LONG;
+			break;
+		case 'R':
+			flags |= LS_RECURSIVE | LS_SHOWARG;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	if (gs->argc - gs->index > 1)
+		flags |= LS_SHOWARG;
+	path = getopt_pop(gs);
+	if (!path)
+		path = vfs_getcwd();
+	do {
+		err = ls_path(path, flags);
+		if (err) {
+			cmd_err("Cannot list '%s': %dE\n", path, err);
+			ret = ret ?: err;
+		}
+	} while ((path = getopt_pop(gs)));
+	if (ret)
+		return CMD_RET_FAILURE;
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
-	ls,	2,	1,	do_ls,
+U_BOOT_CMD_GETOPT_COMPLETE(
+	ls,	CONFIG_SYS_MAXARGS,	1,	do_vfs_ls,
 	"list files in a directory (default cwd)",
-	"[<path>]\n"
-	"    - List files at 'path' in the VFS (default cwd)",
+	"[-lR] [<path>...]\n"
+	"    - List the files in each 'path' in the VFS, or show a file\n"
+	"      Directories end in '/' and symbolic links in '@'\n"
+	"      -l  Show each file on a line, with its type, size and the\n"
+	"          target of a link\n"
+	"      -R  List the directories within each directory, and so on",
 	vfs_cmd_complete
 );
 
 #define COPY_BUF_SIZE	0x1000
 
-int do_cp(struct getopt_state *gs)
+/**
+ * cp_file() - Copy a file
+ *
+ * @src: VFS path of the file to copy
+ * @dst: VFS path of the copy, which is replaced if it exists
+ * @totalp: Updated with the number of bytes copied
+ * Return: 0 if OK, -ve on error
+ */
+static int cp_file(const char *src, const char *dst, long *totalp)
 {
 	struct file_uc_priv *uc_priv;
-	struct udevice *src, *dst;
+	struct udevice *sfil, *dfil;
 	char buf[COPY_BUF_SIZE];
 	loff_t remaining, pos;
-	long total = 0;
 	int ret;
 
-	if (gs->argc < 3)
-		return CMD_RET_USAGE;
-
-	ret = vfs_open_file(gs->argv[1], DIR_O_RDONLY, &src);
-	if (ret)
-		return cmd_fail(ret, "Source '%s' not found: %dE\n",
-				gs->argv[1], ret);
-
-	ret = vfs_open_file(gs->argv[2], DIR_O_WRONLY, &dst);
+	ret = vfs_open_file(src, DIR_O_RDONLY, &sfil);
 	if (ret) {
-		file_close(src);
-		return cmd_fail(ret, "Dest '%s' failed: %dE\n", gs->argv[2],
-				ret);
+		cmd_err("Cannot open '%s': %dE\n", src, ret);
+		return ret;
 	}
 
-	uc_priv = dev_get_uclass_priv(src);
-	remaining = uc_priv->size;
-	pos = 0;
+	ret = vfs_open_file(dst, DIR_O_WRONLY, &dfil);
+	if (ret) {
+		cmd_err("Cannot create '%s': %dE\n", dst, ret);
+		file_close(sfil);
+		return ret;
+	}
 
-	while (remaining > 0) {
+	uc_priv = dev_get_uclass_priv(sfil);
+	remaining = uc_priv->size;
+	for (pos = 0; remaining > 0; ) {
 		long chunk = min((loff_t)COPY_BUF_SIZE, remaining);
 		long nread, nwritten;
 
-		nread = file_read_at(src, buf, pos, chunk);
-		if (nread < 0) {
-			ret = cmd_fail(nread, "Read failed: %ldE\n", nread);
-			goto done;
-		}
-		if (!nread)
+		nread = file_read_at(sfil, buf, pos, chunk);
+		if (nread <= 0) {
+			ret = nread;
+			cmd_err("Cannot read '%s': %dE\n", src, ret);
 			break;
+		}
 
-		nwritten = file_write_at(dst, buf, pos, nread);
+		nwritten = file_write_at(dfil, buf, pos, nread);
 		if (nwritten < 0) {
-			ret = cmd_fail(nwritten, "Write failed: %ldE\n",
-				       nwritten);
-			goto done;
+			ret = nwritten;
+			cmd_err("Cannot write '%s': %dE\n", dst, ret);
+			break;
 		}
 
 		pos += nread;
 		remaining -= nread;
-		total += nwritten;
+		*totalp += nwritten;
 	}
-
-	printf("%ld bytes copied\n", total);
-	ret = CMD_RET_SUCCESS;
-
-done:
-	file_close(src);
-	file_close(dst);
+	file_close(sfil);
+	file_close(dfil);
 
 	return ret;
+}
+
+/**
+ * cp_path() - Copy a file, or a directory and what is in it
+ *
+ * @src: VFS path to copy
+ * @dst: VFS path of the copy
+ * @recursive: true to copy a directory, false to refuse
+ * @totalp: Updated with the number of bytes copied
+ * Return: 0 if OK, -ve on error
+ */
+static int cp_path(const char *src, const char *dst, bool recursive,
+		   long *totalp)
+{
+	char rsrc[FILE_MAX_PATH_LEN], rdst[FILE_MAX_PATH_LEN];
+	const struct fs_dirent *ent;
+	struct fs_dirent dent;
+	struct alist ents;
+	int len, ret;
+
+	ret = vfs_stat(src, &dent);
+	if (ret) {
+		cmd_err("Cannot open '%s': %dE\n", src, ret);
+		return ret;
+	}
+
+	/* Copying something onto itself, or into itself, would destroy it */
+	if (!vfs_path_resolve(vfs_getcwd(), src, rsrc, sizeof(rsrc)) ||
+	    !vfs_path_resolve(vfs_getcwd(), dst, rdst, sizeof(rdst)))
+		return -ENAMETOOLONG;
+	len = strlen(rsrc);
+	if (!strcmp(rsrc, rdst) ||
+	    (dent.type == FS_DT_DIR && !strncmp(rsrc, rdst, len) &&
+	     rdst[len] == '/')) {
+		cmd_err("Cannot copy '%s' to '%s'\n", src, dst);
+		return -EINVAL;
+	}
+
+	if (dent.type != FS_DT_DIR)
+		return cp_file(src, dst, totalp);
+	if (!recursive) {
+		cmd_err("Cannot copy directory '%s' without -r\n", src);
+		return -EISDIR;
+	}
+
+	ret = vfs_mkdir(dst);
+	if (ret && ret != -EEXIST) {
+		cmd_err("Cannot create '%s': %dE\n", dst, ret);
+		return ret;
+	}
+	ret = ls_read_dir(src, &ents);
+	if (ret) {
+		cmd_err("Cannot read '%s': %dE\n", src, ret);
+		return ret;
+	}
+	alist_for_each(ent, &ents) {
+		char *from = vfs_join(src, ent->name);
+		char *to = vfs_join(dst, ent->name);
+
+		ret = from && to ? cp_path(from, to, true, totalp) : -ENOMEM;
+		free(from);
+		free(to);
+		if (ret)
+			break;
+	}
+	alist_uninit(&ents);
+
+	return ret;
+}
+
+int do_cp(struct getopt_state *gs)
+{
+	struct fs_dirent dent;
+	bool recursive = false;
+	const char *dst;
+	int opt, ret, count;
+	long total = 0;
+	bool into;
+
+	while ((opt = getopt(gs, "+r")) > 0) {
+		switch (opt) {
+		case 'r':
+			recursive = true;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
+	count = gs->argc - gs->index;
+	if (count < 2)
+		return CMD_RET_USAGE;
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	/* With several sources, or a directory to copy into, use its name */
+	dst = gs->argv[gs->argc - 1];
+	into = !vfs_stat(dst, &dent) && dent.type == FS_DT_DIR;
+	if (count > 2 && !into)
+		return cmd_fail(-ENOTDIR, "Cannot copy into '%s': %dE\n", dst,
+				-ENOTDIR);
+
+	for (; gs->index < gs->argc - 1; gs->index++) {
+		const char *src = gs->argv[gs->index];
+		const char *leaf = strrchr(src, '/');
+		char *to = NULL;
+
+		if (into) {
+			to = vfs_join(dst, leaf ? leaf + 1 : src);
+			if (!to)
+				return cmd_fail(-ENOMEM, "Out of memory\n");
+		}
+		ret = cp_path(src, to ?: dst, recursive, &total);
+		free(to);
+		if (ret)
+			return cmd_err_note(ret);
+	}
+	printf("%ld bytes copied\n", total);
+
+	return CMD_RET_SUCCESS;
+}
+
+/**
+ * cmp_open() - Open a file to compare
+ *
+ * @path: VFS path of the file
+ * @filp: Returns the open file
+ * @sizep: Returns the size of the file
+ * Return: 0 if OK, -ve on error
+ */
+static int cmp_open(const char *path, struct udevice **filp, loff_t *sizep)
+{
+	struct file_uc_priv *uc_priv;
+	int ret;
+
+	ret = vfs_open_file(path, DIR_O_RDONLY, filp);
+	if (ret) {
+		cmd_err("Cannot open '%s': %dE\n", path, ret);
+		return ret;
+	}
+	uc_priv = dev_get_uclass_priv(*filp);
+	*sizep = uc_priv->size;
+
+	return 0;
+}
+
+int do_vfs_cmp(struct getopt_state *gs)
+{
+	char buf1[COPY_BUF_SIZE], buf2[COPY_BUF_SIZE];
+	const char *path1, *path2;
+	struct udevice *fil1, *fil2;
+	loff_t size1, size2, pos;
+	int ret, i;
+
+	if (getopt(gs, "+") > 0 || gs->argc - gs->index != 2)
+		return CMD_RET_USAGE;
+	path1 = gs->argv[gs->index];
+	path2 = gs->argv[gs->index + 1];
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	ret = cmp_open(path1, &fil1, &size1);
+	if (ret)
+		return cmd_err_note(ret);
+	ret = cmp_open(path2, &fil2, &size2);
+	if (ret) {
+		file_close(fil1);
+		return cmd_err_note(ret);
+	}
+
+	/* Find the first byte which differs, within the shorter file */
+	ret = 0;
+	for (pos = 0; !ret && pos < min(size1, size2); ) {
+		long len = min((loff_t)COPY_BUF_SIZE, min(size1, size2) - pos);
+		long len1, len2;
+
+		len1 = file_read_at(fil1, buf1, pos, len);
+		len2 = file_read_at(fil2, buf2, pos, len);
+		if (len1 < 0 || len2 < 0 || len1 != len2 || !len1) {
+			ret = len1 < 0 ? len1 : len2 < 0 ? len2 : -EIO;
+			cmd_err("Cannot read: %dE\n", ret);
+			break;
+		}
+		for (i = 0; i < len1 && buf1[i] == buf2[i]; i++)
+			;
+		if (i < len1) {
+			printf("'%s' and '%s' differ at offset 0x%llx\n", path1,
+			       path2, pos + i);
+			ret = 1;
+		}
+		pos += len1;
+	}
+	if (!ret && size1 != size2) {
+		printf("'%s' and '%s' differ in size\n", path1, path2);
+		ret = 1;
+	}
+	file_close(fil1);
+	file_close(fil2);
+	if (ret < 0)
+		return cmd_err_note(ret);
+
+	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
 static int do_rm(struct getopt_state *gs)
@@ -512,6 +953,142 @@ U_BOOT_CMD_COMPLETE(
 	"<target> <linkname>\n"
 	"    - Create symlink 'linkname' pointing to 'target'",
 	vfs_cmd_complete
+);
+
+/**
+ * show_or_set() - Show a string, or set an environment variable to it
+ *
+ * @var: Name of the variable to set, or NULL to print @str
+ * @str: String to use
+ * Return: CMD_RET_... value
+ */
+static int show_or_set(const char *var, const char *str)
+{
+	int ret;
+
+	if (!var) {
+		printf("%s\n", str);
+		return CMD_RET_SUCCESS;
+	}
+	ret = env_set(var, str);
+	if (ret)
+		return cmd_fail(ret, "Cannot set '%s': %dE\n", var, ret);
+
+	return CMD_RET_SUCCESS;
+}
+
+static int do_readlink(struct getopt_state *gs)
+{
+	char target[FILE_MAX_PATH_LEN];
+	const char *path;
+	int ret;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	path = getopt_pop(gs);
+	if (!path)
+		return CMD_RET_USAGE;
+	ret = vfs_init();
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
+
+	ret = vfs_readlink(path, target, sizeof(target));
+	if (ret < 0)
+		return cmd_fail(ret, "Cannot read link '%s': %dE\n", path, ret);
+
+	return show_or_set(getopt_pop(gs), target);
+}
+
+U_BOOT_CMD_GETOPT_COMPLETE(
+	readlink,	3,	1,	do_readlink,
+	"show the target of a symbolic link",
+	"<path> [<var>]\n"
+	"    - Show the target of the link at 'path', or put it in 'var'",
+	vfs_cmd_complete
+);
+
+/**
+ * path_split() - Find the last component of a path
+ *
+ * Trailing '/' characters are ignored, as with the shell commands, so the
+ * last component of "/a/b/" is "b". The root "/" is its own last component.
+ *
+ * @path: Path to split, which is updated to drop any trailing '/'
+ * @basep: Returns the last component, within @path
+ * Return: length of the directory part, which is 0 if there is none
+ */
+static int path_split(char *path, char **basep)
+{
+	char *slash;
+	int len;
+
+	len = strlen(path);
+	while (len > 1 && path[len - 1] == '/')
+		path[--len] = '\0';
+	slash = strrchr(path, '/');
+	if (!slash || !slash[1]) {
+		*basep = path;
+		return 0;
+	}
+	*basep = slash + 1;
+
+	return slash - path;
+}
+
+static int do_basename(struct getopt_state *gs)
+{
+	char path[FILE_MAX_PATH_LEN], *base;
+	const char *arg;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	arg = getopt_pop(gs);
+	if (!arg)
+		return CMD_RET_USAGE;
+	strlcpy(path, arg, sizeof(path));
+	path_split(path, &base);
+
+	return show_or_set(getopt_pop(gs), base);
+}
+
+U_BOOT_CMD_GETOPT(
+	basename,	3,	1,	do_basename,
+	"show the last component of a path",
+	"<path> [<var>]\n"
+	"    - Show 'path' without its directory, or put that in 'var'"
+);
+
+static int do_dirname(struct getopt_state *gs)
+{
+	char path[FILE_MAX_PATH_LEN], *base;
+	const char *arg;
+	int len;
+
+	if (getopt(gs, "+") > 0)
+		return CMD_RET_USAGE;
+	arg = getopt_pop(gs);
+	if (!arg)
+		return CMD_RET_USAGE;
+	strlcpy(path, arg, sizeof(path));
+	len = path_split(path, &base);
+
+	/* With no directory, the path is relative to the current one */
+	if (base == path && *path != '/') {
+		strcpy(path, ".");
+	} else {
+		while (len > 1 && path[len - 1] == '/')
+			len--;
+		path[len ?: 1] = '\0';
+	}
+
+	return show_or_set(getopt_pop(gs), path);
+}
+
+U_BOOT_CMD_GETOPT(
+	dirname,	3,	1,	do_dirname,
+	"show the directory part of a path",
+	"<path> [<var>]\n"
+	"    - Show 'path' without its last component, or put that in 'var'"
 );
 
 static int do_tree_recurse(const char *path, int depth, int max_depth)

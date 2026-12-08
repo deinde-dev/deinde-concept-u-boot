@@ -89,11 +89,7 @@ to sandbox's host device::
     /host                hostfs
     /mnt                 ext4_fs.0
     => ls /mnt
-    DIR          0 .
-    DIR          0 ..
-               913 Kbuild
-    DIR          0 lost+found
-              4096 testing
+    Kbuild         lost+found/    testing
 
 Mount the same image a second time, with its type given::
 

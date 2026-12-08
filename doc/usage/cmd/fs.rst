@@ -13,8 +13,8 @@ Synopsis
 
     fs mount [<dev> <mountpoint>]   - list or create mounts
     fs umount <mountpoint> | -a     - unmount one or all filesystems
-    fs ls [<path>]                  - list a directory (default /)
-    fs cp <source> <dest>           - copy a file
+    fs ls [-lR] [<path>...]         - list directories (default cwd)
+    fs cp [-r] <src>... <dest>      - copy files
 
 Description
 -----------
@@ -67,13 +67,12 @@ mountpoint
 fs ls
 ~~~~~
 
-Lists the contents of a directory. If no path is given, lists the root
-directory ``/``.
+Lists the contents of a directory, in the same way as :doc:`ls`. If no
+path is given, lists the current working directory.
 
-At the root level, mount points appear as directories. Within a mounted
-filesystem, actual directory entries are shown along with any child mount
-points. Each line gives ``DIR`` for a directory, the size in bytes and the
-name; the sandbox host filesystem reports no size for a directory.
+Mount points appear as directories, along with the other entries. The
+names are shown in columns, with each directory ending in ``/`` and each
+symbolic link in ``@``.
 
 path
     Path to list, absolute or relative to the current directory
@@ -83,16 +82,23 @@ path
 fs cp
 ~~~~~
 
-Copies a file from *source* to *dest*. Both paths can be on different
-mounted filesystems, enabling cross-filesystem copies. The file is copied
-in chunks of 4KB and the number of bytes copied is reported.
+Copies a file from *src* to *dest*. The paths can be on different mounted
+filesystems, enabling cross-filesystem copies. The file is copied in
+chunks of 4KB and the total number of bytes copied is reported.
 
-source
-    Absolute or relative path to the source file
+If *dest* is a directory, each *src* is copied into it, keeping its name.
+With more than one *src*, *dest* must be a directory. Copying a file onto
+itself, or a directory into itself, is refused.
+
+-r
+    Copy a directory, along with everything in it
+
+src
+    Absolute or relative path to a file, or a directory with ``-r``
 
 dest
-    Absolute or relative path to the destination file (created if it does
-    not exist)
+    Absolute or relative path to the copy (created if it does not exist),
+    or to a directory to copy into
 
 
 Example
@@ -104,12 +110,9 @@ Mount the sandbox host filesystem, look around in it and copy a file::
     => fs mount
     /host                hostfs
     => fs ls /
-    DIR          0 host
+    host/
     => fs ls /host/test/ulib
-    DIR          0 .
-    DIR          0 ..
-               305 Makefile
-              1400 ulib_test.c
+    Makefile       ulib_test.c
     => fs cp /host/Kbuild /host/copy
     913 bytes copied
     => fs umount /host

@@ -156,6 +156,18 @@ static int cmd_test_cmp_size(struct unit_test_state *uts)
 CMD_TEST(cmd_test_cmp_size, UTF_CONSOLE);
 
 /* Test 'cmp' with a bad command line */
+/* Check the end of the usage message, which describes comparing files too */
+static int check_file_usage(struct unit_test_state *uts)
+{
+	if (IS_ENABLED(CONFIG_CMD_VFS)) {
+		ut_assert_nextline("cmp <path1> <path2>");
+		ut_assert_nextline("    - Compare two files in the VFS");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+
 static int cmd_test_cmp_usage(struct unit_test_state *uts)
 {
 	u8 *buf;
@@ -168,11 +180,11 @@ static int cmd_test_cmp_usage(struct unit_test_state *uts)
 
 	/* the count is required */
 	ut_asserteq(1, run_commandf("cmp %lx %lx", CMP_ADDR, CMP_DEST));
-	ut_assert_nextline("cmp - memory compare");
+	ut_assert_nextline("cmp - compare memory or files");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cmp [.b, .w, .l");
-	ut_assert_console_end();
+	ut_assertok(check_file_usage(uts));
 
 	/* an unknown size fails without a message */
 	ut_asserteq(1, run_commandf("cmp.x %lx %lx 2", CMP_ADDR, CMP_DEST));
@@ -183,15 +195,15 @@ static int cmd_test_cmp_usage(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	/*
-	 * the command has no options, so one is refused rather than read as an
-	 * address, which is what it meant before the getopt conversion
+	 * comparing memory takes no options, so one is refused rather than read
+	 * as an address, which is what it meant before the getopt conversion
 	 */
 	ut_asserteq(1, run_commandf("cmp -1 %lx 2", CMP_DEST));
-	ut_assert_nextline("cmp - memory compare");
+	ut_assert_nextline("cmp - compare memory or files");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cmp [.b, .w, .l");
-	ut_assert_console_end();
+	ut_assertok(check_file_usage(uts));
 	unmap_sysmem(buf);
 
 	return 0;

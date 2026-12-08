@@ -16,9 +16,19 @@ Synopsis
     cp.w source target count
     cp.l source target count
     cp.q source target count
+    cp [-r] <src>... <dest>
 
 Description
 -----------
+
+The cp command copies memory, or copies files in the VFS. The memory form
+takes hexadecimal numbers. An argument which is not a hexadecimal number,
+such as a path, or an option such as ``-r``, selects the file form. A file
+whose name is also a hexadecimal number, such as ``cafe``, needs a
+directory as well, as in ``./cafe``.
+
+Copying memory
+~~~~~~~~~~~~~~
 
 The cp command is used to copy *count* chunks of memory from the *source*
 address to the *target* address. If the *target* address points to NOR flash,
@@ -47,6 +57,22 @@ target
 count
         number of chunks to be copied, hexadecimal
 
+Copying files
+~~~~~~~~~~~~~
+
+The file form works in the same way as :doc:`fs cp<fs>`. It copies the
+file at *src* to *dest*, or into *dest* if that is a directory. With more
+than one *src*, *dest* must be a directory.
+
+-r
+        copy a directory, along with everything in it
+
+src
+        path of a file to copy, or of a directory with ``-r``
+
+dest
+        path of the copy, or of a directory to copy into
+
 Examples
 --------
 
@@ -74,19 +100,26 @@ write to protected flash.
     Copy to Flash... Can't write to protected Flash sectors
     =>
 
+Copy a file, then a directory with what is in it::
+
+    => cp /host/Kbuild /tmp
+    913 bytes copied
+    => cp -r /host/doc/usage /tmp
+    1447838 bytes copied
+
 Configuration
 -------------
 
 The cp command is available if CONFIG_CMD_MEMORY=y. Support for 64 bit words
 (cp.q) is only available on 64-bit targets. Copying to flash depends on
-CONFIG_MTD_NOR_FLASH=y.
+CONFIG_MTD_NOR_FLASH=y. Copying files needs CONFIG_CMD_VFS=y as well.
 
 Return value
 ------------
 
 The return value $? is 0 (true) if the copy succeeds. It is 1 (false) if the
-count is zero, if the data size is not one of those listed above, or if
-programming the flash fails.
+count is zero, if the data size is not one of those listed above, if
+programming the flash fails, or if a file cannot be copied.
 
 See also
 --------

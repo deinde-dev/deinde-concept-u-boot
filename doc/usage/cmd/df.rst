@@ -26,10 +26,11 @@ total in units of KiB, MiB or GiB and appears only when a path is given,
 since it describes a single filesystem.
 
 Not all filesystems report their usage. ext4, FAT and ramfs provide full
-statistics; sandbox hostfs does not, so it shows dashes in the listing of
-all mounts, and naming it reports that the filesystem has no such function.
-The root, like any ramfs, reports the space its files use, with the space
-free in the heap as the space it has left.
+statistics, and sandbox hostfs reports the host filesystem which holds its
+files. One which does not, such as ISO 9660, shows dashes in the listing
+of all mounts, and naming it reports that the filesystem has no such
+function. The root, like any ramfs, reports the space its files use, with
+the space free in the heap as the space it has left.
 
 path
     absolute or relative path within a mounted filesystem (optional)
@@ -44,15 +45,16 @@ filesystem at ``/host``::
     Filesystem        Blksz      Total       Used       Free  Size
     /                  1024  133107712          0  133107712
     /mnt               4096    2097152     114688    1982464
-    /host                 -          -          -          -
+    /host              4096 3697941176320 3366930374656 331010801664
     => df /mnt
     Filesystem        Blksz      Total       Used       Free  Size
     /mnt               4096    2097152     114688    1982464  2.0 MiB
 
-A filesystem which does not report its usage, and a path with no
-filesystem mounted behind it, are reported along with the error number::
+A filesystem which does not report its usage, here an ISO 9660 image
+mounted at ``/cd``, and a path with no filesystem mounted behind it, are
+reported along with the error number::
 
-    => df /host
+    => df /cd
     Error: -38: Function not implemented
     => df /nowhere
     Error: -2: No such file or directory
