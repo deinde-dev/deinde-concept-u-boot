@@ -130,6 +130,18 @@ static int cmd_test_mtd_base(struct unit_test_state *uts)
 	ut_assert_nextline("  - bitflip threshold: 1 bits");
 	ut_assert_nextline("  - 0x000000000000-0x%012x : \"nand2\"", NAND0_SIZE);
 
+	/* the emulated OneNAND chip is not a driver-model device */
+	if (IS_ENABLED(CONFIG_CMD_ONENAND)) {
+		ut_assert_nextline("* onenand0");
+		ut_assert_nextline("  - type: NAND flash");
+		ut_assert_nextline("  - block size: 0x20000 bytes");
+		ut_assert_nextline("  - min I/O: 0x800 bytes");
+		ut_assert_nextline("  - OOB size: 64 bytes");
+		ut_assert_nextline("  - OOB available: 20 bytes");
+		ut_assert_nextline("  - 0x000000000000-0x000001000000 : \"%s\"",
+				   "onenand0");
+	}
+
 	if (IS_ENABLED(CONFIG_SPI_FLASH_MTD)) {
 		ut_assert_nextline("* nor0");
 		ut_assert_nextline("  - device: spi.bin@0");
