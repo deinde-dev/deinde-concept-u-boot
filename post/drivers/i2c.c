@@ -22,11 +22,39 @@
  */
 
 #include <config.h>
+#include <dm.h>
+#include <errno.h>
 #include <log.h>
 #include <post.h>
 #include <i2c.h>
 
 #if CFG_POST & CFG_SYS_POST_I2C
+
+/**
+ * i2c_post_probe() - Look for a chip at an address on any I2C bus
+ *
+ * With the driver model every bus is scanned, so a chip on the second
+ * controller counts as found. Without it the legacy API probes whichever bus
+ * is current.
+ *
+ * @chip: 7-bit chip address to look for
+ * Return: 0 if a chip responded, -ve if none did
+ */
+static int i2c_post_probe(uint chip)
+{
+#if IS_ENABLED(CONFIG_DM_I2C)
+	struct udevice *bus, *dev;
+
+	uclass_foreach_dev_probe(UCLASS_I2C, bus) {
+		if (!dm_i2c_probe(bus, chip, 0, &dev))
+			return 0;
+	}
+
+	return -ENODEV;
+#else
+	return i2c_probe(chip);
+#endif
+}
 
 static int i2c_ignore_device(unsigned int chip)
 {
@@ -50,7 +78,7 @@ int i2c_post_test (int flags)
 	for (i = 1; i < 128; i++) {
 		if (i2c_ignore_device(i))
 			continue;
-		if (i2c_probe (i) == 0)
+		if (i2c_post_probe(i) == 0)
 			return 0;
 	}
 
@@ -65,7 +93,7 @@ int i2c_post_test (int flags)
 	for (i = 1; i < 128; i++) {
 		if (i2c_ignore_device(i))
 			continue;
-		if (i2c_probe(i) != 0)
+		if (i2c_post_probe(i) != 0)
 			continue;
 
 		for (j = 0; j < sizeof(i2c_addr_list); ++j) {

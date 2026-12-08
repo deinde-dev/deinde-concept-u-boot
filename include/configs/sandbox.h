@@ -24,4 +24,12 @@
 /* The POST word lives in a variable, not at a fixed address */
 #define CFG_POST_EXTERNAL_WORD_FUNCS
 
+/*
+ * Scan the emulated I2C bus, so that the diag command has a test to run. Only
+ * run it on request: a scan at every boot would bind a device for each of the
+ * 127 addresses and say so on the console.
+ */
+#define CFG_POST			CFG_SYS_POST_I2C
+#define CFG_SYS_POST_I2C_FLAGS		(POST_RAM | POST_MANUAL)
+
 #endif

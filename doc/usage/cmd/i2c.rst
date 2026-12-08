@@ -324,6 +324,8 @@ See also
   command set, with its registers decoded rather than shown raw
 * :doc:`eeprom<eeprom>` for an EEPROM on the bus, addressed by byte offset
   rather than by register
+* :doc:`diag<diag>` for the I2C power-on self test, which scans every bus to
+  check that at least one chip answers
 * :doc:`tlv_eeprom<tlv_eeprom>` for a board-information EEPROM on the bus,
   with its ONIE TlvInfo fields decoded rather than shown as bytes
 * :doc:`read_edid<read_edid>` for the EDID of a display which has a driver of

@@ -122,13 +122,8 @@ static int cmd_test_i2c_probe(struct unit_test_state *uts)
 
 	/* and one which has not, which gives 1 since nothing is found */
 	ut_asserteq(1, run_commandf("i2c probe %s", NO_CHIP));
-
-	/*
-	 * The emulator logs the chip it has no emulation for, on the same line,
-	 * so check the start of it and throw the rest away
-	 */
-	ut_assert_nextlinen("Valid chip addresses:");
-	console_record_reset();
+	ut_assert_nextline("Valid chip addresses:");
+	ut_assert_console_end();
 
 	return 0;
 }
