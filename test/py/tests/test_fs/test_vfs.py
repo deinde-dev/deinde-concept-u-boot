@@ -49,6 +49,7 @@ def _populate_srcdir(srcdir):
         f.write('hello world\n')
 
 
+@pytest.mark.buildconfigspec('sandbox')
 @pytest.mark.buildconfigspec('cmd_vfs')
 @pytest.mark.buildconfigspec('fs_ext4', 'fs_ext4l')
 class TestVfsExt4:
@@ -75,6 +76,7 @@ for _name in EXT4_TESTS:
             _define_test(_name, 'vfs_ext4'))
 
 
+@pytest.mark.buildconfigspec('sandbox')
 @pytest.mark.buildconfigspec('cmd_vfs')
 @pytest.mark.buildconfigspec('fs_fat')
 class TestVfsFat:
@@ -102,6 +104,7 @@ for _name in VFS_TESTS:
 ISO_TESTS = ['cat', 'cd', 'load', 'ls', 'nested', 'size']
 
 
+@pytest.mark.buildconfigspec('sandbox')
 @pytest.mark.buildconfigspec('cmd_vfs')
 @pytest.mark.buildconfigspec('fs_isofs')
 class TestVfsIso:
