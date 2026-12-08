@@ -335,6 +335,9 @@ static int initr_flash(void)
 	ulong flash_size = 0;
 	struct bd_info *bd = gd->bd;
 
+	if (gd_ulib())
+		return 0;
+
 	if (!is_flash_available())
 		return 0;
 
