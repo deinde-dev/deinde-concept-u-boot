@@ -423,7 +423,7 @@ static int do_onenand_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 3)
 		return CMD_RET_USAGE;
 
-	if (strncmp(argv[0] + 6, "yaffs", 5) == 0)
+	if (!strcmp(argv[0], "write.yaffs"))
 		withoob = 1;
 
 	addr = hextoul(argv[1], NULL);
@@ -447,7 +447,7 @@ static int do_onenand_erase(struct cmd_tbl *cmdtp, int flag, int argc,
 	ulong ofs;
 	int ret = 0;
 	size_t len;
-	int force;
+	int force = 0;
 
 	/*
 	 * Syntax is:
@@ -456,14 +456,10 @@ static int do_onenand_erase(struct cmd_tbl *cmdtp, int flag, int argc,
 	 */
 	argc--;
 	argv++;
-	if (argc)
-	{
-		if (!strcmp("force", argv[0]))
-		{
-			force = 1;
-			argc--;
-			argv++;
-		}
+	if (argc && !strcmp("force", argv[0])) {
+		force = 1;
+		argc--;
+		argv++;
 	}
 	printf("\nOneNAND erase: ");
 
@@ -522,7 +518,7 @@ static int do_onenand_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	else
 		ret = onenand_dump(mtd, ofs, 0);
 
-	return ret == 0 ? 1 : 0;
+	return ret == 0 ? 0 : 1;
 }
 
 static int do_onenand_markbad(struct cmd_tbl *cmdtp, int flag, int argc,
@@ -531,8 +527,8 @@ static int do_onenand_markbad(struct cmd_tbl *cmdtp, int flag, int argc,
 	int ret = 0;
 	ulong addr;
 
-	argc -= 2;
-	argv += 2;
+	argc--;
+	argv++;
 
 	if (argc <= 0)
 		return CMD_RET_USAGE;
