@@ -91,6 +91,7 @@ static int onenand_block_read(loff_t from, size_t len,
 			ops.datbuf = buf;
 
 		ops.retlen = 0;
+		ops.oobretlen = 0;
 		ret = mtd_read_oob(mtd, ofs, &ops);
 		if (ret) {
 			printk("Read failed 0x%x, %d\n", (u32)ofs, ret);
@@ -100,7 +101,7 @@ static int onenand_block_read(loff_t from, size_t len,
 		ofs += blocksize;
 		buf += blocksize;
 		blocks--;
-		*retlen += ops.retlen;
+		*retlen += oob ? ops.oobretlen : ops.retlen;
 	}
 
 	return 0;
