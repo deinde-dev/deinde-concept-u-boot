@@ -624,6 +624,124 @@ config BOOTSTD
 	phases spl vpl
 	depends on PPL_BOOTSTD
 
+# These VBE options are outside 'if BOOTSTD' since their xPL versions
+# depend on BOOTSTD for U-Boot proper, which has no TPL version
+
+config BOOTMETH_VBE
+	bool "Bootdev support for Verified Boot for Embedded"
+	phases ppl spl tpl vpl
+	depends on PPL_BOOTSTD
+	help
+	  Enables support for VBE boot. This is a standard boot method which
+	  supports selection of various firmware components, selection of an OS to
+	  boot as well as updating these using fwupd.
+
+config BOOTMETH_VBE
+	phases ppl spl vpl
+	depends on PPL_FIT
+
+config BOOTMETH_VBE
+	phases ppl
+	default y
+	select BOOTMETH_GLOBAL
+	select EVENT
+
+config BOOTMETH_VBE
+	phases spl vpl
+	select PPL_EVENT
+
+config BOOTMETH_VBE
+	phases spl
+	default y if VPL
+
+config BOOTMETH_VBE
+	phases tpl vpl
+	default y
+
+config BOOTMETH_VBE
+	phases tpl
+	depends on PPL_BOOTMETH_VBE
+
+config BOOTMETH_VBE_ABREC
+	bool "Bootdev support for VBE 'a/b/recovery' method"
+	phases ppl spl tpl vpl
+	depends on PPL_BOOTSTD && PPL_BOOTMETH_VBE
+	help
+	  Enables support for VBE 'abrec' boot. This allows updating one of an
+	  A or B firmware image in boot media such as MMC. The new firmware is
+	  tried and if it boots, it is copied to the other image, so that both
+	  A and B have the same version. If neither firmware image passes the
+	  verification step, a recovery image is booted. This method will
+	  eventually provide rollback protection as well.
+
+	  In U-Boot proper this adds a node for each abrec bootmeth under
+	  /chosen/fwupd in the OS devicetree, giving the current version and
+	  the firmware slot which was booted, so that an updater such as fwupd
+	  can install new firmware.
+
+	  The TPL part of this implementation simply jumps to VPL after device
+	  init is completed. The VPL part selects which SPL to use (A, B or
+	  recovery) and then boots into SPL. The SPL part simply loads U-Boot
+	  from the image selected by the VPL phase.
+
+config BOOTMETH_VBE_ABREC
+	phases ppl
+	imply SPL_CRC8
+	imply VPL_CRC8
+	default y if SANDBOX && !SPL
+
+config BOOTMETH_VBE_ABREC
+	phases spl tpl vpl
+	depends on PPL_BOOTMETH_VBE_ABREC
+
+config BOOTMETH_VBE_ABREC
+	phases spl
+	default y if VPL
+
+config BOOTMETH_VBE_ABREC
+	phases tpl
+	select FIT
+
+config BOOTMETH_VBE_ABREC
+	phases tpl vpl
+	default y
+
+config BOOTMETH_VBE_ABREC_FW
+	bool "Bootdev support for VBE 'abrec' method firmware phase"
+	phases spl tpl vpl
+	depends on PPL_BOOTSTD && PPL_BOOTMETH_VBE && PPL_BOOTMETH_VBE_ABREC
+	help
+	  Enables support for the firmware parts of VBE 'abrec' boot. The TPL
+	  part of this implementation simply jumps to VPL after device init is
+	  completed. The VPL part selects which SPL to use (A, B or recovery)
+	  and then boots into SPL. The SPL part simply loads U-Boot from the
+	  image selected by the VPL phase.
+
+config BOOTMETH_VBE_ABREC_FW
+	phases spl tpl
+	default y if VPL
+
+config BOOTMETH_VBE_ABREC_FW
+	phases vpl
+	default y
+
+config BOOTMETH_VBE_SIMPLE_FW
+	bool "Bootdev support for VBE 'simple' method firmware phase"
+	phases spl tpl vpl
+	depends on PPL_BOOTSTD && PPL_BOOTMETH_VBE && PPL_BOOTMETH_VBE_SIMPLE
+	depends on VPL
+	default y
+	help
+	  Enables support for the firmware parts of VBE 'simple' boot.
+
+	  In TPL this loads a FIT containing the VPL binary and a suitable
+	  devicetree. In VPL this includes an SPL loader which locates the
+	  correct SPL to boot into, since VPL is the phase where the SPL
+	  decision is made. In SPL this includes a loader which locates the
+	  correct U-Boot to boot into. This should really only be enabled for
+	  VPL, since it is the phase where the SPL + U-Boot decision should be
+	  made. But for now, SPL does its own FIT-configuration selection.
+
 if BOOTSTD
 
 config BOOTSTD_FULL
@@ -843,52 +961,12 @@ config BOOTMETH_QFW
 	  initial RAM disk, and kernel command line parameters to boot an
 	  operating system. U-Boot's control device-tree is passed to the kernel.
 
-config BOOTMETH_VBE
-	bool "Bootdev support for Verified Boot for Embedded"
-	depends on FIT
-	default y
-	select BOOTMETH_GLOBAL
-	select EVENT
-	help
-	  Enables support for VBE boot. This is a standard boot method which
-	  supports selection of various firmware components, selection of an OS to
-	  boot as well as updating these using fwupd.
-
 config BOOTMETH_DISTRO
 	bool  # Options needed to boot any distro
 	select BOOTMETH_SCRIPT if CMDLINE # E.g. Armbian uses scripts
 	select BOOTMETH_EXTLINUX  # E.g. Debian uses these
 	select BOOTMETH_EXTLINUX_PXE if CMD_PXE && CMD_NET && DM_ETH
 	select BOOTMETH_EFI if EFI_BINARY_EXEC # E.g. Ubuntu uses this
-
-config SPL_BOOTMETH_VBE
-	bool "Bootdev support for Verified Boot for Embedded (SPL)"
-	depends on SPL && FIT
-	select EVENT
-	default y if VPL
-	help
-	  Enables support for VBE boot. This is a standard boot method which
-	  supports selection of various firmware components, selection of an OS to
-	  boot as well as updating these using fwupd.
-
-config VPL_BOOTMETH_VBE
-	bool "Bootdev support for Verified Boot for Embedded (VPL)"
-	depends on VPL && FIT
-	select EVENT
-	default y
-	help
-	  Enables support for VBE boot. This is a standard boot method which
-	  supports selection of various firmware components, selection of an OS to
-	  boot as well as updating these using fwupd.
-
-config TPL_BOOTMETH_VBE
-	bool "Bootdev support for Verified Boot for Embedded (TPL)"
-	depends on TPL && BOOTMETH_VBE
-	default y
-	help
-	  Enables support for VBE boot. This is a standard boot method which
-	  supports selection of various firmware components, seleciton of an OS to
-	  boot as well as updating these using fwupd.
 
 if BOOTMETH_VBE
 
@@ -932,24 +1010,6 @@ config BOOTMETH_VBE_SIMPLE
 	phases spl vpl
 	depends on PPL_BOOTMETH_VBE_SIMPLE
 
-config BOOTMETH_VBE_ABREC
-	bool "Bootdev support for VBE 'a/b/recovery' method"
-	imply SPL_CRC8
-	imply VPL_CRC8
-	default y if SANDBOX && !SPL
-	help
-	  Enables support for VBE 'abrec' boot. This allows updating one of an
-	  A or B firmware image in boot media such as MMC. The new firmware is
-	  tried and if it boots, it is copied to the other image, so that both
-	  A and B have the same version. If neither firmware image passes the
-	  verification step, a recovery image is booted. This method will
-	  eventually provide rollback protection as well.
-
-	  In U-Boot proper this adds a node for each abrec bootmeth under
-	  /chosen/fwupd in the OS devicetree, giving the current version and
-	  the firmware slot which was booted, so that an updater such as fwupd
-	  can install new firmware.
-
 config BOOTMETH_VBE_ABREC_OS
 	bool "Bootdev support for VBE 'a/b/recovery' method for the OS"
 	imply SPL_CRC8
@@ -975,93 +1035,7 @@ config BOOTMETH_VBE_SIMPLE_OS
 	  for booting into the OS. This option is only enabled for U-Boot
 	  proper, since it is the phase where device tree fixups happen.
 
-config SPL_BOOTMETH_VBE_SIMPLE_FW
-	bool "Bootdev support for VBE 'simple' method firmware phase (SPL)"
-	depends on VPL
-	default y
-	help
-	  Enables support for the firmware parts of VBE 'simple' boot. This
-	  includes an SPL loader which locates the correct U-Boot to boot into.
-	  This option should really only be enabled for VPL, since it is the
-	  phase where the SPL + U-Boot decision should be made. But for now,
-	  SPL does its own FIT-configuration selection.
-
-config VPL_BOOTMETH_VBE_SIMPLE_FW
-	bool "Bootdev support for VBE 'simple' method firmware phase (VPL)"
-	depends on VPL
-	default y
-	help
-	  Enables support for the firmware parts of VBE 'simple' boot. This
-	  includes an SPL loader which locates the correct SPL to boot into.
-	  This option enabled for VPL, since it is the phase where the SPL
-	  decision is made.
-
-config TPL_BOOTMETH_VBE_SIMPLE_FW
-	bool "Bootdev support for VBE 'simple' method firmware phase (TPL)"
-	depends on VPL
-	default y
-	help
-	  Enables support for the firmware parts of VBE 'simple' boot, in TPL.
-	  TPL loads a FIT containing the VPL binary and a suitable devicetree.
-
 endif # BOOTMETH_VBE_SIMPLE
-
-if BOOTMETH_VBE_ABREC
-
-config SPL_BOOTMETH_VBE_ABREC
-	bool "Bootdev support for VBE 'abrec' method (SPL)"
-	depends on SPL
-	default y if VPL
-	help
-	  Enables support for VBE 'abrec' boot. The SPL part of this
-	  implementation simply loads U-Boot from the image selected by the
-	  VPL phase.
-
-config TPL_BOOTMETH_VBE_ABREC
-	bool "Bootdev support for VBE 'abrec' method (TPL)"
-	depends on TPL
-	select TPL_FIT
-	default y
-	help
-	  Enables support for VBE 'abrec' boot. The TPL part of this
-	  implementation simply jumps to VPL after device init is completed.
-
-config VPL_BOOTMETH_VBE_ABREC
-	bool "Bootdev support for VBE 'abrec' method (VPL)"
-	depends on VPL
-	default y
-	help
-	  Enables support for VBE 'abrec' boot. The VPL part of this
-	  implementation selects which SPL to use (A, B or recovery) and then
-	  boots into SPL.
-
-config SPL_BOOTMETH_VBE_ABREC_FW
-	bool "Bootdev support for VBE 'abrec' method firmware phase (SPL)"
-	depends on SPL
-	default y if VPL
-	help
-	  Enables support for VBE 'abrec' boot. The SPL part of this
-	  implementation simply loads U-Boot from the image selected by the
-	  VPL phase.
-
-config TPL_BOOTMETH_VBE_ABREC_FW
-	bool "Bootdev support for VBE 'abrec' method firmware phase (TPL)"
-	depends on TPL
-	default y if VPL
-	help
-	  Enables support for VBE 'abrec' boot. The TPL part of this
-	  implementation simply jumps to VPL after device init is completed.
-
-config VPL_BOOTMETH_VBE_ABREC_FW
-	bool "Bootdev support for VBE 'abrec' method firmware phase (VPL)"
-	depends on VPL
-	default y
-	help
-	  Enables support for VBE 'abrec' boot. The VPL part of this
-	  implementation selects which SPL to use (A, B or recovery) and then
-	  boots into SPL.
-
-endif # BOOTMETH_VBE_ABREC
 
 endif # BOOTMETH_VBE
 
