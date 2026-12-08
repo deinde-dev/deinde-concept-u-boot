@@ -35,11 +35,13 @@ config I2C
 	phases vpl
 	default y if SPL_I2C
 
-if I2C
+# These options are outside 'if I2C' since their xPL versions depend on
+# I2C for U-Boot proper, not for their own phase
 
 config DM_I2C
 	bool "Enable Driver Model for I2C drivers"
-	depends on DM
+	phases ppl spl tpl vpl
+	depends on PPL_I2C && DM
 	help
 	  Enable driver model for I2C. The I2C uclass interface: probe, read,
 	  write and speed, is implemented with the bus drivers operations,
@@ -47,37 +49,34 @@ config DM_I2C
 	  device (bus child) info is kept as parent plat. The interface
 	  is defined in include/i2c.h.
 
-config SPL_DM_I2C
-	bool "Enable Driver Model for I2C drivers in SPL"
-	depends on SPL_DM && DM_I2C
-	default y
-	help
-	  Enable driver model for I2C. The I2C uclass interface: probe, read,
-	  write and speed, is implemented with the bus drivers operations,
-	  which provide methods for bus setting and data transfer. Each chip
-	  device (bus child) info is kept as parent platdata. The interface
-	  is defined in include/i2c.h.
+config DM_I2C
+	phases spl tpl vpl
+	depends on PPL_DM_I2C
 
-config TPL_DM_I2C
-	bool "Enable Driver Model for I2C drivers in TPL"
-	depends on TPL_DM && DM_I2C
-	help
-	  Enable driver model for I2C. The I2C uclass interface: probe, read,
-	  write and speed, is implemented with the bus drivers operations,
-	  which provide methods for bus setting and data transfer. Each chip
-	  device (bus child) info is kept as parent platdata. The interface
-	  is defined in include/i2c.h.
-
-config VPL_DM_I2C
-	bool "Enable Driver Model for I2C drivers in VPL"
-	depends on VPL_DM && DM_I2C
+config DM_I2C
+	phases spl vpl
 	default y
+
+config DM_I2C_GPIO
+	bool "Enable Driver Model for software emulated I2C bus driver"
+	phases ppl spl
+	depends on PPL_I2C && DM_GPIO
 	help
-	  Enable driver model for I2C. The I2C uclass interface: probe, read,
-	  write and speed, is implemented with the bus drivers operations,
-	  which provide methods for bus setting and data transfer. Each chip
-	  device (bus child) info is kept as parent platdata. The interface
-	  is defined in include/i2c.h.
+	  Enable the i2c bus driver emulation by using the GPIOs. The bus GPIO
+	  configuration is given by the device tree. Kernel-style device tree
+	  bindings are supported.
+	  Binding info: doc/device-tree-bindings/i2c/i2c-gpio.txt
+
+config DM_I2C_GPIO
+	phases ppl
+	depends on DM_I2C
+
+config DM_I2C_GPIO
+	phases spl
+	depends on DM && PPL_DM_I2C_GPIO && GPIO
+	default y
+
+if I2C
 
 config SYS_I2C_LEGACY
 	bool "Enable legacy I2C subsystem and drivers"
@@ -145,25 +144,6 @@ config I2C_DEFAULT_BUS_NUMBER
 	default 0x0
 	help
 	  Number of default I2C bus to use
-
-config DM_I2C_GPIO
-	bool "Enable Driver Model for software emulated I2C bus driver"
-	depends on DM_I2C && DM_GPIO
-	help
-	  Enable the i2c bus driver emulation by using the GPIOs. The bus GPIO
-	  configuration is given by the device tree. Kernel-style device tree
-	  bindings are supported.
-	  Binding info: doc/device-tree-bindings/i2c/i2c-gpio.txt
-
-config SPL_DM_I2C_GPIO
-	bool "Enable Driver Model for software emulated I2C bus driver in SPL"
-	depends on SPL_DM && DM_I2C_GPIO && SPL_DM_GPIO && SPL_GPIO
-	default y
-	help
-	  Enable the i2c bus driver emulation by using the GPIOs. The bus GPIO
-	  configuration is given by the device tree. Kernel-style device tree
-	  bindings are supported.
-	  Binding info: doc/device-tree-bindings/i2c/i2c-gpio.txt
 
 config SYS_I2C_ADI
 	bool "ADI I2C driver"
