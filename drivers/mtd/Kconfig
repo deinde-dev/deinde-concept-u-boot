@@ -324,7 +324,39 @@ config SYS_NAND_MAX_CHIPS
 	help
 	  The maximum number of NAND chips per device to be supported.
 
+endif
+
+# These NAND options are outside 'if MTD' since their xPL versions depend
+# on MTD and MTD_RAW_NAND for U-Boot proper, not for their own phase
+
+config SYS_NAND_SELF_INIT
+	bool
+	phases ppl spl tpl
+	depends on PPL_MTD && MTD_RAW_NAND
+	help
+	  This option, if enabled, provides more flexible and linux-like
+	  NAND initialization process.
+
+config SYS_NAND_SELF_INIT
+	phases tpl
+	depends on TPL_NAND_SUPPORT
+
+config NAND_DENALI
+	bool
+	phases ppl spl
+	depends on PPL_MTD && MTD_RAW_NAND
+
+config NAND_DENALI
+	bool "Support Denali NAND controller"
+	phases spl
+	depends on SPL_NAND_SUPPORT
+	help
+	  This is a small implementation of the Denali NAND controller
+	  for use on SPL.
+
 source "drivers/mtd/spi/Kconfig"
+
+if MTD
 
 source "drivers/mtd/ubi/Kconfig"
 

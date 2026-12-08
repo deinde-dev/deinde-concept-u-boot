@@ -542,9 +542,24 @@ config DEBUG_UART_GOLDFISH
 
 endchoice
 
+endif # SERIAL
+
+# This is outside 'if SERIAL' since an xPL phase can use the debug UART
+# without enabling serial support in that phase
+
 config DEBUG_UART_BASE
 	hex "Base address of UART"
+	phases ppl spl tpl vpl
 	depends on DEBUG_UART
+	help
+	  This is the base address of your UART for memory-mapped UARTs.
+
+	  A default should be provided by your board, but if not you will need
+	  to use the correct value here. In xPL phases this defaults to the
+	  value for U-Boot proper.
+
+config DEBUG_UART_BASE
+	phases ppl
 	default 0x0 if DEBUG_SBI_CONSOLE
 	default 0x0 if DEBUG_UART_SANDBOX
 	default 0xfed01000 if DEBUG_UART_EM100 && INTEL_BAYTRAIL
@@ -553,32 +568,12 @@ config DEBUG_UART_BASE
 	default 0xff000000 if DEBUG_UART_PL011 && ARCH_VERSAL
 	default 0xf1920000 if DEBUG_UART_PL011 && (ARCH_VERSAL_NET || ARCH_VERSAL2)
 	default 0xfe07a000 if DEBUG_UART_MESON && MESON_S4
-	help
-	  This is the base address of your UART for memory-mapped UARTs.
 
-	  A default should be provided by your board, but if not you will need
-	  to use the correct value here.
+config DEBUG_UART_BASE
+	phases spl tpl vpl
+	default PPL_DEBUG_UART_BASE
 
-config SPL_DEBUG_UART_BASE
-	hex "Base address of UART for SPL"
-	depends on SPL && DEBUG_UART
-	default DEBUG_UART_BASE
-	help
-	  This is the base address of your UART for memory-mapped UARTs for SPL.
-
-config TPL_DEBUG_UART_BASE
-	hex "Base address of UART for TPL"
-	depends on TPL && DEBUG_UART
-	default DEBUG_UART_BASE
-	help
-	  This is the base address of your UART for memory-mapped UARTs for TPL.
-
-config VPL_DEBUG_UART_BASE
-	hex "Base address of UART for VPL"
-	depends on VPL && DEBUG_UART
-	default DEBUG_UART_BASE
-	help
-	  This is the base address of your UART for memory-mapped UARTs for VPL.
+if SERIAL
 
 config DEBUG_UART_CLOCK
 	int "UART input clock"

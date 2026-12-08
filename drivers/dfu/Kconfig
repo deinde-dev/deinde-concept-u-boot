@@ -87,8 +87,17 @@ config DFU_NAND_TRIMFFS
 
 config DFU_RAM
 	bool "RAM back end for DFU"
+	phases ppl spl
 	help
 	  This option enables using DFU to read and write RAM on the target.
+
+	  In SPL this allows loading binary images (u-boot/kernel) into RAM
+	  using DFU and executing them from there.
+
+config DFU_RAM
+	phases spl
+	depends on SPL_RAM_SUPPORT
+	default y
 
 config DFU_SF
 	bool "SPI flash back end for DFU"

@@ -102,6 +102,7 @@ config DEBUG_UART_BOARD_INIT
 
 # debug on UART4 by default
 config DEBUG_UART_BASE
+	phases ppl
 	default 0x40010000
 
 # clock source is HSI on reset

@@ -39,8 +39,6 @@ config POWER_LEGACY
 
 source "drivers/power/acpi_pmc/Kconfig"
 
-source "drivers/power/domain/Kconfig"
-
 source "drivers/power/pmic/Kconfig"
 
 source "drivers/power/regulator/Kconfig"
@@ -517,3 +515,5 @@ config POWER_FSL_MC34704
 endchoice
 
 endif
+
+source "drivers/power/domain/Kconfig"

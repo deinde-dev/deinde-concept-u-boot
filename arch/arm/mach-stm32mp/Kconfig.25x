@@ -31,6 +31,7 @@ config DEBUG_UART_BOARD_INIT
 
 # debug on USART2 by default
 config DEBUG_UART_BASE
+	phases ppl
 	default 0x400e0000
 
 endif

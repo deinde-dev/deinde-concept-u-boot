@@ -22,11 +22,6 @@ config VPL_LDSCRIPT
 	  May be left empty to trigger the Makefile infrastructure to
 	  fall back to the linker-script used for the SPL stage.
 
-config VPL_DM_SPI_FLASH
-	bool "Support SPI DM FLASH drivers in VPL"
-	help
-	  Enable support for SPI DM flash drivers in VPL.
-
 config VPL_FRAMEWORK
 	bool "Support VPL based upon the common SPL framework"
 	default y
