@@ -926,14 +926,18 @@ config SPL_MUSB_NEW
 	  the drivers in drivers/usb/musb-new as part of an SPL build. The
 	  old drivers are in drivers/usb/musb.
 
-config SPL_NAND_SUPPORT
+config NAND_SUPPORT
 	bool "Support NAND flash"
-	select SPL_LOAD_BLOCK
+	phases spl tpl
 	help
-	  Enable support for NAND (Negative AND) flash in SPL. NAND flash
-	  can be used to allow SPL to load U-Boot from supported devices.
-	  This enables the drivers in drivers/mtd/nand/raw as part of an SPL
-	  build.
+	  Enable support for NAND (Negative AND) flash in the phase. NAND
+	  flash can be used to allow the phase to load U-Boot from supported
+	  devices. This enables the drivers in drivers/mtd/nand/raw as part of
+	  the phase's build.
+
+config NAND_SUPPORT
+	phases spl
+	select PPL_SPL_LOAD_BLOCK
 
 config SPL_NAND_RAW_U_BOOT_USE_SECTOR
 	bool "NAND raw mode: by sector"
@@ -1249,18 +1253,34 @@ config SPL_POST_MEM_SUPPORT
 	  performed before booting. This enables the drivers in post/drivers
 	  as part of an SPL build.
 
-config SPL_RAM_SUPPORT
+config RAM_SUPPORT
 	bool
-	select SPL_HAS_LOAD_FIT_ADDRESS if SPL_LOAD_FIT
+	phases spl tpl
 
-config SPL_RAM_DEVICE
+config RAM_SUPPORT
+	phases tpl
+	prompt "Support booting from RAM"
+
+config RAM_SUPPORT
+	phases spl
+	select PPL_SPL_HAS_LOAD_FIT_ADDRESS if SPL_LOAD_FIT
+
+config RAM_DEVICE
 	bool "Support booting from preloaded image in RAM"
-	select SPL_RAM_SUPPORT
-	default y if MICROBLAZE || ARCH_SOCFPGA || ARCH_TEGRA || ARCH_ZYNQ
+	phases spl tpl
 	help
 	  Enable booting of an image already loaded in RAM. The image has to
-	  be already in memory when SPL takes over, e.g. loaded by the boot
-	  ROM.
+	  be already in memory when the phase takes over, e.g. loaded by the
+	  boot ROM.
+
+config RAM_DEVICE
+	phases tpl
+	depends on RAM_SUPPORT
+
+config RAM_DEVICE
+	phases spl
+	default y if MICROBLAZE || ARCH_SOCFPGA || ARCH_TEGRA || ARCH_ZYNQ
+	select RAM_SUPPORT
 
 config SPL_PCI_DFU
 	bool "PCIe boot support"
@@ -1357,34 +1377,41 @@ config SYS_NVME_BOOT_PARTITION
 	depends on SPL_NVME
 	default	0x1
 
-config SPL_SPI_FLASH_SUPPORT
+config SPI_FLASH_SUPPORT
 	bool "Support SPI flash drivers"
-	depends on SPL_SPI
+	phases spl tpl vpl
 	help
-	  Enable support for using SPI flash in SPL, and loading U-Boot from
-	  SPI flash. SPI flash (Serial Peripheral Bus flash) is named after
-	  the SPI bus that is used to connect it to a system. It is a simple
-	  but fast bidirectional 4-wire bus (clock, chip select and two data
-	  lines). This enables the drivers in drivers/mtd/spi as part of an
-	  SPL build. This normally requires SPL_SPI.
+	  Enable support for using SPI flash in the phase, and loading U-Boot
+	  from SPI flash. SPI flash (Serial Peripheral Bus flash) is named
+	  after the SPI bus that is used to connect it to a system. It is a
+	  simple but fast bidirectional 4-wire bus (clock, chip select and two
+	  data lines). This enables the drivers in drivers/mtd/spi as part of
+	  the phase's build. This normally requires SPI for the phase.
 
-if SPL_SPI_FLASH_SUPPORT
+config SPI_FLASH_SUPPORT
+	phases spl
+	depends on SPI
 
-config SPL_SPI_FLASH_TINY
-	bool "Enable low footprint SPL SPI Flash support"
-	depends on !SPI_FLASH_BAR
+config SPI_FLASH_TINY
+	bool "Enable low footprint SPI Flash support"
+	phases spl tpl
+	depends on SPI_FLASH_SUPPORT && !SPI_FLASH_BAR
 	default y if SPI_FLASH
 	help
-	  Enable lightweight SPL SPI Flash support that supports just reading
+	  Enable lightweight SPI Flash support that supports just reading
 	  data/images from flash. No support to write/erase flash. Enable
-	  this if you have SPL size limitations and don't need full
+	  this if you have size limitations in the phase and don't need full
 	  fledged SPI flash support.
 
-config SPL_SPI_LOAD
+config SPI_LOAD
 	bool "Support loading from SPI flash"
+	phases spl tpl
+	depends on SPI_FLASH_SUPPORT
 	help
 	  Enable support for loading next stage, U-Boot or otherwise, from
-	  SPI NOR in U-Boot SPL.
+	  SPI NOR.
+
+if SPL_SPI_FLASH_SUPPORT
 
 config SPL_SPI_NAND_LOAD
 	bool "Support loading from SPI NAND flash"

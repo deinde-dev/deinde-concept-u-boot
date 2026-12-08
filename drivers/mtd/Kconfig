@@ -346,6 +346,11 @@ config NAND_DENALI
 	phases ppl spl
 	depends on PPL_MTD && MTD_RAW_NAND
 
+config NAND_INIT
+	bool
+	phases spl tpl
+	depends on PPL_MTD && MTD_RAW_NAND
+
 config NAND_DENALI
 	bool "Support Denali NAND controller"
 	phases spl

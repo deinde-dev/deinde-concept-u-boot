@@ -3,12 +3,6 @@ menuconfig MTD_RAW_NAND
 
 if MTD_RAW_NAND
 
-config TPL_NAND_INIT
-	bool
-
-config SPL_NAND_INIT
-	bool
-
 config SYS_MAX_NAND_DEVICE
 	int "Maximum number of NAND devices to support"
 	default 1
