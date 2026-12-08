@@ -34,13 +34,15 @@ endif
 
 if TARGET_QEMU_ARM_32BIT_SPL || TARGET_QEMU_ARM_64BIT_SPL
 
-config SPL_TEXT_BASE
+config TEXT_BASE
+	phases spl
 	default 0x00000000
 
 config PPL_TEXT_BASE
 	default 0x00010000
 
-config SPL_MAX_SIZE
+config MAX_SIZE
+	phases spl
 	default 0x00010000
 
 endif

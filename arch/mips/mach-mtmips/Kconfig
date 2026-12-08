@@ -33,17 +33,21 @@ config PPL_TEXT_BASE
 	default 0x9c000000 if !SPL && !SOC_MT7621
 	default 0x80200000 if SPL || SOC_MT7621
 
-config SPL_TEXT_BASE
+config TEXT_BASE
+	phases spl
 	default 0x9c000000 if !SOC_MT7621
 	default 0x80100000 if SOC_MT7621
 
-config SPL_SIZE_LIMIT
+config SIZE_LIMIT
+	phases spl
 	default 0x30000 if SOC_MT7621
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xbfc00000 if SOC_MT7621
 
-config TPL_MAX_SIZE
+config MAX_SIZE
+	phases tpl
 	default 4096 if SOC_MT7621
 
 config SPL_PAYLOAD

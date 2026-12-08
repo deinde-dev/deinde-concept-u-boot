@@ -75,7 +75,8 @@ config MMCONF_BASE_ADDRESS
 	hex
 	default 0xe0000000
 
-config TPL_SIZE_LIMIT
+config SIZE_LIMIT
+	phases tpl
 	default 0x7800
 
 config CPU_ADDR_BITS

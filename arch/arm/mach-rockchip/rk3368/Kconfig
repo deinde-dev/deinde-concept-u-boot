@@ -49,10 +49,12 @@ source "board/rockchip/evb_px5/Kconfig"
 config SPL_STACK_R_ADDR
 	default 0x04000000
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0xff8cffff
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xff8c1000
 
 endif

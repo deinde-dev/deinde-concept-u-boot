@@ -76,13 +76,16 @@ config SERIAL
 	phases spl
 	default y
 
-config TPL_LDSCRIPT
+config LDSCRIPT
+	phases tpl
 	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xff0e1000
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0xff0e4000
 
 config SYS_MALLOC_F_LEN

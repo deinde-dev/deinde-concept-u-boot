@@ -12,7 +12,8 @@ config SYS_CPU
 config PPL_TEXT_BASE
 	default 0x81200000
 
-config SPL_TEXT_BASE
+config TEXT_BASE
+	phases spl
 	default 0x80000000
 
 config SPL_OPENSBI_LOAD_ADDR

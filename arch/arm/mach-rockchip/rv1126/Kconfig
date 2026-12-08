@@ -37,23 +37,27 @@ config SYS_SOC
 config CUSTOM_SYS_INIT_SP_ADDR
 	default 0x800000
 
-config SPL_STACK
+config STACK
+	phases spl
 	default 0x600000
 
 config SPL_STACK_R_ADDR
 	default 0x800000
 
-config TPL_LDSCRIPT
+config LDSCRIPT
+	phases tpl
 	default "arch/arm/mach-rockchip/u-boot-tpl.lds"
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0xff718000
 
 config SYS_MALLOC_F_LEN
 	phases tpl
 	default 0x2000
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xff701000
 
 config SYS_MALLOC_F_LEN

@@ -1,13 +1,6 @@
 menu "TPL configuration options"
 	depends on TPL
 
-config TPL_SIZE_LIMIT
-	hex "Maximum size of TPL image"
-	default 0x0
-	help
-	  Specifies the maximum length of the U-Boot TPL image.
-	  If this value is zero, it is ignored.
-
 config TPL_BINMAN_SYMBOLS
 	bool "Support binman symbols in TPL"
 	depends on TPL_FRAMEWORK && BINMAN
@@ -58,59 +51,6 @@ config TPL_SYS_MALLOC_SIMPLE
 	  malloc_simple.c, rather then using the versions from dlmalloc.c;
 	  this will make the TPL binary smaller at the cost of more heap
 	  usage as the *_simple malloc functions do not re-use free-ed mem.
-
-config TPL_SEPARATE_BSS
-	bool "BSS section is in a different memory region from text"
-	default y if SPL_SEPARATE_BSS
-	help
-	  Some platforms need a large BSS region in TPL and can provide this
-	  because RAM is already set up. In this case BSS can be moved to RAM.
-	  This option should then be enabled so that the correct device tree
-	  location is used. Normally we put the device tree at the end of BSS
-	  but with this option enabled, it goes at _image_binary_end.
-
-config TPL_LDSCRIPT
-	string "Linker script for the TPL stage"
-	default "arch/arm/cpu/armv8/u-boot-spl.lds" if ARM64
-	default "arch/\$(ARCH)/cpu/u-boot-spl.lds"
-	help
-	  The TPL stage will usually require a different linker-script
-	  (as it runs from a different memory region) than the regular
-	  U-Boot stage.  Set this to the path of the linker-script to
-	  be used for TPL.
-
-	  May be left empty to trigger the Makefile infrastructure to
-	  fall back to the linker-script used for the SPL stage.
-
-config TPL_TEXT_BASE
-	hex "Base address for the .text section of the TPL stage"
-	default 0x0
-	help
-	  The base address for the .text section of the TPL stage.
-
-config TPL_MAX_SIZE
-	hex "Maximum size (in bytes) for the TPL stage"
-	default 0x2e000 if ROCKCHIP_RK3399
-	default 0x8000 if ROCKCHIP_RK3288 || ROCKCHIP_RV1126
-	default 0x7000 if ROCKCHIP_RK322X || ROCKCHIP_RK3328 || ROCKCHIP_RK3368
-	default 0x2800 if ROCKCHIP_PX30
-	default 0x0
-	help
-	  The maximum size (in bytes) of the TPL stage.
-
-config TPL_HAVE_INIT_STACK
-	bool "TPL requires a initial, fixed, stack-pointer location"
-	help
-	  Enable if the TPL phase should not inherit its initial
-	  stack-pointer from the settings for U-Boot proper, but should set its
-	  own value.
-
-config TPL_STACK
-	hex "Address of the initial stack-pointer for the TPL phase"
-	depends on TPL_HAVE_INIT_STACK
-	help
-	  The address of the initial stack-pointer for the TPL phase
-	  Usually this will be the (aligned) top-of-stack.
 
 config TPL_BOOTROM_SUPPORT
 	bool "Support returning to the BOOTROM (from TPL)"

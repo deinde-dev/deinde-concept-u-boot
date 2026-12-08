@@ -21,7 +21,8 @@ config ENV_SIZE
 config ENV_OFFSET
 	default 0x1F0000 if ENV_IS_IN_SPI_FLASH
 
-config SPL_TEXT_BASE
+config TEXT_BASE
+	phases spl
 	default 0x400800000
 
 config SPL_OPENSBI_LOAD_ADDR

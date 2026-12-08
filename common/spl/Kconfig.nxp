@@ -97,16 +97,6 @@ config TPL_RELOC_MALLOC_SIZE
 	hex "Size of malloc pool in TPL"
 	depends on TPL_RELOC_MALLOC
 
-config TPL_PAD_TO
-	hex "Offset to which the TPL should be padded before appending the TPL payload"
-	depends on TPL && !TPL_FRAMEWORK
-	default TPL_MAX_SIZE
-	help
-	  Image offset to which the TPL should be padded before appending the
-	  TPL payload. By default, this is defined as CONFIG_TPL_MAX_SIZE, or 0 if
-	  CONFIG_TPL_MAX_SIZE is undefined.  CONFIG_TPL_PAD_TO must be either
-	  0, meaning to append the TPL payload without any padding, or >=
-	  CONFIG_TPL_MAX_SIZE.
 endmenu
 
 endmenu

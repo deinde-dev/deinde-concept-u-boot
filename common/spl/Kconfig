@@ -30,16 +30,24 @@ config SPL_FRAMEWORK
 	  supports MMC, NAND and YMODEM and other methods loading of U-Boot
 	  and the Linux Kernel.  If unsure, say Y.
 
-config SPL_SIZE_LIMIT
-	hex "Maximum size of SPL image"
+config SIZE_LIMIT
+	hex "Maximum size of the image"
+	phases spl tpl vpl
+	help
+	  Specifies the maximum length of the phase's image.
+	  If this value is zero, it is ignored.
+
+config SIZE_LIMIT
+	phases spl
 	default 0x11000 if ARCH_MX6 && !MX6_OCRAM_256KB
 	default 0x31000 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x30000 if ARCH_MVEBU && ARMADA_32BIT
 	default 0xb000 if ARCH_MESON && MESON_GX
 	default 0x0
-	help
-	  Specifies the maximum length of the U-Boot SPL image.
-	  If this value is zero, it is ignored.
+
+config SIZE_LIMIT
+	phases tpl vpl
+	default 0x0
 
 config SPL_SIZE_LIMIT_SUBTRACT_GD
 	bool "SPL image size check: provide space for global data"
@@ -69,8 +77,16 @@ config SPL_SIZE_LIMIT_PROVIDE_STACK
 	  of SRAM available for SPL when the stack required before reolcation
 	  uses this SRAM, too.
 
-config SPL_MAX_SIZE
-	hex "Maximum size of the SPL image, excluding BSS"
+config MAX_SIZE
+	hex "Maximum size of the image, excluding BSS"
+	phases spl tpl vpl mon
+	help
+	  Maximum size of the phase's image (text, data, rodata, and linker
+	  lists sections), BSS excluded.  When defined, the linker checks that
+	  the actual size does not exceed it.
+
+config MAX_SIZE
+	phases spl
 	default 0x30000 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x1b000 if AM33XX && !TI_SECURE_DEVICE
 	default 0xec00 if OMAP34XX
@@ -80,30 +96,52 @@ config SPL_MAX_SIZE
 	default 0x5fa0 if SUNXI_SRAM_ADDRESS = 0x0
 	default 0x7fa0 if ARCH_SUNXI
 	default 0x10000 if ASPEED_AST2600
-	default 0x27000 if IMX8MM && SPL_TEXT_BASE = 0x7E1000
+	default 0x27000 if IMX8MM && TEXT_BASE = 0x7E1000
 	default 0x30000 if ARCH_SC5XX && (SC59X_64 || SC59X)
 	default 0x20000 if ARCH_SC5XX && (SC58X || SC57X)
 	default 0x0
-	help
-	  Maximum size of the SPL image (text, data, rodata, and linker lists
-	  sections), BSS excluded.  When defined, the linker checks that the
-	  actual size does not exceed it.
 
-config SPL_PAD_TO
-	hex "Offset to which the SPL should be padded before appending the SPL payload"
+config MAX_SIZE
+	phases tpl
+	default 0x2e000 if ROCKCHIP_RK3399
+	default 0x8000 if ROCKCHIP_RK3288 || ROCKCHIP_RV1126
+	default 0x7000 if ROCKCHIP_RK322X || ROCKCHIP_RK3328 || ROCKCHIP_RK3368
+	default 0x2800 if ROCKCHIP_PX30
+	default 0x0
+
+config MAX_SIZE
+	phases vpl
+	default 0x2e000 if ROCKCHIP_RK3399
+	default 0x0
+
+config MAX_SIZE
+	phases mon
+	default 0x20000
+
+config PAD_TO
+	hex "Offset to which the image is padded before appending the payload"
+	phases spl tpl
+	help
+	  Image offset to which the phase's image should be padded before
+	  appending its payload, such as U-Boot proper for SPL. By default,
+	  this is the phase's MAX_SIZE, or 0 if that is undefined. It must be
+	  either 0, meaning to append the payload without any padding, or >=
+	  MAX_SIZE.
+
+config PAD_TO
+	phases tpl
+	depends on PPC && SPL && !SPL_FRAMEWORK && !TPL_FRAMEWORK
+	default MAX_SIZE
+
+config PAD_TO
+	phases spl
 	default 0x800000 if ARCH_ROCKCHIP
 	default 0x31000 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x11000 if ARCH_MX7 || (ARCH_MX6 && !MX6_OCRAM_256KB)
 	default 0x10000 if ARCH_KEYSTONE
 	default 0x0 if ARCH_MTMIPS || ARCH_SUNXI
-	default TPL_MAX_SIZE if TPL_MAX_SIZE > SPL_MAX_SIZE
-	default SPL_MAX_SIZE
-	help
-	  Image offset to which the SPL should be padded before appending the
-	  SPL payload. By default, this is defined as CONFIG_SPL_MAX_SIZE, or 0 if
-	  CONFIG_SPL_MAX_SIZE is undefined.  CONFIG_SPL_PAD_TO must be either
-	  0, meaning to append the SPL payload without any padding, or >=
-	  CONFIG_SPL_MAX_SIZE.
+	default TPL_MAX_SIZE if TPL_MAX_SIZE > MAX_SIZE
+	default MAX_SIZE
 
 config SPL_HAS_BSS_LINKER_SECTION
 	depends on SPL_FRAMEWORK
@@ -258,8 +296,16 @@ config SPL_REMAKE_ELF_LDSCRIPT
 	  ways, including in the bootrom. For such platforms, you can change
 	  the default linker script to a platform-specific one.
 
-config SPL_LDSCRIPT
-	string "Linker script for the SPL stage"
+config LDSCRIPT
+	string "Linker script for the phase"
+	phases spl tpl vpl mon
+	help
+	  An xPL phase usually needs a different linker script from U-Boot
+	  proper, since it runs from a different memory region. Set this to
+	  the path of the linker script for the phase.
+
+config LDSCRIPT
+	phases spl
 	default "arch/arm/cpu/arm926ejs/sunxi/u-boot-spl.lds" if MACH_SUNIV
 	default "arch/arm/cpu/armv7/sunxi/u-boot-spl.lds" if ARCH_SUNXI && !MACH_SUNIV && !ARM64
 	default "arch/arm/cpu/arm926ejs/mxs/u-boot-spl.lds" if (ARCH_MX23 || ARCH_MX28) && !SPL_FRAMEWORK
@@ -273,14 +319,24 @@ config SPL_LDSCRIPT
 	default "board/samsung/common/exynos-uboot-spl.lds" if ARCH_EXYNOS5 || ARCH_EXYNOS4
 	default "board/davinci/da8xxevm/u-boot-spl-da850evm.lds" if ARCH_DAVINCI
 	default "arch/\$(ARCH)/cpu/u-boot-spl.lds"
-	help
-	  The SPL stage will usually require a different linker-script
-	  (as it runs from a different memory region) than the regular
-	  U-Boot stage.	 Set this to the path of the linker-script to
-	  be used for SPL.
 
-config SPL_TEXT_BASE
-	hex "SPL Text Base"
+config LDSCRIPT
+	phases tpl vpl
+	default "arch/arm/cpu/armv8/u-boot-spl.lds" if ARM64
+	default "arch/\$(ARCH)/cpu/u-boot-spl.lds"
+
+config LDSCRIPT
+	phases mon
+	default "arch/arm/cpu/armv8/u-boot-mon.lds" if ARM64
+
+config TEXT_BASE
+	hex "Text base"
+	phases spl tpl vpl mon
+	help
+	  The address in memory that the phase runs from.
+
+config TEXT_BASE
+	phases spl
 	default 0x40200000 if OMAP34XX
 	default 0x402F4000 if AM43XX
 	default 0x402F0400 if AM33XX
@@ -296,8 +352,14 @@ config SPL_TEXT_BASE
 	default 0xfffc0000 if ARCH_ZYNQMP
 	default 0x20080000 if ARCH_SC5XX
 	default 0x0
-	help
-	  The address in memory that SPL will be running from.
+
+config TEXT_BASE
+	phases tpl vpl
+	default 0x0
+
+config TEXT_BASE
+	phases mon
+	default 0x40000 if ROCKCHIP_RK3399
 
 config SPL_SOC_INIT
 	bool "Call SoC-specific initialization in SPL"
@@ -390,8 +452,15 @@ config SPL_SHARES_INIT_SP_ADDR
 	  both SPL and U-Boot itself.  If you need to specify a different address
 	  however, say N here and then set a different value in CONFIG_SPL_STACK.
 
-config SPL_HAVE_INIT_STACK
-	bool "SPL requires a initial, fixed, stack-pointer location"
+config HAVE_INIT_STACK
+	bool "Requires an initial, fixed, stack-pointer location"
+	phases spl tpl vpl
+	help
+	  Enable if the phase should not inherit its initial stack-pointer
+	  from the settings for U-Boot proper, but should set its own value.
+
+config HAVE_INIT_STACK
+	phases spl
 	depends on (ARM || ARCH_JZ47XX || MICROBLAZE || RISCV) && \
 		SPL_FRAMEWORK || ROCKCHIP_RK3036
 	depends on !SPL_SHARES_INIT_SP_ADDR
@@ -405,14 +474,17 @@ config SPL_HAVE_INIT_STACK
 	default y if ARCH_SC5XX && (SC59X_64 || SC59X)
 	default y if ARCH_SC5XX && SC58X
 	default y if ARCH_SC5XX && SC57X
-	help
-	  Enable if the SPL phase should not use inherit its initial
-	  stack-pointer from the settings for U-Boot proper, but should set
-	  its own value.
 
-config SPL_STACK
-	hex "Address of the initial stack-pointer for the SPL phase"
-	depends on SPL_HAVE_INIT_STACK
+config STACK
+	hex "Address of the initial stack-pointer"
+	phases spl tpl vpl
+	depends on HAVE_INIT_STACK
+	help
+	  Address of the start of the stack which the phase uses before SDRAM
+	  is initialized.
+
+config STACK
+	phases spl
 	default 0x946bb8 if ARCH_MX7
 	default 0x93ffb8 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x91ffb8 if ARCH_MX6 && !MX6_OCRAM_256KB
@@ -426,9 +498,6 @@ config SPL_STACK
 	default 0x200e4000 if ARCH_SC5XX && (SC59X_64 || SC59X)
 	default 0x200b0000 if ARCH_SC5XX && SC58X
 	default 0x200d0000 if ARCH_SC5XX && SC57X
-	help
-	  Address of the start of the stack SPL will use before SDRAM is
-	  initialized.
 
 config SPL_STACK_R
 	bool "Enable SDRAM location for SPL stack"
@@ -459,14 +528,20 @@ config SPL_STACK_R_MALLOC_SIMPLE_LEN
 	  to give board_init_r() a larger heap then the initial heap in
 	  SRAM which is limited to SYS_MALLOC_F_LEN bytes.
 
-config SPL_SEPARATE_BSS
+config SEPARATE_BSS
 	bool "BSS section is in a different memory region from text"
+	phases spl tpl
 	help
-	  Some platforms need a large BSS region in SPL and can provide this
-	  because RAM is already set up. In this case BSS can be moved to RAM.
-	  This option should then be enabled so that the correct device tree
-	  location is used. Normally we put the device tree at the end of BSS
-	  but with this option enabled, it goes at _image_binary_end.
+	  Some platforms need a large BSS region in an xPL phase and can
+	  provide this because RAM is already set up. In this case BSS can be
+	  moved to RAM. This option should then be enabled so that the correct
+	  device tree location is used. Normally we put the device tree at the
+	  end of BSS but with this option enabled, it goes at
+	  _image_binary_end.
+
+config SEPARATE_BSS
+	phases tpl
+	default y if SPL_SEPARATE_BSS
 
 config SPL_SYS_MALLOC
 	bool "Enable malloc pool in SPL"
