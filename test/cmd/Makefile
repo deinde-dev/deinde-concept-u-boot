@@ -172,6 +172,8 @@ obj-$(CONFIG_CMD_MII) += mii.o
 obj-$(CONFIG_CMD_MTD) += mtd.o
 obj-$(CONFIG_CMD_MTDPARTS) += chpart.o mtdparts.o
 obj-$(CONFIG_CMD_NAND) += nand.o nboot.o
+# the tests erase and write the chip, so keep them to the emulated one
+obj-$(CONFIG_ONENAND_SANDBOX) += onenand.o
 endif
 obj-$(CONFIG_CMD_MX_CYCLIC) += mdc.o mwc.o
 obj-$(CONFIG_CMD_RANDOM) += random.o
