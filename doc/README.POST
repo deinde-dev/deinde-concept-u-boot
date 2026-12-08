@@ -659,6 +659,12 @@ This is useful in cases when I2C devices are optional (eg on a
 daughtercard that may or may not be present) or not critical
 to board operation.
 
+By default the test runs at every boot as well as on request, since its
+flags are POST_RAM | POST_ALWAYS. A board which only wants it available to
+the diag command can define CFG_SYS_POST_I2C_FLAGS as
+POST_RAM | POST_MANUAL, which is what sandbox does: a scan at every boot
+would bind a device for each of the 127 addresses.
+
 2.2.2.2. Watchdog timer test
 
 To test the watchdog timer the scheme mentioned above (refer to

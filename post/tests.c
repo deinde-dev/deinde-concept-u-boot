@@ -41,6 +41,14 @@ extern int memory_regions_post_test(int flags);
 
 extern int sysmon_init_f (void);
 
+/*
+ * The I2C test scans the bus at every boot by default. A board which only
+ * wants it available to the diag command can ask for POST_MANUAL alone.
+ */
+#ifndef CFG_SYS_POST_I2C_FLAGS
+#define CFG_SYS_POST_I2C_FLAGS	(POST_RAM | POST_ALWAYS)
+#endif
+
 extern void sysmon_reloc (void);
 
 struct post_test post_list[] =
@@ -90,7 +98,7 @@ struct post_test post_list[] =
 	"I2C test",
 	"i2c",
 	"This test verifies the I2C operation.",
-	POST_RAM | POST_ALWAYS,
+	CFG_SYS_POST_I2C_FLAGS,
 	&i2c_post_test,
 	NULL,
 	NULL,
