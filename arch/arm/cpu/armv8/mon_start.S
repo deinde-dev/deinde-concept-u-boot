@@ -94,6 +94,32 @@ mon_cpu_setup:
 	ret
 
 /*
+ * mon_cpu_power_down() - Leave coherency and wait for the power to go off
+ *
+ * MON runs with the data cache off, so nothing more is allocated in it. Clean
+ * out what the OS left in the level-1 cache, then leave coherency, so that
+ * the SoC can remove the power once the CPU waits for an interrupt
+ */
+ENTRY(mon_cpu_power_down)
+	mov	x0, #0			/* level 1 */
+	mov	x1, #0			/* clean and invalidate */
+	mov	x16, #0			/* no FEAT_CCIDX */
+	dsb	sy
+	bl	__asm_dcache_level
+	dsb	sy
+	isb
+#ifdef CONFIG_ARMV8_SET_SMPEN
+	mrs	x0, CPUECTLR_EL1
+	bic	x0, x0, #CPUECTLR_SMPEN
+	msr	CPUECTLR_EL1, x0
+	isb
+#endif
+	dsb	sy
+1:	wfi
+	b	1b
+ENDPROC(mon_cpu_power_down)
+
+/*
  * mon_reclaim_el3() - Put MON back in charge of EL3
  *
  * If U-Boot proper runs at EL3, it uses its own exception vectors there.

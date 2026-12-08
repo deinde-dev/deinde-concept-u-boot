@@ -41,6 +41,14 @@ int mon_cpu_index(ulong mpidr);
  */
 void mon_gic_init_cpu(void);
 
+/**
+ * mon_gic_cpu_off() - Stop this CPU's use of the interrupt controller
+ *
+ * This is called before the CPU is powered down, so that its redistributor
+ * can go to sleep
+ */
+void mon_gic_cpu_off(void);
+
 /** mon_psci_init() - Set up the PSCI state, with only this CPU running */
 void mon_psci_init(void);
 
@@ -50,6 +58,15 @@ void mon_psci_init(void);
  * This is called from the entry point of MON, with this CPU's stack set up
  */
 void __noreturn mon_secondary_main(void);
+
+/**
+ * mon_cpu_power_down() - Leave coherency and wait for the power to go off
+ *
+ * This cleans and invalidates this CPU's level-1 data cache, takes the CPU
+ * out of coherency and waits for an interrupt, which is when the SoC removes
+ * the power
+ */
+void __noreturn mon_cpu_power_down(void);
 
 /**
  * mon_board_init() - Set up the board before U-Boot proper starts
@@ -80,6 +97,17 @@ int mon_board_cpu_on(int cpu);
  * @cpu: CPU number, from mon_cpu_index()
  */
 void mon_board_cpu_up(int cpu);
+
+/**
+ * mon_board_cpu_off() - Arrange for this CPU to be powered off
+ *
+ * The SoC provides this to support CPU_OFF. It must arrange for the power to
+ * be removed once the CPU waits for an interrupt
+ *
+ * @cpu: CPU number, from mon_cpu_index()
+ * Return: 0 if OK, -ENOSYS if not supported, other -ve value on error
+ */
+int mon_board_cpu_off(int cpu);
 
 #endif /* __ASSEMBLY__ */
 

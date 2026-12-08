@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * PSCI calls which MON provides to start CPUs
+ * PSCI calls which MON provides to start and stop CPUs
  *
  * The OS starts each of the other CPUs with CPU_ON, giving the address at
  * which it should start. MON records this and asks the SoC to power on the
@@ -98,6 +98,11 @@ __weak void mon_board_cpu_up(int cpu)
 {
 }
 
+__weak int mon_board_cpu_off(int cpu)
+{
+	return -ENOSYS;
+}
+
 void __noreturn mon_secondary_main(void)
 {
 	int cpu = mon_cpu_index(read_mpidr());
@@ -178,4 +183,19 @@ s32 __secure psci_affinity_info(u32 function_id, u32 target_affinity,
 u32 __secure psci_migrate_info_type(void)
 {
 	return PSCI_TOS_NOT_PRESENT;
+}
+
+s32 __secure psci_cpu_off(void)
+{
+	int cpu = mon_cpu_index(read_mpidr());
+	int ret;
+
+	ret = mon_board_cpu_off(cpu);
+	if (ret)
+		return ret == -ENOSYS ? ARM_PSCI_RET_NI : ARM_PSCI_RET_DENIED;
+	mon_gic_cpu_off();
+	mon_cpus[cpu].state = PSCI_AFFINITY_LEVEL_OFF;
+	dsb();
+
+	mon_cpu_power_down();
 }

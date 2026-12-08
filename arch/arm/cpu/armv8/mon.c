@@ -218,6 +218,20 @@ void mon_gic_init_cpu(void)
 	isb();
 }
 
+void mon_gic_cpu_off(void)
+{
+	void __iomem *gicr = gicv3_find_redist();
+
+	/* Stop the CPU interface from signalling interrupts */
+	sysreg_write(ICC_IGRPEN1_EL3, 0);
+	isb();
+
+	/* Put the redistributor to sleep */
+	setbits_le32(gicr + GICR_WAKER, GICR_WAKER_PROCESSORSLEEP);
+	while (!(readl(gicr + GICR_WAKER) & GICR_WAKER_CHILDRENASLEEP))
+		;
+}
+
 /**
  * gicv3_init_secure() - Hand the interrupt controller to the non-secure side
  *
