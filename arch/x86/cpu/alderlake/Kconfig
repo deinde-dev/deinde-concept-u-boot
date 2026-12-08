@@ -109,7 +109,8 @@ config FSP_S_ADDR
 	help
 	  Flash-mapped address of the FSP-S binary
 
-config TPL_SIZE_LIMIT
+config SIZE_LIMIT
+	phases tpl
 	default 0x3b000
 
 config DCACHE_RAM_BASE

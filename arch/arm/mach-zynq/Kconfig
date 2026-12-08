@@ -4,13 +4,15 @@ config FS_FAT
 	phases spl
 	default y
 
-config SPL_LIBCOMMON_SUPPORT
+config LIBCOMMON_SUPPORT
+	phases spl
 	default y
 
 config SPL_LIBDISK_SUPPORT
 	default y
 
-config SPL_LIBGENERIC_SUPPORT
+config LIBGENERIC_SUPPORT
+	phases spl
 	default y
 
 config MMC
@@ -21,7 +23,8 @@ config SERIAL
 	phases spl
 	default y
 
-config SPL_SPI_FLASH_SUPPORT
+config SPI_FLASH_SUPPORT
+	phases spl
 	default y if ZYNQ_QSPI
 
 config SPI

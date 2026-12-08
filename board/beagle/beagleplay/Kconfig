@@ -55,7 +55,8 @@ config SYS_VENDOR
 config SYS_CONFIG_NAME
 	default "beagleplay"
 
-config SPL_LDSCRIPT
+config LDSCRIPT
+	phases spl
 	default "arch/arm/mach-omap2/u-boot-spl.lds"
 
 source "board/ti/common/Kconfig"

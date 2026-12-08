@@ -20,7 +20,8 @@ endif
 
 if TARGET_AM62A7_R5_EVM
 
-config SPL_LDSCRIPT
+config LDSCRIPT
+	phases spl
 	default "arch/arm/mach-omap2/u-boot-spl.lds"
 
 endif

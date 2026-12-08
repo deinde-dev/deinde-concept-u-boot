@@ -141,22 +141,28 @@ config ROCKCHIP_STIMER_BASE
 config SYS_SOC
 	default "rk3399"
 
-config TPL_LDSCRIPT
+config LDSCRIPT
+	phases tpl
 	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0xff8eff00
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xff8c2000
 
-config VPL_LDSCRIPT
+config LDSCRIPT
+	phases vpl
 	default "arch/arm/mach-rockchip/u-boot-vpl-v8.lds"
 
-config VPL_STACK
+config STACK
+	phases vpl
 	default 0xff8eff00
 
-config VPL_TEXT_BASE
+config TEXT_BASE
+	phases vpl
 	default 0xff8c2000
 
 if BOOTCOUNT_LIMIT

@@ -174,15 +174,15 @@ config PRINTF
 
 config PRINTF
 	phases spl
-	select STRTO if !SPL_USE_TINY_PRINTF
+	select STRTO if !USE_TINY_PRINTF
 
 config PRINTF
 	phases tpl
-	select STRTO if !TPL_USE_TINY_PRINTF
+	select STRTO if !USE_TINY_PRINTF
 
 config PRINTF
 	phases vpl
-	select STRTO if !VPL_USE_TINY_PRINTF
+	select STRTO if !USE_TINY_PRINTF
 
 config SPRINTF
 	bool
@@ -247,40 +247,24 @@ config SYS_HZ
 	  get_timer() must operate in milliseconds and this option must be
 	  set to 1000.
 
-config SPL_USE_TINY_PRINTF
-	bool "Enable tiny printf() version in SPL"
-	depends on SPL
+config USE_TINY_PRINTF
+	bool "Enable tiny printf() version"
+	phases spl tpl vpl
+	help
+	  This option enables a tiny, stripped down printf version.
+	  This should only be used in space limited environments,
+	  like SPL versions with hard memory limits. This version
+	  reduces the code size by about 2.5KiB on armv7.
+
+	  The supported format specifiers are %c, %s, %u/%d and %x.
+
+config USE_TINY_PRINTF
+	phases spl
 	default y
-	help
-	  This option enables a tiny, stripped down printf version.
-	  This should only be used in space limited environments,
-	  like SPL versions with hard memory limits. This version
-	  reduces the code size by about 2.5KiB on armv7.
 
-	  The supported format specifiers are %c, %s, %u/%d and %x.
-
-config TPL_USE_TINY_PRINTF
-	bool "Enable tiny printf() version in TPL"
-	depends on TPL
+config USE_TINY_PRINTF
+	phases tpl
 	default y if SPL_USE_TINY_PRINTF
-	help
-	  This option enables a tiny, stripped down printf version.
-	  This should only be used in space limited environments,
-	  like SPL versions with hard memory limits. This version
-	  reduces the code size by about 2.5KiB on armv7.
-
-	  The supported format specifiers are %c, %s, %u/%d and %x.
-
-config VPL_USE_TINY_PRINTF
-	bool "Enable tiny printf() version for VPL"
-	depends on VPL
-	help
-	  This option enables a tiny, stripped down printf version.
-	  This should only be used in space limited environments,
-	  like SPL versions with hard memory limits. This version
-	  reduces the code size by about 2.5KiB on armv7.
-
-	  The supported format specifiers are %c, %s, %u/%d and %x.
 
 config SPL_USE_TINY_PRINTF_POINTER_SUPPORT
 	bool "Extend tiny printf with the pointer formatting %p"
@@ -441,19 +425,9 @@ config ACPI_PARKING_PROTOCOL
 	      secondary CPUs will spin in unprotected memory-area because the
 	      master CPU protects the relocated spin code.
 
-config SPL_TINY_MEMSET
-	bool "Use a very small memset() in SPL"
-	depends on SPL
-	help
-	  The faster memset() is the arch-specific one (if available) enabled
-	  by CONFIG_USE_ARCH_MEMSET. If that is not enabled, we can still get
-	  better performance by writing a word at a time. But in very
-	  size-constrained environments even this may be too big. Enable this
-	  option to reduce code size slightly at the cost of some speed.
-
-config TPL_TINY_MEMSET
-	bool "Use a very small memset() in TPL"
-	depends on TPL
+config TINY_MEMSET
+	bool "Use a very small memset()"
+	phases spl tpl
 	help
 	  The faster memset() is the arch-specific one (if available) enabled
 	  by CONFIG_USE_ARCH_MEMSET. If that is not enabled, we can still get

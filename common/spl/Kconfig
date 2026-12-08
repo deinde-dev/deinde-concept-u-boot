@@ -22,24 +22,40 @@ config SPL
 menu "SPL configuration options"
 	depends on SPL
 
-config SPL_FRAMEWORK
-	bool "Support SPL based upon the common SPL framework"
-	default y
+config FRAMEWORK
+	bool "Use the common SPL framework"
+	phases spl tpl vpl
 	help
 	  Enable the SPL framework under common/spl/.  This framework
 	  supports MMC, NAND and YMODEM and other methods loading of U-Boot
 	  and the Linux Kernel.  If unsure, say Y.
 
-config SPL_SIZE_LIMIT
-	hex "Maximum size of SPL image"
+config FRAMEWORK
+	phases spl vpl
+	default y
+
+config FRAMEWORK
+	phases tpl
+	default y if SPL_FRAMEWORK
+
+config SIZE_LIMIT
+	hex "Maximum size of the image"
+	phases spl tpl vpl
+	help
+	  Specifies the maximum length of the phase's image.
+	  If this value is zero, it is ignored.
+
+config SIZE_LIMIT
+	phases spl
 	default 0x11000 if ARCH_MX6 && !MX6_OCRAM_256KB
 	default 0x31000 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x30000 if ARCH_MVEBU && ARMADA_32BIT
 	default 0xb000 if ARCH_MESON && MESON_GX
 	default 0x0
-	help
-	  Specifies the maximum length of the U-Boot SPL image.
-	  If this value is zero, it is ignored.
+
+config SIZE_LIMIT
+	phases tpl vpl
+	default 0x0
 
 config SPL_SIZE_LIMIT_SUBTRACT_GD
 	bool "SPL image size check: provide space for global data"
@@ -69,8 +85,16 @@ config SPL_SIZE_LIMIT_PROVIDE_STACK
 	  of SRAM available for SPL when the stack required before reolcation
 	  uses this SRAM, too.
 
-config SPL_MAX_SIZE
-	hex "Maximum size of the SPL image, excluding BSS"
+config MAX_SIZE
+	hex "Maximum size of the image, excluding BSS"
+	phases spl tpl vpl mon
+	help
+	  Maximum size of the phase's image (text, data, rodata, and linker
+	  lists sections), BSS excluded.  When defined, the linker checks that
+	  the actual size does not exceed it.
+
+config MAX_SIZE
+	phases spl
 	default 0x30000 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x1b000 if AM33XX && !TI_SECURE_DEVICE
 	default 0xec00 if OMAP34XX
@@ -80,30 +104,52 @@ config SPL_MAX_SIZE
 	default 0x5fa0 if SUNXI_SRAM_ADDRESS = 0x0
 	default 0x7fa0 if ARCH_SUNXI
 	default 0x10000 if ASPEED_AST2600
-	default 0x27000 if IMX8MM && SPL_TEXT_BASE = 0x7E1000
+	default 0x27000 if IMX8MM && TEXT_BASE = 0x7E1000
 	default 0x30000 if ARCH_SC5XX && (SC59X_64 || SC59X)
 	default 0x20000 if ARCH_SC5XX && (SC58X || SC57X)
 	default 0x0
-	help
-	  Maximum size of the SPL image (text, data, rodata, and linker lists
-	  sections), BSS excluded.  When defined, the linker checks that the
-	  actual size does not exceed it.
 
-config SPL_PAD_TO
-	hex "Offset to which the SPL should be padded before appending the SPL payload"
+config MAX_SIZE
+	phases tpl
+	default 0x2e000 if ROCKCHIP_RK3399
+	default 0x8000 if ROCKCHIP_RK3288 || ROCKCHIP_RV1126
+	default 0x7000 if ROCKCHIP_RK322X || ROCKCHIP_RK3328 || ROCKCHIP_RK3368
+	default 0x2800 if ROCKCHIP_PX30
+	default 0x0
+
+config MAX_SIZE
+	phases vpl
+	default 0x2e000 if ROCKCHIP_RK3399
+	default 0x0
+
+config MAX_SIZE
+	phases mon
+	default 0x20000
+
+config PAD_TO
+	hex "Offset to which the image is padded before appending the payload"
+	phases spl tpl
+	help
+	  Image offset to which the phase's image should be padded before
+	  appending its payload, such as U-Boot proper for SPL. By default,
+	  this is the phase's MAX_SIZE, or 0 if that is undefined. It must be
+	  either 0, meaning to append the payload without any padding, or >=
+	  MAX_SIZE.
+
+config PAD_TO
+	phases tpl
+	depends on PPC && SPL && !SPL_FRAMEWORK && !TPL_FRAMEWORK
+	default MAX_SIZE
+
+config PAD_TO
+	phases spl
 	default 0x800000 if ARCH_ROCKCHIP
 	default 0x31000 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x11000 if ARCH_MX7 || (ARCH_MX6 && !MX6_OCRAM_256KB)
 	default 0x10000 if ARCH_KEYSTONE
 	default 0x0 if ARCH_MTMIPS || ARCH_SUNXI
-	default TPL_MAX_SIZE if TPL_MAX_SIZE > SPL_MAX_SIZE
-	default SPL_MAX_SIZE
-	help
-	  Image offset to which the SPL should be padded before appending the
-	  SPL payload. By default, this is defined as CONFIG_SPL_MAX_SIZE, or 0 if
-	  CONFIG_SPL_MAX_SIZE is undefined.  CONFIG_SPL_PAD_TO must be either
-	  0, meaning to append the SPL payload without any padding, or >=
-	  CONFIG_SPL_MAX_SIZE.
+	default TPL_MAX_SIZE if TPL_MAX_SIZE > MAX_SIZE
+	default MAX_SIZE
 
 config SPL_HAS_BSS_LINKER_SECTION
 	depends on SPL_FRAMEWORK
@@ -194,31 +240,41 @@ config SPL_SHOW_ERRORS
 
 	  This adds a small amount to SPL code size, perhaps 100 bytes.
 
-config SPL_BINMAN_SYMBOLS
-	bool "Declare binman symbols in SPL"
-	depends on SPL_FRAMEWORK && BINMAN
-	default n if MTK_GENIO_IMAGE_CONTRACT
-	default y
+config BINMAN_SYMBOLS
+	bool "Declare binman symbols"
+	phases spl tpl vpl
+	depends on FRAMEWORK && BINMAN
 	help
-	  This enables use of symbols in SPL which refer to other entries in
-	  the same binman image as the SPL. These can be declared with the
+	  This enables use of symbols in the phase which refer to other entries
+	  in the same binman image as the phase. These can be declared with the
 	  binman_sym_declare(type, entry, prop) macro and accessed by the
 	  binman_sym(type, entry, prop) macro defined in binman_sym.h.
 
 	  See https://binman.readthedocs.io/ for a detailed explanation.
 
-config SPL_BINMAN_UBOOT_SYMBOLS
-	bool "Declare binman symbols for U-Boot phases in SPL"
-	depends on SPL_BINMAN_SYMBOLS
+config BINMAN_SYMBOLS
+	phases spl
+	default n if MTK_GENIO_IMAGE_CONTRACT
+	default y
+
+config BINMAN_SYMBOLS
+	phases tpl vpl
+	default y
+
+config BINMAN_UBOOT_SYMBOLS
+	bool "Declare binman symbols for U-Boot phases"
+	phases spl tpl vpl
+	depends on BINMAN_SYMBOLS
 	default n if ARCH_IMX8M || ARCH_IMX8ULP || ARCH_IMX9
 	default y
 	help
-	  This enables use of symbols in SPL which refer to U-Boot phases,
-	  enabling SPL to obtain the location and size of its next phase simply
-	  by calling spl_get_image_pos() and spl_get_image_size().
+	  This enables use of symbols in the phase which refer to U-Boot
+	  phases, enabling it to obtain the location and size of its next
+	  phase simply by calling spl_get_image_pos() and spl_get_image_size().
 
 	  For this to work, you must have all U-Boot phases in the same binman
-	  image, so binman can update SPL with the locations of everything.
+	  image, so binman can update the phase with the locations of
+	  everything.
 
 source "common/spl/Kconfig.nxp"
 
@@ -258,8 +314,16 @@ config SPL_REMAKE_ELF_LDSCRIPT
 	  ways, including in the bootrom. For such platforms, you can change
 	  the default linker script to a platform-specific one.
 
-config SPL_LDSCRIPT
-	string "Linker script for the SPL stage"
+config LDSCRIPT
+	string "Linker script for the phase"
+	phases spl tpl vpl mon
+	help
+	  An xPL phase usually needs a different linker script from U-Boot
+	  proper, since it runs from a different memory region. Set this to
+	  the path of the linker script for the phase.
+
+config LDSCRIPT
+	phases spl
 	default "arch/arm/cpu/arm926ejs/sunxi/u-boot-spl.lds" if MACH_SUNIV
 	default "arch/arm/cpu/armv7/sunxi/u-boot-spl.lds" if ARCH_SUNXI && !MACH_SUNIV && !ARM64
 	default "arch/arm/cpu/arm926ejs/mxs/u-boot-spl.lds" if (ARCH_MX23 || ARCH_MX28) && !SPL_FRAMEWORK
@@ -273,14 +337,24 @@ config SPL_LDSCRIPT
 	default "board/samsung/common/exynos-uboot-spl.lds" if ARCH_EXYNOS5 || ARCH_EXYNOS4
 	default "board/davinci/da8xxevm/u-boot-spl-da850evm.lds" if ARCH_DAVINCI
 	default "arch/\$(ARCH)/cpu/u-boot-spl.lds"
-	help
-	  The SPL stage will usually require a different linker-script
-	  (as it runs from a different memory region) than the regular
-	  U-Boot stage.	 Set this to the path of the linker-script to
-	  be used for SPL.
 
-config SPL_TEXT_BASE
-	hex "SPL Text Base"
+config LDSCRIPT
+	phases tpl vpl
+	default "arch/arm/cpu/armv8/u-boot-spl.lds" if ARM64
+	default "arch/\$(ARCH)/cpu/u-boot-spl.lds"
+
+config LDSCRIPT
+	phases mon
+	default "arch/arm/cpu/armv8/u-boot-mon.lds" if ARM64
+
+config TEXT_BASE
+	hex "Text base"
+	phases spl tpl vpl mon
+	help
+	  The address in memory that the phase runs from.
+
+config TEXT_BASE
+	phases spl
 	default 0x40200000 if OMAP34XX
 	default 0x402F4000 if AM43XX
 	default 0x402F0400 if AM33XX
@@ -296,8 +370,14 @@ config SPL_TEXT_BASE
 	default 0xfffc0000 if ARCH_ZYNQMP
 	default 0x20080000 if ARCH_SC5XX
 	default 0x0
-	help
-	  The address in memory that SPL will be running from.
+
+config TEXT_BASE
+	phases tpl vpl
+	default 0x0
+
+config TEXT_BASE
+	phases mon
+	default 0x40000 if ROCKCHIP_RK3399
 
 config SPL_SOC_INIT
 	bool "Call SoC-specific initialization in SPL"
@@ -312,17 +392,21 @@ config SPL_LOAD_BLOCK
 	  Support loading images from block devices. This adds a bl_len member
 	  to struct spl_load_info.
 
-config SPL_BOOTROM_SUPPORT
-	bool "Support returning to the BOOTROM (from SPL)"
-	select SPL_LOAD_BLOCK if MACH_IMX
+config BOOTROM_SUPPORT
+	bool "Support returning to the BOOTROM"
+	phases spl tpl
 	help
 	  Some platforms (e.g. the Rockchip RK3368) provide support in their
 	  ROM for loading the next boot-stage after performing basic setup
-	  from the SPL stage.
+	  from an xPL phase.
 
 	  Enable this option, to return to the BOOTROM through the
 	  BOOT_DEVICE_BOOTROM (or fall-through to the next boot device in the
 	  boot device list, if not implemented for a given board)
+
+config BOOTROM_SUPPORT
+	phases spl
+	select PPL_SPL_LOAD_BLOCK if MACH_IMX
 
 config SPL_RAW_IMAGE_SUPPORT
 	bool "Support SPL loading and booting of RAW images"
@@ -372,13 +456,18 @@ config IMX_CONTAINER_CFG
 	  Specify the cfg file for generating the container image which will be
 	  loaded by SPL.
 
-config SPL_SYS_MALLOC_SIMPLE
-	bool "Only use malloc_simple functions in the SPL"
+config SYS_MALLOC_SIMPLE
+	bool "Only use malloc_simple functions"
+	phases spl tpl vpl
 	help
 	  Say Y here to only use the *_simple malloc functions from
 	  malloc_simple.c, rather then using the versions from dlmalloc.c;
-	  this will make the SPL binary smaller at the cost of more heap
+	  this will make the phase's binary smaller at the cost of more heap
 	  usage as the *_simple malloc functions do not re-use free-ed mem.
+
+config SYS_MALLOC_SIMPLE
+	phases vpl
+	default y
 
 config SPL_SHARES_INIT_SP_ADDR
 	bool "SPL and U-Boot use the same initial stack pointer location"
@@ -390,8 +479,15 @@ config SPL_SHARES_INIT_SP_ADDR
 	  both SPL and U-Boot itself.  If you need to specify a different address
 	  however, say N here and then set a different value in CONFIG_SPL_STACK.
 
-config SPL_HAVE_INIT_STACK
-	bool "SPL requires a initial, fixed, stack-pointer location"
+config HAVE_INIT_STACK
+	bool "Requires an initial, fixed, stack-pointer location"
+	phases spl tpl vpl
+	help
+	  Enable if the phase should not inherit its initial stack-pointer
+	  from the settings for U-Boot proper, but should set its own value.
+
+config HAVE_INIT_STACK
+	phases spl
 	depends on (ARM || ARCH_JZ47XX || MICROBLAZE || RISCV) && \
 		SPL_FRAMEWORK || ROCKCHIP_RK3036
 	depends on !SPL_SHARES_INIT_SP_ADDR
@@ -405,14 +501,17 @@ config SPL_HAVE_INIT_STACK
 	default y if ARCH_SC5XX && (SC59X_64 || SC59X)
 	default y if ARCH_SC5XX && SC58X
 	default y if ARCH_SC5XX && SC57X
-	help
-	  Enable if the SPL phase should not use inherit its initial
-	  stack-pointer from the settings for U-Boot proper, but should set
-	  its own value.
 
-config SPL_STACK
-	hex "Address of the initial stack-pointer for the SPL phase"
-	depends on SPL_HAVE_INIT_STACK
+config STACK
+	hex "Address of the initial stack-pointer"
+	phases spl tpl vpl
+	depends on HAVE_INIT_STACK
+	help
+	  Address of the start of the stack which the phase uses before SDRAM
+	  is initialized.
+
+config STACK
+	phases spl
 	default 0x946bb8 if ARCH_MX7
 	default 0x93ffb8 if ARCH_MX6 && MX6_OCRAM_256KB
 	default 0x91ffb8 if ARCH_MX6 && !MX6_OCRAM_256KB
@@ -426,9 +525,6 @@ config SPL_STACK
 	default 0x200e4000 if ARCH_SC5XX && (SC59X_64 || SC59X)
 	default 0x200b0000 if ARCH_SC5XX && SC58X
 	default 0x200d0000 if ARCH_SC5XX && SC57X
-	help
-	  Address of the start of the stack SPL will use before SDRAM is
-	  initialized.
 
 config SPL_STACK_R
 	bool "Enable SDRAM location for SPL stack"
@@ -459,14 +555,20 @@ config SPL_STACK_R_MALLOC_SIMPLE_LEN
 	  to give board_init_r() a larger heap then the initial heap in
 	  SRAM which is limited to SYS_MALLOC_F_LEN bytes.
 
-config SPL_SEPARATE_BSS
+config SEPARATE_BSS
 	bool "BSS section is in a different memory region from text"
+	phases spl tpl
 	help
-	  Some platforms need a large BSS region in SPL and can provide this
-	  because RAM is already set up. In this case BSS can be moved to RAM.
-	  This option should then be enabled so that the correct device tree
-	  location is used. Normally we put the device tree at the end of BSS
-	  but with this option enabled, it goes at _image_binary_end.
+	  Some platforms need a large BSS region in an xPL phase and can
+	  provide this because RAM is already set up. In this case BSS can be
+	  moved to RAM. This option should then be enabled so that the correct
+	  device tree location is used. Normally we put the device tree at the
+	  end of BSS but with this option enabled, it goes at
+	  _image_binary_end.
+
+config SEPARATE_BSS
+	phases tpl
+	default y if SPL_SEPARATE_BSS
 
 config SPL_SYS_MALLOC
 	bool "Enable malloc pool in SPL"
@@ -489,13 +591,19 @@ config SPL_SYS_MALLOC_SIZE
 	default 0x1000000 if ARCH_K3 && CPU_V7R
 	default 0x100000
 
-config SPL_BANNER_PRINT
-	bool "Enable output of the SPL banner 'U-Boot SPL ...'"
+config BANNER_PRINT
+	bool "Enable output of the banner, e.g. 'U-Boot SPL ...'"
+	phases spl tpl vpl
 	default y
 	help
-	  If this option is enabled, SPL will print the banner with version
-	  info. Disabling this option could be useful to reduce SPL boot time
+	  If this option is enabled, the phase prints a banner with version
+	  info. Disabling this option could be useful to reduce boot time
 	  (e.g. approx. 6 ms faster, when output on i.MX6 with 115200 baud).
+
+config BANNER_PRINT
+	phases tpl
+	depends on DEBUG_UART
+	depends on SERIAL
 
 config SPL_EARLY_BSS
 	depends on ARM && !ARM64
@@ -661,13 +769,19 @@ config SPL_CRYPTO
 	  this option to build the drivers in drivers/crypto as part of an
 	  SPL build.
 
-config SPL_DRIVERS_MISC
+config DRIVERS_MISC
 	bool "Support misc drivers"
+	phases spl tpl vpl
 	help
-	  Enable miscellaneous drivers in SPL. These drivers perform various
-	  tasks that don't fall nicely into other categories, Enable this
-	  option to build the drivers in drivers/misc as part of an SPL
-	  build, for those that support building in SPL (not all drivers do).
+	  Enable miscellaneous drivers in the phase. These drivers perform
+	  various tasks that don't fall nicely into other categories, Enable
+	  this option to build the drivers in drivers/misc as part of the
+	  phase's build, for those that support building in xPL (not all
+	  drivers do).
+
+config DRIVERS_MISC
+	phases vpl
+	default y if TPL_DRIVERS_MISC
 
 config SPL_FS_FAT_DMA_ALIGN
 	bool "Use DMA-aligned buffers with FAT"
@@ -713,14 +827,19 @@ config SPL_FS_LOAD_ARGS_NAME
 	  Filename to read to load for the OS kernel argument parameters from
 	  the filesystem.
 
-config SPL_LIBCOMMON_SUPPORT
+config LIBCOMMON_SUPPORT
 	bool "Support common libraries"
+	phases spl tpl vpl
 	help
-	  Enable support for common U-Boot libraries within SPL. These
+	  Enable support for common U-Boot libraries within the phase. These
 	  libraries include common code to deal with U-Boot images,
 	  environment and USB, for example. This option is enabled on many
 	  boards. Enable this option to build the code in common/ as part of
-	  an SPL build.
+	  the phase's build.
+
+config LIBCOMMON_SUPPORT
+	phases vpl
+	default y if SPL_LIBCOMMON_SUPPORT
 
 config SPL_LIBDISK_SUPPORT
 	bool "Support disk partitions"
@@ -736,14 +855,27 @@ config SPL_LIBDISK_SUPPORT
 	  option enables whatever partition support has been enabled in
 	  U-Boot to also be used in SPL. It brings in the code in disk/.
 
-config SPL_LIBGENERIC_SUPPORT
-	bool "Support generic libraries"
+config LIBGENERIC_SUPPORT
+	bool
+	phases spl tpl vpl mon
 	help
-	  Enable support for generic U-Boot libraries within SPL. These
+	  Enable support for generic U-Boot libraries within the phase. These
 	  libraries include generic code to deal with device tree, hashing,
 	  printf(), compression and the like. This option is enabled on many
-	  boards. Enable this option to build the code in lib/ as part of an
-	  SPL build.
+	  boards. Enable this option to build the code in lib/ as part of the
+	  phase's build.
+
+config LIBGENERIC_SUPPORT
+	phases spl tpl vpl
+	prompt "Support generic libraries"
+
+config LIBGENERIC_SUPPORT
+	phases vpl
+	default y if SPL_LIBGENERIC_SUPPORT
+
+config LIBGENERIC_SUPPORT
+	phases mon
+	default y if MON_FDT
 
 config SYS_MMCSD_FS_BOOT
 	bool "MMC FS Boot mode"
@@ -778,11 +910,12 @@ config SPL_MMC_TINY
 	  operations too, which can remove the need for malloc support in SPL
 	  and thus further reduce footprint.
 
-config SPL_MPC8XXX_INIT_DDR
+config MPC8XXX_INIT_DDR
 	bool "Support MPC8XXX DDR init"
+	phases spl tpl
 	help
 	  Enable support for DDR-SDRAM (double-data-rate synchronous dynamic
-	  random-access memory) on the MPC8XXX family within SPL. This
+	  random-access memory) on the MPC8XXX family within the phase. This
 	  allows DRAM to be set up before loading U-Boot into that DRAM,
 	  where it can run.
 
@@ -794,14 +927,18 @@ config SPL_MUSB_NEW
 	  the drivers in drivers/usb/musb-new as part of an SPL build. The
 	  old drivers are in drivers/usb/musb.
 
-config SPL_NAND_SUPPORT
+config NAND_SUPPORT
 	bool "Support NAND flash"
-	select SPL_LOAD_BLOCK
+	phases spl tpl
 	help
-	  Enable support for NAND (Negative AND) flash in SPL. NAND flash
-	  can be used to allow SPL to load U-Boot from supported devices.
-	  This enables the drivers in drivers/mtd/nand/raw as part of an SPL
-	  build.
+	  Enable support for NAND (Negative AND) flash in the phase. NAND
+	  flash can be used to allow the phase to load U-Boot from supported
+	  devices. This enables the drivers in drivers/mtd/nand/raw as part of
+	  the phase's build.
+
+config NAND_SUPPORT
+	phases spl
+	select PPL_SPL_LOAD_BLOCK
 
 config SPL_NAND_RAW_U_BOOT_USE_SECTOR
 	bool "NAND raw mode: by sector"
@@ -854,8 +991,9 @@ config SPL_NAND_IDENT
 	help
 	  SPL uses the chip ID list to identify the NAND flash.
 
-config SPL_RELOC_LOADER
+config RELOC_LOADER
 	bool "Allow relocating the next phase"
+	phases spl tpl vpl
 	help
 	  In some cases multiple U-Boot phases need to run in SRAM, typically
 	  at the same address. Enable this to support loading the next phase
@@ -1116,18 +1254,34 @@ config SPL_POST_MEM_SUPPORT
 	  performed before booting. This enables the drivers in post/drivers
 	  as part of an SPL build.
 
-config SPL_RAM_SUPPORT
+config RAM_SUPPORT
 	bool
-	select SPL_HAS_LOAD_FIT_ADDRESS if SPL_LOAD_FIT
+	phases spl tpl
 
-config SPL_RAM_DEVICE
+config RAM_SUPPORT
+	phases tpl
+	prompt "Support booting from RAM"
+
+config RAM_SUPPORT
+	phases spl
+	select PPL_SPL_HAS_LOAD_FIT_ADDRESS if LOAD_FIT
+
+config RAM_DEVICE
 	bool "Support booting from preloaded image in RAM"
-	select SPL_RAM_SUPPORT
-	default y if MICROBLAZE || ARCH_SOCFPGA || ARCH_TEGRA || ARCH_ZYNQ
+	phases spl tpl
 	help
 	  Enable booting of an image already loaded in RAM. The image has to
-	  be already in memory when SPL takes over, e.g. loaded by the boot
-	  ROM.
+	  be already in memory when the phase takes over, e.g. loaded by the
+	  boot ROM.
+
+config RAM_DEVICE
+	phases tpl
+	depends on RAM_SUPPORT
+
+config RAM_DEVICE
+	phases spl
+	default y if MICROBLAZE || ARCH_SOCFPGA || ARCH_TEGRA || ARCH_ZYNQ
+	select RAM_SUPPORT
 
 config SPL_PCI_DFU
 	bool "PCIe boot support"
@@ -1183,14 +1337,15 @@ config SPL_PCI_DFU_BOOT_PHASE
 
 endif
 
-config SPL_RTC
+config RTC
 	bool "Support RTC drivers"
+	phases spl tpl vpl
 	help
-	  Enable RTC (Real-time Clock) support in SPL. This includes support
-	  for reading and setting the time. Some RTC devices also have some
-	  non-volatile (battery-backed) memory which is accessible if
-	  needed. This enables the drivers in drivers/rtc as part of an SPL
-	  build.
+	  Enable RTC (Real-time Clock) support in the phase. This includes
+	  support for reading and setting the time. Some RTC devices also have
+	  some non-volatile (battery-backed) memory which is accessible if
+	  needed. This enables the drivers in drivers/rtc as part of the
+	  phase's build.
 
 config SYS_SATA_FAT_BOOT_PARTITION
 	int "Partition on the SATA disk to load U-Boot from"
@@ -1223,34 +1378,41 @@ config SYS_NVME_BOOT_PARTITION
 	depends on SPL_NVME
 	default	0x1
 
-config SPL_SPI_FLASH_SUPPORT
+config SPI_FLASH_SUPPORT
 	bool "Support SPI flash drivers"
-	depends on SPL_SPI
+	phases spl tpl vpl
 	help
-	  Enable support for using SPI flash in SPL, and loading U-Boot from
-	  SPI flash. SPI flash (Serial Peripheral Bus flash) is named after
-	  the SPI bus that is used to connect it to a system. It is a simple
-	  but fast bidirectional 4-wire bus (clock, chip select and two data
-	  lines). This enables the drivers in drivers/mtd/spi as part of an
-	  SPL build. This normally requires SPL_SPI.
+	  Enable support for using SPI flash in the phase, and loading U-Boot
+	  from SPI flash. SPI flash (Serial Peripheral Bus flash) is named
+	  after the SPI bus that is used to connect it to a system. It is a
+	  simple but fast bidirectional 4-wire bus (clock, chip select and two
+	  data lines). This enables the drivers in drivers/mtd/spi as part of
+	  the phase's build. This normally requires SPI for the phase.
 
-if SPL_SPI_FLASH_SUPPORT
+config SPI_FLASH_SUPPORT
+	phases spl
+	depends on SPI
 
-config SPL_SPI_FLASH_TINY
-	bool "Enable low footprint SPL SPI Flash support"
-	depends on !SPI_FLASH_BAR
+config SPI_FLASH_TINY
+	bool "Enable low footprint SPI Flash support"
+	phases spl tpl
+	depends on SPI_FLASH_SUPPORT && !SPI_FLASH_BAR
 	default y if SPI_FLASH
 	help
-	  Enable lightweight SPL SPI Flash support that supports just reading
+	  Enable lightweight SPI Flash support that supports just reading
 	  data/images from flash. No support to write/erase flash. Enable
-	  this if you have SPL size limitations and don't need full
+	  this if you have size limitations in the phase and don't need full
 	  fledged SPI flash support.
 
-config SPL_SPI_LOAD
+config SPI_LOAD
 	bool "Support loading from SPI flash"
+	phases spl tpl
+	depends on SPI_FLASH_SUPPORT
 	help
 	  Enable support for loading next stage, U-Boot or otherwise, from
-	  SPI NOR in U-Boot SPL.
+	  SPI NOR.
+
+if SPL_SPI_FLASH_SUPPORT
 
 config SPL_SPI_NAND_LOAD
 	bool "Support loading from SPI NAND flash"
@@ -1327,13 +1489,14 @@ config SPL_UFS_RAW_U_BOOT_SECTOR
 	  Address on the block device to load U-Boot from.
 	  Units: UFS sectors (1 sector = 4096 bytes).
 
-config SPL_YMODEM_SUPPORT
+config YMODEM_SUPPORT
 	bool "Support loading using Ymodem"
-	depends on SPL_SERIAL
+	phases spl tpl
+	depends on SERIAL
 	help
 	  While loading from serial is slow it can be a useful backup when
 	  there is no other option. The Ymodem protocol provides a reliable
-	  means of transmitting U-Boot over a serial line for using in SPL,
+	  means of transmitting U-Boot over a serial line for use in xPL,
 	  with a checksum to ensure correctness.
 
 config SPL_ATF

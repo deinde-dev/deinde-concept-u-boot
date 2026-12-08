@@ -33,7 +33,8 @@ config SPL_SHARES_INIT_SP_ADDR
 	# override the default from common/spl/Kconfig
 	default n
 
-config SPL_HAVE_INIT_STACK
+config HAVE_INIT_STACK
+	phases spl
 	default y
 
 config SYS_BOARD

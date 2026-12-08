@@ -21,13 +21,16 @@ config ROCKCHIP_STIMER_BASE
 config SYS_SOC
 	default "rk3328"
 
-config TPL_LDSCRIPT
+config LDSCRIPT
+	phases tpl
 	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xff091000
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0xff098000
 
 config SYS_MALLOC_F_LEN

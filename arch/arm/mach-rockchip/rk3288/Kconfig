@@ -161,27 +161,32 @@ config SYS_MALLOC_F_LEN
 	phases ppl
 	default 0x2000 if !SPL_SHARES_INIT_SP_ADDR
 
-config SPL_DRIVERS_MISC
+config DRIVERS_MISC
+	phases spl
 	default y
 
-config SPL_LIBCOMMON_SUPPORT
+config LIBCOMMON_SUPPORT
+	phases spl
 	default y
 
-config SPL_LIBGENERIC_SUPPORT
+config LIBGENERIC_SUPPORT
+	phases spl
 	default y
 
 config SERIAL
 	phases spl
 	default y
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0xff718000
 
 config SYS_MALLOC_F_LEN
 	phases tpl
 	default 0x2000
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0xff704000
 
 source "board/amarula/vyasa-rk3288/Kconfig"

@@ -45,13 +45,13 @@ config OF_CONTROL
 
 config OF_CONTROL
 	phases spl
-	select OF_LIBFDT if !SPL_OF_PLATDATA
-	select OF_REAL if !SPL_OF_PLATDATA
+	select OF_LIBFDT if !OF_PLATDATA
+	select OF_REAL if !OF_PLATDATA
 
 config OF_CONTROL
 	phases tpl
-	select OF_LIBFDT if !TPL_OF_PLATDATA && TPL_LIBGENERIC_SUPPORT
-	select OF_REAL if !TPL_OF_PLATDATA
+	select OF_LIBFDT if !OF_PLATDATA && LIBGENERIC_SUPPORT
+	select OF_REAL if !OF_PLATDATA
 
 config OF_REAL
 	bool
@@ -440,12 +440,13 @@ config OF_REMOVE_PROPS
 	  Some properties are not used by U-Boot and can be discarded.
 	  This option defines the list of properties to discard.
 
-config SPL_OF_PLATDATA
-	bool "Generate platform data for use in SPL"
-	depends on SPL_OF_CONTROL
-	select DTOC
+config OF_PLATDATA
+	bool "Generate platform data"
+	phases spl tpl
+	depends on OF_CONTROL
+	select PPL_DTOC
 	help
-	  For very constrained SPL environments the overhead of decoding
+	  For very constrained xPL environments the overhead of decoding
 	  device tree nodes and converting their contents into platform data
 	  is too large. This overhead includes libfdt code as well as the
 	  device tree contents itself. The latter is fairly compact, but the
@@ -461,18 +462,21 @@ config SPL_OF_PLATDATA
 	  compatible string, then adding platform data and U_BOOT_DRVINFO
 	  declarations for each node. See of-plat.txt for more information.
 
-if SPL_OF_PLATDATA
 
-config SPL_OF_PLATDATA_PARENT
+config OF_PLATDATA_PARENT
 	bool "Support parent information in devices"
+	phases spl tpl
+	depends on OF_PLATDATA
 	default y
 	help
 	  Generally it is useful to be able to access the parent of a device
 	  with of-platdata. To save space this can be disabled, but in that
 	  case dev_get_parent() will always return NULL;
 
-config SPL_OF_PLATDATA_CHECK
+config OF_PLATDATA_CHECK
 	bool "Check devices bound by C code for single-node drivers"
+	phases spl tpl
+	depends on OF_PLATDATA
 	default y if SANDBOX
 	help
 	  When only one devicetree node uses a driver which reads its
@@ -484,52 +488,5 @@ config SPL_OF_PLATDATA_CHECK
 	  This adds a check which reports an error for such a device. It adds
 	  some code, so is mainly useful when developing and testing.
 
-endif
-
-config TPL_OF_PLATDATA
-	bool "Generate platform data for use in TPL"
-	depends on TPL_OF_CONTROL
-	select DTOC
-	help
-	  For very constrained SPL environments the overhead of decoding
-	  device tree nodes and converting their contents into platform data
-	  is too large. This overhead includes libfdt code as well as the
-	  device tree contents itself. The latter is fairly compact, but the
-	  former can add 3KB or more to a Thumb 2 Image.
-
-	  This option enables generation of platform data from the device
-	  tree as C code. This code creates devices using U_BOOT_DRVINFO()
-	  declarations. The benefit is that it allows driver code to access
-	  the platform data directly in C structures, avoidin the libfdt
-	  overhead.
-
-	  This option works by generating C structure declarations for each
-	  compatible string, then adding platform data and U_BOOT_DRVINFO
-	  declarations for each node. See of-plat.txt for more information.
-
-if TPL_OF_PLATDATA
-
-config TPL_OF_PLATDATA_PARENT
-	bool "Support parent information in devices"
-	default y
-	help
-	  Generally it is useful to be able to access the parent of a device
-	  with of-platdata. To save space this can be disabled, but in that
-	  case dev_get_parent() will always return NULL;
-
-config TPL_OF_PLATDATA_CHECK
-	bool "Check devices bound by C code for single-node drivers"
-	default y if SANDBOX
-	help
-	  When only one devicetree node uses a driver which reads its
-	  properties with the dev_prop helpers, the driver uses that node's
-	  data directly, without looking at the device. A device of that
-	  driver which is bound at run time by C code, rather than from the
-	  devicetree, would then get the node's data.
-
-	  This adds a check which reports an error for such a device. It adds
-	  some code, so is mainly useful when developing and testing.
-
-endif
 
 endmenu

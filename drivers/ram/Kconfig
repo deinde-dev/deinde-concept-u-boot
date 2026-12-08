@@ -23,11 +23,12 @@ config RAM
 	phases spl tpl vpl
 	depends on PPL_RAM
 
-config SPL_CLEAR_RAM_ON_INIT
-	bool "Clear all RAM once it has been set up in SPL"
-	depends on SPL_RAM
+config CLEAR_RAM_ON_INIT
+	bool "Clear all RAM once it has been set up"
+	phases spl tpl vpl
+	depends on RAM
 	help
-	  Zero the whole of RAM at the start of SPL's board_init_r(), once
+	  Zero the whole of RAM at the start of the phase's board_init_r(), once
 	  the RAM driver has set it up and before anything is loaded into it,
 	  so that nothing left there by a previous operating system, such as
 	  disk-encryption keys, can be read by whatever is booted next. This
@@ -39,20 +40,6 @@ config SPL_CLEAR_RAM_ON_INIT
 	  runs from somewhere else (typically SRAM), since everything in RAM
 	  is lost. Clearing several GB of RAM can take a long time if that
 	  phase has no data cache, so check the cost on the board concerned.
-
-config TPL_CLEAR_RAM_ON_INIT
-	bool "Clear all RAM once it has been set up in TPL"
-	depends on TPL_RAM
-	help
-	  Zero the whole of RAM at the start of TPL's board_init_r(), once
-	  the RAM driver has set it up. See SPL_CLEAR_RAM_ON_INIT for details.
-
-config VPL_CLEAR_RAM_ON_INIT
-	bool "Clear all RAM once it has been set up in VPL"
-	depends on VPL_RAM
-	help
-	  Zero the whole of RAM at the start of VPL's board_init_r(), once
-	  the RAM driver has set it up. See SPL_CLEAR_RAM_ON_INIT for details.
 
 config STM32_SDRAM
 	bool "Enable STM32 SDRAM support"

@@ -17,20 +17,24 @@ config SYS_MALLOC_F_LEN
 	phases ppl
 	default 0x800
 
-config SPL_LIBCOMMON_SUPPORT
+config LIBCOMMON_SUPPORT
+	phases spl
 	default y
 
-config SPL_LIBGENERIC_SUPPORT
+config LIBGENERIC_SUPPORT
+	phases spl
 	default y
 
 config SERIAL
 	phases spl
 	default y
 
-config TPL_STACK
+config STACK
+	phases tpl
 	default 0x10088000
 
-config TPL_TEXT_BASE
+config TEXT_BASE
+	phases tpl
 	default 0x10081000
 
 source "board/rockchip/evb_rk3229/Kconfig"

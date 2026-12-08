@@ -105,7 +105,7 @@ config FIT
 
 config FIT
 	phases spl
-	select PPL_SPL_LIBGENERIC_SUPPORT
+	select LIBGENERIC_SUPPORT
 
 config FIT
 	phases spl tpl vpl
@@ -114,7 +114,57 @@ config FIT
 
 config FIT
 	phases tpl
-	select PPL_TPL_LIBGENERIC_SUPPORT
+	select LIBGENERIC_SUPPORT
+
+# These are outside 'if FIT' since they select FIT for their own phase, but
+# depend on FIT for U-Boot proper
+
+config LOAD_FIT
+	bool "Load U-Boot as a FIT (basic fitImage features)"
+	phases spl tpl vpl
+	depends on PPL_FIT
+	select FIT
+	help
+	  Normally with the SPL framework a legacy image is generated as part
+	  of the build. This contains U-Boot along with information as to
+	  where it should be loaded. This option instead enables generation
+	  of a FIT (Flat Image Tree) which provides more flexibility. In
+	  particular it can handle selecting from multiple device tree
+	  and passing the correct one to U-Boot.
+
+	  This path has the following limitations:
+
+	  1. "loadables" images, other than FDTs, which do not have a "load"
+	     property will not be loaded. This limitation also applies to FPGA
+	     images with the correct "compatible" string.
+	  2. For FPGA images, the supported "compatible" list may be found in
+	     https://fitspec.osfw.foundation/.
+	  3. FDTs are only loaded for images with an "os" property of "u-boot".
+	     "linux" images are also supported with Falcon boot mode.
+
+config LOAD_FIT
+	phases vpl
+	default y
+
+config LOAD_FIT_FULL
+	bool "Load U-Boot as a FIT (full fitImage features)"
+	phases spl vpl
+	depends on PPL_FIT
+	help
+	  Normally with the SPL framework a legacy image is generated as part
+	  of the build. This contains U-Boot along with information as to
+	  where it should be loaded. This option instead enables generation
+	  of a FIT (Flat Image Tree) which provides more flexibility. In
+	  particular it can handle selecting from multiple device tree
+	  and passing the correct one to U-Boot.
+
+config LOAD_FIT_FULL
+	phases spl
+	depends on LOAD_FIT
+
+config LOAD_FIT_FULL
+	phases vpl
+	select FIT
 
 if FIT
 
@@ -314,28 +364,6 @@ config FIT_PRINT
 	phases ppl vpl
 	default y
 
-config SPL_LOAD_FIT
-	bool "Enable SPL loading U-Boot as a FIT (basic fitImage features)"
-	depends on SPL
-	select SPL_FIT
-	help
-	  Normally with the SPL framework a legacy image is generated as part
-	  of the build. This contains U-Boot along with information as to
-	  where it should be loaded. This option instead enables generation
-	  of a FIT (Flat Image Tree) which provides more flexibility. In
-	  particular it can handle selecting from multiple device tree
-	  and passing the correct one to U-Boot.
-
-	  This path has the following limitations:
-
-	  1. "loadables" images, other than FDTs, which do not have a "load"
-	     property will not be loaded. This limitation also applies to FPGA
-	     images with the correct "compatible" string.
-	  2. For FPGA images, the supported "compatible" list may be found in
-	     https://fitspec.osfw.foundation/.
-	  3. FDTs are only loaded for images with an "os" property of "u-boot".
-	     "linux" images are also supported with Falcon boot mode.
-
 config SPL_HAS_LOAD_FIT_ADDRESS
 	bool "Provide a static address to load the fit image to in SPL"
 	depends on SPL_LOAD_FIT
@@ -375,59 +403,6 @@ config SPL_LOAD_FIT_APPLY_OVERLAY_BUF_SZ
 	  The size of the area where the overlays will be loaded and
 	  uncompress. Must be at least as large as biggest overlay
 	  (uncompressed)
-
-config SPL_LOAD_FIT_FULL
-	bool "Enable SPL loading U-Boot as a FIT (full fitImage features)"
-	depends on SPL_LOAD_FIT
-	help
-	  Normally with the SPL framework a legacy image is generated as part
-	  of the build. This contains U-Boot along with information as to
-	  where it should be loaded. This option instead enables generation
-	  of a FIT (Flat Image Tree) which provides more flexibility. In
-	  particular it can handle selecting from multiple device tree
-	  and passing the correct one to U-Boot.
-
-config TPL_LOAD_FIT
-	bool "Enable TPL loading U-Boot as a FIT (basic fitImage features)"
-	depends on TPL
-	select TPL_FIT
-	help
-	  Normally with the SPL framework a legacy image is generated as part
-	  of the build. This contains U-Boot along with information as to
-	  where it should be loaded. This option instead enables generation
-	  of a FIT (Flat Image Tree) which provides more flexibility. In
-	  particular it can handle selecting from multiple device tree
-	  and passing the correct one to U-Boot.
-
-	  This path has the following limitations:
-
-	  1. "loadables" images, other than FDTs, which do not have a "load"
-	     property will not be loaded. This limitation also applies to FPGA
-	     images with the correct "compatible" string.
-	  2. For FPGA images, the supported "compatible" list is in the
-	     doc/usage/fit/source_file_format.rst.
-	  3. FDTs are only loaded for images with an "os" property of "u-boot".
-	     "linux" images are also supported with Falcon boot mode.
-
-if VPL
-
-config VPL_LOAD_FIT
-	bool "Enable VPL loading U-Boot as a FIT (basic fitImage features)"
-	select VPL_FIT
-	default y
-
-config VPL_LOAD_FIT_FULL
-	bool "Enable VPL loading U-Boot as a FIT (full fitImage features)"
-	select VPL_FIT
-	help
-	  Normally with the SPL framework a legacy image is generated as part
-	  of the build. This contains U-Boot along with information as to
-	  where it should be loaded. This option instead enables generation
-	  of a FIT (Flat Image Tree) which provides more flexibility. In
-	  particular it can handle selecting from multiple device tree
-	  and passing the correct one to U-Boot.
-
-endif # VPL
 
 endif # FIT
 

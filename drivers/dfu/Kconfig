@@ -20,7 +20,7 @@ config DFU
 	prompt "Support DFU (Device Firmware Upgrade) in SPL"
 	select HASH
 	select PPL_SPL_DFU_NO_RESET
-	select PPL_SPL_RAM_SUPPORT
+	select RAM_SUPPORT
 
 config DFU
 	phases ppl

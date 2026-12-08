@@ -69,7 +69,8 @@ endif
 
 if TARGET_VERDIN_AM62P_R5
 
-config SPL_LDSCRIPT
+config LDSCRIPT
+	phases spl
 	default "arch/arm/mach-omap2/u-boot-spl.lds"
 
 config SYS_BOARD
