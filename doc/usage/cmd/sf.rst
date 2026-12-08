@@ -281,6 +281,8 @@ See also
 * :doc:`mtdparts<mtdparts>` for splitting a flash device into named partitions
 * :doc:`nand<nand>` for the same operations on raw NAND, which this command
   does not reach
+* :doc:`onenand<onenand>` for the same operations on a OneNAND chip, which
+  this command does not reach either
 * :doc:`cbfsinit<cbfsinit>` for reading a coreboot filesystem out of a flash
   device which the chipset maps into memory
 * :doc:`dfu<dfu>` for letting a USB host write the areas of the flash which
