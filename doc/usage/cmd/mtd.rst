@@ -291,3 +291,5 @@ See also
   than through the MTD layer
 * :doc:`erase<erase>` for erasing parallel NOR flash by address or by
   sector
+* :doc:`protect<protect>` for keeping parallel NOR flash sectors from being
+  written

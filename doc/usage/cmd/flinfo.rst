@@ -80,7 +80,7 @@ See also
 --------
 
 * :doc:`erase<erase>` for erasing the sectors this command lists
-* *protect* for changing the protection it reports
+* :doc:`protect<protect>` for changing the protection it reports
 * :doc:`cp<cp>` for programming flash at the addresses shown here
 * :doc:`md<md>` for reading the contents of a sector
 * :doc:`mtd<mtd>` for flash reached through the MTD layer, which names

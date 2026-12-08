@@ -117,7 +117,7 @@ See also
 --------
 
 * :doc:`flinfo<flinfo>` for the sectors of each bank and their addresses
-* *protect* for keeping a sector from being erased
+* :doc:`protect<protect>` for keeping a sector from being erased
 * :doc:`cp<cp>` for programming the sectors once they are erased
 * :doc:`mtd<mtd>` for erasing flash through the MTD layer, which names
   devices and partitions rather than addresses
