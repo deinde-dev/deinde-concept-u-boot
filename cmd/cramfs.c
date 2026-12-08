@@ -106,6 +106,7 @@ static int do_cramfs_load(struct getopt_state *gs)
 	struct mtdids id;
 
 	const char *addr_str;
+	void *addr_virt;
 	ulong addr;
 
 	addr_str = env_get("cramfsaddr");
@@ -122,7 +123,8 @@ static int do_cramfs_load(struct getopt_state *gs)
 	dev.id = &id;
 	part.dev = &dev;
 	/* fake the address offset */
-	part.offset = (u64)(uintptr_t) map_sysmem(addr - OFFSET_ADJUSTMENT, 0);
+	addr_virt = map_sysmem(addr, 0);
+	part.offset = (u64)(uintptr_t)addr_virt - OFFSET_ADJUSTMENT;
 
 	/* pre-set Boot file name */
 	filename = env_get("bootfile");
@@ -152,7 +154,7 @@ static int do_cramfs_load(struct getopt_state *gs)
 	}
 
 	unmap_sysmem(offset_virt);
-	unmap_sysmem((void *)(uintptr_t)part.offset);
+	unmap_sysmem(addr_virt);
 
 	return !(size > 0);
 }
@@ -177,6 +179,7 @@ int do_cramfs_ls(struct getopt_state *gs)
 	struct mtdids id;
 
 	const char *addr_str;
+	void *addr_virt;
 	ulong addr;
 
 	addr_str = env_get("cramfsaddr");
@@ -193,7 +196,8 @@ int do_cramfs_ls(struct getopt_state *gs)
 	dev.id = &id;
 	part.dev = &dev;
 	/* fake the address offset */
-	part.offset = (u64)(uintptr_t) map_sysmem(addr - OFFSET_ADJUSTMENT, 0);
+	addr_virt = map_sysmem(addr, 0);
+	part.offset = (u64)(uintptr_t)addr_virt - OFFSET_ADJUSTMENT;
 
 	if (gs->argc == 2)
 		filename = gs->argv[1];
@@ -201,7 +205,7 @@ int do_cramfs_ls(struct getopt_state *gs)
 	ret = 0;
 	if (cramfs_check(&part))
 		ret = cramfs_ls (&part, filename);
-	unmap_sysmem((void *)(uintptr_t)part.offset);
+	unmap_sysmem(addr_virt);
 
 	return ret ? 0 : 1;
 }
