@@ -95,5 +95,7 @@ See also
   rather than exporting raw blocks for it to use as a disk
 * :doc:`thordown<thordown>` for Tizen's protocol, which writes the same named
   areas as a batch
+* :doc:`sdp<sdp>` for the i.MX boot ROM's protocol, which downloads an image
+  into memory and jumps to it
 * :doc:`rkmtd<rkmtd>` for making a block device out of the Rockchip boot
   blocks of a NAND chip, so that this command can export them

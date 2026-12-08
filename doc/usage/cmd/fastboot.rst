@@ -161,5 +161,7 @@ See also
   fastboot flash
 * :doc:`dfu<dfu>` for updating firmware over USB using the DFU protocol
   instead
+* :doc:`sdp<sdp>` for the i.MX boot ROM's protocol, which downloads an image
+  into memory and jumps to it
 * :doc:`thordown<thordown>` for Tizen's protocol, which flashes several
   images in one batch
