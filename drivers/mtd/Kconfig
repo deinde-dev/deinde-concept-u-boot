@@ -324,7 +324,11 @@ config SYS_NAND_MAX_CHIPS
 	help
 	  The maximum number of NAND chips per device to be supported.
 
+endif
+
 source "drivers/mtd/spi/Kconfig"
+
+if MTD
 
 source "drivers/mtd/ubi/Kconfig"
 

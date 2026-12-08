@@ -952,12 +952,6 @@ config UBI_SPL_SILENCE_MSG
 
 endmenu
 
-config SPL_DM_SPI_FLASH
-	bool "Support SPI DM FLASH drivers in SPL"
-	depends on SPL_DM_SPI
-	help
-	  Enable support for SPI DM flash drivers in SPL.
-
 config SPL_NET_LEGACY
 	def_bool SPL_NET && NET_LEGACY
 
@@ -1261,19 +1255,6 @@ config SPL_SPI_FLASH_TINY
 	  data/images from flash. No support to write/erase flash. Enable
 	  this if you have SPL size limitations and don't need full
 	  fledged SPI flash support.
-
-config SPL_SPI_FLASH_SFDP_SUPPORT
-	bool "SFDP table parsing support for SPI NOR flashes"
-	depends on !SPI_FLASH_BAR && !SPL_SPI_FLASH_TINY
-	help
-	  Enable support for parsing and auto discovery of parameters for
-	  SPI NOR flashes using Serial Flash Discoverable Parameters (SFDP)
-	  tables as per JESD216 standard in SPL.
-
-config SPL_SPI_FLASH_MTD
-	bool "Support for SPI flash MTD drivers in SPL"
-	help
-	  Enable support for SPI flash MTD drivers in SPL.
 
 config SPL_SPI_LOAD
 	bool "Support loading from SPI flash"

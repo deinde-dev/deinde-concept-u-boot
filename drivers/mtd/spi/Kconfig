@@ -1,10 +1,11 @@
 menu "SPI Flash Support"
 
+# The options which have a version for xPL phases are outside 'if MTD',
+# since xPL phases use SPI flash without enabling MTD there
+
 config DM_SPI_FLASH
 	bool "Enable Driver Model for SPI flash"
-	depends on DM_SPI
-	select DEVRES
-	imply SPI_FLASH
+	phases ppl spl tpl vpl
 	help
 	  Enable driver model for SPI flash. This SPI flash interface
 	  (spi_flash_probe(), spi_flash_write(), etc.) is then
@@ -16,6 +17,18 @@ config DM_SPI_FLASH
 	  during the transition parent. SPI and SPI flash must be
 	  enabled together (it is not possible to use driver model
 	  for one and not the other).
+
+config DM_SPI_FLASH
+	phases ppl spl
+	depends on DM_SPI
+
+config DM_SPI_FLASH
+	phases ppl
+	depends on MTD
+	select DEVRES
+	imply SPI_FLASH
+
+if MTD
 
 config SPI_FLASH_SANDBOX
 	bool "Support sandbox SPI flash device"
@@ -89,14 +102,6 @@ config BOOTDEV_SPI_FLASH
 	  from SPI flash so that it can be used to boot an Operating System.
 
 	  If unsure, say N
-
-config SPI_FLASH_SFDP_SUPPORT
-	bool "SFDP table parsing support for SPI NOR flashes"
-	depends on !SPI_FLASH_BAR
-	help
-	  Enable support for parsing and auto discovery of parameters for
-	  SPI NOR flashes using Serial Flash Discoverable Parameters (SFDP)
-	  tables as per JESD216 standard.
 
 config SPI_FLASH_SMART_HWCAPS
 	bool "Smart hardware capability detection based on SPI MEM supports_op() hook"
@@ -278,23 +283,7 @@ config SPI_FLASH_DATAFLASH
 
 	  If unsure, say N
 
-config SPI_FLASH_MTD
-	bool "SPI Flash MTD support"
-	depends on SPI_FLASH && MTD
-	help
-	  Enable the MTD support for spi flash layer, this adapter is for
-	  translating mtd_read/mtd_write commands into spi_flash_read/write
-	  commands. It is not intended to use it within sf_cmd or the SPI
-	  flash subsystem. Such an adapter is needed for subsystems like
-	  UBI which can only operate on top of the MTD layer.
-
 	  If unsure, say N
-
-config SPL_SPI_FLASH_MTD
-	bool "SPI flash MTD support for SPL"
-	depends on SPI_FLASH && SPL
-	help
-	  Enable the MTD support for the SPI flash layer in SPL.
 
 	  If unsure, say N
 
@@ -303,5 +292,42 @@ config SPI_FRAM_FUJITSU
 	help
 	  Add support for the Fujitsu MB85RS256TY FRAM chip. It's treated the same
 	  as SPI NOR flash at the moment.
+
+endif # MTD
+
+config SPI_FLASH_SFDP_SUPPORT
+	bool "SFDP table parsing support for SPI NOR flashes"
+	phases ppl spl
+	depends on !SPI_FLASH_BAR
+	help
+	  Enable support for parsing and auto discovery of parameters for
+	  SPI NOR flashes using Serial Flash Discoverable Parameters (SFDP)
+	  tables as per JESD216 standard.
+
+config SPI_FLASH_SFDP_SUPPORT
+	phases ppl
+	depends on MTD && SPI_FLASH
+
+config SPI_FLASH_SFDP_SUPPORT
+	phases spl
+	depends on SPL_SPI_FLASH_SUPPORT && !SPL_SPI_FLASH_TINY
+
+config SPI_FLASH_MTD
+	bool "SPI Flash MTD support"
+	phases ppl spl
+	help
+	  Enable the MTD support for spi flash layer, this adapter is for
+	  translating mtd_read/mtd_write commands into spi_flash_read/write
+	  commands. It is not intended to use it within sf_cmd or the SPI
+	  flash subsystem. Such an adapter is needed for subsystems like
+	  UBI which can only operate on top of the MTD layer.
+
+config SPI_FLASH_MTD
+	phases ppl
+	depends on SPI_FLASH && MTD
+
+config SPI_FLASH_MTD
+	phases spl
+	depends on SPL_SPI_FLASH_SUPPORT || (PPL_MTD && SPI_FLASH)
 
 endmenu # menu "SPI Flash Support"
