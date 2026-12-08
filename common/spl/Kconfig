@@ -910,11 +910,12 @@ config SPL_MMC_TINY
 	  operations too, which can remove the need for malloc support in SPL
 	  and thus further reduce footprint.
 
-config SPL_MPC8XXX_INIT_DDR
+config MPC8XXX_INIT_DDR
 	bool "Support MPC8XXX DDR init"
+	phases spl tpl
 	help
 	  Enable support for DDR-SDRAM (double-data-rate synchronous dynamic
-	  random-access memory) on the MPC8XXX family within SPL. This
+	  random-access memory) on the MPC8XXX family within the phase. This
 	  allows DRAM to be set up before loading U-Boot into that DRAM,
 	  where it can run.
 

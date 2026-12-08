@@ -14,16 +14,22 @@ config SPL_FSL_PBL
 	  Create boot binary having SPL binary in PBI format concatenated with
 	  u-boot binary.
 
-config SPL_SYS_CCSR_DO_NOT_RELOCATE
-	bool "Ensures that CCSR is not relocated"
-	depends on PPC
+config SYS_CCSR_DO_NOT_RELOCATE
+	bool
+	phases spl tpl
 	help
 	  If this is defined, then CFG_SYS_CCSRBAR_PHYS will be forced to a
 	  value that ensures that CCSR is not relocated.
 
-config TPL_SYS_CCSR_DO_NOT_RELOCATE
-	def_bool y
+config SYS_CCSR_DO_NOT_RELOCATE
+	phases spl
+	prompt "Ensures that CCSR is not relocated"
+	depends on PPC
+
+config SYS_CCSR_DO_NOT_RELOCATE
+	phases tpl
 	depends on SPL_SYS_CCSR_DO_NOT_RELOCATE
+	default y
 
 menu "PowerPC SPL / TPL specific options"
 	depends on PPC && (SPL && !SPL_FRAMEWORK)
@@ -34,68 +40,45 @@ config SPL_INIT_MINIMAL
 config SPL_FLUSH_IMAGE
 	bool "Clean dcache and invalidate icache after loading the image"
 
-config SPL_GD_ADDR
-	hex "Address to use for global data (gd) in SPL"
+config GD_ADDR
+	hex "Address to use for global data (gd)"
+	phases spl tpl
+
+config GD_ADDR
+	phases spl
 	depends on !SPL_INIT_MINIMAL
 
-config SPL_RELOC_TEXT_BASE
-	hex "Address to relocate SPL to"
-	default SPL_TEXT_BASE
+config RELOC_TEXT_BASE
+	hex "Address to relocate the phase to"
+	phases spl tpl
+	default TEXT_BASE
 	help
-	  If unspecified, this is equal to CONFIG_SPL_TEXT_BASE (i.e. no
+	  If unspecified, this is equal to the phase's TEXT_BASE (i.e. no
 	  relocation is done).
 
-config SPL_RELOC_STACK
-	hex "Address of the start of the stack SPL will use after relocation."
+config RELOC_STACK
+	hex "Address of the start of the stack after relocation"
+	phases spl tpl
 	help
 	  If unspecified, this is equal to CFG_SPL_SYS_MALLOC_START.  Starting
-	  address of the malloc pool used in SPL.  When this option is set the full
-	  malloc is used in SPL and it is set up by spl_init() and before that, the
-	  simple malloc() can be used if CONFIG_SYS_MALLOC_F is defined.
+	  address of the malloc pool used in the phase.  When this option is
+	  set the full malloc is used and it is set up by spl_init() and before
+	  that, the simple malloc() can be used if CONFIG_SYS_MALLOC_F is
+	  defined.
 
-config SPL_RELOC_MALLOC
-	bool "SPL has malloc pool after relocation"
+config RELOC_MALLOC
+	bool "Malloc pool after relocation"
+	phases spl tpl
 
-config SPL_RELOC_MALLOC_ADDR
-	hex "Address of malloc pool in SPL"
-	depends on SPL_RELOC_MALLOC
+config RELOC_MALLOC_ADDR
+	hex "Address of malloc pool"
+	phases spl tpl
+	depends on RELOC_MALLOC
 
-config SPL_RELOC_MALLOC_SIZE
-	hex "Size of malloc pool in SPL"
-	depends on SPL_RELOC_MALLOC
-
-config TPL_GD_ADDR
-	hex "Address to use for global data (gd) in TPL"
-	depends on TPL
-
-config TPL_RELOC_TEXT_BASE
-	hex "Address to relocate TPL to"
-	depends on TPL
-	default TPL_TEXT_BASE
-	help
-	  If unspecified, this is equal to CONFIG_TPL_TEXT_BASE (i.e. no
-	  relocation is done).
-
-config TPL_RELOC_STACK
-	hex "Address of the start of the stack TPL will use after relocation."
-	depends on TPL
-	help
-	  If unspecified, this is equal to CONFIG_SYS_TPL_MALLOC_START.  Starting
-	  address of the malloc pool used in TPL.  When this option is set the full
-	  malloc is used in TPL and it is set up by spl_init() and before that, the
-	  simple malloc() can be used if CONFIG_SYS_MALLOC_F is defined.
-
-config TPL_RELOC_MALLOC
-	bool "TPL has malloc pool after relocation"
-	depends on TPL
-
-config TPL_RELOC_MALLOC_ADDR
-	hex "Address of malloc pool in TPL"
-	depends on TPL_RELOC_MALLOC
-
-config TPL_RELOC_MALLOC_SIZE
-	hex "Size of malloc pool in TPL"
-	depends on TPL_RELOC_MALLOC
+config RELOC_MALLOC_SIZE
+	hex "Size of malloc pool"
+	phases spl tpl
+	depends on RELOC_MALLOC
 
 endmenu
 
