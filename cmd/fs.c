@@ -15,6 +15,7 @@
 #include <env.h>
 #include <file.h>
 #include <fs.h>
+#include <fs_cmd.h>
 #include <fs_legacy.h>
 #include <getopt.h>
 #include <malloc.h>
@@ -23,9 +24,6 @@
 #include <sort.h>
 #include <vfs.h>
 #include <dm/uclass.h>
-
-int do_load(int argc, char *const argv[], int fstype);
-int do_fs_types(void);
 
 static int mount_handler(bool all, const char *type, int argc,
 			 char *const argv[])
@@ -781,7 +779,7 @@ int do_vfs_cmp(struct getopt_state *gs)
 	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
-static int do_rm(struct getopt_state *gs)
+static int do_vfs_rm(struct getopt_state *gs)
 {
 	bool recursive = false, force = false;
 	int ret = CMD_RET_SUCCESS;
@@ -823,7 +821,7 @@ static int do_rm(struct getopt_state *gs)
 }
 
 U_BOOT_CMD_GETOPT_COMPLETE(
-	rm,	CONFIG_SYS_MAXARGS,	0,	do_rm,
+	rm,	CONFIG_SYS_MAXARGS,	0,	do_vfs_rm,
 	"delete files",
 	"[-rf] <path>...\n"
 	"    - Delete each file at 'path' in the VFS\n"
@@ -832,7 +830,8 @@ U_BOOT_CMD_GETOPT_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_mv(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_vfs_mv(struct cmd_tbl *cmdtp, int flag, int argc,
+		     char *const argv[])
 {
 	int ret;
 
@@ -849,14 +848,14 @@ static int do_mv(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 
 U_BOOT_CMD_COMPLETE(
-	mv,	3,	0,	do_mv,
+	mv,	3,	0,	do_vfs_mv,
 	"rename/move a file or directory",
 	"<old_path> <new_path>\n"
 	"    - Rename or move a file/directory within the same filesystem",
 	vfs_cmd_complete
 );
 
-static int do_mkdir(struct getopt_state *gs)
+static int do_vfs_mkdir(struct getopt_state *gs)
 {
 	int ret = CMD_RET_SUCCESS;
 	bool parents = false;
@@ -893,7 +892,7 @@ static int do_mkdir(struct getopt_state *gs)
 }
 
 U_BOOT_CMD_GETOPT_COMPLETE(
-	mkdir,	CONFIG_SYS_MAXARGS,	0,	do_mkdir,
+	mkdir,	CONFIG_SYS_MAXARGS,	0,	do_vfs_mkdir,
 	"create directories",
 	"[-p] <path>...\n"
 	"    - Create a directory at each 'path' in the VFS\n"
@@ -931,7 +930,8 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_ln(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_vfs_ln(struct cmd_tbl *cmdtp, int flag, int argc,
+		     char *const argv[])
 {
 	int ret;
 
@@ -948,7 +948,7 @@ static int do_ln(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 
 U_BOOT_CMD_COMPLETE(
-	ln,	3,	0,	do_ln,
+	ln,	3,	0,	do_vfs_ln,
 	"create a symbolic link",
 	"<target> <linkname>\n"
 	"    - Create symlink 'linkname' pointing to 'target'",
@@ -1320,8 +1320,8 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_size(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
+		       char *const argv[])
 {
 	struct fs_dirent dent;
 	int ret;
@@ -1341,7 +1341,7 @@ static int do_size(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD_COMPLETE(
-	size,	2,	0,	do_size,
+	size,	2,	0,	do_vfs_size,
 	"determine a file's size",
 	"<path>\n"
 	"    - Find file at 'path' in the VFS, determine its size,\n"
@@ -1439,8 +1439,8 @@ U_BOOT_CMD_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_save(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
+		       char *const argv[])
 {
 	struct udevice *fil;
 	long bytes, written;
@@ -1479,7 +1479,7 @@ static int do_save(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD_COMPLETE(
-	save,	5,	0,	do_save,
+	save,	5,	0,	do_vfs_save,
 	"save memory to a file",
 	"<addr> <path> <bytes> [pos]\n"
 	"    - Save 'bytes' from address 'addr' to 'path' in the VFS.\n"
