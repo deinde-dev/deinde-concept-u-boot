@@ -668,3 +668,23 @@ U_BOOT_CMD_NOOPTS(
 );
 
 #endif  /* CONFIG_CMD_LINK_LOCAL */
+
+#if defined(CONFIG_CMD_NCSI)
+static int do_ncsi(struct getopt_state *gs)
+{
+	if (!phy_interface_is_ncsi() || !ncsi_active())
+		return cmd_fail(0, "Device not configured for NC-SI\n");
+
+	if (net_loop(NCSI) < 0)
+		return CMD_RET_FAILURE;
+
+	return CMD_RET_SUCCESS;
+}
+
+U_BOOT_CMD_NOOPTS(
+	ncsi,	1,	1,	do_ncsi,
+	"Configure attached NIC via NC-SI",
+	""
+);
+
+#endif  /* CONFIG_CMD_NCSI */

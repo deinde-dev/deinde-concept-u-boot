@@ -2464,6 +2464,7 @@ config CMD_LINK_LOCAL
 config CMD_NCSI
 	bool "ncsi"
 	depends on PHY_NCSI
+	select GETOPT
 	help
 	  Manually configure the attached NIC via NC-SI.
 	  Normally this happens automatically before other network
