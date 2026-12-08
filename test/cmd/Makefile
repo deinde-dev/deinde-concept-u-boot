@@ -109,6 +109,7 @@ endif
 endif
 obj-$(CONFIG_CMD_FDT) += fdt.o
 ifdef CONFIG_CONSOLE_RECORD
+obj-$(CONFIG_NOR_FLASH_SANDBOX) += flash.o
 obj-$(CONFIG_CMD_FPGA) += fpga.o
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_FS_LEGACY) += fs_legacy.o
