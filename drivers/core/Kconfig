@@ -131,17 +131,10 @@ config DM_SEQ_ALIAS
 	phases spl
 	select STRTO
 
-config SPL_DM_INLINE_OFNODE
-	bool "Inline some ofnode functions which are seldom used in SPL"
-	depends on SPL_DM
-	default y
-	help
-	  This applies to several ofnode functions (see ofnode.h) which are
-	  seldom used. Inlining them can help reduce code size.
-
-config TPL_DM_INLINE_OFNODE
-	bool "Inline some ofnode functions which are seldom used in TPL"
-	depends on TPL_DM
+config DM_INLINE_OFNODE
+	bool "Inline some ofnode functions which are seldom used in xPL"
+	phases spl tpl
+	depends on DM
 	default y
 	help
 	  This applies to several ofnode functions (see ofnode.h) which are
