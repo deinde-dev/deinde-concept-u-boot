@@ -118,10 +118,12 @@ config GPIO
 	phases spl
 	default y
 
-config SPL_LIBCOMMON_SUPPORT
+config LIBCOMMON_SUPPORT
+	phases spl
 	default y
 
-config SPL_LIBGENERIC_SUPPORT
+config LIBGENERIC_SUPPORT
+	phases spl
 	default y
 
 choice

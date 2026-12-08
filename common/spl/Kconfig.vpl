@@ -1,65 +1,6 @@
 menu "VPL options"
 	depends on VPL
 
-config VPL_BANNER_PRINT
-	bool "Enable output of the VPL banner 'U-Boot VPL ...'"
-	default y
-	help
-	  If this option is enabled, VPL will print the banner with version
-	  info. Disabling this option could be useful to reduce VPL boot time
-	  (e.g. approx. 6 ms faster, when output on i.MX6 with 115200 baud).
-
-config VPL_FRAMEWORK
-	bool "Support VPL based upon the common SPL framework"
-	default y
-	help
-	  Enable the SPL framework under common/spl/ for VPL builds.
-	  This framework supports MMC, NAND and YMODEM and other methods
-	  loading of U-Boot's next stage. If unsure, say Y.
-
-config VPL_LIBCOMMON_SUPPORT
-	bool "Support common libraries"
-	default y if SPL_LIBCOMMON_SUPPORT
-	help
-	  Enable support for common U-Boot libraries within VPL. See
-	  SPL_LIBCOMMON_SUPPORT for details.
-
-config VPL_LIBGENERIC_SUPPORT
-	bool "Support generic libraries"
-	default y if SPL_LIBGENERIC_SUPPORT
-	help
-	  Enable support for generic U-Boot libraries within VPL. These
-	  libraries include generic code to deal with device tree, hashing,
-	  printf(), compression and the like. This option is enabled on many
-	  boards. Enable this option to build the code in lib/ as part of a
-	  VPL build.
-
-config VPL_DRIVERS_MISC
-	bool "Support misc drivers"
-	default y if TPL_DRIVERS_MISC
-	help
-	  Enable miscellaneous drivers in VPL. These drivers perform various
-	  tasks that don't fall nicely into other categories, Enable this
-	  option to build the drivers in drivers/misc as part of a VPL
-	  build, for those that support building in VPL (not all drivers do).
-
-config VPL_RELOC_LOADER
-	bool "Allow relocating the next phase"
-	help
-	  In some cases multiple U-Boot phases need to run in SRAM, typically
-	  at the same address. Enable this to support loading the next phase
-	  to temporary memory, then copying it into place afterwards, then
-	  jumping to it.
-
-config VPL_RTC
-	bool "Support RTC drivers"
-	help
-	  Enable RTC (Real-time Clock) support in VPL. This includes support
-	  for reading and setting the time. Some RTC devices also have some
-	  non-volatile (battery-backed) memory which is accessible if
-	  needed. This enables the drivers in drivers/rtc as part of a VPL
-	  build.
-
 config VPL_SPI_FLASH_SUPPORT
 	bool "Support SPI flash drivers"
 	help
@@ -69,39 +10,5 @@ config VPL_SPI_FLASH_SUPPORT
 	  but fast bidirectional 4-wire bus (clock, chip select and two data
 	  lines). This enables the drivers in drivers/mtd/spi as part of a
 	  VPL build. This normally requires VPL_SPI_SUPPORT.
-
-config VPL_SYS_MALLOC_SIMPLE
-	bool "Only use malloc_simple functions in the VPL"
-	default y
-	help
-	  Say Y here to only use the *_simple malloc functions from
-	  malloc_simple.c, rather then using the versions from dlmalloc.c;
-	  this will make the VPL binary smaller at the cost of more heap
-	  usage as the *_simple malloc functions do not re-use free-ed mem.
-
-config VPL_BINMAN_SYMBOLS
-	bool "Declare binman symbols in VPL"
-	depends on VPL_FRAMEWORK && BINMAN
-	default y
-	help
-	  This enables use of symbols in VPL which refer to other entries in
-	  the same binman image as the VPL. These can be declared with the
-	  binman_sym_declare(type, entry, prop) macro and accessed by the
-	  binman_sym(type, entry, prop) macro defined in binman_sym.h.
-
-	  See https://binman.readthedocs.io/ for a detailed explanation.
-
-config VPL_BINMAN_UBOOT_SYMBOLS
-	bool "Declare binman symbols for U-Boot phases in VPL"
-	depends on VPL_BINMAN_SYMBOLS
-	default n if ARCH_IMX8M || ARCH_IMX8ULP || ARCH_IMX9
-	default y
-	help
-	  This enables use of symbols in VPL which refer to U-Boot phases,
-	  enabling VPL to obtain the location and size of its next phase simply
-	  by calling spl_get_image_pos() and spl_get_image_size().
-
-	  For this to work, you must have all U-Boot phases in the same binman
-	  image, so binman can update VPL with the locations of everything.
 
 endmenu

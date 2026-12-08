@@ -49,13 +49,6 @@ config MON_SWITCH_TO_EL2
 	  While U-Boot proper runs at EL3 it cannot call MON, so the 'smc'
 	  command and PSCI calls do not work there.
 
-config MON_LIBGENERIC_SUPPORT
-	bool
-	default y if MON_FDT
-	help
-	  MON uses a few of the functions in lib/, such as those of libfdt, so
-	  that directory is built for it.
-
 if ARM64
 
 config MON_GICD_BASE

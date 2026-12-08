@@ -393,7 +393,7 @@ config CMD_TLV_EEPROM
 
 config CMD_TLV_EEPROM
 	phases spl
-	select PPL_SPL_DRIVERS_MISC
+	select DRIVERS_MISC
 
 config CMD_SBI
 	bool "sbi"
