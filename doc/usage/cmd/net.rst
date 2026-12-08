@@ -110,5 +110,7 @@ See also
   server
 * :doc:`mii<mii>` for the state of the PHY attached to a device
 * :doc:`mdio<mdio>` for reading the registers of a PHY by address
+* :doc:`ncsi<ncsi>` for configuring a device whose port is shared with a
+  management controller
 * :doc:`wol<wol>` for waiting on the current device for a wake-up packet
 * :doc:`dm<dm>` for the driver-model tree the devices appear in

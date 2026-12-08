@@ -85,6 +85,8 @@ See also
 * :doc:`bootp<bootp>` for obtaining an address from a BOOTP server
 * :doc:`pcap<pcap>` for capturing the packets a ping puts on the wire
 * :doc:`mii<mii>` for checking that the link is up at all
+* :doc:`ncsi<ncsi>` for bringing up a port which a management controller
+  shares, which a ping does by itself
 * :doc:`ping6<ping6>` for the same thing over IPv6
 * :doc:`dhcp<dhcp>` for obtaining the network settings automatically
 * :doc:`net<net>` for listing the Ethernet devices which can be made current
