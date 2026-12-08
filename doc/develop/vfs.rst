@@ -293,7 +293,8 @@ Configuration
 
 CONFIG_VFS
     Enable the VFS layer. Depends on CONFIG_FS, CONFIG_DIR and CONFIG_FILE,
-    and selects CONFIG_FS_RAMFS for the root. Default ``y`` for sandbox.
+    and selects CONFIG_FS_RAMFS for the root. Sandbox enables it, and it
+    is enabled by default on the Arm and x86 QEMU boards.
 
 CONFIG_FS_RAMFS
     The filesystem held in memory, used for the root and available to
@@ -301,7 +302,7 @@ CONFIG_FS_RAMFS
 
 CONFIG_CMD_VFS
     Enable VFS commands (mount, ls, cat, etc.) and the ``fs``
-    subcommand. Depends on CONFIG_VFS. Default ``y`` for sandbox.
+    subcommand. Depends on CONFIG_VFS, and is enabled along with it.
 
 CONFIG_CMD_VFS_EXTRA
     Enable the commands which are less often needed: ``stat``,
@@ -311,7 +312,8 @@ CONFIG_CMD_VFS_EXTRA
 
 CONFIG_CMD_FS_LEGACY
     Legacy filesystem commands using interface/dev:part syntax.
-    Automatically disabled when VFS is enabled.
+    Automatically disabled when VFS is enabled, although the VFS forms of
+    ``ls``, ``load``, ``save`` and ``size`` still accept that syntax.
 
 
 Boot integration
