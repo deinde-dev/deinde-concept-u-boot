@@ -6,6 +6,7 @@
 ifndef	CONFIG_XPL_BUILD
 obj-$(CONFIG_CMD_ONENAND)	:= onenand_uboot.o onenand_base.o onenand_bbt.o
 obj-$(CONFIG_SAMSUNG_ONENAND)	+= samsung.o
+obj-$(CONFIG_ONENAND_SANDBOX)	+= onenand_sandbox.o
 else
 obj-y				:= onenand_spl.o
 endif

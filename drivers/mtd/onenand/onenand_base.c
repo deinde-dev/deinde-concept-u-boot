@@ -475,8 +475,8 @@ static int onenand_wait(struct mtd_info *mtd, int state)
 	unsigned int ctrl;
 
 	/* Wait at most 20ms ... */
-	u32 timeo = (CONFIG_SYS_HZ * 20) / 1000;
-	u32 time_start = get_timer(0);
+	ulong timeo = (CONFIG_SYS_HZ * 20) / 1000;
+	ulong time_start = get_timer(0);
 	do {
 		schedule();
 		if (get_timer(time_start) > timeo)
@@ -1166,8 +1166,8 @@ static int onenand_bbt_wait(struct mtd_info *mtd, int state)
 	unsigned int ctrl;
 
 	/* Wait at most 20ms ... */
-	u32 timeo = (CONFIG_SYS_HZ * 20) / 1000;
-	u32 time_start = get_timer(0);
+	ulong timeo = (CONFIG_SYS_HZ * 20) / 1000;
+	ulong time_start = get_timer(0);
 	do {
 		schedule();
 		if (get_timer(time_start) > timeo)

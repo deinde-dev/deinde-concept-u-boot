@@ -11,6 +11,7 @@
 
 #include <command.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <linux/printk.h>
 
 #include <linux/compat.h>
@@ -64,7 +65,7 @@ static int onenand_block_read(loff_t from, size_t len,
 	struct onenand_chip *this = mtd->priv;
 	int blocks = (int) len >> this->erase_shift;
 	int blocksize = (1 << this->erase_shift);
-	loff_t ofs = from;
+	loff_t ofs = from, limit = mtd->size;
 	struct mtd_oob_ops ops = {
 		.retlen		= 0,
 	};
@@ -75,7 +76,7 @@ static int onenand_block_read(loff_t from, size_t len,
 	else
 		ops.len = blocksize;
 
-	while (blocks) {
+	while (blocks && ofs < limit) {
 		ret = mtd_block_isbad(mtd, ofs);
 		if (ret) {
 			printk("Bad blocks %d at 0x%x\n",
@@ -90,6 +91,7 @@ static int onenand_block_read(loff_t from, size_t len,
 			ops.datbuf = buf;
 
 		ops.retlen = 0;
+		ops.oobretlen = 0;
 		ret = mtd_read_oob(mtd, ofs, &ops);
 		if (ret) {
 			printk("Read failed 0x%x, %d\n", (u32)ofs, ret);
@@ -99,7 +101,7 @@ static int onenand_block_read(loff_t from, size_t len,
 		ofs += blocksize;
 		buf += blocksize;
 		blocks--;
-		*retlen += ops.retlen;
+		*retlen += oob ? ops.oobretlen : ops.retlen;
 	}
 
 	return 0;
@@ -135,7 +137,7 @@ static int onenand_block_write(loff_t to, size_t len,
 	struct onenand_chip *this = mtd->priv;
 	int blocks = len >> this->erase_shift;
 	int blocksize = (1 << this->erase_shift);
-	loff_t ofs;
+	loff_t ofs, limit = mtd->size;
 	size_t _retlen = 0;
 	int ret;
 
@@ -154,7 +156,7 @@ static int onenand_block_write(loff_t to, size_t len,
 	}
 	ofs = to;
 
-	while (blocks) {
+	while (blocks && ofs < limit) {
 		ret = mtd_block_isbad(mtd, ofs);
 		if (ret) {
 			printk("Bad blocks %d at 0x%x\n",
@@ -386,6 +388,7 @@ static int do_onenand_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	size_t len;
 	int ret = 0;
 	size_t retlen = 0;
+	u8 *buf;
 
 	if (argc < 3)
 		return CMD_RET_USAGE;
@@ -394,13 +397,15 @@ static int do_onenand_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	if ((s != NULL) && (!strcmp(s, ".oob")))
 		oob = 1;
 
-	addr = (ulong)hextoul(argv[1], NULL);
+	addr = hextoul(argv[1], NULL);
 
 	printf("\nOneNAND read: ");
 	if (arg_off_size_onenand(argc - 2, argv + 2, &ofs, &len) != 0)
 		return 1;
 
-	ret = onenand_block_read(ofs, len, &retlen, (u8 *)addr, oob);
+	buf = map_sysmem(addr, len);
+	ret = onenand_block_read(ofs, len, &retlen, buf, oob);
+	unmap_sysmem(buf);
 
 	printf(" %zu bytes read: %s\n", retlen, ret ? "ERROR" : "OK");
 
@@ -414,20 +419,23 @@ static int do_onenand_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	size_t len;
 	int ret = 0, withoob = 0;
 	size_t retlen = 0;
+	u8 *buf;
 
 	if (argc < 3)
 		return CMD_RET_USAGE;
 
-	if (strncmp(argv[0] + 6, "yaffs", 5) == 0)
+	if (!strcmp(argv[0], "write.yaffs"))
 		withoob = 1;
 
-	addr = (ulong)hextoul(argv[1], NULL);
+	addr = hextoul(argv[1], NULL);
 
 	printf("\nOneNAND write: ");
 	if (arg_off_size_onenand(argc - 2, argv + 2, &ofs, &len) != 0)
 		return 1;
 
-	ret = onenand_block_write(ofs, len, &retlen, (u8 *)addr, withoob);
+	buf = map_sysmem(addr, len);
+	ret = onenand_block_write(ofs, len, &retlen, buf, withoob);
+	unmap_sysmem(buf);
 
 	printf(" %zu bytes written: %s\n", retlen, ret ? "ERROR" : "OK");
 
@@ -440,7 +448,7 @@ static int do_onenand_erase(struct cmd_tbl *cmdtp, int flag, int argc,
 	ulong ofs;
 	int ret = 0;
 	size_t len;
-	int force;
+	int force = 0;
 
 	/*
 	 * Syntax is:
@@ -449,14 +457,10 @@ static int do_onenand_erase(struct cmd_tbl *cmdtp, int flag, int argc,
 	 */
 	argc--;
 	argv++;
-	if (argc)
-	{
-		if (!strcmp("force", argv[0]))
-		{
-			force = 1;
-			argc--;
-			argv++;
-		}
+	if (argc && !strcmp("force", argv[0])) {
+		force = 1;
+		argc--;
+		argv++;
 	}
 	printf("\nOneNAND erase: ");
 
@@ -515,7 +519,7 @@ static int do_onenand_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	else
 		ret = onenand_dump(mtd, ofs, 0);
 
-	return ret == 0 ? 1 : 0;
+	return ret == 0 ? 0 : 1;
 }
 
 static int do_onenand_markbad(struct cmd_tbl *cmdtp, int flag, int argc,
@@ -524,8 +528,8 @@ static int do_onenand_markbad(struct cmd_tbl *cmdtp, int flag, int argc,
 	int ret = 0;
 	ulong addr;
 
-	argc -= 2;
-	argv += 2;
+	argc--;
+	argv++;
 
 	if (argc <= 0)
 		return CMD_RET_USAGE;

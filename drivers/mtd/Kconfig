@@ -260,6 +260,19 @@ config SAMSUNG_ONENAND
 	bool "Samsung OneNAND driver support"
 	depends on S5P
 
+config ONENAND_SANDBOX
+	bool "Emulated OneNAND device for sandbox"
+	depends on SANDBOX && CMD_ONENAND
+	select USE_ONENAND_BOARD_INIT
+	help
+	  Enable an emulated OneNAND chip for sandbox, presenting the register
+	  window which the OneNAND driver expects. The chip is 16MB, the
+	  smallest size the device ID can describe, with a 2KB page and a
+	  128KB erase block. Its contents are held in memory, each erase block
+	  allocated when something is written to it, so a block which nothing
+	  has touched reads as erased. This allows the onenand command to be
+	  used and tested without any hardware.
+
 config USE_SYS_MAX_FLASH_BANKS
 	bool "Enable Max number of Flash memory banks"
 	help
