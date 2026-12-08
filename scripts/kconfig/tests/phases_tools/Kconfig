@@ -1,0 +1,39 @@
+config SPL
+	bool "Enable SPL"
+
+config DM
+	bool "Driver model"
+	phases all
+
+config FIT
+	bool "FIT images"
+	phases ppl spl
+
+config FIT
+	def_bool y
+	phases tools
+
+config FIT_SIGNATURE
+	bool "FIT signatures"
+	phases ppl spl
+	depends on FIT
+
+config FIT_SIGNATURE
+	def_bool y
+	phases tools
+	depends on FIT && TOOLS_LIBCRYPTO
+
+config FIT_MAX_SIZE
+	hex
+	phases ppl tools
+	depends on FIT_SIGNATURE
+	default 0x1000
+
+config TOOLS_LIBCRYPTO
+	bool "Use libcrypto in the host tools"
+	default y
+
+config USES_DM
+	def_bool y
+	phases tools
+	depends on DM

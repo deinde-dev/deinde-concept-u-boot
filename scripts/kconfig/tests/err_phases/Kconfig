@@ -39,3 +39,10 @@ config DM
 
 config SPL_DM
 	bool "Driver model in SPL"
+
+config CRC
+	def_bool y
+	phases tools
+
+config TOOLS_CRC
+	bool "CRC in the host tools"

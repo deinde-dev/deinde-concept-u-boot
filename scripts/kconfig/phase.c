@@ -19,6 +19,9 @@
  * their own, which mirrors the main menu, so that enclosing menus and 'if'
  * blocks work in the same way.
  *
+ * The host tools can be listed too, as 'tools'. They are not a phase of
+ * U-Boot, but have options of their own in the same way, e.g. TOOLS_FIT
+ *
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
@@ -29,8 +32,12 @@
 
 #include "lkc.h"
 
-/* Bit in a phase mask for the primary phase; xpl_phases[n] is bit n + 1 */
+/*
+ * Bit in a phase mask for the primary phase; xpl_phases[n] is bit n + 1, so
+ * the host tools, which follow the xPL phases in xpl_phases[], come last
+ */
 #define PHASE_PRIMARY	0
+#define PHASE_TOOLS	(num_phases + 1)
 #define PHASE_BIT(n)	(1U << (n))
 
 /* Check whether a word is the name of a phase in lower case, e.g. spl */
@@ -45,8 +52,9 @@ static bool phase_name_is(const char *phase, const char *word)
 /**
  * u_boot_phase_mask() - Look up a word used in a 'phases' line
  *
- * @name: Name of a phase in lower case, as listed in scripts/xpl_phases, or
- *	'all' for every phase
+ * @name: Name of a phase in lower case, as listed in scripts/xpl_phases,
+ *	'all' for every phase or 'tools' for the host tools, which 'all' does
+ *	not include
  * Return: mask of the phases which the word selects, 0 if it is not known
  */
 static unsigned int u_boot_phase_mask(const char *name)
@@ -56,7 +64,9 @@ static unsigned int u_boot_phase_mask(const char *name)
 	if (u_boot_read_phases("xpl_phases"))
 		exit(1);
 	if (!strcmp(name, "all"))
-		return PHASE_BIT(num_phases + 1) - 1;
+		return PHASE_BIT(PHASE_TOOLS) - 1;
+	if (!strcmp(name, "tools"))
+		return PHASE_BIT(PHASE_TOOLS);
 	if (phase_name_is(primary_name, name))
 		return PHASE_BIT(PHASE_PRIMARY);
 	for (i = 0; i < num_phases; i++) {
@@ -190,8 +200,8 @@ static struct symbol *phase_xlate_sym(struct symbol *sym, int phase)
 	if (twin && phase_sym_defined(twin))
 		return twin;
 
-	/* This includes a twin for the host tools, which follow the phases */
-	for (i = 1; i <= num_phases + 1; i++) {
+	/* This includes a twin for the host tools */
+	for (i = 1; i <= PHASE_TOOLS; i++) {
 		twin = phase_instance(sym, i, false);
 		if (twin && phase_sym_defined(twin))
 			return &symbol_no;
@@ -606,7 +616,7 @@ static void phase_set_home(struct menu *menu)
 
 	if (!sym->phase_home)
 		sym->phase_home = xcalloc(MAX_XPLS + 1, sizeof(struct menu *));
-	for (phase = 0; phase <= num_phases; phase++) {
+	for (phase = 0; phase <= PHASE_TOOLS; phase++) {
 		if (!(menu->phases & PHASE_BIT(phase)))
 			continue;
 		home = sym->phase_home[phase];
@@ -686,7 +696,7 @@ static void phase_check_written(struct menu *menu)
 	if (!prop || prop->menu != menu)
 		return;
 
-	for (phase = 1; phase <= num_phases; phase++) {
+	for (phase = 1; phase <= PHASE_TOOLS; phase++) {
 		if (!(base->phases & PHASE_BIT(phase)))
 			continue;
 		sym = phase_instance(base, phase, false);
@@ -794,18 +804,20 @@ static void phase_drop_props(struct symbol *sym)
  * u_boot_expand_phases() - Create the symbols and menus for phased entries
  *
  * This is called once the Kconfig files are parsed, before the menu tree is
- * finalised. For each phase other than the primary one it adds a menu at the
- * end of the main menu, holding that phase's version of each phased entry.
- * The menu has no prompt if none of the options in it has one.
+ * finalised. For each phase other than the primary one, and for the host
+ * tools, it adds a menu at the end of the main menu, holding that phase's
+ * version of each phased entry. The menu has no prompt if none of the options
+ * in it has one.
  */
 void u_boot_expand_phases(void)
 {
-	struct menu *mirror[MAX_XPLS] = { NULL };
+	struct menu *mirror[MAX_XPLS + 1] = { NULL };
 	struct menu *menu, **tailp;
 	struct property *prop;
 	struct symbol *sym;
+	const char *name;
 	char *text;
-	int i;
+	int i, phase;
 
 	if (!phase_collect(rootmenu.list))
 		return;
@@ -813,10 +825,10 @@ void u_boot_expand_phases(void)
 	if (yynerrs)
 		return;
 
-	for (i = 0; i < num_phases; i++) {
+	for (phase = 1; phase <= PHASE_TOOLS; phase++) {
 		menu = xmalloc(sizeof(*menu));
 		memset(menu, 0, sizeof(*menu));
-		menu->list = phase_clone_list(rootmenu.list, menu, i + 1);
+		menu->list = phase_clone_list(rootmenu.list, menu, phase);
 		if (!menu->list) {
 			free(menu);
 			continue;
@@ -826,29 +838,30 @@ void u_boot_expand_phases(void)
 		menu->lineno = rootmenu.list->lineno;
 
 		/* The options of a phase depend on the phase being enabled */
-		sym = sym_find(xpl_phases[i].name);
+		name = phase_name(phase);
+		sym = sym_find(name);
 		if (sym && phase_sym_defined(sym))
 			menu->dep = expr_alloc_symbol(sym);
 
 		if (phase_has_prompt(menu->list)) {
-			text = xmalloc(strlen(xpl_phases[i].name) + 20);
-			sprintf(text, "%s phase options", xpl_phases[i].name);
+			text = xmalloc(strlen(name) + 20);
+			sprintf(text, "%s phase options", name);
 			prop = prop_alloc(P_MENU, NULL);
 			prop->text = text;
 			prop->menu = menu;
 			menu->prompt = prop;
 		}
-		mirror[i] = menu;
+		mirror[phase] = menu;
 	}
 
 	phase_fix_primary(&rootmenu.list);
 
 	for (tailp = &rootmenu.list; *tailp; tailp = &(*tailp)->next)
 		;
-	for (i = 0; i < num_phases; i++) {
-		if (mirror[i]) {
-			*tailp = mirror[i];
-			tailp = &mirror[i]->next;
+	for (phase = 1; phase <= PHASE_TOOLS; phase++) {
+		if (mirror[phase]) {
+			*tailp = mirror[phase];
+			tailp = &mirror[phase]->next;
 		}
 	}
 
