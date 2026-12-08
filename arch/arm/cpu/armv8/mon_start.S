@@ -25,6 +25,9 @@
  *
  * The second instruction is the entry point which U-Boot proper uses to put
  * MON back in charge of EL3
+ *
+ * A CPU which the OS starts with CPU_ON also comes here, from reset, once the
+ * boot CPU has set up MON. It goes to mon_secondary()
  */
 .section .text.mon_start, "ax"
 ENTRY(_start)
@@ -32,7 +35,11 @@ ENTRY(_start)
 	. = _start + MON_RECLAIM_OFFSET
 	b	mon_reclaim_el3
 
-1:	mov	x20, x0
+1:	ldr	x9, =mon_running
+	ldr	w9, [x9]
+	cbnz	w9, mon_secondary
+
+	mov	x20, x0
 	mov	x21, x1
 
 	/* Use this CPU's secure stack, which is also used for SMCs */
@@ -56,6 +63,21 @@ ENTRY(_start)
 	bl	mon_main
 4:	b	4b
 ENDPROC(_start)
+
+/*
+ * mon_secondary() - Start a CPU which the OS has asked for with CPU_ON
+ *
+ * The CPU comes here from reset, with the MMU and caches off
+ */
+mon_secondary:
+	msr	spsel, #1
+	bl	psci_get_cpu_id
+	bl	psci_get_cpu_stack_top
+	mov	sp, x0
+	bl	mon_cpu_setup
+	bl	psci_setup_vectors
+	bl	mon_secondary_main
+1:	b	1b
 
 /*
  * mon_cpu_setup() - Set up the parts of a CPU which only EL3 can

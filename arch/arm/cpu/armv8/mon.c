@@ -258,12 +258,6 @@ u32 __secure psci_version(void)
 	return ARM_PSCI_VER_0_2;
 }
 
-/**
- * mon_board_init() - Set up the board before U-Boot proper starts
- *
- * Boards can provide this to set up parts of the SoC which only the secure
- * monitor can
- */
 __weak void mon_board_init(void)
 {
 }
@@ -283,6 +277,7 @@ void __noreturn mon_main(void *params, const void *blob)
 	if (CONFIG_COUNTER_FREQUENCY)
 		sysreg_write(cntfrq_el0, CONFIG_COUNTER_FREQUENCY);
 	ret = gicv3_init_secure(blob);
+	mon_psci_init();
 	mon_board_init();
 
 	/*
