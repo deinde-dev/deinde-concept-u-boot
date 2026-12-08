@@ -19,9 +19,9 @@
 #include <log.h>
 #include <net.h>
 #include <net6.h>
+#include <phy.h>
 #include <net/udp.h>
 #include <net/sntp.h>
-#include <net/ncsi.h>
 
 static int netboot_common(enum proto_t, int, char * const []);
 
@@ -672,7 +672,7 @@ U_BOOT_CMD_NOOPTS(
 #if defined(CONFIG_CMD_NCSI)
 static int do_ncsi(struct getopt_state *gs)
 {
-	if (!phy_interface_is_ncsi() || !ncsi_active())
+	if (!phy_interface_is_ncsi())
 		return cmd_fail(0, "Device not configured for NC-SI\n");
 
 	if (net_loop(NCSI) < 0)
