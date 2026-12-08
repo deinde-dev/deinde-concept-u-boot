@@ -10,6 +10,7 @@
 #include <asm/eth.h>
 #include <asm/unaligned.h>
 #include <dm/test.h>
+#include <linux/stringify.h>
 #include <lwip/inet_chksum.h>
 #include <lwip/timeouts.h>
 #include <test/ut.h>
@@ -42,7 +43,24 @@ enum wol_test_kind {
 	WOL_FRAGMENT,
 	WOL_CANCEL,
 	WOL_TIMEOUT,
+	/* These two are tagged, so they run only with WOL_OPT_VLAN */
+	WOL_VLAN,
+	WOL_VLAN_OTHER,
 };
+
+enum wol_test_opts {
+	/* Hold a second lwIP user open across the command */
+	WOL_OPT_SHARED		= BIT(0),
+	/* Give the interface an IPv4 address */
+	WOL_OPT_ADDRESS		= BIT(1),
+	/* Listen on the second Ethernet device */
+	WOL_OPT_ALTERNATE	= BIT(2),
+	/* Join a VLAN and send tagged frames */
+	WOL_OPT_VLAN		= BIT(3),
+};
+
+/* The VLAN the interface joins; WOL_VLAN_OTHER tags one frame with the next */
+#define WOL_TEST_VLAN	5
 
 struct wol_test {
 	enum wol_test_kind kind;
@@ -146,6 +164,37 @@ static int wol_inject_packet(struct udevice *dev, enum wol_test_kind kind)
 	return 0;
 }
 
+/* A tagged frame carries the VLAN header between the two protocol fields */
+static int wol_inject_vlan(struct udevice *dev, enum wol_test_kind kind)
+{
+	struct eth_sandbox_priv *priv = dev_get_priv(dev);
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct ethernet_hdr *eth;
+	struct wol_hdr *wol;
+	u8 *tag;
+	int i;
+
+	if (priv->recv_packets >= PKTBUFSRX)
+		return -ENOSPC;
+	eth = (void *)priv->recv_packet_buffer[priv->recv_packets];
+	memset(eth, 0, PKTSIZE_ALIGN);
+	memset(eth->et_dest, 0xff, ARP_HLEN);
+	memcpy(eth->et_src, priv->fake_host_hwaddr, ARP_HLEN);
+	eth->et_protlen = htons(PROT_VLAN);
+	tag = (void *)(eth + 1);
+	put_unaligned_be16(kind == WOL_VLAN ? WOL_TEST_VLAN : WOL_TEST_VLAN + 1,
+			   tag);
+	put_unaligned_be16(PROT_WOL, tag + 2);
+	wol = (void *)(tag + VLAN_HLEN);
+	memset(wol->wol_sync, WOL_SYNC_BYTE, WOL_SYNC_COUNT);
+	for (i = 0; i < WOL_MAC_REPETITIONS; i++)
+		memcpy(wol->wol_dest + i * ARP_HLEN, pdata->enetaddr, ARP_HLEN);
+	priv->recv_packet_length[priv->recv_packets++] = ETHER_HDR_SIZE +
+		VLAN_HLEN + sizeof(*wol);
+
+	return 0;
+}
+
 static void wol_test_inject(void *arg)
 {
 	struct wol_test *test = arg;
@@ -153,6 +202,8 @@ static void wol_test_inject(void *arg)
 	test->injected = true;
 	if (test->kind == WOL_CANCEL)
 		console_in_puts("\x03");
+	else if (test->kind >= WOL_VLAN)
+		test->error = wol_inject_vlan(eth_get_dev(), test->kind);
 	else if (test->kind != WOL_TIMEOUT)
 		test->error = wol_inject_packet(eth_get_dev(), test->kind);
 	/* Invalid packets finish with a timeout without waiting a real second. */
@@ -160,18 +211,27 @@ static void wol_test_inject(void *arg)
 }
 
 static int wol_test_cases(struct unit_test_state *uts, struct wol_test *test,
-			  bool address)
+			  unsigned int opts)
 {
-	int last = address ? WOL_TIMEOUT : WOL_UDP_UNICAST;
+	int first = WOL_ETH;
+	int last = WOL_UDP_UNICAST;
 	int kind;
 
-	for (kind = WOL_ETH; kind <= last; kind++) {
+	if (opts & WOL_OPT_VLAN) {
+		first = WOL_VLAN;
+		last = WOL_VLAN_OTHER;
+	} else if (opts & WOL_OPT_ADDRESS) {
+		last = WOL_TIMEOUT;
+	}
+
+	for (kind = first; kind <= last; kind++) {
 		test->kind = kind;
 		test->injected = false;
 		test->error = 0;
 		ut_assertok(env_set("wolpassword", "keep"));
 		sys_timeout(1, wol_test_inject, test);
-		ut_asserteq(kind > WOL_UDP_UNICAST, run_command("wol 1", 0));
+		ut_asserteq(kind > WOL_UDP_UNICAST && kind != WOL_VLAN,
+			    run_command("wol 1", 0));
 		ut_assert(test->injected);
 		ut_assertok(test->error);
 		if (kind == WOL_CANCEL) {
@@ -195,18 +255,21 @@ static int wol_test_cases(struct unit_test_state *uts, struct wol_test *test,
 	return 0;
 }
 
-static int wol_test_run(struct unit_test_state *uts, bool shared, bool address,
-			bool alternate)
+static int wol_test_run(struct unit_test_state *uts, unsigned int opts)
 {
+	bool alternate = opts & WOL_OPT_ALTERNATE;
+	bool address = opts & WOL_OPT_ADDRESS;
 	const char * const names[] = {
 		"ethact", alternate ? "ipaddr6" : "ipaddr",
 		alternate ? "netmask6" : "netmask",
 		alternate ? "gatewayip6" : "gatewayip", "wolpassword",
+		"vlan", "nvlan",
 	};
 	const char * const values[] = {
 		alternate ? "eth@10004000" : "eth@10002000",
 		address ? "1.1.2.3" : NULL,
 		address ? "255.255.255.0" : NULL, NULL, NULL,
+		opts & WOL_OPT_VLAN ? __stringify(WOL_TEST_VLAN) : NULL, NULL,
 	};
 	struct net_lwip_ctx net = {};
 	struct wol_test test = {};
@@ -234,14 +297,14 @@ static int wol_test_run(struct unit_test_state *uts, bool shared, bool address,
 	ret = net_init();
 	if (ret)
 		goto restore;
-	if (shared) {
+	if (opts & WOL_OPT_SHARED) {
 		ret = net_lwip_start(&net, NET_LWIP_ADDR_ENV_STRICT);
 		if (ret)
 			goto restore;
 	}
-	ret = wol_test_cases(uts, &test, address);
+	ret = wol_test_cases(uts, &test, opts);
 	sys_untimeout(wol_test_inject, &test);
-	if (shared) {
+	if (opts & WOL_OPT_SHARED) {
 		if (!ret && !eth_is_active(net.dev))
 			ret = -ENODEV;
 		if (!ret) {
@@ -270,9 +333,9 @@ free_saved:
 
 static int dm_test_lwip_wol(struct unit_test_state *uts)
 {
-	ut_assertok(wol_test_run(uts, false, true, false));
+	ut_assertok(wol_test_run(uts, WOL_OPT_ADDRESS));
 	ut_asserteq(-ENODEV, net_lwip_poll());
-	ut_assertok(wol_test_run(uts, true, true, false));
+	ut_assertok(wol_test_run(uts, WOL_OPT_SHARED | WOL_OPT_ADDRESS));
 	ut_asserteq(-ENODEV, net_lwip_poll());
 
 	return 0;
@@ -282,7 +345,7 @@ DM_TEST(dm_test_lwip_wol, UTF_SCAN_FDT | UTF_CONSOLE);
 
 static int dm_test_lwip_wol_no_ip(struct unit_test_state *uts)
 {
-	ut_assertok(wol_test_run(uts, false, false, false));
+	ut_assertok(wol_test_run(uts, 0));
 	ut_asserteq(-ENODEV, net_lwip_poll());
 
 	return 0;
@@ -292,10 +355,23 @@ DM_TEST(dm_test_lwip_wol_no_ip, UTF_SCAN_FDT | UTF_CONSOLE);
 
 static int dm_test_lwip_wol_interface(struct unit_test_state *uts)
 {
-	ut_assertok(wol_test_run(uts, false, true, true));
+	ut_assertok(wol_test_run(uts, WOL_OPT_ADDRESS | WOL_OPT_ALTERNATE));
 	ut_asserteq(-ENODEV, net_lwip_poll());
 
 	return 0;
 }
 
 DM_TEST(dm_test_lwip_wol_interface, UTF_SCAN_FDT | UTF_CONSOLE);
+
+static int dm_test_lwip_wol_vlan(struct unit_test_state *uts)
+{
+	/* Without this the stack passes the tag up and no magic is found */
+	if (!IS_ENABLED(CONFIG_NET_LWIP_VLAN))
+		return -EAGAIN;
+
+	ut_assertok(wol_test_run(uts, WOL_OPT_ADDRESS | WOL_OPT_VLAN));
+	ut_asserteq(-ENODEV, net_lwip_poll());
+
+	return 0;
+}
+DM_TEST(dm_test_lwip_wol_vlan, UTF_SCAN_FDT | UTF_CONSOLE);
