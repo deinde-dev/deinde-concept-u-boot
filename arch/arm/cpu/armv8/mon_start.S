@@ -10,6 +10,10 @@
 #include <linux/linkage.h>
 #include <asm/mon.h>
 
+/* CPUECTLR_EL1 on the Cortex-A53, A57 and A72, with its SMPEN bit */
+#define CPUECTLR_EL1		S3_1_c15_c2_1
+#define CPUECTLR_SMPEN		(1 << 6)
+
 /*
  * _start() - Start MON
  *
@@ -36,6 +40,7 @@ ENTRY(_start)
 	bl	psci_get_cpu_id
 	bl	psci_get_cpu_stack_top
 	mov	sp, x0
+	bl	mon_cpu_setup
 
 	/* SPL only loads the parts of the image which have contents */
 	ldr	x0, =__bss_start
@@ -51,6 +56,20 @@ ENTRY(_start)
 	bl	mon_main
 4:	b	4b
 ENDPROC(_start)
+
+/*
+ * mon_cpu_setup() - Set up the parts of a CPU which only EL3 can
+ *
+ * Only x0 is changed
+ */
+mon_cpu_setup:
+#ifdef CONFIG_ARMV8_SET_SMPEN
+	mrs	x0, CPUECTLR_EL1
+	orr	x0, x0, #CPUECTLR_SMPEN
+	msr	CPUECTLR_EL1, x0
+	isb
+#endif
+	ret
 
 /*
  * mon_reclaim_el3() - Put MON back in charge of EL3
