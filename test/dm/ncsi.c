@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0+
 
+#include <command.h>
 #include <dm.h>
 #include <net.h>
 #include <time.h>
@@ -326,7 +327,22 @@ static int ncsi_run(struct unit_test_state *uts, struct phy_device *phy,
 }
 #endif
 
-static int ncsi_check(struct unit_test_state *uts)
+static int ncsi_setup(struct unit_test_state *uts, struct udevice **devp)
+{
+	ut_assertok(env_set("ethact", "eth@10002000"));
+	ut_assertok(env_set("ethrotate", "no"));
+	ut_assertok(env_set("netretry", "no"));
+	ut_assertok(env_set("ipaddr", "192.0.2.1"));
+	ut_assertok(uclass_get_device_by_seq(UCLASS_ETH, 0, devp));
+
+	return 0;
+}
+
+/* Present the first Ethernet device as an NC-SI port and call @run */
+static int ncsi_with_peer(struct unit_test_state *uts,
+			  int (*run)(struct unit_test_state *uts,
+				     struct phy_device *phy,
+				     struct ncsi_peer *peer))
 {
 	struct udevice *old = eth_get_dev(), *dev;
 	struct ncsi_peer peer = {};
@@ -335,11 +351,7 @@ static int ncsi_check(struct unit_test_state *uts)
 	phy_interface_t saved;
 	int ret;
 
-	ut_assertok(env_set("ethact", "eth@10002000"));
-	ut_assertok(env_set("ethrotate", "no"));
-	ut_assertok(env_set("netretry", "no"));
-	ut_assertok(env_set("ipaddr", "192.0.2.1"));
-	ut_assertok(uclass_get_device_by_seq(UCLASS_ETH, 0, &dev));
+	ut_assertok(ncsi_setup(uts, &dev));
 	phy = phy_device_create(NULL, 0, PHY_NCSI_ID, false);
 	ut_assertnonnull(phy);
 	pdata = dev_get_plat(dev);
@@ -347,7 +359,7 @@ static int ncsi_check(struct unit_test_state *uts)
 	pdata->phy_interface = PHY_INTERFACE_MODE_NCSI;
 	sandbox_eth_set_priv(0, &peer);
 	sandbox_eth_set_tx_handler(0, ncsi_test_tx);
-	ret = ncsi_run(uts, phy, &peer);
+	ret = run(uts, phy, &peer);
 	phy_shutdown(phy);
 	free(phy->priv);
 	free(phy);
@@ -359,6 +371,11 @@ static int ncsi_check(struct unit_test_state *uts)
 	return ret;
 }
 
+static int ncsi_check(struct unit_test_state *uts)
+{
+	return ncsi_with_peer(uts, ncsi_run);
+}
+
 static int dm_test_eth_ncsi(struct unit_test_state *uts)
 {
 	const char *const names[] = { "ethact", "ethrotate", "netretry", "ipaddr" };
@@ -367,3 +384,65 @@ static int dm_test_eth_ncsi(struct unit_test_state *uts)
 }
 
 DM_TEST(dm_test_eth_ncsi, UTF_SCAN_FDT);
+
+#if IS_ENABLED(CONFIG_CMD_NCSI)
+/* Check the command on a port which is not using NC-SI */
+static int ncsi_cmd_check(struct unit_test_state *uts)
+{
+	struct udevice *dev;
+
+	ut_assertok(ncsi_setup(uts, &dev));
+
+	ut_asserteq(CMD_RET_FAILURE, run_command("ncsi", 0));
+	ut_assert_nextline("Device not configured for NC-SI");
+	ut_assert_console_end();
+
+	return 0;
+}
+
+static int dm_test_ncsi_cmd_base(struct unit_test_state *uts)
+{
+	const char *const names[] = { "ethact", "ethrotate", "netretry", "ipaddr" };
+
+	return lwip_test_with_env(uts, names, ARRAY_SIZE(names), ncsi_cmd_check);
+}
+DM_TEST(dm_test_ncsi_cmd_base, UTF_SCAN_FDT | UTF_CONSOLE);
+
+static int ncsi_cmd_active_run(struct unit_test_state *uts,
+			       struct phy_device *phy, struct ncsi_peer *peer)
+{
+	ut_assertok(phy_startup(phy));
+	ut_assertok(run_command("ncsi", 0));
+	ut_assert_nextline("NCSI: probing channels");
+	ut_assert_nextline("NCSI: configuring channel 0");
+	ut_assert_nextline("NCSI: configuration done!");
+	ut_assert_console_end();
+	ut_assert(ncsi_active());
+	ut_assert(peer->enabled);
+
+	if (IS_ENABLED(CONFIG_NET_LWIP)) {
+		u8 id = peer->last_id;
+
+		/* A second run finds the channel up and sends nothing */
+		ut_assertok(run_command("ncsi", 0));
+		ut_asserteq(id, peer->last_id);
+		ut_assert_console_end();
+	}
+
+	return 0;
+}
+
+static int ncsi_cmd_active_check(struct unit_test_state *uts)
+{
+	return ncsi_with_peer(uts, ncsi_cmd_active_run);
+}
+
+static int dm_test_ncsi_cmd_active(struct unit_test_state *uts)
+{
+	const char *const names[] = { "ethact", "ethrotate", "netretry", "ipaddr" };
+
+	return lwip_test_with_env(uts, names, ARRAY_SIZE(names),
+				  ncsi_cmd_active_check);
+}
+DM_TEST(dm_test_ncsi_cmd_active, UTF_SCAN_FDT | UTF_CONSOLE);
+#endif /* CONFIG_CMD_NCSI */
