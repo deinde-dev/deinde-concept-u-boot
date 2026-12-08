@@ -638,27 +638,25 @@ config ROCKCHIP_USB_UART
 	  some form of closed-case debugging. With this option supported
 	  SoCs will enable this routing as a debug measure.
 
-config SPL_ROCKCHIP_BACK_TO_BROM
-	bool "SPL returns to boot ROM"
-	default y if ROCKCHIP_RK3036
-	select ROCKCHIP_BROM_HELPER
-	select SPL_BOOTROM_SUPPORT
-	depends on SPL
+config ROCKCHIP_BACK_TO_BROM
+	bool "Return to the boot ROM"
+	phases spl tpl
+	select BOOTROM_SUPPORT
 	help
 	  Rockchip SoCs have the ability to load a second loader binary
-	  after the SPL phase. If enabled, SPL will return to the boot ROM,
-	  which will then load and execute the U-Boot binary.
+	  after an xPL phase. If enabled, the phase returns to the boot ROM,
+	  which then loads and executes the next binary: SPL after TPL, or
+	  U-Boot after SPL.
 
-config TPL_ROCKCHIP_BACK_TO_BROM
-	bool "TPL returns to boot ROM"
+config ROCKCHIP_BACK_TO_BROM
+	phases spl
+	default y if ROCKCHIP_RK3036
+	select PPL_ROCKCHIP_BROM_HELPER
+
+config ROCKCHIP_BACK_TO_BROM
+	phases tpl
 	default y if !VPL
-	select ROCKCHIP_BROM_HELPER if !ROCKCHIP_RK3066
-	select TPL_BOOTROM_SUPPORT
-	depends on TPL
-	help
-	  Rockchip SoCs have the ability to load a second loader binary
-	  after the TPL phase. If enabled, TPL will return to the boot ROM,
-	  which will then load and execute a SPL binary.
+	select PPL_ROCKCHIP_BROM_HELPER if !ROCKCHIP_RK3066
 
 config ROCKCHIP_COMMON_BOARD
 	bool "Rockchip common board file"
@@ -722,9 +720,10 @@ config ROCKCHIP_SPL_RESERVE_IRAM
 config ROCKCHIP_BROM_HELPER
 	bool
 
-config SPL_ROCKCHIP_EARLYRETURN_TO_BROM
-	bool "SPL requires early-return (for RK3188-style BROM) to BROM"
-	depends on SPL && ENABLE_ARM_SOC_BOOT0_HOOK
+config ROCKCHIP_EARLYRETURN_TO_BROM
+	bool "Requires early-return (for RK3188-style BROM) to BROM"
+	phases spl tpl
+	depends on ENABLE_ARM_SOC_BOOT0_HOOK
 	help
 	  Some Rockchip BROM variants (e.g. on the RK3188) load the
 	  first stage in segments and enter multiple times. E.g. on
@@ -733,7 +732,7 @@ config SPL_ROCKCHIP_EARLYRETURN_TO_BROM
 	  remainder of the first stage is loaded, but the BROM
 	  re-enters at the same address/to the same code as previously.
 
-	  This enables support code in the BOOT0 hook for the SPL stage
+	  This enables support code in the BOOT0 hook for the phase
 	  to allow multiple entries.
 
 config ROCKCHIP_DISABLE_FORCE_JTAG
@@ -759,20 +758,6 @@ config ROCKCHIP_DISABLE_FORCE_JTAG
 	  purposes.
 
 	  If unsure, say Y.
-
-config TPL_ROCKCHIP_EARLYRETURN_TO_BROM
-	bool "TPL requires early-return (for RK3188-style BROM) to BROM"
-	depends on TPL && ENABLE_ARM_SOC_BOOT0_HOOK
-	help
-	  Some Rockchip BROM variants (e.g. on the RK3188) load the
-	  first stage in segments and enter multiple times. E.g. on
-	  the RK3188, the first 1KB of the first stage are loaded
-	  first and entered; after returning to the BROM, the
-	  remainder of the first stage is loaded, but the BROM
-	  re-enters at the same address/to the same code as previously.
-
-	  This enables support code in the BOOT0 hook for the TPL stage
-	  to allow multiple entries.
 
 config MMC
 	phases spl
