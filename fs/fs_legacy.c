@@ -632,6 +632,11 @@ static struct fstype_info *fs_lookup_null_dev_info(const char *ifname,
 	return NULL;
 }
 
+bool fs_no_device(const char *ifname)
+{
+	return fs_lookup_null_dev_info(ifname, FS_TYPE_ANY);
+}
+
 int fs_set_blk_dev(const char *ifname, const char *dev_part_str, int fstype)
 {
 	struct fstype_info *info;

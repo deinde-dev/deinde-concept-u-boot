@@ -11,6 +11,7 @@
 #include <alist.h>
 #include <blk.h>
 #include <command.h>
+#include <ctype.h>
 #include <dm.h>
 #include <env.h>
 #include <file.h>
@@ -24,6 +25,39 @@
 #include <sort.h>
 #include <vfs.h>
 #include <dm/uclass.h>
+
+/**
+ * is_legacy_form() - Check whether a command is given an interface and device
+ *
+ * The legacy forms of the filesystem commands start with an interface and a
+ * device, such as 'mmc 0:1', or with a filesystem which has no device and
+ * whatever it takes in place of one, such as 'sandbox -' or '9p rootfs'. A
+ * VFS path can look like a device only if the argument before it is the
+ * name of an interface.
+ *
+ * @argc: Number of arguments, including the command name
+ * @argv: Arguments
+ * Return: true if the arguments start with an interface and a device
+ */
+static bool is_legacy_form(int argc, char *const argv[])
+{
+	const char *dev;
+
+	if (argc < 3 || *argv[1] == '-' || strchr(argv[1], '/'))
+		return false;
+
+	dev = argv[2];
+	if (fs_no_device(argv[1]) || !strcmp(dev, "-"))
+		return true;
+	if (blk_get_uclass_id(argv[1]) == UCLASS_INVALID || !isxdigit(*dev))
+		return false;
+
+	/* a device number in hex, perhaps followed by a partition */
+	while (isxdigit(*dev))
+		dev++;
+
+	return !*dev || *dev == ':';
+}
 
 static int mount_handler(bool all, const char *type, int argc,
 			 char *const argv[])
@@ -503,15 +537,25 @@ int do_vfs_ls(struct getopt_state *gs)
 	return CMD_RET_SUCCESS;
 }
 
+static int do_ls_cmd(struct getopt_state *gs)
+{
+	if (is_legacy_form(gs->argc, gs->argv))
+		return do_ls(gs->argc, gs->argv, FS_TYPE_ANY);
+
+	return do_vfs_ls(gs);
+}
+
 U_BOOT_CMD_GETOPT_COMPLETE(
-	ls,	CONFIG_SYS_MAXARGS,	1,	do_vfs_ls,
+	ls,	CONFIG_SYS_MAXARGS,	1,	do_ls_cmd,
 	"list files in a directory (default cwd)",
 	"[-lR] [<path>...]\n"
 	"    - List the files in each 'path' in the VFS, or show a file\n"
 	"      Directories end in '/' and symbolic links in '@'\n"
 	"      -l  Show each file on a line, with its type, size and the\n"
 	"          target of a link\n"
-	"      -R  List the directories within each directory, and so on",
+	"      -R  List the directories within each directory, and so on\n"
+	"ls <interface> <dev[:part]> [directory]\n"
+	"    - Legacy: list files on a block device",
 	vfs_cmd_complete
 );
 
@@ -1326,7 +1370,9 @@ static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
 	struct fs_dirent dent;
 	int ret;
 
-	if (argc < 2)
+	if (is_legacy_form(argc, argv))
+		return do_size(argc, argv, FS_TYPE_ANY);
+	if (argc != 2)
 		return CMD_RET_USAGE;
 
 	ret = vfs_stat(argv[1], &dent);
@@ -1341,11 +1387,13 @@ static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD_COMPLETE(
-	size,	2,	0,	do_vfs_size,
+	size,	4,	0,	do_vfs_size,
 	"determine a file's size",
 	"<path>\n"
 	"    - Find file at 'path' in the VFS, determine its size,\n"
-	"      and store in the 'filesize' variable.",
+	"      and store in the 'filesize' variable.\n"
+	"size <interface> <dev[:part]> <filename>\n"
+	"    - Legacy: find the size of a file on a block device",
 	vfs_cmd_complete
 );
 
@@ -1425,6 +1473,15 @@ U_BOOT_CMD_NOOPTS(
 	"List supported filesystem types", ""
 );
 
+U_BOOT_CMD(
+	fstype, 4, 1, do_fs_type,
+	"Look up a filesystem type",
+	"<interface> <dev>:<part>\n"
+	"- print filesystem type\n"
+	"fstype <interface> <dev>:<part> <varname>\n"
+	"- set environment variable to filesystem type\n"
+);
+
 U_BOOT_CMD_COMPLETE(
 	load,	7,	0,	do_load_vfs,
 	"load binary file from a filesystem",
@@ -1449,7 +1506,9 @@ static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
 	void *buf;
 	int ret;
 
-	if (argc < 4)
+	if (is_legacy_form(argc, argv))
+		return do_save(argc, argv, FS_TYPE_ANY);
+	if (argc < 4 || argc > 5)
 		return CMD_RET_USAGE;
 
 	addr = hextoul(argv[1], NULL);
@@ -1479,11 +1538,13 @@ static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD_COMPLETE(
-	save,	5,	0,	do_vfs_save,
+	save,	7,	0,	do_vfs_save,
 	"save memory to a file",
 	"<addr> <path> <bytes> [pos]\n"
 	"    - Save 'bytes' from address 'addr' to 'path' in the VFS.\n"
 	"      'pos' gives the file byte position to start writing to.\n"
-	"      If 'pos' is 0 or omitted, the file is written from the start.",
+	"      If 'pos' is 0 or omitted, the file is written from the start.\n"
+	"save <interface> <dev[:part]> <addr> <filename> <bytes> [pos]\n"
+	"    - Legacy: save to a block device",
 	vfs_cmd_complete
 );
