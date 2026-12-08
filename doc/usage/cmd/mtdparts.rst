@@ -158,3 +158,4 @@ See also
 * :doc:`nboot<nboot>` for booting an image from a partition defined here
 * :doc:`ubi<ubi>` for attaching the volume layer to a partition defined
   here
+* :doc:`erase<erase>` for erasing a NOR partition defined here

@@ -289,3 +289,5 @@ See also
   dfu_alt_info names
 * :doc:`flinfo<flinfo>` for parallel NOR flash addressed directly, rather
   than through the MTD layer
+* :doc:`erase<erase>` for erasing parallel NOR flash by address or by
+  sector

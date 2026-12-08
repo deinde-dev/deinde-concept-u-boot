@@ -79,7 +79,7 @@ if a bank number is given which the board does not have.
 See also
 --------
 
-* *erase* for erasing the sectors this command lists
+* :doc:`erase<erase>` for erasing the sectors this command lists
 * *protect* for changing the protection it reports
 * :doc:`cp<cp>` for programming flash at the addresses shown here
 * :doc:`md<md>` for reading the contents of a sector

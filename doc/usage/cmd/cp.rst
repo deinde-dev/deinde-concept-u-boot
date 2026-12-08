@@ -100,3 +100,5 @@ See also
 * :doc:`fdt<fdt>` for working on a device tree, which is often copied to
   writable memory first
 * :doc:`flinfo<flinfo>` for the flash banks and sectors a copy can reach
+* :doc:`erase<erase>` for erasing a flash sector, which a copy to it needs
+  first
