@@ -199,6 +199,8 @@ See also
   along with the enumeration of the bus it sits on
 * :doc:`virtio<virtio>` for the same set of sub-commands on a virtio
   block-device
+* :doc:`ufs<ufs>` for starting a Universal Flash Storage controller, whose
+  logical units appear as SCSI devices here
 * :doc:`lsblk<lsblk>` for listing every block device the board has
 * :doc:`blkcache<blkcache>` for the cache which sits in front of the reads
   these sub-commands do

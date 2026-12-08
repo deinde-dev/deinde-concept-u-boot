@@ -6,12 +6,17 @@
  *
  */
 #include <command.h>
+#include <getopt.h>
 #include <ufs.h>
 #include <vsprintf.h>
 #include <linux/string.h>
 
-static int do_ufs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+#define INIT_ERR	"Cannot initialise UFS device %d (err=%dE)\n"
+
+static int do_ufs(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int dev, ret;
 
 	if (argc >= 2) {
@@ -20,7 +25,8 @@ static int do_ufs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 				dev = dectoul(argv[2], NULL);
 				ret = ufs_probe_dev(dev);
 				if (ret)
-					return CMD_RET_FAILURE;
+					return cmd_fail(ret, INIT_ERR,
+							dev, ret);
 			} else {
 				ufs_probe();
 			}
@@ -32,7 +38,8 @@ static int do_ufs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_USAGE;
 }
 
-U_BOOT_CMD(ufs, 3, 1, do_ufs,
-	   "UFS sub-system",
-	   "init [dev] - init UFS subsystem\n"
+U_BOOT_CMD_NOOPTS(
+	ufs, 3, 1, do_ufs,
+	"UFS sub-system",
+	"init [dev] - init UFS subsystem"
 );

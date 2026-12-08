@@ -183,6 +183,7 @@ obj-$(CONFIG_TPM_V2) += tpm.o
 ifeq ($(CONFIG_CMD_UBI)$(CONFIG_NAND_SANDBOX),yy)
 obj-y += ubi.o
 endif
+obj-$(CONFIG_UFS_SANDBOX) += ufs.o
 obj-$(CONFIG_DM_USB) += usb.o
 obj-$(CONFIG_CMD_WOL) += wol.o
 ifeq ($(CONFIG_NET_LWIP)$(CONFIG_CMD_WOL),yy)
