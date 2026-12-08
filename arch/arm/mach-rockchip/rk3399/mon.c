@@ -5,10 +5,10 @@
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  *
  * mon_board_init() and the registers it uses are based on secure_sgrf_init()
- * in plat/rockchip/rk3399/drivers/secure/ of TF-A. Starting the CPUs is based
- * on cpus_power_domain_on() in plat/rockchip/rk3399/drivers/pmu/ and on
- * cci_enable_snoop_dvm_reqs() in drivers/arm/cci/ of TF-A. TF-A is under the
- * BSD-3-Clause licence:
+ * in plat/rockchip/rk3399/drivers/secure/ of TF-A. Starting and stopping the
+ * CPUs is based on cpus_power_domain_on() and cpus_power_domain_off() in
+ * plat/rockchip/rk3399/drivers/pmu/ and on cci_enable_snoop_dvm_reqs() in
+ * drivers/arm/cci/ of TF-A. TF-A is under the BSD-3-Clause licence:
  *
  * Copyright (c) 2016-2019, ARM Limited and Contributors. All rights reserved.
  */
@@ -56,6 +56,13 @@
 #define PMU_CORE_PM_CON(cpu)	(0xc0 + (cpu) * 4)
 
 /*
+ * Bits in PMU_CORE_PM_CON: power off when the CPU waits for an interrupt,
+ * and power it on again
+ */
+#define CORE_PM_EN		BIT(0)
+#define CORE_PM_SFT_WAKEUP_EN	BIT(3)
+
+/*
  * Bits in PMU_CORE_PWR_ST which show that a CPU is waiting for an event or an
  * interrupt, for the little cluster (CPUs 0-3) and the big one (4 and 5)
  */
@@ -77,6 +84,18 @@
 
 /* Number of times to check the PMU before giving up */
 #define PMU_LOOPS		100000
+
+/*
+ * How each CPU is powered off: either its power domain is switched off
+ * directly, or it is powered off by the PMU when it waits for an interrupt.
+ * CPU_ON must use the same method to power it on again
+ */
+enum cpu_pwr_mode {
+	CPU_PWR_DOMAIN,
+	CPU_PWR_WFI,
+};
+
+static u8 cpu_pwr_mode[CONFIG_MON_CPUS];
 
 static bool pd_is_on(void __iomem *pmu, int cpu)
 {
@@ -182,16 +201,33 @@ static void cpus_init(void)
 int mon_board_cpu_on(int cpu)
 {
 	void __iomem *pmu = (void __iomem *)RK3399_PMU_BASE;
+	int i;
 
-	writel(0, pmu + PMU_CORE_PM_CON(cpu));
-	if (pd_is_on(pmu, cpu)) {
-		int ret = pd_set(pmu, cpu, false);
+	if (cpu_pwr_mode[cpu] == CPU_PWR_DOMAIN) {
+		writel(0, pmu + PMU_CORE_PM_CON(cpu));
+		if (pd_is_on(pmu, cpu)) {
+			int ret = pd_set(pmu, cpu, false);
 
-		if (ret)
-			return ret;
+			if (ret)
+				return ret;
+		}
+
+		return pd_set(pmu, cpu, true);
 	}
 
-	return pd_set(pmu, cpu, true);
+	/*
+	 * The PMU powers the CPU off once it waits for an interrupt at the
+	 * end of CPU_OFF. MON marks the CPU as off just before that, so wait
+	 * for the power to go before asking the PMU to bring it back
+	 */
+	for (i = 0; i < PMU_LOOPS && pd_is_on(pmu, cpu); i++)
+		;
+	if (pd_is_on(pmu, cpu))
+		return -EBUSY;
+	writel(CORE_PM_SFT_WAKEUP_EN, pmu + PMU_CORE_PM_CON(cpu));
+	dsb();
+
+	return 0;
 }
 
 void mon_board_cpu_up(int cpu)
@@ -200,6 +236,17 @@ void mon_board_cpu_up(int cpu)
 
 	writel(0, pmu + PMU_CORE_PM_CON(cpu));
 	cci_enable(cpu);
+}
+
+int mon_board_cpu_off(int cpu)
+{
+	void __iomem *pmu = (void __iomem *)RK3399_PMU_BASE;
+
+	cpu_pwr_mode[cpu] = CPU_PWR_WFI;
+	writel(CORE_PM_EN, pmu + PMU_CORE_PM_CON(cpu));
+	dsb();
+
+	return 0;
 }
 
 /*
