@@ -11,6 +11,7 @@
 #include <console.h>
 #include <errno.h>
 #include <g_dnl.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <part.h>
 #include <usb.h>
@@ -143,8 +144,7 @@ cleanup:
 	return ret;
 }
 
-static int do_usb_mass_storage(struct cmd_tbl *cmdtp, int flag,
-			       int argc, char *const argv[])
+static int do_usb_mass_storage(struct getopt_state *gs)
 {
 	const char *usb_controller;
 	const char *devtype;
@@ -154,16 +154,16 @@ static int do_usb_mass_storage(struct cmd_tbl *cmdtp, int flag,
 	int rc;
 	int cable_ready_timeout __maybe_unused;
 
-	if (argc < 3)
+	if (gs->argc < 3)
 		return CMD_RET_USAGE;
 
-	usb_controller = argv[1];
-	if (argc >= 4) {
-		devtype = argv[2];
-		devnum  = argv[3];
+	usb_controller = gs->argv[1];
+	if (gs->argc >= 4) {
+		devtype = gs->argv[2];
+		devnum  = gs->argv[3];
 	} else {
 		devtype = "mmc";
-		devnum  = argv[2];
+		devnum  = gs->argv[2];
 	}
 
 	rc = ums_init(devtype, devnum);
@@ -263,7 +263,7 @@ cleanup_ums_init:
 	return rc;
 }
 
-U_BOOT_CMD(ums, 4, 1, do_usb_mass_storage,
+U_BOOT_CMD_NOOPTS(ums, 4, 1, do_usb_mass_storage,
 	"Use the UMS [USB Mass Storage]",
 	"<USB_controller> [<devtype>] <dev[:part]>  e.g. ums 0 mmc 0\n"
 	"    devtype defaults to mmc"

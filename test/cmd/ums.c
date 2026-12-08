@@ -220,6 +220,10 @@ static int cmd_test_ums_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("ums 0", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command takes no options, so one is refused up front */
+	ut_asserteq(1, run_command("ums -x 0 mmc 0", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_ums_usage, UTF_CONSOLE);

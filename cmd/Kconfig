@@ -2115,6 +2115,7 @@ config CMD_ROCKUSB
 config CMD_USB_MASS_STORAGE
 	bool "UMS usb mass storage"
 	depends on BLK && USB_GADGET_DOWNLOAD
+	select GETOPT
 	select USB_FUNCTION_MASS_STORAGE
 	help
 	  Enables the command "ums" and the USB mass storage support to the
