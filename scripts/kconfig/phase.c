@@ -516,7 +516,24 @@ static struct menu *phase_clone_choice(struct menu *org, int phase,
 	return menu;
 }
 
-/* Copy a menu or 'if' block for a phase, if it holds any phased entries */
+/* Check whether any option in a list of entries, or below it, has a prompt */
+static bool phase_has_prompt(const struct menu *list)
+{
+	const struct menu *menu;
+
+	for (menu = list; menu; menu = menu->next) {
+		if ((menu->sym && menu->prompt) || phase_has_prompt(menu->list))
+			return true;
+	}
+
+	return false;
+}
+
+/*
+ * Copy a menu or 'if' block for a phase, if it holds any phased entries. The
+ * copy of a menu has no prompt if none of the options in it has one, so that
+ * it is not shown as an empty menu
+ */
 static struct menu *phase_clone_menu(struct menu *org, int phase)
 {
 	struct menu *menu;
@@ -529,7 +546,7 @@ static struct menu *phase_clone_menu(struct menu *org, int phase)
 		free(menu);
 		return NULL;
 	}
-	if (org->prompt) {
+	if (org->prompt && phase_has_prompt(menu->list)) {
 		phase_cur = org;
 		menu->prompt = phase_copy_prop(org->prompt, NULL, menu, phase);
 	}
@@ -779,6 +796,7 @@ static void phase_drop_props(struct symbol *sym)
  * This is called once the Kconfig files are parsed, before the menu tree is
  * finalised. For each phase other than the primary one it adds a menu at the
  * end of the main menu, holding that phase's version of each phased entry.
+ * The menu has no prompt if none of the options in it has one.
  */
 void u_boot_expand_phases(void)
 {
@@ -812,12 +830,14 @@ void u_boot_expand_phases(void)
 		if (sym && phase_sym_defined(sym))
 			menu->dep = expr_alloc_symbol(sym);
 
-		text = xmalloc(strlen(xpl_phases[i].name) + 20);
-		sprintf(text, "%s phase options", xpl_phases[i].name);
-		prop = prop_alloc(P_MENU, NULL);
-		prop->text = text;
-		prop->menu = menu;
-		menu->prompt = prop;
+		if (phase_has_prompt(menu->list)) {
+			text = xmalloc(strlen(xpl_phases[i].name) + 20);
+			sprintf(text, "%s phase options", xpl_phases[i].name);
+			prop = prop_alloc(P_MENU, NULL);
+			prop->text = text;
+			prop->menu = menu;
+			menu->prompt = prop;
+		}
 		mirror[i] = menu;
 	}
 

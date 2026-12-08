@@ -338,7 +338,9 @@ Some rules apply to such an entry:
 - The symbols for each phase appear in a menu of their own, such as 'SPL phase
   options', which depends on the phase being enabled. It mirrors the main
   menu, so a menu or ``if`` block around the entry applies to each phase in
-  the same way, e.g. ``if SERIAL`` becomes ``if SPL_SERIAL``
+  the same way, e.g. ``if SERIAL`` becomes ``if SPL_SERIAL``. A copy of a
+  menu has no prompt if none of the options in it has one, so that it is not
+  shown as an empty menu
 - A ``choice`` can have a ``phases`` line, which gives each phase listed a
   choice of its own, holding that phase's version of each option in it. The
   ``default`` and ``depends on`` of the choice use the symbols for the phase.
