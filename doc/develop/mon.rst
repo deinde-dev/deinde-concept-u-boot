@@ -80,15 +80,72 @@ returns ``NOT_SUPPORTED``.
    * - ``PSCI_VERSION``
      - MON
      - Returns 0.2
+   * - ``CPU_ON``
+     - MON, with the SoC
+     - Implemented for the RK3399, see `Starting other CPUs`_
+   * - ``CPU_OFF``
+     - MON, with the SoC
+     - Implemented for the RK3399
+   * - ``AFFINITY_INFO``
+     - MON
+     - Only affinity level 0, i.e. a single CPU
+   * - ``MIGRATE_INFO_TYPE``
+     - MON
+     - Returns 2, since there is no trusted OS
    * - ``SYSTEM_RESET``
      - SoC
      - Implemented for the RK3399
-   * - ``CPU_ON``, ``CPU_OFF``, ``CPU_SUSPEND``, ``SYSTEM_OFF``
+   * - ``CPU_SUSPEND``
      - SoC
      - Not implemented yet
+   * - ``SYSTEM_OFF``
+     - SoC
+     - Not implemented, since the OS normally powers off the board through
+       its driver for the PMIC
 
 An SoC implements a call by defining the function which ``psci.S`` looks for,
-such as ``psci_system_reset()``, marked ``__secure``.
+such as ``psci_system_reset()``, marked ``__secure``. For ``CPU_ON`` and
+``CPU_OFF``, MON keeps track of each CPU and the SoC provides functions which
+control the power, described below.
+
+Starting other CPUs
+-------------------
+
+Only the boot CPU runs MON when SPL starts it. The OS starts the others with
+``CPU_ON``, giving the address at which each should start:
+
+#. MON records the address and the context value which the OS passes, marks
+   the CPU as pending and calls ``mon_board_cpu_on()``
+#. The SoC powers on the CPU, which starts at ``CONFIG_MON_TEXT_BASE`` at EL3,
+   as the boot CPU did. The SoC must arrange this, for example by setting the
+   address at which its CPUs start, which the RK3399 does in
+   ``mon_board_init()``
+#. MON finds that it has already been set up and calls
+   ``mon_secondary_main()``, rather than starting U-Boot proper again
+#. This sets up the CPU: it sets the timer frequency, wakes the CPU's
+   redistributor in the GICv3, calls ``mon_board_cpu_up()`` and marks the CPU
+   as on
+#. MON starts the OS at EL2 at the address it gave, with the context value in
+   ``x0``
+
+``CPU_OFF`` works the other way round. MON stops the CPU's use of the GICv3,
+calls ``mon_board_cpu_off()`` so that the SoC removes the power once the CPU
+waits for an interrupt, cleans the level-1 data cache, takes the CPU out of
+coherency and waits.
+
+MON runs with the data cache off, so each CPU sees the state of the others as
+soon as it changes. MON has no lock, so it relies on the OS to start and stop
+one CPU at a time, as Linux does.
+
+Each CPU has its own stack, selected by its number, which MON works out from
+its affinity values in ``MPIDR_EL1``. With several clusters, set
+``CONFIG_MON_CPUS_PER_CLUSTER`` so that the CPUs of each cluster have their own
+numbers.
+
+On the Cortex-A53 and Cortex-A72, the SMPEN bit in ``CPUECTLR_EL1`` must be
+set before a CPU uses its caches, else it does not take part in coherency. By
+default only EL3 can set it, so MON sets it on each CPU, including the boot
+CPU, when ``CONFIG_ARMV8_SET_SMPEN`` is enabled.
 
 Running U-Boot proper at EL3
 ----------------------------
@@ -176,6 +233,11 @@ Configuration
      - Maximum size of MON, including its stacks
    * - ``CONFIG_MON_CPUS``
      - Number of CPUs which MON supports
+   * - ``CONFIG_MON_CPUS_PER_CLUSTER``
+     - Number of CPUs in each cluster, used to number the CPUs
+   * - ``CONFIG_ARMV8_SET_SMPEN``
+     - Set the SMPEN bit on each CPU, for coherency. This is not specific to
+       MON
    * - ``CONFIG_COUNTER_FREQUENCY``
      - Frequency of the generic timer. This is not specific to MON
    * - ``CONFIG_MON_GICD_BASE``, ``CONFIG_MON_GICR_BASE``
@@ -226,10 +288,24 @@ command line::
     => smc 0x84000000
     Res:  0x2 0x0 0x0 0x0
 
-When Linux boots it reports the same version, and that it started at EL2::
+When Linux boots it reports the same version, that it has started the
+other CPUs and that they started at EL2::
 
     psci: PSCIv0.2 detected in firmware.
+    smp: Brought up 1 node, 6 CPUs
     CPU: All CPU(s) started at EL2
+
+``CPU_OFF`` and ``CPU_ON`` can be tried by taking a CPU offline and bringing it
+back::
+
+    # echo 0 > /sys/devices/system/cpu/cpu5/online
+    # echo 1 > /sys/devices/system/cpu/cpu5/online
+
+The state of a CPU can be read from the U-Boot command line with
+``AFFINITY_INFO``, which returns 0 for on and 1 for off::
+
+    => smc 0xc4000004 0x101 0
+    Res:  0x1 0x0 0x0 0x0
 
 A reset through PSCI can be tried with ``smc 0x84000009``.
 
@@ -239,10 +315,15 @@ Supporting a new SoC
 #. Select ``CONFIG_SUPPORT_MON`` from the SoC's Kconfig option
 #. Provide defaults for ``CONFIG_MON_TEXT_BASE`` and ``CONFIG_MON_CPUS``,
    along with the addresses of the GICv3 for ``CONFIG_MON_BARE``, and make
-   sure that ``CONFIG_COUNTER_FREQUENCY`` is set
+   sure that ``CONFIG_COUNTER_FREQUENCY`` is set. With several clusters, set
+   ``CONFIG_MON_CPUS_PER_CLUSTER``. Enable ``CONFIG_ARMV8_SET_SMPEN`` if
+   the CPUs need it
 #. Provide ``mon_board_init()`` if the SoC has security settings which stop
    the non-secure side from using parts of it
-#. Provide the PSCI calls which the SoC supports, such as
+#. Provide ``mon_board_cpu_on()`` and ``mon_board_cpu_off()``, and
+   ``mon_board_cpu_up()`` if needed, to support ``CPU_ON`` and ``CPU_OFF``.
+   The CPUs must start at ``CONFIG_MON_TEXT_BASE`` when they are powered on
+#. Provide the other PSCI calls which the SoC supports, such as
    ``psci_system_reset()``
 #. Arrange for the image to hold MON where BL31 would be, when ``CONFIG_MON``
    is enabled
@@ -254,9 +335,11 @@ Limitations
 -----------
 
 - Only the RK3399 is supported
-- Only the boot CPU runs. ``CPU_ON`` is not implemented, so the OS cannot start
-  the others
-- Powering off and suspending are not implemented
+- Suspending a CPU or the system and powering off the system are not
+  implemented
+- ``CPU_ON`` and ``CPU_OFF`` act on single CPUs: a cluster is not powered off
+  when all its CPUs are, nor its PLL slowed
+- There are no errata workarounds for the CPUs
 - Only a GICv3 is set up
 - MON has no console, so it cannot report a problem
 - There is no support for a trusted OS (BL32) such as OP-TEE
@@ -324,15 +407,18 @@ Source code
      - Entry point
    * - ``arch/arm/cpu/armv8/mon.c``
      - Set-up of the timer and the interrupt controller
+   * - ``arch/arm/cpu/armv8/mon_psci.c``
+     - Starting and stopping CPUs
    * - ``arch/arm/cpu/armv8/psci.S``
      - Exception vectors and PSCI dispatch, shared with U-Boot proper
    * - ``arch/arm/cpu/armv8/transition.S``
      - Switch to a lower exception level, shared with U-Boot proper
    * - ``arch/arm/include/asm/mon.h``
-     - Entry point which U-Boot proper uses to hand EL3 back to MON
+     - Entry point which U-Boot proper uses to hand EL3 back to MON, and
+       functions which the SoC provides
    * - ``arch/arm/cpu/armv8/u-boot-mon.lds``
      - Linker script
    * - ``arch/arm/mach-rockchip/rk3399/mon.c``
-     - RK3399 security settings and reset
+     - RK3399 security settings, power control of the CPUs and reset
    * - ``common/spl/Kconfig.mon``
      - Options

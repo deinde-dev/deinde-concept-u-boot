@@ -9,6 +9,21 @@ config MON_CPUS
 	  MON sets aside a stack for each CPU, for use while it handles a
 	  request from that CPU
 
+config MON_CPUS_PER_CLUSTER
+	int "Number of CPUs in each cluster"
+	default 4 if ROCKCHIP_RK3399
+	default 0
+	help
+	  MON numbers the CPUs from their affinity values in MPIDR_EL1, so
+	  that each one has its own stack. With several clusters, a CPU's
+	  number is its cluster (Aff1) times this value, plus its number in
+	  the cluster (Aff0). Use 0 for a system with a single cluster.
+
+	  Where the clusters differ in size, give the size of the largest, as
+	  long as the CPUs still fit within MON_CPUS. For example the RK3399
+	  has four CPUs in its first cluster and two in its second, which
+	  become CPUs 4 and 5.
+
 choice
 	prompt "How MON finds the devices it sets up"
 	default MON_FDT

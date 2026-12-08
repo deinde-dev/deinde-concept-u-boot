@@ -10,6 +10,10 @@
 #include <linux/linkage.h>
 #include <asm/mon.h>
 
+/* CPUECTLR_EL1 on the Cortex-A53, A57 and A72, with its SMPEN bit */
+#define CPUECTLR_EL1		S3_1_c15_c2_1
+#define CPUECTLR_SMPEN		(1 << 6)
+
 /*
  * _start() - Start MON
  *
@@ -21,6 +25,9 @@
  *
  * The second instruction is the entry point which U-Boot proper uses to put
  * MON back in charge of EL3
+ *
+ * A CPU which the OS starts with CPU_ON also comes here, from reset, once the
+ * boot CPU has set up MON. It goes to mon_secondary()
  */
 .section .text.mon_start, "ax"
 ENTRY(_start)
@@ -28,7 +35,11 @@ ENTRY(_start)
 	. = _start + MON_RECLAIM_OFFSET
 	b	mon_reclaim_el3
 
-1:	mov	x20, x0
+1:	ldr	x9, =mon_running
+	ldr	w9, [x9]
+	cbnz	w9, mon_secondary
+
+	mov	x20, x0
 	mov	x21, x1
 
 	/* Use this CPU's secure stack, which is also used for SMCs */
@@ -36,6 +47,7 @@ ENTRY(_start)
 	bl	psci_get_cpu_id
 	bl	psci_get_cpu_stack_top
 	mov	sp, x0
+	bl	mon_cpu_setup
 
 	/* SPL only loads the parts of the image which have contents */
 	ldr	x0, =__bss_start
@@ -51,6 +63,61 @@ ENTRY(_start)
 	bl	mon_main
 4:	b	4b
 ENDPROC(_start)
+
+/*
+ * mon_secondary() - Start a CPU which the OS has asked for with CPU_ON
+ *
+ * The CPU comes here from reset, with the MMU and caches off
+ */
+mon_secondary:
+	msr	spsel, #1
+	bl	psci_get_cpu_id
+	bl	psci_get_cpu_stack_top
+	mov	sp, x0
+	bl	mon_cpu_setup
+	bl	psci_setup_vectors
+	bl	mon_secondary_main
+1:	b	1b
+
+/*
+ * mon_cpu_setup() - Set up the parts of a CPU which only EL3 can
+ *
+ * Only x0 is changed
+ */
+mon_cpu_setup:
+#ifdef CONFIG_ARMV8_SET_SMPEN
+	mrs	x0, CPUECTLR_EL1
+	orr	x0, x0, #CPUECTLR_SMPEN
+	msr	CPUECTLR_EL1, x0
+	isb
+#endif
+	ret
+
+/*
+ * mon_cpu_power_down() - Leave coherency and wait for the power to go off
+ *
+ * MON runs with the data cache off, so nothing more is allocated in it. Clean
+ * out what the OS left in the level-1 cache, then leave coherency, so that
+ * the SoC can remove the power once the CPU waits for an interrupt
+ */
+ENTRY(mon_cpu_power_down)
+	mov	x0, #0			/* level 1 */
+	mov	x1, #0			/* clean and invalidate */
+	mov	x16, #0			/* no FEAT_CCIDX */
+	dsb	sy
+	bl	__asm_dcache_level
+	dsb	sy
+	isb
+#ifdef CONFIG_ARMV8_SET_SMPEN
+	mrs	x0, CPUECTLR_EL1
+	bic	x0, x0, #CPUECTLR_SMPEN
+	msr	CPUECTLR_EL1, x0
+	isb
+#endif
+	dsb	sy
+1:	wfi
+	b	1b
+ENDPROC(mon_cpu_power_down)
 
 /*
  * mon_reclaim_el3() - Put MON back in charge of EL3

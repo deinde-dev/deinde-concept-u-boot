@@ -14,6 +14,7 @@
 #include <asm/gic.h>
 #include <asm/gic-v3.h>
 #include <asm/io.h>
+#include <asm/mon.h>
 #include <asm/psci.h>
 #include <asm/secure.h>
 #include <asm/system.h>
@@ -157,43 +158,37 @@ static int gicv3_find(const void *blob, ulong *gicdp, ulong *gicrp)
 	return 0;
 }
 
-/**
- * gicv3_init_secure() - Hand the interrupt controller to the non-secure side
- *
- * This puts all interrupts in Group 1 non-secure and lets the lower exception
- * levels use the GIC's system registers. It is based on gic_init_secure() and
- * gic_init_secure_percpu() in arch/arm/lib/gic_64.S
- *
- * @blob: Devicetree to find the interrupt controller in, if MON uses one
- * Return: 0 if OK, -ve FDT_ERR_... value if it cannot be found
+/*
+ * Address of the redistributors, which each CPU uses to find its own. The
+ * devicetree may be gone by the time the OS starts another CPU, so keep it
  */
-static int gicv3_init_secure(const void *blob)
+static ulong gicr_base;
+
+/**
+ * gicv3_find_redist() - Find this CPU's redistributor
+ *
+ * Return: address of the redistributor
+ */
+static void __iomem *gicv3_find_redist(void)
 {
 	ulong mpidr = sysreg_read(mpidr_el1);
 	u32 aff = (mpidr & MPIDR_AFF_LOW_MASK) |
 		  ((mpidr >> MPIDR_AFF3_SHIFT & MPIDR_AFF3_MASK) << 24);
-	void __iomem *gicd, *gicr, *sgi;
-	ulong gicd_base, gicr_base;
-	int i, lines, ret;
+	void __iomem *gicr = (void __iomem *)gicr_base;
 
-	ret = gicv3_find(blob, &gicd_base, &gicr_base);
-	if (ret)
-		return ret;
-	gicd = (void __iomem *)gicd_base;
-	gicr = (void __iomem *)gicr_base;
-
-	writel(GICD_CTLR_ENABLE_G0 | GICD_CTLR_ENABLE_G1NS |
-	       GICD_CTLR_ENABLE_G1S | GICD_CTLR_ARE_S | GICD_CTLR_ARE_NS,
-	       gicd + GICD_CTLR);
-	lines = readl(gicd + GICD_TYPER) & GICD_TYPER_ITLINES_MASK;
-	for (i = 1; i <= lines; i++) {
-		writel(~0, gicd + GICD_IGROUPRn + i * 4);
-		writel(0, gicd + GICD_IGROUPMODRn + i * 4);
-	}
-
-	/* Find this CPU's redistributor and wake it */
 	while (readq(gicr + GICR_TYPER) >> GICR_TYPER_AFF_SHIFT != aff)
 		gicr += GICR_SIZE;
+
+	return gicr;
+}
+
+void mon_gic_init_cpu(void)
+{
+	void __iomem *gicr = gicv3_find_redist();
+	void __iomem *sgi;
+	ulong scr;
+
+	/* Wake the redistributor */
 	clrbits_le32(gicr + GICR_WAKER, GICR_WAKER_PROCESSORSLEEP);
 	while (readl(gicr + GICR_WAKER) & GICR_WAKER_CHILDRENASLEEP)
 		;
@@ -208,8 +203,65 @@ static int gicv3_init_secure(const void *blob)
 	isb();
 	sysreg_write(ICC_IGRPEN1_EL3, ICC_IGRPEN1_G1NS | ICC_IGRPEN1_G1S);
 	sysreg_write(ICC_CTLR_EL3, 0);
+
+	/*
+	 * ICC_SRE_EL2 is only accessible in the non-secure state, as TF-A's
+	 * gicv3_cpuif_enable() notes. The boot CPU has SCR_EL3.NS set by
+	 * SPL, but a CPU which has just come out of reset does not
+	 */
+	scr = sysreg_read(scr_el3);
+	sysreg_write(scr_el3, scr | SCR_EL3_NS_EN);
+	isb();
 	sysreg_write(ICC_SRE_EL2, sysreg_read(ICC_SRE_EL2) | ICC_SRE_ALL);
 	isb();
+	sysreg_write(scr_el3, scr);
+	isb();
+}
+
+void mon_gic_cpu_off(void)
+{
+	void __iomem *gicr = gicv3_find_redist();
+
+	/* Stop the CPU interface from signalling interrupts */
+	sysreg_write(ICC_IGRPEN1_EL3, 0);
+	isb();
+
+	/* Put the redistributor to sleep */
+	setbits_le32(gicr + GICR_WAKER, GICR_WAKER_PROCESSORSLEEP);
+	while (!(readl(gicr + GICR_WAKER) & GICR_WAKER_CHILDRENASLEEP))
+		;
+}
+
+/**
+ * gicv3_init_secure() - Hand the interrupt controller to the non-secure side
+ *
+ * This puts all interrupts in Group 1 non-secure and lets the lower exception
+ * levels use the GIC's system registers. It is based on gic_init_secure() and
+ * gic_init_secure_percpu() in arch/arm/lib/gic_64.S
+ *
+ * @blob: Devicetree to find the interrupt controller in, if MON uses one
+ * Return: 0 if OK, -ve FDT_ERR_... value if it cannot be found
+ */
+static int gicv3_init_secure(const void *blob)
+{
+	void __iomem *gicd;
+	ulong gicd_base;
+	int i, lines, ret;
+
+	ret = gicv3_find(blob, &gicd_base, &gicr_base);
+	if (ret)
+		return ret;
+	gicd = (void __iomem *)gicd_base;
+
+	writel(GICD_CTLR_ENABLE_G0 | GICD_CTLR_ENABLE_G1NS |
+	       GICD_CTLR_ENABLE_G1S | GICD_CTLR_ARE_S | GICD_CTLR_ARE_NS,
+	       gicd + GICD_CTLR);
+	lines = readl(gicd + GICD_TYPER) & GICD_TYPER_ITLINES_MASK;
+	for (i = 1; i <= lines; i++) {
+		writel(~0, gicd + GICD_IGROUPRn + i * 4);
+		writel(0, gicd + GICD_IGROUPMODRn + i * 4);
+	}
+	mon_gic_init_cpu();
 
 	return 0;
 }
@@ -220,12 +272,6 @@ u32 __secure psci_version(void)
 	return ARM_PSCI_VER_0_2;
 }
 
-/**
- * mon_board_init() - Set up the board before U-Boot proper starts
- *
- * Boards can provide this to set up parts of the SoC which only the secure
- * monitor can
- */
 __weak void mon_board_init(void)
 {
 }
@@ -245,6 +291,7 @@ void __noreturn mon_main(void *params, const void *blob)
 	if (CONFIG_COUNTER_FREQUENCY)
 		sysreg_write(cntfrq_el0, CONFIG_COUNTER_FREQUENCY);
 	ret = gicv3_init_secure(blob);
+	mon_psci_init();
 	mon_board_init();
 
 	/*
