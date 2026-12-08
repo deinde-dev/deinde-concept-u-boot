@@ -11,6 +11,7 @@
 
 #include <command.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <linux/printk.h>
 
 #include <linux/compat.h>
@@ -386,6 +387,7 @@ static int do_onenand_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	size_t len;
 	int ret = 0;
 	size_t retlen = 0;
+	u8 *buf;
 
 	if (argc < 3)
 		return CMD_RET_USAGE;
@@ -394,13 +396,15 @@ static int do_onenand_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	if ((s != NULL) && (!strcmp(s, ".oob")))
 		oob = 1;
 
-	addr = (ulong)hextoul(argv[1], NULL);
+	addr = hextoul(argv[1], NULL);
 
 	printf("\nOneNAND read: ");
 	if (arg_off_size_onenand(argc - 2, argv + 2, &ofs, &len) != 0)
 		return 1;
 
-	ret = onenand_block_read(ofs, len, &retlen, (u8 *)addr, oob);
+	buf = map_sysmem(addr, len);
+	ret = onenand_block_read(ofs, len, &retlen, buf, oob);
+	unmap_sysmem(buf);
 
 	printf(" %zu bytes read: %s\n", retlen, ret ? "ERROR" : "OK");
 
@@ -414,6 +418,7 @@ static int do_onenand_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	size_t len;
 	int ret = 0, withoob = 0;
 	size_t retlen = 0;
+	u8 *buf;
 
 	if (argc < 3)
 		return CMD_RET_USAGE;
@@ -421,13 +426,15 @@ static int do_onenand_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (strncmp(argv[0] + 6, "yaffs", 5) == 0)
 		withoob = 1;
 
-	addr = (ulong)hextoul(argv[1], NULL);
+	addr = hextoul(argv[1], NULL);
 
 	printf("\nOneNAND write: ");
 	if (arg_off_size_onenand(argc - 2, argv + 2, &ofs, &len) != 0)
 		return 1;
 
-	ret = onenand_block_write(ofs, len, &retlen, (u8 *)addr, withoob);
+	buf = map_sysmem(addr, len);
+	ret = onenand_block_write(ofs, len, &retlen, buf, withoob);
+	unmap_sysmem(buf);
 
 	printf(" %zu bytes written: %s\n", retlen, ret ? "ERROR" : "OK");
 
