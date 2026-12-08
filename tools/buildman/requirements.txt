@@ -1,2 +1,2 @@
 # buildman is maintained as the standalone buildman package
-buildman==0.6.0
+buildman==0.7.0
