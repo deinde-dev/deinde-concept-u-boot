@@ -10,6 +10,13 @@
 #include <asm/psci.h>
 #include <asm/secure.h>
 
+/* MON has its own option, since it has no ARMV8_PSCI options */
+#ifdef CONFIG_MON_BUILD
+#define PSCI_CPUS_PER_CLUSTER	CONFIG_MON_CPUS_PER_CLUSTER
+#elif defined(CONFIG_ARMV8_PSCI_CPUS_PER_CLUSTER)
+#define PSCI_CPUS_PER_CLUSTER	CONFIG_ARMV8_PSCI_CPUS_PER_CLUSTER
+#endif
+
 /* Default PSCI function, return -1, Not Implemented */
 #define PSCI_DEFAULT(__fn) \
 	WEAK(__fn); \
@@ -209,10 +216,10 @@ handle_smc64:
  * the SMC function identifier, so X0 should be saved by caller function.
  */
 WEAK(psci_get_cpu_id)
-#ifdef CONFIG_ARMV8_PSCI_CPUS_PER_CLUSTER
+#ifdef PSCI_CPUS_PER_CLUSTER
 	mrs	x9, MPIDR_EL1
 	ubfx	x9, x9, #8, #8
-	ldr	x10, =CONFIG_ARMV8_PSCI_CPUS_PER_CLUSTER
+	ldr	x10, =PSCI_CPUS_PER_CLUSTER
 	mul	x9, x10, x9
 #else
 	mov	x9, xzr
