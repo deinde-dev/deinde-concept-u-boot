@@ -314,20 +314,6 @@ endif # USB_GADGET
 
 if SPL_USB_GADGET
 
-choice
-	bool "DFU device selection in SPL"
-	depends on SPL_DFU
-
-config SPL_DFU_RAM
-	bool "RAM device"
-	depends on SPL_DFU && SPL_RAM_SUPPORT
-	help
-	  select RAM/DDR memory device for loading binary images
-	  (u-boot/kernel) to the selected device partition using
-	  DFU and execute the u-boot/kernel from RAM.
-
-endchoice
-
 config SPL_USB_SDP_SUPPORT
 	bool "Support SDP (Serial Download Protocol) in SPL"
 	depends on SPL_SERIAL
