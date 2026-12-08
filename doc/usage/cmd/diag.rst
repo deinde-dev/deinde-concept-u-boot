@@ -37,44 +37,40 @@ the test's name followed by PASSED or FAILED.
 Only a test which the board marks POST_MANUAL is listed or described, and only
 one which is marked POST_RAM as well can be run. A test which belongs to the
 boot sequence alone is therefore invisible here, since running it from the
-command line would be too late to be useful. Boards which select no test of
-either kind, sandbox among them, show an empty listing.
+command line would be too late to be useful. A board which selects no test of
+either kind shows an empty listing.
 
 Example
 -------
 
-Sandbox has the command but selects no test, so the listing is empty and any
-name is unknown::
+Sandbox selects the I2C test, which scans every I2C bus and passes as soon as
+a chip answers::
 
     => diag
     Available hardware tests:
+      i2c             - I2C test
     Use 'diag [<test1> [<test2> ...]]' to get more info.
     Use 'diag run [<test1> [<test2> ...]]' to run tests.
+    => diag i2c
+    i2c - I2C test
+      This test verifies the I2C operation.
+    => diag run i2c
+    POST i2c PASSED
+
+A name which is not in the list is reported, whether it is being described or
+run::
+
     => diag memory
     memory - no such test
     => diag run memory
     memory - unable to execute the test
 
-A board whose CFG_POST selects the RTC and parallel-flash tests, both of which
-can be run from the command line, lists them, describes them and runs them::
-
-    => diag
-    Available hardware tests:
-      rtc             - RTC test
-      flash           - Parallel NOR flash test
-    Use 'diag [<test1> [<test2> ...]]' to get more info.
-    Use 'diag run [<test1> [<test2> ...]]' to run tests.
-    => diag rtc
-    rtc - RTC test
-      This test verifies the RTC operation.
-    => diag run rtc
-    POST rtc PASSED
-
 Configuration
 -------------
 
 The command is only available if CONFIG_CMD_DIAG=y, which needs
-CONFIG_POST=y.
+CONFIG_POST=y. The tests themselves come from the CFG_POST mask in the
+board's configuration header; sandbox sets it to CFG_SYS_POST_I2C.
 
 Return value
 ------------
@@ -86,5 +82,7 @@ make the command fail, and neither does a test which fails.
 See also
 --------
 
+* :doc:`i2c<i2c>` for scanning and using the I2C buses which the I2C self test
+  checks
 * :doc:`mtest<mtest>` for a memory test which needs no POST support
 * :doc:`tpmtest<tpmtest>` for self tests of a TPM device
