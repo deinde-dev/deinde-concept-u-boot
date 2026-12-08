@@ -44,6 +44,15 @@ enum wol_test_kind {
 	WOL_TIMEOUT,
 };
 
+enum wol_test_opts {
+	/* Hold a second lwIP user open across the command */
+	WOL_OPT_SHARED		= BIT(0),
+	/* Give the interface an IPv4 address */
+	WOL_OPT_ADDRESS		= BIT(1),
+	/* Listen on the second Ethernet device */
+	WOL_OPT_ALTERNATE	= BIT(2),
+};
+
 struct wol_test {
 	enum wol_test_kind kind;
 	bool injected;
@@ -160,9 +169,9 @@ static void wol_test_inject(void *arg)
 }
 
 static int wol_test_cases(struct unit_test_state *uts, struct wol_test *test,
-			  bool address)
+			  unsigned int opts)
 {
-	int last = address ? WOL_TIMEOUT : WOL_UDP_UNICAST;
+	int last = opts & WOL_OPT_ADDRESS ? WOL_TIMEOUT : WOL_UDP_UNICAST;
 	int kind;
 
 	for (kind = WOL_ETH; kind <= last; kind++) {
@@ -195,9 +204,10 @@ static int wol_test_cases(struct unit_test_state *uts, struct wol_test *test,
 	return 0;
 }
 
-static int wol_test_run(struct unit_test_state *uts, bool shared, bool address,
-			bool alternate)
+static int wol_test_run(struct unit_test_state *uts, unsigned int opts)
 {
+	bool alternate = opts & WOL_OPT_ALTERNATE;
+	bool address = opts & WOL_OPT_ADDRESS;
 	const char * const names[] = {
 		"ethact", alternate ? "ipaddr6" : "ipaddr",
 		alternate ? "netmask6" : "netmask",
@@ -234,14 +244,14 @@ static int wol_test_run(struct unit_test_state *uts, bool shared, bool address,
 	ret = net_init();
 	if (ret)
 		goto restore;
-	if (shared) {
+	if (opts & WOL_OPT_SHARED) {
 		ret = net_lwip_start(&net, NET_LWIP_ADDR_ENV_STRICT);
 		if (ret)
 			goto restore;
 	}
-	ret = wol_test_cases(uts, &test, address);
+	ret = wol_test_cases(uts, &test, opts);
 	sys_untimeout(wol_test_inject, &test);
-	if (shared) {
+	if (opts & WOL_OPT_SHARED) {
 		if (!ret && !eth_is_active(net.dev))
 			ret = -ENODEV;
 		if (!ret) {
@@ -270,9 +280,9 @@ free_saved:
 
 static int dm_test_lwip_wol(struct unit_test_state *uts)
 {
-	ut_assertok(wol_test_run(uts, false, true, false));
+	ut_assertok(wol_test_run(uts, WOL_OPT_ADDRESS));
 	ut_asserteq(-ENODEV, net_lwip_poll());
-	ut_assertok(wol_test_run(uts, true, true, false));
+	ut_assertok(wol_test_run(uts, WOL_OPT_SHARED | WOL_OPT_ADDRESS));
 	ut_asserteq(-ENODEV, net_lwip_poll());
 
 	return 0;
@@ -282,7 +292,7 @@ DM_TEST(dm_test_lwip_wol, UTF_SCAN_FDT | UTF_CONSOLE);
 
 static int dm_test_lwip_wol_no_ip(struct unit_test_state *uts)
 {
-	ut_assertok(wol_test_run(uts, false, false, false));
+	ut_assertok(wol_test_run(uts, 0));
 	ut_asserteq(-ENODEV, net_lwip_poll());
 
 	return 0;
@@ -292,7 +302,7 @@ DM_TEST(dm_test_lwip_wol_no_ip, UTF_SCAN_FDT | UTF_CONSOLE);
 
 static int dm_test_lwip_wol_interface(struct unit_test_state *uts)
 {
-	ut_assertok(wol_test_run(uts, false, true, true));
+	ut_assertok(wol_test_run(uts, WOL_OPT_ADDRESS | WOL_OPT_ALTERNATE));
 	ut_asserteq(-ENODEV, net_lwip_poll());
 
 	return 0;
