@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0+
 
 #include <command.h>
+#include <getopt.h>
 #include <net.h>
 #include <net/ncsi.h>
 
-static int do_ncsi(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_ncsi(struct getopt_state *gs)
 {
 	struct net_lwip_ctx ctx = {};
 	int ret;
@@ -25,4 +25,4 @@ static int do_ncsi(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret;
 }
 
-U_BOOT_CMD(ncsi, 1, 1, do_ncsi, "configure the NC-SI interface", "");
+U_BOOT_CMD_NOOPTS(ncsi, 1, 1, do_ncsi, "configure the NC-SI interface", "");
