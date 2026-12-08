@@ -1264,7 +1264,7 @@ config RAM_SUPPORT
 
 config RAM_SUPPORT
 	phases spl
-	select PPL_SPL_HAS_LOAD_FIT_ADDRESS if SPL_LOAD_FIT
+	select PPL_SPL_HAS_LOAD_FIT_ADDRESS if LOAD_FIT
 
 config RAM_DEVICE
 	bool "Support booting from preloaded image in RAM"
