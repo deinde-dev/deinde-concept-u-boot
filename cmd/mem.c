@@ -356,12 +356,12 @@ static int do_mem_cp(struct getopt_state *gs)
 
 #ifdef CONFIG_MTD_NOR_FLASH
 	/* check if we are copying to Flash */
-	if (addr2info((ulong)dst)) {
+	if (addr2info(dest)) {
 		int rc;
 
 		puts ("Copy to Flash... ");
 
-		rc = flash_write((char *)src, (ulong)dst, count * size);
+		rc = flash_write((char *)src, dest, count * size);
 		if (rc != 0) {
 			flash_perror(rc);
 			unmap_sysmem(src);
