@@ -405,6 +405,9 @@ static int initr_nand(void)
 /* go init the NAND */
 static int initr_onenand(void)
 {
+	if (gd_ulib())
+		return 0;
+
 	puts("NAND:  ");
 	onenand_init();
 	return 0;
