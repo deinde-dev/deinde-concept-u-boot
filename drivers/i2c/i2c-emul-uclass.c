@@ -54,7 +54,7 @@ int i2c_emul_find(struct udevice *dev, struct udevice **emulp)
 		ret = device_get_by_ofplat_idx(plat->emul_idx, &emul);
 	}
 	if (ret) {
-		log_err("No emulators for device '%s'\n", dev->name);
+		log_debug("No emulators for device '%s'\n", dev->name);
 		return ret;
 	}
 	uc_plat = dev_get_uclass_plat(emul);
