@@ -142,3 +142,5 @@ See also
   md then shows
 * :doc:`eeprom<eeprom>` for reading an I2C EEPROM into memory, which md then
   shows
+* :doc:`flinfo<flinfo>` for the addresses of the NOR flash sectors md can
+  show

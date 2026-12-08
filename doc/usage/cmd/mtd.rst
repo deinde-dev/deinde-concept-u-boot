@@ -287,3 +287,9 @@ See also
   command can address, handling wear levelling and bad blocks itself
 * :doc:`dfu<dfu>` for letting a USB host write the partitions which
   dfu_alt_info names
+* :doc:`flinfo<flinfo>` for parallel NOR flash addressed directly, rather
+  than through the MTD layer
+* :doc:`erase<erase>` for erasing parallel NOR flash by address or by
+  sector
+* :doc:`protect<protect>` for keeping parallel NOR flash sectors from being
+  written

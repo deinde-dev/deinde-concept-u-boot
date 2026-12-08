@@ -8,6 +8,7 @@
  * FLASH support
  */
 #include <command.h>
+#include <getopt.h>
 #include <log.h>
 #include <vsprintf.h>
 #include <linux/string.h>
@@ -26,6 +27,10 @@ int find_dev_and_part(const char *id, struct mtd_device **dev,
 #ifdef CONFIG_MTD_NOR_FLASH
 #include <flash.h>
 #include <mtd/cfi_flash.h>
+
+/* too long for the line it is reported from */
+#define ERR_REVERSE \
+	"Error: cannot span across banks when they are mapped in reverse order\n"
 
 /*
  * The user interface starts numbering for Flash banks with 1
@@ -125,7 +130,7 @@ int flash_sect_roundb(ulong *addr)
 	}
 	if (!found) {
 		/* error, address not in flash */
-		printf("Error: end address (0x%08lx) not in flash!\n", *addr);
+		cmd_err("Error: end address (0x%08lx) not in flash!\n", *addr);
 		return 1;
 	}
 
@@ -240,13 +245,13 @@ flash_fill_sect_ranges(ulong addr_first, ulong addr_last,
 				if (addr_last > b_end) {
 					s_last[bank] = s_end;
 				} else {
-					puts("Error: end address not on sector boundary\n");
+					cmd_err("Error: end address not on sector boundary\n");
 					rcode = 1;
 					break;
 				}
 			}
 			if (s_last[bank] < s_first[bank]) {
-				puts("Error: end sector precedes start sector\n");
+				cmd_err("Error: end sector precedes start sector\n");
 				rcode = 1;
 				break;
 			}
@@ -254,12 +259,11 @@ flash_fill_sect_ranges(ulong addr_first, ulong addr_last,
 			addr_first = (sect == s_end) ? b_end + 1 : info->start[sect + 1];
 			(*s_count) += s_last[bank] - s_first[bank] + 1;
 		} else if (addr_first >= info->start[0] && addr_first < b_end) {
-			puts("Error: start address not on sector boundary\n");
+			cmd_err("Error: start address not on sector boundary\n");
 			rcode = 1;
 			break;
 		} else if (s_last[bank] >= 0) {
-			puts("Error: cannot span across banks when they are"
-			     " mapped in reverse order\n");
+			cmd_err(ERR_REVERSE);
 			rcode = 1;
 			break;
 		}
@@ -269,10 +273,11 @@ flash_fill_sect_ranges(ulong addr_first, ulong addr_last,
 }
 #endif /* CONFIG_MTD_NOR_FLASH */
 
-static int do_flinfo(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_flinfo(struct getopt_state *gs)
 {
 #ifdef CONFIG_MTD_NOR_FLASH
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	ulong bank;
 #endif
 
@@ -287,21 +292,20 @@ static int do_flinfo(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	bank = hextoul(argv[1], NULL);
-	if (bank < 1 || bank > CFI_FLASH_BANKS) {
-		printf("Only FLASH Banks # 1 ... # %d supported\n",
-		       CFI_FLASH_BANKS);
-		return 1;
-	}
+	if (bank < 1 || bank > CFI_FLASH_BANKS)
+		return cmd_fail(0, "Only FLASH Banks # 1 ... # %d supported\n",
+				CFI_FLASH_BANKS);
 	printf("\nBank # %ld: ", bank);
 	flash_print_info(&flash_info[bank - 1]);
 #endif /* CONFIG_MTD_NOR_FLASH */
 	return 0;
 }
 
-static int do_flerase(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_flerase(struct getopt_state *gs)
 {
 #ifdef CONFIG_MTD_NOR_FLASH
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	flash_info_t *info = NULL;
 	ulong bank, addr_first, addr_last;
 	int n, sect_first = 0, sect_last = 0;
@@ -326,10 +330,8 @@ static int do_flerase(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	n = abbrev_spec(argv[1], &info, &sect_first, &sect_last);
 	if (n) {
-		if (n < 0) {
-			puts("Bad sector specification\n");
-			return 1;
-		}
+		if (n < 0)
+			return cmd_fail(0, "Bad sector specification\n");
 		printf("Erase Flash Sectors %d-%d in Bank # %zu ",
 		       sect_first, sect_last, (info - flash_info) + 1);
 		rcode = flash_erase(info, sect_first, sect_last);
@@ -355,8 +357,7 @@ static int do_flerase(struct cmd_tbl *cmdtp, int flag, int argc,
 				return rcode;
 			}
 
-			printf("cannot erase, not a NOR device\n");
-			return 1;
+			return cmd_fail(0, "cannot erase, not a NOR device\n");
 		}
 	}
 #endif
@@ -366,21 +367,18 @@ static int do_flerase(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	if (strcmp(argv[1], "bank") == 0) {
 		bank = hextoul(argv[2], NULL);
-		if (bank < 1 || bank > CFI_FLASH_BANKS) {
-			printf("Only FLASH Banks # 1 ... # %d supported\n",
-			       CFI_FLASH_BANKS);
-			return 1;
-		}
+		if (bank < 1 || bank > CFI_FLASH_BANKS)
+			return cmd_fail(0,
+					"Only FLASH Banks # 1 ... # %d supported\n",
+					CFI_FLASH_BANKS);
 		printf("Erase Flash Bank # %ld ", bank);
 		info = &flash_info[bank - 1];
 		rcode = flash_erase(info, 0, info->sector_count - 1);
 		return rcode;
 	}
 
-	if (addr_spec(argv[1], argv[2], &addr_first, &addr_last) < 0) {
-		printf("Bad address format\n");
-		return 1;
-	}
+	if (addr_spec(argv[1], argv[2], &addr_first, &addr_last) < 0)
+		return cmd_fail(0, "Bad address format\n");
 
 	if (addr_first >= addr_last)
 		return CMD_RET_USAGE;
@@ -423,18 +421,19 @@ int flash_sect_erase(ulong addr_first, ulong addr_last)
 		if (rcode == 0)
 			printf("Erased %d sectors\n", erased);
 	} else if (rcode == 0) {
-		puts("Error: start and/or end address not on sector boundary\n");
+		cmd_err("Error: start and/or end address not on sector boundary\n");
 		rcode = 1;
 	}
 	return rcode;
 }
 #endif /* CONFIG_MTD_NOR_FLASH */
 
-static int do_protect(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_protect(struct getopt_state *gs)
 {
+	int argc = gs->argc;
 	int rcode = 0;
 #ifdef CONFIG_MTD_NOR_FLASH
+	char *const *argv = gs->argv;
 	flash_info_t *info = NULL;
 	ulong bank;
 	int i, n, sect_first = 0, sect_last = 0;
@@ -489,10 +488,8 @@ static int do_protect(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 	n = abbrev_spec(argv[2], &info, &sect_first, &sect_last);
 	if (n) {
-		if (n < 0) {
-			puts("Bad sector specification\n");
-			return 1;
-		}
+		if (n < 0)
+			return cmd_fail(0, "Bad sector specification\n");
 		printf("%sProtect Flash Sectors %d-%d in Bank # %zu\n",
 		       p ? "" : "Un-", sect_first, sect_last,
 		       (info - flash_info) + 1);
@@ -535,9 +532,8 @@ static int do_protect(struct cmd_tbl *cmdtp, int flag, int argc,
 				return rcode;
 			}
 
-			printf("cannot %sprotect, not a NOR device\n",
-			       p ? "" : "un");
-			return 1;
+			return cmd_fail(0, "cannot %sprotect, not a NOR device\n",
+					p ? "" : "un");
 		}
 	}
 #endif
@@ -547,19 +543,16 @@ static int do_protect(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	if (strcmp(argv[2], "bank") == 0) {
 		bank = hextoul(argv[3], NULL);
-		if (bank < 1 || bank > CFI_FLASH_BANKS) {
-			printf("Only FLASH Banks # 1 ... # %d supported\n",
-			       CFI_FLASH_BANKS);
-			return 1;
-		}
+		if (bank < 1 || bank > CFI_FLASH_BANKS)
+			return cmd_fail(0,
+					"Only FLASH Banks # 1 ... # %d supported\n",
+					CFI_FLASH_BANKS);
 		printf("%sProtect Flash Bank # %ld\n",
 		       p ? "" : "Un-", bank);
 		info = &flash_info[bank - 1];
 
-		if (info->flash_id == FLASH_UNKNOWN) {
-			puts("missing or unknown FLASH type\n");
-			return 1;
-		}
+		if (info->flash_id == FLASH_UNKNOWN)
+			return cmd_fail(0, "missing or unknown FLASH type\n");
 		for (i = 0; i < info->sector_count; ++i) {
 #if defined(CONFIG_SYS_FLASH_PROTECTION)
 			if (flash_real_protect(info, i, p))
@@ -578,10 +571,8 @@ static int do_protect(struct cmd_tbl *cmdtp, int flag, int argc,
 		return rcode;
 	}
 
-	if (addr_spec(argv[2], argv[3], &addr_first, &addr_last) < 0) {
-		printf("Bad address format\n");
-		return 1;
-	}
+	if (addr_spec(argv[2], argv[3], &addr_first, &addr_last) < 0)
+		return cmd_fail(0, "Bad address format\n");
 
 	if (addr_first >= addr_last)
 		return CMD_RET_USAGE;
@@ -634,7 +625,7 @@ int flash_sect_protect(int p, ulong addr_first, ulong addr_last)
 		printf("%sProtected %d sectors\n",
 		       p ? "" : "Un-", protected);
 	} else if (rcode == 0) {
-		puts("Error: start and/or end address not on sector boundary\n");
+		cmd_err("Error: start and/or end address not on sector boundary\n");
 		rcode = 1;
 	}
 	return rcode;
@@ -652,14 +643,14 @@ int flash_sect_protect(int p, ulong addr_first, ulong addr_last)
 # define TMP_PROT_OFF	/* empty */
 #endif
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	flinfo,    2,    1,    do_flinfo,
 	"print FLASH memory information",
 	"\n    - print information for all FLASH memory banks\n"
 	"flinfo N\n    - print information for FLASH memory bank # N"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	erase,   3,   0,  do_flerase,
 	"erase FLASH memory",
 	"start end\n"
@@ -672,7 +663,7 @@ U_BOOT_CMD(
 	"erase all\n    - erase all FLASH banks"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	protect,  4,  0,   do_protect,
 	"enable or disable FLASH write protection",
 	"on  start end\n"

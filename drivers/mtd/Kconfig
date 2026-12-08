@@ -235,6 +235,22 @@ config STM32_FLASH
 	  This is the driver of embedded flash for some STMicroelectronics
 	  STM32 MCU.
 
+config NOR_FLASH_SANDBOX
+	bool "Emulated parallel NOR flash for sandbox"
+	depends on SANDBOX && !FLASH_CFI_DRIVER
+	select MTD_NOR_FLASH
+	select USE_SYS_MAX_FLASH_BANKS
+	help
+	  Enable an emulated parallel NOR flash bank for sandbox, holding its
+	  contents in a buffer which U-Boot allocates at start-up. The bank is
+	  erased when it appears, reads as ordinary memory and can only have
+	  bits cleared by a write, as a real device does. This allows the
+	  flinfo, erase and protect commands to be used and tested without any
+	  hardware.
+
+	  This provides the same functions as the CFI driver, so the two cannot
+	  be enabled at once.
+
 config SYS_MAX_FLASH_SECT
 	int "Maximum number of sectors on a flash chip"
 	depends on MTD_NOR_FLASH || FLASH_CFI_DRIVER

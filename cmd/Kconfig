@@ -1423,6 +1423,7 @@ config CMD_FLASH
 	bool "flinfo, erase, protect"
 	default y
 	depends on FLASH_CFI_DRIVER || MTD_NOR_FLASH
+	select GETOPT
 	help
 	  NOR flash support.
 	  flinfo - print FLASH memory information

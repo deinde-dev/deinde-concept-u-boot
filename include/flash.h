@@ -472,6 +472,7 @@ void flash_perror(int err);
 #define FLASH_S29GL128N 0x00F1		/* Spansion S29GL128N			*/
 
 #define FLASH_STM32	0x00F2		/* STM32 Embedded Flash */
+#define FLASH_SANDBOX	0x00F3		/* Sandbox emulated NOR flash */
 
 #define FLASH_UNKNOWN	0xFFFF		/* unknown flash type			*/
 
