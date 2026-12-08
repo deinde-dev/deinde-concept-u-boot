@@ -93,6 +93,10 @@ static int cmd_test_sdp_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("sdp 0 1", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command takes no options, so one is refused up front */
+	ut_asserteq(1, run_command("sdp -x", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_sdp_usage, UTF_CONSOLE);
