@@ -306,6 +306,7 @@ config FIT_VERITY
 
 config FIT_VERBOSE
 	bool "Show verbose messages when FIT images fail"
+	phases ppl
 	help
 	  Generally a system will have valid FIT images so debug messages
 	  are a waste of code space. If you are debugging your images then

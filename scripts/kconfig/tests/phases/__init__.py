@@ -20,6 +20,7 @@ This checks that:
 - an option can be left out of the primary phase
 - an option for the primary phase only is left out of the others
 - enclosing menus and 'if' blocks are translated too
+- a copy of a menu has no prompt if no option in it has one
 
 The dump shows the entries which are created for each phase. The files which
 syncconfig writes show the options which each phase sees.

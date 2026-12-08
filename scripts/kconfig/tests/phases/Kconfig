@@ -56,6 +56,17 @@ config IN_MENU
 
 endmenu
 
+menu "Partitions"
+
+config PART_DOS
+	bool "DOS partition table"
+
+config PARTITIONS
+	def_bool y
+	phases all
+
+endmenu
+
 if SERIAL
 
 config IN_IF

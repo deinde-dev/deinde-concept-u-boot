@@ -257,7 +257,9 @@ applicable everywhere (see syntax).
   prefix, e.g. SPL_SERIAL and TPL_SERIAL from SERIAL. Each symbol has its
   own value. A phase is one of the names in scripts/xpl_phases, or "all" for
   every phase. A "!" before a name leaves that phase out, so "!spl" means
-  every phase except SPL.
+  every phase except SPL. The host tools are not a phase, but "tools"
+  creates a symbol for them in the same way, e.g. TOOLS_FIT; "all" does not
+  include them.
 
   One line in scripts/xpl_phases is marked as the primary phase. Its symbol
   has no prefix, so with "ppl" as the primary phase, "phases ppl spl" creates

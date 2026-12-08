@@ -9,18 +9,21 @@ config MKIMAGE_DTC_PATH
 	  some cases the system dtc may not support all required features
 	  and the path to a different version should be given here.
 
-config TOOLS_IMAGE_PRE_LOAD
+config IMAGE_PRE_LOAD
 	def_bool y
+	phases tools
 	help
 	  Enable pre-load signature support in the tools builds.
 
-config TOOLS_CRC16
+config CRC16
 	def_bool y
+	phases tools
 	help
 	  Enable CRC32 support in the tools builds
 
-config TOOLS_CRC32
+config CRC32
 	def_bool y
+	phases tools
 	help
 	  Enable CRC32 support in the tools builds
 
@@ -40,69 +43,82 @@ config TOOLS_KWBIMAGE
 	default y
 	select TOOLS_LIBCRYPTO
 
-config TOOLS_FIT
+config FIT
 	def_bool y
+	phases tools
 	help
 	  Enable FIT support in the tools builds.
 
-config TOOLS_FIT_FULL_CHECK
+config FIT_FULL_CHECK
 	def_bool y
+	phases tools
 	help
 	  Do a full check of the FIT before using it in the tools builds
 
-config TOOLS_FIT_PRINT
+config FIT_PRINT
 	def_bool y
+	phases tools
 	help
 	  Print the content of the FIT verbosely in the tools builds
 
-config TOOLS_RSASSA_PSS
+config RSASSA_PSS
 	def_bool y
+	phases tools
 	help
 	  Support the rsassa-pss signature scheme in the tools builds
 
-config TOOLS_FIT_SIGNATURE
-	depends on TOOLS_LIBCRYPTO
+config FIT_SIGNATURE
 	def_bool y
+	phases tools
+	depends on TOOLS_LIBCRYPTO
 	help
 	  Enable signature verification of FIT uImages in the tools builds
 
-config TOOLS_FIT_SIGNATURE_MAX_SIZE
+config FIT_SIGNATURE_MAX_SIZE
 	hex
-	depends on TOOLS_FIT_SIGNATURE
+	phases tools
+	depends on FIT_SIGNATURE
 	default 0x10000000
 
-config TOOLS_FIT_VERBOSE
+config FIT_VERBOSE
 	def_bool y
+	phases tools
 	help
 	  Support verbose FIT output in the tools builds
 
-config TOOLS_MD5
+config MD5
 	def_bool y
+	phases tools
 	help
 	  Enable MD5 support in the tools builds
 
-config TOOLS_OF_LIBFDT
+config OF_LIBFDT
 	def_bool y
+	phases tools
 	help
 	  Enable libfdt support in the tools builds
 
-config TOOLS_SHA1
+config SHA1
 	def_bool y
+	phases tools
 	help
 	  Enable SHA1 support in the tools builds
 
-config TOOLS_SHA256
+config SHA256
 	def_bool y
+	phases tools
 	help
 	  Enable SHA256 support in the tools builds
 
-config TOOLS_SHA384
+config SHA384
 	def_bool y
+	phases tools
 	help
 	  Enable SHA384 support in the tools builds
 
-config TOOLS_SHA512
+config SHA512
 	def_bool y
+	phases tools
 	help
 	  Enable SHA512 support in the tools builds
 

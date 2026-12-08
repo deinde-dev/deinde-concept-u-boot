@@ -2,3 +2,4 @@ Kconfig:8:error: 'SERIAL' has phases, so each of its entries needs a 'phases' li
 Kconfig:14:error: 'phases' is not supported in a choice without phases
 Kconfig:27:error: 'BUS_A' is in a choice, so cannot have phases which the choice does not
 Kconfig:40:error: 'SPL_DM' comes from the phases of 'DM', so cannot have an entry
+Kconfig:47:error: 'TOOLS_CRC' comes from the phases of 'CRC', so cannot have an entry

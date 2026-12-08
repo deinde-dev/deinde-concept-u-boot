@@ -1,0 +1,66 @@
+
+config SPL
+	bool
+	prompt "Enable SPL"
+
+config DM
+	bool
+	prompt "Driver model"
+
+config FIT
+	bool
+	prompt "FIT images"
+
+config FIT_SIGNATURE
+	bool
+	depends on FIT
+	prompt "FIT signatures" if FIT
+
+config FIT_MAX_SIZE
+	hex
+	depends on FIT_SIGNATURE
+	default 0x1000 if FIT_SIGNATURE
+
+config TOOLS_LIBCRYPTO
+	bool
+	prompt "Use libcrypto in the host tools"
+	default y
+
+menu "SPL phase options"
+	depends on SPL
+
+config SPL_DM
+	bool
+	depends on SPL
+	prompt "Driver model" if SPL
+
+config SPL_FIT
+	bool
+	depends on SPL
+	prompt "FIT images" if SPL
+
+config SPL_FIT_SIGNATURE
+	bool
+	depends on SPL && SPL_FIT
+	prompt "FIT signatures" if SPL && SPL_FIT
+
+endmenu
+
+config TOOLS_FIT
+	bool
+	default y
+
+config TOOLS_FIT_SIGNATURE
+	bool
+	depends on TOOLS_FIT && TOOLS_LIBCRYPTO
+	default y if TOOLS_FIT && TOOLS_LIBCRYPTO
+
+config TOOLS_FIT_MAX_SIZE
+	hex
+	depends on TOOLS_FIT_SIGNATURE
+	default 0x1000 if TOOLS_FIT_SIGNATURE
+
+config TOOLS_USES_DM
+	bool
+	depends on n
+	default y if n

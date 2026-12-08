@@ -310,6 +310,17 @@ that phase out, so ``!ppl`` means every phase except U-Boot proper. The
 example creates ``DM_SERIAL`` for U-Boot proper along with
 ``SPL_DM_SERIAL``, ``TPL_DM_SERIAL`` and so on, each with its own value.
 
+The host tools, such as mkimage, are not a phase, but they have options of
+their own in the same way, with ``TOOLS`` as the prefix. When they are built,
+``CONFIG_TOOLS_FIT`` appears as ``CONFIG_FIT``. List ``tools`` to create such
+an option; ``all`` does not include it. The host tools normally support a
+feature whatever the board does, so the option usually has an entry of its own
+for them::
+
+    config FIT
+	def_bool y
+	phases tools
+
 Some rules apply to such an entry:
 
 - An option which it mentions means the symbol for the same phase, where there
@@ -338,7 +349,9 @@ Some rules apply to such an entry:
 - The symbols for each phase appear in a menu of their own, such as 'SPL phase
   options', which depends on the phase being enabled. It mirrors the main
   menu, so a menu or ``if`` block around the entry applies to each phase in
-  the same way, e.g. ``if SERIAL`` becomes ``if SPL_SERIAL``
+  the same way, e.g. ``if SERIAL`` becomes ``if SPL_SERIAL``. A copy of a
+  menu has no prompt if none of the options in it has one, so that it is not
+  shown as an empty menu
 - A ``choice`` can have a ``phases`` line, which gives each phase listed a
   choice of its own, holding that phase's version of each option in it. The
   ``default`` and ``depends on`` of the choice use the symbols for the phase.

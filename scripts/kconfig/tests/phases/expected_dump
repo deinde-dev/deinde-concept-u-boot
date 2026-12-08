@@ -53,6 +53,18 @@ config IN_MENU
 
 endmenu
 
+menu "Partitions"
+
+config PART_DOS
+	bool
+	prompt "DOS partition table"
+
+config PARTITIONS
+	bool
+	default y
+
+endmenu
+
 config IN_IF
 	bool
 	depends on SERIAL
@@ -98,6 +110,11 @@ config TPL_IN_MENU
 	prompt "In a menu" if TPL && TPL_DM
 
 endmenu
+
+config TPL_PARTITIONS
+	bool
+	depends on TPL
+	default y if TPL
 
 config TPL_IN_IF
 	bool
@@ -153,6 +170,11 @@ config SPL_IN_MENU
 	prompt "In a menu" if SPL && SPL_DM
 
 endmenu
+
+config SPL_PARTITIONS
+	bool
+	depends on SPL
+	default y if SPL
 
 config SPL_IN_IF
 	bool
