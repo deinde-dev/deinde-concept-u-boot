@@ -53,6 +53,7 @@ config BOARD_SPECIFIC_OPTIONS # dummy
 if DEBUG_UART
 
 config DEBUG_UART_BASE
+	phases ppl
 	default 0x60000000
 endif
 
