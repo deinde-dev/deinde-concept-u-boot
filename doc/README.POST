@@ -642,8 +642,10 @@ not need any modifications for porting them to another board/CPU.
 
 2.2.2.1. I2C test
 
-For verifying the I2C bus, a full I2C bus scanning will be performed
-using the i2c_probe() routine. If a board defines
+For verifying the I2C bus, a full scan of each address is performed. With
+the driver model every I2C bus is scanned, using dm_i2c_probe(), and a chip
+counts as found wherever it answers; without it the legacy i2c_probe()
+routine is used, which scans whichever bus is current. If a board defines
 CFG_SYS_POST_I2C_ADDRS the I2C test will pass if all devices
 listed in CFG_SYS_POST_I2C_ADDRS are found, and no additional
 devices are detected.  If CFG_SYS_POST_I2C_ADDRS is not defined
