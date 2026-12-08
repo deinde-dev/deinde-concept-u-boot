@@ -65,7 +65,7 @@ static int onenand_block_read(loff_t from, size_t len,
 	struct onenand_chip *this = mtd->priv;
 	int blocks = (int) len >> this->erase_shift;
 	int blocksize = (1 << this->erase_shift);
-	loff_t ofs = from;
+	loff_t ofs = from, limit = mtd->size;
 	struct mtd_oob_ops ops = {
 		.retlen		= 0,
 	};
@@ -76,7 +76,7 @@ static int onenand_block_read(loff_t from, size_t len,
 	else
 		ops.len = blocksize;
 
-	while (blocks) {
+	while (blocks && ofs < limit) {
 		ret = mtd_block_isbad(mtd, ofs);
 		if (ret) {
 			printk("Bad blocks %d at 0x%x\n",
@@ -136,7 +136,7 @@ static int onenand_block_write(loff_t to, size_t len,
 	struct onenand_chip *this = mtd->priv;
 	int blocks = len >> this->erase_shift;
 	int blocksize = (1 << this->erase_shift);
-	loff_t ofs;
+	loff_t ofs, limit = mtd->size;
 	size_t _retlen = 0;
 	int ret;
 
@@ -155,7 +155,7 @@ static int onenand_block_write(loff_t to, size_t len,
 	}
 	ofs = to;
 
-	while (blocks) {
+	while (blocks && ofs < limit) {
 		ret = mtd_block_isbad(mtd, ofs);
 		if (ret) {
 			printk("Bad blocks %d at 0x%x\n",
