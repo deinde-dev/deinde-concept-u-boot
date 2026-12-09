@@ -315,18 +315,7 @@ static struct udevice *walk_path(const char *path, struct udevice *start,
 	return cur_fs;
 }
 
-/**
- * vfs_mount_path() - Build the full path for a mount device
- *
- * Walks up the device tree to reconstruct the absolute path, using
- * dir_uc_priv->path from each mount's directory to get the component name.
- *
- * @mnt_dev: UCLASS_MOUNT device
- * @buf: Buffer to write path into
- * @size: Size of buffer
- * Return: 0 if OK, -ve on error
- */
-static int vfs_mount_path(struct udevice *mnt_dev, char *buf, int size)
+int vfs_mount_path(struct udevice *mnt_dev, char *buf, int size)
 {
 	struct vfsmount *mnt = dev_get_uclass_priv(mnt_dev);
 	struct dir_uc_priv *uc_priv = dev_get_uclass_priv(mnt->dir);
@@ -1296,6 +1285,25 @@ int vfs_mount_blk(struct blk_desc *desc, int part_num, char *path, int size)
 	if (ret)
 		return log_msg_ret("vmm", ret);
 	strcpy(path, mountpoint);
+
+	return 0;
+}
+
+int vfs_read_file(const char *path, void *buf, loff_t pos, long size,
+		  long *actualp)
+{
+	struct udevice *fil;
+	long actual;
+	int ret;
+
+	ret = vfs_open_file(path, DIR_O_RDONLY, &fil);
+	if (ret)
+		return log_msg_ret("vro", ret);
+	actual = file_read_at(fil, buf, pos, size);
+	file_close(fil);
+	if (actual < 0)
+		return log_msg_ret("vrr", actual);
+	*actualp = actual;
 
 	return 0;
 }

@@ -430,6 +430,33 @@ int vfs_find_blk(struct blk_desc *desc, int part_num, struct udevice **mntp);
 int vfs_mount_blk(struct blk_desc *desc, int part_num, char *path, int size);
 
 /**
+ * vfs_mount_path() - Build the full path for a mount device
+ *
+ * Walks up the device tree to reconstruct the absolute path, using
+ * dir_uc_priv->path from each mount's directory to get the component name.
+ *
+ * @mnt_dev: UCLASS_MOUNT device
+ * @buf: Buffer to write path into
+ * @size: Size of buffer
+ * Return: 0 if OK, -ve on error
+ */
+int vfs_mount_path(struct udevice *mnt_dev, char *buf, int size);
+
+/**
+ * vfs_read_file() - Read part of a file by VFS path
+ *
+ * @path: Path of the file
+ * @buf: Buffer to read into
+ * @pos: Offset within the file to start reading from
+ * @size: Number of bytes to read
+ * @actualp: Returns the number of bytes read, which is less than @size if
+ *	the file ends first
+ * Return: 0 if OK, -ENOENT if the file does not exist, other -ve on error
+ */
+int vfs_read_file(const char *path, void *buf, loff_t pos, long size,
+		  long *actualp);
+
+/**
  * vfs_print_mounts() - Print all current mounts
  */
 void vfs_print_mounts(void);
