@@ -370,6 +370,19 @@ int file_fat_read(const char *filename, void *buffer, int maxsize);
 int fat_set_blk_dev(struct blk_desc *rbdd, struct disk_partition *info);
 
 /**
+ * fat_select() - Use a block device and partition, if not in use already
+ *
+ * This is like fat_set_blk_dev() but does nothing if the partition is the
+ * one in use, so that several FAT filesystems can be used in turn without
+ * reading the boot sector each time.
+ *
+ * @rbdd: block device
+ * @info: partition information
+ * Return: 0 on success, -1 if the partition does not hold a FAT filesystem
+ */
+int fat_select(struct blk_desc *rbdd, struct disk_partition *info);
+
+/**
  * fat_register_device() - register a FAT filesystem on a block device
  * @dev_desc: block device descriptor
  * @part_no: partition number (0 = whole device)

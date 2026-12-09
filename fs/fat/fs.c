@@ -30,6 +30,28 @@ struct fat_dir_priv {
 	struct fs_dir_stream *strm;
 };
 
+/**
+ * fat_vfs_select() - Make the FAT code use the partition of a device
+ *
+ * The FAT code works on one partition at a time, which each mount sets up
+ * when it is used, so that several FAT filesystems can be mounted at once
+ *
+ * @dev: Filesystem, directory or file device
+ * Return: 0 if OK, -EIO if the partition no longer holds a FAT filesystem
+ */
+static int fat_vfs_select(struct udevice *dev)
+{
+	struct fs_plat *plat;
+
+	while (device_get_uclass_id(dev) != UCLASS_FS)
+		dev = dev_get_parent(dev);
+	plat = dev_get_uclass_plat(dev);
+	if (fat_select(plat->desc, &plat->part))
+		return log_msg_ret("fvs", -EIO);
+
+	return 0;
+}
+
 static int fat_vfs_mount(struct udevice *dev)
 {
 	struct fs_priv *uc_priv = dev_get_uclass_priv(dev);
@@ -79,27 +101,57 @@ static int fat_vfs_lookup_dir(struct udevice *dev, const char *path,
 
 static int fat_vfs_mkdir(struct udevice *dev, const char *path)
 {
+	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return fat_mkdir(path);
 }
 
 static int fat_vfs_unlink(struct udevice *dev, const char *path)
 {
+	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return fat_unlink(path);
 }
 
 static int fat_vfs_rmdir(struct udevice *dev, const char *path)
 {
+	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return fat_rmdir(path);
 }
 
 static int fat_vfs_rename(struct udevice *dev, const char *old_path,
 			  const char *new_path)
 {
+	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return fat_rename(old_path, new_path);
 }
 
 static int fat_vfs_statfs(struct udevice *dev, struct fs_statfs *stats)
 {
+	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return fat_statfs(stats);
 }
 
@@ -130,6 +182,10 @@ static int fat_dir_open(struct udevice *dev, struct fs_dir_stream *strm)
 	const char *path;
 	int ret;
 
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	path = *uc_priv->path ? uc_priv->path : "/";
 	ret = fat_opendir(path, &fat_strm);
 	if (ret)
@@ -146,6 +202,10 @@ static int fat_dir_read(struct udevice *dev, struct fs_dir_stream *strm,
 	struct fat_dir_priv *priv = dev_get_priv(dev);
 	struct fs_dirent *fat_dent;
 	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
 
 	ret = fat_readdir(priv->strm, &fat_dent);
 	if (ret)
@@ -184,6 +244,10 @@ static ssize_t fat_read_iter(struct udevice *dev, struct iov_iter *iter,
 	loff_t actual;
 	int ret;
 
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	ret = fat_read_file(priv->path, iter_iov_ptr(iter), pos,
 			    iter_iov_avail(iter), &actual);
 	if (ret)
@@ -199,6 +263,10 @@ static ssize_t fat_write_iter(struct udevice *dev, struct iov_iter *iter,
 	struct fat_file_priv *priv = dev_get_priv(dev);
 	loff_t actual;
 	int ret;
+
+	ret = fat_vfs_select(dev);
+	if (ret)
+		return ret;
 
 	ret = file_fat_write(priv->path, (void *)iter_iov_ptr(iter), pos,
 			     iter_iov_avail(iter), &actual);
@@ -236,6 +304,10 @@ static int fat_dir_open_file(struct udevice *dir, const char *leaf,
 		snprintf(path, sizeof(path), "%s/%s", uc_priv->path, leaf);
 	else
 		snprintf(path, sizeof(path), "/%s", leaf);
+
+	ret = fat_vfs_select(dir);
+	if (ret)
+		return ret;
 
 	if (oflags == DIR_O_RDONLY) {
 		if (!fat_exists(path))

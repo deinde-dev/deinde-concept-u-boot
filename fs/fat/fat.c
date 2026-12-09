@@ -222,6 +222,15 @@ int fat_set_blk_dev(struct blk_desc *dev_desc, struct disk_partition *info)
 	return -1;
 }
 
+int fat_select(struct blk_desc *dev_desc, struct disk_partition *info)
+{
+	if (cur_dev == dev_desc && cur_part_info.start == info->start &&
+	    cur_part_info.size == info->size)
+		return 0;
+
+	return fat_set_blk_dev(dev_desc, info);
+}
+
 int fat_register_device(struct blk_desc *dev_desc, int part_no)
 {
 	struct disk_partition info;

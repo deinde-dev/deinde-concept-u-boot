@@ -1071,6 +1071,65 @@ static int dm_test_vfs_mount_part(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_part, UTF_SCAN_FDT | UTF_CONSOLE);
 
+/**
+ * attach_image() - Attach a test image to a new host device
+ *
+ * @uts: Test state
+ * @label: Label for the host device
+ * @leaf: Name of the image in the persistent-data directory
+ * @devp: Returns the host device
+ * @descp: Returns the block device's descriptor
+ * Return: 0 if OK, 1 on failure
+ */
+static int attach_image(struct unit_test_state *uts, const char *label,
+			const char *leaf, struct udevice **devp,
+			struct blk_desc **descp)
+{
+	struct udevice *blk;
+	char fname[256];
+
+	ut_assertok(os_persistent_file(fname, sizeof(fname), leaf));
+	ut_assertok(host_create_device(label, true, DEFAULT_BLKSZ, devp));
+	ut_assertok(host_attach_file(*devp, fname));
+	ut_assertok(blk_get_from_parent(*devp, &blk));
+	ut_assertok(device_probe(blk));
+	*descp = dev_get_uclass_plat(blk);
+
+	return 0;
+}
+
+/* Test that two FAT filesystems can be mounted at once */
+static int dm_test_vfs_mount_two_fat(struct unit_test_state *uts)
+{
+	struct blk_desc *desc;
+	struct udevice *dev;
+
+	ut_assertok(vfs_init());
+	ut_assertok(attach_image(uts, "fat2", "1MB.fat32.img", &dev, &desc));
+
+	ut_assertok(run_command("mount mmc 1:1 /a", 0));
+	ut_assertok(run_commandf("mount host %x:0 /b", desc->devnum));
+	ut_assertok(run_command("ls /b", 0));
+	ut_assert_console_end();
+
+	/* the first is still read from its own device */
+	ut_assertok(run_command("ls /a/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /b", 0));
+	ut_assertok(run_command("ls /a/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /a", 0));
+	ut_assertok(host_detach_file(dev));
+	ut_assertok(device_unbind(dev));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_two_fat, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Test mounting a new ramfs */
 static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 {
