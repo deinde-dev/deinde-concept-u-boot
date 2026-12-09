@@ -1071,6 +1071,48 @@ static int dm_test_vfs_mount_part(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_part, UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* Test mounting a partition in its own directory */
+static int dm_test_vfs_mount_blk(struct unit_test_state *uts)
+{
+	struct blk_desc *desc;
+	struct udevice *mnt;
+	char path[40], small[8];
+
+	ut_assertok(vfs_init());
+	desc = blk_get_devnum_by_uclass_id(UCLASS_MMC, 1);
+	ut_assertnonnull(desc);
+	ut_asserteq(-ENOENT, vfs_find_blk(desc, 1, &mnt));
+
+	ut_asserteq(-ENOSPC, vfs_mount_blk(desc, 1, small, sizeof(small)));
+	ut_asserteq(-ENOENT, vfs_find_blk(desc, 1, &mnt));
+
+	ut_assertok(vfs_mount_blk(desc, 1, path, sizeof(path)));
+	ut_asserteq_str("/mnt/mmc1.1", path);
+	ut_assertok(vfs_find_blk(desc, 1, &mnt));
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+
+	/* the partition is mounted only once */
+	ut_assertok(vfs_mount_blk(desc, 1, path, sizeof(path)));
+	ut_asserteq_str("/mnt/mmc1.1", path);
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+	ut_assertok(run_command("umount /mnt/mmc1.1", 0));
+
+	/* a mount which is elsewhere is used as it is */
+	ut_assertok(run_command("mount mmc 1:1 /boot", 0));
+	ut_assertok(vfs_mount_blk(desc, 1, path, sizeof(path)));
+	ut_asserteq_str("/boot", path);
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+	ut_asserteq(-ENOSPC, vfs_mount_blk(desc, 1, small, 4));
+	ut_assertok(run_command("umount /boot", 0));
+
+	/* a partition which does not exist */
+	ut_asserteq(-ENOENT, vfs_mount_blk(desc, 9, path, sizeof(path)));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_blk, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /**
  * attach_image() - Attach a test image to a new host device
  *

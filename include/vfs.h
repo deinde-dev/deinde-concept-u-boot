@@ -403,6 +403,33 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 int fs_mount_nodev(const char *type, const char *mountpoint);
 
 /**
+ * vfs_find_blk() - Find the mount of a partition
+ *
+ * @desc: Block device descriptor
+ * @part_num: Partition number, or 0 for the whole device
+ * @mntp: Returns the mount device
+ * Return: 0 if OK, -ENOENT if the partition is not mounted
+ */
+int vfs_find_blk(struct blk_desc *desc, int part_num, struct udevice **mntp);
+
+/**
+ * vfs_mount_blk() - Mount a partition in its own directory under /mnt
+ *
+ * The directory is named after the interface, device and partition, such as
+ * /mnt/mmc1.2 for partition 2 of MMC device 1, or /mnt/mmc1 for the whole
+ * device. If the partition is mounted already, wherever it is, this gives
+ * the path of that mount instead.
+ *
+ * @desc: Block device descriptor
+ * @part_num: Partition number, or 0 for the whole device
+ * @path: Returns the path of the mount
+ * @size: Size of @path
+ * Return: 0 if OK, -ENOSPC if @path is too small, -ENODEV if no filesystem
+ *	was found, other -ve on error
+ */
+int vfs_mount_blk(struct blk_desc *desc, int part_num, char *path, int size);
+
+/**
  * vfs_print_mounts() - Print all current mounts
  */
 void vfs_print_mounts(void);

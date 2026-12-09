@@ -1233,6 +1233,73 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 	return 0;
 }
 
+int vfs_find_blk(struct blk_desc *desc, int part_num, struct udevice **mntp)
+{
+	struct vfsmount *mnt;
+	struct udevice *dev;
+
+	vfs_foreach_mount(mnt, dev) {
+		struct fs_plat *plat = dev_get_uclass_plat(mnt->target);
+
+		if (plat->desc == desc && plat->part_num == part_num) {
+			*mntp = dev;
+			return 0;
+		}
+	}
+
+	return -ENOENT;
+}
+
+int vfs_mount_blk(struct blk_desc *desc, int part_num, char *path, int size)
+{
+	char mountpoint[FILE_MAX_PATH_LEN];
+	struct disk_partition info;
+	struct udevice *mnt;
+	int ret;
+
+	ret = vfs_init();
+	if (ret)
+		return log_msg_ret("vmi", ret);
+	if (!vfs_find_blk(desc, part_num, &mnt)) {
+		ret = vfs_mount_path(mnt, mountpoint, sizeof(mountpoint));
+		if (ret)
+			return log_msg_ret("vmf", ret);
+		if (strlen(mountpoint) >= size)
+			return log_msg_ret("vmt", -ENOSPC);
+		strcpy(path, mountpoint);
+
+		return 0;
+	}
+
+	if (part_num)
+		ret = part_get_info(desc, part_num, &info);
+	else
+		ret = part_get_info_whole_disk(desc, &info);
+	if (ret)
+		return log_msg_ret("vmp", ret);
+
+	snprintf(mountpoint, sizeof(mountpoint), "/mnt/%s%d",
+		 blk_get_uclass_name(desc->uclass_id), desc->devnum);
+	if (part_num)
+		snprintf(mountpoint + strlen(mountpoint),
+			 sizeof(mountpoint) - strlen(mountpoint), ".%d",
+			 part_num);
+	if (strlen(mountpoint) >= size)
+		return log_msg_ret("vms", -ENOSPC);
+
+	/* only one missing directory is created for a mount point */
+	ret = vfs_mkdir_parents("/mnt");
+	if (ret)
+		return log_msg_ret("vmd", ret);
+
+	ret = fs_mount_blkdev_auto(desc, part_num, &info, mountpoint);
+	if (ret)
+		return log_msg_ret("vmm", ret);
+	strcpy(path, mountpoint);
+
+	return 0;
+}
+
 int fs_mount_nodev(const char *type, const char *mountpoint)
 {
 	char resolved[FILE_MAX_PATH_LEN], dev_name[30];
