@@ -112410,3 +112410,34 @@ A final split-check over the whole range found nothing left to convert, and ther
 
 ---
 
+### Pipeline fix: 2026-12-09 (attempt 1)
+
+Branch: cherry-6b36c5b58e13
+
+Failed jobs:
+- check for stale CONFIG options in config files (test_suites)
+
+### Conversation log
+Upstream has the same stale option. Since CONFIG_SYS_I2C_DW already builds the driver in SPL whenever SPL_I2C is set, the fix is to drop the line. The responsible commit is 2d6d4962a690 (HEAD~8).
+
+I fixed the stale-CONFIG failure on the new local branch `cherry-6b36c5b58e13-fix1` by amending the responsible commit. `./tools/qconfig.py --check-stale` now passes locally, and the affected board builds. The local sandbox builds failed, but for reasons unrelated to the branch (details below).
+
+**Responsible commit:** 2d6d4962a690 "arm: dts: socfpga: Add Agilex5 MDK external GPIO expander support" (cherry-picked from 712fafe42e1e). It is now bcada49dab0f.
+
+**Root cause:** that commit adds `configs/socfpga_agilex5_modular_defconfig` with `CONFIG_SPL_SYS_I2C_DW=y`, but no such Kconfig symbol exists. Only `SYS_I2C_DW` does, and the upstream us/next tree has the same bad line. The line was never needed: `CONFIG_SYS_I2C_DW=y`, inherited from `socfpga_agilex5_defconfig`, already builds `designware_i2c.o` for SPL once `CONFIG_SPL_I2C=y` is set.
+
+**Change:** I removed the `CONFIG_SPL_SYS_I2C_DW=y` line from that defconfig and amended the commit, adding a `[pickman]` note to its message. The rest of the series was replayed unchanged. The only tree difference from the original branch head is that one line.
+
+**Verification:**
+- `./tools/qconfig.py --check-stale` reports no stale options in 1660 config files.
+- `buildman -o /tmp/pickman sandbox socfpga_agilex5_modular`: `socfpga_agilex5_modular` builds with warnings only, about missing or faked external blobs such as `bl31.bin`, which is normal without blobs. `sandbox64` and `sandbox64_lwip` build with warnings only.
+- The plain `sandbox` board fails to link in both build paths, for local environment reasons:
+  - **`um build sandbox`:** the Rust examples cache in `/tmp/b/sandbox` points at a linker script in another worktree's scratch directory, which no longer exists.
+  - **buildman:** the `libu-boot.a` step calls `aarch64-linux-ar`, which isn't installed.
+
+  Since the fix only touches an aarch64 defconfig, it can't affect sandbox. I left the shared `/tmp/b/sandbox` cache alone; clearing it would fix the `um` build.
+
+The rebase also rewrote the original local branch `cherry-6b36c5b58e13`, so it now matches `-fix1`. Nothing was pushed.
+
+---
+
