@@ -1191,6 +1191,7 @@ int fs_mount_blkdev(const char *type, struct blk_desc *desc, int part_num,
 	/* Set block device info in uclass platdata before probing */
 	plat = dev_get_uclass_plat(dev);
 	plat->desc = desc;
+	plat->part_num = part_num;
 	plat->part = *part;
 
 	ret = device_probe(dev);

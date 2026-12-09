@@ -1045,6 +1045,32 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_type, UTF_SCAN_FDT);
 
+/* Test that a mount records the partition it is on */
+static int dm_test_vfs_mount_part(struct unit_test_state *uts)
+{
+	struct udevice *mnt, *fsdev;
+	const char *subpath;
+	struct fs_plat *plat;
+
+	ut_assertok(vfs_init());
+
+	/* the first partition of mmc1 holds a FAT filesystem */
+	ut_assertok(run_command("mount mmc 1:1 /mnt", 0));
+	ut_assert_console_end();
+
+	ut_assertok(vfs_find_mount(vfs_root(), "/mnt", &mnt, &subpath));
+	ut_assertnonnull(mnt);
+	fsdev = vfs_mount_target(mnt);
+	plat = dev_get_uclass_plat(fsdev);
+	ut_asserteq(1, plat->part_num);
+
+	ut_assertok(run_command("umount /mnt", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_part, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Test mounting a new ramfs */
 static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 {
