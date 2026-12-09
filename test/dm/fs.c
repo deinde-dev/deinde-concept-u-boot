@@ -1130,6 +1130,42 @@ static int dm_test_vfs_mount_two_fat(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_two_fat, UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* Test that two ext4 filesystems can be mounted at once */
+static int dm_test_vfs_mount_two_ext4(struct unit_test_state *uts)
+{
+	struct blk_desc *desc1, *desc2;
+	struct udevice *dev1, *dev2;
+	struct fs_dirent dent;
+
+	ut_assertok(vfs_init());
+	ut_assertok(attach_image(uts, "ext1", "2MB.ext2.img", &dev1, &desc1));
+	ut_assertok(attach_image(uts, "ext2", "flash.ext4.img", &dev2,
+				 &desc2));
+
+	ut_assertok(run_commandf("mount host %x:0 /a", desc1->devnum));
+	ut_assertok(run_commandf("mount host %x:0 /b", desc2->devnum));
+	ut_assert_console_end();
+
+	/* only the second has a /bin, so the first is read from its device */
+	ut_assertok(vfs_stat("/b/bin", &dent));
+	ut_asserteq(-ENOENT, vfs_stat("/a/bin", &dent));
+	ut_assertok(vfs_stat("/a/lost+found", &dent));
+
+	ut_assertok(run_command("umount /b", 0));
+	ut_asserteq(-ENOENT, vfs_stat("/a/bin", &dent));
+	ut_assertok(vfs_stat("/a/lost+found", &dent));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /a", 0));
+	ut_assertok(host_detach_file(dev2));
+	ut_assertok(device_unbind(dev2));
+	ut_assertok(host_detach_file(dev1));
+	ut_assertok(device_unbind(dev1));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_two_ext4, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Test mounting a new ramfs */
 static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 {

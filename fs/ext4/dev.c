@@ -46,6 +46,11 @@ void ext4fs_set_blk_dev(struct blk_desc *rbdd, struct disk_partition *info)
 		get_fs()->dev_desc->log2blksz;
 }
 
+bool ext4fs_is_blk_dev(struct blk_desc *rbdd, struct disk_partition *info)
+{
+	return get_fs()->dev_desc == rbdd && part_info == info;
+}
+
 int ext4fs_devread(lbaint_t sector, int byte_offset, int byte_len,
 		   char *buffer)
 {

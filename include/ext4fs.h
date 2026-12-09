@@ -208,10 +208,34 @@ int ext4fs_size(const char *filename, loff_t *size);
 void ext4fs_free_node(struct ext2fs_node *node, struct ext2fs_node *currroot);
 int ext4fs_devread(lbaint_t sector, int byte_offset, int byte_len, char *buf);
 void ext4fs_set_blk_dev(struct blk_desc *rbdd, struct disk_partition *info);
+
+/**
+ * ext4fs_is_blk_dev() - Check whether a partition is the one in use
+ *
+ * @rbdd: Block device
+ * @info: Partition information, as passed to ext4fs_set_blk_dev()
+ * Return: true if ext4fs_set_blk_dev() was last given @rbdd and @info
+ */
+bool ext4fs_is_blk_dev(struct blk_desc *rbdd, struct disk_partition *info);
 long int read_allocated_block(struct ext2_inode *inode, int fileblock,
 			      struct ext_block_cache *cache);
 int ext4fs_probe(struct blk_desc *fs_dev_desc,
 		 struct disk_partition *fs_partition);
+
+/**
+ * ext4fs_select() - Use a partition, if it is not mounted already
+ *
+ * This is like ext4fs_probe() but does nothing if the partition is the one
+ * in use, so that several ext4 filesystems can be used in turn. Otherwise
+ * it closes the one in use first.
+ *
+ * @fs_dev_desc: Block device
+ * @fs_partition: Partition information, which must stay valid while the
+ *	partition is in use
+ * Return: 0 if OK, -1 if the partition does not hold an ext4 filesystem
+ */
+int ext4fs_select(struct blk_desc *fs_dev_desc,
+		  struct disk_partition *fs_partition);
 int ext4_read_file(const char *filename, void *buf, loff_t offset, loff_t len,
 		   loff_t *actread);
 int ext4_read_superblock(char *buffer);
