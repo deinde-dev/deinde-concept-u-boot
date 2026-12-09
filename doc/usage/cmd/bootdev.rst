@@ -173,9 +173,8 @@ one by its label and getting information about it::
       b   [   ]      OK  mmc       mmc0.bootdev
       c   [   ]      OK  spi_flash spi.bin@0.bootdev
       d   [   ]      OK  spi_flash spi.bin@1.bootdev
-      e   [   ]      OK  fs        vfs_rootfs.bootdev
     ---  ------  ------  --------  ------------------
-    (15 bootdevs)
+    (14 bootdevs)
     => bootdev select mmc2
     => bootdev info
     Name:      mmc2.bootdev
