@@ -1113,6 +1113,37 @@ static int dm_test_vfs_mount_blk(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_blk, UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* Test the mount command with a block device but no mount point */
+static int dm_test_vfs_mount_dir(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mount mmc 1:1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assert_console_end();
+
+	/* mounting it again just shows where it is */
+	ut_assertok(run_command("mount mmc 1:1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assert_console_end();
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+
+	ut_assertok(run_command("ls /mnt/mmc1.1/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("mount mmc 1:7", 0));
+	ut_assert_nextline("** Invalid partition 7 **");
+	ut_assert_nextline("mount failed: -2: No such file or directory");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /mnt/mmc1.1", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_dir, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /**
  * attach_image() - Attach a test image to a new host device
  *
