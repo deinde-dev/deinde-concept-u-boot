@@ -143,6 +143,11 @@ host shares with a QEMU guest.
 Block-backed drivers are auto-detected by iterating all ``UCLASS_FS``
 drivers whose name ends in ``_fs``.
 
+The FAT and original ext4 code work on one partition at a time, so their
+drivers switch that code over to the partition of the filesystem being
+used, with ``fat_select()`` and ``ext4fs_select()``. This lets several FAT
+or ext4 filesystems be mounted at once.
+
 
 Commands
 --------
@@ -228,6 +233,16 @@ Initialisation and mounting
 ``fs_mount_nodev(type, mountpoint)``
     Create and mount a filesystem which needs no device, such as ramfs.
 
+``vfs_mount_blk(desc, part_num, path, size)``
+    Mount a partition in a directory of its own under ``/mnt``, such as
+    ``/mnt/mmc1.2``, or give the path where it is mounted already.
+
+``vfs_find_blk(desc, part_num, &mnt)``
+    Find the mount of a partition.
+
+``vfs_mount_path(mnt, buf, size)``
+    Give the path at which a filesystem is mounted.
+
 Path resolution
 ~~~~~~~~~~~~~~~
 
@@ -241,6 +256,9 @@ Path resolution
 ``vfs_open_file(path, oflags, &fil)``
     Open a file by VFS path. Returns a UCLASS_FILE device that can
     be read/written with ``file_read_at()`` / ``file_write_at()``.
+
+``vfs_read_file(path, buf, pos, size, &actual)``
+    Read part of a file by VFS path, opening and closing it.
 
 ``vfs_stat(path, &dent)``
     Get file/directory metadata.
@@ -319,20 +337,28 @@ CONFIG_CMD_FS_LEGACY
 Boot integration
 ----------------
 
-When a block-backed filesystem is mounted via VFS, a bootdev is
-automatically created for it. The standard boot system (``bootflow
-scan``) can then discover boot files (``extlinux/extlinux.conf``,
-``boot.scr``, etc.) through existing bootmeths.
+When the VFS is enabled, standard boot mounts each partition which it
+scans in a directory of its own under ``/mnt``, such as ``/mnt/mmc1.1``,
+using ``vfs_mount_blk()``, and the bootmeths read files through the VFS.
+The partitions stay mounted after the scan, so their files can be seen
+with ``ls``, and the ``mount`` command uses the same directories::
 
-The fs bootdev works by exposing its underlying block device and
-partition number to the bootmeth, so existing bootmeths (extlinux,
-script, EFI) work unchanged.
+    => bootflow scan
+    => mount
+    /mnt/mmc1.1          fat_fs.0
+    => ls /mnt/mmc1.1/extlinux
+    extlinux.conf
 
-To include VFS-mounted filesystems in the boot order::
+Standard boot also sets up the legacy filesystem layer, for bootmeths
+which use it directly. A partition which the VFS cannot mount, such as
+one with a filesystem which has no VFS driver, is read through that
+layer instead.
 
-    => mount host 0:0 /boot
-    => bootdev order 'fs'
-    => bootflow scan -l
+Each filesystem which has no block device, other than the VFS root, has a
+bootdev of its own, so that ``bootflow scan`` can look at it. These find
+nothing for now, since the bootmeths read files only from a partition. A
+filesystem on a block device is found through the bootdev of the block
+device.
 
 
 Testing
