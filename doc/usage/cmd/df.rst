@@ -62,7 +62,7 @@ reported along with the error number::
 Configuration
 -------------
 
-The df command is available when CONFIG_CMD_VFS=y.
+The df command is available when CONFIG_CMD_VFS_EXTRA=y.
 
 Return value
 ------------

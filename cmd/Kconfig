@@ -3417,6 +3417,15 @@ config CMD_VFS
 	  Provides commands for the virtual filesystem layer, such as mount,
 	  ls, cd, load and save, along with the 'fs' command.
 
+config CMD_VFS_EXTRA
+	bool "More virtual filesystem commands"
+	depends on CMD_VFS
+	default y if SANDBOX
+	help
+	  Provides the tree, df, stat, readlink, basename and dirname
+	  commands, along with the forms of cp and cmp which work on files and
+	  the 'fs cp' subcommand. These add about 8KB.
+
 config CMD_FS_UUID
 	bool "fsuuid command"
 	default y if SANDBOX

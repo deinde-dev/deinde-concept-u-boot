@@ -112,12 +112,18 @@ static int do_fs_umount(struct getopt_state *gs)
 U_BOOT_LONGHELP(fs,
 	"mount [<dev> <mountpoint>]  - list or create mounts\n"
 	"fs umount <mountpoint> | -a    - unmount one or all filesystems\n"
-	"fs ls [-lR] [<path>...]        - list directories (default cwd)\n"
-	"fs cp [-r] <src>... <dest>     - copy files");
+	"fs ls [-lR] [<path>...]        - list directories (default cwd)"
+#if IS_ENABLED(CONFIG_CMD_VFS_EXTRA)
+	"\nfs cp [-r] <src>... <dest>     - copy files"
+#endif
+	);
 
 U_BOOT_CMD_WITH_SUBCMDS(fs, "Filesystem operations", fs_help_text,
 	U_BOOT_CMD_MKENT_NOOPTS(mount, 3, 1, do_fs_mount, "", ""),
 	U_BOOT_CMD_MKENT_GETOPT(umount, 2, 1, do_fs_umount, "", ""),
 	U_BOOT_CMD_MKENT_GETOPT(ls, CONFIG_SYS_MAXARGS, 1, do_vfs_ls,
 				"", ""),
-	U_BOOT_CMD_MKENT_GETOPT(cp, CONFIG_SYS_MAXARGS, 0, do_cp, "", ""));
+#if IS_ENABLED(CONFIG_CMD_VFS_EXTRA)
+	U_BOOT_CMD_MKENT_GETOPT(cp, CONFIG_SYS_MAXARGS, 0, do_cp, "", ""),
+#endif
+	);

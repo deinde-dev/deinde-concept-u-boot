@@ -125,8 +125,8 @@ Configuration
 -------------
 
 The cmp command is only available if CONFIG_CMD_MEMORY=y. The cmp.q command is
-only available on 64-bit targets. Comparing files needs CONFIG_CMD_VFS=y as
-well.
+only available on 64-bit targets. Comparing files needs CONFIG_CMD_VFS_EXTRA=y
+as well.
 
 Return value
 ------------

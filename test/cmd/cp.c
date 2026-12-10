@@ -105,7 +105,7 @@ CMD_TEST(cmd_test_cp_count, UTF_CONSOLE);
 /* Check the end of the usage message, which describes copying files too */
 static int check_file_usage(struct unit_test_state *uts)
 {
-	if (IS_ENABLED(CONFIG_CMD_VFS)) {
+	if (IS_ENABLED(CONFIG_CMD_VFS_EXTRA)) {
 		ut_assert_nextline("cp [-r] <src>... <dest>");
 		ut_assert_nextline("    - Copy files in the VFS");
 	}

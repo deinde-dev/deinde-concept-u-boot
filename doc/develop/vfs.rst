@@ -180,6 +180,10 @@ Command              Description
 ``fs cp``            Copy files, as ``cp`` does with paths
 ===================  ================================================
 
+The ``stat``, ``readlink``, ``tree``, ``df``, ``basename`` and ``dirname``
+commands need ``CONFIG_CMD_VFS_EXTRA`` as well, as do ``fs cp`` and the forms
+of ``cp`` and ``cmp`` which work on files.
+
 The ``cp`` and ``cmp`` commands work on memory when all their arguments are
 hexadecimal numbers, as they always have, and on files otherwise.
 
@@ -298,6 +302,12 @@ CONFIG_FS_RAMFS
 CONFIG_CMD_VFS
     Enable VFS commands (mount, ls, cat, etc.) and the ``fs``
     subcommand. Depends on CONFIG_VFS. Default ``y`` for sandbox.
+
+CONFIG_CMD_VFS_EXTRA
+    Enable the commands which are less often needed: ``stat``,
+    ``readlink``, ``tree``, ``df``, ``basename``, ``dirname``, ``fs cp``
+    and the file forms of ``cp`` and ``cmp``. Depends on CONFIG_CMD_VFS.
+    Sandbox enables it.
 
 CONFIG_CMD_FS_LEGACY
     Legacy filesystem commands using interface/dev:part syntax.

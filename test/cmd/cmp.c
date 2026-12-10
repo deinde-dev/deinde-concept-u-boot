@@ -159,7 +159,7 @@ CMD_TEST(cmd_test_cmp_size, UTF_CONSOLE);
 /* Check the end of the usage message, which describes comparing files too */
 static int check_file_usage(struct unit_test_state *uts)
 {
-	if (IS_ENABLED(CONFIG_CMD_VFS)) {
+	if (IS_ENABLED(CONFIG_CMD_VFS_EXTRA)) {
 		ut_assert_nextline("cmp <path1> <path2>");
 		ut_assert_nextline("    - Compare two files in the VFS");
 	}
