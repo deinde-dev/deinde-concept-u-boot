@@ -112320,3 +112320,124 @@ ad4475537cc0 board: ti: am43xx: Use aliases for USB controllers
 
 ---
 
+## 2026-12-09: us/next
+
+Branch: cherry-6b36c5b58e13
+
+Commits:
+- 6b36c5b58e13 drivers: clk: n5x: update comment to describe PLL bypass
+- a6098ff50f48 configs: socfpga: stratix10: Disable mkeficapsule tool build
+- f3816b05c047 drivers: clk: n5x: Fix incorrect EMAC clock source selection
+- 76a54e02e6bf drivers: clk: n5x: Use FIELD_GET for EMAC clock source selection
+- 5433a94181cc mtd: rawnand: denali: add NAND_DENALI_SKIP_BBTSCAN_SPL Kconfig
+- 1fa6e38402f6 mtd: rawnand: allow SYS_NAND_BLOCK_SIZE when SPL_NAND_CADENCE is set
+- 6b316cf27a68 arch: arm: dts: socfpga: Update L4_SYS Security Control Register size
+- 18b7dfc1fe50 arch: arm: dts: socfpga: Update system manager core registers masking bits
+- c1ef7462c636 arm: socfpga: Update Agilex7M SPL data save and restore implementation
+- 5bd0071f9f12 misc: fs_loader: Add QSPI RAW offset loading support
+- 24a273349345 arm: dts: socfpga: n5x: add DDR retention calibration backup nodes
+- 58bbcbf3f31a arm: socfpga: n5x: enable QSPI mailbox before DDR init
+- ce389b3a6b31 ddr: altera: n5x: Add self-refresh support in DDR4
+- 54b826d6a0cb configs: socfpga: n5x: enable required configs for DDR retention
+- c683a760f703 ddr: altera: n5x: set DDR init progress bit for watchdog recovery
+- f7aad69d49b2 ddr: altera: n5x: re-init DDR when double-bit ECC error is detected
+- e25982328520 ddr: altera: n5x: re-init DDR after watchdog reset from init hang
+- f96a43873c7b ddr: altera: n5x: return error on invalid DDR controller type
+- 25a84c2e7974 ddr: altera: n5x: use correct cast for reset status register read
+- b530b2453d76 ddr: altera: n5x: fix debug log typo
+- c3be43b61bdd ddr: altera: n5x: rename is_ddr_init_skipped() and quieten reset log
+- ad57953b5ba2 ddr: altera: n5x: drop always-false unsigned less-than-zero checks
+- 84a80afc64c8 ddr: altera: n5x: reconfigure DDR when mem-clk handoff changes
+- eda64b7ade57 ddr: altera: n5x: Replay PIE handoff on DDR retention restore
+- fd8312b76874 arm: socfpga: agilex3: Add Agilex3 SoCFPGA support
+- ee33ceed7db5 arm: dts: socfpga: enforce MMC fifo-mode for high-memory access
+- 25cc8807d93c arm: dts: socfpga: Add Terasic DE-25 Nano Board Support
+- 712fafe42e1e arm: dts: socfpga: Add Agilex5 MDK external GPIO expander support
+- 82a682fa1367 arm: socfpga: fix dead guard on board_spl_mmc_get_uboot_raw_sector()
+- d62030914109 ddr: altera: iossm: wait for mailbox ready before commands
+- ccc3e1630c40 arm: socfpga: spl: skip HPS SMMU secure config when node absent
+- fa5b200755d0 reset: socfpga: add legacy peripheral reset compatibility Kconfig
+- 6133ce72c335 include: configs: socfpga: Add environment variables for distro boot
+- dcef8d10516f configs: socfpga: Add QSPI support for Cyclone 5
+- 8e12db041d83 Merge tag 'u-boot-socfpga-next-20261208' of https://git.u-boot-project.org/u-boot/custodians/u-boot-socfpga into next
+
+### Conversation log
+Let me check the "maybe already applied" commit first.
+
+6133ce72c335 adds nandroot to a different env block (scriptaddr=0x81000000) from the one fba556ac46c4 touched, so it is a different change and will be picked. Creating the branch:
+
+Build is fast, so I'll pick each commit and build it, stopping on any conflict, split-check change or build failure.
+
+The target already has `# CONFIG_TOOLS_MKEFICAPSULE is not set` in that defconfig (added by 30d79edca174), so I'll keep this as an empty commit with a note.
+
+Resolving: keep the target's fs_legacy_read() name in the read path and take the source's probe restructuring, using IS_ENABLED(CONFIG_...) (the target has no CONFIG_IS_ENABLED()).
+
+Working on commit 12 of 35: resolving a small conflict in spl_n5x.c. The continue step failed, so I'm checking the state.
+
+Nothing was amended (HEAD is still the previous commit). Continuing properly:
+
+Now at commit 32 of 35, with a conflict in reset-socfpga.c:
+
+Commit 34 of 35 is resolved (a Kconfig conflict). I'm checking its header change, then I'll build and pick the merge commit.
+
+The header is fine: the env is only built in U-Boot proper. Adding the note, building, then picking the merge:
+
+All conflicts are the target-side differences already resolved in the individual picks, so I'll keep HEAD for each and commit the merge as empty:
+
+The commit message may have kept the '# Conflicts:' comment lines, so I'm checking:
+
+All 35 commits are in place. As a last check I'll run split-check over the whole range and look for leftover conflict markers:
+
+I've picked all 35 commits from us/next onto `cherry-6b36c5b58e13`, which is based on ci/master. The sandbox build passes with no warnings or errors, both after each pick and on the final tree. The branch is ready to push; I haven't merged it anywhere.
+
+**Possibly applied commit:** 6133ce72c335 is not the same change as fba556ac46c4, so I picked it. The earlier commit added `nandroot` and NAND settings to the scriptaddr=0x05FF0000 environment block. This one adds `nandroot` to the scriptaddr=0x81000000 block, which ci/master doesn't have yet.
+
+**Fix-ups** (each has a one-line note at the end of its commit message):
+- **a6098ff50f48** (Stratix10 mkeficapsule): kept as an empty commit. ci/master already disables CONFIG_TOOLS_MKEFICAPSULE in that defconfig.
+- **5bd0071f9f12** (fs_loader QSPI RAW): there was a conflict where this tree calls `fs_legacy_read()` and the source calls `fs_read()`. I kept `fs_legacy_read()` and took the rest of the source's changes. split-check also changed `CONFIG_IS_ENABLED(ENV_SUPPORT)` to `IS_ENABLED(CONFIG_ENV_SUPPORT)` and added ENV_SUPPORT to `scripts/conf_nospl`; the split-check note is added.
+- **58bbcbf3f31a** (n5x QSPI mailbox): conflict resolved by keeping this tree's `#if IS_ENABLED(CONFIG_ALTERA_SDRAM)`.
+- **54b826d6a0cb** (n5x DDR retention configs): conflict only because the defconfig already has the mkeficapsule line. CONFIG_SHA384=y is added.
+- **fa5b200755d0** (reset legacy compat): conflict resolved by keeping this tree's `IS_ENABLED(CONFIG_ENV_SUPPORT)`.
+- **dcef8d10516f** (Cyclone 5 QSPI): added the new SOCFPGA_DISTRO_BOOT_QSPI option above this tree's `config SIZE_LIMIT` / `phases spl`, in place of the source's `config SPL_SIZE_LIMIT`.
+- **8e12db041d83** (merge): kept as an empty commit. Its four conflicts were the same differences already resolved in the picks above. I also removed the `# Conflicts:` lines git had left in the message.
+
+**Deltas:** the file and line counts match the originals for every commit except these, all small and explained by the fix-ups:
+- 5bd0071f9f12 changes four files instead of three because `scripts/conf_nospl` gains one line.
+- 54b826d6a0cb adds three lines instead of four.
+- 58bbcbf3f31a is unchanged at +3/−4.
+
+A final split-check over the whole range found nothing left to convert, and there are no conflict markers or `CONFIG_IS_ENABLED()` uses left in the added code.
+
+---
+
+### Pipeline fix: 2026-12-09 (attempt 1)
+
+Branch: cherry-6b36c5b58e13
+
+Failed jobs:
+- check for stale CONFIG options in config files (test_suites)
+
+### Conversation log
+Upstream has the same stale option. Since CONFIG_SYS_I2C_DW already builds the driver in SPL whenever SPL_I2C is set, the fix is to drop the line. The responsible commit is 2d6d4962a690 (HEAD~8).
+
+I fixed the stale-CONFIG failure on the new local branch `cherry-6b36c5b58e13-fix1` by amending the responsible commit. `./tools/qconfig.py --check-stale` now passes locally, and the affected board builds. The local sandbox builds failed, but for reasons unrelated to the branch (details below).
+
+**Responsible commit:** 2d6d4962a690 "arm: dts: socfpga: Add Agilex5 MDK external GPIO expander support" (cherry-picked from 712fafe42e1e). It is now bcada49dab0f.
+
+**Root cause:** that commit adds `configs/socfpga_agilex5_modular_defconfig` with `CONFIG_SPL_SYS_I2C_DW=y`, but no such Kconfig symbol exists. Only `SYS_I2C_DW` does, and the upstream us/next tree has the same bad line. The line was never needed: `CONFIG_SYS_I2C_DW=y`, inherited from `socfpga_agilex5_defconfig`, already builds `designware_i2c.o` for SPL once `CONFIG_SPL_I2C=y` is set.
+
+**Change:** I removed the `CONFIG_SPL_SYS_I2C_DW=y` line from that defconfig and amended the commit, adding a `[pickman]` note to its message. The rest of the series was replayed unchanged. The only tree difference from the original branch head is that one line.
+
+**Verification:**
+- `./tools/qconfig.py --check-stale` reports no stale options in 1660 config files.
+- `buildman -o /tmp/pickman sandbox socfpga_agilex5_modular`: `socfpga_agilex5_modular` builds with warnings only, about missing or faked external blobs such as `bl31.bin`, which is normal without blobs. `sandbox64` and `sandbox64_lwip` build with warnings only.
+- The plain `sandbox` board fails to link in both build paths, for local environment reasons:
+  - **`um build sandbox`:** the Rust examples cache in `/tmp/b/sandbox` points at a linker script in another worktree's scratch directory, which no longer exists.
+  - **buildman:** the `libu-boot.a` step calls `aarch64-linux-ar`, which isn't installed.
+
+  Since the fix only touches an aarch64 defconfig, it can't affect sandbox. I left the shared `/tmp/b/sandbox` cache alone; clearing it would fix the `um` build.
+
+The rebase also rewrote the original local branch `cherry-6b36c5b58e13`, so it now matches `-fix1`. Nothing was pushed.
+
+---
+
