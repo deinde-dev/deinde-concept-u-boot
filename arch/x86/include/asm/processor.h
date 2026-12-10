@@ -31,7 +31,7 @@
  * OS installs its own, so must not be handed out to anyone else.
  */
 #define X86_PAGETABLE_BASE	0x80000
-#define X86_PAGETABLE_SIZE	(6 * 4096)
+#define X86_PAGETABLE_SIZE	(10 * 4096)
 
 /* Length of the public header on Intel microcode blobs */
 #define UCODE_HEADER_LEN	0x30
