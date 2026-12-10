@@ -43,6 +43,7 @@ config FILE
 config VFS
 	bool "Virtual filesystem support"
 	depends on FS && DIR && FILE
+	default y if ARCH_QEMU_X86 || ARCH_QEMU_ARM
 	select EVENT
 	select FS_RAMFS
 	help

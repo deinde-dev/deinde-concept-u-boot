@@ -43,7 +43,7 @@ Example
 Configuration
 -------------
 
-The readlink command is available when CONFIG_CMD_VFS=y. The filesystem
+The readlink command is available when CONFIG_CMD_VFS_EXTRA=y. The filesystem
 must support reading symbolic links.
 
 Return value

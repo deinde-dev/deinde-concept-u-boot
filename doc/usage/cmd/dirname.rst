@@ -46,7 +46,7 @@ Example
 Configuration
 -------------
 
-The dirname command is available when CONFIG_CMD_VFS=y.
+The dirname command is available when CONFIG_CMD_VFS_EXTRA=y.
 
 Return value
 ------------

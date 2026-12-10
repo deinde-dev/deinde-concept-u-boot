@@ -180,6 +180,10 @@ Command              Description
 ``fs cp``            Copy files, as ``cp`` does with paths
 ===================  ================================================
 
+The ``stat``, ``readlink``, ``tree``, ``df``, ``basename`` and ``dirname``
+commands need ``CONFIG_CMD_VFS_EXTRA`` as well, as do ``fs cp`` and the forms
+of ``cp`` and ``cmp`` which work on files.
+
 The ``cp`` and ``cmp`` commands work on memory when all their arguments are
 hexadecimal numbers, as they always have, and on files otherwise.
 
@@ -289,7 +293,8 @@ Configuration
 
 CONFIG_VFS
     Enable the VFS layer. Depends on CONFIG_FS, CONFIG_DIR and CONFIG_FILE,
-    and selects CONFIG_FS_RAMFS for the root. Default ``y`` for sandbox.
+    and selects CONFIG_FS_RAMFS for the root. Sandbox enables it, and it
+    is enabled by default on the Arm and x86 QEMU boards.
 
 CONFIG_FS_RAMFS
     The filesystem held in memory, used for the root and available to
@@ -297,11 +302,18 @@ CONFIG_FS_RAMFS
 
 CONFIG_CMD_VFS
     Enable VFS commands (mount, ls, cat, etc.) and the ``fs``
-    subcommand. Depends on CONFIG_VFS. Default ``y`` for sandbox.
+    subcommand. Depends on CONFIG_VFS, and is enabled along with it.
+
+CONFIG_CMD_VFS_EXTRA
+    Enable the commands which are less often needed: ``stat``,
+    ``readlink``, ``tree``, ``df``, ``basename``, ``dirname``, ``fs cp``
+    and the file forms of ``cp`` and ``cmp``. Depends on CONFIG_CMD_VFS.
+    Sandbox enables it.
 
 CONFIG_CMD_FS_LEGACY
     Legacy filesystem commands using interface/dev:part syntax.
-    Automatically disabled when VFS is enabled.
+    Automatically disabled when VFS is enabled, although the VFS forms of
+    ``ls``, ``load``, ``save`` and ``size`` still accept that syntax.
 
 
 Boot integration

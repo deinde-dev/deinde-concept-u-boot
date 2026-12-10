@@ -25,6 +25,18 @@ struct blk_desc;
 int fs_set_blk_dev(const char *ifname, const char *dev_part_str, int fstype);
 
 /**
+ * fs_no_device() - Check whether a name is a filesystem with no block device
+ *
+ * Some filesystems, such as sandbox and 9p, are named in place of an
+ * interface and take no block device, so that whatever follows the name is
+ * passed to the filesystem itself
+ *
+ * @ifname: Name to check, as given to fs_set_blk_dev()
+ * Return: true if @ifname is such a filesystem
+ */
+bool fs_no_device(const char *ifname);
+
+/**
  * fs_set_type() - Tell fs layer which filesystem type is used
  *
  * This is needed when reading from a non-block device such as sandbox. It does

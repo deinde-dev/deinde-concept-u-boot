@@ -44,7 +44,7 @@
 #endif
 
 /* Help for the forms of cp and cmp which work on files */
-#if IS_ENABLED(CONFIG_CMD_VFS)
+#if IS_ENABLED(CONFIG_CMD_VFS_EXTRA)
 #define HELP_CP_FILES "\ncp [-r] <src>... <dest>\n    - Copy files in the VFS"
 #define HELP_CMP_FILES "\ncmp <path1> <path2>\n    - Compare two files in the VFS"
 #else
@@ -68,7 +68,7 @@ static bool mem_cmd_on_files(struct getopt_state *gs)
 {
 	int i;
 
-	if (!IS_ENABLED(CONFIG_CMD_VFS))
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
 		return false;
 
 	/* A size, as in cp.b, is only for memory */

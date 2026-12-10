@@ -51,8 +51,11 @@ The ``ls`` command is also available as ``fs ls``; see :doc:`fs`.
 Legacy form
 ~~~~~~~~~~~
 
-The second form is used when the VFS is not enabled and accesses a block
-device directly without mounting.
+The second form accesses a block device directly without mounting. With
+the VFS enabled, the command uses this form when it starts with the name
+of an interface and a device, such as ``mmc 0:1``, or with the name of a
+filesystem which has no device and what it takes instead, such as
+``sandbox -`` or ``9p rootfs``; the device cannot be left out then.
 
 interface
     interface for accessing the block device (mmc, sata, scsi, usb, ....)
@@ -117,7 +120,8 @@ Configuration
 -------------
 
 The VFS form is available when CONFIG_CMD_VFS=y, which depends on
-CONFIG_VFS=y. The legacy form is available when CONFIG_CMD_FS_LEGACY=y.
+CONFIG_VFS=y. The legacy form is available when CONFIG_CMD_VFS=y or
+CONFIG_CMD_FS_LEGACY=y.
 
 Return value
 ------------

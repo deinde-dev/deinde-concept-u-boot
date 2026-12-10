@@ -112,7 +112,7 @@ Configuration
 
 The cp command is available if CONFIG_CMD_MEMORY=y. Support for 64 bit words
 (cp.q) is only available on 64-bit targets. Copying to flash depends on
-CONFIG_MTD_NOR_FLASH=y. Copying files needs CONFIG_CMD_VFS=y as well.
+CONFIG_MTD_NOR_FLASH=y. Copying files needs CONFIG_CMD_VFS_EXTRA=y as well.
 
 Return value
 ------------

@@ -42,7 +42,7 @@ Example
 Configuration
 -------------
 
-The basename command is available when CONFIG_CMD_VFS=y.
+The basename command is available when CONFIG_CMD_VFS_EXTRA=y.
 
 Return value
 ------------

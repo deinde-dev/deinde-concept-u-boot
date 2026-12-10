@@ -68,7 +68,7 @@ Only a directory can be listed::
 Configuration
 -------------
 
-The tree command is available when CONFIG_CMD_VFS=y.
+The tree command is available when CONFIG_CMD_VFS_EXTRA=y.
 
 Return value
 ------------

@@ -13,6 +13,7 @@
 
 #include <dir.h>
 
+struct alist;
 struct blk_desc;
 struct disk_partition;
 struct fs_dirent;
@@ -417,7 +418,7 @@ void vfs_print_df(void);
 /**
  * do_cp() - Copy a file within the VFS
  *
- * Implements the 'fs cp' subcommand. Defined in cmd/fs.c, declared here
+ * Implements the 'fs cp' subcommand. Defined in cmd/fs_extra.c, declared here
  * so that cmd/vfs.c can reference it.
  *
  * @gs: getopt state, holding the source and destination paths
@@ -435,6 +436,19 @@ int do_cp(struct getopt_state *gs);
  * Return: CMD_RET_... value
  */
 int do_vfs_ls(struct getopt_state *gs);
+
+/**
+ * ls_read_dir() - Read the entries of a directory, sorted by name
+ *
+ * The '.' and '..' entries are left out. Defined in cmd/fs.c, declared here
+ * so that cmd/fs_extra.c can use it.
+ *
+ * @path: VFS path of the directory
+ * @ents: Returns the entries, as an alist of struct fs_dirent, which the
+ *	caller must uninit
+ * Return: 0 if OK, -ve on error
+ */
+int ls_read_dir(const char *path, struct alist *ents);
 
 /**
  * do_vfs_cmp() - Compare two files

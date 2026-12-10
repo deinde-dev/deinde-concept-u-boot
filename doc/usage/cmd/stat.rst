@@ -57,7 +57,7 @@ Example
 Configuration
 -------------
 
-The stat command is available when CONFIG_CMD_VFS=y.
+The stat command is available when CONFIG_CMD_VFS_EXTRA=y.
 
 Return value
 ------------

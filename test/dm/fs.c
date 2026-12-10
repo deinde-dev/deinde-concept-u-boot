@@ -2672,4 +2672,55 @@ static int dm_test_vfs_save(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_save, UTF_SCAN_FDT);
 
+/* Test the legacy forms of the commands, which take an interface and device */
+static int dm_test_vfs_legacy(struct unit_test_state *uts)
+{
+	/* nothing tidies up after a test which stops part-way */
+	os_unlink(".vfs_legacy/file");
+	os_rmdir(".vfs_legacy");
+	ut_assertok(os_mkdir(".vfs_legacy", 0755));
+
+	/* sandbox's own filesystem reaches the host's files with no device */
+	memcpy(map_sysmem(0x1000, 11), "hello world", 11);
+	ut_assertok(run_command("save sandbox - 1000 .vfs_legacy/file b", 0));
+	ut_assert_nextlinen("11 bytes written in ");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("size sandbox - .vfs_legacy/file", 0));
+	ut_asserteq(11, env_get_hex("filesize", 0));
+	ut_assert_console_end();
+
+	/* the host lists '.' and '..' too, in an order of its own */
+	ut_assertok(run_command("ls sandbox - .vfs_legacy", 0));
+	ut_assert_skip_to_line("            11 file");
+	console_record_reset_enable();
+
+	/* such a filesystem may take something other than '-' */
+	ut_assertok(run_command("size sandbox x .vfs_legacy/file", 0));
+	ut_asserteq(11, env_get_hex("filesize", 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("fstype sandbox -", 0));
+	ut_assert_nextline("sandbox");
+	ut_assert_console_end();
+
+	/* a device after the name of an interface is the legacy form too */
+	ut_asserteq(1, run_command("size mmc 9 file", 0));
+	ut_assert_nextline("** Bad device specification mmc 9 **");
+	ut_assert_nextline("Couldn't find partition mmc 9");
+	ut_assert_console_end();
+
+	/* but a path is a path, even if it looks like a device */
+	ut_asserteq(1, run_command("ls fred 1", 0));
+	ut_assert_nextline("Cannot list 'fred': -2: No such file or directory");
+	ut_assert_nextline("Cannot list '1': -2: No such file or directory");
+	ut_assert_console_end();
+
+	os_unlink(".vfs_legacy/file");
+	os_rmdir(".vfs_legacy");
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_legacy, UTF_SCAN_FDT | UTF_CONSOLE);
+
 #endif
