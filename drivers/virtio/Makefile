@@ -16,3 +16,4 @@ obj-$(CONFIG_VIRTIO_FS) += fs.o fs_dir.o fs_file.o fs_compat.o
 obj-$(CONFIG_VIRTIO_SCSI) += virtio_scsi.o
 obj-$(CONFIG_VIRTIO_9P) += virtio_9p.o
 obj-$(CONFIG_VIRTIO_RTC) += virtio_rtc.o
+obj-$(CONFIG_VIRTIO_CONSOLE) += virtio_console.o
