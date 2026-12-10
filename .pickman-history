@@ -112441,3 +112441,119 @@ The rebase also rewrote the original local branch `cherry-6b36c5b58e13`, so it n
 
 ---
 
+## 2026-12-09: us/next
+
+Branch: cherry-0d71775cfeb7
+
+Commits:
+- 0d71775cfeb7 scmi: sandbox: Update reset id to zero
+- 69838969da33 firmware: scmi: sandbox: Add SCMI reset domain version attribute handling
+- d6df29a05348 firmware: scmi: sandbox: Add SCMI reset domain protocol attribute handling
+- dd2116ef5722 firmware: scmi: sandbox: Add SCMI voltage domain version attribute handling
+- 28e164c20354 firmware: scmi: sandbox: Add SCMI voltage domain protocol attribute handling
+- c571b86424b5 scmi: Add powercap and telemetry protocols
+- 93fc40917a43 clk: scmi: Export discovery functions
+- d36d8f04f457 reset: scmi: Export discovery functions
+- 2ecb2717b1be regulator: scmi: Export discovery functions
+- 3bb8252afda8 cmd: scmi: Add verbose protocol information printing
+- 5c1d3b26c0f6 crypto: fsl: add DCP SHA1/SHA256 hardware acceleration
+- 11564efa704b cmd: scmi: Add scmi impl subcommand
+- 09c456212f62 crypto: fsl: invalidate the output ring before each read
+- bff5be193e71 crypto: fsl: drop the results of abandoned jobs
+- 5ca1e69d8c88 firmware: scmi: fix temporary buffer leak
+- fb371eb41f19 firmware: scmi: add sensor protocol support
+- f4a30b249320 thermal: add SCMI sensor thermal zone support
+- fdc15d36598c test: dm: add basic SCMI sensor and thermal coverage
+- c461ff4b9f33 board: nxp: imx9{5,43}evk: Enable SCMI thermal
+- d61c3cd83d7d Merge tag 'fsl-qoriq-next-2026-12-09' of https://git.u-boot-project.org/u-boot/custodians/u-boot-fsl-qoriq into next
+
+### Conversation log
+The first pick is empty, so I'll check whether the series is already in ci/master.
+
+None of them is in ci/master by hash or subject. I'll look at why the first pick is empty.
+
+The build passes. I'll run the remaining regular commits in a loop that stops on a conflict, split-check output or build failure.
+
+The build fails because struct scmi_rd_protocol_attr_out is undefined. I'll find where us/next defines it.
+
+These failures match upstream exactly. Continuing with the stopping loop, since 2ecb2717b1be should fix the build:
+
+ci/master's cmd/scmi.c passes arguments through struct getopt_state. I'll look at both versions.
+
+The command uses U_BOOT_CMD_NOOPTS, so gs->argc is the old argc. The fix is to use gs->argc in both the conflicting check and the auto-merged 'if (argc == 2)'.
+
+The `-q` flag isn't valid for `cherry-pick --continue`, so I'll retry without it:
+
+Split-check converted the CONFIG_IS_ENABLED() uses in test/dm/scmi.c and added CLK_SCMI to conf_nospl. I'll amend the commit with these changes, then build.
+
+The build passes. Continuing:
+
+I'll resolve this by adding the impl entry with U_BOOT_CMD_MKENT_NOOPTS and converting do_scmi_impl() to take struct getopt_state, like the other handlers.
+
+The 29 vs 33 line difference is just the shorter kernel-doc header (@gs instead of four parameters). Continuing:
+
+I'll resolve by keeping HEAD's lines and adding the new SCMI_SENSOR lines in upstream's CONFIG_IS_ENABLED() form. That way split-check converts them and handles conf_nospl itself.
+
+The resolution looks right. I'll commit it and run split-check:
+
+Split-check's edits look right. Amending with a resolution note plus the split-check note, then building:
+
+Now the merge commit:
+
+The merge adds nothing beyond the series, and the only staged changes are the four conflicted files. I'll keep HEAD's version of those and commit the merge as an empty commit.
+
+All picks are done. Now the log, the final build and the relevant sandbox tests:
+
+All 20 commits are present and the build passes. Running the SCMI and temperature tests, since those files were adapted:
+
+`um build` failed in the unrelated Rust examples and the old binary hung, so I'll stop that and use the buildman output instead.
+
+The test run hung with no output. I'll run one suite at a time and look at the raw output:
+
+The binary hangs straight after "trace: initialized, enabled", before running any command. I'll check the build config:
+
+To see whether the hang comes from the series, I'll build ci/master in a separate worktree and run it the same way:
+
+The hang starts earlier than that, so I'll bisect between ci/master and 02ed09af9ec9 in the worktree:
+
+The merge commit and the other empty commits came through the rebase. Rebuilding and running the tests:
+
+"scmi info -v" prints the usage text, so do_scmi_info() isn't seeing gs->argc == 2. I'll check how cmd_dispatch_subcmd() and the NOOPTS macros handle arguments:
+
+Now I'll update this commit's note to describe the change, build, and run the SCMI command tests at this point in the series:
+
+All SCMI tests pass at this commit. Continuing the rebase; the impl commit will probably conflict in the sub-command table:
+
+No conflict. Now I'll add the impl help line to check_usage() in the impl commit (9th from HEAD):
+
+All tests pass. The exit code of 1 comes from the last command, "ut dm thermal*", which matched no tests (0 run). I'll confirm by running without it, then remove the worktree:
+
+All 20 commits are on branch `cherry-0d71775cfeb7` (based on ci/master), and the final sandbox build passes with no warnings. The SCMI dm tests and `cmd_temperature` all pass. The branch changes 27 files (+2103/−32), against +2096/−32 for upstream's merge; the extra lines are from the fix-ups below. Nothing is pushed or merged.
+
+**Bugs I found by running the tests (the builds alone didn't catch them):**
+- **"firmware: scmi: fix temporary buffer leak" (5ca1e69d8c88):** ci/master already fixes this leak in 552698461014 ("firmware: scmi: Fix memory leak in protocol list discovery"). The pick applied cleanly but added a second `free(out)`, which corrupted the heap and made sandbox hang at boot. I bisected to it, made the commit empty and added a note.
+- **"scmi info -v" didn't work:** my first conflict resolution was wrong. With CONFIG_CMD_ARG_CHECK, a NOOPTS sub-command rejects `-v` before the handler runs, so the command just printed its usage text. I made `info` a getopt sub-command that parses `-v` with `getopt()`, as `do_upl_info()` does.
+
+**Other fix-ups (each has a note line in its commit message):**
+- **"scmi: sandbox: Update reset id to zero" (0d71775cfeb7):** empty. ci/master already has the identical change as 2daf93e70dc0 ("firmware: scmi: sandbox: Fix SCMI reset domain ID").
+- **"cmd: scmi: Add verbose protocol information printing" (3bb8252afda8):**
+  - Resolved a conflict with ci/master's getopt-based command code.
+  - Updated ci/master's own help-text test (`check_usage()`), which upstream doesn't have.
+  - Split-check converted the `CONFIG_IS_ENABLED()` uses in `test/dm/scmi.c` and added CLK_SCMI to `scripts/conf_nospl`.
+- **"cmd: scmi: Add scmi impl subcommand" (11564efa704b):** converted `do_scmi_impl()` to the getopt style, used `U_BOOT_CMD_MKENT_NOOPTS` and updated `check_usage()`. `scmi impl foo` sets `foo=1` as expected.
+- **"test: dm: add basic SCMI sensor and thermal coverage" (fdc15d36598c):**
+  - Resolved conflicts in the sandbox agent and test, which in ci/master already use `IS_ENABLED()`.
+  - Split-check converted the config macros and added SCMI_SENSOR and SCMI_THERMAL to `scripts/conf_nospl`.
+- **Merge d61c3cd83d7d:** kept as an empty commit. It adds nothing beyond the series, which is already applied.
+
+**Deltas:** every pick matches its original's file list and line counts, except:
+- The three empty commits.
+- "Add scmi impl subcommand": +30 lines against +33. The comment block above `do_scmi_impl()` is shorter, plus the one-line test update.
+- The commits that got the split-check and `check_usage()` changes, a few lines each.
+
+**Upstream bisect break:** the sandbox build fails from "Add SCMI reset domain protocol attribute handling" (d6df29a05348) through "reset: scmi: Export discovery functions" (d36d8f04f457). Those commits use structs that are only defined later, in d36d8f04f457 and 2ecb2717b1be. us/next has the same break; I kept the commits as upstream has them, and the build passes from "regulator: scmi: Export discovery functions" (2ecb2717b1be) onwards.
+
+`um build sandbox` currently fails in the Rust examples (`examples/rust/demo_static`). This series doesn't touch them, so I tested with buildman's output instead.
+
+---
+
