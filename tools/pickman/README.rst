@@ -445,8 +445,11 @@ phase in the source, but in the target it would be ``CONFIG_SPL_TEXT_BASE`` in
 SPL, so the target calls it ``CONFIG_PPL_TEXT_BASE``. A commit which uses the
 old name still builds for SPL, silently with the wrong address. Pickman takes
 an option as renamed when the target has ``PPL_FOO`` in Kconfig but no
-``FOO``, and renames it in the code, Kconfig files and defconfigs which a
-commit adds it to, but not in documentation, which keeps the old names.
+``FOO`` for U-Boot proper, and renames it in the code, Kconfig files and
+defconfigs which a commit adds it to, but not in documentation, which keeps the
+old names. A ``FOO`` entry whose ``phases`` line leaves out ``ppl`` does not
+count, e.g. ``TEXT_BASE`` for the xPL phases, which is each phase's own text
+base.
 
 When the target has a split config, the cherry-pick agent is told to run
 ``split-check -f`` after each pick. This converts the macros in the lines the

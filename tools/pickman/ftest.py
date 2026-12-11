@@ -14611,6 +14611,14 @@ class TestSplitcfg(unittest.TestCase):
         self.assertEqual({'TEXT_BASE'}, splitcfg.get_renamed(
             'config PPL_TEXT_BASE\nmenuconfig PPL_FOO\nconfig FOO\n'
             'config SPL_TEXT_BASE\n'))
+
+        # An entry for xPL phases only does not define the old name for U-Boot
+        # proper, but one with no phases line, or which includes ppl, does
+        self.assertEqual({'TEXT_BASE'}, splitcfg.get_renamed(
+            'config PPL_TEXT_BASE\nconfig TEXT_BASE\n\tphases spl tpl\n'
+            'config TEXT_BASE\n\tphases mon\n'
+            'config PPL_FOO\nconfig FOO\n\tphases ppl spl\n'
+            'config PPL_BAR\nconfig BAR\n\tphases spl\nconfig BAR\n'))
         self.assertTrue(splitcfg.can_rename('arch/arm/dts/a-u-boot.dtsi'))
         self.assertTrue(splitcfg.can_rename('board/a/Kconfig'))
         self.assertTrue(splitcfg.can_rename('configs/a_defconfig'))

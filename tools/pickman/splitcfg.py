@@ -66,8 +66,12 @@ PPL_PREFIX = 'PPL_'
 # Kind of Finding for a renamed option
 RENAMED = 'renamed option'
 
-# Extended regex matching the Kconfig lines which define any option
-KCONFIG_DEF = r'^\s*(menu)?config\s+[A-Z0-9_]+'
+# Extended regex matching the Kconfig lines which define any option, along
+# with the 'phases' lines which say which phases an entry applies to
+KCONFIG_DEF = r'^\s*((menu)?config\s+[A-Z0-9_]+|phases\s)'
+
+# Name of U-Boot proper in a Kconfig 'phases' line
+PRIMARY_PHASE = 'ppl'
 
 # An old-style construct found in a line added by a commit
 #
@@ -282,17 +286,31 @@ def get_variants(kconfig_grep, prefixes):
 def get_renamed(kconfig_grep):
     """Get the options which this tree renames with the PPL_ prefix
 
+    An entry whose 'phases' line leaves out U-Boot proper does not define the
+    old name there, e.g. 'config TEXT_BASE' with 'phases spl tpl' is the text
+    base of each xPL phase, so it does not stop TEXT_BASE counting as renamed.
+
     Args:
         kconfig_grep (str): Output of grepping the Kconfig files with
-            KCONFIG_DEF, e.g. 'config PPL_TEXT_BASE' lines
+            KCONFIG_DEF, e.g. 'config PPL_TEXT_BASE' lines, each followed by
+            the 'phases' line of its entry, if it has one
 
     Returns:
         set of str: Old names, e.g. 'TEXT_BASE', where the tree has an option
-            with the PPL_ prefix but none with the old name
+            with the PPL_ prefix but none with the old name in U-Boot proper
     """
-    symbols = set(re.findall(r'config\s+([A-Z0-9_]+)', kconfig_grep))
+    entries = []
+    for line in kconfig_grep.splitlines():
+        fields = line.split()
+        if fields[:1] == ['phases'] and entries:
+            entries[-1][1] = fields[1:]
+        elif len(fields) > 1 and fields[0] in ('config', 'menuconfig'):
+            entries.append([fields[1], None])
+    symbols = {name for name, _ in entries}
+    proper = {name for name, phases in entries
+              if phases is None or PRIMARY_PHASE in phases}
     return {name[len(PPL_PREFIX):] for name in symbols
-            if name.startswith(PPL_PREFIX)} - symbols
+            if name.startswith(PPL_PREFIX)} - proper
 
 
 def get_nospl(text):
