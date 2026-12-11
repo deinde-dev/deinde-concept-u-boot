@@ -39,6 +39,7 @@ obj-$(CONFIG_SPI_LOAD) += spl_spi.o
 obj-$(CONFIG_SPI_NAND_LOAD) += spl_spi_nand.o
 obj-$(CONFIG_RAM_SUPPORT) += spl_ram.o
 obj-$(CONFIG_USB_SDP_SUPPORT) += spl_sdp.o
+obj-$(CONFIG_FASTBOOT_BOOT) += spl_fastboot_boot.o spl_ram.o
 obj-$(CONFIG_UFS_SUPPORT) += spl_ufs.o
 endif
 
