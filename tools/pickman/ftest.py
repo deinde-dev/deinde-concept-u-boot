@@ -2117,6 +2117,23 @@ class TestPushBranch(unittest.TestCase):
         self.assertNotIn('--force', ' '.join(push_args))
         self.assertNotIn('fetch', ' '.join(push_args))
 
+    def test_push_branch_tracking(self):
+        """Test that only a push to a named remote sets the upstream"""
+        with mock.patch.object(gitlab, 'get_push_url',
+                               return_value=TEST_SHORT_OAUTH_URL):
+            with mock.patch.object(command, 'output') as mock_output:
+                gitlab.push_branch('ci', 'test-branch')
+        push_args = mock_output.call_args_list[0][0]
+        self.assertIn(TEST_SHORT_OAUTH_URL, push_args)
+        self.assertNotIn('-u', push_args)
+
+        with mock.patch.object(gitlab, 'get_push_url', return_value=None):
+            with mock.patch.object(command, 'output') as mock_output:
+                gitlab.push_branch('ci', 'test-branch')
+        push_args = mock_output.call_args_list[0][0]
+        self.assertIn('ci', push_args)
+        self.assertIn('-u', push_args)
+
 
 class TestCheckPushHead(unittest.TestCase):
     """Tests for checking that HEAD can be pushed to a branch"""
