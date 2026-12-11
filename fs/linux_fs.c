@@ -360,7 +360,7 @@ static struct buffer_head *alloc_buffer_head_with_data(size_t size)
 	if (bh->b_folio)
 		bh->b_folio->data = bh->b_data;
 	atomic_set(&bh->b_count, 1);
-	set_bit(BH_OwnsData, &bh->b_state);
+	set_buffer_ownsdata(bh);
 
 	return bh;
 }
@@ -385,7 +385,7 @@ void free_buffer_head(struct buffer_head *bh)
 	if (!bh->b_private && bh->b_folio)
 		free(bh->b_folio);
 
-	if (bh->b_data && test_bit(BH_OwnsData, &bh->b_state))
+	if (bh->b_data && buffer_ownsdata(bh))
 		free(bh->b_data);
 	free(bh);
 }
