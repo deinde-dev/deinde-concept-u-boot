@@ -43,6 +43,7 @@ cmd/efi_common.c                                      ae35f1f9e5d1  efi_memmap_t
 cmd/efi_common.c                                      c784074111b3  efi_memmap_type_name(): call site of the rename above
 cmd/lwip/bootp.c                                      b4d1101f4283  Commands without options use U_BOOT_CMD_NOOPTS in this tree, and CONFIG_IS_ENABLED() is gone with the split config
 cmd/lwip/tftpput.c                                    8f798c244ecb  Commands without options use U_BOOT_CMD_NOOPTS in this tree, and CONFIG_IS_ENABLED() is gone with the split config
+configs/socfpga_agilex5_modular_defconfig             2f5a795bc821  SPL_SYS_I2C_DW does not exist on either side, so savedefconfig drops the line; SYS_I2C_DW already applies to SPL in the split config
 drivers/clk/clk_sandbox.c                             8ecb53450dbb  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/clk_sandbox.c                             a943799b685c  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/clk_sandbox.c                             c7ed2fa3819d  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
@@ -64,6 +65,7 @@ net/lwip/wol.c                                        cdd4d86de907  Downstream's
 scripts/Makefile.lib-u-boot                           276be0405e9d  Downstream .incbin rules: the TKey signer and video image wrappers, '_logo' splash symbols and $(src)/$(notdir $<) paths, which the downstream image and TKey support depends on
 scripts/Makefile.lib-u-boot                           5386fcc59e0c  Downstream .incbin rules: the TKey signer and video image wrappers, '_logo' splash symbols and $(src)/$(notdir $<) paths, which the downstream image and TKey support depends on
 scripts/Makefile.lib-u-boot                           f262c61d632b  Downstream .incbin rules: the TKey signer and video image wrappers, '_logo' splash symbols and $(src)/$(notdir $<) paths, which the downstream image and TKey support depends on
+test/boot/avb.c                                       *             The AVB test image is mmc17 here, since downstream's sandbox test.dts already uses mmc12-mmc16 for its own tests
 test/dm/clk.c                                         6d6cde373b96  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 test/dm/lwip_bootp.c                                  09349c2d0ff2  do_dhcp(), do_bootp() and do_tftpb() take a struct getopt_state in this tree, so the tests call them through a getopt helper (e.g. 2a88bbd16b2); CONFIG_IS_ENABLED() is gone with the split config
 test/dm/lwip_bootp.c                                  09da5eadff17  do_dhcp(), do_bootp() and do_tftpb() take a struct getopt_state in this tree, so the tests call them through a getopt helper (e.g. 2a88bbd16b2); CONFIG_IS_ENABLED() is gone with the split config
