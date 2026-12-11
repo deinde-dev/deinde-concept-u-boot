@@ -576,7 +576,6 @@ enum {
 	SMBIOS_MEM_FDT_MEMCON_NODE = 3
 };
 
-
 struct __packed smbios_type16 {
 	struct smbios_header hdr;
 	u8 location;
@@ -643,7 +642,6 @@ struct __packed smbios_type19 {
 	u64 ext_end_addr;
 	char eos[SMBIOS_STRUCT_EOS_BYTES];
 };
-
 
 struct __packed smbios_type32 {
 	u8 type;

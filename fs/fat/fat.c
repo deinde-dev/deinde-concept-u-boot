@@ -105,7 +105,7 @@ int disk_rw(u32 sect, u32 nr_sect, void *buf, bool read)
 
 	/* Do part 1 */
 	if (fat_sect_size) {
-		u32 offset;
+		__u32 offset;
 
 		/* Read one block and overwrite the leading sectors */
 		block = malloc_cache_aligned(cur_dev->blksz);
