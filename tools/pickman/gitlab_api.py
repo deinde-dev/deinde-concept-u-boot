@@ -265,7 +265,9 @@ def push_branch(remote, branch, force=False, skip_ci=True):
             except command.CommandExc:
                 pass  # Branch doesn't exist on remote
 
-        args = ['git', 'push', '-u']
+        # Only track a named remote: tracking the token URL would write the
+        # token into .git/config, where tools such as buildman print it
+        args = ['git', 'push'] + ([] if push_url else ['-u'])
         if skip_ci:
             args.extend(['-o', 'ci.skip'])
         if force:
