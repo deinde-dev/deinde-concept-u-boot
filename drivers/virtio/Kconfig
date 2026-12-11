@@ -127,5 +127,4 @@ config VIRTIO_RTC
 	  exposed by a virtio RTC device. QEMU v11.1.0 or later provides
 	  it as virtio-rtc-pci and virtio-rtc-device. The clocks are
 	  read-only, so the time cannot be set.
-
 endmenu
