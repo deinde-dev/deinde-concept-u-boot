@@ -11,12 +11,14 @@
 #include <bootflow.h>
 #include <bootmeth.h>
 #include <bootstd.h>
+#include <file.h>
 #include <fs_legacy.h>
 #include <log.h>
 #include <malloc.h>
 #include <part.h>
 #include <sort.h>
 #include <spl.h>
+#include <vfs.h>
 #include <dm/device-internal.h>
 #include <dm/lists.h>
 #include <dm/uclass-internal.h>
@@ -192,6 +194,22 @@ int bootdev_find_in_blk(struct udevice *dev, struct udevice *blk,
 			  ret ? -1 : fs_get_type());
 		bflow->blk = blk;
 		bflow->state = BOOTFLOWST_FS;
+
+		/*
+		 * Mount the partition so that the bootmeth reads files through
+		 * the VFS. Not every filesystem can be mounted, so the bootmeth
+		 * falls back to the legacy layer for one which cannot.
+		 */
+		if (IS_ENABLED(CONFIG_VFS)) {
+			char path[FILE_MAX_PATH_LEN];
+			int err;
+
+			err = vfs_mount_blk(desc, bflow->part, path,
+					    sizeof(path));
+			if (err)
+				log_debug("%s: Cannot mount partition %d: %dE\n",
+					  blk->name, bflow->part, err);
+		}
 	}
 
 	log_debug("using method %s\n", bflow->method->name);

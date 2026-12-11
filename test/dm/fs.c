@@ -1045,6 +1045,200 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_mount_type, UTF_SCAN_FDT);
 
+/* Test that a mount records the partition it is on */
+static int dm_test_vfs_mount_part(struct unit_test_state *uts)
+{
+	struct udevice *mnt, *fsdev;
+	const char *subpath;
+	struct fs_plat *plat;
+
+	ut_assertok(vfs_init());
+
+	/* the first partition of mmc1 holds a FAT filesystem */
+	ut_assertok(run_command("mount mmc 1:1 /mnt", 0));
+	ut_assert_console_end();
+
+	ut_assertok(vfs_find_mount(vfs_root(), "/mnt", &mnt, &subpath));
+	ut_assertnonnull(mnt);
+	fsdev = vfs_mount_target(mnt);
+	plat = dev_get_uclass_plat(fsdev);
+	ut_asserteq(1, plat->part_num);
+
+	ut_assertok(run_command("umount /mnt", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_part, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/* Test mounting a partition in its own directory */
+static int dm_test_vfs_mount_blk(struct unit_test_state *uts)
+{
+	struct blk_desc *desc;
+	struct udevice *mnt;
+	char path[40], small[8];
+
+	ut_assertok(vfs_init());
+	desc = blk_get_devnum_by_uclass_id(UCLASS_MMC, 1);
+	ut_assertnonnull(desc);
+	ut_asserteq(-ENOENT, vfs_find_blk(desc, 1, &mnt));
+
+	ut_asserteq(-ENOSPC, vfs_mount_blk(desc, 1, small, sizeof(small)));
+	ut_asserteq(-ENOENT, vfs_find_blk(desc, 1, &mnt));
+
+	ut_assertok(vfs_mount_blk(desc, 1, path, sizeof(path)));
+	ut_asserteq_str("/mnt/mmc1.1", path);
+	ut_assertok(vfs_find_blk(desc, 1, &mnt));
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+
+	/* the partition is mounted only once */
+	ut_assertok(vfs_mount_blk(desc, 1, path, sizeof(path)));
+	ut_asserteq_str("/mnt/mmc1.1", path);
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+	ut_assertok(run_command("umount /mnt/mmc1.1", 0));
+
+	/* a mount which is elsewhere is used as it is */
+	ut_assertok(run_command("mount mmc 1:1 /boot", 0));
+	ut_assertok(vfs_mount_blk(desc, 1, path, sizeof(path)));
+	ut_asserteq_str("/boot", path);
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+	ut_asserteq(-ENOSPC, vfs_mount_blk(desc, 1, small, 4));
+	ut_assertok(run_command("umount /boot", 0));
+
+	/* a partition which does not exist */
+	ut_asserteq(-ENOENT, vfs_mount_blk(desc, 9, path, sizeof(path)));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_blk, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/* Test the mount command with a block device but no mount point */
+static int dm_test_vfs_mount_dir(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	ut_assertok(run_command("mount mmc 1:1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assert_console_end();
+
+	/* mounting it again just shows where it is */
+	ut_assertok(run_command("mount mmc 1:1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assert_console_end();
+	ut_asserteq(1, count_fs_devs("fat_fs"));
+
+	ut_assertok(run_command("ls /mnt/mmc1.1/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("mount mmc 1:7", 0));
+	ut_assert_nextline("** Invalid partition 7 **");
+	ut_assert_nextline("mount failed: -2: No such file or directory");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /mnt/mmc1.1", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_dir, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/**
+ * attach_image() - Attach a test image to a new host device
+ *
+ * @uts: Test state
+ * @label: Label for the host device
+ * @leaf: Name of the image in the persistent-data directory
+ * @devp: Returns the host device
+ * @descp: Returns the block device's descriptor
+ * Return: 0 if OK, 1 on failure
+ */
+static int attach_image(struct unit_test_state *uts, const char *label,
+			const char *leaf, struct udevice **devp,
+			struct blk_desc **descp)
+{
+	struct udevice *blk;
+	char fname[256];
+
+	ut_assertok(os_persistent_file(fname, sizeof(fname), leaf));
+	ut_assertok(host_create_device(label, true, DEFAULT_BLKSZ, devp));
+	ut_assertok(host_attach_file(*devp, fname));
+	ut_assertok(blk_get_from_parent(*devp, &blk));
+	ut_assertok(device_probe(blk));
+	*descp = dev_get_uclass_plat(blk);
+
+	return 0;
+}
+
+/* Test that two FAT filesystems can be mounted at once */
+static int dm_test_vfs_mount_two_fat(struct unit_test_state *uts)
+{
+	struct blk_desc *desc;
+	struct udevice *dev;
+
+	ut_assertok(vfs_init());
+	ut_assertok(attach_image(uts, "fat2", "1MB.fat32.img", &dev, &desc));
+
+	ut_assertok(run_command("mount mmc 1:1 /a", 0));
+	ut_assertok(run_commandf("mount host %x:0 /b", desc->devnum));
+	ut_assertok(run_command("ls /b", 0));
+	ut_assert_console_end();
+
+	/* the first is still read from its own device */
+	ut_assertok(run_command("ls /a/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /b", 0));
+	ut_assertok(run_command("ls /a/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /a", 0));
+	ut_assertok(host_detach_file(dev));
+	ut_assertok(device_unbind(dev));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_two_fat, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/* Test that two ext4 filesystems can be mounted at once */
+static int dm_test_vfs_mount_two_ext4(struct unit_test_state *uts)
+{
+	struct blk_desc *desc1, *desc2;
+	struct udevice *dev1, *dev2;
+	struct fs_dirent dent;
+
+	ut_assertok(vfs_init());
+	ut_assertok(attach_image(uts, "ext1", "2MB.ext2.img", &dev1, &desc1));
+	ut_assertok(attach_image(uts, "ext2", "flash.ext4.img", &dev2,
+				 &desc2));
+
+	ut_assertok(run_commandf("mount host %x:0 /a", desc1->devnum));
+	ut_assertok(run_commandf("mount host %x:0 /b", desc2->devnum));
+	ut_assert_console_end();
+
+	/* only the second has a /bin, so the first is read from its device */
+	ut_assertok(vfs_stat("/b/bin", &dent));
+	ut_asserteq(-ENOENT, vfs_stat("/a/bin", &dent));
+	ut_assertok(vfs_stat("/a/lost+found", &dent));
+
+	ut_assertok(run_command("umount /b", 0));
+	ut_asserteq(-ENOENT, vfs_stat("/a/bin", &dent));
+	ut_assertok(vfs_stat("/a/lost+found", &dent));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("umount /a", 0));
+	ut_assertok(host_detach_file(dev2));
+	ut_assertok(device_unbind(dev2));
+	ut_assertok(host_detach_file(dev1));
+	ut_assertok(device_unbind(dev1));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_mount_two_ext4, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Test mounting a new ramfs */
 static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 {

@@ -14,9 +14,11 @@
 #include <dm.h>
 #include <dm/device-internal.h>
 #include <env_internal.h>
+#include <file.h>
 #include <fs_legacy.h>
 #include <malloc.h>
 #include <mapmem.h>
+#include <vfs.h>
 #include <dm/uclass-internal.h>
 
 int bootmeth_get_state_desc(struct udevice *dev, char *buf, int maxsize)
@@ -312,6 +314,88 @@ int bootmeth_set_property(const char *name, const char *property, const char *va
 	return ops->set_property(dev, property, value);
 }
 
+/**
+ * bootmeth_vfs_path() - Find the VFS path of a file in a bootflow's partition
+ *
+ * @bflow: Bootflow, giving the block device and partition
+ * @fname: Path of the file within the partition
+ * @buf: Returns the VFS path of the file
+ * @size: Size of @buf
+ * Return: true if the partition is mounted in the VFS, false to use the
+ *	legacy filesystem layer
+ */
+static bool bootmeth_vfs_path(struct bootflow *bflow, const char *fname,
+			      char *buf, int size)
+{
+	char dir[FILE_MAX_PATH_LEN];
+	struct udevice *mnt;
+
+	if (!IS_ENABLED(CONFIG_VFS) || !bflow->blk)
+		return false;
+	if (vfs_find_blk(dev_get_uclass_plat(bflow->blk), bflow->part, &mnt) ||
+	    vfs_mount_path(mnt, dir, sizeof(dir)))
+		return false;
+	snprintf(buf, size, "%s%s%s", dir, *fname == '/' ? "" : "/", fname);
+
+	return true;
+}
+
+/**
+ * bootmeth_vfs_size() - Find the size of a file through the VFS
+ *
+ * @path: VFS path of the file
+ * @sizep: Returns the size of the file
+ * Return: 0 if OK, -EISDIR if it is a directory, other -ve on error
+ */
+static int bootmeth_vfs_size(const char *path, loff_t *sizep)
+{
+	struct fs_dirent dent;
+	int ret;
+
+	ret = vfs_stat(path, &dent);
+	if (ret)
+		return log_msg_ret("vst", ret);
+	if (dent.type == FS_DT_DIR)
+		return log_msg_ret("vsd", -EISDIR);
+	*sizep = dent.size;
+
+	return 0;
+}
+
+/**
+ * bootmeth_vfs_read_alloc() - Read a file through the VFS into a new buffer
+ *
+ * This is like fs_read_alloc(), so the buffer has a nul terminator after
+ * the contents of the file
+ *
+ * @path: VFS path of the file
+ * @size: Size of the file
+ * @buf: Returns the buffer holding the file
+ * Return: 0 if OK, -ENOMEM if out of memory, -EIO if the file is shorter
+ *	than @size, other -ve on error
+ */
+static int bootmeth_vfs_read_alloc(const char *path, ulong size,
+				   struct abuf *buf)
+{
+	long actual;
+	int ret;
+
+	if (!abuf_init_size(buf, size + 1))
+		return log_msg_ret("vab", -ENOMEM);
+	buf->size--;
+
+	ret = vfs_read_file(path, buf->data, 0, size, &actual);
+	if (!ret && actual != size)
+		ret = -EIO;
+	if (ret) {
+		abuf_uninit(buf);
+		return log_msg_ret("var", ret);
+	}
+	((char *)buf->data)[size] = '\0';
+
+	return 0;
+}
+
 int bootmeth_setup_fs(struct bootflow *bflow, struct blk_desc *desc)
 {
 	int ret;
@@ -330,7 +414,7 @@ int bootmeth_setup_fs(struct bootflow *bflow, struct blk_desc *desc)
 int bootmeth_try_file(struct bootflow *bflow, struct blk_desc *desc,
 		      const char *prefix, const char *fname)
 {
-	char path[200];
+	char path[200], vpath[FILE_MAX_PATH_LEN];
 	loff_t size;
 	int ret, ret2;
 
@@ -341,6 +425,14 @@ int bootmeth_try_file(struct bootflow *bflow, struct blk_desc *desc,
 	bflow->fname = strdup(path);
 	if (!bflow->fname)
 		return log_msg_ret("name", -ENOMEM);
+
+	if (bootmeth_vfs_path(bflow, path, vpath, sizeof(vpath))) {
+		ret = bootmeth_vfs_size(vpath, &size);
+		log_debug("   %s - err=%d\n", vpath, ret);
+		if (ret)
+			return log_msg_ret("vsz", ret);
+		goto found;
+	}
 
 	if (IS_ENABLED(CONFIG_BOOTSTD_FULL) && bflow->fs_type)
 		fs_set_type(bflow->fs_type);
@@ -356,6 +448,7 @@ int bootmeth_try_file(struct bootflow *bflow, struct blk_desc *desc,
 	if (ret)
 		return log_msg_ret("size", ret);
 
+found:
 	bflow->size = size;
 	bflow->state = BOOTFLOWST_FILE;
 
@@ -365,6 +458,7 @@ int bootmeth_try_file(struct bootflow *bflow, struct blk_desc *desc,
 int bootmeth_alloc_file(struct bootflow *bflow, uint size_limit, uint align,
 			enum bootflow_img_t type)
 {
+	char vpath[FILE_MAX_PATH_LEN];
 	struct blk_desc *desc = NULL;
 	struct abuf buf;
 	ulong addr;
@@ -376,7 +470,10 @@ int bootmeth_alloc_file(struct bootflow *bflow, uint size_limit, uint align,
 	if (size > size_limit)
 		return log_msg_ret("chk", -E2BIG);
 
-	ret = fs_read_alloc(bflow->fname, bflow->size, align, &buf);
+	if (bootmeth_vfs_path(bflow, bflow->fname, vpath, sizeof(vpath)))
+		ret = bootmeth_vfs_read_alloc(vpath, bflow->size, &buf);
+	else
+		ret = fs_read_alloc(bflow->fname, bflow->size, align, &buf);
 	if (ret)
 		return log_msg_ret("all", ret);
 
@@ -396,13 +493,22 @@ int bootmeth_alloc_file(struct bootflow *bflow, uint size_limit, uint align,
 int bootmeth_alloc_other(struct bootflow *bflow, const char *fname,
 			 enum bootflow_img_t type, struct abuf *buf)
 {
+	char path[200], vpath[FILE_MAX_PATH_LEN];
 	struct blk_desc *desc = NULL;
-	char path[200];
 	loff_t size;
 	int ret;
 
 	snprintf(path, sizeof(path), "%s%s", bflow->subdir, fname);
 	log_debug("trying: %s\n", path);
+
+	if (bootmeth_vfs_path(bflow, path, vpath, sizeof(vpath))) {
+		ret = bootmeth_vfs_size(vpath, &size);
+		if (!ret)
+			ret = bootmeth_vfs_read_alloc(vpath, size, buf);
+		if (ret)
+			return log_msg_ret("vao", ret);
+		goto added;
+	}
 
 	if (bflow->blk)
 		desc = dev_get_uclass_plat(bflow->blk);
@@ -422,6 +528,7 @@ int bootmeth_alloc_other(struct bootflow *bflow, const char *fname,
 	if (ret)
 		return log_msg_ret("all", ret);
 
+added:
 	if (!bootflow_img_add(bflow, fname, type, abuf_addr(buf), size))
 		return log_msg_ret("boi", -ENOMEM);
 
@@ -432,27 +539,37 @@ int bootmeth_common_read_file(struct udevice *dev, struct bootflow *bflow,
 			      const char *file_path, ulong *addrp, ulong align,
 			      enum bootflow_img_t type, ulong *sizep)
 {
+	char vpath[FILE_MAX_PATH_LEN];
 	struct blk_desc *desc = NULL;
 	loff_t len_read;
+	bool use_vfs;
 	loff_t size;
 	int ret;
 
 	if (bflow->blk)
 		desc = dev_get_uclass_plat(bflow->blk);
 
-	ret = bootmeth_setup_fs(bflow, desc);
+	use_vfs = bootmeth_vfs_path(bflow, file_path, vpath, sizeof(vpath));
+	if (use_vfs)
+		ret = bootmeth_vfs_size(vpath, &size);
+	else
+		ret = bootmeth_setup_fs(bflow, desc);
 	if (ret)
 		return log_msg_ret("fs", ret);
 
-	ret = fs_size(file_path, &size);
-	if (ret)
-		return log_msg_ret("size", ret);
+	if (!use_vfs) {
+		ret = fs_size(file_path, &size);
+		if (ret)
+			return log_msg_ret("size", ret);
+	}
 	if (size > *sizep)
 		return log_msg_ret("spc", -E2BIG);
 
-	ret = bootmeth_setup_fs(bflow, desc);
-	if (ret)
-		return log_msg_ret("fs", ret);
+	if (!use_vfs) {
+		ret = bootmeth_setup_fs(bflow, desc);
+		if (ret)
+			return log_msg_ret("fs", ret);
+	}
 
 	if (!*addrp) {
 		phys_addr_t addr;
@@ -465,7 +582,16 @@ int bootmeth_common_read_file(struct udevice *dev, struct bootflow *bflow,
 		*addrp = addr;
 	}
 
-	ret = fs_legacy_read(file_path, *addrp, 0, 0, &len_read);
+	if (use_vfs) {
+		void *buf = map_sysmem(*addrp, size);
+		long actual = 0;
+
+		ret = vfs_read_file(vpath, buf, 0, size, &actual);
+		unmap_sysmem(buf);
+		len_read = actual;
+	} else {
+		ret = fs_legacy_read(file_path, *addrp, 0, 0, &len_read);
+	}
 	if (ret)
 		return ret;
 	*sizep = len_read;

@@ -152,6 +152,38 @@ static int bootflow_cmd(struct unit_test_state *uts)
 }
 BOOTSTD_TEST(bootflow_cmd, UTF_DM | UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* Check that scanning mounts each partition and reads files through the VFS */
+static int bootflow_vfs(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_VFS))
+		return -EAGAIN;
+
+	ut_assertok(run_command("bootdev select 1", 0));
+	ut_assertok(run_command("bootflow scan", 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextlinen("/mnt/mmc1.1          fat_fs.");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("bootstd images", 0));
+	ut_assert_nextlinen("Seq");
+	ut_assert_nextlinen("---");
+	ut_assert_nextlinen("  0  mmc1.bootdev.part_1  extlinux_cfg");
+	ut_assert_nextlinen("---");
+	ut_assert_nextline("(1 image)");
+	ut_assert_console_end();
+
+	/* scanning again uses the same mount */
+	ut_assertok(run_command("bootflow scan", 0));
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextlinen("/mnt/mmc1.1          fat_fs.");
+	ut_assert_console_end();
+
+	return 0;
+}
+BOOTSTD_TEST(bootflow_vfs, UTF_DM | UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Check 'bootflow scan' with a label / seq */
 static int bootflow_cmd_label(struct unit_test_state *uts)
 {

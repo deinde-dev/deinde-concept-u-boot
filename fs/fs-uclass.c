@@ -102,12 +102,21 @@ int fs_lookup_dir(struct udevice *dev, const char *path, struct udevice **dirp)
 
 int fs_mount(struct udevice *dev)
 {
+	struct fs_plat *plat = dev_get_uclass_plat(dev);
 	struct fs_ops *ops = fs_get_ops(dev);
 	int ret;
 
 	ret = ops->mount(dev);
 	if (ret)
 		return log_msg_ret("fsm", ret);
+
+	/*
+	 * A filesystem on a block device is found through the bootdev of the
+	 * block device, and the VFS root holds only the directories which
+	 * other filesystems are mounted on
+	 */
+	if (plat->desc || (IS_ENABLED(CONFIG_VFS) && dev == vfs_root()))
+		return 0;
 
 	ret = bootdev_setup_for_dev(dev, "fs_bootdev");
 	if (ret)
@@ -299,9 +308,9 @@ static int fs_get_bootflow(struct udevice *dev, struct bootflow_iter *iter,
 	log_debug("get_bootflow fs '%s'\n", fsdev->name);
 
 	/*
-	 * Block-backed filesystems expose their blk device and partition so
-	 * that existing bootmeths (script, extlinux) can read files using the
-	 * legacy FS layer.
+	 * The bootmeths read files through the block device and partition,
+	 * but only a filesystem with no block device has a bootdev, so there
+	 * is nothing to find until they can read from such a filesystem
 	 */
 	if (!plat->desc || !plat->desc->bdev)
 		return log_msg_ret("blk", -ENOENT);

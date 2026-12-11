@@ -389,6 +389,16 @@ int ext4fs_probe(struct blk_desc *fs_dev_desc,
 	return 0;
 }
 
+int ext4fs_select(struct blk_desc *fs_dev_desc,
+		  struct disk_partition *fs_partition)
+{
+	if (ext4fs_root && ext4fs_is_blk_dev(fs_dev_desc, fs_partition))
+		return 0;
+	ext4fs_close();
+
+	return ext4fs_probe(fs_dev_desc, fs_partition);
+}
+
 int ext4_read_file(const char *filename, void *buf, loff_t offset, loff_t len,
 		   loff_t *len_read)
 {

@@ -381,6 +381,8 @@ static int bls_read_bootflow(struct udevice *dev, struct bootflow *bflow)
 			if (!ret)
 				ret = bootmeth_try_file(bflow, desc, prefix,
 							BLS_ENTRY_FILE);
+		} else {
+			ret = -ENOENT;
 		}
 	} while (ret && prefixes && prefixes[++i]);
 

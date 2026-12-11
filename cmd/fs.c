@@ -142,6 +142,25 @@ static int mount_handler(bool all, const char *type, int argc,
 		return fs_mount_blkdev_auto(desc, part_num, &info, argv[2]);
 	}
 
+	/* mount <iface> <dev:part> - in a directory of its own under /mnt */
+	if (argc == 2 && *argv[1] != '/') {
+		char path[FILE_MAX_PATH_LEN];
+		struct disk_partition info;
+		struct blk_desc *desc;
+
+		ret = blk_get_device_part_str(argv[0], argv[1], &desc,
+					      &info, 1);
+		if (ret < 0)
+			return ret;
+
+		ret = vfs_mount_blk(desc, ret, path, sizeof(path));
+		if (ret)
+			return ret;
+		printf("%s\n", path);
+
+		return 0;
+	}
+
 	/* mount <dev> <mountpoint> - mount an existing UCLASS_FS device */
 	if (argc < 2)
 		return -EINVAL;
@@ -196,6 +215,8 @@ U_BOOT_CMD_GETOPT(
 	"    - With no args, list all mounts\n"
 	"mount <iface> <dev:part> <mountpoint>\n"
 	"    - Auto-detect and mount a filesystem\n"
+	"mount <iface> <dev:part>\n"
+	"    - Auto-detect and mount a filesystem under /mnt\n"
 	"mount -t <type> <iface> <dev:part> <mountpoint>\n"
 	"    - Mount a specific filesystem type\n"
 	"mount -t <type> <mountpoint>\n"

@@ -13,6 +13,7 @@ Synopsis
 
     mount [<dev> <mountpoint>]
     mount <iface> <dev:part> <mountpoint>
+    mount <iface> <dev:part>
     mount -t <type> <iface> <dev:part> <mountpoint>
     mount -t <type> <mountpoint>
     mount -a
@@ -32,6 +33,12 @@ With two arguments, mounts the named UCLASS_FS device at *mountpoint*.
 With three arguments, auto-detects the filesystem type on the block
 device and mounts it. Each registered VFS filesystem driver is tried in
 turn until one succeeds.
+
+With a block device but no mount point, mounts it in a directory of its
+own under ``/mnt``, named after the interface, device and partition, and
+prints the path. For example, partition 2 of MMC device 1 is mounted at
+``/mnt/mmc1.2`` and the whole of USB device 0 at ``/mnt/usb0``. If the
+partition is mounted already, the command prints where.
 
 With ``-t``, specifies the filesystem type explicitly instead of
 auto-detecting.
@@ -90,6 +97,16 @@ to sandbox's host device::
     /mnt                 ext4_fs.0
     => ls /mnt
     Kbuild         lost+found/    testing
+
+Mount the first partition of MMC device 1 in a directory of its own::
+
+    => mount mmc 1:1
+    /mnt/mmc1.1
+    => ls /mnt/mmc1.1
+    dtb-5.3.7-301.fc31.armv7hl/
+    extlinux/
+    initramfs-5.3.7-301.fc31.armv7hl.img
+    vmlinuz-5.3.7-301.fc31.armv7hl
 
 Mount the same image a second time, with its type given::
 

@@ -30,6 +30,29 @@ struct ext4_dir_priv {
 	struct fs_dir_stream *strm;
 };
 
+/**
+ * ext4_vfs_select() - Make the ext4 code use the partition of a device
+ *
+ * The ext4 code works on one partition at a time, which each mount sets up
+ * again when it is used, so that several ext4 filesystems can be mounted at
+ * once
+ *
+ * @dev: Filesystem, directory or file device
+ * Return: 0 if OK, -EIO if the partition no longer holds an ext4 filesystem
+ */
+static int ext4_vfs_select(struct udevice *dev)
+{
+	struct fs_plat *plat;
+
+	while (device_get_uclass_id(dev) != UCLASS_FS)
+		dev = dev_get_parent(dev);
+	plat = dev_get_uclass_plat(dev);
+	if (ext4fs_select(plat->desc, &plat->part))
+		return log_msg_ret("evs", -EIO);
+
+	return 0;
+}
+
 static int ext4_vfs_mount(struct udevice *dev)
 {
 	struct fs_priv *uc_priv = dev_get_uclass_priv(dev);
@@ -82,12 +105,24 @@ static int ext4_vfs_lookup_dir(struct udevice *dev, const char *path,
 #if IS_ENABLED(CONFIG_EXT4_WRITE)
 static int ext4_vfs_unlink(struct udevice *dev, const char *path)
 {
+	int ret;
+
+	ret = ext4_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return ext4fs_filename_unlink((char *)path);
 }
 
 static int ext4_vfs_ln(struct udevice *dev, const char *path,
 		       const char *target)
 {
+	int ret;
+
+	ret = ext4_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	return ext4fs_create_link(target, path);
 }
 #endif
@@ -118,6 +153,10 @@ static int ext4_dir_open(struct udevice *dev, struct fs_dir_stream *strm)
 	const char *path;
 	int ret;
 
+	ret = ext4_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	path = *uc_priv->path ? uc_priv->path : "/";
 	ret = ext4fs_opendir(path, &ext4_strm);
 	if (ret)
@@ -134,6 +173,10 @@ static int ext4_dir_read(struct udevice *dev, struct fs_dir_stream *strm,
 	struct ext4_dir_priv *priv = dev_get_priv(dev);
 	struct fs_dirent *ext4_dent;
 	int ret;
+
+	ret = ext4_vfs_select(dev);
+	if (ret)
+		return ret;
 
 	ret = ext4fs_readdir(priv->strm, &ext4_dent);
 	if (ret)
@@ -172,6 +215,10 @@ static ssize_t ext4_read_iter(struct udevice *dev, struct iov_iter *iter,
 	loff_t actual;
 	int ret;
 
+	ret = ext4_vfs_select(dev);
+	if (ret)
+		return ret;
+
 	ret = ext4_read_file(priv->path, iter_iov_ptr(iter), pos,
 			     iter_iov_avail(iter), &actual);
 	if (ret)
@@ -188,6 +235,10 @@ static ssize_t ext4_write_iter(struct udevice *dev, struct iov_iter *iter,
 	struct ext4_file_priv *priv = dev_get_priv(dev);
 	loff_t actual;
 	int ret;
+
+	ret = ext4_vfs_select(dev);
+	if (ret)
+		return ret;
 
 	ret = ext4_write_file(priv->path, (void *)iter_iov_ptr(iter), pos,
 			      iter_iov_avail(iter), &actual);
@@ -228,6 +279,10 @@ static int ext4_dir_open_file(struct udevice *dir, const char *leaf,
 		snprintf(path, sizeof(path), "%s/%s", uc_priv->path, leaf);
 	else
 		snprintf(path, sizeof(path), "/%s", leaf);
+
+	ret = ext4_vfs_select(dir);
+	if (ret)
+		return ret;
 
 	if (oflags == DIR_O_RDONLY) {
 		if (!ext4fs_exists(path))
