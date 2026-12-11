@@ -56,6 +56,7 @@ drivers/tee/optee/rpmb_emmc.c                         b3ac167868b0  The copy of 
 drivers/video/lp855x_backlight.c                      c62dadaa443c  Downstream renamed dev_get_child_count() to dev_read_child_count() in 8abb925523d; upstream's name does not exist here
 include/soc/qcom/rpmh.h                               f50472861ef0  The !RPMH rpmh_write() stub takes 'struct device' upstream, a Linux type U-Boot lacks; this tree uses 'struct udevice' as the real prototype does
 lib/efi_selftest/efi_selftest_debug_support.c         8334e130e8ab  The copy of b9bb2627bbb (1b00441689a) fixes an off-by-one: end is exclusive, so the scan stops at pos < end, not upstream's pos <= end
+lib/fdtdec.c                                          96c60ac6f7cb  get_prop_check_min_len() stays inline here: making it a normal function as upstream does adds 40 bytes, which takes lschlv2's u-boot.kwb over its 0x60000 limit
 net/lwip/dhcp6.c                                      09da5eadff17  Command handlers take a struct getopt_state and bootm_maybe_autostart() takes no arguments in this tree; commands without options use U_BOOT_CMD_NOOPTS
 net/lwip/dhcp6.c                                      795f1c8deb80  Command handlers take a struct getopt_state and bootm_maybe_autostart() takes no arguments in this tree; commands without options use U_BOOT_CMD_NOOPTS
 net/lwip/dhcp6.c                                      f46eafd36740  Command handlers take a struct getopt_state and bootm_maybe_autostart() takes no arguments in this tree; commands without options use U_BOOT_CMD_NOOPTS
