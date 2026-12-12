@@ -585,6 +585,9 @@ DM_TEST(dm_test_vfs_root_lookup, UTF_SCAN_FDT);
 /* Test files and directories in the VFS root */
 static int dm_test_vfs_root_files(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mkdir /tmp /tmp/sub", 0));
@@ -737,6 +740,9 @@ DM_TEST(dm_test_vfs_ls, UTF_SCAN_FDT);
 /* Test copying several files, and directories */
 static int dm_test_vfs_cp_dirs(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mkdir -p /a/b /into", 0));
@@ -788,6 +794,9 @@ DM_TEST(dm_test_vfs_cp_dirs, UTF_SCAN_FDT);
 /* Test the cp command with paths, which copies files */
 static int dm_test_vfs_cp_cmd(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mkdir /d", 0));
@@ -825,6 +834,9 @@ DM_TEST(dm_test_vfs_cp_cmd, UTF_SCAN_FDT);
 /* Test the cmp command with paths, which compares files */
 static int dm_test_vfs_cmp_cmd(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	memset(map_sysmem(0x1000, 0x10), 'A', 0x10);
@@ -860,6 +872,9 @@ DM_TEST(dm_test_vfs_cmp_cmd, UTF_SCAN_FDT);
 /* Test the readlink command */
 static int dm_test_vfs_readlink(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("ln ../some/where /link", 0));
@@ -890,6 +905,9 @@ DM_TEST(dm_test_vfs_readlink, UTF_SCAN_FDT);
 /* Test the basename and dirname commands */
 static int dm_test_vfs_basename(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	static const struct {
 		const char *path, *base, *dir;
 	} cases[] = {
@@ -931,6 +949,9 @@ DM_TEST(dm_test_vfs_basename, UTF_SCAN_FDT);
 /* Test a mount on a directory below one which is not a mount point */
 static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -1384,6 +1405,9 @@ DM_TEST(dm_test_vfs_cmd, UTF_SCAN_FDT);
 /* Test the errors and the usage message of the 'fs' command */
 static int dm_test_vfs_cmd_err(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	/* the command needs a sub-command */
@@ -1508,6 +1532,9 @@ DM_TEST(dm_test_vfs_cmd_err, UTF_SCAN_FDT);
 static int dm_test_vfs_cwd(struct unit_test_state *uts)
 {
 	struct udevice *vfs, *fsdev, *dir;
+
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
 
 	ut_assertok(vfs_init());
 	vfs = vfs_root();
@@ -1779,6 +1806,9 @@ DM_TEST(dm_test_vfs_cd_err, UTF_SCAN_FDT);
 /* Test multi-component path resolution (files in subdirectories) */
 static int dm_test_vfs_path(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -1812,6 +1842,9 @@ DM_TEST(dm_test_vfs_path, UTF_SCAN_FDT);
 static int dm_test_vfs_cp(struct unit_test_state *uts)
 {
 	char buf[32];
+
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
 
 	ut_assertok(vfs_init());
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -1851,6 +1884,9 @@ DM_TEST(dm_test_vfs_cp, UTF_SCAN_FDT);
 /* Test the rm command via VFS */
 static int dm_test_vfs_rm(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -1930,6 +1966,9 @@ DM_TEST(dm_test_vfs_mv, UTF_SCAN_FDT);
 /* Test the mkdir command via VFS */
 static int dm_test_vfs_mkdir(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	os_rmdir(".vfs_test_dir");
@@ -2077,6 +2116,9 @@ static int dm_test_vfs_file_close(struct unit_test_state *uts)
 	struct udevice *fil;
 	char buf[5];
 
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -2176,6 +2218,9 @@ static int dm_test_vfs_symlink(struct unit_test_state *uts)
 {
 	char *buf;
 
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	os_unlink(".vfs_test_link");
@@ -2248,6 +2293,9 @@ DM_TEST(dm_test_vfs_source, UTF_SCAN_FDT);
 /* Test the ln command via VFS */
 static int dm_test_vfs_ln(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	os_unlink(".ln_test");
@@ -2279,6 +2327,9 @@ DM_TEST(dm_test_vfs_ln, UTF_SCAN_FDT);
 /* Test the tree command via VFS */
 static int dm_test_vfs_tree(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -2302,6 +2353,9 @@ DM_TEST(dm_test_vfs_tree, UTF_SCAN_FDT);
 /* Test the tree command on a directory of its own */
 static int dm_test_vfs_tree_dirs(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));
@@ -2428,6 +2482,9 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	struct blk_desc *desc;
 	char fname[256];
 
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(os_persistent_file(fname, sizeof(fname), "2MB.ext2.img"));
@@ -2503,6 +2560,9 @@ static int dm_test_vfs_cross_cp(struct unit_test_state *uts)
 	struct blk_desc *desc;
 	struct fs_dirent dent;
 
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 	char fname[256];
 
@@ -2554,6 +2614,9 @@ DM_TEST(dm_test_vfs_cross_cp, UTF_SCAN_FDT);
 /* Test the stat command via VFS */
 static int dm_test_vfs_stat(struct unit_test_state *uts)
 {
+	if (!IS_ENABLED(CONFIG_CMD_VFS_EXTRA))
+		return -EAGAIN;
+
 	ut_assertok(vfs_init());
 
 	ut_assertok(run_command("mount hostfs /host", 0));

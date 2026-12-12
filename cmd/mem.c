@@ -43,11 +43,15 @@
 #define HELP_Q ""
 #endif
 
-/* Help for the forms of cp and cmp which work on files */
+/* Summary and help for the forms of cp and cmp which work on files */
 #if IS_ENABLED(CONFIG_CMD_VFS_EXTRA)
+#define CP_SUMMARY "copy memory or files"
+#define CMP_SUMMARY "compare memory or files"
 #define HELP_CP_FILES "\ncp [-r] <src>... <dest>\n    - Copy files in the VFS"
 #define HELP_CMP_FILES "\ncmp <path1> <path2>\n    - Compare two files in the VFS"
 #else
+#define CP_SUMMARY "memory copy"
+#define CMP_SUMMARY "memory compare"
 #define HELP_CP_FILES ""
 #define HELP_CMP_FILES ""
 #endif
@@ -1420,13 +1424,13 @@ U_BOOT_CMD_NOOPTS(
 
 U_BOOT_CMD_GETOPT(
 	cp,	CONFIG_SYS_MAXARGS,	1,	do_mem_cp,
-	"copy memory or files",
+	CP_SUMMARY,
 	"[.b, .w, .l" HELP_Q "] source target count" HELP_CP_FILES
 );
 
 U_BOOT_CMD_GETOPT(
 	cmp,	4,	1,	do_mem_cmp,
-	"compare memory or files",
+	CMP_SUMMARY,
 	"[.b, .w, .l" HELP_Q "] addr1 addr2 count" HELP_CMP_FILES
 );
 

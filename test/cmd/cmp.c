@@ -155,6 +155,10 @@ static int cmd_test_cmp_size(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_cmp_size, UTF_CONSOLE);
 
+/* Summary line of the usage message, which mentions files if handled */
+#define CMP_SUMMARY	(IS_ENABLED(CONFIG_CMD_VFS_EXTRA) ? \
+			 "cmp - compare memory or files" : "cmp - memory compare")
+
 /* Test 'cmp' with a bad command line */
 /* Check the end of the usage message, which describes comparing files too */
 static int check_file_usage(struct unit_test_state *uts)
@@ -180,7 +184,7 @@ static int cmd_test_cmp_usage(struct unit_test_state *uts)
 
 	/* the count is required */
 	ut_asserteq(1, run_commandf("cmp %lx %lx", CMP_ADDR, CMP_DEST));
-	ut_assert_nextline("cmp - compare memory or files");
+	ut_assert_nextline(CMP_SUMMARY);
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cmp [.b, .w, .l");
@@ -199,7 +203,7 @@ static int cmd_test_cmp_usage(struct unit_test_state *uts)
 	 * as an address, which is what it meant before the getopt conversion
 	 */
 	ut_asserteq(1, run_commandf("cmp -1 %lx 2", CMP_DEST));
-	ut_assert_nextline("cmp - compare memory or files");
+	ut_assert_nextline(CMP_SUMMARY);
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cmp [.b, .w, .l");

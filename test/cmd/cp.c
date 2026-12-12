@@ -101,6 +101,10 @@ static int cmd_test_cp_count(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_cp_count, UTF_CONSOLE);
 
+/* Summary line of the usage message, which mentions files if handled */
+#define CP_SUMMARY	(IS_ENABLED(CONFIG_CMD_VFS_EXTRA) ? \
+			 "cp - copy memory or files" : "cp - memory copy")
+
 /* Test 'cp' with a bad command line */
 /* Check the end of the usage message, which describes copying files too */
 static int check_file_usage(struct unit_test_state *uts)
@@ -126,7 +130,7 @@ static int cmd_test_cp_usage(struct unit_test_state *uts)
 
 	/* the count is required */
 	ut_asserteq(1, run_commandf("cp %lx %lx", CP_ADDR, CP_DEST));
-	ut_assert_nextline("cp - copy memory or files");
+	ut_assert_nextline(CP_SUMMARY);
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cp [.b, .w, .l");
@@ -146,7 +150,7 @@ static int cmd_test_cp_usage(struct unit_test_state *uts)
 	 * as an address, which is what it meant before the getopt conversion
 	 */
 	ut_asserteq(1, run_commandf("cp -1 %lx 4", CP_DEST));
-	ut_assert_nextline("cp - copy memory or files");
+	ut_assert_nextline(CP_SUMMARY);
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
 	ut_assert_skip_to_linen("cp [.b, .w, .l");
