@@ -164,10 +164,11 @@ static int mtd_device_validate(u8 type, u8 num, u32 *size)
 			return 0;
 		}
 
-		printf("no such FLASH device: %s%d (valid range 0 ... %d\n",
-				MTD_DEV_TYPE(type), num, CONFIG_SYS_MAX_FLASH_BANKS - 1);
+		cmd_err("no such FLASH device: %s%d (valid range 0 ... %d\n",
+			MTD_DEV_TYPE(type), num,
+			CONFIG_SYS_MAX_FLASH_BANKS - 1);
 #else
-		printf("support for FLASH devices not present\n");
+		cmd_err("support for FLASH devices not present\n");
 #endif
 	} else if (type == MTD_DEV_TYPE_NAND) {
 #if defined(CONFIG_JFFS2_NAND) && defined(CONFIG_CMD_NAND)
@@ -177,20 +178,21 @@ static int mtd_device_validate(u8 type, u8 num, u32 *size)
 			return 0;
 		}
 
-		printf("no such NAND device: %s%d (valid range 0 ... %d)\n",
-				MTD_DEV_TYPE(type), num, CONFIG_SYS_MAX_NAND_DEVICE - 1);
+		cmd_err("no such NAND device: %s%d (valid range 0 ... %d)\n",
+			MTD_DEV_TYPE(type), num,
+			CONFIG_SYS_MAX_NAND_DEVICE - 1);
 #else
-		printf("support for NAND devices not present\n");
+		cmd_err("support for NAND devices not present\n");
 #endif
 	} else if (type == MTD_DEV_TYPE_ONENAND) {
 #if defined(CONFIG_CMD_ONENAND)
 		*size = onenand_mtd.size;
 		return 0;
 #else
-		printf("support for OneNAND devices not present\n");
+		cmd_err("support for OneNAND devices not present\n");
 #endif
 	} else
-		printf("Unknown defice type %d\n", type);
+		cmd_err("Unknown defice type %d\n", type);
 
 	return 1;
 }
@@ -220,12 +222,12 @@ static int mtd_id_parse(const char *id, const char **ret_id, u8 *dev_type, u8 *d
 		*dev_type = MTD_DEV_TYPE_ONENAND;
 		p += 7;
 	} else {
-		printf("incorrect device type in %s\n", id);
+		cmd_err("incorrect device type in %s\n", id);
 		return 1;
 	}
 
 	if (!isdigit(*p)) {
-		printf("incorrect device number in %s\n", id);
+		cmd_err("incorrect device number in %s\n", id);
 		return 1;
 	}
 
@@ -348,7 +350,7 @@ int mtdparts_init(void)
 					sizeof(struct part_info) +
 					sizeof(struct mtdids));
 		if (!current_mtd_dev) {
-			printf("out of memory\n");
+			cmd_err("out of memory\n");
 			return 1;
 		}
 		memset(current_mtd_dev, 0, sizeof(struct mtd_device) +
@@ -364,7 +366,8 @@ int mtdparts_init(void)
 
 		if ((mtd_id_parse(dev_name, NULL, &id->type, &id->num) != 0) ||
 				(mtd_device_validate(id->type, id->num, &size) != 0)) {
-			printf("incorrect device: %s%d\n", MTD_DEV_TYPE(id->type), id->num);
+			cmd_err("incorrect device: %s%d\n",
+				MTD_DEV_TYPE(id->type), id->num);
 			free(current_mtd_dev);
 			return 1;
 		}
@@ -428,9 +431,9 @@ static struct part_info* jffs2_part_info(struct mtd_device *dev, unsigned int pa
 			dev->id->num, dev->id->mtd_id);
 
 	if (part_num >= dev->num_parts) {
-		printf("invalid partition number %d for device %s%d (%s)\n",
-				part_num, MTD_DEV_TYPE(dev->id->type),
-				dev->id->num, dev->id->mtd_id);
+		cmd_err("invalid partition number %d for device %s%d (%s)\n",
+			part_num, MTD_DEV_TYPE(dev->id->type),
+			dev->id->num, dev->id->mtd_id);
 		return NULL;
 	}
 
@@ -505,15 +508,15 @@ int do_jffs2_fsload(struct getopt_state *gs)
 		}
 		unmap_sysmem(buf);
 
-		if (size > 0) {
-			printf("### %s load complete: %d bytes loaded to 0x%lx\n",
-				fsname, size, offset);
-			env_set_hex("filesize", size);
-		} else {
-			printf("### %s LOAD ERROR<%x> for %s!\n", fsname, size, filename);
-		}
+		if (size <= 0)
+			return cmd_fail(0, "### %s LOAD ERROR<%x> for %s!\n",
+					fsname, size, filename);
 
-		return !(size > 0);
+		printf("### %s load complete: %d bytes loaded to 0x%lx\n",
+		       fsname, size, offset);
+		env_set_hex("filesize", size);
+
+		return 0;
 	}
 	return 1;
 }
