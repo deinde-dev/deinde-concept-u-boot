@@ -77,6 +77,7 @@ instead, as does one with an option, since the command has none.
 See also
 --------
 
+* :doc:`fsload<fsload>` for reading one of the listed files
 * :doc:`fsinfo<fsinfo>` for the compression statistics of the same image
 * :doc:`mtdparts<mtdparts>` for setting up the partition to read
 * :doc:`chpart<chpart>` for choosing which of its partitions is current
