@@ -536,7 +536,7 @@ static int do_onenand_markbad(struct getopt_state *gs)
 	argc--;
 	argv++;
 
-	if (argc <= 0)
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc <= 0)
 		return CMD_RET_USAGE;
 
 	while (argc > 0) {
