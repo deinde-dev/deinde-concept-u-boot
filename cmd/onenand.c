@@ -10,6 +10,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <mapmem.h>
 #include <linux/printk.h>
@@ -30,7 +31,7 @@ static int arg_off_size_onenand(int argc, char *const argv[], ulong *off,
 {
 	if (argc >= 1) {
 		if (!(str2long(argv[0], off))) {
-			printf("'%s' is not a number\n", argv[0]);
+			cmd_err("'%s' is not a number\n", argv[0]);
 			return -1;
 		}
 	} else {
@@ -39,7 +40,7 @@ static int arg_off_size_onenand(int argc, char *const argv[], ulong *off,
 
 	if (argc >= 2) {
 		if (!(str2long(argv[1], (ulong *)size))) {
-			printf("'%s' is not a number\n", argv[1]);
+			cmd_err("'%s' is not a number\n", argv[1]);
 			return -1;
 		}
 	} else {
@@ -47,7 +48,7 @@ static int arg_off_size_onenand(int argc, char *const argv[], ulong *off,
 	}
 
 	if ((*off + *size) > mtd->size) {
-		printf("total chip size (0x%llx) exceeded!\n", mtd->size);
+		cmd_err("total chip size (0x%llx) exceeded!\n", mtd->size);
 		return -1;
 	}
 
@@ -142,7 +143,7 @@ static int onenand_block_write(loff_t to, size_t len,
 	int ret;
 
 	if ((to & (mtd->writesize - 1)) != 0) {
-		printf("Attempt to write non block-aligned data\n");
+		cmd_err("Attempt to write non block-aligned data\n");
 		*retlen = 0;
 		return 1;
 	}
@@ -232,14 +233,14 @@ static int onenand_block_test(u32 start, u32 size)
 
 	buf = malloc(blocksize);
 	if (!buf) {
-		printf("Not enough malloc space available!\n");
+		cmd_err("Not enough malloc space available!\n");
 		return -1;
 	}
 
 	verify_buf = malloc(blocksize);
 	if (!verify_buf) {
 		free(buf);
-		printf("Not enough malloc space available!\n");
+		cmd_err("Not enough malloc space available!\n");
 		return -1;
 	}
 
@@ -310,7 +311,7 @@ static int onenand_dump(struct mtd_info *mtd, ulong off, int only_oob)
 	datbuf = malloc(mtd->writesize + mtd->oobsize);
 	oobbuf = malloc(mtd->oobsize);
 	if (!datbuf || !oobbuf) {
-		puts("No memory for page buffer\n");
+		cmd_err("No memory for page buffer\n");
 		return 1;
 	}
 	off &= ~(mtd->writesize - 1);
@@ -323,7 +324,7 @@ static int onenand_dump(struct mtd_info *mtd, ulong off, int only_oob)
 	ops.retlen = 0;
 	i = mtd_read_oob(mtd, addr, &ops);
 	if (i < 0) {
-		printf("Error (%d) reading page %08lx\n", i, off);
+		cmd_err("Error (%d) reading page %08lx\n", i, off);
 		free(datbuf);
 		free(oobbuf);
 		return 1;
@@ -356,15 +357,13 @@ static int onenand_dump(struct mtd_info *mtd, ulong off, int only_oob)
 	return 0;
 }
 
-static int do_onenand_info(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_onenand_info(struct getopt_state *gs)
 {
 	printf("%s\n", mtd->name);
 	return 0;
 }
 
-static int do_onenand_bad(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_onenand_bad(struct getopt_state *gs)
 {
 	ulong ofs;
 
@@ -379,9 +378,10 @@ static int do_onenand_bad(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_onenand_read(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_onenand_read(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *s;
 	int oob = 0;
 	ulong addr, ofs;
@@ -412,9 +412,10 @@ static int do_onenand_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret == 0 ? 0 : 1;
 }
 
-static int do_onenand_write(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_onenand_write(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr, ofs;
 	size_t len;
 	int ret = 0, withoob = 0;
@@ -442,9 +443,10 @@ static int do_onenand_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret == 0 ? 0 : 1;
 }
 
-static int do_onenand_erase(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_onenand_erase(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong ofs;
 	int ret = 0;
 	size_t len;
@@ -475,9 +477,10 @@ static int do_onenand_erase(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret == 0 ? 0 : 1;
 }
 
-static int do_onenand_test(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_onenand_test(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong ofs;
 	int ret = 0;
 	size_t len;
@@ -501,9 +504,10 @@ static int do_onenand_test(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret == 0 ? 0 : 1;
 }
 
-static int do_onenand_dump(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_onenand_dump(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong ofs;
 	int ret = 0;
 	char *s;
@@ -522,16 +526,17 @@ static int do_onenand_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret == 0 ? 0 : 1;
 }
 
-static int do_onenand_markbad(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_onenand_markbad(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int ret = 0;
 	ulong addr;
 
 	argc--;
 	argv++;
 
-	if (argc <= 0)
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc <= 0)
 		return CMD_RET_USAGE;
 
 	while (argc > 0) {
@@ -554,40 +559,27 @@ static int do_onenand_markbad(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_onenand_sub[] = {
-	U_BOOT_CMD_MKENT(info, 1, 0, do_onenand_info, "", ""),
-	U_BOOT_CMD_MKENT(bad, 1, 0, do_onenand_bad, "", ""),
-	U_BOOT_CMD_MKENT(read, 4, 0, do_onenand_read, "", ""),
-	U_BOOT_CMD_MKENT(write, 4, 0, do_onenand_write, "", ""),
-	U_BOOT_CMD_MKENT(write.yaffs, 4, 0, do_onenand_write, "", ""),
-	U_BOOT_CMD_MKENT(erase, 3, 0, do_onenand_erase, "", ""),
-	U_BOOT_CMD_MKENT(test, 3, 0, do_onenand_test, "", ""),
-	U_BOOT_CMD_MKENT(dump, 2, 0, do_onenand_dump, "", ""),
-	U_BOOT_CMD_MKENT(markbad, CONFIG_SYS_MAXARGS, 0, do_onenand_markbad, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 1, 0, do_onenand_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(bad, 1, 0, do_onenand_bad, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read, 4, 0, do_onenand_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write, 4, 0, do_onenand_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write.yaffs, 4, 0, do_onenand_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(erase, 4, 0, do_onenand_erase, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(test, 3, 0, do_onenand_test, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, 2, 0, do_onenand_dump, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(markbad, CONFIG_SYS_MAXARGS, 0,
+				do_onenand_markbad, "", ""),
 };
 
-static int do_onenand(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_onenand(struct getopt_state *gs)
 {
-	struct cmd_tbl *c;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
 	mtd = &onenand_mtd;
 
-	/* Strip off leading 'onenand' command argument */
-	argc--;
-	argv++;
-
-	c = find_cmd_tbl(argv[0], &cmd_onenand_sub[0], ARRAY_SIZE(cmd_onenand_sub));
-
-	if (c)
-		return cmd_invoke(c, flag, argc, argv);
-	else
-		return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_onenand_sub,
+				   ARRAY_SIZE(cmd_onenand_sub));
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	onenand,	CONFIG_SYS_MAXARGS,	1,	do_onenand,
 	"OneNAND sub-system",
 	"info - show available OneNAND devices\n"

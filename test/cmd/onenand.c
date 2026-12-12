@@ -5,6 +5,7 @@
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
+#include <command.h>
 #include <malloc.h>
 #include <mapmem.h>
 #include <test/cmd.h>
@@ -232,6 +233,16 @@ static int cmd_test_onenand_err(struct unit_test_state *uts)
 	ut_assert_nextline("onenand - OneNAND sub-system");
 	console_record_reset();
 
+	/* it takes no options at all */
+	ut_asserteq(1, run_command("onenand -x", 0));
+	ut_assert_nextline("onenand - OneNAND sub-system");
+	console_record_reset();
+
+	/* a sub-command refuses an argument it has no use for */
+	ut_asserteq(1, run_command("onenand info extra", 0));
+	ut_assert_nextline("onenand - OneNAND sub-system");
+	console_record_reset();
+
 	/* read and write both want an address, an offset and a size */
 	ut_asserteq(1, run_command("onenand read 1000000", 0));
 	ut_assert_nextline("onenand - OneNAND sub-system");
@@ -348,6 +359,29 @@ static int cmd_test_onenand_oob(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_onenand_oob, UTF_CONSOLE);
+
+/* Test that pressing Enter does not repeat a sub-command */
+static int cmd_test_onenand_repeat(struct unit_test_state *uts)
+{
+	char *const args[] = { "onenand", "info", NULL };
+	int repeatable = 1;	/* cmd_process() only clears this */
+
+	/*
+	 * The command itself is marked repeatable, so the dispatcher has to
+	 * narrow that to the sub-command, none of which may be repeated
+	 */
+	ut_assertok(cmd_process(0, 2, args, &repeatable, NULL));
+	ut_assert_nextline("onenand0");
+	ut_asserteq(0, repeatable);
+	ut_assert_console_end();
+
+	/* a repeat is then refused before the sub-command runs */
+	ut_assertok(cmd_process(CMD_FLAG_REPEAT, 2, args, &repeatable, NULL));
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_onenand_repeat, UTF_CONSOLE);
 
 /* Test the test sub-command, which erases, writes and reads back each block */
 static int cmd_test_onenand_test(struct unit_test_state *uts)
