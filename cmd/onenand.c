@@ -31,7 +31,7 @@ static int arg_off_size_onenand(int argc, char *const argv[], ulong *off,
 {
 	if (argc >= 1) {
 		if (!(str2long(argv[0], off))) {
-			printf("'%s' is not a number\n", argv[0]);
+			cmd_err("'%s' is not a number\n", argv[0]);
 			return -1;
 		}
 	} else {
@@ -40,7 +40,7 @@ static int arg_off_size_onenand(int argc, char *const argv[], ulong *off,
 
 	if (argc >= 2) {
 		if (!(str2long(argv[1], (ulong *)size))) {
-			printf("'%s' is not a number\n", argv[1]);
+			cmd_err("'%s' is not a number\n", argv[1]);
 			return -1;
 		}
 	} else {
@@ -48,7 +48,7 @@ static int arg_off_size_onenand(int argc, char *const argv[], ulong *off,
 	}
 
 	if ((*off + *size) > mtd->size) {
-		printf("total chip size (0x%llx) exceeded!\n", mtd->size);
+		cmd_err("total chip size (0x%llx) exceeded!\n", mtd->size);
 		return -1;
 	}
 
@@ -143,7 +143,7 @@ static int onenand_block_write(loff_t to, size_t len,
 	int ret;
 
 	if ((to & (mtd->writesize - 1)) != 0) {
-		printf("Attempt to write non block-aligned data\n");
+		cmd_err("Attempt to write non block-aligned data\n");
 		*retlen = 0;
 		return 1;
 	}
@@ -233,14 +233,14 @@ static int onenand_block_test(u32 start, u32 size)
 
 	buf = malloc(blocksize);
 	if (!buf) {
-		printf("Not enough malloc space available!\n");
+		cmd_err("Not enough malloc space available!\n");
 		return -1;
 	}
 
 	verify_buf = malloc(blocksize);
 	if (!verify_buf) {
 		free(buf);
-		printf("Not enough malloc space available!\n");
+		cmd_err("Not enough malloc space available!\n");
 		return -1;
 	}
 
@@ -311,7 +311,7 @@ static int onenand_dump(struct mtd_info *mtd, ulong off, int only_oob)
 	datbuf = malloc(mtd->writesize + mtd->oobsize);
 	oobbuf = malloc(mtd->oobsize);
 	if (!datbuf || !oobbuf) {
-		puts("No memory for page buffer\n");
+		cmd_err("No memory for page buffer\n");
 		return 1;
 	}
 	off &= ~(mtd->writesize - 1);
@@ -324,7 +324,7 @@ static int onenand_dump(struct mtd_info *mtd, ulong off, int only_oob)
 	ops.retlen = 0;
 	i = mtd_read_oob(mtd, addr, &ops);
 	if (i < 0) {
-		printf("Error (%d) reading page %08lx\n", i, off);
+		cmd_err("Error (%d) reading page %08lx\n", i, off);
 		free(datbuf);
 		free(oobbuf);
 		return 1;
