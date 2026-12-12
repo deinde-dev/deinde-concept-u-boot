@@ -203,8 +203,9 @@ The return value $? is 0 (true) if the operation succeeds and 1 (false)
 if it fails, for instance because an offset or a size is not a number, or
 because the range reaches past the end of the chip.
 
-A missing or unrecognised sub-command, or one given too few arguments,
-produces a usage message and sets $? to 1.
+A missing or unrecognised sub-command, or one given too few or too many
+arguments, produces a usage message and sets $? to 1. The command takes
+no options, so an argument starting with '-' produces the same message.
 
 Note that 'onenand bad' returns 0 whatever it finds, and that a read, a
 write or an erase which skipped every block it was asked about still
