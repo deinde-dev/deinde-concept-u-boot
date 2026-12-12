@@ -384,7 +384,7 @@ static void put_fl_mem_onenand(void *buf)
  */
 static inline void *get_fl_mem_nor(u32 off, u32 size, void *ext_buf)
 {
-	u32 addr = off;
+	ulong addr = off;
 	struct mtdids *id = current_part->dev->id;
 
 	flash_info_t *flash = &flash_info[id->num];
@@ -394,7 +394,7 @@ static inline void *get_fl_mem_nor(u32 off, u32 size, void *ext_buf)
 		memcpy(ext_buf, (void *)addr, size);
 		return ext_buf;
 	}
-	return (void*)addr;
+	return (void *)addr;
 }
 
 static inline void *get_node_mem_nor(u32 off, void *ext_buf)
@@ -437,7 +437,7 @@ static inline void *get_fl_mem(u32 off, u32 size, void *ext_buf)
 		printf("get_fl_mem: unknown device type, " \
 			"using raw offset!\n");
 	}
-	return (void*)off;
+	return (void *)(uintptr_t)off;
 }
 
 static inline void *get_node_mem(u32 off, void *ext_buf)
@@ -465,7 +465,7 @@ static inline void *get_node_mem(u32 off, void *ext_buf)
 		printf("get_fl_mem: unknown device type, " \
 			"using raw offset!\n");
 	}
-	return (void*)off;
+	return (void *)(uintptr_t)off;
 }
 
 static inline void put_fl_mem(void *buf, void *ext_buf)
