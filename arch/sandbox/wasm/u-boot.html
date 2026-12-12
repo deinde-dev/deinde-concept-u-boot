@@ -25,6 +25,11 @@
   button { margin-left: auto; padding: 4px 12px; }
   #term { padding: 8px; background: #000; border-radius: 6px;
           overflow-x: auto; }
+  #about { font-size: 14px; line-height: 1.45; max-width: 60em;
+           margin: 0 0 12px; color: #aab4c0; }
+  #about p { margin: 0 0 6px; }
+  #about a { color: #7fb8ff; }
+  #about code { color: #e6edf3; }
 </style>
 </head>
 <body>
@@ -33,6 +38,20 @@
   <span id="status">loading…</span>
   <button id="restart" type="button">Restart</button>
 </header>
+<div id="about">
+  <p>This is U-Boot's sandbox, built as WebAssembly and running in your
+  browser: nothing runs on a server. Try <code>help</code>,
+  <code>dm tree</code>, <code>date</code>, <code>version</code> or
+  <code>ut hush</code>. To run the driver-model tests with
+  <code>ut dm</code>, use the <a href="?test">test devicetree</a>.</p>
+  <p>It is experimental: there is no display, EFI, SPL or networking, and
+  <code>reset</code> cannot restart it, so use Restart.</p>
+  <p>Built from <a id="source"
+  href="https://concept.deinde.dev/u-boot/u-boot">U-Boot</a>
+  &middot; <a
+  href="https://concept-docs.readthedocs.io/en/latest/arch/sandbox/wasm.html">How
+  it works</a></p>
+</div>
 <div id="term"></div>
 <script
  src="https://cdnjs.cloudflare.com/ajax/libs/xterm/5.5.0/xterm.js"></script>
@@ -73,13 +92,32 @@ function output(ch) {
 document.getElementById('restart').addEventListener('click',
                                                    () => location.reload());
 
+/* '?test' in the URL selects the test devicetree, for 'ut dm' */
+const testFdt = new URLSearchParams(location.search).has('test');
+
+/* link to the exact source, using the commit in the U-Boot release */
+const SOURCE_URL = 'https://concept.deinde.dev/u-boot/u-boot';
+function showSource() {
+  const release = Module.ubootRelease;
+  if (!release)
+    return;
+  const link = document.getElementById('source');
+  const commit = release.match(/-g([0-9a-f]{7,})/);
+  link.textContent = `U-Boot ${release}`;
+  if (commit)
+    link.href = `${SOURCE_URL}/-/tree/${commit[1]}`;
+}
+
 var Module = {
-  arguments: ['-d', '/u-boot.dtb'],
+  arguments: testFdt ? ['-T'] : ['-d', '/u-boot.dtb'],
+  preRun: [showSource],
   /* undefined means no data yet, so the read fails with EAGAIN */
   stdin: () => (input.length ? input.shift() : undefined),
   stdout: output,
   stderr: output,
-  onRuntimeInitialized: () => { statusEl.textContent = 'running'; },
+  onRuntimeInitialized: () => {
+    statusEl.textContent = testFdt ? 'running with test.dtb' : 'running';
+  },
   onExit: code => {
     flush();
     statusEl.textContent = `exited (${code}): press Restart`;

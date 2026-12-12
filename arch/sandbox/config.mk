@@ -11,7 +11,7 @@ KBUILD_CFLAGS := $(filter-out -no-integrated-as,$(KBUILD_CFLAGS))
 KBUILD_AFLAGS := $(filter-out -no-integrated-as,$(KBUILD_AFLAGS))
 
 # emcc does not report where the compiler's own headers are in the usual way
-NOSTDINC_FLAGS := -nostdinc -isystem $(shell $(CC) -print-resource-dir)/include
+CC_INCLUDE_DIR := $(shell $(CC) -print-resource-dir)/include
 else
 PLATFORM_CPPFLAGS += -fPIC -ffunction-sections -fdata-sections
 endif
@@ -86,15 +86,28 @@ cmd_u-boot__ = \
 	$(WASM_LDFLAGS) -sNODERAWFS=1 -sENVIRONMENT=node \
 	-Wl,-Map -Wl,u-boot.map
 
+# The web page shows the release and links to its source, so put the release
+# in the loader, as Module.ubootRelease
+quiet_cmd_wasm_release = GEN     $@
+cmd_wasm_release = echo "Module.ubootRelease = '$(UBOOTRELEASE)';" > $@
+
+u-boot-web-release.js: include/config/uboot.release FORCE
+	$(call if_changed,wasm_release)
+
 # This produces u-boot-web.js and u-boot-web.wasm for use in a web page. The
-# devicetree is included, as /u-boot.dtb in the virtual filesystem.
+# devicetree is included, as /u-boot.dtb in the virtual filesystem. If the
+# driver-model tests are enabled, so are the devicetrees which they use, at the
+# paths where the -T option and the tests look for them
 quiet_cmd_u-boot-web = WASMLD  $@
 cmd_u-boot-web = \
 	$(CC) -o $@ u-boot-sorted.o \
 	$(WASM_LDFLAGS) -sENVIRONMENT=web \
-	--embed-file u-boot.dtb@/u-boot.dtb
+	--pre-js u-boot-web-release.js \
+	--embed-file u-boot.dtb@/u-boot.dtb \
+	$(if $(CONFIG_UT_DM),--embed-file arch/sandbox/dts/test.dtb \
+		--embed-file arch/sandbox/dts/other.dtb)
 
-u-boot-web.js: u-boot u-boot.dtb FORCE
+u-boot-web.js: u-boot u-boot.dtb u-boot-web-release.js FORCE
 	$(call if_changed,u-boot-web)
 
 # objdump cannot read the loader, so take the symbols from the object which
