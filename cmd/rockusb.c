@@ -5,13 +5,15 @@
 
 #include <command.h>
 #include <console.h>
+#include <f_rockusb.h>
 #include <g_dnl.h>
+#include <getopt.h>
 #include <usb.h>
-#include <asm/arch-rockchip/f_rockusb.h>
 
-static int do_rockusb(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_rockusb(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int controller_index, dev_index;
 	char *usb_controller;
 	struct udevice *udc;
@@ -35,10 +37,8 @@ static int do_rockusb(struct cmd_tbl *cmdtp, int flag, int argc,
 	rockusb_dev_init(devtype, dev_index);
 
 	ret = udc_device_get_by_index(controller_index, &udc);
-	if (ret) {
-		printf("USB init failed: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "USB init failed: %d\n", ret);
 
 	g_dnl_clear_detach();
 	ret = g_dnl_register("usb_dnl_rockusb");
@@ -46,7 +46,7 @@ static int do_rockusb(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_FAILURE;
 
 	if (!g_dnl_board_usb_cable_connected()) {
-		puts("\rUSB cable not detected, Command exit.\n");
+		cmd_err("\rUSB cable not detected, Command exit.\n");
 		ret = CMD_RET_FAILURE;
 		goto exit;
 	}
@@ -68,7 +68,7 @@ exit:
 	return ret;
 }
 
-U_BOOT_CMD(rockusb, 4, 1, do_rockusb,
-	   "use the rockusb protocol",
-	   "<USB_controller> <devtype> <dev[:part]>  e.g. rockusb 0 mmc 0\n"
+U_BOOT_CMD_NOOPTS(rockusb, 4, 1, do_rockusb,
+		  "use the rockusb protocol",
+		  "<USB_controller> <devtype> <dev[:part]>  e.g. rockusb 0 mmc 0\n"
 );

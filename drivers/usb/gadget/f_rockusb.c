@@ -8,6 +8,7 @@
 #include <config.h>
 #include <env.h>
 #include <errno.h>
+#include <f_rockusb.h>
 #include <log.h>
 #include <malloc.h>
 #include <memalign.h>
@@ -17,7 +18,6 @@
 #include <linux/usb/composite.h>
 #include <linux/compiler.h>
 #include <g_dnl.h>
-#include <asm/arch-rockchip/f_rockusb.h>
 
 static inline struct f_rockusb *func_to_rockusb(struct usb_function *f)
 {

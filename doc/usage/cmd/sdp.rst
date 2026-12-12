@@ -81,5 +81,7 @@ See also
   from a host over USB
 * :doc:`ums<ums>` for exporting a block device to the host instead, so that
   the host decides what to write
+* :doc:`rockusb<rockusb>` for the equivalent protocol on Rockchip SoCs, which
+  exports blocks rather than taking an image into memory
 * :doc:`loady<loady>` for downloading an image over a serial line rather than
   USB

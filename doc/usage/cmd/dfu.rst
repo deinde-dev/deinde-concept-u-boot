@@ -98,5 +98,7 @@ See also
   host decides what to write
 * :doc:`sdp<sdp>` for the i.MX boot ROM's protocol, which writes to memory
   rather than to a medium
+* :doc:`rockusb<rockusb>` for the Rockchip boot ROM's protocol, which lets the
+  host write raw blocks of a medium
 * :doc:`sf<sf>` and :doc:`mtd<mtd>` for reading and writing the same flash
   from U-Boot itself
