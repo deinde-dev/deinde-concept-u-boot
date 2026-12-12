@@ -1887,6 +1887,7 @@ config CMD_ONENAND
 	bool "onenand - access to onenand device"
 	depends on MTD
 	depends on !COMPILE_TEST
+	select GETOPT
 	help
 	  OneNAND is a brand of NAND ('Not AND' gate) flash which provides
 	  various useful features. This command allows reading, writing,
