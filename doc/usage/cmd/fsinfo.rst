@@ -126,6 +126,8 @@ See also
 --------
 
 * :doc:`fstypes<fstypes>` for the filesystem types this build can read
+* :doc:`fsls<fsls>` for listing a directory of the image the JFFS2 form
+  reports on
 * :doc:`ls<ls>` for listing a directory on the filesystem
 * :doc:`mtdparts<mtdparts>` for setting up the partition the JFFS2 form
   reports on
