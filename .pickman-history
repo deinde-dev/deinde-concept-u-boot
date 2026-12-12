@@ -112745,3 +112745,67 @@ and only then checks that the output has ended. The configs without SCMI work as
 
 ---
 
+## 2026-12-12: us/next
+
+Branch: cherry-89ff3cf6bf25
+
+Commits:
+- 89ff3cf6bf25 timer: provide the counter end value
+- 716d599e49c5 timer: set end value for drivers with narrow counters
+- c8d38782929e efi_loader: implement EFI_TIMESTAMP_PROTOCOL
+- 6cc1015c56a6 efi_selftest: add test for EFI_TIMESTAMP_PROTOCOL
+- 42cc73ab05b2 doc: uefi: describe EFI_TIMESTAMP_PROTOCOL
+- d0935e582480 efi: gbl: Add Android GBL EFI protocol definitions
+- 3658e12e7cac Merge tag 'efi-next-20261212' of https://git.u-boot-project.org/u-boot/custodians/u-boot-efi into next
+
+### Conversation log
+First pick conflicts; check whether already applied.
+
+Not already applied; the conflict is simple (CONFIG_IS_ENABLED vs IS_ENABLED). Resolving.
+
+Build OK. Next commit.
+
+All are "keep both sides" conflicts. Resolving with HEAD first, then the new code.
+
+Build passes after a small fix (this tree uses efis->bs.root, not efi_root). Amending and continuing with the next commit.
+
+The previous commit's message got a duplicated note line; fixing that before going on.
+
+The merge re-applies the same series content, which is already present. Resolving by keeping HEAD; checking the auto-merged efi_api.h for duplication.
+
+Everything in the merge is already applied (git even duplicates the GUID), so restore the tree to HEAD and commit as empty.
+
+Now verify the net series content matches the merge, run split-check, and do the final build.
+
+Everything matches, apart from the intended efis->bs.root fix. As a quick sanity check, I'll run the new EFI selftest on sandbox.
+
+All 7 commits are now on branch `cherry-89ff3cf6bf25` (based on `ci/master`). The final sandbox build passes with no warnings or errors. The branch is ready to push and is not merged anywhere.
+
+```
+b1b8c9487c47 Merge tag 'efi-next-20261212' ... into next   (empty)
+99aa68386683 efi: gbl: Add Android GBL EFI protocol definitions
+a5612ce39c88 doc: uefi: describe EFI_TIMESTAMP_PROTOCOL
+dea630820195 efi_selftest: add test for EFI_TIMESTAMP_PROTOCOL
+577f48f9aa1c efi_loader: implement EFI_TIMESTAMP_PROTOCOL
+e7824181d70c timer: set end value for drivers with narrow counters
+89b831d97cf6 timer: provide the counter end value
+```
+
+**Already-applied check:** none of the 7 commits were already in `ci/master`, either by cherry-pick reference or by subject. So the first conflict was a real one and I resolved it.
+
+**Fix-ups (each has a note at the end of its commit message):**
+1. **timer: provide the counter end value**: there was a conflict in `timer_pre_probe()` in `drivers/timer/timer-uclass.c`. I kept this tree's `IS_ENABLED(CONFIG_OF_REAL)` and moved the `uc_priv` declaration up to the top of the function, as the original commit does, so it can set `end_value = U64_MAX`.
+2. **efi_loader: implement EFI_TIMESTAMP_PROTOCOL**:
+   - Conflicts in `efi_loader.h`, `Kconfig`, `Makefile` and `efi_setup.c`, because this tree also has `EFI_MEMORY_ATTRIBUTE_PROTOCOL` at the same spot. I kept both.
+   - The build then failed because `efi_root` doesn't exist in this tree. I changed it to `efis->bs.root`, which is what the other protocols here use (e.g. `efi_rng.c`).
+3. **Merge commit**: picking it again would have added everything a second time (git even inserted a duplicate `EFI_TIMESTAMP_PROTOCOL_GUID` define). So I kept this tree's files and committed it as an empty commit with a note saying why.
+
+**Deltas:** every pick has the same files and line counts as its original. The net diff of the branch against `ci/master` matches the merge's diff except for the `efis->bs.root` line.
+
+**Other checks:**
+- `pickman split-check` changed nothing for any commit.
+- The sandbox build passed after each pick.
+- As an extra check, `bootefi selftest` with `efi_selftest=timestamp` ran on sandbox: 0 failures.
+
+---
+
