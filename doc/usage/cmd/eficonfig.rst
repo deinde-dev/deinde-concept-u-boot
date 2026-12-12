@@ -39,7 +39,7 @@ Delete Boot Option
 
 Secure Boot Configuration
     Edit the UEFI Secure Boot Configuration.
-    This entry is present only with the options listed under
+    This entry is present only where secure boot is enabled; see
     Configuration below.
 
 Quit
@@ -98,17 +98,17 @@ resistant medium is via OP-TEE. The Kconfig option that enables that is::
 
 It enables storing EFI variables on the RPMB partition of an eMMC device.
 
-The UEFI Secure Boot Configuration menu entry is only available if the following
-options are enabled::
+The UEFI Secure Boot Configuration menu entry is only available if secure boot
+is enabled::
 
     CONFIG_EFI_SECURE_BOOT=y
-    CONFIG_EFI_MM_COMM_TEE=y
 
 Example
 -------
 
 The command draws the top level menu, with the current entry
-highlighted::
+highlighted. This is a sandbox build, which enables secure boot, so the
+Secure Boot Configuration entry is there too::
 
       ** UEFI Maintenance Menu **
 
@@ -116,6 +116,30 @@ highlighted::
           Edit Boot Option
           Change Boot Order
           Delete Boot Option
+          Secure Boot Configuration
+          Quit
+
+      Press UP/DOWN to move, ENTER to select, ESC to quit
+
+Selecting that entry shows the key configuration menu, with the current
+state of secure boot in its title::
+
+      ** UEFI Secure Boot Key Configuration (SecureBoot : OFF) **
+
+          PK
+          KEK
+          db
+          dbx
+          Quit
+
+      Press UP/DOWN to move, ENTER to select, ESC to quit
+
+Each of the four signature databases has a menu of its own::
+
+      ** Configure PK **
+
+          Enroll New Key
+          Show Signature Database
           Quit
 
       Press UP/DOWN to move, ENTER to select, ESC to quit
