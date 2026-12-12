@@ -138,6 +138,10 @@ static int cmd_test_rockusb_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("rockusb 0 mmc 0 extra", 0));
 	ut_assertok(check_usage(uts));
 
+	/* the command has no options, so one is refused before it runs */
+	ut_asserteq(1, run_command("rockusb -x 0 mmc", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_rockusb_usage, UTF_CONSOLE);

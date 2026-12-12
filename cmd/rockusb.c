@@ -7,11 +7,13 @@
 #include <console.h>
 #include <f_rockusb.h>
 #include <g_dnl.h>
+#include <getopt.h>
 #include <usb.h>
 
-static int do_rockusb(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_rockusb(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int controller_index, dev_index;
 	char *usb_controller;
 	struct udevice *udc;
@@ -68,7 +70,7 @@ exit:
 	return ret;
 }
 
-U_BOOT_CMD(rockusb, 4, 1, do_rockusb,
-	   "use the rockusb protocol",
-	   "<USB_controller> <devtype> <dev[:part]>  e.g. rockusb 0 mmc 0\n"
+U_BOOT_CMD_NOOPTS(rockusb, 4, 1, do_rockusb,
+		  "use the rockusb protocol",
+		  "<USB_controller> <devtype> <dev[:part]>  e.g. rockusb 0 mmc 0\n"
 );
