@@ -2,6 +2,7 @@
 #define jffs2_private_h
 
 #include <jffs2/jffs2.h>
+#include <u-boot/crc.h>
 
 struct b_node {
 	u32 offset;
