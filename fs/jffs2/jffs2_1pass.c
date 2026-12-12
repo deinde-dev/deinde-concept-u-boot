@@ -209,7 +209,7 @@ static int read_nand_cached(u32 off, u32 size, u_char *buf)
 			if (nand_read(mtd, nand_cache_off,
 				      &retlen, nand_cache) < 0 ||
 					retlen != toread) {
-				printf("read_nand_cached: error reading nand off %#x size %d bytes\n",
+				printf("read_nand_cached: error reading nand off %#x size %zu bytes\n",
 						nand_cache_off, toread);
 				return -1;
 			}
@@ -316,7 +316,7 @@ static int read_onenand_cached(u32 off, u32 size, u_char *buf)
 			if (onenand_read(&onenand_mtd, onenand_cache_off, retlen,
 						&retlen, onenand_cache) < 0 ||
 					retlen != toread) {
-				printf("read_onenand_cached: error reading nand off %#x size %d bytes\n",
+				printf("read_onenand_cached: error reading nand off %#x size %zu bytes\n",
 					onenand_cache_off, toread);
 				return -1;
 			}
