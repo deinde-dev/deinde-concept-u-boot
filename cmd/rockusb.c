@@ -5,9 +5,9 @@
 
 #include <command.h>
 #include <console.h>
+#include <f_rockusb.h>
 #include <g_dnl.h>
 #include <usb.h>
-#include <asm/arch-rockchip/f_rockusb.h>
 
 static int do_rockusb(struct cmd_tbl *cmdtp, int flag, int argc,
 		      char *const argv[])
