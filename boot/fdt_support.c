@@ -8,12 +8,15 @@
 
 #include <dm.h>
 #include <abuf.h>
+#include <blk.h>
 #include <env.h>
 #include <event.h>
+#include <fs_legacy.h>
 #include <log.h>
 #include <malloc.h>
 #include <mapmem.h>
 #include <net.h>
+#include <part.h>
 #include <rng.h>
 #include <stdio_dev.h>
 #include <dm/device_compat.h>
@@ -328,6 +331,110 @@ int fdt_kaslrseed(void *fdt, bool overwrite)
 }
 
 /**
+ * find_part_by_fs_uuid() - Find the partition which holds a filesystem UUID
+ *
+ * @want: Filesystem UUID to look for
+ * @buf: Returns the partition UUID of the partition which holds it
+ * @buflen: Size of @buf
+ * Return: 0 if found, -ENOENT if no partition has that filesystem UUID,
+ * -ENOSPC if the partition UUID does not fit in @buf
+ */
+static int find_part_by_fs_uuid(const char *want, char *buf, int buflen)
+{
+	struct udevice *dev;
+	int ret;
+
+	uclass_foreach_dev_probe(UCLASS_BLK, dev) {
+		struct blk_desc *desc = dev_get_uclass_plat(dev);
+		int part;
+
+		for (part = 1; part <= MAX_SEARCH_PARTITIONS; part++) {
+			struct disk_partition info;
+			char found[UUID_STR_LEN + 1];
+
+			if (part_get_info(desc, part, &info))
+				continue;
+			if (!*disk_partition_uuid(&info))
+				continue;
+			if (fs_set_blk_dev_with_part(desc, part))
+				continue;
+			*found = '\0';
+			ret = fs_uuid(found);
+			fs_close();
+			if (ret || strcasecmp(found, want))
+				continue;
+			log_debug("fs uuid %s is %s:%d partuuid %s\n", want,
+				  blk_get_uclass_name(desc->uclass_id),
+				  desc->devnum, disk_partition_uuid(&info));
+			if (strlcpy(buf, disk_partition_uuid(&info), buflen) >=
+			    buflen)
+				return -ENOSPC;
+
+			return 0;
+		}
+	}
+
+	return -ENOENT;
+}
+
+/**
+ * fixup_root_uuid() - Rewrite root=UUID= to something the kernel can resolve
+ *
+ * Linux cannot look up a filesystem UUID on its own: that needs udev, which
+ * means an initramfs, even when the kernel has every driver it needs to mount
+ * the root filesystem. U-Boot can read filesystem UUIDs, so find the
+ * partition which has the requested one and rewrite the argument to use its
+ * partition UUID, which the kernel does understand. A distro command line
+ * then boots with no initramfs at all.
+ *
+ * @cmdline: Kernel command line to examine
+ * @newp: Returns an allocated, rewritten command line, if 0 is returned. The
+ *	caller must free it
+ * Return: 0 if the command line was rewritten, -ENOENT if it has no
+ * root=UUID= argument or no partition has that filesystem UUID, -ve on error
+ */
+static int fixup_root_uuid(const char *cmdline, char **newp)
+{
+	const char *const tag = "root=UUID=";
+	char uuid[UUID_STR_LEN + 1];
+	char part[UUID_STR_LEN + 1];
+	const char *start, *val, *end;
+	char *cmd;
+	int len, ret;
+
+	/* the tag must start a word, so that 'xroot=UUID=' does not match */
+	for (start = cmdline;; start++) {
+		start = strstr(start, tag);
+		if (!start)
+			return -ENOENT;
+		if (start == cmdline || start[-1] == ' ')
+			break;
+	}
+	val = start + strlen(tag);
+	end = strchrnul(val, ' ');
+	len = end - val;
+	if (len >= sizeof(uuid))
+		return -E2BIG;
+	memcpy(uuid, val, len);
+	uuid[len] = '\0';
+
+	ret = find_part_by_fs_uuid(uuid, part, sizeof(part));
+	if (ret)
+		return log_msg_ret("uid", ret);
+
+	len = start - cmdline;
+	cmd = malloc(len + strlen("root=PARTUUID=") + strlen(part) +
+		     strlen(end) + 1);
+	if (!cmd)
+		return -ENOMEM;
+	sprintf(cmd, "%.*sroot=PARTUUID=%s%s", len, cmdline, part, end);
+	printf("Resolving root=UUID=%s to PARTUUID=%s\n", uuid, part);
+	*newp = cmd;
+
+	return 0;
+}
+
+/**
  * board_fdt_chosen_bootargs - boards may override this function to use
  *                             alternative kernel command line arguments
  */
@@ -436,8 +543,15 @@ int fdt_chosen(void *fdt)
 							 "bootargs", NULL));
 
 	if (str) {
+		char *newargs = NULL;
+
+		if (IS_ENABLED(CONFIG_FDT_ROOT_UUID) &&
+		    !fixup_root_uuid(str, &newargs))
+			str = newargs;
+
 		err = fdt_setprop(fdt, nodeoffset, "bootargs", str,
 				  strlen(str) + 1);
+		free(newargs);
 		if (err < 0) {
 			printf("WARNING: could not set bootargs %s.\n",
 			       fdt_strerror(err));

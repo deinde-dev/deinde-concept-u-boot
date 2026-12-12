@@ -134,6 +134,36 @@ devicetree, as the binding recommends, avoids this, since U-Boot then only
 fills in the mode and enables the node. The EFI path has the same limitation,
 as the screen information carries no clock details either.
 
+Avoiding an initramfs
+---------------------
+
+A distro kernel normally cannot mount its own root filesystem: the generic
+build has the storage drivers as modules, so an initramfs must load them
+first. On a board where those drivers are built in, the only thing left
+forcing an initramfs is often the command line itself, since ``root=UUID=``
+names a *filesystem* UUID and the kernel cannot resolve one without udev.
+
+CONFIG_FDT_ROOT_UUID closes that gap: U-Boot reads the filesystem UUID of
+each partition it can see, finds the one named by ``root=UUID=`` and rewrites
+the argument to ``root=PARTUUID=``, which the kernel resolves by itself. The
+rewrite happens as /chosen/bootargs is written, so it applies to bootm, booti
+and the extlinux and BLS bootmeths alike::
+
+    Resolving root=UUID=f4114f28-5180-4d19-b23f-0435b5f836b5 to
+    PARTUUID=a0d9cb5b-ea29-4063-bf78-afe9660aa1e8
+
+With that, an unmodified distro command line boots with no initramfs. On a
+Firefly-RK3399 booting Ubuntu 24.04 from a signed FIT, dropping the 74MB
+initrd took the FIT from 88.3MB to 13.4MB, the time to enter the kernel from
+10.2s to 2.8s and the time to a login prompt from 37.8s to 21.9s, since the
+initramfs stage is not merely loaded faster but skipped entirely.
+
+Note that the signed FIT then covers only the kernel and devicetree, leaving
+the root filesystem outside the verified chain. Keeping it in the chain
+without an initramfs means dm-verity set up from the command line
+(CONFIG_DM_INIT with ``dm-mod.create=``), with the root hash in the signed
+command line.
+
 Clearing memory
 ---------------
 

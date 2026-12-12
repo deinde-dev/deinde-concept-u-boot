@@ -11,6 +11,7 @@ obj-$(CONFIG_AVB_VERIFY) += avb.o
 obj-$(CONFIG_FIT) += image.o
 obj-$(CONFIG_FIT_PRINT) += fit_print.o
 obj-$(CONFIG_BLK_LUKS) += luks.o
+obj-$(CONFIG_FDT_ROOT_UUID) += root_uuid.o
 
 ifdef CONFIG_VIDEO_SANDBOX_SDL
 obj-$(CONFIG_EXPO) += expo.o expo_common.o
