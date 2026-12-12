@@ -363,11 +363,11 @@ long decompress_block(unsigned char *dest, unsigned char *source,
 	} while (!bfinal && !stream.error);
 
 #if 0
-	putstr("decompress_block start\r\n");
+	putstr("decompress_block start\n");
 	putLabeledWord("stream.error = ",stream.error);
 	putLabeledWord("stream.decoded = ",stream.decoded);
 	putLabeledWord("dest = ",dest);
-	putstr("decompress_block end\r\n");
+	putstr("decompress_block end\n");
 #endif
 	return stream.error ? -stream.error : stream.decoded;
 }
