@@ -29,8 +29,8 @@ with a single partition, 'loader1', starting at sector 64. Writing an
 writes the boot blocks back in the pattern the NAND ID calls for.
 
 The point of the exercise is that a block device can be handed to a host over
-USB with :doc:`ums<ums>` or *rockusb*, so that a tool on the host can read and
-write the boot blocks with no knowledge of the layout. See
+USB with :doc:`ums<ums>` or :doc:`rockusb<rockusb>`, so that a tool on the host
+can read and write the boot blocks with no knowledge of the layout. See
 :doc:`../../board/rockchip/rkmtd` for the host-side commands which work with
 it, and for the limitations of the driver.
 
@@ -138,6 +138,8 @@ See also
 * :doc:`../../board/rockchip/rkmtd` for the Linux-side tools which read and
   write the boot blocks this command exposes
 * :doc:`ums<ums>` for handing one of these devices to a host over USB
+* :doc:`rockusb<rockusb>` for handing one to Rockchip's own host tools, which
+  is what the boot blocks are normally written with
 * :doc:`nand<nand>` for the rest of the NAND chip, which this command does
   not touch
 * :doc:`lsblk<lsblk>` for the devices this command creates listed with the

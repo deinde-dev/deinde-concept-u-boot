@@ -99,3 +99,5 @@ See also
   into memory and jumps to it
 * :doc:`rkmtd<rkmtd>` for making a block device out of the Rockchip boot
   blocks of a NAND chip, so that this command can export them
+* :doc:`rockusb<rockusb>` for exporting a block device with Rockchip's own
+  protocol, which its host tools expect
