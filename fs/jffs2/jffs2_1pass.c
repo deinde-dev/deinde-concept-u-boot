@@ -177,6 +177,7 @@ static int read_nand_cached(u32 off, u32 size, u_char *buf)
 	size_t retlen;
 	size_t toread;
 	int cpy_bytes;
+	int ret;
 
 	mtd = get_nand_dev_by_index(id->num);
 	if (!mtd)
@@ -206,9 +207,14 @@ static int read_nand_cached(u32 off, u32 size, u_char *buf)
 				toread = mtd->size - nand_cache_off;
 
 			retlen = toread;
-			if (nand_read(mtd, nand_cache_off,
-				      &retlen, nand_cache) < 0 ||
-					retlen != toread) {
+			ret = nand_read(mtd, nand_cache_off, &retlen,
+					nand_cache);
+
+			/*
+			 * -EUCLEAN means the ECC corrected one or more bits,
+			 * so the data is good
+			 */
+			if ((ret < 0 && ret != -EUCLEAN) || retlen != toread) {
 				printf("read_nand_cached: error reading nand off %#x size %zu bytes\n",
 						nand_cache_off, toread);
 				return -1;
