@@ -112557,3 +112557,191 @@ All 20 commits are on branch `cherry-0d71775cfeb7` (based on ci/master), and the
 
 ---
 
+## 2026-12-11: us/next
+
+Branch: cherry-263dbfe0e77c
+
+Commits:
+- 263dbfe0e77c ram: thead: th1520: Add single rank support
+- bab6676d0e1a board: beagle: Add BeagleV-Ahead board support
+- 4f987df9deb3 doc: board: beagle: Add BeagleV-Ahead documentation
+- bffa359cefd8 riscv: spl: Move BOOT_DEVICE enum to asm-generic/spl.h
+- a7da92b954d4 spl: Add BOOT_DEVICE_UFS
+- 77e10570077b riscv: move ACLINT MSWI based IPIs to separate Kconfig symbol
+- c4ff776cb992 riscv: Add driver for M-mode IPIs using M-mode IMSIC
+- 1006ab875bd6 firmware: add support for RPMI
+- a2649e42f262 firmware: rpmi: add support for the SBI MPXY transport
+- 353b3dbc515d firmware: rpmi: add support for shared memory transport
+- 3588b471af08 drivers: clk: add support for RPMI clocks
+- 41bc7493a92d firmware: rpmi: add a test and a sandbox driver
+- 8a8b4149d67e drivers: firmware: rpmi: Add the mpxy command
+- 06856a2df3fc configs: qemu-riscv[32|64]_smode_defconfig: add RPMI configs
+- 3203dec559a7 configs: qemu-riscv[32|64]_defconfig: add RPMI configs
+- 12775b4604d3 riscv: Describe SBI_V02 in terms of the SBI version
+- 2b71a01794c5 doc: riscv: Document SBI firmware inputs
+- 3857e6c42cfd configs: remove SYS_MEM_TOP_HIDE address
+- 371653bdc92a riscv: dts: remove dtb build for Microchip Icicle target
+- e06a09b6a491 board: microchip: mpfs_generic: add system controller config ifdefs
+- 9b926b1bd44c riscv: cpu: mpfs: enable MPFS RNG support
+- c13dfebb4b3e configs: microchip_mpfs_generic: remove RNG configs
+- 6e33afb5f797 configs: microchip_mpfs_generic: enable MMC I/O voltage switching and UHS support
+- fdb2c2aba0d9 Merge branch 'riscv-features-for-next' of https://git.u-boot-project.org/u-boot/custodians/u-boot-riscv into next
+
+### Conversation log
+I'll write a small helper to pick one commit, run split-check, and compare stats.
+
+The lpi4a board in this tree expresses SPL_TEXT_BASE differently. Let me check whether SPL_TEXT_BASE still exists here.
+
+Apply the same conversion to the new board's Kconfig, then check the defconfig for SPL layout options.
+
+The defconfig only differs in ordering from lpi4a. Let me verify the beaglev_ahead config resolves correctly.
+
+Values match the upstream intent. Quick sanity diff against lpi4a's resolved config:
+
+Identical apart from the expected board differences. Amend with the note:
+
+Consistent. Next commit:
+
+This tree merged SPL_RISCV_ACLINT into a per-phase RISCV_ACLINT. Let me see how it's defined.
+
+All boards resolve as intended. Continue and run split-check:
+
+Delta (19 vs 24 lines) is expected from merging the two SPL/proper symbols into one. Amend with a note and build:
+
+Only a missing OpenSBI blob (expected); aclint_ipi.o is built in both phases. Next commit:
+
+Resolving: take the incoming content, converted to per-phase forms (IS_ENABLED(CONFIG_X), plain CONFIG_ in Makefile, `phases ppl spl` in Kconfig).
+
+Let me verify mimsic_ipi.c compiles (nothing selects it yet) via a temporary prompt hack, then revert:
+
+split-check added RISCV_SMODE to conf_nospl, which is suspicious since that option already has an SPL variant. Let me check:
+
+The `phases ppl spl` line is on the enclosing choice, so split-check likely missed that SPL_RISCV_SMODE exists. Check how kconfig treats conf_nospl entries:
+
+Rather than reason through the kconfig internals, I'll test empirically: compare the generated per-phase configs for several riscv boards with and without the conf_nospl line.
+
+No difference for these boards. Check whether any board uses S-mode SPL, where it would matter:
+
+No board uses S-mode SPL. Forcing one to confirm the entry is harmless:
+
+Progress: 10 of 24 commits picked so far, with sandbox building after each. I fixed conflicts in the RISC-V IPI and clock commits. Next is the RPMI test/sandbox driver.
+
+The new test passes. Next:
+
+Adding XPL_BUILD to conf_nospl looks wrong, since that option exists precisely to mark xPL builds. Let me check how this tree defines it:
+
+Let me build the four qemu-riscv boards to exercise the RPMI drivers, including the mpxy command:
+
+Everything built; the only warnings are the expected missing-OpenSBI-blob ones on the _spl boards. Checking the RPMI objects were built:
+
+The mpxy command is compiled in. Continuing:
+
+The doc's option references are valid here. Next, the Microchip commits:
+
+Now the merge commit:
+
+The merge commit's diff (against parent 1) is just the 23 commits already picked, so the correct result should be empty. Let me check what the auto-merged files would change:
+
+As expected, the only extra change would duplicate the options already converted to `phases ppl spl`. I'll resolve every file to HEAD, giving an empty merge commit:
+
+Add the cherry-pick trailer and a note, and make sure the cherry-pick state is cleared:
+
+All 24 commits are present. Final checks: sandbox build, a whole-range split-check, and builds of the affected RISC-V boards.
+
+CMD_RNG is no longer enabled after the commit removes it from the defconfig. Let me check whether upstream gets it by default:
+
+## Result
+
+All 24 commits are on `cherry-263dbfe0e77c` (based on ci/master). The final sandbox build passes with no warnings, and the new `ut dm rpmi_clock` test passes. I also built the affected RISC-V boards (beaglev_ahead, th1520_lpi4a, microchip_mpfs_generic, sipeed_maix_bitm, sifive_unmatched, starfive_visionfive2 and the qemu-riscv boards). They all build; the only warnings are missing OpenSBI/DDR firmware blobs, which th1520_lpi4a gets too.
+
+## Fix-ups (each has a `[pickman]` note in its commit message)
+
+- **bab6676d0e1a BeagleV-Ahead board:** split-check renamed TEXT_BASE to PPL_TEXT_BASE. I also had to change `config SPL_TEXT_BASE` to `config TEXT_BASE` with `phases spl`, the same way th1520_lpi4a does it here. The board's resolved config matches lpi4a apart from the board-specific names.
+- **77e10570077b ACLINT IPI symbol:** conflicts in `arch/riscv/Kconfig` and `arch/riscv/lib/Makefile`. I replaced the separate RISCV_ACLINT_IPI and SPL_RISCV_ACLINT_IPI entries with a single option using `phases ppl spl`, and used plain CONFIG_ names in the Makefile. Six boards resolve the option as intended in each phase, and aclint_ipi.o builds in both phases.
+- **c4ff776cb992 M-mode IMSIC IPI:** conflicts in Kconfig, `start.S`, `global_data.h` and the Makefile. I resolved them the same way (one RISCV_MIMSIC_IPI option with `phases ppl spl`, CONFIG_IS_ENABLED() changed to IS_ENABLED()). Nothing selects this option yet, so I enabled it temporarily: the driver and `start.S` compile cleanly for riscv.
+- **3588b471af08 and 41bc7493a92d:** simple context conflicts in `drivers/clk/Makefile` and `test/dm/Makefile`.
+- **a2649e42f262 and 8a8b4149d67e:** split-check converted the macros correctly, but it also added two wrong entries to `scripts/conf_nospl`, which I removed:
+  - **RISCV_SMODE:** this already has an SPL variant through the `phases ppl spl` line on its enclosing choice. Split-check's variant scan only matches literal `config SPL_FOO` lines, so it missed it. I confirmed the entry made no difference to the generated configs, even with SPL forced into S-mode.
+  - **XPL_BUILD:** this is a `-D` compiler define, not a Kconfig option, so kconfig would silently ignore it.
+  - I kept CMD_MPXY in conf_nospl, which is correct.
+- **fdb2c2aba0d9 merge:** kept as an empty commit with its original message and the cherry-pick line. The picked commits already contain all its changes; the only extra thing the auto-merge would add is the old SPL_*_IPI Kconfig entries, which would duplicate the converted options.
+
+## Things to be aware of
+
+- **Line counts:** in 77e10570077b and c4ff776cb992 the counts are lower than the originals (19 vs 24 and 162 vs 169 lines) because each pair of SPL/proper options became one option. Every other commit matches the original's files and line counts exactly.
+- **Two split-check bugs:** it misses choice-level `phases` lines and treats XPL_BUILD as a Kconfig option. A whole-range run also flags `board/beagle/beaglev_ahead/Kconfig:24` (`config TEXT_BASE` with `phases spl`) wrongly; th1520_lpi4a uses the same form.
+- **The rng command is no longer enabled on microchip_mpfs_generic:** c13dfebb4b3e removes CMD_RNG from the defconfig, and nothing enables it by default except on sandbox. Upstream behaves the same, so I left it as is.
+
+The branch is ready to push. I haven't merged or pushed it.
+
+---
+
+### Pipeline fix: 2026-12-11 (attempt 1)
+
+Branch: cherry-263dbfe0e77c
+
+Failed jobs:
+- sandbox with clang test.py (test.py)
+- sandbox test.py (test.py)
+- sandbox ut all (test.py)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+The `clk dump` test sees unexpected extra output — likely the new RPMI sandbox clock. Let me reproduce.
+
+Stale rust build cache in /tmp/b/sandbox from another worktree; I'll rebuild cleanly.
+
+The RPMI clock driver's `dump()` op adds a section after the SCMI clocks, so `ut_assert_console_end()` fails. Let me look at the driver and the test.
+
+Also update the comment to mention RPMI:
+
+Need to avoid the zero-length format warning. Let me see how other tests check blank lines.
+
+Build is clean and the tests pass. Amend and finish the rebase:
+
+The rebase is done and the merge commit is still there. Now I'll do a sandbox build at HEAD and check what that buildman command would actually build:
+
+The only warnings are dtc ones from sandbox.dtsi on sandbox64, which this series doesn't touch. Next, the clk test on the other sandbox configs:
+
+buildman didn't keep the binaries, so I'll build sandbox_flattree directly:
+
+Everything passes. Now create the local fix branch:
+
+I fixed the failure by amending one commit; the result is on local branch `cherry-263dbfe0e77c-fix1`, which I haven't pushed.
+
+**What failed:** all five jobs had the same single failure, `ut cmd clk_base`. It is a real test failure, not an infrastructure problem.
+
+**Which commit caused it:** 8dbce8b4e367 ('firmware: rpmi: add a test and a sandbox driver'), which is da21eae52863 after the rebase. It adds an `rpmi-clock` node to `arch/sandbox/dts/test.dts` and enables CLK_RPMI in sandbox_defconfig.
+
+**Root cause:** the RPMI clock driver has a `dump()` operation, so `clk dump` now prints an extra table after the normal clock tree:
+```
+
+rpmi-clk rpmi-clock:
+              Rate State  Id Name
+--------------------------------------
+          20000000   OFF    0 CLK0
+          ...
+          50000000    ON    3 CLK3
+```
+`cmd_test_clk_base` in `test/cmd/clk.c` is a test that exists only in this tree, not upstream. It expects the output to end at the last SCMI clock (`scmi-2`), so the new table fails its end-of-output check.
+
+**Fix:** I amended that commit so that, when CLK_RPMI is enabled, the test also expects:
+- a blank line,
+- the `rpmi-clk rpmi-clock:` header,
+- the remaining output up to the `CLK3` line,
+
+and only then checks that the output has ended. The configs without SCMI work as before. I added a `[pickman]` note to the commit message. The overall diff against the old branch is 10 lines added and 1 removed, all in `test/cmd/clk.c`.
+
+**Testing:**
+- **sandbox:** builds with no warnings. `ut cmd clk_base` and `ut dm rpmi` pass, and the full `ut cmd` suite gives 1078 passed.
+- **sandbox_flattree:** `ut cmd clk_base` passes. This config has no SCMI, so it checks the other branch of the test.
+- **`buildman -o /tmp/pickman sandbox`:** all 10 sandbox boards build. The only warnings are dtc warnings from `sandbox.dtsi` on sandbox64 and sandbox64_lwip, a file this series doesn't touch.
+- **Requested buildman command:** `all,clang,make,qcheck,sandbox,test.py,ut,with` is built from the CI job names and matches no boards, so I built the sandbox boards those jobs use instead.
+
+**Things to be aware of:**
+- The rebase also rewrote `cherry-263dbfe0e77c` itself, so it now points at the same fixed commit as `-fix1`.
+- My first sandbox build failed because the Rust examples in `/tmp/b/sandbox` were cached from another worktree. I deleted that `examples/rust` directory and rebuilt; this has nothing to do with the MR.
+
+---
+

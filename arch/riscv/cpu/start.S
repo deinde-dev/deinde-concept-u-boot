@@ -91,11 +91,38 @@ _start:
 
 	/* set xSIE bit to receive IPIs */
 #if IS_ENABLED(CONFIG_RISCV_MMODE)
+#if IS_ENABLED(CONFIG_RISCV_MIMSIC_IPI)
+	li	t0, MIE_MEIE
+#else
 	li	t0, MIE_MSIE
+#endif
 #else
 	li	t0, SIE_SSIE
 #endif
 	csrs	MODE_PREFIX(ie), t0
+
+#if IS_ENABLED(CONFIG_RISCV_MMODE) && IS_ENABLED(CONFIG_RISCV_MIMSIC_IPI)
+	/* Disable trapping on interrupts */
+	li      t0, MSTATUS_MIE
+	csrc    CSR_MSTATUS, t0
+
+	/* Enable IMSIC interrupt delivery to mip.MEIP on this hart */
+	li	t0, IMSIC_EIDELIVERY
+	csrw	CSR_MISELECT, t0
+	li	t0, 1
+	csrw	CSR_MIREG, t0
+
+	/* Set threshold to 0 so all priorities are delivered */
+	li	t0, IMSIC_EITHRESHOLD
+	csrw	CSR_MISELECT, t0
+	csrw	CSR_MIREG, zero
+
+	/* Enable interrupt identity 1 (IPI) in eie0 */
+	li	t0, IMSIC_EIE0
+	csrw	CSR_MISELECT, t0
+	li	t0, (1 << IMSIC_IPI_ID)
+	csrw	CSR_MIREG, t0
+#endif
 #endif
 
 /*
@@ -488,7 +515,12 @@ secondary_hart_loop:
 #if IS_ENABLED(CONFIG_SMP)
 	csrr	t0, MODE_PREFIX(ip)
 #if IS_ENABLED(CONFIG_RISCV_MMODE)
+#if IS_ENABLED(CONFIG_RISCV_MIMSIC_IPI)
+	li	t1, MIE_MEIE
+	and	t0, t0, t1
+#else
 	andi	t0, t0, MIE_MSIE
+#endif
 #else
 	andi	t0, t0, SIE_SSIE
 #endif
