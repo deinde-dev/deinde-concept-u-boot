@@ -77,6 +77,7 @@
 #endif
 #include <image.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <jffs2/jffs2.h>
 #include <linux/bug.h>
 #include <linux/list.h>
@@ -467,6 +468,7 @@ int do_jffs2_fsload(struct cmd_tbl *cmdtp, int flag, int argc,
 	int size;
 	struct part_info *part;
 	ulong offset = image_load_addr;
+	void *buf;
 
 	/* pre-set Boot file name */
 	filename = env_get("bootfile");
@@ -492,12 +494,14 @@ int do_jffs2_fsload(struct cmd_tbl *cmdtp, int flag, int argc,
 		fsname = (cramfs_check(part) ? "CRAMFS" : "JFFS2");
 		printf("### %s loading '%s' to 0x%lx\n", fsname, filename, offset);
 
+		buf = map_sysmem(offset, 0);
 		if (cramfs_check(part)) {
-			size = cramfs_load ((char *) offset, part, filename);
+			size = cramfs_load(buf, part, filename);
 		} else {
 			/* if this is not cramfs assume jffs2 */
-			size = jffs2_1pass_load((char *)offset, part, filename);
+			size = jffs2_1pass_load(buf, part, filename);
 		}
+		unmap_sysmem(buf);
 
 		if (size > 0) {
 			printf("### %s load complete: %d bytes loaded to 0x%lx\n",
