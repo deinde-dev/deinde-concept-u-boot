@@ -72,6 +72,7 @@
  */
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #if defined(CONFIG_CMD_FLASH)
 #include <flash.h>
 #endif
@@ -460,9 +461,10 @@ static struct part_info* jffs2_part_info(struct mtd_device *dev, unsigned int pa
  * @param argv arguments list
  * Return: 0 on success, 1 otherwise
  */
-int do_jffs2_fsload(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+int do_jffs2_fsload(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *fsname;
 	char *filename;
 	int size;
@@ -526,8 +528,10 @@ int do_jffs2_fsload(struct cmd_tbl *cmdtp, int flag, int argc,
  * @param argv arguments list
  * Return: 0 on success, 1 otherwise
  */
-int do_jffs2_ls(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_jffs2_ls(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *filename = "/";
 	int ret;
 	struct part_info *part;
@@ -564,8 +568,7 @@ int do_jffs2_ls(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
  * @param argv arguments list
  * Return: 0 on success, 1 otherwise
  */
-int do_jffs2_fsinfo(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+int do_jffs2_fsinfo(struct getopt_state *gs)
 {
 	struct part_info *part;
 	char *fsname;
@@ -594,20 +597,20 @@ int do_jffs2_fsinfo(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 /***************************************************/
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fsload,	3,	0,	do_jffs2_fsload,
 	"load binary file from a filesystem image",
 	"[ off ] [ filename ]\n"
 	"    - load binary file from flash bank\n"
 	"      with offset 'off'"
 );
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fsls,	2,	1,	do_jffs2_ls,
 	"list files in a directory (default /)",
 	"[ directory ]"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fsinfo,	1,	1,	do_jffs2_fsinfo,
 	"print information about filesystems",
 	""

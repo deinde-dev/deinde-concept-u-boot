@@ -361,6 +361,40 @@ static int cmd_test_fsload_nopart(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_fsload_nopart, UTF_CONSOLE);
 
+/* Test that the commands refuse an option, having none */
+static int cmd_test_fsls_opt(struct unit_test_state *uts)
+{
+	ut_assertok(setup_part(uts));
+
+	ut_asserteq(1, run_command("fsls -x", 0));
+	ut_assert_nextline("fsls - list files in a directory (default /)");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("fsls [ directory ]");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("fsload -x", 0));
+	ut_assert_nextline("fsload - load binary file from a filesystem image");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("fsload [ off ] [ filename ]");
+	ut_assert_nextline("    - load binary file from flash bank");
+	ut_assert_nextline("      with offset 'off'");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("fsinfo -x", 0));
+	ut_assert_nextline("fsinfo - print information about filesystems");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextlinen("fsinfo");
+	ut_assert_console_end();
+
+	ut_assertok(restore_env(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_fsls_opt, UTF_CONSOLE);
+
 /* Test listing the root directory of the image */
 static int cmd_test_fsls_base(struct unit_test_state *uts)
 {
