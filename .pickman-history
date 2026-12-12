@@ -112676,3 +112676,72 @@ The branch is ready to push. I haven't merged or pushed it.
 
 ---
 
+### Pipeline fix: 2026-12-11 (attempt 1)
+
+Branch: cherry-263dbfe0e77c
+
+Failed jobs:
+- sandbox with clang test.py (test.py)
+- sandbox test.py (test.py)
+- sandbox ut all (test.py)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+The `clk dump` test sees unexpected extra output — likely the new RPMI sandbox clock. Let me reproduce.
+
+Stale rust build cache in /tmp/b/sandbox from another worktree; I'll rebuild cleanly.
+
+The RPMI clock driver's `dump()` op adds a section after the SCMI clocks, so `ut_assert_console_end()` fails. Let me look at the driver and the test.
+
+Also update the comment to mention RPMI:
+
+Need to avoid the zero-length format warning. Let me see how other tests check blank lines.
+
+Build is clean and the tests pass. Amend and finish the rebase:
+
+The rebase is done and the merge commit is still there. Now I'll do a sandbox build at HEAD and check what that buildman command would actually build:
+
+The only warnings are dtc ones from sandbox.dtsi on sandbox64, which this series doesn't touch. Next, the clk test on the other sandbox configs:
+
+buildman didn't keep the binaries, so I'll build sandbox_flattree directly:
+
+Everything passes. Now create the local fix branch:
+
+I fixed the failure by amending one commit; the result is on local branch `cherry-263dbfe0e77c-fix1`, which I haven't pushed.
+
+**What failed:** all five jobs had the same single failure, `ut cmd clk_base`. It is a real test failure, not an infrastructure problem.
+
+**Which commit caused it:** 8dbce8b4e367 ('firmware: rpmi: add a test and a sandbox driver'), which is da21eae52863 after the rebase. It adds an `rpmi-clock` node to `arch/sandbox/dts/test.dts` and enables CLK_RPMI in sandbox_defconfig.
+
+**Root cause:** the RPMI clock driver has a `dump()` operation, so `clk dump` now prints an extra table after the normal clock tree:
+```
+
+rpmi-clk rpmi-clock:
+              Rate State  Id Name
+--------------------------------------
+          20000000   OFF    0 CLK0
+          ...
+          50000000    ON    3 CLK3
+```
+`cmd_test_clk_base` in `test/cmd/clk.c` is a test that exists only in this tree, not upstream. It expects the output to end at the last SCMI clock (`scmi-2`), so the new table fails its end-of-output check.
+
+**Fix:** I amended that commit so that, when CLK_RPMI is enabled, the test also expects:
+- a blank line,
+- the `rpmi-clk rpmi-clock:` header,
+- the remaining output up to the `CLK3` line,
+
+and only then checks that the output has ended. The configs without SCMI work as before. I added a `[pickman]` note to the commit message. The overall diff against the old branch is 10 lines added and 1 removed, all in `test/cmd/clk.c`.
+
+**Testing:**
+- **sandbox:** builds with no warnings. `ut cmd clk_base` and `ut dm rpmi` pass, and the full `ut cmd` suite gives 1078 passed.
+- **sandbox_flattree:** `ut cmd clk_base` passes. This config has no SCMI, so it checks the other branch of the test.
+- **`buildman -o /tmp/pickman sandbox`:** all 10 sandbox boards build. The only warnings are dtc warnings from `sandbox.dtsi` on sandbox64 and sandbox64_lwip, a file this series doesn't touch.
+- **Requested buildman command:** `all,clang,make,qcheck,sandbox,test.py,ut,with` is built from the CI job names and matches no boards, so I built the sandbox boards those jobs use instead.
+
+**Things to be aware of:**
+- The rebase also rewrote `cherry-263dbfe0e77c` itself, so it now points at the same fixed commit as `-fix1`.
+- My first sandbox build failed because the Rust examples in `/tmp/b/sandbox` were cached from another worktree. I deleted that `examples/rust` directory and rebuilt; this has nothing to do with the MR.
+
+---
+
