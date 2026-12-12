@@ -37,10 +37,8 @@ static int do_rockusb(struct getopt_state *gs)
 	rockusb_dev_init(devtype, dev_index);
 
 	ret = udc_device_get_by_index(controller_index, &udc);
-	if (ret) {
-		printf("USB init failed: %d\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "USB init failed: %d\n", ret);
 
 	g_dnl_clear_detach();
 	ret = g_dnl_register("usb_dnl_rockusb");
@@ -48,7 +46,7 @@ static int do_rockusb(struct getopt_state *gs)
 		return CMD_RET_FAILURE;
 
 	if (!g_dnl_board_usb_cable_connected()) {
-		puts("\rUSB cable not detected, Command exit.\n");
+		cmd_err("\rUSB cable not detected, Command exit.\n");
 		ret = CMD_RET_FAILURE;
 		goto exit;
 	}
