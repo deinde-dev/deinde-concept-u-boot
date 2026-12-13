@@ -102,7 +102,7 @@ static int do_efi_tables(struct getopt_state *gs)
 	struct efi_system_table *systab;
 
 	if (IS_ENABLED(CONFIG_EFI_APP)) {
-		systab = efi_get_sys_table();
+		systab = efi_get_priv()->sys_table;
 		if (!systab)
 			return cmd_fail(0, "Cannot read system table\n");
 	} else {
