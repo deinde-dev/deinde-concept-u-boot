@@ -46,10 +46,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 static struct tag *params;
 
-__weak void board_quiesce_devices(void)
-{
-}
-
 static void setup_start_tag (struct bd_info *bd)
 {
 	params = (struct tag *)bd->bi_boot_params;
@@ -273,8 +269,6 @@ static void switch_to_el1(void)
 #ifdef CONFIG_ARM64
 static void boot_jump_linux(struct bootm_headers *images, int flag)
 {
-	int fake = (flag & BOOTM_STATE_OS_FAKE_GO);
-
 	debug("## Transferring control to Linux (at address %lx)...\n",
 		(ulong)images->ep);
 	bootstage_mark(BOOTSTAGE_ID_RUN_OS);
@@ -282,7 +276,7 @@ static void boot_jump_linux(struct bootm_headers *images, int flag)
 	bootm_final(flag);
 	cleanup_before_linux();
 
-	if (!fake) {
+	if (!(flag & BOOTM_STATE_OS_FAKE_GO)) {
 #ifdef CONFIG_ARMV8_PSCI
 		armv8_setup_psci();
 #endif
@@ -317,8 +311,6 @@ static void boot_jump_linux(struct bootm_headers *images, int flag)
 	char *s;
 	void (*kernel_entry)(int zero, int arch, uint params);
 	unsigned long r2;
-	int fake = (flag & BOOTM_STATE_OS_FAKE_GO);
-
 	kernel_entry = (void (*)(int, int, uint))images->ep;
 #ifdef CONFIG_CPU_V7M_V8M
 	ulong addr = (ulong)kernel_entry | 1;
@@ -351,7 +343,7 @@ static void boot_jump_linux(struct bootm_headers *images, int flag)
 	else
 		r2 = gd->bd->bi_boot_params;
 
-	if (fake)
+	if (flag & BOOTM_STATE_OS_FAKE_GO)
 		return;
 
 #ifdef CONFIG_ARMV7_NONSEC
