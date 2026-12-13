@@ -132,6 +132,10 @@ obj-$(CONFIG_CMD_GPT) += gpt.o
 endif
 obj-$(CONFIG_CMD_IDE) += diskboot.o ide.o
 obj-$(CONFIG_CMD_INI) += ini.o
+ifdef CONFIG_CMD_JFFS2
+# the test erases and writes the chip, so keep it to the emulated one
+obj-$(CONFIG_NAND_SANDBOX) += jffs2.o
+endif
 endif
 ifdef CONFIG_LEGACY_IMAGE_FORMAT
 obj-$(CONFIG_CMD_IMI) += iminfo.o

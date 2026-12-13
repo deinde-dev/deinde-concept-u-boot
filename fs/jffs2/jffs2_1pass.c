@@ -177,6 +177,7 @@ static int read_nand_cached(u32 off, u32 size, u_char *buf)
 	size_t retlen;
 	size_t toread;
 	int cpy_bytes;
+	int ret;
 
 	mtd = get_nand_dev_by_index(id->num);
 	if (!mtd)
@@ -206,10 +207,15 @@ static int read_nand_cached(u32 off, u32 size, u_char *buf)
 				toread = mtd->size - nand_cache_off;
 
 			retlen = toread;
-			if (nand_read(mtd, nand_cache_off,
-				      &retlen, nand_cache) < 0 ||
-					retlen != toread) {
-				printf("read_nand_cached: error reading nand off %#x size %d bytes\n",
+			ret = nand_read(mtd, nand_cache_off, &retlen,
+					nand_cache);
+
+			/*
+			 * -EUCLEAN means the ECC corrected one or more bits,
+			 * so the data is good
+			 */
+			if ((ret < 0 && ret != -EUCLEAN) || retlen != toread) {
+				printf("read_nand_cached: error reading nand off %#x size %zu bytes\n",
 						nand_cache_off, toread);
 				return -1;
 			}
@@ -316,7 +322,7 @@ static int read_onenand_cached(u32 off, u32 size, u_char *buf)
 			if (onenand_read(&onenand_mtd, onenand_cache_off, retlen,
 						&retlen, onenand_cache) < 0 ||
 					retlen != toread) {
-				printf("read_onenand_cached: error reading nand off %#x size %d bytes\n",
+				printf("read_onenand_cached: error reading nand off %#x size %zu bytes\n",
 					onenand_cache_off, toread);
 				return -1;
 			}
@@ -384,7 +390,7 @@ static void put_fl_mem_onenand(void *buf)
  */
 static inline void *get_fl_mem_nor(u32 off, u32 size, void *ext_buf)
 {
-	u32 addr = off;
+	ulong addr = off;
 	struct mtdids *id = current_part->dev->id;
 
 	flash_info_t *flash = &flash_info[id->num];
@@ -394,7 +400,7 @@ static inline void *get_fl_mem_nor(u32 off, u32 size, void *ext_buf)
 		memcpy(ext_buf, (void *)addr, size);
 		return ext_buf;
 	}
-	return (void*)addr;
+	return (void *)addr;
 }
 
 static inline void *get_node_mem_nor(u32 off, void *ext_buf)
@@ -437,7 +443,7 @@ static inline void *get_fl_mem(u32 off, u32 size, void *ext_buf)
 		printf("get_fl_mem: unknown device type, " \
 			"using raw offset!\n");
 	}
-	return (void*)off;
+	return (void *)(uintptr_t)off;
 }
 
 static inline void *get_node_mem(u32 off, void *ext_buf)
@@ -465,7 +471,7 @@ static inline void *get_node_mem(u32 off, void *ext_buf)
 		printf("get_fl_mem: unknown device type, " \
 			"using raw offset!\n");
 	}
-	return (void*)off;
+	return (void *)(uintptr_t)off;
 }
 
 static inline void put_fl_mem(void *buf, void *ext_buf)
@@ -564,7 +570,7 @@ insert_node(struct b_list *list)
 	struct b_node *new;
 
 	if (!(new = add_node(list))) {
-		putstr("add_node failed!\r\n");
+		putstr("add_node failed!\n");
 		return NULL;
 	}
 	new->next = NULL;
@@ -725,7 +731,7 @@ jffs2_1pass_read_inode(struct b_lists *pL, u32 inode, char *dest)
 					sizeof(struct jffs2_raw_inode),
 					pL->readbuf);
 #if 0
-			putLabeledWord("\r\n\r\nread_inode: totlen = ", jNode->totlen);
+			putLabeledWord("\n\nread_inode: totlen = ", jNode->totlen);
 			putLabeledWord("read_inode: inode = ", jNode->ino);
 			putLabeledWord("read_inode: version = ", jNode->version);
 			putLabeledWord("read_inode: isize = ", jNode->isize);
@@ -847,9 +853,9 @@ jffs2_1pass_find_inode(struct b_lists * pL, const char *name, u32 pino)
 			version = jDir->version;
 		}
 #if 0
-		putstr("\r\nfind_inode:p&l ->");
+		putstr("\nfind_inode:p&l ->");
 		putnstr(jDir->name, jDir->nsize);
-		putstr("\r\n");
+		putstr("\n");
 		putLabeledWord("pino = ", jDir->pino);
 		putLabeledWord("nsize = ", jDir->nsize);
 		putLabeledWord("b = ", (u32) b);
@@ -936,7 +942,7 @@ static inline u32 dump_inode(struct b_lists * pL, struct jffs2_raw_dirent *d, st
 		putnstr(src, (int)i->dsize);
 	}
 
-	putstr("\r\n");
+	putstr("\n");
 
 	return 0;
 }
@@ -1032,13 +1038,13 @@ jffs2_1pass_search_inode(struct b_lists * pL, const char *fname, u32 pino)
 #if 0
 		putstr("search_inode: tmp = ");
 		putstr(tmp);
-		putstr("\r\n");
+		putstr("\n");
 		putstr("search_inode: wtmp = ");
 		putstr(working_tmp);
-		putstr("\r\n");
+		putstr("\n");
 		putstr("search_inode: c = ");
 		putstr(c);
-		putstr("\r\n");
+		putstr("\n");
 #endif
 		for (i = 0; i < strlen(c) - 1; i++)
 			tmp[i] = c[i + 1];
@@ -1046,13 +1052,13 @@ jffs2_1pass_search_inode(struct b_lists * pL, const char *fname, u32 pino)
 #if 0
 		putstr("search_inode: post tmp = ");
 		putstr(tmp);
-		putstr("\r\n");
+		putstr("\n");
 #endif
 
 		if (!(pino = jffs2_1pass_find_inode(pL, working_tmp, pino))) {
 			putstr("find_inode failed for name=");
 			putstr(working_tmp);
-			putstr("\r\n");
+			putstr("\n");
 			return 0;
 		}
 	}
@@ -1060,7 +1066,7 @@ jffs2_1pass_search_inode(struct b_lists * pL, const char *fname, u32 pino)
 	if (!(pino = jffs2_1pass_find_inode(pL, tmp, pino))) {
 		putstr("find_inode failed for name=");
 		putstr(tmp);
-		putstr("\r\n");
+		putstr("\n");
 		return 0;
 	}
 	return pino;
@@ -1123,7 +1129,7 @@ jffs2_1pass_resolve_inode(struct b_lists * pL, u32 ino)
 			putLabeledWord("\t\t dsize = ", jNode->dsize);
 			putstr("\t\t target = ");
 			putnstr(src, jNode->dsize);
-			putstr("\r\n");
+			putstr("\n");
 #endif
 			strncpy(tmp, (char *)src, jNode->dsize);
 			tmp[jNode->dsize] = '\0';
@@ -1169,7 +1175,7 @@ jffs2_1pass_search_list_inodes(struct b_lists * pL, const char *fname, u32 pino)
 		    (working_tmp[0])) {
 			putstr("find_inode failed for name=");
 			putstr(working_tmp);
-			putstr("\r\n");
+			putstr("\n");
 			return 0;
 		}
 	}
@@ -1177,14 +1183,14 @@ jffs2_1pass_search_list_inodes(struct b_lists * pL, const char *fname, u32 pino)
 	if (tmp[0] && !(pino = jffs2_1pass_find_inode(pL, tmp, pino))) {
 		putstr("find_inode failed for name=");
 		putstr(tmp);
-		putstr("\r\n");
+		putstr("\n");
 		return 0;
 	}
 	/* this is for the bare filename, directories have already been mapped */
 	if (!(pino = jffs2_1pass_list_inodes(pL, pino))) {
 		putstr("find_inode failed for name=");
 		putstr(tmp);
-		putstr("\r\n");
+		putstr("\n");
 		return 0;
 	}
 	return pino;
@@ -1404,12 +1410,12 @@ dump_fragments(struct b_lists *pL)
 	struct jffs2_raw_inode ojNode;
 	struct jffs2_raw_inode *jNode;
 
-	putstr("\r\n\r\n******The fragment Entries******\r\n");
+	putstr("\n\n******The fragment Entries******\n");
 	b = pL->frag.listHead;
 	while (b) {
 		jNode = (struct jffs2_raw_inode *) get_fl_mem(b->offset,
 			sizeof(ojNode), &ojNode);
-		putLabeledWord("\r\n\tbuild_list: FLASH_OFFSET = ", b->offset);
+		putLabeledWord("\n\tbuild_list: FLASH_OFFSET = ", b->offset);
 		putLabeledWord("\tbuild_list: totlen = ", jNode->totlen);
 		putLabeledWord("\tbuild_list: inode = ", jNode->ino);
 		putLabeledWord("\tbuild_list: version = ", jNode->version);
@@ -1434,14 +1440,14 @@ dump_dirents(struct b_lists *pL)
 	struct b_node *b;
 	struct jffs2_raw_dirent *jDir;
 
-	putstr("\r\n\r\n******The directory Entries******\r\n");
+	putstr("\n\n******The directory Entries******\n");
 	b = pL->dir.listHead;
 	while (b) {
 		jDir = (struct jffs2_raw_dirent *) get_node_mem(b->offset,
 								pL->readbuf);
-		putstr("\r\n");
+		putstr("\n");
 		putnstr(jDir->name, jDir->nsize);
-		putLabeledWord("\r\n\tbuild_list: magic = ", jDir->magic);
+		putLabeledWord("\n\tbuild_list: magic = ", jDir->magic);
 		putLabeledWord("\tbuild_list: nodetype = ", jDir->nodetype);
 		putLabeledWord("\tbuild_list: hdr_crc = ", jDir->hdr_crc);
 		putLabeledWord("\tbuild_list: pino = ", jDir->pino);
@@ -1816,7 +1822,7 @@ jffs2_1pass_build_lists(struct part_info * part)
 	sort_list(&pL->frag);
 	sort_list(&pL->dir);
 #endif
-	putstr("\b\b done.\r\n");		/* close off the dots */
+	putstr("\b\b done.\n");		/* close off the dots */
 
 	/* We don't care if malloc failed - then each read operation will
 	 * allocate its own buffer as necessary (NAND) or will read directly
@@ -1903,7 +1909,7 @@ jffs2_1pass_ls(struct part_info * part, const char *fname)
 		return 0;
 
 	if (! (inode = jffs2_1pass_search_list_inodes(pl, fname, 1))) {
-		putstr("ls: Failed to scan jffs2 file structure\r\n");
+		putstr("ls: Failed to scan jffs2 file structure\n");
 		return 0;
 	}
 
@@ -1928,18 +1934,18 @@ jffs2_1pass_load(char *dest, struct part_info * part, const char *fname)
 		return 0;
 
 	if (! (inode = jffs2_1pass_search_inode(pl, fname, 1))) {
-		putstr("load: Failed to find inode\r\n");
+		putstr("load: Failed to find inode\n");
 		return 0;
 	}
 
 	/* Resolve symlinks */
 	if (! (inode = jffs2_1pass_resolve_inode(pl, inode))) {
-		putstr("load: Failed to resolve inode structure\r\n");
+		putstr("load: Failed to resolve inode structure\n");
 		return 0;
 	}
 
 	if ((ret = jffs2_1pass_read_inode(pl, inode, dest)) < 0) {
-		putstr("load: Failed to read inode\r\n");
+		putstr("load: Failed to read inode\n");
 		return 0;
 	}
 

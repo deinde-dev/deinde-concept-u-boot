@@ -2,6 +2,7 @@
 #define jffs2_private_h
 
 #include <jffs2/jffs2.h>
+#include <u-boot/crc.h>
 
 struct b_node {
 	u32 offset;
@@ -93,9 +94,9 @@ inode_crc(struct jffs2_raw_inode *node)
 static inline int
 data_crc(struct jffs2_raw_inode *node)
 {
-	if (node->data_crc != crc32_no_comp(0, (unsigned char *)
-					    ((int) &node->node_crc + sizeof (node->node_crc)),
-					     node->csize)) {
+	/* the (compressed) data follows the node, node_crc being its last field */
+	if (node->data_crc != crc32_no_comp(0, (unsigned char *)(node + 1),
+					    node->csize)) {
 		return 0;
 	} else {
 		return 1;

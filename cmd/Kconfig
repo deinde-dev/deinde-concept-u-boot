@@ -3457,8 +3457,8 @@ config CMD_LUKS
 
 config CMD_JFFS2
 	bool "jffs2 command"
-	depends on !64BIT
 	select FS_JFFS2
+	select GETOPT
 	help
 	  Enables commands to support the JFFS2 (Journalling Flash File System
 	  version 2) filesystem. This enables fsload, ls and fsinfo which
