@@ -35,7 +35,10 @@ board/phytec/phycore_imx91_93/phycore-imx91-93.c      bafad51188a6  This tree re
 board/phytec/phycore_imx91_93/phycore-imx91-93.c      cd645dac27c0  This tree replaced the board_fix_fdt() hook with the EVT_FT_FIXUP_F event; upstream's board_fix_fdt() would never be called here
 board/samsung/e850-96/fw.c                            413b85f30c21  fs_read() is fs_legacy_read() in <fs_legacy.h> here (8630e568b2d)
 board/samsung/e850-96/fw.c                            86ad924c6b57  fs_read() is fs_legacy_read() in <fs_legacy.h> here (8630e568b2d)
+boot/bootm.c                                          37bb10887349  The pick of 9d37a3d6e8b (d314e1cf58f) names the LMB address load_addr, since bootm_load_os() here already has a variable called load
+boot/bootm.c                                          5b83ed8cb594  The pick of 148c55c66c3 (45c9cd17623) adds err_release, so that a failing state whose error equals BOOTM_ERR_RESET (e.g. -EPERM) does not reset the board
 boot/bootmeth_efi.c                                   fbbfc63f5e75  bootmeth_common_read_file() takes the address by pointer, plus a size limit, here
+boot/bootmeth_rauc.c                                  af83ae031aba  distro_rauc_priv_free() does not free priv here, so the error path of the pick of 2848553202 (b0e30e52a4d) frees it itself
 boot/bootmeth_rauc.c                                  d19e823d95dc  fs_legacy.h and the read_file() signature with an address pointer and alignment (8630e568b2d, c545f0762b7)
 boot/bootmeth_rauc.c                                  d8b43e4d2902  fs_legacy.h and the read_file() signature with an address pointer and alignment (8630e568b2d, c545f0762b7)
 boot/image-fit-sig.c                                  381272c5268c  fit_get_name() takes two arguments here
@@ -47,6 +50,7 @@ boot/image-fit.c                                      7bf36190d483  fit_get_name
 boot/image-fit.c                                      afc752f87ef3  fit_get_name() takes two arguments, there is no FIT_COMPAT_PROP, verification happens in print_and_verify() and FIT printing goes through struct fit_print_ctx here; CONFIG_IS_ENABLED() is gone with the split config
 boot/image-fit.c                                      e0d78b3ee0c3  fit_get_name() takes two arguments, there is no FIT_COMPAT_PROP, verification happens in print_and_verify() and FIT printing goes through struct fit_print_ctx here; CONFIG_IS_ENABLED() is gone with the split config
 boot/pxe_utils.c                                      98692f343e10  bootmeth read_file() takes an address pointer and alignment here (c545f0762b7)
+boot/pxe_utils.c                                      e009590e0f11  The pick of bd275172a84 (7e4c172a09e) skips the MAC lookup without CONFIG_NET, since allyesconfig selects NO_NET and eth_env_get_enetaddr_by_index() then does not link
 boot/pxe_utils.c                                      f0cab7c23103  bootmeth read_file() takes an address pointer and alignment here (c545f0762b7)
 cmd/Kconfig                                           50d2f1b40f67  The BOOTP options sit inside 'if CMD_BOOTP' here, and tftpput uses getopt, so selects GETOPT
 cmd/Kconfig                                           7ff834c9c49f  The BOOTP options sit inside 'if CMD_BOOTP' here, and tftpput uses getopt, so selects GETOPT
