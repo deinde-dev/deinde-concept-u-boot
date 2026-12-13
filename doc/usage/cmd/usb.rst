@@ -302,8 +302,8 @@ See also
 * :doc:`read<read>` for reading from a partition rather than from the whole
   device
 * :doc:`ide<ide>`, :doc:`nvme<nvme>`, :doc:`virtio<virtio>`,
-  :doc:`scsi<scsi>` and :doc:`sata<sata>` for the same set of sub-commands on
-  other kinds of drive
+  :doc:`scsi<scsi>`, :doc:`sata<sata>` and :doc:`pvblock<pvblock>` for the
+  same set of sub-commands on other kinds of drive
 * :doc:`dm<dm>` for showing the driver-model tree the USB devices are bound
   into
 * :doc:`tcpm<tcpm>` for the Type-C port manager, which negotiates power on a
