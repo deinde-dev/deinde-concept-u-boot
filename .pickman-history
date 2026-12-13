@@ -112809,3 +112809,23 @@ e7824181d70c timer: set end value for drivers with narrow counters
 
 ---
 
+## 2026-12-12: us/next
+
+Branch: cherry-45bbf7f9cc19
+
+Commits:
+- 45bbf7f9cc19 arm64: renesas: Disable SPI NOR on Renesas R-Car Gen3 Salvator-X(S) and ULCB
+
+### Conversation log
+The commit is cherry-picked onto `cherry-45bbf7f9cc19` (from `ci/master`) as `b91f1e15856c`, and the sandbox build passes with no warnings or errors.
+
+- **Commit:** `45bbf7f9cc19` → `b91f1e15856c`, "arm64: renesas: Disable SPI NOR on Renesas R-Car Gen3 Salvator-X(S) and ULCB". It applied without conflicts; git auto-merged `configs/rcar3_salvator-x_defconfig`.
+- **Delta check:** both commits change the same two files with the same lines (`configs/rcar3_salvator-x_defconfig` and `configs/rcar3_ulcb_defconfig`, 2 insertions and 2 deletions in total), so the deltas are fine.
+- **split-check:** it changed nothing and reported nothing it couldn't convert, so I didn't amend the commit.
+- **Fix-ups:** none.
+- **Final log:** `git log --oneline -n 3` shows the picked commit on top of `ci/master` (`b1766949274a`).
+
+The branch is ready to push and hasn't been merged anywhere.
+
+---
+
