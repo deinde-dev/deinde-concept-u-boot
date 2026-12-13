@@ -531,18 +531,20 @@ LIB_TEST(lib_test_lmb_at_0, 0);
 static int lib_test_lmb_alloc_max_underflow(struct unit_test_state *uts)
 {
 	struct alist *mem_lst, *used_lst;
-	phys_addr_t addr;
+	phys_addr_t addr = SZ_4K;
 	struct lmb store;
-	int count;
+	int ret, count;
 
 	ut_assertok(setup_lmb_test(uts, &store, &mem_lst, &used_lst));
 	ut_assertok(lmb_add(0, SZ_1M));
 
-	addr = lmb_alloc_base(SZ_8K, SZ_4K, SZ_4K, LMB_NONE);
+	ret = lmb_alloc_mem(LMB_MEM_ALLOC_MAX, SZ_4K, &addr, SZ_8K,
+			    LMB_NONE);
 	count = used_lst->count;
 	lmb_pop(&store);
 
-	ut_asserteq(0, addr);
+	ut_assert(ret < 0);
+	ut_asserteq(SZ_4K, addr);
 	ut_asserteq(0, count);
 
 	return 0;
