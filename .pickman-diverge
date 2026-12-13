@@ -13,6 +13,7 @@ Kconfig                                               c0887917b21f  SKIP_EARLY_D
 Makefile                                              2f51fd794348  'make clean' also cleans the downstream ulib and Rust examples
 README                                                3be307617f72  test/dm/fs.c asserts README's first 32 bytes; upstream's leading space before the SPDX tag breaks dm_test_fs_file and dm_test_vfs_symlink
 arch/arm/cpu/u-boot-spl.lds                           df101e958d56  555f90527cb keeps empty __rel_dyn_start/__rel_dyn_end markers, since armv7 start.S references them for CONFIG_POSITION_INDEPENDENT platforms such as qemu_arm_spl
+arch/arm/dts/ipq5424-rdp466-u-boot.dtsi               79618406d0fe  SDHC uses a local SD-card pin state (5b733da8f0c); upstream's b9b104e8dda points it at the QPIC SPI-NAND pins, which mux gpio0-5 to qspi functions
 arch/arm/mach-imx/cmd_bmode.c                         cdd4d86de907  Downstream's <command.h> no longer pulls in <linux/string.h>, so the copy of 64307118499 (0825552d571) also adds it here; without it the file fails to build (strcmp() etc. undeclared)
 arch/arm/mach-imx/cmd_dek.c                           cdd4d86de907  Downstream's <command.h> no longer pulls in <linux/string.h>, so the copy of 64307118499 (0825552d571) also adds it here; without it the file fails to build (strcmp() etc. undeclared)
 arch/arm/mach-mediatek/spl.c                          02d55abb94ff  Under the split config SPL reads the U-Boot proper option as CONFIG_PPL_MTK_BROM_DOWNLOAD_AGENT_FASTBOOT (copy of f66ee87561f as 8b33aa46754), and CONFIG_IS_ENABLED() is gone
@@ -23,8 +24,18 @@ arch/arm/mach-snapdragon/board.c                      393968b5d106  qcom_parse_m
 arch/arm/mach-snapdragon/board.c                      ba6941ab4383  qcom_parse_memory() is renamed so it does not clash with the one in the downstream dram.c, and the built-in FDT returns early (22207ad157c)
 arch/arm/mach-snapdragon/board.c                      eb6a65192ef7  qcom_parse_memory() is renamed so it does not clash with the one in the downstream dram.c, and the built-in FDT returns early (22207ad157c)
 arch/arm/mach-socfpga/secure_vab.c                    c936c5bdce6a  The copy of 05e97d0ef83 (02ee47a1ec7) adds <string.h> for memcmp()/memcpy(), which this tree's headers no longer provide indirectly; the file fails to build without it
+arch/riscv/Kconfig                                    2be8110540dd  RISCV_ACLINT, RISCV_ACLINT_IPI and RISCV_MIMSIC_IPI are each defined once with 'phases ppl spl' in the split config
+arch/riscv/cpu/cpu.c                                  ee2ead5536e1  riscv_cpu_setup() skips the CPU lookup in the EFI app, which has no CPU device, as resolved in the pick of 4492c8db60f (b4e36eb1c33)
+arch/sandbox/cpu/spl.c                                ced0443f3b3e  The full FIT-loader test stages the FIT at SANDBOX_SPL_FIT_ADDR, so that loading its images does not overwrite the FIT, as noted in the pick of e41a770f380 (754bc55f1a1)
 arch/sandbox/include/asm/clk.h                        69acbc3f1ec9  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
+arch/x86/cpu/i386/cpu.c                               dc041737a780  The 32-bit code keeps its own build_vendor_name() from the cpuid-identity rework (1b3b935438e), which predates upstream's x86_get_vendor_name() (c3eb46b1a81)
+arch/x86/lib/spl.c                                    dbfc4b0962e1  SPL does not call x86_cpu_reinit_f() after TPL here: upstream's fix (cd2dc5f448d) stops coral, felwinter and samus_tpl reaching the prompt in the lab (CI for !2034)
+board/armltd/vexpress64/Kconfig                       e38b0b320fa9  OF_HAS_PRIOR_STAGE is implied only without OF_PASSAGE, which replaces BLOBLIST_PASSAGE_MANDATORY here, as noted in the pick of 2457d1d0fc8 (25074a2d6aa)
+board/armltd/vexpress64/Makefile                      18bc00dd9fb7  lowlevel_init.o depends on OF_PASSAGE, which replaces BLOBLIST_PASSAGE_MANDATORY here, as noted in the pick of 2457d1d0fc8 (25074a2d6aa)
+board/armltd/vexpress64/vexpress64.c                  b8157d00ec3e  OF_PASSAGE stands in for BLOBLIST_PASSAGE_MANDATORY, which this tree lacks, as noted in the pick of 2457d1d0fc8 (25074a2d6aa)
+board/beagle/beaglev_ahead/Kconfig                    9b47ddbe904f  The text bases use PPL_TEXT_BASE and TEXT_BASE with 'phases spl' in the split config, as noted in the pick of bab6676d0e1 (b8e611e07b5)
 board/cavium/thunderx/atf.c                           cdd4d86de907  Downstream's <command.h> no longer pulls in <linux/string.h>, so the copy of 64307118499 (0825552d571) also adds it here; without it the file fails to build (strcmp() etc. undeclared)
+board/efi/efi-x86_app/efi-x86_app.env                 cb9358bee461  ramdisk_addr_r stays at 0x8000000 to match include/env/x86.env, which a6fca9a51b6 moved higher, as noted in the pick of d3282f44bde (210a1af3ae8)
 board/nxp/ls1043ardb/ls1043ardb.c                     56d094387fbe  This tree replaced board_fix_fdt() with the EVT_FT_FIXUP_F event (160269a21cd, made under board/freescale before the rename); upstream's board_fix_fdt() would never be called here
 board/nxp/ls1043ardb/ls1043ardb.c                     8bf868f7dafe  This tree replaced board_fix_fdt() with the EVT_FT_FIXUP_F event (160269a21cd, made under board/freescale before the rename); upstream's board_fix_fdt() would never be called here
 board/nxp/lx2160a/lx2160a.c                           20fa86dcc77c  This tree replaced board_fix_fdt() with the EVT_FT_FIXUP_F event (160269a21cd, made under board/freescale before the rename); upstream's board_fix_fdt() would never be called here
@@ -35,6 +46,7 @@ board/phytec/phycore_imx91_93/phycore-imx91-93.c      bafad51188a6  This tree re
 board/phytec/phycore_imx91_93/phycore-imx91-93.c      cd645dac27c0  This tree replaced the board_fix_fdt() hook with the EVT_FT_FIXUP_F event; upstream's board_fix_fdt() would never be called here
 board/samsung/e850-96/fw.c                            413b85f30c21  fs_read() is fs_legacy_read() in <fs_legacy.h> here (8630e568b2d)
 board/samsung/e850-96/fw.c                            86ad924c6b57  fs_read() is fs_legacy_read() in <fs_legacy.h> here (8630e568b2d)
+board/spacemit/k1/spl.c                               876e59660ef0  BOOT_MODE_USB maps to BOOT_DEVICE_DFU, since SPL has no storage driver and loads U-Boot proper over USB DFU, as noted in the pick of aa3091dcd70 (2603930ac96)
 boot/bootm.c                                          37bb10887349  The pick of 9d37a3d6e8b (d314e1cf58f) names the LMB address load_addr, since bootm_load_os() here already has a variable called load
 boot/bootm.c                                          5b83ed8cb594  The pick of 148c55c66c3 (45c9cd17623) adds err_release, so that a failing state whose error equals BOOTM_ERR_RESET (e.g. -EPERM) does not reset the board
 boot/bootmeth_efi.c                                   fbbfc63f5e75  bootmeth_common_read_file() takes the address by pointer, plus a size limit, here
@@ -91,6 +103,7 @@ drivers/block/blk-uclass.c                            3b7047b8f824  Remove handl
 drivers/clk/clk_sandbox.c                             8ecb53450dbb  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/clk_sandbox.c                             a943799b685c  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/clk_sandbox.c                             c7ed2fa3819d  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
+drivers/clk/spacemit/Kconfig                          e0d6b2bb246d  CLK_SPACEMIT_K3 selects LIB_RATIONAL itself, since CLK_SPACEMIT does not select it here, as noted in the pick of efe62df1605 (4c11ffb3e88)
 drivers/interconnect/qcom/bcm-voter.c                 04fdfcf38e0d  Downstream list_sort() takes a const callback (26d56f96d1c); upstream's non-const cmp_vcd() would not match list_cmp_func_t
 drivers/misc/fs_loader.c                              c6c2c2c99d52  The old path-based fs_read() is fs_legacy_read() here, alongside the VFS
 drivers/mtd/nand/raw/sand_nand.c                      8571851000b9  Downstream fixes a use-after-free in sand_nand_remove() (see 2bb60fd4cdf)
