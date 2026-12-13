@@ -157,6 +157,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	vboot-utils \
 	xilinx-bootgen \
 	xxd \
+	zfsutils-linux \
 	zip \
 	zstd
 
