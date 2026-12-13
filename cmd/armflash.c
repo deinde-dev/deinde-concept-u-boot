@@ -9,6 +9,7 @@
 #include <console.h>
 #include <env.h>
 #include <flash.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/string.h>
@@ -281,8 +282,10 @@ static int exists(const char * const name)
 	return CMD_RET_FAILURE;
 }
 
-static int do_afs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_afs(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int ret = CMD_RET_SUCCESS;
 
 	if (argc == 1) {
@@ -303,12 +306,15 @@ static int do_afs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return ret;
 }
 
-U_BOOT_CMD(afs, 4, 0, do_afs, "show AFS partitions",
-	   "no arguments\n"
-	   "    - list images in flash\n"
-	   "exists <image>\n"
-	   "    - returns 1 if an image exists, else 0\n"
-	   "load <image>\n"
-	   "    - load an image to the location indicated in the header\n"
-	   "load <image> 0x<address>\n"
-	   "    - load an image to the location specified\n");
+U_BOOT_CMD_NOOPTS(
+	afs, 4, 0, do_afs,
+	"show AFS partitions",
+	"no arguments\n"
+	"    - list images in flash\n"
+	"exists <image>\n"
+	"    - returns 1 if an image exists, else 0\n"
+	"load <image>\n"
+	"    - load an image to the location indicated in the header\n"
+	"load <image> 0x<address>\n"
+	"    - load an image to the location specified\n"
+);
