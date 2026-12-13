@@ -21,6 +21,9 @@ struct arch_global_data {
 	ulong table_start_high;		/* Start address of high x86 tables */
 	ulong table_end_high;		/* End address of high x86 tables */
 	ulong smbios_start;		/* Start address of SMBIOS table */
+#ifdef CONFIG_EFI_CLIENT
+	ulong table;	/* holds the table address from previous EFI firmware */
+#endif
 };
 
 #include <asm-generic/global_data.h>

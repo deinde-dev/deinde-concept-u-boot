@@ -1,12 +1,13 @@
 menu "U-Boot as UEFI application"
-	depends on X86 || ARM || RISCV
+	depends on X86 || ARM || RISCV || SANDBOX
 
 config EFI_CLIENT
 	bool "Support running U-Boot from EFI"
-	depends on X86 || ARM || RISCV
+	depends on X86 || ARM || RISCV || SANDBOX
 	imply DISPLAY_BOARDINFO
 	imply X86_TSC_READ_BASE
 	select EFI
+	select GETOPT
 	help
 	  U-Boot can be started from EFI on certain platforms. This allows
 	  EFI to perform most of the system init and then jump to U-Boot for
@@ -32,8 +33,21 @@ config EFI_APP
 	  to EFI.
 
 config EFI_STUB
+	depends on X86 || ARM || RISCV
 	select POSITION_INDEPENDENT if ARM
 	bool "Support running as an EFI payload"
+
+config EFI_CLIENT_SANDBOX
+	bool "Emulate an EFI payload on sandbox"
+	depends on SANDBOX
+	select EVENT
+	help
+	  Pretend that U-Boot was started as a payload by EFI firmware. Sandbox
+	  builds the information table which the EFI stub normally leaves
+	  behind, holding a system table and a memory map, so that the efi
+	  command and the code which reads that table can be tried out on a
+	  host machine. Nothing starts U-Boot from EFI here, so the board is
+	  initialised as usual.
 
 endchoice
 

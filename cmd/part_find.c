@@ -134,7 +134,7 @@ static int part_find(int argc, char *const argv[])
 	if (argc != 2)
 		return CMD_RET_USAGE;
 
-	if (IS_ENABLED(CONFIG_EFI_CLIENT)) {
+	if (IS_ENABLED(CONFIG_EFI_APP)) {
 		struct efi_boot_services *boot = efi_get_boot();
 		struct efi_priv *priv = efi_get_priv();
 
@@ -159,7 +159,7 @@ static int part_find(int argc, char *const argv[])
 			if (udev->driver != entry)
 				continue;
 
-			if (IS_ENABLED(CONFIG_EFI_CLIENT) && part_self)
+			if (IS_ENABLED(CONFIG_EFI_APP) && part_self)
 				ret = part_self_find(udev, loaded_image_path);
 			else
 				ret = part_blk_find(udev, argv[1]);

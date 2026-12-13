@@ -21,10 +21,11 @@ struct ram_alias_check {
 };
 
 /*
- * In case of the EFI app the UEFI firmware provides the low-level
- * initialisation.
+ * In case of the EFI app and the EFI payload the UEFI firmware provides the
+ * low-level initialisation. An emulated client does its own, so this checks
+ * the two modes which really are started by EFI, not CONFIG_EFI_CLIENT.
  */
-#ifdef CONFIG_EFI_CLIENT
+#if defined(CONFIG_EFI_APP) || defined(CONFIG_EFI_STUB)
 #define ll_boot_init()	false
 #else
 #include <asm/global_data.h>
