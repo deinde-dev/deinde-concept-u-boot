@@ -29,11 +29,22 @@ stopped, so it uses the information collected by the boot stub before that
 happened.
 
 The command is available when CONFIG_EFI_CLIENT is enabled. Sandbox enables
-it as well, with CONFIG_EFI_CLIENT_SANDBOX providing an emulated payload
-environment: U-Boot builds the information table itself, with a system table
-and a memory map, so that the command can be tested on a host machine. The
-addresses it reports there are made up and the two app-only sub-commands
-report an error, as they do on any payload.
+it as well, in one of two emulated modes, so that the command can be tried
+on a host machine:
+
+CONFIG_EFI_CLIENT_SANDBOX
+    An emulated payload, as plain sandbox builds. U-Boot builds the
+    information table itself, with a system table and a memory map, and the
+    two app-only sub-commands report an error, as they do on any payload.
+
+CONFIG_EFI_CLIENT_SANDBOX_APP
+    An emulated app, as the sandbox64 build uses. U-Boot provides a system
+    table whose boot services report the same memory map, along with a
+    loaded-image record, so every sub-command runs.
+
+The addresses reported in either mode are made up. The memory map holds
+pointers into sandbox's emulated RAM, so *efi memsync* shows host addresses
+where a real machine shows the physical ones.
 
 efi image
 ~~~~~~~~~
@@ -83,7 +94,14 @@ EFI reserved regions with the device tree's /reserved-memory nodes and adds
 any missing regions to prevent Linux from using memory that EFI has reserved.
 
 Use the optional '-v' flag for verbose output showing the detailed memory
-map analysis. Without this flag, only errors are displayed.
+map analysis and the reserved-memory nodes which the devicetree ends up
+with. Without this flag only the regions added, and any error, are shown.
+
+A region is taken as covered where it overlaps a reserved-memory node, so
+running the sub-command twice adds nothing the second time. The reg property
+of each new node is written with the number of address and size cells which
+the /reserved-memory node uses; where there is no such node one is created
+with two of each.
 
 This is useful for ensuring proper memory management when transitioning from
 EFI boot services to the operating system, particularly in complex firmware
@@ -256,25 +274,47 @@ Example
     000000001fb7e014  8868e871-e4f1-11d3-bc22-0080c73c8881  ACPI table
     000000001e654018  dcfa911d-26eb-469f-a220-38b7dc461220  (unknown)
 
+This is from the sandbox64 build, which emulates an app. The addresses are
+pointers into sandbox's emulated RAM::
+
+    => efi image
+    Loaded-image path: /sandbox-app.efi
+
+    => fdt addr $fdtcontroladdr
+    Working FDT set to 719cdd0
+
     => efi memsync
-    Regions added: 2
+    added reserved-memory node: efi-acpi-reclaim@10901000 (0x10901000 - 0x10a00fff)
+    added reserved-memory node: efi-acpi-nvs@10a01000 (0x10a01000 - 0x10b00fff)
+    added reserved-memory node: efi-rt-code@10b01000 (0x10b01000 - 0x10c00fff)
+    added reserved-memory node: efi-rt-data@10c01000 (0x10c01000 - 0x10d00fff)
+    added reserved-memory node: efi-reserved@10d01000 (0x10d01000 - 0x10e00fff)
 
     => efi memsync -v
     Comparing EFI memory-map with reserved-memory
     EFI Memory Map Analysis:
-    ID   Type               Start              End                In DT?
+    ID   Type               Start            End              In DT?
     ------------------------------------------------------------------------
-    0    EFI_RUNTIME_SERVICES_CODE 0x001f9ef000       0x001faef000       no -> adding
-    1    EFI_ACPI_RECLAIM_MEMORY   0x001fb6f000       0x001fb7f000       no -> adding
-    2    EFI_ACPI_MEMORY_NVS       0x001fb7f000       0x001fbff000       yes
-    Regions added: 2
-    Reserved memory regions:
-    0    tcg_event_log        0x100000           0x2000
-    1    efi-runtime-services-code@1f9ef000 0x1f9ef000       0x100000
-    2    efi-acpi-reclaim@1fb6f000 0x1fb6f000        0x10000
+    4    acpi_reclaim       10901000         10a00fff         yes
+    5    acpi_nvs           10a01000         10b00fff         yes
+    6    rt_code            10b01000         10c00fff         yes
+    7    rt_data            10c01000         10d00fff         yes
+    8    reserved           10d01000         10e00fff         yes
+    Regions added: 0
+    ID   Name                 Start            Size
+    ----------------------------------------------------------------
+    0    efi-reserved@10d01000 10d01000         100000
+    1    efi-rt-data@10c01000 10c01000         100000
+    2    efi-rt-code@10b01000 10b01000         100000
+    3    efi-acpi-nvs@10a01000 10a01000         100000
+    4    efi-acpi-reclaim@10901000 10901000         100000
+    5    tcg_event_log        100000           2000
+
+The second run finds every region already covered, since the first added
+them all.
 
 On a payload the two app-only sub-commands report that they cannot run. This
-is from sandbox, where the emulated firmware provides the tables::
+is from plain sandbox, where the emulated firmware provides the tables::
 
     => efi image
     This command is only available in the app
