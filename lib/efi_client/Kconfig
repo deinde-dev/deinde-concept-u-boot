@@ -14,6 +14,16 @@ config EFI_CLIENT
 	  final system boot. Another option is to run U-Boot as an EFI
 	  application, with U-Boot using EFI's drivers instead of its own.
 
+config EFI_CLIENT_BOOT_SERVICES
+	bool
+	depends on EFI_CLIENT
+	help
+	  EFI boot services are still running, so U-Boot can call them to ask
+	  the firmware about the machine. This is how the app runs, with EFI
+	  still in charge of the hardware. A payload is entered after
+	  ExitBootServices(), with nothing left to call, so it has only the
+	  information table which the stub collected beforehand.
+
 choice
 	prompt "Select EFI mode to use"
 	depends on EFI_CLIENT
@@ -22,6 +32,7 @@ config EFI_APP
 	bool "Support running as an EFI application"
 	depends on X86 || ARM || RISCV
 	select CHARSET
+	select EFI_CLIENT_BOOT_SERVICES
 	select EVENT
 	imply CONSOLE_MUX
 	imply CONSOLE_PAGER

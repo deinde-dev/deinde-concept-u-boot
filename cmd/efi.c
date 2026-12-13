@@ -36,7 +36,7 @@ static int do_efi_image(struct getopt_state *gs)
 	struct efi_priv *priv;
 	u16 *path;
 
-	if (!IS_ENABLED(CONFIG_EFI_APP))
+	if (!IS_ENABLED(CONFIG_EFI_CLIENT_BOOT_SERVICES))
 		return not_app();
 
 	priv = efi_get_priv();
@@ -54,7 +54,7 @@ static int do_efi_mem(struct getopt_state *gs)
 	int desc_size;
 	int size, ret;
 
-	if (IS_ENABLED(CONFIG_EFI_APP)) {
+	if (IS_ENABLED(CONFIG_EFI_CLIENT_BOOT_SERVICES)) {
 		ret = efi_get_mmap(&orig, &size, &key, &desc_size, &version);
 		if (ret)
 			return cmd_fail(ret, "Cannot read memory map (err=%d)\n",
@@ -88,7 +88,7 @@ static int do_efi_mem(struct getopt_state *gs)
 	}
 
 	efi_show_memmap(orig, size, desc_size);
-	if (IS_ENABLED(CONFIG_EFI_APP))
+	if (IS_ENABLED(CONFIG_EFI_CLIENT_BOOT_SERVICES))
 		free(orig);
 done:
 	if (ret)
@@ -101,7 +101,7 @@ static int do_efi_tables(struct getopt_state *gs)
 {
 	struct efi_system_table *systab;
 
-	if (IS_ENABLED(CONFIG_EFI_APP)) {
+	if (IS_ENABLED(CONFIG_EFI_CLIENT_BOOT_SERVICES)) {
 		systab = efi_get_priv()->sys_table;
 		if (!systab)
 			return cmd_fail(0, "Cannot read system table\n");
@@ -126,7 +126,7 @@ static int do_efi_memsync(struct getopt_state *gs)
 	bool verbose = false;
 	int ret, opt;
 
-	if (!IS_ENABLED(CONFIG_EFI_APP))
+	if (!IS_ENABLED(CONFIG_EFI_CLIENT_BOOT_SERVICES))
 		return not_app();
 	if (IS_ENABLED(CONFIG_X86))
 		return CMD_RET_FAILURE;
