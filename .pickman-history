@@ -112872,3 +112872,48 @@ The other two commits applied cleanly, with the same files and line counts as th
 
 ---
 
+### Pipeline fix: 2026-12-12 (attempt 1)
+
+Branch: cherry-da5631046bfa
+
+Failed jobs:
+- Check all configs are in MAINTAINERS and validate MAINTAINERS (test_suites)
+
+### Conversation log
+Root cause is clear: the cherry-picked MAINTAINERS entry lists `arch/arm/lib/xferlist.{c,h}`, which don't exist in this tree. I'll drop those two lines from commit 151925bc3f11.
+
+Now I'll verify. The suggested buildman board list is just words from the job name, so I'll run the actual CI checks plus the sandbox build instead.
+
+I fixed the failure by amending the commit that caused it. The result is on local branch `cherry-da5631046bfa-fix1`, which I have not pushed.
+
+**Cause:** `scripts/check_maintainers_files.sh` failed because MAINTAINERS lists two files that don't exist in this tree:
+```
+error: MAINTAINERS references non-existing file: arch/arm/lib/xferlist.c
+error: MAINTAINERS references non-existing file: arch/arm/lib/xferlist.h
+```
+These lines come from 151925bc3f11 "MAINTAINERS: Add an entry for Firmware Handoff and bloblist" (cherry-picked from 3257d2b37be4). Upstream has these files, but this tree doesn't. The pick notes had already pointed this out.
+
+**Fix:** I removed the two `F: arch/arm/lib/xferlist.[ch]` lines from the new FIRMWARE HANDOFF AND BLOBLIST entry. The commit message now ends with:
+```
+[pickman] Drop the xferlist.c/h entries since those files do not exist in this tree
+```
+The commits after it rebased cleanly. The branch now reads:
+```
+9e914df35e94 pickman: Record cherry-pick of 4 commits from us/next
+2fcb5af14392 Prepare v2027.01-rc4
+51c9ab24b871 MAINTAINERS: Add an entry for Firmware Handoff and bloblist   (amended)
+228349f3b92d Makefile: Find KWD_CONFIG_FILE with $(wildcard)
+c3ea2e062d7e doc/git-mailrc: Start updating
+```
+Compared with the old branch tip, the only change is those two deleted lines.
+
+**Checks:**
+- `./scripts/check_maintainers_files.sh` now passes ("All MAINTAINERS F: entries exist.").
+- `buildman --maintainer-check` passes.
+- `um build sandbox` builds with no warnings or errors.
+- I skipped the suggested `buildman ... MAINTAINERS,all,and,...` command. That board list is just words from the job name, not real boards, and the change only touches MAINTAINERS, so no board build is affected.
+
+The job log also shows `buildman --maintainer-check` printing a "dubious ownership" git warning inside the CI container. This doesn't stop the job; the job failed only because of the script errors above.
+
+---
+
