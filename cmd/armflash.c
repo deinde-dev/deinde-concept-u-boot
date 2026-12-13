@@ -9,6 +9,7 @@
 #include <console.h>
 #include <env.h>
 #include <flash.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/string.h>
 #include <asm/io.h>
@@ -201,6 +202,7 @@ static int load_image(const char * const name, const ulong address)
 	for (i = 0; i < afi->region_count; i++) {
 		ulong from, to;
 		u32 size;
+		void *ptr;
 
 		from = afi->flash_mem_start + afi->regions[i].offset;
 		if (address) {
@@ -213,7 +215,9 @@ static int load_image(const char * const name, const ulong address)
 		}
 
 		size = afi->regions[i].size;
-		memcpy((void *)to, (void *)from, size);
+		ptr = map_sysmem(to, size);
+		memcpy(ptr, (void *)from, size);
+		unmap_sysmem(ptr);
 
 		printf("loaded region %d from %08lX to %08lX, %08X bytes\n",
 		       i,
