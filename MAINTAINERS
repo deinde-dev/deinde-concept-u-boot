@@ -1151,6 +1151,17 @@ F:	include/ramfs.h
 F:	test/dm/fs.c
 F:	test/dm/ramfs.c
 
+FIRMWARE HANDOFF AND BLOBLIST
+M:	Raymond Mao <raymondmaoca@gmail.com>
+S:	Maintained
+F:	cmd/bloblist.c
+F:	common/bloblist.c
+F:	doc/develop/bloblist.rst
+F:	doc/develop/pytest/test_fw_handoff.rst
+F:	include/bloblist.h
+F:	test/common/bloblist.c
+F:	test/py/tests/test_fw_handoff.py
+
 FPGA
 M:	Michal Simek <michal.simek@amd.com>
 S:	Maintained

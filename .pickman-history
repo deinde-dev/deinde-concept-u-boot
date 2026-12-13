@@ -112829,3 +112829,91 @@ The branch is ready to push and hasn't been merged anywhere.
 
 ---
 
+## 2026-12-12: us/next
+
+Branch: cherry-da5631046bfa
+
+Commits:
+- da5631046bfa doc/git-mailrc: Start updating
+- 7c5f84b3d65a Makefile: Find KWD_CONFIG_FILE with $(wildcard)
+- 3257d2b37be4 MAINTAINERS: Add an entry for Firmware Handoff and bloblist
+- ddb50d58ee01 Prepare v2027.01-rc4
+
+### Conversation log
+First two picks are clean and building; moving on to the MAINTAINERS commit.
+
+Simple adjacency conflict: keep both entries (FILESYSTEM LAYER sorts before FIRMWARE HANDOFF).
+
+The xferlist files don't exist in this tree, but the rest do; I'll keep the entry as upstream has it and report it.
+
+Keeping this tree's version lines as instructed.
+
+All 4 commits are cherry-picked onto `cherry-da5631046bfa` (based on `ci/master`), and the sandbox build passes with no warnings or errors, both after each pick and at the end.
+
+```
+6f3e4c92fc66 Prepare v2027.01-rc4
+151925bc3f11 MAINTAINERS: Add an entry for Firmware Handoff and bloblist
+228349f3b92d Makefile: Find KWD_CONFIG_FILE with $(wildcard)
+c3ea2e062d7e doc/git-mailrc: Start updating
+```
+
+`pickman split-check` changed nothing in any of the commits.
+
+**Fix-ups (each one has a note line at the end of its commit message):**
+1. **MAINTAINERS (3257d2b37be4):** The new FIRMWARE HANDOFF AND BLOBLIST entry clashed with this tree's FILESYSTEM LAYER entry at the same spot. I kept both, with FILESYSTEM LAYER first to stay in alphabetical order. The result matches the original (+13 lines).
+2. **Prepare v2027.01-rc4 (ddb50d58ee01):** The Makefile clashed on `EXTRAVERSION`. As instructed, I kept this tree's version lines, so this commit now changes only `doc/develop/release_cycle.rst` (2+/2−).
+
+**Things to check:**
+- **Prepare v2027.01-rc4:** this commit no longer touches the Makefile. That's expected and not a problem.
+- **MAINTAINERS:** the new entry lists `arch/arm/lib/xferlist.c` and `arch/arm/lib/xferlist.h`, which don't exist in this tree. I kept the entry as upstream has it.
+- **MAINTAINERS:** this tree already has a STANDARD PASSAGE entry (yours) covering `cmd/bloblist.c`, `common/bloblist.c`, `include/bloblist.h` and `test/common/bloblist.c`. Those files will now be under two maintainer entries.
+
+The other two commits applied cleanly, with the same files and line counts as the originals. The branch is ready to push and hasn't been merged anywhere.
+
+---
+
+### Pipeline fix: 2026-12-12 (attempt 1)
+
+Branch: cherry-da5631046bfa
+
+Failed jobs:
+- Check all configs are in MAINTAINERS and validate MAINTAINERS (test_suites)
+
+### Conversation log
+Root cause is clear: the cherry-picked MAINTAINERS entry lists `arch/arm/lib/xferlist.{c,h}`, which don't exist in this tree. I'll drop those two lines from commit 151925bc3f11.
+
+Now I'll verify. The suggested buildman board list is just words from the job name, so I'll run the actual CI checks plus the sandbox build instead.
+
+I fixed the failure by amending the commit that caused it. The result is on local branch `cherry-da5631046bfa-fix1`, which I have not pushed.
+
+**Cause:** `scripts/check_maintainers_files.sh` failed because MAINTAINERS lists two files that don't exist in this tree:
+```
+error: MAINTAINERS references non-existing file: arch/arm/lib/xferlist.c
+error: MAINTAINERS references non-existing file: arch/arm/lib/xferlist.h
+```
+These lines come from 151925bc3f11 "MAINTAINERS: Add an entry for Firmware Handoff and bloblist" (cherry-picked from 3257d2b37be4). Upstream has these files, but this tree doesn't. The pick notes had already pointed this out.
+
+**Fix:** I removed the two `F: arch/arm/lib/xferlist.[ch]` lines from the new FIRMWARE HANDOFF AND BLOBLIST entry. The commit message now ends with:
+```
+[pickman] Drop the xferlist.c/h entries since those files do not exist in this tree
+```
+The commits after it rebased cleanly. The branch now reads:
+```
+9e914df35e94 pickman: Record cherry-pick of 4 commits from us/next
+2fcb5af14392 Prepare v2027.01-rc4
+51c9ab24b871 MAINTAINERS: Add an entry for Firmware Handoff and bloblist   (amended)
+228349f3b92d Makefile: Find KWD_CONFIG_FILE with $(wildcard)
+c3ea2e062d7e doc/git-mailrc: Start updating
+```
+Compared with the old branch tip, the only change is those two deleted lines.
+
+**Checks:**
+- `./scripts/check_maintainers_files.sh` now passes ("All MAINTAINERS F: entries exist.").
+- `buildman --maintainer-check` passes.
+- `um build sandbox` builds with no warnings or errors.
+- I skipped the suggested `buildman ... MAINTAINERS,all,and,...` command. That board list is just words from the job name, not real boards, and the change only touches MAINTAINERS, so no board build is affected.
+
+The job log also shows `buildman --maintainer-check` printing a "dubious ownership" git warning inside the CI container. This doesn't stop the job; the job failed only because of the script errors above.
+
+---
+
