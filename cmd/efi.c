@@ -11,6 +11,7 @@
 #include <errno.h>
 #include <log.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <u-boot/uuid.h>
 #include <asm/global_data.h>
 
@@ -105,12 +106,14 @@ static int do_efi_tables(struct cmd_tbl *cmdtp, int flag, int argc,
 			return CMD_RET_FAILURE;
 		}
 	} else {
+		struct efi_entry_systable *table;
 		int size;
 		int ret;
 
-		ret = efi_info_get(EFIET_SYS_TABLE, (void **)&systab, &size);
+		ret = efi_info_get(EFIET_SYS_TABLE, (void **)&table, &size);
 		if (ret)  /* this should not happen */
 			return CMD_RET_FAILURE;
+		systab = map_sysmem(table->sys_table, 0);
 	}
 
 	efi_show_tables(systab);
