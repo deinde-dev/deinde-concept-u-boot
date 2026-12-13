@@ -66,12 +66,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	bc \
 	binutils-dev \
 	bison \
+	btrfs-progs \
 	build-essential \
 	byacc \
 	cgpt \
 	clang-20 \
 	coreutils \
 	cpio \
+	cryptsetup \
 	curl \
 	device-tree-compiler \
 	dosfstools \
@@ -143,6 +145,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	socat \
 	softhsm2 \
 	sparse \
+	squashfs-tools \
 	srecord \
 	sudo \
 	swig \
@@ -154,7 +157,8 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	vboot-utils \
 	xilinx-bootgen \
 	xxd \
-	zip
+	zip \
+	zstd
 
 # Install edk2 packages from Noble (not available or incomplete in Jammy)
 RUN for pkg in ovmf-ia32 qemu-efi-riscv64; do \
