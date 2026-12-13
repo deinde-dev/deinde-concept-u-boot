@@ -309,7 +309,7 @@ U_BOOT_CMD_NOOPTS(
 	"no arguments\n"
 	"    - list images in flash\n"
 	"exists <image>\n"
-	"    - returns 1 if an image exists, else 0\n"
+	"    - return 0 (true) if an image exists, else 1\n"
 	"load <image>\n"
 	"    - load an image to the location indicated in the header\n"
 	"load <image> 0x<address>\n"
