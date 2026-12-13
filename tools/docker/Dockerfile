@@ -159,7 +159,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # Install edk2 packages from Noble (not available or incomplete in Jammy)
 RUN for pkg in ovmf-ia32 qemu-efi-riscv64; do \
 	wget -O /tmp/${pkg}.deb \
-		http://security.ubuntu.com/ubuntu/pool/universe/e/edk2/${pkg}_2024.02-2ubuntu0.7_all.deb && \
+		http://security.ubuntu.com/ubuntu/pool/universe/e/edk2/${pkg}_2024.02-2ubuntu0.10_all.deb && \
 	dpkg-deb -x /tmp/${pkg}.deb / && \
 	rm /tmp/${pkg}.deb; \
     done
