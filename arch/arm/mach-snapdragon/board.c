@@ -126,17 +126,18 @@ int board_fdt_blob_setup(void **fdtp)
 
 	if (internal_valid) {
 		debug("Using built in FDT\n");
-		return -EEXIST;
+		ret = -EEXIST;
+	} else {
+		debug("Using external FDT\n");
+		*fdtp = external_fdt;
+		ret = 0;
 	}
-
-	debug("Using external FDT\n");
-	*fdtp = external_fdt;
 
 #if IS_ENABLED(CONFIG_SYSRESET_PSCI)
 	qcom_psci_fixup(*fdtp);
 #endif
 
-	return 0;
+	return ret;
 }
 
 /*
