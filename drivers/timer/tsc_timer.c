@@ -262,6 +262,13 @@ static inline int pit_expect_msb(unsigned char val, u64 *tscp,
 #define MAX_QUICK_PIT_MS 50
 #define MAX_QUICK_PIT_ITERATIONS (MAX_QUICK_PIT_MS * PIT_TICK_RATE / 1000 / 256)
 
+/*
+ * A calibration attempt fails when the CPU is held up while measuring, as
+ * happens to an emulator on a busy host. Each attempt takes at most
+ * MAX_QUICK_PIT_MS, so try a few times before giving up
+ */
+#define MAX_QUICK_PIT_TRIES 10
+
 static unsigned long __maybe_unused quick_pit_calibrate(void)
 {
 	int i;
@@ -411,6 +418,7 @@ static void tsc_timer_ensure_setup(bool early)
 
 	if (!gd->arch.clock_rate) {
 		unsigned long fast_calibrate;
+		int i;
 
 		/* deal with this being called before x86_cpu_init_f() */
 		if (!gd->arch.x86_vendor)
@@ -441,9 +449,11 @@ static void tsc_timer_ensure_setup(bool early)
 		if (fast_calibrate)
 			goto done;
 
-		fast_calibrate = quick_pit_calibrate();
-		if (fast_calibrate)
-			goto done;
+		for (i = 0; i < MAX_QUICK_PIT_TRIES; i++) {
+			fast_calibrate = quick_pit_calibrate();
+			if (fast_calibrate)
+				goto done;
+		}
 
 		if (early)
 			gd->arch.clock_rate = CONFIG_X86_TSC_TIMER_FREQ;
