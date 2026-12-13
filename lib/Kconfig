@@ -1150,7 +1150,8 @@ config SYS_FDT_PAD
 	  extends the device-tree before booting.
 
 menu "System tables"
-	depends on (!EFI_CLIENT && !SYS_COREBOOT) || (ARM && EFI_LOADER)
+	depends on (!EFI_CLIENT && !SYS_COREBOOT) || (ARM && EFI_LOADER) || \
+		EFI_CLIENT_SANDBOX
 
 config BLOBLIST_TABLES
 	bool "Put tables in a bloblist"
