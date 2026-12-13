@@ -5,6 +5,7 @@
 obj-$(CONFIG_EFI_APP) += efi_app.o efi.o efi_app_init.o efi_vars.o efi_dtb.o
 obj-$(CONFIG_EFI_APP) += sdram.o app_run.o
 obj-$(CONFIG_EFI_APP_ENTRY) += efi_main.o
+obj-$(CONFIG_EFI_CLIENT_BOOT_SERVICES) += mmap.o
 obj-$(CONFIG_EFI_STUB) += efi_info.o
 obj-$(CONFIG_EFI_CLIENT_SANDBOX) += sandbox.o efi_info.o
 
