@@ -240,3 +240,5 @@ See also
   shown here
 * :doc:`flinfo<flinfo>` for the flash banks behind the flashstart and
   flashsize shown here
+* :doc:`efi<efi>` for the tables and the memory map of the EFI firmware which
+  started U-Boot, where the efi_table shown here comes from

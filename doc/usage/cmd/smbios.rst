@@ -95,3 +95,5 @@ See also
 
 * :doc:`chid<chid>` for the hardware IDs which are calculated from a few of
   the values in these tables
+* :doc:`efi<efi>` for the configuration tables of the EFI firmware which
+  started U-Boot, one of which points to its own SMBIOS tables

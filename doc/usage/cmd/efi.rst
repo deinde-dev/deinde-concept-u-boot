@@ -28,6 +28,13 @@ information. When running as an EFI payload, EFI boot services have been
 stopped, so it uses the information collected by the boot stub before that
 happened.
 
+The command is available when CONFIG_EFI_CLIENT is enabled. Sandbox enables
+it as well, with CONFIG_EFI_CLIENT_SANDBOX providing an emulated payload
+environment: U-Boot builds the information table itself, with a system table
+and a memory map, so that the command can be tested on a host machine. The
+addresses it reports there are made up and the two app-only sub-commands
+report an error, as they do on any payload.
+
 efi image
 ~~~~~~~~~
 
@@ -37,6 +44,9 @@ from which the image was loaded.
 
 The output shows the file path in EFI device path format, displayed as a
 human-readable Unicode string.
+
+This needs the boot services, so it works in the app only. On a payload it
+reports that the sub-command is available in the app alone.
 
 efi mem
 ~~~~~~~
@@ -79,6 +89,9 @@ This is useful for ensuring proper memory management when transitioning from
 EFI boot services to the operating system, particularly in complex firmware
 environments where EFI may have reserved memory regions not explicitly
 documented in the device tree.
+
+Like *efi image* this reads the live memory map through the boot services, so
+it works in the app only. It is not available on x86 either.
 
 efi tables
 ~~~~~~~~~~
@@ -259,3 +272,32 @@ Example
     0    tcg_event_log        0x100000           0x2000
     1    efi-runtime-services-code@1f9ef000 0x1f9ef000       0x100000
     2    efi-acpi-reclaim@1fb6f000 0x1fb6f000        0x10000
+
+On a payload the two app-only sub-commands report that they cannot run. This
+is from sandbox, where the emulated firmware provides the tables::
+
+    => efi image
+    This command is only available in the app
+    Command 'image' failed: Error 1
+
+    => efi tables
+    000000000f010000  8868e871-e4f1-11d3-bc22-0080c73c8881  ACPI table
+    000000000f020000  f2fd1544-9794-4a2c-992e-e5bbcf20e394  SMBIOS3 table
+    000000000f030000  b1b621d5-f19c-41a5-830b-d9152c69aae0  device tree
+
+Return value
+------------
+
+The return value $? is 0 (true) if the sub-command succeeded and 1 (false) if
+it failed. A missing or unknown sub-command, or too many arguments for the
+sub-command given, shows the usage message and returns 1 as well.
+
+See also
+--------
+
+* :doc:`efidebug<efidebug>` for the memory map and the tables of the UEFI
+  sub-system which U-Boot provides itself
+* :doc:`bdinfo<bdinfo>` for the board information U-Boot collects at start-up,
+  which on x86 includes the address of the EFI information table
+* :doc:`smbios<smbios>` for decoding the SMBIOS tables which the system table
+  points to
