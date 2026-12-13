@@ -9,6 +9,7 @@
 #include <efi_api.h>
 #include <efi_stub.h>
 #include <errno.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -29,8 +30,7 @@ static int not_app(void)
 	return CMD_RET_FAILURE;
 }
 
-static int do_efi_image(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_efi_image(struct getopt_state *gs)
 {
 	struct efi_loaded_image *lim;
 	struct efi_priv *priv;
@@ -47,8 +47,7 @@ static int do_efi_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_efi_mem(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_efi_mem(struct getopt_state *gs)
 {
 	struct efi_mem_desc *orig;
 	uint version, key = 0;
@@ -99,8 +98,7 @@ done:
 	return ret ? CMD_RET_FAILURE : 0;
 }
 
-static int do_efi_tables(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_efi_tables(struct getopt_state *gs)
 {
 	struct efi_system_table *systab;
 
@@ -126,18 +124,24 @@ static int do_efi_tables(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_efi_memsync(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_efi_memsync(struct getopt_state *gs)
 {
 	bool verbose = false;
-	int ret;
+	int ret, opt;
 
 	if (!IS_ENABLED(CONFIG_EFI_APP))
 		return not_app();
 	if (IS_ENABLED(CONFIG_X86))
 		return CMD_RET_FAILURE;
-	if (argc > 1 && !strcmp(argv[1], "-v"))
-		verbose = true;
+	while ((opt = getopt(gs, "+v")) > 0) {
+		switch (opt) {
+		case 'v':
+			verbose = true;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
+	}
 	if (!working_fdt) {
 		printf("No working FDT set\n");
 		return CMD_RET_FAILURE;
@@ -151,31 +155,31 @@ static int do_efi_memsync(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl efi_commands[] = {
-	U_BOOT_CMD_MKENT(image, 1, 1, do_efi_image, "", ""),
-	U_BOOT_CMD_MKENT(mem, 0, 1, do_efi_mem, "", ""),
-	U_BOOT_CMD_MKENT(memsync, 2, 1, do_efi_memsync, "", ""),
-	U_BOOT_CMD_MKENT(tables, 1, 1, do_efi_tables, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(image, 1, 1, do_efi_image, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mem, 0, 1, do_efi_mem, "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(memsync, 2, 1, do_efi_memsync, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(tables, 1, 1, do_efi_tables, "", ""),
 };
 
-static int do_efi(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_efi(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct cmd_tbl *efi_cmd;
 	int ret;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 	efi_cmd = find_cmd_tbl(argv[1], efi_commands, ARRAY_SIZE(efi_commands));
-	argc -= 2;
-	argv += 2;
-	if (!efi_cmd || argc > efi_cmd->maxargs)
+	if (!efi_cmd || argc - 2 > efi_cmd->maxargs)
 		return CMD_RET_USAGE;
 
-	ret = efi_cmd->cmd(efi_cmd, flag, argc, argv);
+	ret = cmd_invoke(efi_cmd, gs->cmd_flag, argc - 1, argv + 1);
 
 	return cmd_process_error(efi_cmd, ret);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	efi,     4,      1,      do_efi,
 	"EFI access",
 	"image            Dump loaded-image info\n"

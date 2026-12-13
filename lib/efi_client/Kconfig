@@ -7,6 +7,7 @@ config EFI_CLIENT
 	imply DISPLAY_BOARDINFO
 	imply X86_TSC_READ_BASE
 	select EFI
+	select GETOPT
 	help
 	  U-Boot can be started from EFI on certain platforms. This allows
 	  EFI to perform most of the system init and then jump to U-Boot for
