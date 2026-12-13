@@ -1151,7 +1151,7 @@ config SYS_FDT_PAD
 
 menu "System tables"
 	depends on (!EFI_CLIENT && !SYS_COREBOOT) || (ARM && EFI_LOADER) || \
-		EFI_CLIENT_SANDBOX
+		EFI_CLIENT_SANDBOX || EFI_CLIENT_SANDBOX_APP
 
 config BLOBLIST_TABLES
 	bool "Put tables in a bloblist"

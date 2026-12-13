@@ -60,6 +60,19 @@ config EFI_CLIENT_SANDBOX
 	  host machine. Nothing starts U-Boot from EFI here, so the board is
 	  initialised as usual.
 
+config EFI_CLIENT_SANDBOX_APP
+	bool "Emulate an EFI app on sandbox"
+	depends on SANDBOX
+	select EFI_CLIENT_BOOT_SERVICES
+	select EVENT
+	help
+	  Pretend that U-Boot was started as an application by EFI firmware
+	  which is still running. Sandbox builds a system table and enough
+	  boot services for U-Boot to ask that firmware about the machine, so
+	  that the app side of the efi command and of the code which calls the
+	  boot services can be tried out on a host machine. Nothing starts
+	  U-Boot from EFI here, so the board is initialised as usual.
+
 endchoice
 
 choice

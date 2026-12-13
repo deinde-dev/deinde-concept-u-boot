@@ -8,6 +8,7 @@ obj-$(CONFIG_EFI_APP_ENTRY) += efi_main.o
 obj-$(CONFIG_EFI_CLIENT_BOOT_SERVICES) += mmap.o
 obj-$(CONFIG_EFI_STUB) += efi_info.o
 obj-$(CONFIG_EFI_CLIENT_SANDBOX) += sandbox.o efi_info.o
+obj-$(CONFIG_EFI_CLIENT_SANDBOX_APP) += sandbox.o sync_dt.o
 
 ifeq ($(CONFIG_ARM64),y)
 stub_obj := stub_arm64.o
