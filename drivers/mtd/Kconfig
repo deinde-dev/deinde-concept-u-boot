@@ -251,6 +251,26 @@ config NOR_FLASH_SANDBOX
 	  This provides the same functions as the CFI driver, so the two cannot
 	  be enabled at once.
 
+config CFI_SANDBOX
+	bool "Emulated CFI-conformant parallel NOR flash for sandbox"
+	depends on SANDBOX && !CFI_FLASH
+	select CFI_FLASH_USE_WEAK_ACCESSORS
+	select FLASH_CFI_DRIVER
+	select MTD_NOR_FLASH
+	help
+	  Enable an emulated CFI-conformant parallel NOR flash chip for
+	  sandbox, so that the CFI driver itself can be built and tested
+	  without any hardware. The chip holds its array in a buffer which
+	  U-Boot allocates at start-up, answers the CFI query, reports the
+	  AMD standard command set and carries out the unlock, program and
+	  erase cycles which that command set defines.
+
+	  This provides the same functions as the plain sandbox NOR
+	  emulation, so the two cannot be enabled at once. It supplies the
+	  bank address itself, which the driver-model CFI driver reads from
+	  the device tree instead, so it is not available with CFI_FLASH
+	  either.
+
 config SYS_MAX_FLASH_SECT
 	int "Maximum number of sectors on a flash chip"
 	depends on MTD_NOR_FLASH || FLASH_CFI_DRIVER

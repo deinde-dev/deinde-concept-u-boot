@@ -12,6 +12,7 @@ endif
 mtd-$(CONFIG_MTD_VIRT_CONCAT) += mtd_virt_concat.o
 mtd-$(CONFIG_ALTERA_QSPI) += altera_qspi.o
 mtd-$(CONFIG_FLASH_CFI_DRIVER) += cfi_flash.o
+mtd-$(CONFIG_CFI_SANDBOX) += cfi_sandbox.o
 mtd-$(CONFIG_FLASH_CFI_MTD) += cfi_mtd.o
 mtd-$(CONFIG_FLASH_CFI_LEGACY) += jedec_flash.o
 mtd-$(CONFIG_NOR_FLASH_SANDBOX) += nor_sandbox.o
