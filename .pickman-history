@@ -112829,3 +112829,46 @@ The branch is ready to push and hasn't been merged anywhere.
 
 ---
 
+## 2026-12-12: us/next
+
+Branch: cherry-da5631046bfa
+
+Commits:
+- da5631046bfa doc/git-mailrc: Start updating
+- 7c5f84b3d65a Makefile: Find KWD_CONFIG_FILE with $(wildcard)
+- 3257d2b37be4 MAINTAINERS: Add an entry for Firmware Handoff and bloblist
+- ddb50d58ee01 Prepare v2027.01-rc4
+
+### Conversation log
+First two picks are clean and building; moving on to the MAINTAINERS commit.
+
+Simple adjacency conflict: keep both entries (FILESYSTEM LAYER sorts before FIRMWARE HANDOFF).
+
+The xferlist files don't exist in this tree, but the rest do; I'll keep the entry as upstream has it and report it.
+
+Keeping this tree's version lines as instructed.
+
+All 4 commits are cherry-picked onto `cherry-da5631046bfa` (based on `ci/master`), and the sandbox build passes with no warnings or errors, both after each pick and at the end.
+
+```
+6f3e4c92fc66 Prepare v2027.01-rc4
+151925bc3f11 MAINTAINERS: Add an entry for Firmware Handoff and bloblist
+228349f3b92d Makefile: Find KWD_CONFIG_FILE with $(wildcard)
+c3ea2e062d7e doc/git-mailrc: Start updating
+```
+
+`pickman split-check` changed nothing in any of the commits.
+
+**Fix-ups (each one has a note line at the end of its commit message):**
+1. **MAINTAINERS (3257d2b37be4):** The new FIRMWARE HANDOFF AND BLOBLIST entry clashed with this tree's FILESYSTEM LAYER entry at the same spot. I kept both, with FILESYSTEM LAYER first to stay in alphabetical order. The result matches the original (+13 lines).
+2. **Prepare v2027.01-rc4 (ddb50d58ee01):** The Makefile clashed on `EXTRAVERSION`. As instructed, I kept this tree's version lines, so this commit now changes only `doc/develop/release_cycle.rst` (2+/2−).
+
+**Things to check:**
+- **Prepare v2027.01-rc4:** this commit no longer touches the Makefile. That's expected and not a problem.
+- **MAINTAINERS:** the new entry lists `arch/arm/lib/xferlist.c` and `arch/arm/lib/xferlist.h`, which don't exist in this tree. I kept the entry as upstream has it.
+- **MAINTAINERS:** this tree already has a STANDARD PASSAGE entry (yours) covering `cmd/bloblist.c`, `common/bloblist.c`, `include/bloblist.h` and `test/common/bloblist.c`. Those files will now be under two maintainer entries.
+
+The other two commits applied cleanly, with the same files and line counts as the originals. The branch is ready to push and hasn't been merged anywhere.
+
+---
+
