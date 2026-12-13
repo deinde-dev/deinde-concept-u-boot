@@ -83,6 +83,8 @@ See also
 * :doc:`protect<protect>` for changing the protection it reports
 * :doc:`cp<cp>` for programming flash at the addresses shown here
 * :doc:`md<md>` for reading the contents of a sector
+* :doc:`afs<afs>` for images held in the banks this command lists, in the
+  layout the ARM Firmware Suite defines
 * :doc:`mtd<mtd>` for flash reached through the MTD layer, which names
   devices and partitions rather than addresses
 * :doc:`bdinfo<bdinfo>` for the flash start and size the board records

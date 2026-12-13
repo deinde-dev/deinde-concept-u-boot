@@ -21,6 +21,12 @@
 /* Unused but necessary to build */
 #define CFG_SYS_UBOOT_BASE	CONFIG_PPL_TEXT_BASE
 
+/*
+ * The emulated CFI chip is allocated at start-up, so the CFI driver gets the
+ * bank address from cfi_flash_bank_addr() rather than from this list
+ */
+#define CFG_SYS_FLASH_BANKS_LIST	{ 0 }
+
 /* The POST word lives in a variable, not at a fixed address */
 #define CFG_POST_EXTERNAL_WORD_FUNCS
 

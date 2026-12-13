@@ -1318,6 +1318,7 @@ config CMD_ARMFFA
 config CMD_ARMFLASH
 	bool "armflash"
 	depends on FLASH_CFI_DRIVER
+	select GETOPT
 	help
 	  ARM Ltd reference designs flash partition access
 

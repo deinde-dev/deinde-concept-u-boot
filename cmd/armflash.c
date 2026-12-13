@@ -9,6 +9,8 @@
 #include <console.h>
 #include <env.h>
 #include <flash.h>
+#include <getopt.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <linux/string.h>
 #include <asm/io.h>
@@ -43,7 +45,7 @@ static u32 compute_crc(ulong start, u32 len)
 	int i;
 
 	if (len % 4 != 0) {
-		printf("bad checksumming\n");
+		cmd_err("bad checksumming\n");
 		return 0;
 	}
 
@@ -66,11 +68,11 @@ static void parse_bank(ulong bank)
 
 	info = &flash_info[bank];
 	if (info->flash_id != FLASH_MAN_CFI) {
-		printf("Bank %lu: missing or unknown FLASH type\n", bank);
+		cmd_err("Bank %lu: missing or unknown FLASH type\n", bank);
 		return;
 	}
 	if (!info->sector_count) {
-		printf("Bank %lu: no FLASH sectors\n", bank);
+		cmd_err("Bank %lu: no FLASH sectors\n", bank);
 		return;
 	}
 
@@ -142,8 +144,8 @@ static void parse_bank(ulong bank)
 			 * the result should be zero.
 			 */
 			if (compute_crc(imginfo + 8, 0x88) != 0) {
-				printf("BAD CRC on ARM image info\n");
-				printf("(continuing anyway)\n");
+				cmd_err("BAD CRC on ARM image info\n");
+				cmd_err("(continuing anyway)\n");
 			}
 
 			/* Parse regions */
@@ -193,14 +195,13 @@ static int load_image(const char * const name, const ulong address)
 			break;
 		}
 	}
-	if (!afi) {
-		printf("image \"%s\" not found in flash\n", name);
-		return CMD_RET_FAILURE;
-	}
+	if (!afi)
+		return cmd_fail(0, "image \"%s\" not found in flash\n", name);
 
 	for (i = 0; i < afi->region_count; i++) {
 		ulong from, to;
 		u32 size;
+		void *ptr;
 
 		from = afi->flash_mem_start + afi->regions[i].offset;
 		if (address) {
@@ -208,12 +209,13 @@ static int load_image(const char * const name, const ulong address)
 		} else if (afi->regions[i].load_address) {
 			to = afi->regions[i].load_address;
 		} else {
-			printf("no valid load address\n");
-			return CMD_RET_FAILURE;
+			return cmd_fail(0, "no valid load address\n");
 		}
 
 		size = afi->regions[i].size;
-		memcpy((void *)to, (void *)from, size);
+		ptr = map_sysmem(to, size);
+		memcpy(ptr, (void *)from, size);
+		unmap_sysmem(ptr);
 
 		printf("loaded region %d from %08lX to %08lX, %08X bytes\n",
 		       i,
@@ -277,8 +279,10 @@ static int exists(const char * const name)
 	return CMD_RET_FAILURE;
 }
 
-static int do_afs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_afs(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int ret = CMD_RET_SUCCESS;
 
 	if (argc == 1) {
@@ -299,12 +303,15 @@ static int do_afs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return ret;
 }
 
-U_BOOT_CMD(afs, 4, 0, do_afs, "show AFS partitions",
-	   "no arguments\n"
-	   "    - list images in flash\n"
-	   "exists <image>\n"
-	   "    - returns 1 if an image exists, else 0\n"
-	   "load <image>\n"
-	   "    - load an image to the location indicated in the header\n"
-	   "load <image> 0x<address>\n"
-	   "    - load an image to the location specified\n");
+U_BOOT_CMD_NOOPTS(
+	afs, 4, 0, do_afs,
+	"show AFS partitions",
+	"no arguments\n"
+	"    - list images in flash\n"
+	"exists <image>\n"
+	"    - return 0 (true) if an image exists, else 1\n"
+	"load <image>\n"
+	"    - load an image to the location indicated in the header\n"
+	"load <image> 0x<address>\n"
+	"    - load an image to the location specified\n"
+);
