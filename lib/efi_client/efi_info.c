@@ -53,7 +53,7 @@ int efi_info_get(enum efi_entry_t type, void **datap, int *sizep)
 err:
 	unmap_sysmem(info);
 
-	return -ENOSYS;
+	return ret;
 }
 
 static int of_populate_framebuffer(struct device_node *root)

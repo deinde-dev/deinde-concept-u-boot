@@ -63,6 +63,7 @@ static int do_efi_mem(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		ret = efi_info_get(EFIET_MEMORY_MAP, (void **)&map, &size);
 		switch (ret) {
+		case -ENODATA:
 		case -ENOENT:
 			printf("No EFI table available\n");
 			goto done;
