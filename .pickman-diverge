@@ -100,11 +100,15 @@ configs/turris_1x_sdcard_defconfig                    a01ce01a9138  VIRTIO_RTC i
 configs/xilinx_mbv32_smode_defconfig                  ef8d58d0e3b2  SPL_OPENSBI_LOAD_ADDR stays at 0x80100000, since this tree reverts the memory-map change (38bbcd51751) and SPL still runs at 0x80000000 (834c04285b5)
 configs/xilinx_mbv64_defconfig                        9e02813fa1a4  mbv64 uses the medany code model, since SPL is at 0x80000000 here, which medlow cannot reach on RV64 without -fpic (1d4c1b8008d)
 configs/xilinx_mbv64_smode_defconfig                  ef8d58d0e3b2  SPL_OPENSBI_LOAD_ADDR stays at 0x80100000, since this tree reverts the memory-map change (38bbcd51751) and SPL still runs at 0x80000000 (834c04285b5)
+doc/develop/driver-model/virtio.rst                   bc8416a79c92  This tree also supports virtio SCSI and virtio-fs (6269fc58d49)
+doc/usage/cmd/reset.rst                               561f6ce4d7f1  reset has the downstream -h (hot) and -u (firmware UI) levels, which the pick of c480bbd92b3 (f1fa2949109) keeps
 drivers/block/blk-uclass.c                            3b7047b8f824  Remove handlers are wrapped in dm_remove_ptr() here, so they drop out when DM_DEVICE_REMOVE is disabled
 drivers/clk/clk_sandbox.c                             8ecb53450dbb  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/clk_sandbox.c                             a943799b685c  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/clk_sandbox.c                             c7ed2fa3819d  Downstream test/cmd/clk.c needs the sandbox clk of_to_plat() from fe780310cfa, which upstream reverted in aff0f4d30ec
 drivers/clk/spacemit/Kconfig                          e0d6b2bb246d  CLK_SPACEMIT_K3 selects LIB_RATIONAL itself, since CLK_SPACEMIT does not select it here, as noted in the pick of efe62df1605 (4c11ffb3e88)
+drivers/fastboot/fb_command.c                         12b7bbb6c2c8  The split config uses the three-argument IS_ENABLED() in place of CONFIG_IS_ENABLED() and CONFIG_VAL() (7ec3271c7a7)
+drivers/fastboot/fb_command.c                         e65fe4bba6ee  cols lives in struct vidconsole_ctx here, so the progress dots use vidconsole_ctx() (b497157fb16)
 drivers/interconnect/qcom/bcm-voter.c                 04fdfcf38e0d  Downstream list_sort() takes a const callback (26d56f96d1c); upstream's non-const cmp_vcd() would not match list_cmp_func_t
 drivers/misc/fs_loader.c                              c6c2c2c99d52  The old path-based fs_read() is fs_legacy_read() here, alongside the VFS
 drivers/mtd/nand/raw/sand_nand.c                      8571851000b9  Downstream fixes a use-after-free in sand_nand_remove() (see 2bb60fd4cdf)
@@ -114,17 +118,25 @@ drivers/phy/phy-mtk-xsphy.c                           bb5159b35d05  Downstream r
 drivers/power/domain/sandbox-power-domain.c           0642b19358cf  The test uses power domain 2, so subdomains must be 3; upstream's 1 overruns the refcount array, which mcheck catches here
 drivers/tee/optee/rpmb_emmc.c                         a6dfee585b3a  The copy of bfa8cfbf64e (7d2024ee5a3) guards optee_rpmb_available() with CONFIG_OPTEE so that rpmb.o links when core.o is not built, e.g. allyesconfig
 drivers/tee/optee/rpmb_emmc.c                         b3ac167868b0  The copy of bfa8cfbf64e (7d2024ee5a3) guards optee_rpmb_available() with CONFIG_OPTEE so that rpmb.o links when core.o is not built, e.g. allyesconfig
+drivers/usb/dwc3/core.c                               f773cc844558  dm_usb_gadget_handle_interrupts() is built only with USB_DWC3_GADGET, to avoid a link clash with this tree's K1X_USB2_CI gadget driver (edf196a3ec5)
 drivers/usb/host/ehci-vf.c                            f77205a125ab  Remove handlers are wrapped in dm_remove_ptr() here, so they drop out when DM_DEVICE_REMOVE is disabled
 drivers/video/fonts/Makefile                          1af61a02170e  Downstream adds the Ubuntu Light and Bold TrueType fonts
 drivers/video/lp855x_backlight.c                      c62dadaa443c  Downstream renamed dev_get_child_count() to dev_read_child_count() in 8abb925523d; upstream's name does not exist here
 drivers/video/vidconsole-uclass.c                     0008f68f15f3  Cursor state lives in the per-client vidconsole context here
 drivers/virtio/virtio_9p.c                            18f926ca3c11  Remove handlers are wrapped in dm_remove_ptr() here, so they drop out when DM_DEVICE_REMOVE is disabled
 env/Kconfig                                           dc9b9c27899b  Sandbox keeps its FAT environment on device 0x10 (mmc16), the RAUC test image here, as resolved in the pick of acf2c9b7952 (fb8220834f3)
+include/net6.h                                        cdd4d86de907  <linux/string.h> provides memcpy(), which lwIP builds with IPV6 need (ec78dc0fc51)
 include/soc/qcom/rpmh.h                               f50472861ef0  The !RPMH rpmh_write() stub takes 'struct device' upstream, a Linux type U-Boot lacks; this tree uses 'struct udevice' as the real prototype does
+lib/efi_loader/efi_memory.c                           bf6fcfc4a6f0  efi_check_allocated() takes an address here, so efi_realloc() maps the pointer with map_to_sysmem() (d06639f4546)
+lib/efi_loader/efi_memory.c                           f2ef502fbb77  efi_allocate_pages() works on addresses here (448ef82da3b), so *memory needs no map_to_sysmem()
+lib/efi_loader/efi_memory.c                           f4ae83e12245  efi_allocate_pages() works on addresses here (448ef82da3b), so *memory needs no map_to_sysmem()
 lib/efi_loader/efi_net.c                              d85f43e2b5ee  The EFI network state, including the DHCP cache, lives in struct efi_net within efis here
 lib/efi_loader/efi_timestamp.c                        ce7f1abb157d  The root handle is efis->bs.root here, as resolved in the pick of c8d38782929 (ac51bfb933e)
 lib/efi_selftest/efi_selftest_debug_support.c         8334e130e8ab  The copy of b9bb2627bbb (1b00441689a) fixes an off-by-one: end is exclusive, so the scan stops at pos < end, not upstream's pos <= end
 lib/fdtdec.c                                          96c60ac6f7cb  get_prop_check_min_len() stays inline here: making it a normal function as upstream does adds 40 bytes, which takes lschlv2's u-boot.kwb over its 0x60000 limit
+lib/uuid.c                                            0397fa27f5f7  This tree's GUID table keeps the ESP entry first under its own condition (0ca7cf0300b), so upstream's extra System Partition entry is not needed
+lib/uuid.c                                            b3a19d5480fb  This tree names extra GUIDs for efidebug (7fb1c0760ef, 2d2b8cff434)
+net/cdp.c                                             cdd4d86de907  net.h does not provide <linux/string.h> with lwIP (95ef0c2a2c3)
 net/lwip/dhcp.c                                       2d39d3e646e3  Commands here take a struct getopt_state (U_BOOT_CMD_NOOPTS() for those with no options) and bootm_maybe_autostart() takes no arguments, so picked command code is adapted to that interface
 net/lwip/dhcp.c                                       7c19e4d62c52  Commands here take a struct getopt_state (U_BOOT_CMD_NOOPTS() for those with no options) and bootm_maybe_autostart() takes no arguments, so picked command code is adapted to that interface
 net/lwip/dhcp.c                                       ae2c6734be5b  Commands here take a struct getopt_state (U_BOOT_CMD_NOOPTS() for those with no options) and bootm_maybe_autostart() takes no arguments, so picked command code is adapted to that interface
@@ -232,9 +244,16 @@ tools/amlimage.c                                      895f186f680d  struct image
 tools/amlimage.c                                      99d58b6cfa1c  struct image_tool_params and struct image_type_params are struct imgtool and struct imgtool_funcs in this tree (8855e0de5c6)
 tools/amlimage.c                                      de7c4da3393e  struct image_tool_params and struct image_type_params are struct imgtool and struct imgtool_funcs in this tree (8855e0de5c6)
 tools/amlimage.c                                      f145a008e2a4  struct image_tool_params and struct image_type_params are struct imgtool and struct imgtool_funcs in this tree (8855e0de5c6)
+tools/fit_image.c                                     247a7e0497c3  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6)
+tools/fit_image.c                                     4e4dfa265338  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6)
+tools/fit_image.c                                     6a0ab8341b2e  fit_write_loadables() lists only TFA BL31 and TEE images and leaves out the property when there are none, since this tree does not list the kernel in 'loadables' (dd38a04f3b3)
+tools/fit_image.c                                     6dc703c504f5  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6)
+tools/fit_image.c                                     9166c10dc015  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6)
 tools/fit_image.c                                     a8956980ce13  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6, 1a9f81779ee); the fit_handle_file() comment adds a note on signing
 tools/fit_image.c                                     a922cb710169  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6, 1a9f81779ee); the fit_handle_file() comment adds a note on signing
+tools/fit_image.c                                     c568bad03727  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6)
 tools/fit_image.c                                     c5b70f76120e  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6, 1a9f81779ee); the fit_handle_file() comment adds a note on signing
+tools/fit_image.c                                     e565485588dd  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6)
 tools/fit_image.c                                     eeb2378ab8a5  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6, 1a9f81779ee); the fit_handle_file() comment adds a note on signing
 tools/fit_image.c                                     fa2ae9f10690  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6, 1a9f81779ee); the fit_handle_file() comment adds a note on signing
 tools/fit_image.c                                     fdf2ed36cbeb  struct image_tool_params is struct imgtool here, with the parameter named itl (8855e0de5c6, 1a9f81779ee); the fit_handle_file() comment adds a note on signing
