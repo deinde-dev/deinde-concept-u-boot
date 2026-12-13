@@ -414,7 +414,7 @@ static int initr_onenand(void)
 }
 #endif
 
-#ifdef CONFIG_PVBLOCK
+#ifdef CONFIG_PVBLOCK_XEN
 static int initr_pvblock(void)
 {
 	puts("PVBLOCK: ");
@@ -698,7 +698,7 @@ static void initcall_run_r(void)
 #if IS_ENABLED(CONFIG_XEN)
 	INITCALL(xen_init);
 #endif
-#if IS_ENABLED(CONFIG_PVBLOCK)
+#if IS_ENABLED(CONFIG_PVBLOCK_XEN)
 	INITCALL(initr_pvblock);
 #endif
 	INITCALL(initr_env);

@@ -856,8 +856,3 @@ U_BOOT_DRIVER(pvblock_drv) = {
 	.id		= UCLASS_PVBLOCK,
 	.probe		= pvblock_probe,
 };
-
-UCLASS_DRIVER(pvblock) = {
-	.name		= DRV_NAME,
-	.id		= UCLASS_PVBLOCK,
-};
