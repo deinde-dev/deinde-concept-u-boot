@@ -2134,6 +2134,7 @@ config CMD_UMS_ABORT_KEYED
 config CMD_PVBLOCK
 	bool "pvblock"
 	depends on PVBLOCK
+	select GETOPT
 	help
 	  Para-virtualized block device support
 
