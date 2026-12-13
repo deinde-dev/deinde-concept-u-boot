@@ -25,7 +25,7 @@ DECLARE_GLOBAL_DATA_PTR;
  */
 static int not_app(void)
 {
-	printf("This command is only available in the app\n");
+	cmd_err("This command is only available in the app\n");
 
 	return CMD_RET_FAILURE;
 }
@@ -56,10 +56,9 @@ static int do_efi_mem(struct getopt_state *gs)
 
 	if (IS_ENABLED(CONFIG_EFI_APP)) {
 		ret = efi_get_mmap(&orig, &size, &key, &desc_size, &version);
-		if (ret) {
-			printf("Cannot read memory map (err=%d)\n", ret);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret, "Cannot read memory map (err=%d)\n",
+					ret);
 	} else {
 		struct efi_entry_memmap *map;
 
@@ -67,10 +66,10 @@ static int do_efi_mem(struct getopt_state *gs)
 		switch (ret) {
 		case -ENODATA:
 		case -ENOENT:
-			printf("No EFI table available\n");
+			cmd_err("No EFI table available\n");
 			goto done;
 		case -EPROTONOSUPPORT:
-			printf("Incorrect EFI table version\n");
+			cmd_err("Incorrect EFI table version\n");
 			goto done;
 		}
 		orig = map->desc;
@@ -83,7 +82,7 @@ static int do_efi_mem(struct getopt_state *gs)
 	printf("EFI table at %lx, memory map %p, size %x, key %x, version %x, descr. size %#x\n",
 	       gd->arch.table, orig, size, key, version, desc_size);
 	if (version != EFI_MEM_DESC_VERSION) {
-		printf("Incorrect memory map version\n");
+		cmd_err("Incorrect memory map version\n");
 		ret = -EPROTONOSUPPORT;
 		goto done;
 	}
@@ -93,7 +92,7 @@ static int do_efi_mem(struct getopt_state *gs)
 		free(orig);
 done:
 	if (ret)
-		printf("Error: %d\n", ret);
+		cmd_err("Error: %d\n", ret);
 
 	return ret ? CMD_RET_FAILURE : 0;
 }
@@ -104,10 +103,8 @@ static int do_efi_tables(struct getopt_state *gs)
 
 	if (IS_ENABLED(CONFIG_EFI_APP)) {
 		systab = efi_get_sys_table();
-		if (!systab) {
-			printf("Cannot read system table\n");
-			return CMD_RET_FAILURE;
-		}
+		if (!systab)
+			return cmd_fail(0, "Cannot read system table\n");
 	} else {
 		struct efi_entry_systable *table;
 		int size;
@@ -142,10 +139,8 @@ static int do_efi_memsync(struct getopt_state *gs)
 			return CMD_RET_USAGE;
 		}
 	}
-	if (!working_fdt) {
-		printf("No working FDT set\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!working_fdt)
+		return cmd_fail(0, "No working FDT set\n");
 
 	ret = efi_mem_reserved_sync(working_fdt, verbose);
 	if (ret < 0)
