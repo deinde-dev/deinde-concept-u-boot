@@ -20,6 +20,9 @@ obj-$(CONFIG_BLKMAP) += blkmap.o
 obj-$(CONFIG_BLK_LUKS) += blkmap_crypt.o
 obj-$(CONFIG_BLKMAP) += blkmap_helper.o
 
+obj-$(CONFIG_PVBLOCK) += pvblock-uclass.o
+obj-$(CONFIG_PVBLOCK_SANDBOX) += sandbox_pvblock.o
+
 obj-$(CONFIG_EFI_MEDIA) += efi-media-uclass.o
 obj-$(CONFIG_EFI_MEDIA_SANDBOX) += sb_efi_media.o
 obj-$(CONFIG_EFI_MEDIA_BLK) += efi_blk.o

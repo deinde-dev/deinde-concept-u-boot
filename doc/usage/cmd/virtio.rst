@@ -296,5 +296,8 @@ See also
   with the erase which that interface provides
 * :doc:`sata<sata>` for the same set of sub-commands on a SATA drive, along
   with the init and stop which that interface provides
+* :doc:`pvblock<pvblock>` for the same set of sub-commands on a para-virtual
+  block device, which is the other interface a guest is given rather than
+  drives itself
 * :doc:`blkcache<blkcache>` for the cache which sits in front of the reads
   these sub-commands do

@@ -243,6 +243,29 @@ config SYS_64BIT_LBA
 	  Make the block subsystem use 64bit sector addresses, rather than the
 	  default of 32bit.
 
+config PVBLOCK
+	bool "Para-virtualized block device"
+	depends on DM
+	select BLK
+	help
+	  Enable the para-virtualized block-device uclass, whose devices are
+	  served by something outside U-Boot, normally a hypervisor. A back end
+	  is needed as well, such as CONFIG_PVBLOCK_XEN for the Xen front end
+	  or CONFIG_PVBLOCK_SANDBOX for the sandbox emulation.
+
+config PVBLOCK_SANDBOX
+	bool "Emulated para-virtualized block device for sandbox"
+	depends on SANDBOX
+	select PVBLOCK
+	help
+	  Enable an emulated para-virtual block device held in memory, so that
+	  sandbox can exercise the pvblock subsystem and the pvblock command
+	  without a hypervisor.
+
+	  The device is empty each time it is probed, since its contents go
+	  when it is removed. Its size comes from the sandbox,blocks
+	  devicetree property.
+
 config RKMTD
 	bool "Rockchip rkmtd virtual block device"
 	select DEVRES

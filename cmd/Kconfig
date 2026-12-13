@@ -2132,11 +2132,11 @@ config CMD_UMS_ABORT_KEYED
 	  Allow interruption of usb mass storage run with any key pressed.
 
 config CMD_PVBLOCK
-	bool "Xen para-virtualized block device"
-	depends on XEN
-	select PVBLOCK
+	bool "pvblock"
+	depends on PVBLOCK
+	select GETOPT
 	help
-	  Xen para-virtualized block device support
+	  Para-virtualized block device support
 
 config CMD_VIRTIO
 	bool "virtio"

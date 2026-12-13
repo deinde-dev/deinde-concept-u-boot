@@ -7,4 +7,4 @@ obj-y += events.o
 obj-y += xenbus.o
 obj-y += gnttab.o
 
-obj-$(CONFIG_PVBLOCK) += pvblock.o
+obj-$(CONFIG_PVBLOCK_XEN) += pvblock.o

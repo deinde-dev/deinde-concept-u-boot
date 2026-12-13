@@ -192,6 +192,9 @@ endif
 obj-$(CONFIG_CMD_OSD) += osd.o
 obj-$(CONFIG_CMD_PMIC) += pmic.o
 obj-$(CONFIG_CMD_PSTORE) += pstore.o
+ifdef CONFIG_CMD_PVBLOCK
+obj-$(CONFIG_PVBLOCK_SANDBOX) += pvblock.o
+endif
 obj-$(CONFIG_CMD_PXE) += pxe.o
 endif
 obj-$(CONFIG_CMD_PART_FIND) += part_find.o

@@ -156,6 +156,8 @@ See also
   along with the scan and detail which that interface provides
 * :doc:`virtio<virtio>` for the same set of sub-commands on a virtio
   block-device
+* :doc:`pvblock<pvblock>` for the same set of sub-commands on a para-virtual
+  block device, which a hypervisor provides rather than the board
 * :doc:`usb<usb>` for the same set of sub-commands on a USB storage device,
   along with the enumeration of the bus it sits on
 * :doc:`scsi<scsi>` for the same set of sub-commands on a SCSI drive, along
