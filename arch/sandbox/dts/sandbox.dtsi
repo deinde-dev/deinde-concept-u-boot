@@ -260,6 +260,11 @@
 		};
 	};
 
+	pvblock {
+		compatible = "sandbox,pvblock";
+		sandbox,blocks = <0x1000>;
+	};
+
 	reset@1 {
 		compatible = "sandbox,reset";
 		bootph-some-ram;
