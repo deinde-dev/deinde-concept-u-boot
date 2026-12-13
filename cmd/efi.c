@@ -17,14 +17,16 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-static bool is_app(void)
+/**
+ * not_app() - Report that a sub-command needs U-Boot to be the EFI app
+ *
+ * Return: CMD_RET_FAILURE, so that a handler can return this directly
+ */
+static int not_app(void)
 {
-	if (!IS_ENABLED(CONFIG_EFI_APP)) {
-		printf("This command is only available in the app\n");
-		return false;
-	}
+	printf("This command is only available in the app\n");
 
-	return true;
+	return CMD_RET_FAILURE;
 }
 
 static int do_efi_image(struct cmd_tbl *cmdtp, int flag, int argc,
@@ -34,8 +36,8 @@ static int do_efi_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	struct efi_priv *priv;
 	u16 *path;
 
-	if (!is_app())
-		return CMD_RET_FAILURE;
+	if (!IS_ENABLED(CONFIG_EFI_APP))
+		return not_app();
 
 	priv = efi_get_priv();
 	lim = priv->loaded_image;
@@ -130,7 +132,9 @@ static int do_efi_memsync(struct cmd_tbl *cmdtp, int flag, int argc,
 	bool verbose = false;
 	int ret;
 
-	if (!is_app() || IS_ENABLED(CONFIG_X86))
+	if (!IS_ENABLED(CONFIG_EFI_APP))
+		return not_app();
+	if (IS_ENABLED(CONFIG_X86))
 		return CMD_RET_FAILURE;
 	if (argc > 1 && !strcmp(argv[1], "-v"))
 		verbose = true;
