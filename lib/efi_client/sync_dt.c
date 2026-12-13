@@ -53,8 +53,8 @@ static bool dt_region_exists(void *fdt, u64 start, u64 end)
 		return false;
 
 	fdt_for_each_subnode(node, fdt, reserved) {
+		u64 node_start, size, node_end;
 		const fdt32_t *reg;
-		u64 start, size, end;
 		int len;
 
 		reg = fdt_getprop(fdt, node, "reg", &len);
@@ -62,12 +62,12 @@ static bool dt_region_exists(void *fdt, u64 start, u64 end)
 			continue;
 
 		/* Parse reg property - assuming #address-cells=2, #size-cells=2 */
-		start = fdt64_to_cpu(*(fdt64_t *)reg);
+		node_start = fdt64_to_cpu(*(fdt64_t *)reg);
 		size = fdt64_to_cpu(*((fdt64_t *)reg + 1));
-		end = start + size - 1;
+		node_end = node_start + size - 1;
 
 		/* Check for overlap */
-		if (!(end < start || start > end))
+		if (!(node_end < start || node_start > end))
 			return true;
 	}
 
