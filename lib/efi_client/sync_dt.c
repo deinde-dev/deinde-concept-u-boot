@@ -130,11 +130,11 @@ static int dt_add_reserved(void *fdt, u64 start, u64 size,
 			return reserved;
 		}
 
-		ret = fdt_setprop_u64(fdt, reserved, "#address-cells", 2);
+		ret = fdt_setprop_u32(fdt, reserved, "#address-cells", 2);
 		if (ret)
 			return ret;
 
-		ret = fdt_setprop_u64(fdt, reserved, "#size-cells", 2);
+		ret = fdt_setprop_u32(fdt, reserved, "#size-cells", 2);
 		if (ret)
 			return ret;
 
