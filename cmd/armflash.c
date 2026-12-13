@@ -45,7 +45,7 @@ static u32 compute_crc(ulong start, u32 len)
 	int i;
 
 	if (len % 4 != 0) {
-		printf("bad checksumming\n");
+		cmd_err("bad checksumming\n");
 		return 0;
 	}
 
@@ -68,11 +68,11 @@ static void parse_bank(ulong bank)
 
 	info = &flash_info[bank];
 	if (info->flash_id != FLASH_MAN_CFI) {
-		printf("Bank %lu: missing or unknown FLASH type\n", bank);
+		cmd_err("Bank %lu: missing or unknown FLASH type\n", bank);
 		return;
 	}
 	if (!info->sector_count) {
-		printf("Bank %lu: no FLASH sectors\n", bank);
+		cmd_err("Bank %lu: no FLASH sectors\n", bank);
 		return;
 	}
 
@@ -144,8 +144,8 @@ static void parse_bank(ulong bank)
 			 * the result should be zero.
 			 */
 			if (compute_crc(imginfo + 8, 0x88) != 0) {
-				printf("BAD CRC on ARM image info\n");
-				printf("(continuing anyway)\n");
+				cmd_err("BAD CRC on ARM image info\n");
+				cmd_err("(continuing anyway)\n");
 			}
 
 			/* Parse regions */
@@ -195,10 +195,8 @@ static int load_image(const char * const name, const ulong address)
 			break;
 		}
 	}
-	if (!afi) {
-		printf("image \"%s\" not found in flash\n", name);
-		return CMD_RET_FAILURE;
-	}
+	if (!afi)
+		return cmd_fail(0, "image \"%s\" not found in flash\n", name);
 
 	for (i = 0; i < afi->region_count; i++) {
 		ulong from, to;
@@ -211,8 +209,7 @@ static int load_image(const char * const name, const ulong address)
 		} else if (afi->regions[i].load_address) {
 			to = afi->regions[i].load_address;
 		} else {
-			printf("no valid load address\n");
-			return CMD_RET_FAILURE;
+			return cmd_fail(0, "no valid load address\n");
 		}
 
 		size = afi->regions[i].size;
