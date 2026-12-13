@@ -63,7 +63,6 @@ struct cpuinfo_x86 {
 	uint8_t x86_mask;
 };
 
-
 static void load_ds(u32 segment)
 {
 	asm volatile("movl %0, %%ds" : : "r" (segment * X86_GDT_ENTRY_SIZE));
