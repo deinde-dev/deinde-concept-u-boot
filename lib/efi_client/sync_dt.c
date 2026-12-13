@@ -37,6 +37,30 @@ static bool is_reserved(u32 type)
 }
 
 /**
+ * read_reg() - Read an address and size from a reg property
+ *
+ * @reg: reg property to read from
+ * @addr_cells: Number of cells the address occupies
+ * @size_cells: Number of cells the size occupies
+ * @startp: Returns the start address
+ * @sizep: Returns the size
+ */
+static void read_reg(const fdt32_t *reg, int addr_cells, int size_cells,
+		     u64 *startp, u64 *sizep)
+{
+	u64 val;
+	int i;
+
+	for (val = 0, i = 0; i < addr_cells; i++)
+		val = (val << 32) | fdt32_to_cpu(*reg++);
+	*startp = val;
+
+	for (val = 0, i = 0; i < size_cells; i++)
+		val = (val << 32) | fdt32_to_cpu(*reg++);
+	*sizep = val;
+}
+
+/**
  * dt_region_exists() - Check if memory region is covered by DT reserved-memory
  *
  * @fdt: Device tree blob
@@ -46,28 +70,29 @@ static bool is_reserved(u32 type)
  */
 static bool dt_region_exists(void *fdt, u64 start, u64 end)
 {
+	int addr_cells, size_cells;
 	int node, reserved;
 
 	reserved = fdt_path_offset(fdt, "/reserved-memory");
 	if (reserved < 0)
 		return false;
+	fdt_support_default_count_cells(fdt, reserved, &addr_cells,
+					&size_cells);
 
 	fdt_for_each_subnode(node, fdt, reserved) {
+		u64 node_start, size, node_end;
 		const fdt32_t *reg;
-		u64 start, size, end;
 		int len;
 
 		reg = fdt_getprop(fdt, node, "reg", &len);
-		if (!reg || len < sizeof(u32) * 2)
+		if (!reg || len < (addr_cells + size_cells) * sizeof(fdt32_t))
 			continue;
 
-		/* Parse reg property - assuming #address-cells=2, #size-cells=2 */
-		start = fdt64_to_cpu(*(fdt64_t *)reg);
-		size = fdt64_to_cpu(*((fdt64_t *)reg + 1));
-		end = start + size - 1;
+		read_reg(reg, addr_cells, size_cells, &node_start, &size);
+		node_end = node_start + size - 1;
 
 		/* Check for overlap */
-		if (!(end < start || start > end))
+		if (!(node_end < start || node_start > end))
 			return true;
 	}
 
@@ -86,9 +111,11 @@ static bool dt_region_exists(void *fdt, u64 start, u64 end)
 static int dt_add_reserved(void *fdt, u64 start, u64 size,
 			   const char *type_name)
 {
+	int addr_cells, size_cells;
 	int reserved, node;
 	char node_name[64];
 	fdt32_t reg_prop[4];
+	int cells, i;
 	char *p;
 	int ret;
 
@@ -103,17 +130,25 @@ static int dt_add_reserved(void *fdt, u64 start, u64 size,
 			return reserved;
 		}
 
-		ret = fdt_setprop_u64(fdt, reserved, "#address-cells", 2);
+		ret = fdt_setprop_u32(fdt, reserved, "#address-cells", 2);
 		if (ret)
 			return ret;
 
-		ret = fdt_setprop_u64(fdt, reserved, "#size-cells", 2);
+		ret = fdt_setprop_u32(fdt, reserved, "#size-cells", 2);
 		if (ret)
 			return ret;
 
 		ret = fdt_setprop(fdt, reserved, "ranges", NULL, 0);
 		if (ret)
 			return ret;
+	}
+
+	fdt_support_default_count_cells(fdt, reserved, &addr_cells,
+					&size_cells);
+	if (addr_cells > 2 || size_cells > 2) {
+		printf("/reserved-memory has %d address and %d size cells\n",
+		       addr_cells, size_cells);
+		return -EINVAL;
 	}
 
 	/* Create node name based on type and address */
@@ -133,13 +168,15 @@ static int dt_add_reserved(void *fdt, u64 start, u64 size,
 		return node;
 	}
 
-	/* Set reg property - #address-cells=2, #size-cells=2 */
-	reg_prop[0] = cpu_to_fdt32(start >> 32);
-	reg_prop[1] = cpu_to_fdt32(start & 0xffffffff);
-	reg_prop[2] = cpu_to_fdt32(size >> 32);
-	reg_prop[3] = cpu_to_fdt32(size & 0xffffffff);
+	/* Set reg property, in the cells the reserved-memory node uses */
+	cells = 0;
+	for (i = addr_cells; i > 0; i--)
+		reg_prop[cells++] = cpu_to_fdt32(start >> ((i - 1) * 32));
+	for (i = size_cells; i > 0; i--)
+		reg_prop[cells++] = cpu_to_fdt32(size >> ((i - 1) * 32));
 
-	ret = fdt_setprop(fdt, node, "reg", reg_prop, sizeof(reg_prop));
+	ret = fdt_setprop(fdt, node, "reg", reg_prop,
+			  cells * sizeof(fdt32_t));
 	if (ret) {
 		printf("Failed to set reg property: %s\n", fdt_strerror(ret));
 		return ret;

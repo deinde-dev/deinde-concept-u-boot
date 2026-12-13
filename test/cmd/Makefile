@@ -86,6 +86,7 @@ obj-$(CONFIG_COREBOOT_SYSINFO) += coreboot.o
 ifdef CONFIG_CONSOLE_RECORD
 obj-$(CONFIG_CMD_EDITENV) += editenv.o
 obj-$(CONFIG_EFI_CLIENT_SANDBOX) += efi.o
+obj-$(CONFIG_EFI_CLIENT_SANDBOX_APP) += efi.o
 obj-$(CONFIG_CMD_EFICONFIG) += eficonfig.o
 obj-$(CONFIG_CMD_EFIDEBUG) += efidebug.o
 obj-$(CONFIG_CMD_EFI_GET_ENV) += efigetenv.o
