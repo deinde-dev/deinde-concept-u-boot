@@ -75,6 +75,9 @@ static int do_efi_mem(struct cmd_tbl *cmdtp, int flag, int argc,
 		orig = map->desc;
 		desc_size = map->desc_size;
 		version = map->version;
+
+		/* the entry holds the descriptors after its own header */
+		size -= sizeof(*map);
 	}
 	printf("EFI table at %lx, memory map %p, size %x, key %x, version %x, descr. size %#x\n",
 	       gd->arch.table, orig, size, key, version, desc_size);
