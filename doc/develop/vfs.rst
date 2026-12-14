@@ -393,13 +393,13 @@ CONFIG_FS_RAMFS
     mount with ``mount -t ramfs <path>``.
 
 CONFIG_FS_DEVFS
-    The block devices and their partitions as files in ``/dev``. Sandbox
-    enables it.
+    The block devices and their partitions as files in ``/dev``. It is
+    enabled by default on sandbox and the Arm and x86 QEMU boards.
 
 CONFIG_VFS_AUTOMOUNT
-    Mount a filesystem on a directory when it is first used. Sandbox
-    enables it, along with the ``automount`` command
-    (CONFIG_CMD_AUTOMOUNT).
+    Mount a filesystem on a directory when it is first used. It is
+    enabled by default on sandbox and the Arm and x86 QEMU boards, along
+    with the ``automount`` command (CONFIG_CMD_AUTOMOUNT).
 
 CONFIG_CMD_VFS
     Enable VFS commands (mount, ls, cat, etc.) and the ``fs``
