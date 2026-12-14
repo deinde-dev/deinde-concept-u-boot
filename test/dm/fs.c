@@ -1641,6 +1641,25 @@ static int dm_test_vfs_umount_all(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_umount_all, UTF_SCAN_FDT);
 
+/* Check the usage message of the umount command */
+static int check_umount_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("umount - unmount a filesystem");
+	ut_assert_nextline("%s", "");
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("umount <mountpoint> | -a");
+	ut_assert_nextline(
+		"    - Unmount the filesystem at 'mountpoint', or all (-a)");
+	if (IS_ENABLED(CONFIG_FS_DEVFS)) {
+		ut_assert_nextline("umount <device>");
+		ut_assert_nextline(
+			"    - Unmount the filesystem on a device in /dev, wherever it is");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
+
 /* Test the failures which the umount command reports */
 static int dm_test_vfs_umount_err(struct unit_test_state *uts)
 {
@@ -1648,13 +1667,7 @@ static int dm_test_vfs_umount_err(struct unit_test_state *uts)
 
 	/* the command needs a mount point, or -a */
 	ut_asserteq(1, run_command("umount", 0));
-	ut_assert_nextline("umount - unmount a filesystem");
-	ut_assert_nextline("%s", "");
-	ut_assert_nextline("Usage:");
-	ut_assert_nextline("umount <mountpoint> | -a");
-	ut_assert_nextline(
-		"    - Unmount the filesystem at 'mountpoint', or all (-a)");
-	ut_assert_console_end();
+	ut_assertok(check_umount_usage(uts));
 
 	ut_assertok(run_command("mount hostfs /host", 0));
 	ut_assert_console_end();
@@ -1683,13 +1696,7 @@ static int dm_test_vfs_umount_err(struct unit_test_state *uts)
 
 	/* an option the command does not have shows the usage message */
 	ut_asserteq(1, run_command("umount -z", 0));
-	ut_assert_nextline("umount - unmount a filesystem");
-	ut_assert_nextline("%s", "");
-	ut_assert_nextline("Usage:");
-	ut_assert_nextline("umount <mountpoint> | -a");
-	ut_assert_nextline(
-		"    - Unmount the filesystem at 'mountpoint', or all (-a)");
-	ut_assert_console_end();
+	ut_assertok(check_umount_usage(uts));
 
 	return 0;
 }

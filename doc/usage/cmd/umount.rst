@@ -12,6 +12,7 @@ Synopsis
 ::
 
     umount <mountpoint>
+    umount <device>
     umount -a
 
 Description
@@ -24,6 +25,9 @@ command lists it: a path inside the filesystem, or the root ``/``, is
 not one and is refused. The mount point itself stays in the listing of
 the directory above it, although there is nothing behind it to list.
 
+Given the path of a block device or partition in ``/dev``, such as
+``/dev/mmc1.2``, unmounts the filesystem on it, wherever it is mounted.
+
 With ``-a``, unmounts all currently mounted filesystems, apart from the
 one on ``/dev``, which holds the block devices, as on Linux. That
 succeeds whether or not anything is mounted.
@@ -32,6 +36,9 @@ The ``umount`` command is also available as ``fs umount``; see :doc:`fs`.
 
 mountpoint
     path of an existing mount point to unmount
+
+device
+    path of a block device or partition in ``/dev`` which is mounted
 
 Example
 -------

@@ -16,6 +16,7 @@ Synopsis
     mount <iface> <dev:part>
     mount -t <type> <iface> <dev:part> <mountpoint>
     mount -t <type> <mountpoint>
+    mount [-t <type>] <device> [<mountpoint>]
     mount -a
 
 Description
@@ -48,6 +49,13 @@ With ``-t`` and only a mount point, creates a new filesystem which needs
 no device, such as ``ramfs``, and mounts it. Each one is separate, and
 its contents are lost when it is unmounted.
 
+A block device can also be given by its path in ``/dev``, such as
+``/dev/mmc1.2`` for partition 2 of MMC device 1; see :doc:`/develop/vfs`.
+With no mount point it is mounted under ``/mnt`` as above, with the path
+printed. With a mount point, the type can be given with ``-t``. Since a
+device is recognised by its path, the argument must contain a ``/``, so
+from within ``/dev`` the device can be given as ``./mmc1.2``.
+
 A filesystem mounted from a block device gets a device of its own, named
 after the driver and numbered in the order the filesystems are mounted,
 so the first ext4 image mounted in a session appears as ``ext4_fs.0``.
@@ -74,6 +82,10 @@ iface
 
 dev\:part
     device and partition number (e.g. ``0:0``, ``0:1``)
+
+device
+    path of a block device or partition in ``/dev`` (e.g. ``/dev/mmc1``,
+    ``/dev/mmc1.2``)
 
 type
     filesystem type (e.g. ``ext4``, ``fat``), or the name of the driver
@@ -110,6 +122,14 @@ Mount the first partition of MMC device 1 in a directory of its own::
     extlinux/
     initramfs-5.3.7-301.fc31.armv7hl.img
     vmlinuz-5.3.7-301.fc31.armv7hl
+
+The same, given the partition's path in ``/dev``, then mounted at
+``/boot`` instead::
+
+    => mount /dev/mmc1.1
+    /mnt/mmc1.1
+    => umount /dev/mmc1.1
+    => mount /dev/mmc1.1 /boot
 
 Mount the same image a second time, with its type given::
 

@@ -24,6 +24,7 @@
 #include <malloc.h>
 #include <memalign.h>
 #include <part.h>
+#include <vfs.h>
 #include <dm/device-internal.h>
 
 /*
@@ -109,6 +110,34 @@ int devfs_lookup(const char *name, struct blk_desc **descp,
 	}
 
 	return log_msg_ret("dln", -ENOENT);
+}
+
+int devfs_lookup_path(const char *path, struct blk_desc **descp,
+		      struct disk_partition *infop)
+{
+	char resolved[FILE_MAX_PATH_LEN];
+	const char *subpath;
+	struct udevice *vfs, *mnt;
+	int ret;
+
+	vfs = vfs_root();
+	if (!vfs)
+		return log_msg_ret("dpv", -ENOTBLK);
+	path = vfs_path_resolve(vfs_getcwd(), path, resolved, sizeof(resolved));
+	if (!path)
+		return log_msg_ret("dpr", -ENAMETOOLONG);
+	ret = vfs_find_mount(vfs, path, &mnt, &subpath);
+	if (ret)
+		return log_msg_ret("dpm", ret);
+
+	/* the directory itself is not a device */
+	if (!mnt || vfs_mount_target(mnt)->driver != DM_DRIVER_GET(devfs) ||
+	    !*subpath)
+		return -ENOTBLK;
+	if (strchr(subpath, '/'))
+		return log_msg_ret("dps", -ENOENT);
+
+	return devfs_lookup(subpath, descp, infop);
 }
 
 /**

@@ -268,3 +268,63 @@ static int dm_test_devfs_mount(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_devfs_mount, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/* Test mounting and unmounting a device given its path in /dev */
+static int dm_test_devfs_mount_dev(struct unit_test_state *uts)
+{
+	ut_assertok(vfs_init());
+
+	/* with no mount point, the partition goes in a directory of its own */
+	ut_assertok(run_command("mount /dev/mmc1.1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assertok(run_command("ls /mnt/mmc1.1/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assert_console_end();
+
+	/* mounting it again just shows where it is */
+	ut_assertok(run_command("mount /dev/mmc1.1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assert_console_end();
+
+	/* unmounting the device unmounts it wherever it is */
+	ut_assertok(run_command("umount /dev/mmc1.1", 0));
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline("/dev                 devfs");
+	ut_assert_console_end();
+	ut_asserteq(1, run_command("umount /dev/mmc1.1", 0));
+	ut_assert_nextline("umount failed: -2: No such file or directory");
+	ut_assert_console_end();
+
+	/* with a mount point, and with the type given too */
+	ut_assertok(run_command("mount /dev/mmc1.1 /boot", 0));
+	ut_assertok(run_command("ls /boot/extlinux", 0));
+	ut_assert_nextline("extlinux.conf");
+	ut_assertok(run_command("umount /dev/mmc1.1", 0));
+	ut_assertok(run_command("mount -t fat /dev/mmc1.1 /boot", 0));
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline("/dev                 devfs");
+	ut_assert_nextlinen("/boot                fat_fs.");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /boot", 0));
+
+	/* the type is only used along with a mount point */
+	ut_asserteq(1, run_command("mount -t fat /dev/mmc1.1", 0));
+	ut_assert_nextline("mount failed: -22: Invalid argument");
+	ut_asserteq(1, run_command("mount /dev/mmc1.9", 0));
+	ut_assert_nextline("mount failed: -2: No such file or directory");
+	ut_assert_console_end();
+
+	/* a relative path works, but a name with no '/' is an interface */
+	ut_assertok(run_command("cd /dev", 0));
+	ut_assertok(run_command("mount ./mmc1.1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assertok(run_command("umount mmc1.1", 0));
+	ut_assertok(run_command("mount mmc 1:1", 0));
+	ut_assert_nextline("/mnt/mmc1.1");
+	ut_assertok(run_command("umount /mnt/mmc1.1", 0));
+	ut_assertok(run_command("cd /", 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_devfs_mount_dev, UTF_SCAN_FDT | UTF_CONSOLE);
