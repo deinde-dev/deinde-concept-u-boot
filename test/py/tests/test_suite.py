@@ -143,7 +143,6 @@ def xtest_suite(u_boot_console, u_boot_config):
 
     """
     ubman = u_boot_console
-    buildconfig = u_boot_config.buildconfig
     with ubman.log.section('Run all unit tests'):
         # ut hush hush_test_simple_dollar prints "Unknown command" on purpose.
         with u_boot_console.disable_check('unknown_command'):
@@ -158,12 +157,6 @@ def xtest_suite(u_boot_console, u_boot_config):
 
     # Make sure we got a test count for each suite
     assert not (suites - exp_test_count.keys())
-
-    # Deal with missing suites
-    with ubman.log.section('Check missing suites'):
-        if 'config_cmd_seama' not in buildconfig:
-            ubman.log.info("CMD_SEAMA not enabled: Ignoring suite 'seama'")
-            missing.discard('seama')
 
     # Run 'ut info' and compare with the log results
     with ubman.log.section('Check suite test-counts'):
