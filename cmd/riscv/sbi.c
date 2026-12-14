@@ -6,7 +6,7 @@
  */
 
 #include <command.h>
-#include <asm/sbi.h>
+#include <linux/sbi.h>
 
 struct sbi_imp {
 	const long id;

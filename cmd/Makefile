@@ -259,6 +259,11 @@ obj-$(CONFIG_CMD_SPAWN) += spawn.o
 
 obj-$(CONFIG_ARM) += arm/
 obj-$(CONFIG_RISCV) += riscv/
+# the sbi command talks to an interface, not to a RISC-V core, so it is
+# available to any architecture which answers SBI calls
+ifndef CONFIG_RISCV
+obj-$(CONFIG_CMD_SBI) += riscv/sbi.o
+endif
 obj-$(CONFIG_SANDBOX) += sandbox/
 obj-$(CONFIG_X86) += x86/
 
