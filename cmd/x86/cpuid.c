@@ -29,9 +29,9 @@ static int do_cpuid(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_LONGHELP(cpuid, "Show CPU Identification information");
+U_BOOT_LONGHELP(cpuid, "<op>");
 
 U_BOOT_CMD(
 	cpuid,	2,	1,	do_cpuid,
-	"cpuid <op>", cpuid_help_text
+	"Show CPU Identification information", cpuid_help_text
 );
