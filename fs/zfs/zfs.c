@@ -2249,6 +2249,11 @@ static int iterate_zap_fs(const char *name, uint64_t val, struct zfs_data *data)
 	struct zfs_dirhook_info info;
 	dnode_end_t mdn;
 	int err;
+
+	/* the pool's own datasets hold no files, so leave them out */
+	if (name[0] == '$')
+		return 0;
+
 	err = dnode_get(&(data->mos), val, 0, &mdn, data);
 	if (err)
 		return 0;
