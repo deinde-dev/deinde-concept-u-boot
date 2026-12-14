@@ -212,3 +212,5 @@ See also
 * :doc:`iminfo<iminfo>` for checking a loaded image without booting it
 * :doc:`usbboot<usbboot>` for the same command on a USB storage device
 * :doc:`scsiboot<scsiboot>` for the same command on a SCSI drive
+* :doc:`seama<seama>` for loading a SEAMA image from the same chips, which
+  needs its own command since it is not a U-Boot image

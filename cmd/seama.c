@@ -6,6 +6,8 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
+#include <mapmem.h>
 #include <nand.h>
 
 /*
@@ -46,13 +48,12 @@ static int env_set_val(const char *varname, ulong val)
 
 	ret = env_set_hex(varname, val);
 	if (ret)
-		printf("Failed to %s env var\n", varname);
+		cmd_err("Failed to %s env var\n", varname);
 
 	return ret;
 }
 
-static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
-			       char *const argv[])
+static int do_seama_load_image(struct getopt_state *gs)
 {
 	struct mtd_info *mtd;
 	uintptr_t load_addr;
@@ -63,27 +64,26 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	u32 *start;
 	u32 *offset;
 	u32 *end;
-	u32 tmp;
+	u8 *buf;
+	ulong tmp;
 
-	if (argc < 2 || argc > 3)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	load_addr = hextoul(argv[1], NULL);
+	load_addr = hextoul(gs->argv[1], NULL);
 	if (!load_addr) {
-		printf("Invalid load address\n");
+		cmd_err("Invalid load address\n");
 		return CMD_RET_USAGE;
 	}
 
-	/* Can be 0 for first image */
-	image_index = hextoul(argv[2], NULL);
+	/* Can be omitted for the first image */
+	image_index = gs->argc > 2 ? hextoul(gs->argv[2], NULL) : 0;
 
 	/* We only support one NAND, the first one */
 	nand_curr_device = 0;
 	mtd = get_nand_dev_by_index(0);
-	if (!mtd) {
-		printf("NAND Device 0 not available\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!mtd)
+		return cmd_fail(0, "NAND Device 0 not available\n");
 
 #ifdef CONFIG_SYS_NAND_SELECT_DEVICE
 	board_nand_select_device(mtd_to_nand(mtd), 0);
@@ -95,18 +95,17 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	offset = 0;
 	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size,
 				 (u_char *)&shdr);
-	if (ret) {
-		printf("Read error reading SEAMA header\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Read error reading SEAMA header\n");
 
-	if (shdr.magic != SEAMA_MAGIC) {
-		printf("Invalid SEAMA image magic: 0x%08x\n", shdr.magic);
-		return CMD_RET_FAILURE;
-	}
+	shdr.magic = be32_to_cpu(shdr.magic);
+	if (shdr.magic != SEAMA_MAGIC)
+		return cmd_fail(0, "Invalid SEAMA image magic: 0x%08x\n",
+				shdr.magic);
 
 	/* Only the lower 16 bits are valid */
-	shdr.meta_size &= 0xFFFF;
+	shdr.meta_size = be32_to_cpu(shdr.meta_size) & 0xFFFF;
+	shdr.image_size = be32_to_cpu(shdr.image_size);
 
 	if (env_set_val("seama_image_size", 0))
 		return CMD_RET_FAILURE;
@@ -128,31 +127,29 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	/* We need to include the header (read full pages) */
 	readsz = shdr.image_size + SEAMA_HDR_NO_META_SZ + shdr.meta_size;
-	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size,
-				 (u_char *)load_addr);
+	buf = map_sysmem(load_addr, readsz);
+	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size, buf);
 	if (ret) {
-		printf("Read error reading SEAMA main image\n");
-		return CMD_RET_FAILURE;
+		unmap_sysmem(buf);
+		return cmd_fail(ret, "Read error reading SEAMA main image\n");
 	}
 
 	/* We use a temporary variable tmp to avoid to hairy casts */
-	start = (u32 *)load_addr;
-	tmp = (u32)start;
-	tmp += SEAMA_HDR_NO_META_SZ + shdr.meta_size;
-	offset = (u32 *)tmp;
-	tmp += shdr.image_size;
-	end = (u32 *)tmp;
+	tmp = SEAMA_HDR_NO_META_SZ + shdr.meta_size;
+	start = (u32 *)buf;
+	offset = (u32 *)(buf + tmp);
+	end = (u32 *)(buf + tmp + shdr.image_size);
 
-	printf("Decoding SEAMA image 0x%08x..0x%08x to 0x%08x\n",
-	       (u32)offset, (u32)end, (u32)start);
+	printf("Decoding SEAMA image 0x%08lx..0x%08lx to 0x%08lx\n",
+	       load_addr + tmp, load_addr + tmp + shdr.image_size, load_addr);
 	for (; start < end; start++, offset++)
 		*start = be32_to_cpu(*offset);
+	unmap_sysmem(buf);
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD
-	(seama, 3, 1, do_seama_load_image,
-	 "Load the SEAMA image and sets envs",
-	 "seama <addr> <imageindex>\n"
+U_BOOT_CMD_NOOPTS(seama, 3, 1, do_seama_load_image,
+		  "Load the SEAMA image and sets envs",
+		  "<addr> [imageindex]"
 );
