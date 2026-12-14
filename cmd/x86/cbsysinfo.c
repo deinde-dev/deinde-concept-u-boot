@@ -317,7 +317,7 @@ static void show_table(struct sysinfo_t *info, bool verbose)
 
 		print_addr64(">Phys addr", fb->physical_address);
 		print_dec(">X res", fb->x_resolution);
-		print_dec(">X res", fb->y_resolution);
+		print_dec(">Y res", fb->y_resolution);
 		print_hex(">Bytes / line", fb->bytes_per_line);
 		print_dec(">Bpp", fb->bits_per_pixel);
 		printf("   %-12s  red %d/%d, green %d/%d, blue %d/%d, reserved %d/%d\n",
