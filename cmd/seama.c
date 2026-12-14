@@ -48,7 +48,7 @@ static int env_set_val(const char *varname, ulong val)
 
 	ret = env_set_hex(varname, val);
 	if (ret)
-		printf("Failed to %s env var\n", varname);
+		cmd_err("Failed to %s env var\n", varname);
 
 	return ret;
 }
@@ -72,7 +72,7 @@ static int do_seama_load_image(struct getopt_state *gs)
 
 	load_addr = hextoul(gs->argv[1], NULL);
 	if (!load_addr) {
-		printf("Invalid load address\n");
+		cmd_err("Invalid load address\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -82,10 +82,8 @@ static int do_seama_load_image(struct getopt_state *gs)
 	/* We only support one NAND, the first one */
 	nand_curr_device = 0;
 	mtd = get_nand_dev_by_index(0);
-	if (!mtd) {
-		printf("NAND Device 0 not available\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!mtd)
+		return cmd_fail(0, "NAND Device 0 not available\n");
 
 #ifdef CONFIG_SYS_NAND_SELECT_DEVICE
 	board_nand_select_device(mtd_to_nand(mtd), 0);
@@ -97,16 +95,13 @@ static int do_seama_load_image(struct getopt_state *gs)
 	offset = 0;
 	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size,
 				 (u_char *)&shdr);
-	if (ret) {
-		printf("Read error reading SEAMA header\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Read error reading SEAMA header\n");
 
 	shdr.magic = be32_to_cpu(shdr.magic);
-	if (shdr.magic != SEAMA_MAGIC) {
-		printf("Invalid SEAMA image magic: 0x%08x\n", shdr.magic);
-		return CMD_RET_FAILURE;
-	}
+	if (shdr.magic != SEAMA_MAGIC)
+		return cmd_fail(0, "Invalid SEAMA image magic: 0x%08x\n",
+				shdr.magic);
 
 	/* Only the lower 16 bits are valid */
 	shdr.meta_size = be32_to_cpu(shdr.meta_size) & 0xFFFF;
@@ -135,9 +130,8 @@ static int do_seama_load_image(struct getopt_state *gs)
 	buf = map_sysmem(load_addr, readsz);
 	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size, buf);
 	if (ret) {
-		printf("Read error reading SEAMA main image\n");
 		unmap_sysmem(buf);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret, "Read error reading SEAMA main image\n");
 	}
 
 	/* We use a temporary variable tmp to avoid to hairy casts */
