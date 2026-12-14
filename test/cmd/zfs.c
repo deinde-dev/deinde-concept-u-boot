@@ -2,14 +2,20 @@
 /*
  * Tests for the zfsls and zfsload commands
  *
+ * The tests at the end are manual, since a real ZFS pool can only be made by
+ * the host's own tools; the Python side makes one and passes its path in, see
+ * test/py/tests/test_zfs.py
+ *
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
 #include <blkmap.h>
 #include <command.h>
+#include <console.h>
 #include <dm.h>
 #include <env.h>
 #include <malloc.h>
+#include <mapmem.h>
 #include <vsprintf.h>
 #include <test/cmd.h>
 #include <test/ut.h>
@@ -26,11 +32,28 @@
  */
 #define DEV_BLOCKS	(SZ_2M / BLKSZ)
 
-/* Address zfsload is asked to load to, which no test here ever reaches */
+/* Address zfsload is asked to load to */
 #define LOAD_ADDR	0x2000000
 
 /* Number of vdev labels the reader tries before giving up */
 #define LABELS		4
+
+/* fs_image: path to the ZFS pool which the Python side makes */
+#define ARG_IMAGE	0
+
+/*
+ * What test/py/tests/test_zfs.py puts in the pool: a boot directory in the
+ * root dataset holding a kernel, a child dataset called ROOT with a kernel of
+ * its own, and a snapshot of the root dataset called install
+ */
+#define ZIMAGE		"Hello, world!\n"
+#define ZIMAGE_SIZE	14
+#define VMLINUZ		"Kernel image\n"
+#define VMLINUZ_SIZE	13
+
+/* The '<DIR> ' or whitespace marker which zfs_print() puts before a name */
+#define DIR_PREFIX	"<DIR>  "
+#define FILE_PREFIX	"\t\t  "
 
 /*
  * Nothing here can make a real ZFS pool: no host tool in the tree writes one
@@ -379,3 +402,261 @@ static int cmd_test_zfsload_usage(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_zfsload_usage,
 	 UTF_CONSOLE | UTF_DM | UTF_SCAN_PDATA | UTF_SCAN_FDT);
+
+/**
+ * bind_pool() - Attach the pool which the Python side made
+ *
+ * @uts: Test state
+ * Return: 0 if OK, other value on error
+ */
+static int bind_pool(struct unit_test_state *uts)
+{
+	const char *fs_image = ut_str(ARG_IMAGE);
+
+	ut_assertnonnull(fs_image);
+	ut_assertok(run_commandf("host bind 0 %s", fs_image));
+	console_record_reset();
+
+	return 0;
+}
+
+/* Test that zfsls shows what a pool holds when given no dataset */
+static int cmd_test_zfs_pool_norun(struct unit_test_state *uts)
+{
+	ut_assertok(bind_pool(uts));
+
+	/*
+	 * A path with no '@' names a dataset, so this lists the dataset's own
+	 * contents, then its children, then its snapshots. The pool's own
+	 * $MOS, $FREE and $ORIGIN datasets are left out
+	 */
+	ut_assertok(run_command("zfsls host 0", 0));
+	ut_assert_nextline(DIR_PREFIX "@");
+	ut_assert_nextline(DIR_PREFIX "ROOT");
+	ut_assert_nextline(DIR_PREFIX "@install");
+	ut_assert_console_end();
+
+	/* the root dataset is the default, so naming it changes nothing */
+	ut_assertok(run_command("zfsls host 0 /", 0));
+	ut_assert_nextline(DIR_PREFIX "@");
+	ut_assert_nextline(DIR_PREFIX "ROOT");
+	ut_assert_nextline(DIR_PREFIX "@install");
+	ut_assert_console_end();
+
+	/* the child dataset has neither children nor snapshots of its own */
+	ut_assertok(run_command("zfsls host 0 /ROOT", 0));
+	ut_assert_nextline(DIR_PREFIX "@");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_pool_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
+
+/* Test that zfsls lists the files of a dataset */
+static int cmd_test_zfs_dir_norun(struct unit_test_state *uts)
+{
+	ut_assertok(bind_pool(uts));
+
+	/* an '@' with nothing after it asks for the live contents */
+	ut_assertok(run_command("zfsls host 0 /@/", 0));
+	ut_assert_nextline(DIR_PREFIX "boot");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("zfsls host 0 /@/boot", 0));
+	ut_assert_nextline(FILE_PREFIX "zImage");
+	ut_assert_console_end();
+
+	/* a trailing slash makes no difference to a directory */
+	ut_assertok(run_command("zfsls host 0 /@/boot/", 0));
+	ut_assert_nextline(FILE_PREFIX "zImage");
+	ut_assert_console_end();
+
+	/* the child dataset is read in the same way */
+	ut_assertok(run_command("zfsls host 0 /ROOT/@/", 0));
+	ut_assert_nextline(FILE_PREFIX "vmlinuz");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_dir_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
+
+/* Test that zfsls reads a snapshot as well as the live dataset */
+static int cmd_test_zfs_snap_norun(struct unit_test_state *uts)
+{
+	ut_assertok(bind_pool(uts));
+
+	/* the snapshot was taken once the files were there */
+	ut_assertok(run_command("zfsls host 0 /@install/boot", 0));
+	ut_assert_nextline(FILE_PREFIX "zImage");
+	ut_assert_console_end();
+
+	/* the name can end the path, which lists the root of the snapshot */
+	ut_assertok(run_command("zfsls host 0 /@install", 0));
+	ut_assert_nextline(DIR_PREFIX "boot");
+	ut_assert_console_end();
+
+	/* a snapshot which is not there is reported by name */
+	ut_asserteq(1, run_command("zfsls host 0 /@none/boot", 0));
+	ut_assert_nextline("couldn't find 'none'");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_snap_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
+
+/* Test the paths zfsls cannot list, with a pool which can be read */
+static int cmd_test_zfs_missing_norun(struct unit_test_state *uts)
+{
+	ut_assertok(bind_pool(uts));
+
+	/* a name which the directory does not hold */
+	ut_asserteq(1, run_command("zfsls host 0 /@/nodir", 0));
+	ut_assert_nextline("couldn't find 'nodir'");
+	ut_assert_console_end();
+
+	/* a file is not a directory, so there is nothing to list */
+	ut_asserteq(1, run_command("zfsls host 0 /@/boot/zImage", 0));
+	ut_assert_nextline("not a directory");
+	ut_assert_console_end();
+
+	/* nor is a dataset which the pool does not hold */
+	ut_asserteq(1, run_command("zfsls host 0 /nodata/@/", 0));
+	ut_assert_nextline("couldn't find 'nodata'");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_missing_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
+
+/* Test that zfsload reads a file out of a pool */
+static int cmd_test_zfs_load_norun(struct unit_test_state *uts)
+{
+	char *prev;
+
+	ut_assertok(bind_pool(uts));
+	ut_assertok(take_var(uts, "filesize", NULL, &prev));
+
+	memset(map_sysmem(LOAD_ADDR, ZIMAGE_SIZE), 0, ZIMAGE_SIZE);
+	ut_assertok(run_commandf("zfsload host 0 %x /@/boot/zImage", LOAD_ADDR));
+	ut_assert_nextline(
+		"Loading file \"/@/boot/zImage\" from host device 0  ");
+	ut_assert_nextline("%d bytes read", ZIMAGE_SIZE);
+	ut_assert_console_end();
+	ut_asserteq_mem(ZIMAGE, map_sysmem(LOAD_ADDR, ZIMAGE_SIZE),
+			ZIMAGE_SIZE);
+	ut_asserteq(ZIMAGE_SIZE, env_get_hex("filesize", 0));
+
+	/* the child dataset holds a file of its own */
+	memset(map_sysmem(LOAD_ADDR, VMLINUZ_SIZE), 0, VMLINUZ_SIZE);
+	ut_assertok(run_commandf("zfsload host 0 %x /ROOT/@/vmlinuz",
+				 LOAD_ADDR));
+	ut_assert_nextline(
+		"Loading file \"/ROOT/@/vmlinuz\" from host device 0  ");
+	ut_assert_nextline("%d bytes read", VMLINUZ_SIZE);
+	ut_assert_console_end();
+	ut_asserteq_mem(VMLINUZ, map_sysmem(LOAD_ADDR, VMLINUZ_SIZE),
+			VMLINUZ_SIZE);
+
+	/* and so does the snapshot */
+	memset(map_sysmem(LOAD_ADDR, ZIMAGE_SIZE), 0, ZIMAGE_SIZE);
+	ut_assertok(run_commandf("zfsload host 0 %x /@install/boot/zImage",
+				 LOAD_ADDR));
+	ut_assert_nextline(
+		"Loading file \"/@install/boot/zImage\" from host device 0  ");
+	ut_assert_nextline("%d bytes read", ZIMAGE_SIZE);
+	ut_assert_console_end();
+	ut_asserteq_mem(ZIMAGE, map_sysmem(LOAD_ADDR, ZIMAGE_SIZE),
+			ZIMAGE_SIZE);
+
+	ut_assertok(env_set("filesize", prev));
+	free(prev);
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_load_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
+
+/* Test the byte count zfsload takes as its last argument */
+static int cmd_test_zfs_load_count_norun(struct unit_test_state *uts)
+{
+	char *prev;
+
+	ut_assertok(bind_pool(uts));
+	ut_assertok(take_var(uts, "filesize", NULL, &prev));
+
+	/* a count smaller than the file stops the read short */
+	memset(map_sysmem(LOAD_ADDR, ZIMAGE_SIZE), 0, ZIMAGE_SIZE);
+	ut_assertok(run_commandf("zfsload host 0 %x /@/boot/zImage 5",
+				 LOAD_ADDR));
+	ut_assert_nextline(
+		"Loading file \"/@/boot/zImage\" from host device 0  ");
+	ut_assert_nextline("5 bytes read");
+	ut_assert_console_end();
+	ut_asserteq_mem(ZIMAGE, map_sysmem(LOAD_ADDR, 5), 5);
+	ut_asserteq(5, env_get_hex("filesize", 0));
+
+	/* the rest of the file is left alone */
+	ut_asserteq(0, *(char *)map_sysmem(LOAD_ADDR + 5, 1));
+
+	/* a count larger than the file reads the whole of it */
+	ut_assertok(run_commandf("zfsload host 0 %x /@/boot/zImage 100",
+				 LOAD_ADDR));
+	ut_assert_nextline(
+		"Loading file \"/@/boot/zImage\" from host device 0  ");
+	ut_assert_nextline("%d bytes read", ZIMAGE_SIZE);
+	ut_assert_console_end();
+	ut_asserteq(ZIMAGE_SIZE, env_get_hex("filesize", 0));
+
+	ut_assertok(env_set("filesize", prev));
+	free(prev);
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_load_count_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
+
+/* Test the files zfsload cannot read, with a pool which can be read */
+static int cmd_test_zfs_load_missing_norun(struct unit_test_state *uts)
+{
+	char *prev;
+
+	ut_assertok(bind_pool(uts));
+	ut_assertok(take_var(uts, "filesize", "sentinel", &prev));
+
+	/* a file which the directory does not hold */
+	ut_asserteq(1, run_commandf("zfsload host 0 %x /@/boot/missing",
+				    LOAD_ADDR));
+	ut_assert_nextline(
+		"Loading file \"/@/boot/missing\" from host device 0  ");
+	ut_assert_nextline("couldn't find 'missing'");
+	ut_assert_nextline("** File not found /@/boot/missing **");
+	ut_assert_console_end();
+
+	/* a directory is not a file, so it cannot be loaded */
+	ut_asserteq(1, run_commandf("zfsload host 0 %x /@/boot", LOAD_ADDR));
+	ut_assert_nextline("Loading file \"/@/boot\" from host device 0  ");
+	ut_assert_nextline("not a file");
+	ut_assert_nextline("** File not found /@/boot **");
+	ut_assert_console_end();
+
+	/* a path with no '@' in it names a dataset, so it names no file */
+	ut_asserteq(1, run_commandf("zfsload host 0 %x /", LOAD_ADDR));
+	ut_assert_nextline("Loading file \"/\" from host device 0  ");
+	ut_assert_nextline("Missing @ or / separator");
+	ut_assert_nextline("** File not found / **");
+	ut_assert_console_end();
+
+	/* a failed load leaves $filesize as it was */
+	ut_asserteq_str("sentinel", env_get("filesize"));
+
+	ut_assertok(env_set("filesize", prev));
+	free(prev);
+
+	return 0;
+}
+CMD_TEST_ARGS(cmd_test_zfs_load_missing_norun, UTF_CONSOLE | UTF_MANUAL,
+	      { "fs_image", UT_ARG_STR });
