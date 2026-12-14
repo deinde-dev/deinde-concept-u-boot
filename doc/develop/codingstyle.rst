@@ -24,6 +24,10 @@ The following rules apply:
   <https://peps.python.org/pep-0008/>`_. Use `pylint
   <https://github.com/pylint-dev/pylint>`_ for checking the code.
 
+* Run ``scripts/checkpatch.pl`` directly or via ``b4 prep --check`` so that all
+  issues are resolved *before* posting on the mailing list. For more information,
+  read :doc:`checkpatch`.
+
 Code Formatting with clang-format
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -101,10 +105,6 @@ When using clang-format to format code, consider these best practices:
 * **Use git clang-format:** The ``git clang-format`` command is particularly
   useful as it formats only the lines that have been modified in your current
   changes, avoiding unnecessary formatting of unchanged code.
-
-* Run ``scripts/checkpatch.pl`` directly or via ``b4 prep --check`` so that all
-  issues are resolved *before* posting on the mailing list. For more information,
-  read :doc:`checkpatch`.
 
 * Source files originating from different projects (for example the MTD
   subsystem or the hush shell code from the BusyBox project) may, after
