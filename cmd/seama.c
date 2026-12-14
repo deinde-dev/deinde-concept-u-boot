@@ -63,7 +63,7 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	u32 *start;
 	u32 *offset;
 	u32 *end;
-	u32 tmp;
+	ulong tmp;
 
 	if (argc < 2 || argc > 3)
 		return CMD_RET_USAGE;
@@ -136,15 +136,15 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	/* We use a temporary variable tmp to avoid to hairy casts */
-	start = (u32 *)load_addr;
-	tmp = (u32)start;
+	tmp = load_addr;
+	start = (u32 *)tmp;
 	tmp += SEAMA_HDR_NO_META_SZ + shdr.meta_size;
 	offset = (u32 *)tmp;
 	tmp += shdr.image_size;
 	end = (u32 *)tmp;
 
-	printf("Decoding SEAMA image 0x%08x..0x%08x to 0x%08x\n",
-	       (u32)offset, (u32)end, (u32)start);
+	printf("Decoding SEAMA image 0x%08lx..0x%08lx to 0x%08lx\n",
+	       (ulong)offset, (ulong)end, (ulong)start);
 	for (; start < end; start++, offset++)
 		*start = be32_to_cpu(*offset);
 
