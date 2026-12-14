@@ -3,8 +3,8 @@
 cbcmos
 ======
 
-Synopis
--------
+Synopsis
+--------
 
 ::
 
@@ -30,16 +30,29 @@ CMOS RAM::
 
     => rtc read 38 2
     00000038: 71 00                                            q.
-    => cbc check
+    => cbcmos check
     => rtc write 38 66
     => rtc read 38 2
     00000038: 66 00                                            f.
-    => cbc check
+    => cbcmos check
     Checksum 7100 error: calculated 6600
-    => cbc update
+    => cbcmos update
     Checksum 6600 written
-    => cbc check
+    => cbcmos check
     =>
 
-See also :ref:`cedit_cb_load` which shows an example that includes the
-configuration editor.
+Return value
+------------
+
+The return value $? is 0 (true) if the checksum matches, or is written, and 1
+(false) if it does not match, if the RTC device cannot be found or read, or if
+U-Boot was not booted from coreboot, in which case the command reports that no
+sysinfo table is found.
+
+See also
+--------
+
+* :doc:`cbsysinfo<cbsysinfo>` which shows the CMOS-RAM range and the checksum
+  location this command uses
+* :ref:`cedit_cb_load` for an example which includes the configuration editor
+* :doc:`rtc<rtc>` for reading and writing CMOS RAM directly
