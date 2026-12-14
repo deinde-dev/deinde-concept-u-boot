@@ -384,6 +384,7 @@ config NR_CPUS
 config SBI
 	bool
 	default y if RISCV_SMODE || SPL_RISCV_SMODE
+	select SBI_BASE
 
 choice
 	prompt "SBI support"

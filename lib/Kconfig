@@ -131,6 +131,16 @@ config RANDOM_UUID
 	  Enable the generation of partitions with random UUIDs if none
 	  are provided.
 
+config SBI_BASE
+	bool
+	help
+	  Provide the calls of the SBI base extension, which every
+	  implementation of the RISC-V Supervisor Binary Interface answers:
+	  the specification version, the implementation and its version, the
+	  machine information registers and the probe for an extension. The
+	  calls themselves are architecture-neutral, so sandbox can use them
+	  against its emulated SBI implementation as well.
+
 config SEMIHOSTING
 	bool "Support semihosting"
 	phases ppl spl

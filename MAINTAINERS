@@ -1669,6 +1669,7 @@ T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-riscv.git
 F:	drivers/sysreset/sysreset_sbi.c
 F:	drivers/timer/andes_plmt_timer.c
 F:	include/linux/sbi.h
+F:	lib/sbi.c
 N:	riscv
 
 RISC-V CANAAN KENDRYTE K210
