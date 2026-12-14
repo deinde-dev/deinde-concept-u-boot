@@ -47,7 +47,7 @@ static int do_call(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-#ifdef CONFIG_ARM64
+#if defined(CONFIG_ARM64) || defined(CONFIG_SANDBOX)
 static int do_smc64(struct cmd_tbl *cmdtp, int flag, int argc,
 		     char *const argv[])
 {
@@ -96,7 +96,7 @@ U_BOOT_CMD(
 	"  - id  Secure OS ID / Session ID, passed to W7 (defaults to zero)\n"
 );
 
-#ifdef CONFIG_ARM64
+#if defined(CONFIG_ARM64) || defined(CONFIG_SANDBOX)
 U_BOOT_CMD(
 	smc64,	19,		2,	do_smc64,
 	"Issue a Secure Monitor Call v1.2",

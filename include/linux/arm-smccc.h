@@ -80,7 +80,7 @@ struct arm_smccc_res {
 	unsigned long a3;
 };
 
-#ifdef CONFIG_ARM64
+#if defined(CONFIG_ARM64) || defined(CONFIG_SANDBOX)
 /**
  * struct arm_smccc_1_2_regs - Arguments for or Results from SMC call
  * @a0-a17 argument values from registers 0 to 17
