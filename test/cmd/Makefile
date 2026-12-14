@@ -213,6 +213,7 @@ obj-$(CONFIG_SYSRESET_CMD_RESET) += reset.o
 obj-$(CONFIG_CMD_RUN) += run.o
 endif
 ifdef CONFIG_CONSOLE_RECORD
+obj-$(CONFIG_SANDBOX_SBI) += sbi.o
 obj-$(CONFIG_CMD_SEAMA) += seama.o
 obj-$(CONFIG_CMD_SHA1SUM) += sha1sum.o
 obj-$(CONFIG_CMD_SM3SUM) += sm3sum.o
