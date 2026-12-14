@@ -33,12 +33,16 @@ enum {
  * @desc: Block device descriptor, or NULL if not block-backed
  * @part_num: Partition number (valid only when @desc is non-NULL)
  * @part: Partition information (valid only when @desc is non-NULL)
+ * @pseudo: true if the filesystem shows something U-Boot provides, such as
+ *	the block devices in devfs, rather than files in storage. It has no
+ *	bootdev and is left mounted by vfs_umount_all()
  */
 struct fs_plat {
 	char name[FS_MAX_NAME_LEN];
 	struct blk_desc *desc;
 	int part_num;
 	struct disk_partition part;
+	bool pseudo;
 };
 
 /**

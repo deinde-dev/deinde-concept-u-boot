@@ -18,8 +18,8 @@ Description
 
 The stat command displays metadata about a file or directory in the VFS:
 its name, its size in bytes and its type, which is a regular file, a
-directory, a symbolic link or unknown. For a symbolic link a ``Link:``
-line gives the target as well.
+directory, a symbolic link, a block device (in ``/dev``) or unknown. For
+a symbolic link a ``Link:`` line gives the target as well.
 
 Where the filesystem records times, three more lines follow, labelled
 ``Modify``, ``Access`` and ``Birth``, each giving a date and time in the

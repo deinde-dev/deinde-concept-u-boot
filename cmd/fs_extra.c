@@ -586,6 +586,8 @@ static const char *fs_type_name(unsigned int type)
 		return "regular file";
 	case FS_DT_LNK:
 		return "symbolic link";
+	case FS_DT_BLK:
+		return "block device";
 	default:
 		return "unknown";
 	}

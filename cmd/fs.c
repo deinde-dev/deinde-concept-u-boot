@@ -413,8 +413,9 @@ static void ls_show_columns(struct alist *ents)
 /**
  * ls_show_long() - Show an entry on a line of its own
  *
- * This shows the type ('d' for a directory, 'l' for a symbolic link, '-' for
- * a file), the size and the name, followed by the target of a link
+ * This shows the type ('d' for a directory, 'l' for a symbolic link, 'b' for a
+ * block device, '-' for a file), the size and the name, followed by the target
+ * of a link
  *
  * @path: VFS path of the entry, used to read a link
  * @name: Name to show
@@ -430,6 +431,8 @@ static void ls_show_long(const char *path, const char *name,
 		type = 'd';
 	else if (dent->type == FS_DT_LNK)
 		type = 'l';
+	else if (dent->type == FS_DT_BLK)
+		type = 'b';
 	printf("%c %10llu %s", type, dent->size, name);
 	if (dent->type == FS_DT_LNK &&
 	    vfs_readlink(path, target, sizeof(target)) >= 0)

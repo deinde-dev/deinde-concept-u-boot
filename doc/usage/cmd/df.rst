@@ -44,6 +44,7 @@ filesystem at ``/host``::
     => df
     Filesystem        Blksz      Total       Used       Free  Size
     /                  1024  133107712          0  133107712
+    /dev                  -          -          -          -
     /mnt               4096    2097152     114688    1982464
     /host              4096 3697941176320 3366930374656 331010801664
     => df /mnt

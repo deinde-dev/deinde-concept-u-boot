@@ -61,6 +61,16 @@ config FS_RAMFS
 	  links in memory. It suits files which are only needed until the
 	  next reset, since nothing is kept anywhere else.
 
+config FS_DEVFS
+	bool "Block devices as files in /dev (devfs)"
+	depends on VFS && BLK && PARTITIONS
+	default y if SANDBOX
+	help
+	  Mounts a filesystem on /dev which holds a file for each block
+	  device and for each partition on it, such as 'mmc1' and 'mmc1.2'.
+	  These can be read and written with the usual file commands, for
+	  example to write an image to a partition with 'cp'.
+
 config FS_LINUX
 	bool
 	help

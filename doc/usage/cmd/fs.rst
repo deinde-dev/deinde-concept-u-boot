@@ -108,9 +108,10 @@ Mount the sandbox host filesystem, look around in it and copy a file::
 
     => fs mount hostfs /host
     => fs mount
+    /dev                 devfs
     /host                hostfs
     => fs ls /
-    host/
+    dev/     host/
     => fs ls /host/test/ulib
     Makefile       ulib_test.c
     => fs cp /host/Kbuild /host/copy

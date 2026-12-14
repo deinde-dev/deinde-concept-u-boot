@@ -166,7 +166,7 @@ int vfs_chdir(const char *path)
 		ret = vfs_stat(abs, &dent);
 		if (ret)
 			return log_msg_ret("vcs", ret);
-		if (dent.type == FS_DT_REG)
+		if (dent.type != FS_DT_DIR && dent.type != FS_DT_LNK)
 			return log_msg_ret("vcr", -ENOTDIR);
 	}
 
@@ -678,7 +678,15 @@ int vfs_umount_all(void)
 
 		err = 0;
 		uclass_foreach_dev_safe(dev, next, uc) {
+			struct vfsmount *mnt = dev_get_uclass_priv(dev);
+			struct fs_plat *plat;
+
 			if (!device_active(dev))
+				continue;
+
+			/* a pseudo filesystem stays, as on Linux */
+			plat = dev_get_uclass_plat(mnt->target);
+			if (plat->pseudo)
 				continue;
 
 			ret = vfs_umount(dev);
@@ -1537,6 +1545,12 @@ int vfs_init(void)
 	ret = fs_mount(dev);
 	if (ret)
 		return log_msg_ret("vim", ret);
+
+	if (IS_ENABLED(CONFIG_FS_DEVFS)) {
+		ret = mount_nodev(dev, DM_DRIVER_GET(devfs), "devfs", "/dev");
+		if (ret)
+			return log_msg_ret("vid", ret);
+	}
 
 	return 0;
 }

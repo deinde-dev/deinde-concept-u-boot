@@ -163,6 +163,8 @@ static int bootflow_vfs(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	ut_assertok(run_command("mount", 0));
+	if (IS_ENABLED(CONFIG_FS_DEVFS))
+		ut_assert_nextline("/dev                 devfs");
 	ut_assert_nextlinen("/mnt/mmc1.1          fat_fs.");
 	ut_assert_console_end();
 
@@ -177,6 +179,8 @@ static int bootflow_vfs(struct unit_test_state *uts)
 	/* scanning again uses the same mount */
 	ut_assertok(run_command("bootflow scan", 0));
 	ut_assertok(run_command("mount", 0));
+	if (IS_ENABLED(CONFIG_FS_DEVFS))
+		ut_assert_nextline("/dev                 devfs");
 	ut_assert_nextlinen("/mnt/mmc1.1          fat_fs.");
 	ut_assert_console_end();
 
