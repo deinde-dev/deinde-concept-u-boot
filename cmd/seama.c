@@ -158,5 +158,5 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD
 	(seama, 3, 1, do_seama_load_image,
 	 "Load the SEAMA image and sets envs",
-	 "seama <addr> <imageindex>\n"
+	 "<addr> [imageindex]"
 );
