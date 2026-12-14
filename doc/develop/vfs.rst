@@ -24,6 +24,8 @@ adds:
 - Current working directory with ``.`` and ``..`` support
 - Filesystem auto-detection from block devices
 - A filesystem held in memory (ramfs), which can also be mounted anywhere
+- The block devices and their partitions as files in ``/dev``
+- Directories which have a filesystem mounted when first used (automount)
 - Commands for working with files and directories, listed below
 - Tab completion for all path arguments
 - Boot integration with standard boot (bootflow)
@@ -46,13 +48,17 @@ UCLASS_MOUNT
     on it. Mount devices are children of the VFS root.
 
 The device hierarchy after mounting hostfs at ``/host`` and an ext4
-partition at ``/host/data`` looks like this::
+partition at ``/host/data`` looks like this, with devfs on ``/dev`` as
+well::
 
     dm_root()
     ├── vfs_rootfs        (UCLASS_FS, created by vfs_init)
+    │   ├── vfs_rootfs.dir (UCLASS_DIR, "dev" in the root)
     │   ├── vfs_rootfs.dir (UCLASS_DIR, "host" in the root)
-    │   ├── mount.0       (UCLASS_MOUNT) vfs_rootfs.dir → hostfs
-    │   └── mount.1       (UCLASS_MOUNT) hostfs.dir → ext4_fs.0
+    │   ├── mount.0       (UCLASS_MOUNT) vfs_rootfs.dir → devfs
+    │   ├── mount.1       (UCLASS_MOUNT) vfs_rootfs.dir → hostfs
+    │   └── mount.2       (UCLASS_MOUNT) hostfs.dir → ext4_fs.0
+    ├── devfs             (UCLASS_FS, created by vfs_init)
     ├── hostfs            (UCLASS_FS, from device tree)
     │   └── hostfs.dir    (UCLASS_DIR, "data" in hostfs)
     └── ext4_fs.0         (UCLASS_FS, from fs_mount_blkdev)
@@ -123,6 +129,7 @@ ext4            ``fs/ext4/fs.c``            [1]_    unlink, ln [1]_
 FAT             ``fs/fat/fs.c``             yes     mkdir, rmdir, unlink,
                                                     rename, statfs
 ISO 9660        ``fs/isofs/fs.c``           no
+devfs           ``fs/devfs.c``              yes
 CBFS            ``fs/cbfs/vfs.c``           no
 virtio-fs       ``drivers/virtio/fs.c``     no
 ==============  ==========================  ======  ===========================
@@ -132,6 +139,7 @@ virtio-fs       ``drivers/virtio/fs.c``     no
 An operation which a filesystem does not provide fails with ``-ENOSYS``.
 
 Sandbox hostfs gives access to the host's files and is used for testing.
+devfs shows the block devices; see `Devices in /dev`_.
 ramfs holds its files in memory, so they are lost on reset; the VFS root
 uses the same code, declared in ``include/ramfs.h``. Its statfs reports the
 space used by files and links, with the spare heap as the space free.
@@ -183,6 +191,7 @@ Command              Description
 ``basename``         Show the last component of a path
 ``dirname``          Show the directory part of a path
 ``fs cp``            Copy files, as ``cp`` does with paths
+``automount``        Mount a filesystem on a directory when first used
 ===================  ================================================
 
 The ``stat``, ``readlink``, ``tree``, ``df``, ``basename`` and ``dirname``
@@ -195,6 +204,60 @@ hexadecimal numbers, as they always have, and on files otherwise.
 All path-taking commands support tab completion and relative paths. The
 ``source`` command and the ``-e``, ``-f``, ``-d``, ``-L`` and ``-s``
 operators of the ``test`` command also accept VFS paths.
+
+
+Devices in /dev
+---------------
+
+When ``CONFIG_FS_DEVFS`` is enabled, ``vfs_init()`` mounts devfs on
+``/dev``. This has a file for each block device and for each partition on
+it, named after the device in the same way as the directories under
+``/mnt``: ``mmc1`` is the whole of MMC device 1 and ``mmc1.2`` is its
+second partition. The partition numbers are the same as in the
+``mmc 1:2`` form.
+
+The files can be used with the usual commands. They can be read and
+written anywhere, although a write cannot go past the end of the device
+or partition, so does not change its size::
+
+    => ls -l /dev
+    b    1048576 mmc0
+    b   20971520 mmc1
+    b   18874368 mmc1.1
+    b    1048576 mmc1.2
+    b    1048576 mmc2
+    => save 1000 /data.bin 1000
+    4096 bytes written
+    => cp /data.bin /dev/mmc1.2
+    4096 bytes copied
+    => load 2000 /dev/mmc1.2 1000
+    4096 bytes read
+    => mount /dev/mmc1.1
+    /mnt/mmc1.1
+
+Listing ``/dev`` probes each block device, in order to find its
+partitions, but looking up a single file probes only its device. A block
+device which fails to probe, such as an empty SD-card slot, is left out.
+
+devfs is a pseudo filesystem, so it has no bootdev, and ``umount -a``
+leaves it mounted, as on Linux.
+
+
+Automount
+---------
+
+When ``CONFIG_VFS_AUTOMOUNT`` is enabled, a directory can have a command
+which is run to mount a filesystem on it, when a path in the directory
+is used and nothing is mounted there. The command finds the directory in
+the ``automount_path`` environment variable::
+
+    => automount -d /mnt/usb 'usb start && mount usb 0:1 $automount_path'
+    => ls /mnt/usb
+
+The check is made where a path is resolved to a filesystem, before it is
+looked up. It is not made for the paths which the command itself uses,
+nor by ``mount``, which would otherwise run the command for the directory
+it is about to mount on. See :doc:`/usage/cmd/automount` for the details.
 
 
 API
@@ -242,6 +305,17 @@ Initialisation and mounting
 
 ``vfs_mount_path(mnt, buf, size)``
     Give the path at which a filesystem is mounted.
+
+``vfs_automount_add(path, cmd)``, ``vfs_automount_remove(path)``
+    Attach a command to a directory, to mount something on it when it is
+    first used, or remove the command.
+
+``vfs_automount_print()``
+    Show each directory with a command, and the command.
+
+``devfs_lookup(name, &desc, &info)``, ``devfs_lookup_path(path, &desc, &info)``
+    Find the block device and partition for a name in ``/dev``, or for a
+    path to one. Declared in ``include/devfs.h``.
 
 Path resolution
 ~~~~~~~~~~~~~~~
@@ -318,6 +392,15 @@ CONFIG_FS_RAMFS
     The filesystem held in memory, used for the root and available to
     mount with ``mount -t ramfs <path>``.
 
+CONFIG_FS_DEVFS
+    The block devices and their partitions as files in ``/dev``. Sandbox
+    enables it.
+
+CONFIG_VFS_AUTOMOUNT
+    Mount a filesystem on a directory when it is first used. Sandbox
+    enables it, along with the ``automount`` command
+    (CONFIG_CMD_AUTOMOUNT).
+
 CONFIG_CMD_VFS
     Enable VFS commands (mount, ls, cat, etc.) and the ``fs``
     subcommand. Depends on CONFIG_VFS, and is enabled along with it.
@@ -345,6 +428,7 @@ with ``ls``, and the ``mount`` command uses the same directories::
 
     => bootflow scan
     => mount
+    /dev                 devfs
     /mnt/mmc1.1          fat_fs.0
     => ls /mnt/mmc1.1/extlinux
     extlinux.conf
@@ -366,7 +450,8 @@ Testing
 
 The driver-model tests in ``test/dm/fs.c`` cover the C API and each
 command, mostly using sandbox hostfs. Their names start with
-``dm_test_vfs_``, or ``dm_test_fs_`` for the uclasses.
+``dm_test_vfs_``, or ``dm_test_fs_`` for the uclasses. Those for devfs,
+in ``test/dm/devfs.c``, start with ``dm_test_devfs_``.
 
 The tests in ``test/fs/vfs.c`` and ``test/fs/vfs_iso.c`` run the commands
 on ext4, FAT and ISO 9660 images. ``test/py/tests/test_fs/test_vfs.py``
