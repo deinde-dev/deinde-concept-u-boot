@@ -74,8 +74,8 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_USAGE;
 	}
 
-	/* Can be 0 for first image */
-	image_index = hextoul(argv[2], NULL);
+	/* Can be omitted for the first image */
+	image_index = argc > 2 ? hextoul(argv[2], NULL) : 0;
 
 	/* We only support one NAND, the first one */
 	nand_curr_device = 0;
