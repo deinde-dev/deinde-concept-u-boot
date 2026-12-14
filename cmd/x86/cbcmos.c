@@ -16,7 +16,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-const struct sysinfo_t *get_table(void)
+static const struct sysinfo_t *get_table(void)
 {
 	if (!gd->arch.coreboot_table) {
 		printf("No coreboot sysinfo table found\n");
