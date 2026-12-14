@@ -162,6 +162,19 @@ static int cmd_test_smc_usage(struct unit_test_state *uts)
 	ut_assert_nextline("hvc - Issue a Hypervisor Call");
 	console_record_reset();
 
+	/* none of the three has an option, so one is refused before it runs */
+	ut_asserteq(1, run_commandf("smc -z %x", ARM_SMCCC_VERSION));
+	ut_assert_nextline("smc - Issue a Secure Monitor Call");
+	console_record_reset();
+
+	ut_asserteq(1, run_commandf("smc64 -z %x", ARM_SMCCC_VERSION));
+	ut_assert_nextline("smc64 - Issue a Secure Monitor Call v1.2");
+	console_record_reset();
+
+	ut_asserteq(1, run_commandf("hvc -z %x", ARM_SMCCC_VERSION));
+	ut_assert_nextline("hvc - Issue a Hypervisor Call");
+	console_record_reset();
+
 	return 0;
 }
 CMD_TEST(cmd_test_smc_usage, UTF_CONSOLE);

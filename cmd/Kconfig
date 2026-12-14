@@ -3231,6 +3231,7 @@ config CMD_HASH
 config CMD_HVC
 	bool "Support the 'hvc' command"
 	depends on ARM_SMCCC || SANDBOX_SMCCC
+	select GETOPT
 	help
 	  Allows issuing Hypervisor Calls (HVCs). Mostly useful for
 	  development and testing.
@@ -3238,6 +3239,7 @@ config CMD_HVC
 config CMD_SMC
 	bool "Support the 'smc' command"
 	depends on ARM_SMCCC || SANDBOX_SMCCC
+	select GETOPT
 	help
 	  Allows issuing Secure Monitor Calls (SMCs). Mostly useful for
 	  development and testing.
