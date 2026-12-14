@@ -336,6 +336,7 @@ See also
 * :doc:`onenand<onenand>` for OneNAND chips, which carry their own
   controller and which this command does not reach either
 * :doc:`nboot<nboot>` for booting an image held in raw NAND
+* :doc:`seama<seama>` for loading a SEAMA image held in raw NAND
 * :doc:`rkmtd<rkmtd>` for the Rockchip boot blocks, which sit in a layout
   this command cannot address
 * :doc:`ubi<ubi>` for named volumes on these chips, which hide the bad
