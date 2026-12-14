@@ -24,7 +24,7 @@ static int do_mtrr_set(int cpu_select, uint reg, int argc, char *const argv[])
 		return CMD_RET_USAGE;
 	type = mtrr_get_type_by_name(typename);
 	if (type < 0) {
-		printf("Invalid type name %s\n", typename);
+		cmd_err("Invalid type name %s\n", typename);
 		return CMD_RET_USAGE;
 	}
 	start = hextoull(argv[1], NULL);
@@ -37,10 +37,8 @@ static int do_mtrr_set(int cpu_select, uint reg, int argc, char *const argv[])
 		mask |= MTRR_PHYS_MASK_VALID;
 
 	ret = mtrr_set(cpu_select, reg, base, mask);
-	if (ret) {
-		printf("Operation failed (err=%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Operation failed (err=%d)\n", ret);
 
 	return 0;
 }
@@ -80,7 +78,7 @@ static int do_mtrr(struct getopt_state *gs)
 			return CMD_RET_USAGE;
 		reg = hextoul(argv[1], NULL);
 		if (reg >= reg_count) {
-			printf("Invalid register number\n");
+			cmd_err("Invalid register number\n");
 			return CMD_RET_USAGE;
 		}
 	}
@@ -89,22 +87,19 @@ static int do_mtrr(struct getopt_state *gs)
 		int i;
 
 		i = mp_first_cpu(cpu_select);
-		if (i < 0) {
-			printf("Invalid CPU (err=%d)\n", i);
-			return CMD_RET_FAILURE;
-		}
+		if (i < 0)
+			return cmd_fail(i, "Invalid CPU (err=%d)\n", i);
 		first = true;
 		for (; i >= 0; i = mp_next_cpu(cpu_select, i)) {
 			if (!first)
 				printf("\n");
 			printf("CPU %d:\n", i);
 			ret = mtrr_list(reg_count, i);
-			if (ret) {
-				printf("Failed to read CPU %s (err=%d)\n",
-				       i < MP_SELECT_ALL ? simple_itoa(i) : "",
-				       ret);
-				return CMD_RET_FAILURE;
-			}
+			if (ret)
+				return cmd_fail(ret,
+						"Failed to read CPU %s (err=%d)\n",
+						i < MP_SELECT_ALL ?
+						simple_itoa(i) : "", ret);
 			first = false;
 		}
 	} else {
@@ -121,10 +116,9 @@ static int do_mtrr(struct getopt_state *gs)
 		default:
 			return CMD_RET_USAGE;
 		}
-		if (ret) {
-			printf("Operation failed (err=%d)\n", ret);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret, "Operation failed (err=%d)\n",
+					ret);
 	}
 
 	return 0;
