@@ -3016,4 +3016,98 @@ static int dm_test_vfs_legacy(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_legacy, UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* Test mounting a filesystem on a directory when it is first used */
+static int dm_test_vfs_automount(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_CMD_AUTOMOUNT))
+		return -EAGAIN;
+
+	ut_assertok(vfs_init());
+
+	/* there are none to start with */
+	ut_assertok(run_command("automount", 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command(
+		"automount -d /mnt/a 'mount -t ramfs $automount_path'", 0));
+	ut_assertok(run_command("automount -l", 0));
+	ut_assert_nextline("/mnt/a               mount -t ramfs $automount_path");
+	ut_assert_console_end();
+
+	/* listing the directory above does not mount anything */
+	ut_assertok(run_command("ls /mnt", 0));
+	ut_assert_nextline("a/");
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
+	ut_assert_console_end();
+
+	/* using a path within it does, and only once */
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /mnt/a/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("cat /mnt/a/file", 0));
+	ut_assert_nextline("hello");
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
+	ut_assert_console_end();
+	ut_assertnull(env_get("automount_path"));
+
+	/* once unmounted, using the directory itself mounts it again */
+	ut_assertok(run_command("umount /mnt/a", 0));
+	ut_assertok(run_command("cd /mnt/a", 0));
+	ut_assertok(run_command("cd /", 0));
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /mnt/a", 0));
+
+	/* a command which fails, or which mounts nothing, is reported */
+	ut_assertok(run_command("automount -d /mnt/b 'false'", 0));
+	ut_asserteq(1, run_command("ls /mnt/b", 0));
+	ut_assert_nextline("automount command 'false' failed");
+	ut_assert_nextline("Cannot list '/mnt/b': -19: No such device");
+	ut_assertok(run_command("automount /mnt/b 'echo hi'", 0));
+	ut_asserteq(1, run_command("ls /mnt/b", 0));
+	ut_assert_nextline("hi");
+	ut_assert_nextline("automount command 'echo hi' did not mount anything");
+	ut_assert_nextline("Cannot list '/mnt/b': -19: No such device");
+	ut_assert_console_end();
+
+	/* the command can use the directory itself */
+	ut_assertok(run_command(
+		"automount /mnt/b 'ls /mnt/b; mount -t ramfs /mnt/b'", 0));
+	ut_assertok(run_command("ls /mnt/b", 0));
+	ut_assertok(run_command("automount", 0));
+	ut_assert_nextline("/mnt/a               mount -t ramfs $automount_path");
+	ut_assert_nextline("/mnt/b               ls /mnt/b; mount -t ramfs /mnt/b");
+	ut_assert_console_end();
+
+	/* removing it leaves what is mounted */
+	ut_assertok(run_command("automount -r /mnt/b", 0));
+	ut_asserteq(1, run_command("automount -r /mnt/b", 0));
+	ut_assert_nextline(
+		"Cannot remove automount '/mnt/b': -2: No such file or directory");
+	ut_assertok(run_command("automount", 0));
+	ut_assert_nextlinen("/mnt/a ");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /mnt/b", 0));
+
+	/* only a directory can have one */
+	ut_asserteq(1, run_command("automount /nosuch 'true'", 0));
+	ut_assert_nextline(
+		"Cannot add automount '/nosuch': -2: No such file or directory");
+	ut_assertok(run_command("save 1000 /file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_asserteq(1, run_command("automount /file 'true'", 0));
+	ut_assert_nextline("Cannot add automount '/file': -20: Not a directory");
+	ut_asserteq(1, run_command("automount /mnt", 0));
+	ut_assert_nextlinen("automount - ");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_automount, UTF_SCAN_FDT | UTF_CONSOLE);
+
 #endif

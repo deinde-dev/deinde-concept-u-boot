@@ -71,6 +71,16 @@ config FS_DEVFS
 	  These can be read and written with the usual file commands, for
 	  example to write an image to a partition with 'cp'.
 
+config VFS_AUTOMOUNT
+	bool "Mount filesystems when they are first used"
+	depends on VFS && CMDLINE
+	default y if SANDBOX
+	help
+	  Allows a command to be attached to a directory, which is run to
+	  mount a filesystem there when the directory is first used. This
+	  avoids setting up devices, such as USB storage or the network,
+	  until they are needed. See the 'automount' command.
+
 config FS_LINUX
 	bool
 	help

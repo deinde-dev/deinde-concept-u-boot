@@ -183,6 +183,8 @@ See also
 
 * :doc:`umount<umount>` for detaching a filesystem which this command
   has attached
+* :doc:`automount<automount>` for running this command when a directory
+  is first used
 * :doc:`df<df>` for the space used and free in each mount
 * :doc:`ls<ls>` for listing a directory of a mounted filesystem
 * :doc:`cat<cat>` for printing a file of one

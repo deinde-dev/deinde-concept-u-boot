@@ -1142,6 +1142,7 @@ F:	test/dm/fastboot.c
 FILESYSTEM LAYER
 M:	Simon Glass <sjg@chromium.org>
 S:	Maintained
+F:	cmd/automount.c
 F:	fs/devfs.c
 F:	fs/fs-uclass.c
 F:	fs/ramfs/

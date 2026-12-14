@@ -13,9 +13,11 @@
 
 #include <alist.h>
 #include <blk.h>
+#include <command.h>
 #include <ctype.h>
 #include <dir.h>
 #include <dm.h>
+#include <env.h>
 #include <event.h>
 #include <file.h>
 #include <fs.h>
@@ -352,14 +354,33 @@ static int vfs_rootfs_probe(struct udevice *dev)
 	struct vfs_priv *priv = dev_get_priv(dev);
 
 	ramfs_init(&priv->rfs);
+	if (IS_ENABLED(CONFIG_VFS_AUTOMOUNT))
+		alist_init_struct(&priv->automounts, struct vfs_automount);
 
 	return 0;
+}
+
+/**
+ * automount_free() - Free the strings held by an automount
+ *
+ * @am: Automount to free
+ */
+static void automount_free(struct vfs_automount *am)
+{
+	free(am->path);
+	free(am->cmd);
 }
 
 static int vfs_rootfs_remove(struct udevice *dev)
 {
 	struct vfs_priv *priv = dev_get_priv(dev);
+	struct vfs_automount *am;
 
+	if (IS_ENABLED(CONFIG_VFS_AUTOMOUNT)) {
+		alist_for_each(am, &priv->automounts)
+			automount_free(am);
+		alist_uninit(&priv->automounts);
+	}
 	ramfs_free(&priv->rfs);
 
 	return 0;
@@ -469,6 +490,179 @@ struct udevice *vfs_mount_target(struct udevice *mnt)
 }
 
 /**
+ * is_mounted_on() - Check whether something is mounted on a directory
+ *
+ * @vfs: VFS root
+ * @path: Absolute path of the directory
+ * Return: true if a filesystem is mounted there
+ */
+static bool is_mounted_on(struct udevice *vfs, const char *path)
+{
+	struct udevice *mnt;
+	const char *subpath;
+
+	return !vfs_find_mount(vfs, path, &mnt, &subpath) && mnt && !*subpath;
+}
+
+/**
+ * automount_check() - Mount anything which a path needs, by automount
+ *
+ * Each automount directory which is @path, or which holds it, has its command
+ * run if nothing is mounted on it yet. The command is given the directory in
+ * the 'automount_path' environment variable.
+ *
+ * @vfs: VFS root
+ * @path: Absolute path, with no '.' or '..' components
+ * Return: 0 if OK, -ENODEV if a command fails or mounts nothing, other -ve on
+ *	error
+ */
+static int automount_check(struct udevice *vfs, const char *path)
+{
+	struct vfs_priv *priv = dev_get_priv(vfs);
+	const struct vfs_automount *am;
+
+	if (!IS_ENABLED(CONFIG_VFS_AUTOMOUNT) || priv->automount_busy)
+		return 0;
+again:
+	alist_for_each(am, &priv->automounts) {
+		int len = strlen(am->path);
+		char *dir, *cmd;
+		int ret;
+
+		if (strncmp(path, am->path, len) ||
+		    (path[len] && path[len] != '/'))
+			continue;
+		if (is_mounted_on(vfs, am->path))
+			continue;
+
+		/* the command may change the list, so take a copy */
+		dir = strdup(am->path);
+		cmd = strdup(am->cmd);
+		if (!dir || !cmd) {
+			free(dir);
+			free(cmd);
+			return log_msg_ret("acm", -ENOMEM);
+		}
+
+		priv->automount_busy = true;
+		env_set("automount_path", dir);
+		ret = run_command(cmd, 0);
+		env_set("automount_path", NULL);
+		priv->automount_busy = false;
+
+		if (ret) {
+			printf("automount command '%s' failed\n", cmd);
+			ret = -ENODEV;
+		} else if (!is_mounted_on(vfs, dir)) {
+			printf("automount command '%s' did not mount anything\n",
+			       cmd);
+			ret = -ENODEV;
+		}
+		free(dir);
+		free(cmd);
+		if (ret)
+			return log_msg_ret("acr", ret);
+
+		/* look again, in case something is mounted within this */
+		goto again;
+	}
+
+	return 0;
+}
+
+int vfs_automount_add(const char *path, const char *cmd)
+{
+	char resolved[FILE_MAX_PATH_LEN];
+	struct vfs_automount new, *am;
+	struct fs_dirent dent;
+	struct vfs_priv *priv;
+	struct udevice *vfs;
+	int ret;
+
+	vfs = vfs_root();
+	if (!vfs)
+		return log_msg_ret("aai", -ENXIO);
+	priv = dev_get_priv(vfs);
+	path = vfs_path_resolve(vfs_getcwd(), path, resolved, sizeof(resolved));
+	if (!path)
+		return log_msg_ret("aap", -ENAMETOOLONG);
+
+	/* the directory may have a command already, which may not work */
+	priv->automount_busy = true;
+	ret = vfs_stat(path, &dent);
+	priv->automount_busy = false;
+	if (ret)
+		return log_msg_ret("aas", ret);
+	if (dent.type != FS_DT_DIR)
+		return log_msg_ret("aad", -ENOTDIR);
+
+	new.path = strdup(path);
+	new.cmd = strdup(cmd);
+	if (!new.path || !new.cmd) {
+		automount_free(&new);
+		return log_msg_ret("aam", -ENOMEM);
+	}
+
+	/* a directory has only one command, so replace any it has */
+	alist_for_each(am, &priv->automounts) {
+		if (!strcmp(path, am->path)) {
+			automount_free(am);
+			*am = new;
+			return 0;
+		}
+	}
+	if (!alist_add(&priv->automounts, new)) {
+		automount_free(&new);
+		return log_msg_ret("aaa", -ENOMEM);
+	}
+
+	return 0;
+}
+
+int vfs_automount_remove(const char *path)
+{
+	char resolved[FILE_MAX_PATH_LEN];
+	struct vfs_automount *from, *to;
+	struct vfs_priv *priv;
+	struct udevice *vfs;
+	bool found = false;
+
+	vfs = vfs_root();
+	if (!vfs)
+		return log_msg_ret("ari", -ENXIO);
+	priv = dev_get_priv(vfs);
+	path = vfs_path_resolve(vfs_getcwd(), path, resolved, sizeof(resolved));
+	if (!path)
+		return log_msg_ret("arp", -ENAMETOOLONG);
+
+	alist_for_each_filter(from, to, &priv->automounts) {
+		if (!strcmp(path, from->path)) {
+			automount_free(from);
+			found = true;
+		} else {
+			*to++ = *from;
+		}
+	}
+	alist_update_end(&priv->automounts, to);
+
+	return found ? 0 : log_msg_ret("arf", -ENOENT);
+}
+
+void vfs_automount_print(void)
+{
+	const struct vfs_automount *am;
+	struct vfs_priv *priv;
+	struct udevice *vfs;
+
+	vfs = vfs_root();
+	if (!vfs)
+		return;
+	priv = dev_get_priv(vfs);
+	alist_for_each(am, &priv->automounts)
+		printf("%-20s %s\n", am->path, am->cmd);
+}
+
+/**
  * vfs_resolve_mount() - Resolve a path to its mount and subpath
  *
  * Handles vfs_root lookup, cwd resolution and mount lookup in one call.
@@ -484,6 +678,7 @@ static int vfs_resolve_mount(const char *path, char *resolved, int size,
 			     struct udevice **mntp, const char **subpathp)
 {
 	struct udevice *vfs;
+	int ret;
 
 	vfs = vfs_root();
 	if (!vfs)
@@ -492,6 +687,10 @@ static int vfs_resolve_mount(const char *path, char *resolved, int size,
 	path = vfs_path_resolve(vfs_getcwd(), path, resolved, size);
 	if (!path)
 		return log_msg_ret("vrp", -ENAMETOOLONG);
+
+	ret = automount_check(vfs, path);
+	if (ret)
+		return log_msg_ret("vra", ret);
 
 	return vfs_find_mount(vfs, path, mntp, subpathp);
 }
@@ -799,6 +998,10 @@ static int vfs_find_fs(const char *path, char *resolved, struct udevice **fsp,
 				FILE_MAX_PATH_LEN);
 	if (!path)
 		return log_msg_ret("vfp", -ENAMETOOLONG);
+
+	ret = automount_check(vfs, path);
+	if (ret)
+		return log_msg_ret("vfa", ret);
 
 	ret = vfs_find_mount(vfs, path, &mnt, subpathp);
 	if (ret)

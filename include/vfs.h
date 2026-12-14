@@ -347,6 +347,36 @@ int vfs_rename(const char *old_path, const char *new_path);
 int vfs_readlink(const char *path, char *buf, int size);
 
 /**
+ * vfs_automount_add() - Mount something on a directory when it is first used
+ *
+ * When a path within @path, or @path itself, is next used and nothing is
+ * mounted on @path, @cmd is run, with the 'automount_path' environment
+ * variable set to @path. It should mount a filesystem there, for example
+ * 'usb start; mount usb 0:1 $automount_path'. The command is run again
+ * whenever the directory is used with nothing mounted on it.
+ *
+ * Any command which @path has already is replaced.
+ *
+ * @path: Absolute or relative VFS path of an existing directory
+ * @cmd: Command to run
+ * Return: 0 if OK, -ENOTDIR if @path is not a directory, other -ve on error
+ */
+int vfs_automount_add(const char *path, const char *cmd);
+
+/**
+ * vfs_automount_remove() - Stop mounting something on a directory when used
+ *
+ * @path: Absolute or relative VFS path of the directory
+ * Return: 0 if OK, -ENOENT if @path has no automount, other -ve on error
+ */
+int vfs_automount_remove(const char *path);
+
+/**
+ * vfs_automount_print() - Show each directory with an automount command
+ */
+void vfs_automount_print(void);
+
+/**
  * vfs_statfs() - Get filesystem statistics for a mount point
  *
  * @path: Absolute or relative VFS path (any path within the mount)
