@@ -45,7 +45,7 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_LONGHELP(msr,
 	"read <op>         - read a machine-status register (MSR) as <hi 32-bits> <lo 32-bits>\n"
-	"write <op< <hi> <lo>  - write an MSR");
+	"write <op> <hi> <lo>  - write an MSR");
 
 U_BOOT_CMD_WITH_SUBCMDS(msr, "Machine Status Registers", msr_help_text,
 	U_BOOT_CMD_MKENT(read, CONFIG_SYS_MAXARGS, 1, do_read, "", ""),
