@@ -17,8 +17,8 @@ Description
 -----------
 
 The cpuid command requests CPU-identification information on x86 CPUs. The
-operation <op> selects what information is returned. Up to four 32-bit registers
-can be update (eax-edx) depending on the operation.
+operation <op>, which is in hex, selects what information is returned. Up to
+four 32-bit registers are updated (eax to edx), depending on the operation.
 
 Configuration
 -------------
@@ -61,3 +61,19 @@ On a 32-bit-only CPU::
     ebx 00000000
     ecx 00000000
     edx 00000000   # Bit 29 is not set in edx, so long mode is not available
+
+Return value
+------------
+
+The return value $? is always 0 (true), since the CPU reports something for
+every operation, including one it does not know about. Giving no operation
+shows the usage message instead.
+
+See also
+--------
+
+* :doc:`msr<msr>` for the machine-status registers, which hold the settings
+  that cpuid reports the CPU's support for
+* :doc:`mtrr<mtrr>` for the memory type range registers, whose availability
+  cpuid operation 1 reports in bit 12 of edx
+* :doc:`cpu<cpu>` for a summary of the CPU which is not specific to x86

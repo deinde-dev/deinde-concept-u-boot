@@ -2119,6 +2119,7 @@ F:	cmd/x86/
 F:	configs/coreboot64-no-spl_defconfig
 F:	doc/usage/cmd/ioapic.rst
 F:	test/cmd/ioapic.c
+F:	test/cmd/mtrr.c
 F:	test/lib/x86_cpu.c
 
 XEN

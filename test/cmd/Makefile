@@ -20,7 +20,7 @@ obj-$(CONFIG_CMD_SHIM) += shim.o
 obj-$(CONFIG_CMD_PAUSE) += test_pause.o
 endif
 obj-$(CONFIG_HUSH_PARSER) += exit.o
-obj-$(CONFIG_X86) += cpuid.o msr.o
+obj-$(CONFIG_X86) += cpuid.o msr.o mtrr.o
 obj-$(CONFIG_APIC) += ioapic.o
 obj-$(CONFIG_ARCH_AMD_TURIN) += turin.o
 obj-$(CONFIG_CMD_ADDR_FIND) += addr_find.o

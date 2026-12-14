@@ -301,6 +301,7 @@ config X86
 	select SUPPORT_LITTLE_ENDIAN
 	select CREATE_ARCH_SYMLINK
 	select DM
+	select GETOPT
 	select HAVE_ARCH_IOMAP
 	select HAVE_PRIVATE_LIBGCC
 	select LMB_ARCH_MEM_MAP

@@ -7,19 +7,19 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <vsprintf.h>
 #include <asm/cpu.h>
 
-static int do_cpuid(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_cpuid(struct getopt_state *gs)
 {
 	struct cpuid_result res;
 	ulong op;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	op = hextoul(argv[1], NULL);
+	op = hextoul(gs->argv[1], NULL);
 	res = cpuid(op);
 	printf("eax %08x\n", res.eax);
 	printf("ebx %08x\n", res.ebx);
@@ -29,9 +29,9 @@ static int do_cpuid(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_LONGHELP(cpuid, "Show CPU Identification information");
+U_BOOT_LONGHELP(cpuid, "<op>");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	cpuid,	2,	1,	do_cpuid,
-	"cpuid <op>", cpuid_help_text
+	"Show CPU Identification information", cpuid_help_text
 );
