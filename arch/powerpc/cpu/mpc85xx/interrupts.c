@@ -104,7 +104,7 @@ void timer_interrupt_cpu(struct pt_regs *regs)
 
 #if defined(CONFIG_CMD_IRQ)
 /* irqinfo - print information about PCI devices,not implemented. */
-int do_irqinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_irqinfo(struct getopt_state *gs)
 {
 	return 0;
 }

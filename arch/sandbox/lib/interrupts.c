@@ -44,7 +44,7 @@ int disable_interrupts(void)
 }
 
 #if defined(CONFIG_CMD_IRQ)
-int do_irqinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_irqinfo(struct getopt_state *gs)
 {
 	printf("Interrupts are %sabled\n", interrupts_on ? "en" : "dis");
 	printf("Sandbox has no interrupt handlers\n");

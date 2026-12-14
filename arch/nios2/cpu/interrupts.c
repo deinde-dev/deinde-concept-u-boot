@@ -115,7 +115,7 @@ int interrupt_init(void)
 
 /*************************************************************************/
 #if defined(CONFIG_CMD_IRQ)
-int do_irqinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_irqinfo(struct getopt_state *gs)
 {
 	int i;
 	struct irq_action *act = vecs;

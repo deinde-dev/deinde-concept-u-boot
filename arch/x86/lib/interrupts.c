@@ -124,7 +124,7 @@ void do_irq(int hw_irq)
 }
 
 #if defined(CONFIG_CMD_IRQ)
-int do_irqinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_irqinfo(struct getopt_state *gs)
 {
 #if !IS_ENABLED(CONFIG_X86_64)
 	struct idt_ptr ptr;
