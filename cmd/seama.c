@@ -102,13 +102,15 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_FAILURE;
 	}
 
+	shdr.magic = be32_to_cpu(shdr.magic);
 	if (shdr.magic != SEAMA_MAGIC) {
 		printf("Invalid SEAMA image magic: 0x%08x\n", shdr.magic);
 		return CMD_RET_FAILURE;
 	}
 
 	/* Only the lower 16 bits are valid */
-	shdr.meta_size &= 0xFFFF;
+	shdr.meta_size = be32_to_cpu(shdr.meta_size) & 0xFFFF;
+	shdr.image_size = be32_to_cpu(shdr.image_size);
 
 	if (env_set_val("seama_image_size", 0))
 		return CMD_RET_FAILURE;
