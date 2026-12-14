@@ -79,6 +79,16 @@ config SANDBOX_SDL
 	bool "Enable SDL2 support in sandbox"
 	default HOST_HAS_SDL
 
+config SANDBOX_SMCCC
+	bool "Emulate the Arm SMC Calling Convention"
+	help
+	  Provide an emulated secure monitor, so that code which issues Secure
+	  Monitor Calls can be built and run on a host. The monitor answers the
+	  SMCCC version and features calls, along with one call of its own
+	  which returns the arguments it is given, and reports every other
+	  function as not supported. There is no hypervisor below sandbox, so
+	  every Hypervisor Call is reported as not supported.
+
 config SANDBOX_CRASH_RESET
 	bool "Reset on crash"
 	help

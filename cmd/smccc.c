@@ -3,17 +3,17 @@
  * Copyright 2018
  * Michalis Pappas <mpappas@fastmail.fm>
  */
-#include <asm/psci.h>
 #include <command.h>
+#include <getopt.h>
 #include <vsprintf.h>
 #include <linux/arm-smccc.h>
 #include <linux/compiler.h>
-#include <linux/psci.h>
 #include <linux/string.h>
 
-static int do_call(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_call(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct arm_smccc_res res;
 
 	unsigned long fid;
@@ -49,10 +49,11 @@ static int do_call(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-#ifdef CONFIG_ARM64
-static int do_smc64(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+#if defined(CONFIG_ARM64) || defined(CONFIG_SANDBOX)
+static int do_smc64(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct arm_smccc_1_2_regs args, res;
 
 	if (argc < 2)
@@ -89,7 +90,7 @@ static int do_smc64(struct cmd_tbl *cmdtp, int flag, int argc,
 #endif
 
 #ifdef CONFIG_CMD_SMC
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	smc,	9,		2,	do_call,
 	"Issue a Secure Monitor Call",
 	"<fid> [arg1 ... arg6] [id]\n"
@@ -98,8 +99,8 @@ U_BOOT_CMD(
 	"  - id  Secure OS ID / Session ID, passed to W7 (defaults to zero)\n"
 );
 
-#ifdef CONFIG_ARM64
-U_BOOT_CMD(
+#if defined(CONFIG_ARM64) || defined(CONFIG_SANDBOX)
+U_BOOT_CMD_NOOPTS(
 	smc64,	19,		2,	do_smc64,
 	"Issue a Secure Monitor Call v1.2",
 	"<fid> [arg1 ... arg17]\n"
@@ -110,7 +111,7 @@ U_BOOT_CMD(
 #endif
 
 #ifdef CONFIG_CMD_HVC
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	hvc,	9,		2,	do_call,
 	"Issue a Hypervisor Call",
 	"<fid> [arg1...arg6] [id]\n"
