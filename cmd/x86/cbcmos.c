@@ -123,7 +123,7 @@ static int do_cbcmos_update(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = rtc_write16(dev, tab->cmos_checksum_location / 8, sum);
 	if (ret < 0) {
-		printf("Failed to read RTC device: %dE\n", ret);
+		printf("Failed to write RTC device: %dE\n", ret);
 		return CMD_RET_FAILURE;
 	}
 	printf("Checksum %04x written\n", sum);
