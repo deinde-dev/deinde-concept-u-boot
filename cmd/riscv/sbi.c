@@ -69,10 +69,8 @@ static int do_sbi(struct getopt_state *gs)
 	long mvendorid, marchid, mimpid;
 
 	ret = sbi_get_spec_version();
-	if (ret < 0) {
-		printf("No SBI 0.2+\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "No SBI 0.2+\n");
 	printf("SBI %ld.%ld", ret >> 24, ret & 0xffffff);
 	impl_id = sbi_get_impl_id();
 	if (impl_id >= 0) {
