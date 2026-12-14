@@ -10,7 +10,7 @@
 #define __IRQ_FUNC_H
 
 struct pt_regs;
-struct cmd_tbl;
+struct getopt_state;
 
 typedef void (interrupt_handler_t)(void *arg);
 
@@ -25,6 +25,6 @@ void enable_interrupts(void);
 int disable_interrupts(void);
 
 /* Implemented in $(CPU)/interrupts.c */
-int do_irqinfo(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[]);
+int do_irqinfo(struct getopt_state *gs);
 
 #endif

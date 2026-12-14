@@ -5,32 +5,32 @@
 
 #include <config.h>
 #include <command.h>
+#include <getopt.h>
 #include <irq_func.h>
 #include <linux/string.h>
 
-static int do_interrupts(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_interrupts(struct getopt_state *gs)
 {
-
-	if (argc != 2)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	/* on */
-	if (strncmp(argv[1], "on", 2) == 0)
+	if (!strcmp(gs->argv[1], "on"))
 		enable_interrupts();
-	else
+	else if (!strcmp(gs->argv[1], "off"))
 		disable_interrupts();
+	else
+		return CMD_RET_USAGE;
 
 	return 0;
 }
 
-U_BOOT_CMD(
-	interrupts, 5, 0, do_interrupts,
+U_BOOT_CMD_NOOPTS(
+	interrupts, 2, 0, do_interrupts,
 	"enable or disable interrupts",
 	"[on, off]"
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	irqinfo,    1,    1,     do_irqinfo,
 	"print information about IRQs",
 	""

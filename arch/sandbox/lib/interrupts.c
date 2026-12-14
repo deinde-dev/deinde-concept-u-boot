@@ -5,6 +5,7 @@
  * found in the LICENSE file.
  */
 
+#include <command.h>
 #include <efi_loader.h>
 #include <irq_func.h>
 #include <os.h>
@@ -14,6 +15,15 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+/**
+ * interrupts_on - whether interrupts are enabled
+ *
+ * Sandbox has no interrupts of its own, so this only records what the rest of
+ * U-Boot has asked for, allowing disable_interrupts() to report the previous
+ * state as it does on every other architecture.
+ */
+static bool interrupts_on;
+
 int interrupt_init(void)
 {
 	return 0;
@@ -21,12 +31,27 @@ int interrupt_init(void)
 
 void enable_interrupts(void)
 {
-	return;
+	interrupts_on = true;
 }
+
 int disable_interrupts(void)
 {
+	bool was_on = interrupts_on;
+
+	interrupts_on = false;
+
+	return was_on;
+}
+
+#if defined(CONFIG_CMD_IRQ)
+int do_irqinfo(struct getopt_state *gs)
+{
+	printf("Interrupts are %sabled\n", interrupts_on ? "en" : "dis");
+	printf("Sandbox has no interrupt handlers\n");
+
 	return 0;
 }
+#endif
 
 void os_signal_action(int sig, unsigned long pc)
 {

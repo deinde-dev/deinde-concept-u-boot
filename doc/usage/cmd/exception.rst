@@ -75,3 +75,5 @@ See also
 * :doc:`reset<reset>` for restarting the board without reporting a problem
 * :doc:`backtrace<backtrace>` for the call stack at a point of your own
   choosing, without causing a fault
+* :doc:`irqinfo<irqinfo>` for the interrupt handlers which are installed
+* :doc:`interrupts<interrupts>` for enabling and disabling interrupts
