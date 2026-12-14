@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <mapmem.h>
 #include <nand.h>
 
 /*
@@ -63,6 +64,7 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	u32 *start;
 	u32 *offset;
 	u32 *end;
+	u8 *buf;
 	ulong tmp;
 
 	if (argc < 2 || argc > 3)
@@ -128,25 +130,25 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	/* We need to include the header (read full pages) */
 	readsz = shdr.image_size + SEAMA_HDR_NO_META_SZ + shdr.meta_size;
-	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size,
-				 (u_char *)load_addr);
+	buf = map_sysmem(load_addr, readsz);
+	ret = nand_read_skip_bad(mtd, 0, &readsz, NULL, mtd->size, buf);
 	if (ret) {
 		printf("Read error reading SEAMA main image\n");
+		unmap_sysmem(buf);
 		return CMD_RET_FAILURE;
 	}
 
 	/* We use a temporary variable tmp to avoid to hairy casts */
-	tmp = load_addr;
-	start = (u32 *)tmp;
-	tmp += SEAMA_HDR_NO_META_SZ + shdr.meta_size;
-	offset = (u32 *)tmp;
-	tmp += shdr.image_size;
-	end = (u32 *)tmp;
+	tmp = SEAMA_HDR_NO_META_SZ + shdr.meta_size;
+	start = (u32 *)buf;
+	offset = (u32 *)(buf + tmp);
+	end = (u32 *)(buf + tmp + shdr.image_size);
 
 	printf("Decoding SEAMA image 0x%08lx..0x%08lx to 0x%08lx\n",
-	       (ulong)offset, (ulong)end, (ulong)start);
+	       load_addr + tmp, load_addr + tmp + shdr.image_size, load_addr);
 	for (; start < end; start++, offset++)
 		*start = be32_to_cpu(*offset);
+	unmap_sysmem(buf);
 
 	return CMD_RET_SUCCESS;
 }
