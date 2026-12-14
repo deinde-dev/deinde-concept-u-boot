@@ -44,7 +44,7 @@ RUN if [ "$TARGETPLATFORM" = "linux/amd64" ]; then HOSTARCH=x86_64; else HOSTARC
 	\
 	) | while read url; do \
 		# Read the URL and unpack it into /opt
-		wget -O - $url | tar -C /opt -xJ; \
+		wget -4 --tries=5 --timeout=60 -O - $url | tar -C /opt -xJ || exit 1; \
 	done
 
 # Manually install other toolchains
@@ -66,12 +66,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	bc \
 	binutils-dev \
 	bison \
+	btrfs-progs \
 	build-essential \
 	byacc \
 	cgpt \
 	clang-20 \
 	coreutils \
 	cpio \
+	cryptsetup \
 	curl \
 	device-tree-compiler \
 	dosfstools \
@@ -143,6 +145,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	socat \
 	softhsm2 \
 	sparse \
+	squashfs-tools \
 	srecord \
 	sudo \
 	swig \
@@ -154,12 +157,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	vboot-utils \
 	xilinx-bootgen \
 	xxd \
-	zip
+	zfsutils-linux \
+	zip \
+	zstd
 
 # Install edk2 packages from Noble (not available or incomplete in Jammy)
 RUN for pkg in ovmf-ia32 qemu-efi-riscv64; do \
 	wget -O /tmp/${pkg}.deb \
-		http://security.ubuntu.com/ubuntu/pool/universe/e/edk2/${pkg}_2024.02-2ubuntu0.7_all.deb && \
+		http://security.ubuntu.com/ubuntu/pool/universe/e/edk2/${pkg}_2024.02-2ubuntu0.10_all.deb && \
 	dpkg-deb -x /tmp/${pkg}.deb / && \
 	rm /tmp/${pkg}.deb; \
     done
@@ -394,7 +399,6 @@ RUN wget -O /tmp/pytest-requirements.txt https://git.u-boot-project.org/u-boot/u
 RUN wget -O /tmp/sphinx-requirements.txt https://git.u-boot-project.org/u-boot/u-boot/-/raw/master/doc/sphinx/requirements.txt
 RUN wget -O /tmp/binman-requirements.txt https://git.u-boot-project.org/u-boot/u-boot/-/raw/master/tools/binman/requirements.txt
 RUN wget -O /tmp/buildman-requirements.txt https://git.u-boot-project.org/u-boot/u-boot/-/raw/master/tools/buildman/requirements.txt
-RUN wget -O /tmp/dtoc-requirements.txt https://git.u-boot-project.org/u-boot/u-boot/-/raw/master/tools/dtoc/requirements.txt
 RUN wget -O /tmp/u_boot_pylib-requirements.txt https://git.u-boot-project.org/u-boot/u-boot/-/raw/master/tools/u_boot_pylib/requirements.txt
 RUN python3 -m venv /tmp/venv && \
 	. /tmp/venv/bin/activate && \
@@ -402,9 +406,8 @@ RUN python3 -m venv /tmp/venv && \
 		-r /tmp/sphinx-requirements.txt \
 		-r /tmp/binman-requirements.txt \
 		-r /tmp/buildman-requirements.txt \
-		-r /tmp/dtoc-requirements.txt \
 		-r /tmp/u_boot_pylib-requirements.txt \
-		setuptools pytest-azurepipelines && \
+		dtoc==0.9.0 setuptools pytest-azurepipelines && \
 	deactivate && \
 	rm -rf /tmp/venv /tmp/*-requirements.txt
 
