@@ -86,5 +86,5 @@ See also
 
 * :doc:`smc64<smc64>` for the SMCCC v1.2 form, which passes and returns
   more registers
-* *hvc* for the same call made to a hypervisor rather than to secure
-  firmware
+* :doc:`hvc<hvc>` for the same call made to a hypervisor rather than to
+  secure firmware

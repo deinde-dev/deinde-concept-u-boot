@@ -65,5 +65,5 @@ See also
 
 * :doc:`smc<smc>` for the earlier form of the call, which most services
   still use
-* *hvc* for the same call made to a hypervisor rather than to secure
-  firmware
+* :doc:`hvc<hvc>` for the same call made to a hypervisor rather than to
+  secure firmware
