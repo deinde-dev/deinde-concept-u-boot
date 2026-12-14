@@ -5,10 +5,10 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <asm/ppc.h>
 
-static int do_reginfo(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_reginfo(struct getopt_state *gs)
 {
 	print_reginfo();
 
@@ -17,7 +17,7 @@ static int do_reginfo(struct cmd_tbl *cmdtp, int flag, int argc,
 
  /**************************************************/
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	reginfo,	2,	1,	do_reginfo,
 	"print register information",
 	""

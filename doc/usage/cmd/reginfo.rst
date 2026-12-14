@@ -17,7 +17,8 @@ Description
 -----------
 
 The reginfo command shows the state of the registers which set up the memory
-map and the buses of a PowerPC SoC. It takes no arguments.
+map and the buses of a PowerPC SoC. It takes no arguments: an option is
+refused with the usage message and any other extra argument is ignored.
 
 Which registers are shown depends on the SoC, since each has its own set and
 each is read directly from the hardware:
@@ -86,7 +87,8 @@ CONFIG_PPC=y: the registers it shows belong to the PowerPC SoCs.
 Return value
 ------------
 
-The return value $? is always 0 (true).
+The return value $? is 0 (true), unless an option is given, in which case the
+command shows its usage message and $? is 1 (false).
 
 See also
 --------

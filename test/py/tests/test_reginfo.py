@@ -83,6 +83,16 @@ def get_tlb_entries(ubman):
 
 
 @pytest.mark.buildconfigspec('cmd_reginfo')
+def test_reginfo_option(ubman):
+    """Check that reginfo refuses an option"""
+    lines = get_lines(ubman, 'reginfo -x')
+    assert lines[0] == 'reginfo - print register information'
+    assert lines[1] == 'Usage:'
+    assert lines[2].strip() == 'reginfo'
+    assert ubman.run_command('echo $?') == '1'
+
+
+@pytest.mark.buildconfigspec('cmd_reginfo')
 @pytest.mark.buildconfigspec('mpc85xx')
 def test_reginfo_tlb(ubman):
     """Check the TLB entries which reginfo shows"""
