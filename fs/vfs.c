@@ -952,6 +952,12 @@ int vfs_stat(const char *path, struct fs_dirent *dent)
 	if (ret)
 		return log_msg_ret("vsd", ret);
 
+	ret = dir_stat(dir, leaf, dent);
+	if (ret != -ENOSYS) {
+		free(leaf);
+		return ret;
+	}
+
 	/* Scan the directory for the matching entry */
 	ret = dir_open(dir, &strm);
 	if (ret) {
