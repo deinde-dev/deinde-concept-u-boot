@@ -10,6 +10,7 @@
 
 .mailmap                                              0f16552b424e  Jens Wiklander's entries come from a44f46af0aa (picked as 5b56cd64d48), which upstream has after ec6bbbc2de2c; this goes away when the comparison point moves past it
 Kconfig                                               c0887917b21f  SKIP_EARLY_DM is the same option, only moved by the Kconfig restyle (d29900ff93e)
+MAINTAINERS                                           b450e904c96e  The qcom entry lists drivers/soc/qcom/smem.c, as fixed in the pick of 9c9a2adf2db (70fdc6d4d1c)
 Makefile                                              2f51fd794348  'make clean' also cleans the downstream ulib and Rust examples
 README                                                3be307617f72  test/dm/fs.c asserts README's first 32 bytes; upstream's leading space before the SPDX tag breaks dm_test_fs_file and dm_test_vfs_symlink
 arch/arm/cpu/u-boot-spl.lds                           df101e958d56  555f90527cb keeps empty __rel_dyn_start/__rel_dyn_end markers, since armv7 start.S references them for CONFIG_POSITION_INDEPENDENT platforms such as qemu_arm_spl
@@ -121,6 +122,7 @@ drivers/virtio/virtio_9p.c                            18f926ca3c11  Remove handl
 env/Kconfig                                           dc9b9c27899b  Sandbox keeps its FAT environment on device 0x10 (mmc16), the RAUC test image here, as resolved in the pick of acf2c9b7952 (fb8220834f3)
 include/soc/qcom/rpmh.h                               f50472861ef0  The !RPMH rpmh_write() stub takes 'struct device' upstream, a Linux type U-Boot lacks; this tree uses 'struct udevice' as the real prototype does
 lib/efi_loader/efi_net.c                              d85f43e2b5ee  The EFI network state, including the DHCP cache, lives in struct efi_net within efis here
+lib/efi_loader/efi_timestamp.c                        ce7f1abb157d  The root handle is efis->bs.root here, as resolved in the pick of c8d38782929 (ac51bfb933e)
 lib/efi_selftest/efi_selftest_debug_support.c         8334e130e8ab  The copy of b9bb2627bbb (1b00441689a) fixes an off-by-one: end is exclusive, so the scan stops at pos < end, not upstream's pos <= end
 lib/fdtdec.c                                          96c60ac6f7cb  get_prop_check_min_len() stays inline here: making it a normal function as upstream does adds 40 bytes, which takes lschlv2's u-boot.kwb over its 0x60000 limit
 net/lwip/dhcp.c                                       2d39d3e646e3  Commands here take a struct getopt_state (U_BOOT_CMD_NOOPTS() for those with no options) and bootm_maybe_autostart() takes no arguments, so picked command code is adapted to that interface
@@ -221,6 +223,7 @@ test/py/tests/test_efi_secboot/test_authvar.py        eb7e25151844  'printenv -e
 test/py/tests/test_fit.py                             cbe7edcf4c8c  BASE_ITS takes its fdt line from %(fdt_config)s here, so the overlay test sets it that way (82d5ab37f8e6)
 test/py/tests/test_fit_auto_signed.py                 10f1485f846f  mkimage -f auto lists only TFA BL31 and TEE images in 'loadables' here, and drops the property when there are none (15d58d7387e, dd38a04f3b3)
 test/py/tests/test_fit_auto_signed.py                 89019117558c  mkimage -f auto lists only TFA BL31 and TEE images in 'loadables' here, and drops the property when there are none (15d58d7387e, dd38a04f3b3)
+test/py/tests/test_fs/conftest.py                     9dbb2691dbaa  The test_fs fixtures still use the fs_helper functions: upstream's FsHelper conversion (bbc04206b5c) does not apply, since this tree's fs_helper.py and fixtures have diverged (32c67c43fbe)
 test/py/tests/test_ut.py                              23f1d66688b0  The fixture restarts U-Boot only when it creates the images (e42e1e2b319d), and lists the downstream bootflow_scan_extlinux test rather than upstream's skipped BLS one (8270408f4df1, 3b8f68227da)
 test/py/tests/test_ut.py                              8757e5e159b1  The fixture uses the image helpers in test/py/img and restarts U-Boot only when it creates the images (e42e1e2b319d)
 test/py/tests/test_vboot.py                           6eb899f89284  The FIT loads at address 0, so the largest in-bounds hash region ends at the end of sandbox RAM, avoiding a SIGSEGV (374d4dd5e654)
