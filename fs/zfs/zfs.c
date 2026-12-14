@@ -1402,13 +1402,16 @@ dnode_get_fullpath(const char *fullpath, dnode_end_t *mdn,
 		memcpy(fsname, fullpath, ptr_at - fullpath);
 		fsname[ptr_at - fullpath] = 0;
 		if (ptr_at[1] && ptr_at[1] != '/') {
-			snapname = malloc(ptr_slash - ptr_at);
+			int len = ptr_slash ? ptr_slash - ptr_at - 1
+				: strlen(ptr_at + 1);
+
+			snapname = malloc(len + 1);
 			if (!snapname) {
 				free(fsname);
 				return ZFS_ERR_OUT_OF_MEMORY;
 			}
-			memcpy(snapname, ptr_at + 1, ptr_slash - ptr_at - 1);
-			snapname[ptr_slash - ptr_at - 1] = 0;
+			memcpy(snapname, ptr_at + 1, len);
+			snapname[len] = 0;
 		} else {
 			snapname = 0;
 		}
