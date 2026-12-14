@@ -58,6 +58,16 @@ static int check_usage(struct unit_test_state *uts)
 	return 0;
 }
 
+/* Check that an option is refused, since the command has none */
+static int cmd_test_cpuid_opt(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("cpuid -1", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_cpuid_opt, UTF_CONSOLE);
+
 /* Check that a missing operation shows the usage message */
 static int cmd_test_cpuid_usage(struct unit_test_state *uts)
 {
