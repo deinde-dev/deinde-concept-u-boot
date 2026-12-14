@@ -711,6 +711,9 @@ mzap_iterate(mzap_phys_t *zapobj, zfs_endian_t endian, int objsize,
 
 	chunks = objsize / MZAP_ENT_LEN - 1;
 	for (i = 0; i < chunks; i++) {
+		/* an unused chunk has an empty name */
+		if (!mzap_ent[i].mze_name[0])
+			continue;
 		if (hook(mzap_ent[i].mze_name,
 				 zfs_to_cpu64(mzap_ent[i].mze_value, endian),
 				 data))
