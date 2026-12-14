@@ -133,8 +133,7 @@ static int do_cbcmos_update(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_LONGHELP(cbcmos,
 	"check     - check CMOS RAM\n"
-	"cbcmos update    - Update CMOS-RAM checksum";
-);
+	"cbcmos update    - Update CMOS-RAM checksum");
 
 U_BOOT_CMD_WITH_SUBCMDS(cbcmos, "coreboot CMOS RAM", cbcmos_help_text,
 	U_BOOT_SUBCMD_MKENT(check, 2, 1, do_cbcmos_check),
