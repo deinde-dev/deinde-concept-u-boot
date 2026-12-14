@@ -52,10 +52,9 @@ bytes
 Example
 -------
 
-This example is derived from the code rather than captured, since sandbox
-has no way to make a ZFS pool. It shows a BeagleBone Black whose SD card
-holds a pool in partition 1, where the root dataset has a boot directory
-holding a 4MB kernel::
+This example is derived from the code rather than captured from a running
+board. It shows a BeagleBone Black whose SD card holds a pool in partition
+1, where the root dataset has a boot directory holding a 4MB kernel::
 
     => zfsload mmc 0:1 0x82000000 /@/boot/zImage
     Loading file "/@/boot/zImage" from mmc device 0:1
