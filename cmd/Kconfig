@@ -554,6 +554,7 @@ config CMD_BOOTI
 config CMD_SEAMA
 	bool "Support read SEAMA NAND images"
 	depends on (TARGET_BCMNS || TARGET_BCMNS3 || SANDBOX) && MTD_RAW_NAND
+	select GETOPT
 	help
 	  Support reading NAND Seattle Image (SEAMA) images.
 

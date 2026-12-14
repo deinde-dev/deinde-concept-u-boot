@@ -275,6 +275,26 @@ static int cmd_test_seama_usage(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_seama_usage, UTF_CONSOLE);
 
+/* Test that an option is refused, since the command has none */
+static int cmd_test_seama_opt(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("seama -x", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_seama_opt, UTF_CONSOLE);
+
+/* Test that a fourth argument is refused */
+static int cmd_test_seama_extra(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("seama 1000 0 0", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_seama_extra, UTF_CONSOLE);
+
 /* Test that a load address of zero is refused */
 static int cmd_test_seama_addr(struct unit_test_state *uts)
 {

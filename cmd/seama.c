@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <nand.h>
 
@@ -52,8 +53,7 @@ static int env_set_val(const char *varname, ulong val)
 	return ret;
 }
 
-static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
-			       char *const argv[])
+static int do_seama_load_image(struct getopt_state *gs)
 {
 	struct mtd_info *mtd;
 	uintptr_t load_addr;
@@ -67,17 +67,17 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	u8 *buf;
 	ulong tmp;
 
-	if (argc < 2 || argc > 3)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	load_addr = hextoul(argv[1], NULL);
+	load_addr = hextoul(gs->argv[1], NULL);
 	if (!load_addr) {
 		printf("Invalid load address\n");
 		return CMD_RET_USAGE;
 	}
 
 	/* Can be omitted for the first image */
-	image_index = argc > 2 ? hextoul(argv[2], NULL) : 0;
+	image_index = gs->argc > 2 ? hextoul(gs->argv[2], NULL) : 0;
 
 	/* We only support one NAND, the first one */
 	nand_curr_device = 0;
@@ -155,8 +155,7 @@ static int do_seama_load_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD
-	(seama, 3, 1, do_seama_load_image,
-	 "Load the SEAMA image and sets envs",
-	 "<addr> [imageindex]"
+U_BOOT_CMD_NOOPTS(seama, 3, 1, do_seama_load_image,
+		  "Load the SEAMA image and sets envs",
+		  "<addr> [imageindex]"
 );
