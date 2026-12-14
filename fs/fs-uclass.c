@@ -357,10 +357,13 @@ static int fs_bootdev_hunt(struct bootdev_hunter *info, bool show)
 	struct udevice *dev;
 	int ret;
 
-	/* mount all filesystems, which will create bootdevs for each */
+	/*
+	 * mount all filesystems, which will create bootdevs for each; those
+	 * already mounted, such as the VFS root, have their bootdev already
+	 */
 	uclass_foreach_dev_probe(UCLASS_FS, dev) {
 		ret = fs_mount(dev);
-		if (ret)
+		if (ret && ret != -EISCONN)
 			log_warning("Failed to mount filesystem '%s'\n",
 				    dev->name);
 	}
