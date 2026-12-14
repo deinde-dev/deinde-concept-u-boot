@@ -25,8 +25,8 @@ the calls it needs from C.
 The arguments follow the Arm SMC Calling Convention (SMCCC). The function ID
 says which service is wanted and the rest are that service's own arguments,
 so their meaning depends on the ID. Only the first four result registers are
-shown, which is all a call before SMCCC v1.2 returns; see *smc64* for the
-wider form.
+shown, which is all a call before SMCCC v1.2 returns; see
+:doc:`smc64<smc64>` for the wider form.
 
 fid
     function ID, in hex. Bit 31 selects a fast call, bit 30 a 64-bit calling
@@ -84,6 +84,7 @@ case the command shows its usage message.
 See also
 --------
 
-* *smc64* for the SMCCC v1.2 form, which passes and returns more registers
+* :doc:`smc64<smc64>` for the SMCCC v1.2 form, which passes and returns
+  more registers
 * *hvc* for the same call made to a hypervisor rather than to secure
   firmware
