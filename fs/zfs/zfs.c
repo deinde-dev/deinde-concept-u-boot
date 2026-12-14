@@ -1822,7 +1822,7 @@ check_pool_label(struct zfs_data *data)
 
 	free(nvlist);
 
-	printf("ZFS Pool GUID: %llu (%016llx) Label: GUID: %llu (%016llx), txg: %llu, SPA v%llu, ashift: %llu\n",
+	debug("ZFS Pool GUID: %llu (%016llx) Label: GUID: %llu (%016llx), txg: %llu, SPA v%llu, ashift: %llu\n",
 		   (unsigned long long) data->pool_guid,
 		   (unsigned long long) data->pool_guid,
 		   (unsigned long long) diskguid,
