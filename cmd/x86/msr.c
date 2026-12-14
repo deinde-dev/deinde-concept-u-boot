@@ -7,37 +7,36 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <vsprintf.h>
 #include <asm/msr.h>
 
-static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_read(struct getopt_state *gs)
 {
 	struct msr_t msr;
 	ulong op;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	op = hextoul(argv[1], NULL);
+	op = hextoul(gs->argv[1], NULL);
 	msr = msr_read(op);
 	printf("%08x %08x\n", msr.hi, msr.lo);
 
 	return 0;
 }
 
-static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_write(struct getopt_state *gs)
 {
 	struct msr_t msr;
 	ulong op;
 
-	if (argc < 4)
+	if (gs->argc < 4)
 		return CMD_RET_USAGE;
 
-	op = hextoul(argv[1], NULL);
-	msr.hi = hextoul(argv[2], NULL);
-	msr.lo = hextoul(argv[3], NULL);
+	op = hextoul(gs->argv[1], NULL);
+	msr.hi = hextoul(gs->argv[2], NULL);
+	msr.lo = hextoul(gs->argv[3], NULL);
 	msr_write(op, msr);
 
 	return 0;
@@ -48,5 +47,6 @@ U_BOOT_LONGHELP(msr,
 	"write <op> <hi> <lo>  - write an MSR");
 
 U_BOOT_CMD_WITH_SUBCMDS(msr, "Machine Status Registers", msr_help_text,
-	U_BOOT_CMD_MKENT(read, CONFIG_SYS_MAXARGS, 1, do_read, "", ""),
-	U_BOOT_CMD_MKENT(write, CONFIG_SYS_MAXARGS, 1, do_write, "", ""));
+	U_BOOT_CMD_MKENT_NOOPTS(read, CONFIG_SYS_MAXARGS, 1, do_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write, CONFIG_SYS_MAXARGS, 1, do_write, "",
+				""));
