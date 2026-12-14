@@ -711,6 +711,9 @@ mzap_iterate(mzap_phys_t *zapobj, zfs_endian_t endian, int objsize,
 
 	chunks = objsize / MZAP_ENT_LEN - 1;
 	for (i = 0; i < chunks; i++) {
+		/* an unused chunk has an empty name */
+		if (!mzap_ent[i].mze_name[0])
+			continue;
 		if (hook(mzap_ent[i].mze_name,
 				 zfs_to_cpu64(mzap_ent[i].mze_value, endian),
 				 data))
@@ -1399,13 +1402,16 @@ dnode_get_fullpath(const char *fullpath, dnode_end_t *mdn,
 		memcpy(fsname, fullpath, ptr_at - fullpath);
 		fsname[ptr_at - fullpath] = 0;
 		if (ptr_at[1] && ptr_at[1] != '/') {
-			snapname = malloc(ptr_slash - ptr_at);
+			int len = ptr_slash ? ptr_slash - ptr_at - 1
+				: strlen(ptr_at + 1);
+
+			snapname = malloc(len + 1);
 			if (!snapname) {
 				free(fsname);
 				return ZFS_ERR_OUT_OF_MEMORY;
 			}
-			memcpy(snapname, ptr_at + 1, ptr_slash - ptr_at - 1);
-			snapname[ptr_slash - ptr_at - 1] = 0;
+			memcpy(snapname, ptr_at + 1, len);
+			snapname[len] = 0;
 		} else {
 			snapname = 0;
 		}
@@ -1819,7 +1825,7 @@ check_pool_label(struct zfs_data *data)
 
 	free(nvlist);
 
-	printf("ZFS Pool GUID: %llu (%016llx) Label: GUID: %llu (%016llx), txg: %llu, SPA v%llu, ashift: %llu\n",
+	debug("ZFS Pool GUID: %llu (%016llx) Label: GUID: %llu (%016llx), txg: %llu, SPA v%llu, ashift: %llu\n",
 		   (unsigned long long) data->pool_guid,
 		   (unsigned long long) data->pool_guid,
 		   (unsigned long long) diskguid,
@@ -2230,7 +2236,7 @@ static int iterate_zap(const char *name, uint64_t val, struct zfs_data *data)
 
 	memset(&info, 0, sizeof(info));
 
-	dnode_get(&(data->mdn), val, 0, &dn, data);
+	dnode_get(&(data->mdn), ZFS_DIRENT_OBJ(val), 0, &dn, data);
 	info.mtimeset = 1;
 	info.mtime = zfs_to_cpu64(((znode_phys_t *) DN_BONUS(&dn.dn))->zp_mtime[0], dn.endian);
 	info.dir = (dn.dn.dn_type == DMU_OT_DIRECTORY_CONTENTS);
@@ -2246,6 +2252,11 @@ static int iterate_zap_fs(const char *name, uint64_t val, struct zfs_data *data)
 	struct zfs_dirhook_info info;
 	dnode_end_t mdn;
 	int err;
+
+	/* the pool's own datasets hold no files, so leave them out */
+	if (name[0] == '$')
+		return 0;
+
 	err = dnode_get(&(data->mos), val, 0, &mdn, data);
 	if (err)
 		return 0;

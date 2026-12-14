@@ -30,13 +30,15 @@ first '@' into the dataset to look in and the directory to list inside it:
 * a name directly after the '@' selects a snapshot of that dataset rather
   than its live contents
 * the rest is the directory to list, which defaults to the root of the
-  dataset
+  dataset, so ``/@install`` lists the root of that snapshot
 
 A path with no '@' in it names a dataset alone, and the command then lists
 what lies below that dataset rather than any files: ``@``, standing for the
 dataset's own contents, followed by each child dataset and each snapshot,
 with a snapshot's name prefixed by '@'. Every one of those is shown as a
-directory. The default path is ``/``, which has no '@', so a bare
+directory. The pool keeps datasets of its own, named ``$MOS``, ``$FREE``
+and ``$ORIGIN``, which hold no files and are left out of the listing. The
+default path is ``/``, which has no '@', so a bare
 ``zfsls <interface> <dev>`` gives this view of the pool and a path such as
 ``/@/`` is needed to list the files in the root dataset.
 
@@ -44,8 +46,8 @@ Each entry is shown on a line of its own, with ``<DIR>`` in front of a
 directory and whitespace in front of anything else. Neither a size nor a
 total is shown. Entries come out in the order the pool holds them.
 
-The command reads the four vdev labels of the device or partition in turn
-and uses the first one which checks out, so a pool whose first labels are
+The command reads all four vdev labels of the device or partition and uses
+the newest uberblock any of them holds, so a pool whose first labels are
 damaged is still read. It understands pool versions up to 28 and the
 feature-flags version 5000, the fletcher2, fletcher4 and SHA256 checksums,
 and the lzjb and gzip compression algorithms.
@@ -65,10 +67,10 @@ directory
 Example
 -------
 
-This example is derived from the code rather than captured, since sandbox
-has no way to make a ZFS pool. It shows a BeagleBone Black whose SD card
-holds a pool in partition 1, where the root dataset has a boot directory
-holding a kernel and a device tree::
+These examples are derived from the code rather than captured from a
+running board. They show a BeagleBone Black whose SD card holds a pool in
+partition 1, where the root dataset has a boot directory holding a kernel
+and a device tree::
 
     => zfsls mmc 0:1 /@/boot
                       zImage
@@ -85,6 +87,14 @@ The listing can be taken from a snapshot called install instead::
     => zfsls mmc 0:1 /@install/boot
                       zImage
                       am335x-boneblack.dtb
+
+With no path at all the pool is listed rather than any files, here with a
+child dataset called ROOT beside the snapshot::
+
+    => zfsls mmc 0:1
+    <DIR>  @
+    <DIR>  ROOT
+    <DIR>  @install
 
 A device which holds no pool is reported once the four labels have been
 tried. This part is from sandbox, with a blkmap device of zeroed memory::
