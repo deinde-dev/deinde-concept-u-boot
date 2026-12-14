@@ -1314,36 +1314,29 @@ int vfs_read_file(const char *path, void *buf, loff_t pos, long size,
 	return 0;
 }
 
-int fs_mount_nodev(const char *type, const char *mountpoint)
+/**
+ * mount_nodev() - Create and mount a filesystem which needs no device
+ *
+ * @vfs: VFS root
+ * @drv: Driver for the filesystem (UCLASS_FS)
+ * @name: Name for the filesystem device, which is copied
+ * @mountpoint: Absolute path to mount it on
+ * Return: 0 if OK, -EBUSY if something is mounted there already, other -ve on
+ *	error
+ */
+static int mount_nodev(struct udevice *vfs, struct driver *drv,
+		       const char *name, const char *mountpoint)
 {
-	char resolved[FILE_MAX_PATH_LEN], dev_name[30];
-	struct udevice *vfs, *mnt, *dir, *dev;
-	static int nodev_count;
+	struct udevice *mnt, *dir, *dev;
 	const char *subpath;
-	struct driver *drv;
 	char *str;
 	int ret;
 
-	vfs = vfs_root();
-	if (!vfs)
-		return log_msg_ret("fni", -ENXIO);
-
-	drv = lists_driver_lookup_name(type);
-	if (!drv)
-		return log_msg_ret("fnd", -ENOENT);
-	if (drv->id != UCLASS_FS)
-		return log_msg_ret("fnu", -EINVAL);
-
-	mountpoint = vfs_path_resolve(vfs_getcwd(), mountpoint, resolved,
-				      sizeof(resolved));
-	if (!mountpoint)
-		return log_msg_ret("fnp", -ENAMETOOLONG);
 	ret = vfs_find_mount(vfs, mountpoint, &mnt, &subpath);
 	if (!ret && mnt && !*subpath)
 		return log_msg_ret("fne", -EBUSY);
 
-	snprintf(dev_name, sizeof(dev_name), "%s.%d", type, nodev_count);
-	str = strdup(dev_name);
+	str = strdup(name);
 	if (!str)
 		return -ENOMEM;
 	ret = device_bind_with_driver_data(dm_root(), drv, str, 0,
@@ -1371,6 +1364,37 @@ int fs_mount_nodev(const char *type, const char *mountpoint)
 
 		mnt_priv->owned = true;
 	}
+
+	return 0;
+}
+
+int fs_mount_nodev(const char *type, const char *mountpoint)
+{
+	char resolved[FILE_MAX_PATH_LEN], dev_name[30];
+	static int nodev_count;
+	struct udevice *vfs;
+	struct driver *drv;
+	int ret;
+
+	vfs = vfs_root();
+	if (!vfs)
+		return log_msg_ret("fni", -ENXIO);
+
+	drv = lists_driver_lookup_name(type);
+	if (!drv)
+		return log_msg_ret("fnd", -ENOENT);
+	if (drv->id != UCLASS_FS)
+		return log_msg_ret("fnu", -EINVAL);
+
+	mountpoint = vfs_path_resolve(vfs_getcwd(), mountpoint, resolved,
+				      sizeof(resolved));
+	if (!mountpoint)
+		return log_msg_ret("fnp", -ENAMETOOLONG);
+
+	snprintf(dev_name, sizeof(dev_name), "%s.%d", type, nodev_count);
+	ret = mount_nodev(vfs, drv, dev_name, mountpoint);
+	if (ret)
+		return ret;
 	nodev_count++;
 
 	return 0;
