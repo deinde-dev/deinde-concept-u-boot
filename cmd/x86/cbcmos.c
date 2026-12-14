@@ -9,6 +9,7 @@
 
 #include <command.h>
 #include <dm.h>
+#include <errno.h>
 #include <rtc.h>
 #include <asm/cb_sysinfo.h>
 #include <asm/global_data.h>
@@ -47,10 +48,11 @@ static int calc_sum(struct udevice *dev, uint start_bit, uint bit_count)
 /**
  * prep_cbcmos() - Prepare for a CMOS-RAM command
  *
- * @tab: coreboot table
- * @devnum: RTC device name to use, or NULL for the first one
- * @dep: Returns RTC device on success
- * Return: calculated checksum for CMOS RAM or -ve on error
+ * @tab: coreboot table, or NULL if there is none
+ * @devname: RTC device name to use, or NULL for the first one
+ * @devp: Returns RTC device on success
+ * Return: calculated checksum for CMOS RAM, -ENOENT if there is no coreboot
+ *	table, or another -ve error code
  */
 static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 		       struct udevice **devp)
@@ -59,7 +61,7 @@ static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 	int ret;
 
 	if (!tab)
-		return CMD_RET_FAILURE;
+		return -ENOENT;
 	if (devname)
 		ret = uclass_get_device_by_name(UCLASS_RTC, devname, &dev);
 	else
