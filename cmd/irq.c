@@ -15,17 +15,18 @@ static int do_interrupts(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc != 2)
 		return CMD_RET_USAGE;
 
-	/* on */
-	if (strncmp(argv[1], "on", 2) == 0)
+	if (!strcmp(argv[1], "on"))
 		enable_interrupts();
-	else
+	else if (!strcmp(argv[1], "off"))
 		disable_interrupts();
+	else
+		return CMD_RET_USAGE;
 
 	return 0;
 }
 
 U_BOOT_CMD(
-	interrupts, 5, 0, do_interrupts,
+	interrupts, 2, 0, do_interrupts,
 	"enable or disable interrupts",
 	"[on, off]"
 );
