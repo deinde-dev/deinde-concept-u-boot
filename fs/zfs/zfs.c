@@ -2233,7 +2233,7 @@ static int iterate_zap(const char *name, uint64_t val, struct zfs_data *data)
 
 	memset(&info, 0, sizeof(info));
 
-	dnode_get(&(data->mdn), val, 0, &dn, data);
+	dnode_get(&(data->mdn), ZFS_DIRENT_OBJ(val), 0, &dn, data);
 	info.mtimeset = 1;
 	info.mtime = zfs_to_cpu64(((znode_phys_t *) DN_BONUS(&dn.dn))->zp_mtime[0], dn.endian);
 	info.dir = (dn.dn.dn_type == DMU_OT_DIRECTORY_CONTENTS);
