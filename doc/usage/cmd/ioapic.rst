@@ -51,3 +51,9 @@ On QEMU, where U-Boot leaves every pin masked::
       1  00      00    fixed         high      edge     masked
     ...
      23  00      00    fixed         high      edge     masked
+
+See also
+--------
+
+* :doc:`irqinfo<irqinfo>` for the handlers installed for the interrupts which
+  these pins deliver
