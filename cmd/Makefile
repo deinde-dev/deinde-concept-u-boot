@@ -96,6 +96,7 @@ obj-$(CONFIG_CMD_FPGAD) += fpgad.o
 obj-$(CONFIG_CMD_FS_LEGACY) += fs_legacy.o
 obj-$(CONFIG_CMD_VFS) += vfs.o fs.o
 obj-$(CONFIG_CMD_VFS_EXTRA) += fs_extra.o
+obj-$(CONFIG_CMD_AUTOMOUNT) += automount.o
 obj-$(CONFIG_CMD_FUSE) += fuse.o
 obj-$(CONFIG_CMD_FWU_METADATA) += fwu_mdata.o
 obj-$(CONFIG_CMD_GETTIME) += gettime.o

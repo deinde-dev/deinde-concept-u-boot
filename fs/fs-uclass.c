@@ -112,10 +112,12 @@ int fs_mount(struct udevice *dev)
 
 	/*
 	 * A filesystem on a block device is found through the bootdev of the
-	 * block device, and the VFS root holds only the directories which
-	 * other filesystems are mounted on
+	 * block device, the VFS root holds only the directories which other
+	 * filesystems are mounted on and a pseudo filesystem has nothing to
+	 * boot
 	 */
-	if (plat->desc || (IS_ENABLED(CONFIG_VFS) && dev == vfs_root()))
+	if (plat->desc || plat->pseudo ||
+	    (IS_ENABLED(CONFIG_VFS) && dev == vfs_root()))
 		return 0;
 
 	ret = bootdev_setup_for_dev(dev, "fs_bootdev");

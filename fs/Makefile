@@ -10,6 +10,7 @@ obj-$(CONFIG_FS) += fs-uclass.o
 obj-$(CONFIG_DIR) += dir-uclass.o
 obj-$(CONFIG_FILE) += file-uclass.o
 obj-$(CONFIG_VFS) += fs_mount.o mount-uclass.o vfs.o
+obj-$(CONFIG_FS_DEVFS) += devfs.o
 
 ifdef CONFIG_XPL_BUILD
 obj-$(CONFIG_SPL_FS_FAT) += fat/

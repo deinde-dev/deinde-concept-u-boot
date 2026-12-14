@@ -10,6 +10,7 @@
 #include <dm.h>
 #include <dir.h>
 #include <fs.h>
+#include <fs_common.h>
 #include <malloc.h>
 #include <dm/device-internal.h>
 
@@ -118,6 +119,17 @@ int dir_open_file(struct udevice *dev, const char *leaf,
 		return log_msg_ret("dof", -ENOSYS);
 
 	return ops->open_file(dev, leaf, oflags, filp);
+}
+
+int dir_stat(struct udevice *dev, const char *leaf, struct fs_dirent *dent)
+{
+	struct dir_ops *ops = dir_get_ops(dev);
+
+	if (!ops->stat)
+		return -ENOSYS;
+	memset(dent, '\0', sizeof(struct fs_dirent));
+
+	return ops->stat(dev, leaf, dent);
 }
 
 UCLASS_DRIVER(dir) = {

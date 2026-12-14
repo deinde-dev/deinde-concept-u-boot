@@ -23,6 +23,9 @@
 
 #define READ_SIZE	0x20
 
+/* Line shown by the mount command for devfs, which vfs_init() mounts */
+#define DEV_MOUNT	"/dev                 devfs"
+
 /* Header which the df command prints above its listing */
 #define DF_HEADER	\
 	"Filesystem        Blksz      Total       Used       Free  Size"
@@ -355,9 +358,10 @@ static int dm_test_vfs_complete(struct unit_test_state *uts)
 	ut_assertok(vfs_resolve(vfs, "/host", &dir));
 	ut_assertok(vfs_mount(vfs, dir, fsdev));
 
-	/* Complete from root - should find "host" mount point */
-	ut_assert(vfs_complete(buf, "/", 16, cmdv) >= 1);
-	ut_asserteq_str("/host/", cmdv[0]);
+	/* Complete from root - should find /dev and the "host" mount point */
+	ut_asserteq(2, vfs_complete(buf, "/", 16, cmdv));
+	ut_asserteq_str("/dev/", cmdv[0]);
+	ut_asserteq_str("/host/", cmdv[1]);
 
 	/* Partial mount name */
 	ut_assert(vfs_complete(buf, "/h", 16, cmdv) >= 1);
@@ -401,8 +405,10 @@ static int dm_test_vfs_init(struct unit_test_state *uts)
 	ut_assertok(fs_lookup_dir(vfs, "", &dir));
 	ut_assertnonnull(dir);
 
-	/* open should succeed, read should return -ENOENT (root is empty) */
+	/* the root holds only the directory which devfs is mounted on */
 	ut_assertok(dir_open(dir, &strm));
+	ut_assertok(dir_read(dir, strm, &dent));
+	ut_asserteq_str("dev", dent.name);
 	ut_asserteq(-ENOENT, dir_read(dir, strm, &dent));
 	ut_assertok(dir_close(dir, strm));
 
@@ -432,9 +438,11 @@ static int dm_test_vfs_dir(struct unit_test_state *uts)
 	vfs = vfs_root();
 	ut_assertnonnull(vfs);
 
-	/* Root dir should be empty before any mounts */
+	/* Root dir should hold only /dev before any other mounts */
 	ut_assertok(fs_lookup_dir(vfs, "", &root_dir));
 	ut_assertok(dir_open(root_dir, &strm));
+	ut_assertok(dir_read(root_dir, strm, &dent));
+	ut_asserteq_str("dev", dent.name);
 	ut_asserteq(-ENOENT, dir_read(root_dir, strm, &dent));
 	ut_assertok(dir_close(root_dir, strm));
 
@@ -443,9 +451,11 @@ static int dm_test_vfs_dir(struct unit_test_state *uts)
 	ut_assertok(vfs_resolve(vfs, "/host", &dir));
 	ut_assertok(vfs_mount(vfs, dir, fsdev));
 
-	/* Root dir should now list "host" */
+	/* Root dir should now list "host" too */
 	ut_assertok(fs_lookup_dir(vfs, "", &root_dir));
 	ut_assertok(dir_open(root_dir, &strm));
+	ut_assertok(dir_read(root_dir, strm, &dent));
+	ut_asserteq_str("dev", dent.name);
 	ut_assertok(dir_read(root_dir, strm, &dent));
 	ut_asserteq_str("host", dent.name);
 	ut_asserteq(FS_DT_DIR, dent.type);
@@ -482,9 +492,10 @@ static int dm_test_vfs_mount(struct unit_test_state *uts)
 	ut_assertok(vfs_mount(vfs, dir, fsdev));
 	ut_assertok(vfs_umount_path(vfs, "/other"));
 
-	/* vfs_print_mounts() should show the /host mount */
+	/* vfs_print_mounts() should show the /host mount after /dev */
 	console_record_reset_enable();
 	vfs_print_mounts();
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_nextlinen("/host");
 	ut_assert_console_end();
 
@@ -559,17 +570,21 @@ static int dm_test_vfs_root_lookup(struct unit_test_state *uts)
 	/* and it is not a link */
 	ut_asserteq(-EINVAL, vfs_readlink("/", buf, sizeof(buf)));
 
-	/* The root must still be empty */
+	/* The root must still hold only /dev */
 	ut_assertok(vfs_opendir("/", &vdir));
+	ut_assertok(vfs_readdir(&vdir, &dent));
+	ut_asserteq_str("dev", dent.name);
 	ut_asserteq(-ENOENT, vfs_readdir(&vdir, &dent));
 	ut_assertok(vfs_closedir(&vdir));
 
-	/* Mounting creates the mount point, which is then the only entry */
+	/* Mounting creates the mount point, which is then the only new entry */
 	ut_assertok(uclass_get_device_by_name(UCLASS_FS, "hostfs", &fsdev));
 	ut_assertok(vfs_resolve(vfs, "/host", &dir));
 	ut_assertok(vfs_mount(vfs, dir, fsdev));
 
 	ut_assertok(vfs_opendir("/", &vdir));
+	ut_assertok(vfs_readdir(&vdir, &dent));
+	ut_asserteq_str("dev", dent.name);
 	ut_assertok(vfs_readdir(&vdir, &dent));
 	ut_asserteq_str("host", dent.name);
 	ut_asserteq(FS_DT_DIR, dent.type);
@@ -599,7 +614,7 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("tmp/    top");
+	ut_assert_nextline("dev/    tmp/    top");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("cat /tmp/sub/file", 0));
@@ -649,6 +664,7 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 	ut_assertok(run_command("rm -r /tmp /mnt", 0));
 	ut_assertok(run_command("rm /link", 0));
 	ut_assertok(run_command("ls /", 0));
+	ut_assert_nextline("dev/");
 	ut_assert_console_end();
 
 	return 0;
@@ -673,16 +689,17 @@ static int dm_test_vfs_ls(struct unit_test_state *uts)
 
 	ut_assertok(run_command("ls /", 0));
 	*expect = '\0';
-	strcat(expect, "dir/     ");
-	for (i = 0; i < 7; i++)
+	strcat(expect, "dev/     dir/     ");
+	for (i = 0; i < 6; i++)
 		sprintf(expect + strlen(expect), "file%d    ", i);
 	expect[strlen(expect) - 4] = '\0';
 	ut_assert_nextline("%s", expect);
-	ut_assert_nextline("file7    file8    file9    link@");
+	ut_assert_nextline("file6    file7    file8    file9    link@");
 	ut_assert_console_end();
 
 	/* a long listing shows the type, size and target of a link */
 	ut_assertok(run_command("ls -l /", 0));
+	ut_assert_nextline("d          0 dev");
 	ut_assert_nextline("d          0 dir");
 	for (i = 0; i < 10; i++)
 		ut_assert_nextline("-          5 file%d", i);
@@ -985,6 +1002,7 @@ static int dm_test_vfs_mount_nested(struct unit_test_state *uts)
 	ut_assertok(run_command("mount hostfs /host/test/py", 0));
 	ut_assertok(run_command("umount -a", 0));
 	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_console_end();
 
 	return 0;
@@ -1024,8 +1042,9 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 	ut_assertok(device_probe(blk));
 	desc = dev_get_uclass_plat(blk);
 
-	/* with nothing mounted the list is empty */
+	/* with nothing else mounted the list holds only /dev */
 	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_console_end();
 
 	ut_assertok(run_commandf("mount -t ext4 host %x:0 /mnt", desc->devnum));
@@ -1033,6 +1052,7 @@ static int dm_test_vfs_mount_type(struct unit_test_state *uts)
 
 	/* the list names the device which the mount created */
 	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_nextlinen("%-20s ext4_fs.", "/mnt");
 	ut_assert_console_end();
 
@@ -1272,6 +1292,7 @@ static int dm_test_vfs_mount_ramfs(struct unit_test_state *uts)
 	ut_asserteq(2, count_fs_devs("ramfs"));
 
 	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
 	ut_assert_nextlinen("%-20s ramfs.", "/mnt/b");
 	ut_assert_console_end();
@@ -1367,12 +1388,13 @@ static int dm_test_vfs_cmd(struct unit_test_state *uts)
 
 	/* Verify it appears in the mount list */
 	ut_assertok(run_command("fs mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_nextlinen("/host");
 	ut_assert_console_end();
 
 	/* Root should show the "host" mount point */
 	ut_assertok(run_command("fs ls /", 0));
-	ut_assert_nextline("host/");
+	ut_assert_nextline("dev/     host/");
 	ut_assert_console_end();
 
 	/* Listing /host should show sandbox directory contents */
@@ -1384,16 +1406,18 @@ static int dm_test_vfs_cmd(struct unit_test_state *uts)
 	ut_assertok(run_command("fs umount /host", 0));
 	ut_assert_console_end();
 
-	/* Mount list should now be empty */
+	/* Mount list should now hold only /dev */
 	ut_assertok(run_command("fs mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_console_end();
 
-	/* -a unmounts everything, even with nothing mounted */
+	/* -a unmounts everything but /dev, even with nothing mounted */
 	ut_assertok(run_command("fs mount hostfs /host", 0));
 	ut_assertok(run_command("fs mount hostfs /other", 0));
 	ut_assertok(run_command("fs umount -a", 0));
 	ut_assert_console_end();
 	ut_assertok(run_command("fs mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_console_end();
 	ut_assertok(run_command("fs umount -a", 0));
 	ut_assert_console_end();
@@ -1597,21 +1621,44 @@ static int dm_test_vfs_umount_all(struct unit_test_state *uts)
 
 	/* Verify both mounts are there */
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("host/     other/");
+	ut_assert_nextline("dev/      host/     other/");
 	ut_assert_console_end();
 
 	/* Unmount all */
 	ut_assertok(run_command("umount -a", 0));
 	ut_assert_console_end();
 
-	/* Mount point directory should still exist but mount list is empty */
+	/*
+	 * Mount point directory should still exist and only /dev is still
+	 * mounted, as on Linux
+	 */
 	console_record_reset_enable();
 	vfs_print_mounts();
+	ut_assert_nextline(DEV_MOUNT);
 	ut_assert_console_end();
 
 	return 0;
 }
 DM_TEST(dm_test_vfs_umount_all, UTF_SCAN_FDT);
+
+/* Check the usage message of the umount command */
+static int check_umount_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("umount - unmount a filesystem");
+	ut_assert_nextline("%s", "");
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("umount <mountpoint> | -a");
+	ut_assert_nextline(
+		"    - Unmount the filesystem at 'mountpoint', or all (-a)");
+	if (IS_ENABLED(CONFIG_FS_DEVFS)) {
+		ut_assert_nextline("umount <device>");
+		ut_assert_nextline(
+			"    - Unmount the filesystem on a device in /dev, wherever it is");
+	}
+	ut_assert_console_end();
+
+	return 0;
+}
 
 /* Test the failures which the umount command reports */
 static int dm_test_vfs_umount_err(struct unit_test_state *uts)
@@ -1620,13 +1667,7 @@ static int dm_test_vfs_umount_err(struct unit_test_state *uts)
 
 	/* the command needs a mount point, or -a */
 	ut_asserteq(1, run_command("umount", 0));
-	ut_assert_nextline("umount - unmount a filesystem");
-	ut_assert_nextline("%s", "");
-	ut_assert_nextline("Usage:");
-	ut_assert_nextline("umount <mountpoint> | -a");
-	ut_assert_nextline(
-		"    - Unmount the filesystem at 'mountpoint', or all (-a)");
-	ut_assert_console_end();
+	ut_assertok(check_umount_usage(uts));
 
 	ut_assertok(run_command("mount hostfs /host", 0));
 	ut_assert_console_end();
@@ -1655,13 +1696,7 @@ static int dm_test_vfs_umount_err(struct unit_test_state *uts)
 
 	/* an option the command does not have shows the usage message */
 	ut_asserteq(1, run_command("umount -z", 0));
-	ut_assert_nextline("umount - unmount a filesystem");
-	ut_assert_nextline("%s", "");
-	ut_assert_nextline("Usage:");
-	ut_assert_nextline("umount <mountpoint> | -a");
-	ut_assert_nextline(
-		"    - Unmount the filesystem at 'mountpoint', or all (-a)");
-	ut_assert_console_end();
+	ut_assertok(check_umount_usage(uts));
 
 	return 0;
 }
@@ -2463,7 +2498,7 @@ static int dm_test_vfs_fstab(struct unit_test_state *uts)
 
 	/* Verify mount worked */
 	ut_assertok(run_command("ls /", 0));
-	ut_assert_nextline("host/");
+	ut_assert_nextline("dev/     host/");
 	ut_assert_console_end();
 
 	ut_assertok(run_command("umount /host", 0));
@@ -2516,6 +2551,7 @@ static int dm_test_vfs_df(struct unit_test_state *uts)
 	ut_assertok(run_command("df", 0));
 	ut_assert_nextline(DF_HEADER);
 	ut_assert_nextlinen("/                  1024");
+	ut_assert_nextline("/dev                  -          -          -          -");
 	ut_assert_nextlinen("/df");
 	ut_assert_nextline_regex("^/host +[0-9]+ +[0-9]+ +[0-9]+ +[0-9]+$");
 	ut_assert_console_end();
@@ -2979,5 +3015,99 @@ static int dm_test_vfs_legacy(struct unit_test_state *uts)
 	return 0;
 }
 DM_TEST(dm_test_vfs_legacy, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/* Test mounting a filesystem on a directory when it is first used */
+static int dm_test_vfs_automount(struct unit_test_state *uts)
+{
+	if (!IS_ENABLED(CONFIG_CMD_AUTOMOUNT))
+		return -EAGAIN;
+
+	ut_assertok(vfs_init());
+
+	/* there are none to start with */
+	ut_assertok(run_command("automount", 0));
+	ut_assert_console_end();
+
+	ut_assertok(run_command(
+		"automount -d /mnt/a 'mount -t ramfs $automount_path'", 0));
+	ut_assertok(run_command("automount -l", 0));
+	ut_assert_nextline("/mnt/a               mount -t ramfs $automount_path");
+	ut_assert_console_end();
+
+	/* listing the directory above does not mount anything */
+	ut_assertok(run_command("ls /mnt", 0));
+	ut_assert_nextline("a/");
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
+	ut_assert_console_end();
+
+	/* using a path within it does, and only once */
+	memcpy(map_sysmem(0x1000, 5), "hello", 5);
+	ut_assertok(run_command("save 1000 /mnt/a/file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_assertok(run_command("cat /mnt/a/file", 0));
+	ut_assert_nextline("hello");
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
+	ut_assert_console_end();
+	ut_assertnull(env_get("automount_path"));
+
+	/* once unmounted, using the directory itself mounts it again */
+	ut_assertok(run_command("umount /mnt/a", 0));
+	ut_assertok(run_command("cd /mnt/a", 0));
+	ut_assertok(run_command("cd /", 0));
+	ut_assertok(run_command("mount", 0));
+	ut_assert_nextline(DEV_MOUNT);
+	ut_assert_nextlinen("%-20s ramfs.", "/mnt/a");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /mnt/a", 0));
+
+	/* a command which fails, or which mounts nothing, is reported */
+	ut_assertok(run_command("automount -d /mnt/b 'false'", 0));
+	ut_asserteq(1, run_command("ls /mnt/b", 0));
+	ut_assert_nextline("automount command 'false' failed");
+	ut_assert_nextline("Cannot list '/mnt/b': -19: No such device");
+	ut_assertok(run_command("automount /mnt/b 'echo hi'", 0));
+	ut_asserteq(1, run_command("ls /mnt/b", 0));
+	ut_assert_nextline("hi");
+	ut_assert_nextline("automount command 'echo hi' did not mount anything");
+	ut_assert_nextline("Cannot list '/mnt/b': -19: No such device");
+	ut_assert_console_end();
+
+	/* the command can use the directory itself */
+	ut_assertok(run_command(
+		"automount /mnt/b 'ls /mnt/b; mount -t ramfs /mnt/b'", 0));
+	ut_assertok(run_command("ls /mnt/b", 0));
+	ut_assertok(run_command("automount", 0));
+	ut_assert_nextline("/mnt/a               mount -t ramfs $automount_path");
+	ut_assert_nextline("/mnt/b               ls /mnt/b; mount -t ramfs /mnt/b");
+	ut_assert_console_end();
+
+	/* removing it leaves what is mounted */
+	ut_assertok(run_command("automount -r /mnt/b", 0));
+	ut_asserteq(1, run_command("automount -r /mnt/b", 0));
+	ut_assert_nextline(
+		"Cannot remove automount '/mnt/b': -2: No such file or directory");
+	ut_assertok(run_command("automount", 0));
+	ut_assert_nextlinen("/mnt/a ");
+	ut_assert_console_end();
+	ut_assertok(run_command("umount /mnt/b", 0));
+
+	/* only a directory can have one */
+	ut_asserteq(1, run_command("automount /nosuch 'true'", 0));
+	ut_assert_nextline(
+		"Cannot add automount '/nosuch': -2: No such file or directory");
+	ut_assertok(run_command("save 1000 /file 5", 0));
+	ut_assert_nextline("5 bytes written");
+	ut_asserteq(1, run_command("automount /file 'true'", 0));
+	ut_assert_nextline("Cannot add automount '/file': -20: Not a directory");
+	ut_asserteq(1, run_command("automount /mnt", 0));
+	ut_assert_nextlinen("automount - ");
+	console_record_reset_enable();
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_automount, UTF_SCAN_FDT | UTF_CONSOLE);
 
 #endif

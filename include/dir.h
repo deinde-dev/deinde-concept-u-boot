@@ -78,6 +78,21 @@ struct dir_ops {
 	 */
 	int (*open_file)(struct udevice *dev, const char *leaf,
 			 enum dir_open_flags_t oflags, struct udevice **filp);
+
+	/**
+	 * stat() - Get information about an entry in the directory
+	 *
+	 * This is optional. Without it, the entry is found by reading the
+	 * directory
+	 *
+	 * @dev: Directory device (UCLASS_DIR)
+	 * @leaf: Name of the entry
+	 * @dent: Returns information about the entry (zeroed on entry)
+	 * Return: 0 if OK, -ENOENT if there is no such entry, other -ve on
+	 *	error
+	 */
+	int (*stat)(struct udevice *dev, const char *leaf,
+		    struct fs_dirent *dent);
 };
 
 /* Get access to a directory's operations */
@@ -139,5 +154,16 @@ int dir_add_probe(struct udevice *fsdev, struct driver *drv, const char *path,
  */
 int dir_open_file(struct udevice *dev, const char *leaf,
 		  enum dir_open_flags_t oflags, struct udevice **filp);
+
+/**
+ * dir_stat() - Get information about an entry in a directory
+ *
+ * @dev: Directory device (UCLASS_DIR)
+ * @leaf: Name of the entry
+ * @dent: Returns information about the entry
+ * Return: 0 if OK, -ENOSYS if the directory must be read to find the entry,
+ *	-ENOENT if there is no such entry, other -ve on error
+ */
+int dir_stat(struct udevice *dev, const char *leaf, struct fs_dirent *dent);
 
 #endif

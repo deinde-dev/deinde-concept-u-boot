@@ -32,6 +32,7 @@ enum fs_type_t {
  * Directory entry types, matches the subset of DT_x in posix readdir()
  * which apply to u-boot.
  */
+#define FS_DT_BLK  6         /* block device */
 #define FS_DT_DIR  4         /* directory */
 #define FS_DT_REG  8         /* regular file */
 #define FS_DT_LNK  10        /* symbolic link */

@@ -33,8 +33,9 @@ listed is reported and the others are still listed.
 
 -l
     Show each entry on a line of its own: its type (``d`` for a
-    directory, ``l`` for a symbolic link and ``-`` for a file), its size
-    in bytes and its name, followed by ``->`` and the target for a link.
+    directory, ``l`` for a symbolic link, ``b`` for a block device in
+    ``/dev`` and ``-`` for a file), its size in bytes and its name,
+    followed by ``->`` and the target for a link.
 
 -R
     List each directory within the directory, and each directory within

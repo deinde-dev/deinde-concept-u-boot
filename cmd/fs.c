@@ -12,6 +12,7 @@
 #include <blk.h>
 #include <command.h>
 #include <ctype.h>
+#include <devfs.h>
 #include <dm.h>
 #include <env.h>
 #include <file.h>
@@ -59,6 +60,60 @@ static bool is_legacy_form(int argc, char *const argv[])
 	return !*dev || *dev == ':';
 }
 
+#if IS_ENABLED(CONFIG_FS_DEVFS)
+#define MOUNT_DEVICE_HELP \
+	"mount [-t <type>] <device> [<mountpoint>]\n" \
+	"    - Mount a device in /dev, e.g. /dev/mmc1.2, under /mnt if no\n" \
+	"      mountpoint is given\n"
+#define UMOUNT_DEVICE_HELP \
+	"\numount <device>\n" \
+	"    - Unmount the filesystem on a device in /dev, wherever it is"
+#else
+#define MOUNT_DEVICE_HELP	""
+#define UMOUNT_DEVICE_HELP	""
+#endif
+
+/**
+ * mount_device() - Mount a block device given its path in /dev
+ *
+ * @type: Filesystem type, or NULL to detect it
+ * @argc: Number of arguments, 1 or 2
+ * @argv: Path of the device, followed by the mount point if @argc is 2
+ * Return: 0 if OK, -ENOTBLK if the first argument is not a path to a device,
+ *	other -ve on error
+ */
+static int mount_device(const char *type, int argc, char *const argv[])
+{
+	char path[FILE_MAX_PATH_LEN];
+	struct disk_partition info;
+	struct blk_desc *desc;
+	int part_num, ret;
+
+	/* a name with no '/' is an interface or a filesystem device */
+	if (!strchr(argv[0], '/'))
+		return -ENOTBLK;
+	part_num = devfs_lookup_path(argv[0], &desc, &info);
+	if (part_num < 0)
+		return part_num;
+
+	if (argc == 2) {
+		if (type)
+			return fs_mount_blkdev(type, desc, part_num, &info,
+					       argv[1]);
+		return fs_mount_blkdev_auto(desc, part_num, &info, argv[1]);
+	}
+
+	/* the type is only used along with a mount point */
+	if (type)
+		return -EINVAL;
+	ret = vfs_mount_blk(desc, part_num, path, sizeof(path));
+	if (ret)
+		return ret;
+	printf("%s\n", path);
+
+	return 0;
+}
+
 static int mount_handler(bool all, const char *type, int argc,
 			 char *const argv[])
 {
@@ -100,6 +155,13 @@ static int mount_handler(bool all, const char *type, int argc,
 
 		free(buf);
 		return 0;
+	}
+
+	/* mount [-t <type>] <device> [<mountpoint>] - a device in /dev */
+	if (argc == 1 || argc == 2) {
+		ret = mount_device(type, argc, argv);
+		if (ret != -ENOTBLK)
+			return ret;
 	}
 
 	/* mount -t <type> <mountpoint> - a filesystem with no device */
@@ -221,17 +283,29 @@ U_BOOT_CMD_GETOPT(
 	"    - Mount a specific filesystem type\n"
 	"mount -t <type> <mountpoint>\n"
 	"    - Mount a new filesystem which needs no device, e.g. ramfs\n"
+	MOUNT_DEVICE_HELP
 	"mount -a\n"
 	"    - Mount everything listed in the 'fstab' variable"
 );
 
 static int umount_handler(const char *path)
 {
-	struct udevice *vfs;
+	struct disk_partition info;
+	struct udevice *vfs, *mnt;
+	struct blk_desc *desc;
+	int part_num;
 
 	vfs = vfs_root();
 	if (!vfs)
 		return -ENXIO;
+
+	/* a device in /dev is unmounted from wherever it is mounted */
+	part_num = devfs_lookup_path(path, &desc, &info);
+	if (part_num >= 0) {
+		if (vfs_find_blk(desc, part_num, &mnt))
+			return -ENOENT;
+		return vfs_umount(mnt);
+	}
 
 	return vfs_umount_path(vfs, path);
 }
@@ -271,7 +345,8 @@ U_BOOT_CMD_GETOPT_COMPLETE(
 	umount,	2,	1,	do_umount,
 	"unmount a filesystem",
 	"<mountpoint> | -a\n"
-	"    - Unmount the filesystem at 'mountpoint', or all (-a)",
+	"    - Unmount the filesystem at 'mountpoint', or all (-a)"
+	UMOUNT_DEVICE_HELP,
 	vfs_cmd_complete
 );
 
@@ -413,8 +488,9 @@ static void ls_show_columns(struct alist *ents)
 /**
  * ls_show_long() - Show an entry on a line of its own
  *
- * This shows the type ('d' for a directory, 'l' for a symbolic link, '-' for
- * a file), the size and the name, followed by the target of a link
+ * This shows the type ('d' for a directory, 'l' for a symbolic link, 'b' for a
+ * block device, '-' for a file), the size and the name, followed by the target
+ * of a link
  *
  * @path: VFS path of the entry, used to read a link
  * @name: Name to show
@@ -430,6 +506,8 @@ static void ls_show_long(const char *path, const char *name,
 		type = 'd';
 	else if (dent->type == FS_DT_LNK)
 		type = 'l';
+	else if (dent->type == FS_DT_BLK)
+		type = 'b';
 	printf("%c %10llu %s", type, dent->size, name);
 	if (dent->type == FS_DT_LNK &&
 	    vfs_readlink(path, target, sizeof(target)) >= 0)
