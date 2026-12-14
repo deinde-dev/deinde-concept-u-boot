@@ -8,7 +8,7 @@ Synopsis
 
 ::
 
-    cbsysinfo
+    cbsysinfo [-v]
 
 
 Description
@@ -16,6 +16,11 @@ Description
 
 This displays information obtained from the coreboot sysinfo table. It is only
 useful when booting U-Boot from coreboot.
+
+The -v option shows two things which are too long for the normal listing: the
+timestamps which coreboot records as it boots, each with the name of the event
+it marks, and the contents of the coreboot console buffer. Press Ctrl-C to stop
+the console output part-way through.
 
 Example
 -------
@@ -67,7 +72,7 @@ Example
     Framebuffer : 000000007ff9a410
        Phys addr   :         fd000000
        X res       : 0d800
-       X res       : 0d600
+       Y res       : 0d600
        Bytes / line: c80
        Bpp         : 0d32
        pos/size      red 16/8, green 8/8, blue 0/8, reserved 24/8
@@ -123,9 +128,18 @@ Example
 
 Note that "Unimpl." shows tags which U-Boot does not currently implement.
 
+Return value
+------------
+
+The return value $? is 0 (true) if the table is shown, 1 (false) if U-Boot was
+not booted from coreboot, in which case the command reports that no sysinfo
+table is found. Any option other than -v shows the usage message.
+
 See also
 --------
 
+* :doc:`cbcmos<cbcmos>` for checking the CMOS-RAM checksum which this command
+  locates
 * :doc:`cbfsinit<cbfsinit>` for reading the CBFS whose offset and size this
   command reports
 * :doc:`version<version>` which shows the coreboot version and build string
