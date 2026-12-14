@@ -37,8 +37,10 @@ static int do_mtrr_set(int cpu_select, uint reg, int argc, char *const argv[])
 		mask |= MTRR_PHYS_MASK_VALID;
 
 	ret = mtrr_set(cpu_select, reg, base, mask);
-	if (ret)
+	if (ret) {
+		printf("Operation failed (err=%d)\n", ret);
 		return CMD_RET_FAILURE;
+	}
 
 	return 0;
 }
@@ -112,8 +114,8 @@ static int do_mtrr(struct cmd_tbl *cmdtp, int flag, int argc,
 			ret = mtrr_set_valid(cpu_select, reg, false);
 			break;
 		case 's':
-			ret = do_mtrr_set(cpu_select, reg, argc - 2, argv + 2);
-			break;
+			return do_mtrr_set(cpu_select, reg, argc - 2,
+					   argv + 2);
 		default:
 			return CMD_RET_USAGE;
 		}
