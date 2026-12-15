@@ -1105,6 +1105,7 @@ int sqfs_readdir(struct fs_dir_stream *fs_dirs, struct fs_dirent **dentp)
 static int sqfs_readdir_nest(struct fs_dir_stream *fs_dirs, struct fs_dirent **dentp)
 {
 	struct squashfs_super_block *sblk = ctxt.sblk;
+	struct squashfs_symlink_inode *sym;
 	struct squashfs_dir_stream *dirs;
 	struct squashfs_lreg_inode *lreg;
 	struct squashfs_base_inode *base;
@@ -1158,6 +1159,7 @@ static int sqfs_readdir_nest(struct fs_dir_stream *fs_dirs, struct fs_dirent **d
 	base = (struct squashfs_base_inode *)ipos;
 
 	/* Set entry type and size */
+	dent->size = 0;
 	switch (dirs->entry->type) {
 	case SQFS_DIR_TYPE:
 	case SQFS_LDIR_TYPE:
@@ -1191,6 +1193,8 @@ static int sqfs_readdir_nest(struct fs_dir_stream *fs_dirs, struct fs_dirent **d
 		break;
 	case SQFS_SYMLINK_TYPE:
 	case SQFS_LSYMLINK_TYPE:
+		sym = (struct squashfs_symlink_inode *)ipos;
+		dent->size = get_unaligned_le32(&sym->symlink_size);
 		dent->type = FS_DT_LNK;
 		break;
 	default:
@@ -1251,6 +1255,19 @@ error:
 	free(ctxt.sblk);
 	ctxt.sblk = NULL;
 	return ret;
+}
+
+int sqfs_select(struct blk_desc *fs_dev_desc,
+		struct disk_partition *fs_partition)
+{
+	if (ctxt.cur_dev == fs_dev_desc && ctxt.sblk &&
+	    ctxt.cur_part_info.start == fs_partition->start &&
+	    ctxt.cur_part_info.size == fs_partition->size)
+		return 0;
+	if (ctxt.cur_dev)
+		sqfs_close();
+
+	return sqfs_probe(fs_dev_desc, fs_partition);
 }
 
 static char *sqfs_basename(char *path)
@@ -1457,8 +1474,10 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 {
 	char *dir = NULL, *fragment_block, *datablock = NULL;
 	char *fragment = NULL, *file = NULL, *resolved, *data;
-	u64 start, n_blks, table_size, data_offset, table_offset, sparse_size;
+	u64 start, n_blks, table_size, data_offset, table_offset;
+	u64 fsize, blen, skip, avail, tail, copy;
 	int ret, j, i_number, datablk_count = 0;
+	u32 block_size;
 	struct squashfs_super_block *sblk = ctxt.sblk;
 	struct squashfs_fragment_block_entry frag_entry;
 	struct squashfs_file_info finfo = {0};
@@ -1474,14 +1493,8 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 	size_t buf_size;
 
 	*actread = 0;
-
-	if (offset) {
-		/*
-		 * TODO: implement reading at an offset in file
-		 */
-		printf("Error: reading at a specific offset in a squashfs file is not supported yet.\n");
+	if (offset < 0)
 		return -EINVAL;
-	}
 
 	/*
 	 * sqfs_opendir_nest will uncompress inode and directory tables, and will
@@ -1587,29 +1600,44 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 	}
 
 	/*
-	 * For FIT loading, the len is ALIGN, so it may exceed the actual size.
-	 * Let's just read the max.
+	 * Read from @offset up to the end of the file, or @len bytes if that
+	 * is less. For FIT loading, the len is ALIGN, so it may exceed the
+	 * actual size.
 	 */
-	if (len && len < finfo.size) {
-		finfo.size = len;
-	} else {
-		len = finfo.size;
+	fsize = finfo.size;
+	if (offset >= fsize) {
+		ret = 0;
+		goto out;
 	}
+	if (!len || len > fsize - offset)
+		len = fsize - offset;
+	skip = offset;
+	block_size = get_unaligned_le32(&sblk->block_size);
 
 	if (datablk_count) {
 		data_offset = finfo.start;
-		datablock = malloc(get_unaligned_le32(&sblk->block_size));
+		datablock = malloc(block_size);
 		if (!datablock) {
 			ret = -ENOMEM;
 			goto out;
 		}
 	}
 
-	for (j = 0; j < datablk_count; j++) {
+	for (j = 0; j < datablk_count && *actread < len; j++) {
 		char *data_buffer;
 
-		start = lldiv(data_offset, ctxt.cur_dev->blksz);
+		/* each block but the last of a file with no fragment is full */
+		blen = min_t(u64, block_size, fsize - (u64)j * block_size);
 		table_size = SQFS_BLOCK_SIZE(finfo.blk_sizes[j]);
+
+		/* blocks before @offset are not needed */
+		if (skip >= blen) {
+			skip -= blen;
+			data_offset += table_size;
+			continue;
+		}
+
+		start = lldiv(data_offset, ctxt.cur_dev->blksz);
 		table_offset = data_offset - (start * ctxt.cur_dev->blksz);
 		n_blks = DIV_ROUND_UP(table_size + table_offset,
 				      ctxt.cur_dev->blksz);
@@ -1642,45 +1670,52 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 			data = data_buffer + table_offset;
 		}
 
-		/* Load the data */
+		/* Load the data, starting @skip bytes into the block */
 		if (finfo.blk_sizes[j] == 0) {
 			/* This is a sparse block */
-			sparse_size = get_unaligned_le32(&sblk->block_size);
-			if ((*actread + sparse_size) > len)
-				sparse_size = len - *actread;
-			memset(buf + *actread, 0, sparse_size);
-			*actread += sparse_size;
-		} else if (SQFS_COMPRESSED_BLOCK(finfo.blk_sizes[j])) {
-			dest_len = get_unaligned_le32(&sblk->block_size);
-			ret = sqfs_decompress(&ctxt, datablock, &dest_len,
-					      data, table_size);
-			if (ret)
-				goto out;
-
-			if ((*actread + dest_len) > len)
-				dest_len = len - *actread;
-			memcpy(buf + *actread, datablock, dest_len);
-			*actread += dest_len;
+			copy = min_t(u64, blen - skip, len - *actread);
+			memset(buf + *actread, 0, copy);
 		} else {
-			if ((*actread + table_size) > len)
-				table_size = len - *actread;
-			memcpy(buf + *actread, data, table_size);
-			*actread += table_size;
+			if (SQFS_COMPRESSED_BLOCK(finfo.blk_sizes[j])) {
+				dest_len = block_size;
+				ret = sqfs_decompress(&ctxt, datablock,
+						      &dest_len, data,
+						      table_size);
+				if (ret) {
+					free(data_buffer);
+					goto out;
+				}
+				data = datablock;
+				avail = dest_len;
+			} else {
+				avail = table_size;
+			}
+			if (avail < blen) {
+				free(data_buffer);
+				ret = -EINVAL;
+				goto out;
+			}
+			copy = min_t(u64, blen - skip, len - *actread);
+			memcpy(buf + *actread, data + skip, copy);
 		}
+		*actread += copy;
+		skip = 0;
 
 		data_offset += table_size;
 		free(data_buffer);
-		if (*actread >= len)
-			break;
 	}
 
 	/*
-	 * There is no need to continue if the file is not fragmented.
+	 * There is no need to continue if the file is not fragmented, or
+	 * if what is wanted ends before the fragment
 	 */
-	if (!finfo.frag) {
+	if (!finfo.frag || *actread >= len) {
 		ret = 0;
 		goto out;
 	}
+
+	/* the fragment holds the end of the file, after the last block */
+	tail = fsize - (u64)datablk_count * block_size;
 
 	start = lldiv(frag_entry.start, ctxt.cur_dev->blksz);
 	table_size = SQFS_BLOCK_SIZE(frag_entry.size);
@@ -1704,8 +1739,8 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 		goto out;
 
 	/* File compressed and fragmented */
-	if (finfo.frag && finfo.comp) {
-		dest_len = get_unaligned_le32(&sblk->block_size);
+	if (finfo.comp) {
+		dest_len = block_size;
 		fragment_block = malloc(dest_len);
 		if (!fragment_block) {
 			ret = -ENOMEM;
@@ -1719,42 +1754,29 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 			free(fragment_block);
 			goto out;
 		}
-
-		/*
-		 * finfo.offset and finfo.size come from the on-disk inode and
-		 * must not let the copy read past the decompressed fragment
-		 * block (dest_len bytes).
-		 */
-		if (finfo.size < (size_t)*actread ||
-		    finfo.offset > dest_len ||
-		    finfo.size - *actread > dest_len - finfo.offset) {
-			free(fragment_block);
-			ret = -EINVAL;
-			goto out;
-		}
-
-		memcpy(buf + *actread, &fragment_block[finfo.offset], finfo.size - *actread);
-		*actread = finfo.size;
-
-		free(fragment_block);
-
-	} else if (finfo.frag && !finfo.comp) {
+		avail = dest_len;
+	} else {
 		fragment_block = (void *)fragment + table_offset;
-
-		/*
-		 * Same check for the uncompressed fragment: the readable data
-		 * is table_size bytes starting at table_offset within fragment.
-		 */
-		if (finfo.size < (size_t)*actread ||
-		    finfo.offset > table_size ||
-		    finfo.size - *actread > table_size - finfo.offset) {
-			ret = -EINVAL;
-			goto out;
-		}
-
-		memcpy(buf + *actread, &fragment_block[finfo.offset], finfo.size - *actread);
-		*actread = finfo.size;
+		avail = table_size;
 	}
+
+	/*
+	 * finfo.offset and the file size come from the on-disk inode and
+	 * must not let the copy read past the fragment block
+	 */
+	if (finfo.offset > avail || tail > avail - finfo.offset) {
+		ret = -EINVAL;
+	} else {
+		copy = min_t(u64, tail - skip, len - *actread);
+		memcpy(buf + *actread, &fragment_block[finfo.offset + skip],
+		       copy);
+		*actread += copy;
+		ret = 0;
+	}
+	if (finfo.comp)
+		free(fragment_block);
+	if (ret)
+		goto out;
 
 	ret = 0;
 
@@ -1882,6 +1904,83 @@ free_strings:
 	free(dir);
 	free(file);
 
+	sqfs_closedir(dirsp);
+
+	return ret;
+}
+
+int sqfs_readlink(const char *filename, char *buf, int size)
+{
+	struct squashfs_super_block *sblk = ctxt.sblk;
+	struct squashfs_dir_stream *dirs = NULL;
+	struct squashfs_symlink_inode *sym;
+	struct fs_dir_stream *dirsp = NULL;
+	struct squashfs_base_inode *base;
+	struct fs_dirent *dent;
+	unsigned char *ipos;
+	char *dir, *file;
+	int ret, i_number;
+	u32 len;
+
+	sqfs_split_path(&file, &dir, filename);
+	ret = sqfs_opendir_nest(dir, &dirsp);
+	if (ret) {
+		ret = -ENOENT;
+		goto out;
+	}
+	dirs = (struct squashfs_dir_stream *)dirsp;
+
+	while (!sqfs_readdir_nest(dirsp, &dent)) {
+		ret = strcmp(dent->name, file);
+		if (!ret)
+			break;
+		free(dirs->entry);
+		dirs->entry = NULL;
+	}
+	if (ret || !dirs->entry) {
+		ret = -ENOENT;
+		goto out;
+	}
+
+	i_number = dirs->dir_header->inode_number + dirs->entry->inode_offset;
+	ipos = sqfs_find_inode(dirs->inode_table, dirs->inode_table_size,
+			       i_number, sblk->inodes, sblk->block_size);
+	if (!ipos) {
+		ret = -EINVAL;
+		goto out;
+	}
+
+	base = (struct squashfs_base_inode *)ipos;
+	switch (get_unaligned_le16(&base->inode_type)) {
+	case SQFS_SYMLINK_TYPE:
+	case SQFS_LSYMLINK_TYPE:
+		break;
+	default:
+		ret = -EINVAL;
+		goto out;
+	}
+
+	/* the target comes from the disk, so must lie within the table */
+	sym = (struct squashfs_symlink_inode *)ipos;
+	len = get_unaligned_le32(&sym->symlink_size);
+	if (len > dirs->inode_table + dirs->inode_table_size -
+	    (unsigned char *)sym->symlink) {
+		ret = -EINVAL;
+		goto out;
+	}
+	if (len >= size) {
+		ret = -ENAMETOOLONG;
+		goto out;
+	}
+	memcpy(buf, sym->symlink, len);
+	buf[len] = '\0';
+	ret = len;
+
+out:
+	if (dirs)
+		free(dirs->entry);
+	free(dir);
+	free(file);
 	sqfs_closedir(dirsp);
 
 	return ret;

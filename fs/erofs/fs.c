@@ -50,6 +50,17 @@ error:
 	return ret;
 }
 
+int erofs_select(struct blk_desc *fs_dev_desc,
+		 struct disk_partition *fs_partition)
+{
+	if (ctxt.cur_dev == fs_dev_desc &&
+	    ctxt.cur_part_info.start == fs_partition->start &&
+	    ctxt.cur_part_info.size == fs_partition->size)
+		return 0;
+
+	return erofs_probe(fs_dev_desc, fs_partition);
+}
+
 struct erofs_dir_stream {
 	struct fs_dir_stream fs_dirs;
 	struct fs_dirent dirent;
@@ -60,25 +71,37 @@ struct erofs_dir_stream {
 	erofs_off_t pos;
 };
 
-static int erofs_readlink(struct erofs_inode *vi)
+/**
+ * erofs_follow_link() - Look up the file which a symbolic link points to
+ *
+ * @path: Path of the link, used for a target which is a relative path
+ * @vi: Inode of the link, which is updated to the inode of the target
+ * Return: 0 if OK, -ve on error
+ */
+static int erofs_follow_link(const char *path, struct erofs_inode *vi)
 {
-	size_t alloc_size;
-	char *target;
+	const char *slash = strrchr(path, '/');
+	size_t alloc_size, dirlen;
+	char *target, *name;
 	int err;
 
-	if (__builtin_add_overflow(vi->i_size, 1, &alloc_size))
+	/* a relative target starts from the directory holding the link */
+	dirlen = slash ? slash - path + 1 : 0;
+	if (__builtin_add_overflow(vi->i_size, dirlen + 1, &alloc_size))
 		return -EFSCORRUPTED;
 
 	target = malloc(alloc_size);
 	if (!target)
 		return -ENOMEM;
-	target[vi->i_size] = '\0';
+	memcpy(target, path, dirlen);
+	name = target + dirlen;
+	name[vi->i_size] = '\0';
 
-	err = erofs_pread(vi, target, vi->i_size, 0);
+	err = erofs_pread(vi, name, vi->i_size, 0);
 	if (err)
 		goto err_out;
 
-	err = erofs_ilookup(target, vi);
+	err = erofs_ilookup(*name == '/' ? name : target, vi);
 	if (err)
 		goto err_out;
 
@@ -101,7 +124,7 @@ int erofs_opendir(const char *filename, struct fs_dir_stream **dirsp)
 		goto err_out;
 
 	if (S_ISLNK(dirs->inode.i_mode)) {
-		err = erofs_readlink(&dirs->inode);
+		err = erofs_follow_link(filename, &dirs->inode);
 		if (err)
 			goto err_out;
 	}
@@ -170,14 +193,17 @@ int erofs_readdir(struct fs_dir_stream *fs_dirs, struct fs_dirent **dentp)
 	memcpy(dent->name, de_name, de_namelen);
 	dent->name[de_namelen] = '\0';
 
+	/* the size of a link is the length of its target */
+	dent->size = 0;
 	if (de->file_type == EROFS_FT_DIR) {
 		dent->type = FS_DT_DIR;
-	} else if (de->file_type == EROFS_FT_SYMLINK) {
-		dent->type = FS_DT_LNK;
 	} else {
 		struct erofs_inode vi;
 
-		dent->type = FS_DT_REG;
+		if (de->file_type == EROFS_FT_SYMLINK)
+			dent->type = FS_DT_LNK;
+		else
+			dent->type = FS_DT_REG;
 		vi.nid = de->nid;
 
 		err = erofs_read_inode_from_disk(&vi);
@@ -218,8 +244,36 @@ int erofs_size(const char *filename, loff_t *size)
 	err = erofs_ilookup(filename, &vi);
 	if (err)
 		return err;
+
+	/* as with erofs_read(), use the file which a link points to */
+	if (S_ISLNK(vi.i_mode)) {
+		err = erofs_follow_link(filename, &vi);
+		if (err)
+			return err;
+	}
 	*size = vi.i_size;
 	return 0;
+}
+
+int erofs_readlink(const char *filename, char *buf, int size)
+{
+	struct erofs_inode vi;
+	int err;
+
+	err = erofs_ilookup(filename, &vi);
+	if (err)
+		return err;
+	if (!S_ISLNK(vi.i_mode))
+		return -EINVAL;
+	if (vi.i_size >= size)
+		return -ENAMETOOLONG;
+
+	err = erofs_pread(&vi, buf, vi.i_size, 0);
+	if (err)
+		return err;
+	buf[vi.i_size] = '\0';
+
+	return vi.i_size;
 }
 
 int erofs_read(const char *filename, void *buf, loff_t offset, loff_t len,
@@ -233,7 +287,7 @@ int erofs_read(const char *filename, void *buf, loff_t offset, loff_t len,
 		return err;
 
 	if (S_ISLNK(vi.i_mode)) {
-		err = erofs_readlink(&vi);
+		err = erofs_follow_link(filename, &vi);
 		if (err)
 			return err;
 	}

@@ -7,3 +7,4 @@ obj-$(CONFIG_FS_EROFS) = fs.o \
 				data.o \
 				decompress.o \
 				zmap.o
+obj-$(CONFIG_VFS) += vfs.o

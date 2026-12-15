@@ -49,8 +49,7 @@ bytes
     maximum number of bytes to load, 0 or omitted meaning the whole file
 
 pos
-    byte offset in the file to start reading from; the SquashFS driver does
-    not support this, so anything other than 0 fails
+    byte offset in the file to start reading from (default 0)
 
 part, addr, bytes and pos are hexadecimal numbers.
 
@@ -77,11 +76,12 @@ file holds stops at the end of it::
     => sqfsload host 0 1000000 hello.txt 100
     14 bytes read in 1 ms (13.7 KiB/s)
 
-Reading from a position other than the start is not supported::
+Giving pos starts reading part-way through the file, here at ``world``::
 
     => sqfsload host 0 1000000 hello.txt 5 7
-    Error: reading at a specific offset in a squashfs file is not supported yet.
-                 do_load() Failed to load 'hello.txt'
+    5 bytes read in 1 ms (4.9 KiB/s)
+    => md.b 1000000 5
+    01000000: 77 6f 72 6c 64                                   world
 
 A path is taken as relative to the root of the filesystem and may lead
 through a symbolic link, here sym pointing at the docs directory::
@@ -136,8 +136,7 @@ See also
 * :doc:`sqfsls<sqfsls>` for finding out which files are there to read
 * :doc:`ext4load<ext4load>` for the same operation on an ext4 filesystem
 * :doc:`fatload<fatload>` for the same operation on a FAT filesystem
-* :doc:`erofsload<erofsload>` for the same operation on an EROFS filesystem,
-  which can read from a position other than the start
+* :doc:`erofsload<erofsload>` for the same operation on an EROFS filesystem
 * :doc:`cramfsload<cramfsload>` for reading from another read-only
   compressed filesystem, held in memory rather than on a block device
 * :doc:`load<load>` for reading a file from any supported filesystem

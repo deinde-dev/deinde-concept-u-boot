@@ -54,7 +54,7 @@ class TestSqfsload:
         ubman.run_ut('cmd', 'cmd_test_sqfsload_base', fs_image=sqfs_image)
 
     def test_sqfsload_part(self, ubman, sqfs_image):
-        """Check that 'bytes' limits a load and 'pos' is refused"""
+        """Check that 'bytes' limits a load and 'pos' starts part-way in"""
         ubman.run_ut('cmd', 'cmd_test_sqfsload_part', fs_image=sqfs_image)
 
     def test_sqfsload_default(self, ubman, sqfs_image):

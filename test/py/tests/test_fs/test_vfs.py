@@ -100,8 +100,9 @@ for _name in VFS_TESTS:
     setattr(TestVfsFat, f'test_{_name}', _define_test(_name))
 
 
-# Read-only tests applicable to ISO 9660
-ISO_TESTS = ['cat', 'cd', 'load', 'ls', 'nested', 'size']
+# Tests which only read, for read-only filesystems such as ISO 9660. Each
+# entry 'foo' runs the C test fs_test_vfs_ro_foo
+RO_TESTS = ['cat', 'cd', 'load', 'ls', 'nested', 'size']
 
 
 @pytest.mark.buildconfigspec('sandbox')
@@ -123,7 +124,78 @@ class TestVfsIso:
         fsh.cleanup()
 
 
-# Attach read-only test methods to TestVfsIso (using vfs_iso prefix)
-for _name in ISO_TESTS:
-    setattr(TestVfsIso, f'test_{_name}',
-            _define_test(_name, 'vfs_iso'))
+# Attach read-only test methods to TestVfsIso
+for _name in RO_TESTS:
+    setattr(TestVfsIso, f'test_{_name}', _define_test(_name, 'vfs_ro'))
+
+
+# Tests which also need a symbolic link and a large file, as added by
+# _populate_link_big()
+RO_LINK_TESTS = ['link', 'offset']
+
+# Size of the large file, which must match RO_BIG_SIZE in test/fs/vfs_ro.c
+BIG_SIZE = 300000
+
+
+def _populate_link_big(srcdir):
+    """Add a symbolic link and a large file to the subdirectory
+
+    Each byte of the large file is a function of its position, which the C
+    tests check. It is large enough to need several SquashFS blocks.
+    """
+    subdir = os.path.join(srcdir, 'subdir')
+    os.symlink('nested.txt', os.path.join(subdir, 'link'))
+    with open(os.path.join(subdir, 'big.bin'), 'wb') as f:
+        f.write(bytes(((i * 31) ^ (i >> 9)) & 0xff for i in range(BIG_SIZE)))
+
+
+@pytest.mark.buildconfigspec('sandbox')
+@pytest.mark.buildconfigspec('cmd_vfs')
+@pytest.mark.buildconfigspec('fs_squashfs')
+@pytest.mark.requiredtool('mksquashfs')
+class TestVfsSquashfs:
+    """Test VFS operations on a SquashFS filesystem."""
+
+    @pytest.fixture(scope='class')
+    def fs_image(self, u_boot_config):
+        """Create a SquashFS filesystem image with test files."""
+        fsh = FsHelper(u_boot_config, 'squashfs', 0, 'vfs')
+        fsh.setup()
+        _populate_srcdir(fsh.srcdir)
+        _populate_link_big(fsh.srcdir)
+        fsh.mk_fs()
+
+        yield fsh.fs_img
+
+        fsh.cleanup()
+
+
+# Attach read-only test methods to TestVfsSquashfs
+for _name in RO_TESTS + RO_LINK_TESTS:
+    setattr(TestVfsSquashfs, f'test_{_name}', _define_test(_name, 'vfs_ro'))
+
+
+@pytest.mark.buildconfigspec('sandbox')
+@pytest.mark.buildconfigspec('cmd_vfs')
+@pytest.mark.buildconfigspec('fs_erofs')
+@pytest.mark.requiredtool('mkfs.erofs')
+class TestVfsErofs:
+    """Test VFS operations on an EROFS filesystem."""
+
+    @pytest.fixture(scope='class')
+    def fs_image(self, u_boot_config):
+        """Create an EROFS filesystem image with test files."""
+        fsh = FsHelper(u_boot_config, 'erofs', 0, 'vfs')
+        fsh.setup()
+        _populate_srcdir(fsh.srcdir)
+        _populate_link_big(fsh.srcdir)
+        fsh.mk_fs()
+
+        yield fsh.fs_img
+
+        fsh.cleanup()
+
+
+# Attach read-only test methods to TestVfsErofs
+for _name in RO_TESTS + RO_LINK_TESTS:
+    setattr(TestVfsErofs, f'test_{_name}', _define_test(_name, 'vfs_ro'))

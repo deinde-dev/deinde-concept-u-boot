@@ -37,10 +37,6 @@
  */
 #define FUNC_LOAD	"             do_load"
 
-/* the line the driver prints when asked to read from part-way through a file */
-#define NO_OFFSET \
-	"Error: reading at a specific offset in a squashfs file is not supported yet."
-
 /**
  * check_log() - Check the next console line, which the fs layer logs
  *
@@ -177,7 +173,7 @@ static int cmd_test_sqfsload_base_norun(struct unit_test_state *uts)
 CMD_TEST_ARGS(cmd_test_sqfsload_base_norun, UTF_CONSOLE | UTF_MANUAL,
 	      { "fs_image", UT_ARG_STR });
 
-/* Test that 'bytes' limits a load, while 'pos' is refused by the driver */
+/* Test that 'bytes' limits a load and 'pos' starts it part-way through */
 static int cmd_test_sqfsload_part_norun(struct unit_test_state *uts)
 {
 	u8 *buf;
@@ -203,12 +199,20 @@ static int cmd_test_sqfsload_part_norun(struct unit_test_state *uts)
 	ut_assert_console_end();
 	ut_asserteq_mem(HELLO, buf, HELLO_SIZE);
 
-	/* reading from part-way through a file is not supported */
-	ut_asserteq(1, run_commandf("sqfsload host 0 %lx hello.txt 5 7",
-				    (ulong)LOAD_ADDR));
-	ut_assert_nextline(NO_OFFSET);
-	ut_assertok(check_log(uts, "Failed to load 'hello.txt'"));
+	/* five bytes from part-way through the file */
+	ut_assertok(run_commandf("sqfsload host 0 %lx hello.txt 5 7",
+				 (ulong)LOAD_ADDR));
+	ut_assert_nextlinen("5 bytes read in ");
 	ut_assert_console_end();
+	ut_asserteq_mem("world", buf, 5);
+
+	/* with no limit, the rest of the file */
+	ut_assertok(run_commandf("sqfsload host 0 %lx hello.txt 0 7",
+				 (ulong)LOAD_ADDR));
+	ut_assert_nextlinen("7 bytes read in ");
+	ut_assert_console_end();
+	ut_asserteq_mem("world!\n", buf, 7);
+	ut_asserteq(7, env_get_hex("filesize", 0));
 
 	unmap_sysmem(buf);
 

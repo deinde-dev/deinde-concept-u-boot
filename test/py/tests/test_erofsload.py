@@ -50,6 +50,7 @@ class TestErofsload:
                 outf.write(NOTE)
             os.symlink('docs', f'{fsh.srcdir}/sym')
             os.symlink('hello.txt', f'{fsh.srcdir}/symfile')
+            os.symlink('note.txt', f'{fsh.srcdir}/docs/notelink')
             with open(f'{fsh.srcdir}/comp.dat', 'wb') as outf:
                 outf.write(b'\x5a' * COMP_SIZE)
             fsh.mk_fs()
