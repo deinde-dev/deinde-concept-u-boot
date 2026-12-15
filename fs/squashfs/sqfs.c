@@ -1457,8 +1457,10 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 {
 	char *dir = NULL, *fragment_block, *datablock = NULL;
 	char *fragment = NULL, *file = NULL, *resolved, *data;
-	u64 start, n_blks, table_size, data_offset, table_offset, sparse_size;
+	u64 start, n_blks, table_size, data_offset, table_offset;
+	u64 fsize, blen, skip, avail, tail, copy;
 	int ret, j, i_number, datablk_count = 0;
+	u32 block_size;
 	struct squashfs_super_block *sblk = ctxt.sblk;
 	struct squashfs_fragment_block_entry frag_entry;
 	struct squashfs_file_info finfo = {0};
@@ -1474,14 +1476,8 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 	size_t buf_size;
 
 	*actread = 0;
-
-	if (offset) {
-		/*
-		 * TODO: implement reading at an offset in file
-		 */
-		printf("Error: reading at a specific offset in a squashfs file is not supported yet.\n");
+	if (offset < 0)
 		return -EINVAL;
-	}
 
 	/*
 	 * sqfs_opendir_nest will uncompress inode and directory tables, and will
@@ -1587,29 +1583,44 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 	}
 
 	/*
-	 * For FIT loading, the len is ALIGN, so it may exceed the actual size.
-	 * Let's just read the max.
+	 * Read from @offset up to the end of the file, or @len bytes if that
+	 * is less. For FIT loading, the len is ALIGN, so it may exceed the
+	 * actual size.
 	 */
-	if (len && len < finfo.size) {
-		finfo.size = len;
-	} else {
-		len = finfo.size;
+	fsize = finfo.size;
+	if (offset >= fsize) {
+		ret = 0;
+		goto out;
 	}
+	if (!len || len > fsize - offset)
+		len = fsize - offset;
+	skip = offset;
+	block_size = get_unaligned_le32(&sblk->block_size);
 
 	if (datablk_count) {
 		data_offset = finfo.start;
-		datablock = malloc(get_unaligned_le32(&sblk->block_size));
+		datablock = malloc(block_size);
 		if (!datablock) {
 			ret = -ENOMEM;
 			goto out;
 		}
 	}
 
-	for (j = 0; j < datablk_count; j++) {
+	for (j = 0; j < datablk_count && *actread < len; j++) {
 		char *data_buffer;
 
-		start = lldiv(data_offset, ctxt.cur_dev->blksz);
+		/* each block but the last of a file with no fragment is full */
+		blen = min_t(u64, block_size, fsize - (u64)j * block_size);
 		table_size = SQFS_BLOCK_SIZE(finfo.blk_sizes[j]);
+
+		/* blocks before @offset are not needed */
+		if (skip >= blen) {
+			skip -= blen;
+			data_offset += table_size;
+			continue;
+		}
+
+		start = lldiv(data_offset, ctxt.cur_dev->blksz);
 		table_offset = data_offset - (start * ctxt.cur_dev->blksz);
 		n_blks = DIV_ROUND_UP(table_size + table_offset,
 				      ctxt.cur_dev->blksz);
@@ -1642,45 +1653,52 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 			data = data_buffer + table_offset;
 		}
 
-		/* Load the data */
+		/* Load the data, starting @skip bytes into the block */
 		if (finfo.blk_sizes[j] == 0) {
 			/* This is a sparse block */
-			sparse_size = get_unaligned_le32(&sblk->block_size);
-			if ((*actread + sparse_size) > len)
-				sparse_size = len - *actread;
-			memset(buf + *actread, 0, sparse_size);
-			*actread += sparse_size;
-		} else if (SQFS_COMPRESSED_BLOCK(finfo.blk_sizes[j])) {
-			dest_len = get_unaligned_le32(&sblk->block_size);
-			ret = sqfs_decompress(&ctxt, datablock, &dest_len,
-					      data, table_size);
-			if (ret)
-				goto out;
-
-			if ((*actread + dest_len) > len)
-				dest_len = len - *actread;
-			memcpy(buf + *actread, datablock, dest_len);
-			*actread += dest_len;
+			copy = min_t(u64, blen - skip, len - *actread);
+			memset(buf + *actread, 0, copy);
 		} else {
-			if ((*actread + table_size) > len)
-				table_size = len - *actread;
-			memcpy(buf + *actread, data, table_size);
-			*actread += table_size;
+			if (SQFS_COMPRESSED_BLOCK(finfo.blk_sizes[j])) {
+				dest_len = block_size;
+				ret = sqfs_decompress(&ctxt, datablock,
+						      &dest_len, data,
+						      table_size);
+				if (ret) {
+					free(data_buffer);
+					goto out;
+				}
+				data = datablock;
+				avail = dest_len;
+			} else {
+				avail = table_size;
+			}
+			if (avail < blen) {
+				free(data_buffer);
+				ret = -EINVAL;
+				goto out;
+			}
+			copy = min_t(u64, blen - skip, len - *actread);
+			memcpy(buf + *actread, data + skip, copy);
 		}
+		*actread += copy;
+		skip = 0;
 
 		data_offset += table_size;
 		free(data_buffer);
-		if (*actread >= len)
-			break;
 	}
 
 	/*
-	 * There is no need to continue if the file is not fragmented.
+	 * There is no need to continue if the file is not fragmented, or
+	 * if what is wanted ends before the fragment
 	 */
-	if (!finfo.frag) {
+	if (!finfo.frag || *actread >= len) {
 		ret = 0;
 		goto out;
 	}
+
+	/* the fragment holds the end of the file, after the last block */
+	tail = fsize - (u64)datablk_count * block_size;
 
 	start = lldiv(frag_entry.start, ctxt.cur_dev->blksz);
 	table_size = SQFS_BLOCK_SIZE(frag_entry.size);
@@ -1704,8 +1722,8 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 		goto out;
 
 	/* File compressed and fragmented */
-	if (finfo.frag && finfo.comp) {
-		dest_len = get_unaligned_le32(&sblk->block_size);
+	if (finfo.comp) {
+		dest_len = block_size;
 		fragment_block = malloc(dest_len);
 		if (!fragment_block) {
 			ret = -ENOMEM;
@@ -1719,42 +1737,29 @@ static int sqfs_read_nest(const char *filename, void *buf, loff_t offset,
 			free(fragment_block);
 			goto out;
 		}
-
-		/*
-		 * finfo.offset and finfo.size come from the on-disk inode and
-		 * must not let the copy read past the decompressed fragment
-		 * block (dest_len bytes).
-		 */
-		if (finfo.size < (size_t)*actread ||
-		    finfo.offset > dest_len ||
-		    finfo.size - *actread > dest_len - finfo.offset) {
-			free(fragment_block);
-			ret = -EINVAL;
-			goto out;
-		}
-
-		memcpy(buf + *actread, &fragment_block[finfo.offset], finfo.size - *actread);
-		*actread = finfo.size;
-
-		free(fragment_block);
-
-	} else if (finfo.frag && !finfo.comp) {
+		avail = dest_len;
+	} else {
 		fragment_block = (void *)fragment + table_offset;
-
-		/*
-		 * Same check for the uncompressed fragment: the readable data
-		 * is table_size bytes starting at table_offset within fragment.
-		 */
-		if (finfo.size < (size_t)*actread ||
-		    finfo.offset > table_size ||
-		    finfo.size - *actread > table_size - finfo.offset) {
-			ret = -EINVAL;
-			goto out;
-		}
-
-		memcpy(buf + *actread, &fragment_block[finfo.offset], finfo.size - *actread);
-		*actread = finfo.size;
+		avail = table_size;
 	}
+
+	/*
+	 * finfo.offset and the file size come from the on-disk inode and
+	 * must not let the copy read past the fragment block
+	 */
+	if (finfo.offset > avail || tail > avail - finfo.offset) {
+		ret = -EINVAL;
+	} else {
+		copy = min_t(u64, tail - skip, len - *actread);
+		memcpy(buf + *actread, &fragment_block[finfo.offset + skip],
+		       copy);
+		*actread += copy;
+		ret = 0;
+	}
+	if (finfo.comp)
+		free(fragment_block);
+	if (ret)
+		goto out;
 
 	ret = 0;
 
