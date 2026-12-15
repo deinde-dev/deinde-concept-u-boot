@@ -1226,7 +1226,7 @@ static int do_bubt_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	}
 
 	if (!bubt_is_dev_active(src))
-		return -ENODEV;
+		return CMD_RET_FAILURE;
 
 	printf("Burning U-Boot image \"%s\" from \"%s\" to \"%s\"\n",
 	       net_boot_file_name, src->name, dst->name);
