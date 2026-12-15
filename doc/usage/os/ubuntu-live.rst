@@ -101,6 +101,9 @@ Relevant options:
   install squashfs to modify for interactive installs. Defaults to
   ``casper/minimal.squashfs``; set to an empty string to skip the squashfs step
   while still shipping the autoinstall snippet.
+* ``--proxy URL`` -- with ``--autoinstall``, have the installer download
+  packages through this HTTP proxy, such as a local apt cache. The installed
+  system keeps it for apt and snapd.
 * ``-v`` -- show progress markers and subprocess output (xorriso, mksquashfs,
   mkfs.vfat). Off by default.
 
