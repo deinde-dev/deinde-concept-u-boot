@@ -38,7 +38,7 @@ static int env_set_val(const char *varname, ulong val)
 
 	ret = env_set_hex(varname, val);
 	if (ret)
-		pr_err("Failed to %s env var\n", varname);
+		pr_err("Failed to set the %s env var\n", varname);
 
 	return ret;
 }
