@@ -38,10 +38,9 @@ static int do_unaligned(struct getopt_state *gs)
 	 * negatives, check this condition before we exectute LDAR.
 	 */
 	asm ("mrs %0, "ID_AA64MMFR2_EL1"\n" : "=r" (reg));
-	if (reg & GENMASK(35, 32)) {
-		printf("unaligned access check only supported on pre-v8.4 cores\n");
-		return CMD_RET_FAILURE;
-	}
+	if (reg & GENMASK(35, 32))
+		return cmd_fail(0,
+				"unaligned access check only supported on pre-v8.4 cores\n");
 
 	/*
 	 * The load acquire instruction requires the data source to be
