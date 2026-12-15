@@ -176,4 +176,5 @@ See also
 * :doc:`net<net>` for the Ethernet devices the PHYs serve, and their counters
 * :doc:`ncsi<ncsi>` for a port owned by a management controller, which has no
   PHY to read
+* :doc:`e1000<e1000>` for the card an Intel PRO/1000 PHY belongs to
 * :doc:`dm<dm>` for checking which MDIO buses are bound and which have probed

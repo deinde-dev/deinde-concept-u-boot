@@ -1,0 +1,112 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+.. index::
+   single: e1000 (command)
+
+e1000 command
+=============
+
+Synopsis
+--------
+
+::
+
+    e1000 <card#> print-mac-address
+    e1000 <card#> spi show [<offset> [<length>]]
+    e1000 <card#> spi dump <addr> <offset> <length>
+    e1000 <card#> spi program <addr> <offset> <length>
+    e1000 <card#> spi checksum [update]
+
+Description
+-----------
+
+The e1000 command manages the Intel PRO/1000 family of PCI network cards. It
+reports the MAC address which a card holds in its own non-volatile memory and,
+where the card has an SPI EEPROM, reads and writes that memory directly.
+
+card#
+    number of the card, which selects the Ethernet device named
+    'e1000#<card#>'. The cards are numbered in the order the driver binds
+    them, so card 0 is the first one found. The number is read as decimal and
+    a word which is not a number is read as 0.
+
+offset
+    byte offset into the EEPROM. The EEPROM is at most 64KB, so the offset
+    and the length together must stay below 0x10000.
+
+length
+    number of bytes to read or write. For 'spi show' this defaults to the
+    rest of the EEPROM.
+
+addr
+    memory address to dump the EEPROM to, or to program it from
+
+The sub-commands are:
+
+print-mac-address
+    show the card's MAC address, as the driver read it from the card
+
+spi show
+    read the EEPROM and show it as a hex dump on the console
+
+spi dump
+    read the EEPROM into memory
+
+spi program
+    write the EEPROM from memory
+
+spi checksum
+    check the EEPROM's checksum word against the sum of the words before it.
+    With *update*, write the calculated value back where it differs.
+
+The MAC address comes from the card, not from the environment, so it is the
+address the card is configured with rather than the one U-Boot is using. The
+*spi* sub-commands are available only where the card has an SPI EEPROM; a card
+with any other sort of non-volatile memory reports that none was found.
+
+Example
+-------
+
+This shows the MAC address of the card QEMU provides on its q35 machine::
+
+    => pci
+    BusDevFun  VendorId   DeviceId   Device Class       Sub-Class
+    _____________________________________________________________
+    00.1f.00   0xffff     0xffff     Does not fit any class  0xff
+    00.00.00   0x8086     0x1237     Bridge device           0x00
+    00.01.00   0x8086     0x7000     Bridge device           0x01
+    00.01.01   0x8086     0x7010     Mass storage controller 0x01
+    00.01.03   0x8086     0x7113     Bridge device           0x80
+    00.02.00   0x1234     0x1111     Display controller      0x00
+    00.03.00   0x8086     0x100e     Network controller      0x00
+    00.04.00   0x1af4     0x1005     Build before PCI Rev2.0 0xff
+    => e1000 0 print-mac-address
+    52:54:00:12:34:56
+
+A card number which no device matches is reported::
+
+    => e1000 1 print-mac-address
+    e1000: ERROR: No such device: e1000#1
+
+Configuration
+-------------
+
+The command is only available if CONFIG_CMD_E1000=y, which needs
+CONFIG_E1000=y. The *spi* sub-commands need CONFIG_E1000_SPI=y as well.
+
+Return value
+------------
+
+The return value $? is set to 0 (true) if the command succeeds. If the card
+cannot be found, the sub-command is not one of those above, the EEPROM cannot
+be reached or a checksum does not match, the return value $? is set to 1
+(false).
+
+See also
+--------
+
+* :doc:`net<net>` for the Ethernet devices U-Boot has found and the address it
+  uses for each
+* :doc:`mii<mii>` for the registers of the PHY which a card's port sits behind
+* :doc:`sspi<sspi>` for reaching the card's SPI bus as a bus of its own, which
+  CONFIG_E1000_SPI_GENERIC provides
