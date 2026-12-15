@@ -46,7 +46,7 @@ start after that, which is what :doc:`chimp_hs<chimp_hs>` is for.
 
 The bcm_ns3 environment reaches the command through $fastboot_nitro, which
 $nitro_fastboot_secure selects between this and the unsigned path built by
-*spi_nitro_images_addr*.
+:doc:`spi_nitro_images_addr<spi_nitro_images_addr>`.
 
 Example
 -------
@@ -96,6 +96,6 @@ See also
 
 * :doc:`chimp_hs<chimp_hs>` for checking that the firmware this command
   loads has finished starting
-* *spi_nitro_images_addr* for the unsigned path, where U-Boot points the
-  loader at images it has found in SPI flash itself
+* :doc:`spi_nitro_images_addr<spi_nitro_images_addr>` for the unsigned path,
+  where U-Boot points the loader at images it has found in SPI flash itself
 * :doc:`sf<sf>` for reading the flash those images live in

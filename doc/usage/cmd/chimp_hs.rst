@@ -24,10 +24,10 @@ rather than the firmware itself.
 
 Loading the firmware and starting it are separate steps: the load, through
 :doc:`chimp_ld_secure<chimp_ld_secure>` or through the unsigned path
-*spi_nitro_images_addr* sets up, returns as soon as the image has been
-handed over, and the processor needs time after that. So the command is run
-once the images are in place, and its answer is what tells the rest of the
-boot flow that the controller can be used.
+:doc:`spi_nitro_images_addr<spi_nitro_images_addr>` sets up, returns as soon
+as the image has been handed over, and the processor needs time after that.
+So the command is run once the images are in place, and its answer is what
+tells the rest of the boot flow that the controller can be used.
 
 The command takes no arguments. It is a single call to function 2 of the
 ChiMP trusted application, whose UUID is
@@ -95,7 +95,7 @@ See also
 * :doc:`chimp_ld_secure<chimp_ld_secure>` for loading the firmware whose
   start this command waits for, and for the health of the processor running
   it
-* *spi_nitro_images_addr* for the unsigned path, which the same boot flow
-  checks with this command
+* :doc:`spi_nitro_images_addr<spi_nitro_images_addr>` for the unsigned path,
+  which the same boot flow checks with this command
 * :doc:`pci<pci>` for enumerating the bus the controller sits on, which the
   bcm_ns3 environment does once this command succeeds
