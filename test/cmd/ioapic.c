@@ -47,6 +47,16 @@ static int check_usage(struct unit_test_state *uts)
 	return 0;
 }
 
+/* Check that an unknown option is refused, rather than read as an address */
+static int cmd_test_ioapic_opt(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("ioapic -x", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_ioapic_opt, UTF_CONSOLE);
+
 /* Check that a third argument shows the usage message */
 static int cmd_test_ioapic_usage(struct unit_test_state *uts)
 {
