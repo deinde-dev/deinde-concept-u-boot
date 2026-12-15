@@ -118,4 +118,6 @@ See also
 * :doc:`md<md>` for showing the key, plaintext or ciphertext in memory
 * :doc:`mm<mm>` for entering a key or an initialisation vector into memory
 * :doc:`cmp<cmp>` for checking that a decrypted block matches the original
+* :doc:`blob<blob>` for encrypting a region of memory under a key which the
+  SoC's security block holds, rather than one in memory
 * *hash* for producing a digest of a region of memory

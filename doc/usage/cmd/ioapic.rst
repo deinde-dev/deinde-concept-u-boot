@@ -52,6 +52,16 @@ On QEMU, where U-Boot leaves every pin masked::
     ...
      23  00      00    fixed         high      edge     masked
 
+Return value
+------------
+
+The return value $? is 0 (true) once the table is shown. The command makes
+nothing of what it reads, so an address which holds no I/O APIC reports a
+version and a pin count like any other, rather than failing.
+
+It is 1 (false), with the usage message, if an option other than -a is given,
+or more than the option and an address are.
+
 See also
 --------
 

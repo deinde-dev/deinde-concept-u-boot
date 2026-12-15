@@ -6,6 +6,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <vsprintf.h>
 #include <asm/io.h>
@@ -23,22 +24,26 @@ static u32 ioapic_rd(void *base, u32 reg)
 	return readl(base + 0x10);
 }
 
-static int do_ioapic(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_ioapic(struct getopt_state *gs)
 {
 	ulong addr = IO_APIC_ADDR;
 	bool all = false;
 	int entries, i;
 	void *base;
+	int opt;
 	u32 ver;
 
-	if (argc > 1 && !strcmp(argv[1], "-a")) {
-		all = true;
-		argc--;
-		argv++;
+	while ((opt = getopt(gs, "+a")) > 0) {
+		switch (opt) {
+		case 'a':
+			all = true;
+			break;
+		default:
+			return CMD_RET_USAGE;
+		}
 	}
-	if (argc > 1)
-		addr = hextoul(argv[1], NULL);
+	if (gs->index < gs->argc)
+		addr = hextoul(gs->argv[gs->index], NULL);
 	base = map_sysmem(addr, 0x20);
 	ver = ioapic_rd(base, IO_APIC_VER);
 	entries = ((ver >> IOAPIC_VER_ENTRIES_SHIFT) & IOAPIC_VER_ENTRIES_MASK) +
@@ -67,5 +72,5 @@ U_BOOT_LONGHELP(ioapic,
 	"[-a] [addr]  - show the I/O APIC at addr (default fec00000)\n"
 	"    -a  show masked entries too");
 
-U_BOOT_CMD(ioapic, 3, 1, do_ioapic, "Show an I/O APIC's redirection table",
-	   ioapic_help_text);
+U_BOOT_CMD_GETOPT(ioapic, 3, 1, do_ioapic,
+		  "Show an I/O APIC's redirection table", ioapic_help_text);
