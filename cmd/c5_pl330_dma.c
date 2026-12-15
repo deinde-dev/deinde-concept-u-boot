@@ -8,8 +8,7 @@
 #include <asm/io.h>
 
 #include <asm/arch/base_addr_ac5.h>
-
-#define RSTMGR_PERMODRST 0x18   /* PERMODRST register offset */
+#include <asm/arch/reset_manager.h>
 
 static int do_dmareset(struct cmd_tbl *cmdtp, int flag, int argc,
 		       char * const argv[])
@@ -30,7 +29,7 @@ static int do_dmareset(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	/* Read current register value */
-	val = readb(SOCFPGA_RSTMGR_ADDRESS + RSTMGR_PERMODRST);
+	val = readb(SOCFPGA_RSTMGR_ADDRESS + RSTMGR_GEN5_PER2MODRST);
 
 	/* Iterate over all channels given as arguments */
 	for (i = 1; i < argc; i++) {
@@ -40,7 +39,7 @@ static int do_dmareset(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	/* Write back */
-	writeb(val, (SOCFPGA_RSTMGR_ADDRESS + RSTMGR_PERMODRST));
+	writeb(val, (SOCFPGA_RSTMGR_ADDRESS + RSTMGR_GEN5_PER2MODRST));
 
 	return 0;
 }
