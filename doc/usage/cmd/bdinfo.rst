@@ -242,3 +242,4 @@ See also
   flashsize shown here
 * :doc:`efi<efi>` for the tables and the memory map of the EFI firmware which
   started U-Boot, where the efi_table shown here comes from
+* :doc:`sbi<sbi>` for the firmware which started U-Boot on RISC-V

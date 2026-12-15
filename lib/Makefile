@@ -61,6 +61,7 @@ endif
 
 obj-$(CONFIG_IMAGE_SPARSE) += image-sparse.o
 obj-$(CONFIG_OF_LIVE) += of_live.o
+obj-$(CONFIG_SBI_BASE) += sbi.o
 obj-$(CONFIG_TPM) += tpm-common.o
 ifeq ($(CONFIG_TPM),y)
 obj-$(CONFIG_TPM) += tpm_api.o

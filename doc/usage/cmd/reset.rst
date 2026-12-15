@@ -98,3 +98,5 @@ See also
   left unserviced
 * :doc:`crosec<crosec>` for restarting the embedded controller of a Chromebook
   rather than the board
+* :doc:`sbi<sbi>` for whether the RISC-V firmware below U-Boot offers the
+  system reset extension this command uses

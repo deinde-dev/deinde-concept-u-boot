@@ -13,6 +13,7 @@ obj-y	+= initjmp.o
 endif
 obj-$(CONFIG_TKEY) += tty.o
 obj-$(CONFIG_POST) += post.o
+obj-$(CONFIG_SANDBOX_SBI) += sbi.o
 obj-$(CONFIG_SANDBOX_SMCCC) += smccc.o
 
 # The Emscripten sysroot has no Linux UAPI headers

@@ -6,7 +6,8 @@
  */
 
 #include <command.h>
-#include <asm/sbi.h>
+#include <getopt.h>
+#include <linux/sbi.h>
 
 struct sbi_imp {
 	const long id;
@@ -61,18 +62,15 @@ static struct sbi_ext extensions[] = {
 	{ SBI_EXT_MPXY,			      "Message Proxy Extension" },
 };
 
-static int do_sbi(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_sbi(struct getopt_state *gs)
 {
 	int i, impl_id;
 	long ret;
 	long mvendorid, marchid, mimpid;
 
 	ret = sbi_get_spec_version();
-	if (ret < 0) {
-		printf("No SBI 0.2+\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "No SBI 0.2+\n");
 	printf("SBI %ld.%ld", ret >> 24, ret & 0xffffff);
 	impl_id = sbi_get_impl_id();
 	if (impl_id >= 0) {
@@ -129,8 +127,8 @@ static int do_sbi(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_LONGHELP(sbi,
 	"- display SBI spec version, implementation, and available extensions");
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS(
 	sbi, 1, 0, do_sbi,
 	"display SBI information",
-	sbi_help_text, NULL
+	sbi_help_text
 );
