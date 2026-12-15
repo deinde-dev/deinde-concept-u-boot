@@ -220,6 +220,7 @@ obj-$(CONFIG_CMD_SHA1SUM) += sha1sum.o
 obj-$(CONFIG_CMD_SM3SUM) += sm3sum.o
 obj-$(CONFIG_SANDBOX_SMCCC) += smccc.o
 obj-$(CONFIG_CMD_TERMINAL) += terminal.o
+obj-$(CONFIG_TEST_FDTDEC) += test_fdtdec.o
 obj-$(CONFIG_CMD_TRACE) += trace.o
 endif
 ifdef CONFIG_SANDBOX
