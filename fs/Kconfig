@@ -64,7 +64,7 @@ config FS_RAMFS
 config FS_DEVFS
 	bool "Block devices as files in /dev (devfs)"
 	depends on VFS && BLK && PARTITIONS
-	default y if SANDBOX
+	default y if SANDBOX || ARCH_QEMU_X86 || ARCH_QEMU_ARM
 	help
 	  Mounts a filesystem on /dev which holds a file for each block
 	  device and for each partition on it, such as 'mmc1' and 'mmc1.2'.
@@ -74,7 +74,7 @@ config FS_DEVFS
 config VFS_AUTOMOUNT
 	bool "Mount filesystems when they are first used"
 	depends on VFS && CMDLINE
-	default y if SANDBOX
+	default y if SANDBOX || ARCH_QEMU_X86 || ARCH_QEMU_ARM
 	help
 	  Allows a command to be attached to a directory, which is run to
 	  mount a filesystem there when the directory is first used. This
