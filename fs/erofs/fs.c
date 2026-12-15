@@ -230,6 +230,13 @@ int erofs_size(const char *filename, loff_t *size)
 	err = erofs_ilookup(filename, &vi);
 	if (err)
 		return err;
+
+	/* as with erofs_read(), use the file which a link points to */
+	if (S_ISLNK(vi.i_mode)) {
+		err = erofs_follow_link(filename, &vi);
+		if (err)
+			return err;
+	}
 	*size = vi.i_size;
 	return 0;
 }
