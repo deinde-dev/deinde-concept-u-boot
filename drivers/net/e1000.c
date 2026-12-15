@@ -5641,10 +5641,9 @@ static int do_e1000(struct getopt_state *gs)
 		plat = dev_get_plat(dev);
 		mac = plat->enetaddr;
 	}
-	if (!mac) {
-		printf("e1000: ERROR: No such device: e1000#%s\n", argv[1]);
-		return 1;
-	}
+	if (!mac)
+		return cmd_fail(ret, "e1000: ERROR: No such device: e1000#%s\n",
+				argv[1]);
 
 	if (!strcmp(argv[2], "print-mac-address")) {
 		printf("%02x:%02x:%02x:%02x:%02x:%02x\n",
