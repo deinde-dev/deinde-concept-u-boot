@@ -364,6 +364,7 @@ config CMD_PMC
 config CMD_REGINFO
 	bool "reginfo"
 	depends on PPC
+	select GETOPT
 	help
 	  Register dump
 
