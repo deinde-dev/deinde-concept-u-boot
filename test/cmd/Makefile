@@ -84,6 +84,7 @@ obj-$(CONFIG_CMD_CYCLIC) += cyclic.o
 endif
 obj-$(CONFIG_COREBOOT_SYSINFO) += coreboot.o
 ifdef CONFIG_CONSOLE_RECORD
+obj-$(CONFIG_CMD_E1000) += e1000.o
 obj-$(CONFIG_CMD_EDITENV) += editenv.o
 obj-$(CONFIG_EFI_CLIENT_SANDBOX) += efi.o
 obj-$(CONFIG_EFI_CLIENT_SANDBOX_APP) += efi.o
