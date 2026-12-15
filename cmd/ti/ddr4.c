@@ -222,7 +222,7 @@ static int do_ddr4_ecc_inject(struct cmd_tbl *cmdtp, int flag, int argc,
 	ecc_err = simple_strtoul(argv[3], NULL, 16);
 	range = simple_strtoul(argv[4], NULL, 16);
 
-	if (range < 0 || range > 2) {
+	if (range >= K3_DDRSS_MAX_ECC_REGIONS) {
 		puts("Range must be 0, 1 or 2\n");
 		return CMD_RET_FAILURE;
 	}
