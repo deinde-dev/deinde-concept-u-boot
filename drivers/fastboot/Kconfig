@@ -1,7 +1,5 @@
 menu "Fastboot support"
 
-if CMDLINE
-
 config FASTBOOT
 	bool
 	phases ppl spl
@@ -47,6 +45,7 @@ config USB_FUNCTION_FASTBOOT
 config USB_FUNCTION_FASTBOOT
 	phases ppl
 	prompt "Enable USB fastboot gadget"
+	depends on CMDLINE
 	depends on USB_GADGET
 	select FASTBOOT
 	select USB_GADGET_DOWNLOAD
@@ -56,6 +55,7 @@ config USB_FUNCTION_FASTBOOT
 	default y if ARCH_SUNXI && USB_MUSB_GADGET
 
 config UDP_FUNCTION_FASTBOOT
+	depends on CMDLINE
 	depends on NET_LEGACY
 	select FASTBOOT
 	bool "Enable fastboot protocol over UDP"
@@ -70,13 +70,12 @@ config UDP_FUNCTION_FASTBOOT_PORT
 	  The fastboot protocol requires a UDP port number.
 
 config TCP_FUNCTION_FASTBOOT
+	depends on CMDLINE
 	depends on NET_LEGACY
 	select FASTBOOT
 	bool "Enable fastboot protocol over TCP"
 	help
 	  This enables the fastboot protocol over TCP.
-
-endif # CMDLINE
 
 config SPL_FASTBOOT_BOOT
 	bool "Boot images downloaded with fastboot in SPL"
