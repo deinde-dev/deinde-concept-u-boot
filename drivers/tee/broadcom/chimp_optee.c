@@ -109,7 +109,7 @@ int chimp_health_status_optee(u32 *health)
 
 	ret = tee_invoke_func(chimp_data.tee, &arg, ARRAY_SIZE(param), param);
 	if (ret < 0) {
-		printf("Helath status command failed\n");
+		printf("Health status command failed\n");
 		goto out;
 	}
 
