@@ -1105,6 +1105,7 @@ int sqfs_readdir(struct fs_dir_stream *fs_dirs, struct fs_dirent **dentp)
 static int sqfs_readdir_nest(struct fs_dir_stream *fs_dirs, struct fs_dirent **dentp)
 {
 	struct squashfs_super_block *sblk = ctxt.sblk;
+	struct squashfs_symlink_inode *sym;
 	struct squashfs_dir_stream *dirs;
 	struct squashfs_lreg_inode *lreg;
 	struct squashfs_base_inode *base;
@@ -1158,6 +1159,7 @@ static int sqfs_readdir_nest(struct fs_dir_stream *fs_dirs, struct fs_dirent **d
 	base = (struct squashfs_base_inode *)ipos;
 
 	/* Set entry type and size */
+	dent->size = 0;
 	switch (dirs->entry->type) {
 	case SQFS_DIR_TYPE:
 	case SQFS_LDIR_TYPE:
@@ -1191,6 +1193,8 @@ static int sqfs_readdir_nest(struct fs_dir_stream *fs_dirs, struct fs_dirent **d
 		break;
 	case SQFS_SYMLINK_TYPE:
 	case SQFS_LSYMLINK_TYPE:
+		sym = (struct squashfs_symlink_inode *)ipos;
+		dent->size = get_unaligned_le32(&sym->symlink_size);
 		dent->type = FS_DT_LNK;
 		break;
 	default:
