@@ -15,10 +15,12 @@ static int do_chimp_hs(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (chimp_handshake_status_optee(0, &hstatus))
 		return CMD_RET_FAILURE;
 
-	if (hstatus == CHIMP_HANDSHAKE_SUCCESS)
-		printf("ChiMP Handshake successful\n");
-	else
+	if (hstatus != CHIMP_HANDSHAKE_SUCCESS) {
 		printf("ERROR: ChiMP Handshake status 0x%x\n", hstatus);
+		return CMD_RET_FAILURE;
+	}
+
+	printf("ChiMP Handshake successful\n");
 
 	return CMD_RET_SUCCESS;
 }
