@@ -129,6 +129,8 @@ ext4            ``fs/ext4/fs.c``            [1]_    unlink, ln [1]_
 FAT             ``fs/fat/fs.c``             yes     mkdir, rmdir, unlink,
                                                     rename, statfs
 ISO 9660        ``fs/isofs/fs.c``           no
+SquashFS        ``fs/squashfs/vfs.c``       no      readlink
+EROFS           ``fs/erofs/vfs.c``          no      readlink
 devfs           ``fs/devfs.c``              yes
 CBFS            ``fs/cbfs/vfs.c``           no
 virtio-fs       ``drivers/virtio/fs.c``     no
@@ -151,10 +153,11 @@ host shares with a QEMU guest.
 Block-backed drivers are auto-detected by iterating all ``UCLASS_FS``
 drivers whose name ends in ``_fs``.
 
-The FAT and original ext4 code work on one partition at a time, so their
-drivers switch that code over to the partition of the filesystem being
-used, with ``fat_select()`` and ``ext4fs_select()``. This lets several FAT
-or ext4 filesystems be mounted at once.
+The FAT, original ext4, SquashFS and EROFS code work on one partition at a
+time, so their drivers switch that code over to the partition of the
+filesystem being used, with ``fat_select()``, ``ext4fs_select()``,
+``sqfs_select()`` and ``erofs_select()``. This lets several filesystems of
+the same type be mounted at once.
 
 
 Commands
@@ -453,9 +456,11 @@ command, mostly using sandbox hostfs. Their names start with
 ``dm_test_vfs_``, or ``dm_test_fs_`` for the uclasses. Those for devfs,
 in ``test/dm/devfs.c``, start with ``dm_test_devfs_``.
 
-The tests in ``test/fs/vfs.c`` and ``test/fs/vfs_ro.c`` run the commands
-on ext4, FAT and ISO 9660 images. ``test/py/tests/test_fs/test_vfs.py``
-creates the images and runs these tests on each one.
+The tests in ``test/fs/vfs.c`` run the commands on ext4 and FAT images.
+Those in ``test/fs/vfs_ro.c`` only read, so they run on ISO 9660,
+SquashFS and EROFS images, which are read-only.
+``test/py/tests/test_fs/test_vfs.py`` creates the images and runs these
+tests on each one.
 
 Run the driver-model tests, then the image tests::
 
