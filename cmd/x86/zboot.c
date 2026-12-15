@@ -56,7 +56,7 @@ static int do_zboot_load(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = zboot_load(&bmi);
 	if (ret)
-		return ret;
+		return CMD_RET_FAILURE;
 
 	return 0;
 }
