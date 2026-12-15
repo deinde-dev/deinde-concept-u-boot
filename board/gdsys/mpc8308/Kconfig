@@ -6,13 +6,6 @@ config GDSYS_LEGACY_OSD_CMDS
 	  Use the 'osdw', 'osdp', and 'osdsize' legacy commands required by
 	  gdsys devices.
 
-config GDSYS_LEGACY_DRIVERS
-	bool
-	help
-	  Enable the gdsys legacy drivers under board/gdsys/common. If this
-	  option is not set, all relevant DM drivers must be configured for the
-	  device in question.
-
 config SYS_FPGA0_BASE
 	hex
 	default E0600000
@@ -68,12 +61,6 @@ config SYS_FPGA_FLAVOR_GAZERBEAM
 	  Gazerbeam board.
 
 endchoice
-
-config EXTENDED_FEATURES
-	bool "FPGA extended features"
-	depends on GDSYS_LEGACY_DRIVERS
-	help
-	  Enable support for the extended features field of the IHS FPGA.
 
 config CMD_IOLOOP
 	bool "Enable 'ioloop' and 'ioreflect' commands"
