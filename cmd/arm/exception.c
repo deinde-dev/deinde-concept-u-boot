@@ -7,8 +7,7 @@
 
 #include <command.h>
 
-static int do_unaligned(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_unaligned(struct getopt_state *gs)
 {
 	/*
 	 * The LDRD instruction requires the data source to be four byte aligned
@@ -22,15 +21,13 @@ static int do_unaligned(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_FAILURE;
 }
 
-static int do_breakpoint(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_breakpoint(struct getopt_state *gs)
 {
 	asm volatile ("BKPT #123\n");
 	return CMD_RET_FAILURE;
 }
 
-static int do_undefined(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_undefined(struct getopt_state *gs)
 {
 	/*
 	 * 0xe7f...f.	is undefined in ARM mode
@@ -41,12 +38,12 @@ static int do_undefined(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_sub[] = {
-	U_BOOT_CMD_MKENT(breakpoint, CONFIG_SYS_MAXARGS, 1, do_breakpoint,
-			 "", ""),
-	U_BOOT_CMD_MKENT(unaligned, CONFIG_SYS_MAXARGS, 1, do_unaligned,
-			 "", ""),
-	U_BOOT_CMD_MKENT(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(breakpoint, CONFIG_SYS_MAXARGS, 1,
+				do_breakpoint, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(unaligned, CONFIG_SYS_MAXARGS, 1, do_unaligned,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
+				"", ""),
 };
 
 U_BOOT_LONGHELP(exception,

@@ -7,16 +7,15 @@
 
 #include <command.h>
 
-static int do_undefined(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_undefined(struct getopt_state *gs)
 {
 	asm volatile (".word 0xffff\n");
 	return CMD_RET_FAILURE;
 }
 
 static struct cmd_tbl cmd_sub[] = {
-	U_BOOT_CMD_MKENT(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
+				"", ""),
 };
 
 U_BOOT_LONGHELP(exception,

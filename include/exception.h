@@ -6,26 +6,12 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <string.h>
 
-static int do_exception(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_exception(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	if (argc != 2)
-		return CMD_RET_USAGE;
-
-	/* drop sub-command parameter */
-	argc--;
-	argv++;
-
-	cp = find_cmd_tbl(argv[0], cmd_sub, ARRAY_SIZE(cmd_sub));
-
-	if (cp)
-		return cp->cmd(cmdtp, flag, argc, argv);
-
-	return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_sub, ARRAY_SIZE(cmd_sub));
 }
 
 static int exception_complete(int argc, char *const argv[], char last_char,
@@ -54,7 +40,7 @@ static int exception_complete(int argc, char *const argv[], char last_char,
 	return i;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	exception, 2, 0, do_exception,
 	"Forces an exception to occur",
 	exception_help_text, exception_complete
