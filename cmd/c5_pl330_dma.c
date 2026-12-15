@@ -20,16 +20,21 @@ static int do_dmareset(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
-	/* Read current register value */
-	val = readb(SOCFPGA_RSTMGR_ADDRESS + RSTMGR_PERMODRST);
-
-	/* Iterate over all channels given as arguments */
+	/* Check every channel before releasing any of them */
 	for (i = 1; i < argc; i++) {
 		ch = simple_strtoul(argv[i], NULL, 0);
 		if (ch < 0 || ch > 7) {
 			printf("Error: channel must be 0-7\n");
 			return CMD_RET_USAGE;
 		}
+	}
+
+	/* Read current register value */
+	val = readb(SOCFPGA_RSTMGR_ADDRESS + RSTMGR_PERMODRST);
+
+	/* Iterate over all channels given as arguments */
+	for (i = 1; i < argc; i++) {
+		ch = simple_strtoul(argv[i], NULL, 0);
 		val &= ~(1 << ch);
 		printf("PL330 DMA channel %d reset released\n", ch);
 	}
