@@ -77,8 +77,8 @@ static void show_hob_details(const struct hob_header *hdr)
 		const struct hob_res_desc *res = ptr;
 		const char *typename;
 
-		typename = res->type >= RES_SYS_MEM && res->type <= RES_MAX_MEM_TYPE ?
-			res_type[res->type] : "unknown";
+		typename = res->type < RES_MAX_MEM_TYPE ? res_type[res->type] :
+			"unknown";
 
 		printf("     base = %08llx, len = %08llx, end = %08llx, type = %d (%s)\n\n",
 		       res->phys_start, res->len, res->phys_start + res->len,
@@ -127,7 +127,7 @@ static int do_hob(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			desc = "*Unused*";
 		else if (type == HOB_TYPE_EOH)
 			desc = "*EOH*";
-		else if (type >= 0 && type <= ARRAY_SIZE(hob_type))
+		else if (type < ARRAY_SIZE(hob_type))
 			desc = hob_type[type];
 		else
 			desc = "*Invalid*";
