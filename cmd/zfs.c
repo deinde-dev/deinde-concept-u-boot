@@ -19,6 +19,7 @@
 #include <zfs_common.h>
 #include <linux/stat.h>
 #include <malloc.h>
+#include <mapmem.h>
 
 #if defined(CONFIG_CMD_USB) && defined(CONFIG_USB_STORAGE)
 #include <usb.h>
@@ -46,6 +47,7 @@ static int do_zfs_load(struct getopt_state *gs)
 	const char *addr_str;
 	struct zfs_file zfile;
 	struct device_s vdev;
+	char *buf;
 
 	if (argc < 3)
 		return CMD_RET_USAGE;
@@ -100,12 +102,15 @@ static int do_zfs_load(struct getopt_state *gs)
 	if ((count < zfile.size) && (count != 0))
 		zfile.size = (uint64_t)count;
 
-	if (zfs_read(&zfile, (char *)addr, zfile.size) != zfile.size) {
+	buf = map_sysmem(addr, zfile.size);
+	if (zfs_read(&zfile, buf, zfile.size) != zfile.size) {
+		unmap_sysmem(buf);
 		cmd_err("** Unable to read \"%s\" from %s %d:%d **\n",
 			filename, argv[1], dev, part);
 		zfs_close(&zfile);
 		return 1;
 	}
+	unmap_sysmem(buf);
 
 	zfs_close(&zfile);
 
