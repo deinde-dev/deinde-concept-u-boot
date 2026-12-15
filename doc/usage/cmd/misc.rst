@@ -133,3 +133,5 @@ See also
   with a command of its own
 * :doc:`dump_efuse<dump_efuse>` for a hex dump of the whole e-fuse block of a
   Rockchip SoC, which is a misc device too
+* :doc:`dump_otp<dump_otp>` for the same on the Rockchip SoCs which have an
+  OTP controller

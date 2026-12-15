@@ -196,3 +196,5 @@ See also
 * :doc:`mw<mw>` for building the buffer which writebuff reads
 * :doc:`dump_efuse<dump_efuse>` for showing the whole e-fuse block of a
   Rockchip SoC, which this command does not reach
+* :doc:`dump_otp<dump_otp>` for the same on the Rockchip SoCs which have an
+  OTP controller

@@ -74,5 +74,5 @@ See also
 
 * :doc:`misc<misc>` for reading part of the block rather than all of it
 * :doc:`fuse<fuse>` for the one-time-programmable memory of other SoCs
-* *dump_otp* for the Rockchip SoCs whose fuses are reached through the OTP
-  controller instead
+* :doc:`dump_otp<dump_otp>` for the Rockchip SoCs whose fuses are reached
+  through the OTP controller instead
