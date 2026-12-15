@@ -136,7 +136,7 @@ static void ddrss_check_ecc_status(void)
  */
 static int ddrss_memory_ecc_err(u64 addr, u64 ecc_err, int range)
 {
-	u64 ecc_start_addr, ecc_end_addr, ecc_temp_addr;
+	u64 ecc_start_addr, ecc_end_addr;
 	u64 val1, val2, val3;
 
 	/* Flush and disable dcache */
@@ -150,9 +150,6 @@ static int ddrss_memory_ecc_err(u64 addr, u64 ecc_err, int range)
 	/* Get the Rx range configuration */
 	ecc_start_addr = ddrss_read(DDRSS_ECC_Rx_STR_ADDR_REG(range));
 	ecc_end_addr = ddrss_read(DDRSS_ECC_Rx_END_ADDR_REG(range));
-
-	/* Calculate the end of the Rx ECC region up to the tested address */
-	ecc_temp_addr = (addr - gd->ram_base) >> 16;
 
 	puts("\tECC test: Disabling DDR ECC ...\n");
 	/* Disable entire region */
