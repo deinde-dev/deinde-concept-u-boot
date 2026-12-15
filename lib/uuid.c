@@ -626,8 +626,8 @@ int do_uuid(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 	if (argc == 1)
 		printf("%s\n", uuid);
-	else
-		env_set(argv[1], uuid);
+	else if (env_set(argv[1], uuid))
+		return CMD_RET_FAILURE;
 
 	return CMD_RET_SUCCESS;
 }
