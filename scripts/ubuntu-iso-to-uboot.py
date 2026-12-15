@@ -407,6 +407,7 @@ def autoinstall_yaml(
     username: str = 'ubuntu',
     password_hash: str = '',
     proxy: str = '',
+    kernel_package: str = '',
 ) -> str:
     """Return an autoinstall snippet that seeds BLS entries on the
     installed ESP.
@@ -440,6 +441,8 @@ def autoinstall_yaml(
         proxy (str): HTTP proxy for the installer to download packages
             through, which the installed system keeps for apt and snapd,
             or '' for none (used only when @unattended)
+        kernel_package (str): Kernel package to install, e.g. linux-virtual,
+            or '' for the installer's default (used only when @unattended)
 
     Returns:
         str: autoinstall.yaml document body
@@ -467,6 +470,8 @@ autoinstall:
 '''
         if proxy:
             unattended_block += f'  proxy: {proxy}\n'
+        if kernel_package:
+            unattended_block += f'  kernel:\n    package: {kernel_package}\n'
     body = (
         '  late-commands:\n'
         # Write BLS entries to the install target's ESP. The kernel
@@ -568,6 +573,10 @@ def main() -> None:
                    help='HTTP proxy for the autoinstall to download packages '
                         'through, e.g. an apt cache; the installed system '
                         'keeps it (needs --autoinstall)')
+    p.add_argument('--kernel-package', default='',
+                   help='kernel package for the autoinstall to install, e.g. '
+                        'linux-virtual for a VM, instead of the default '
+                        '(needs --autoinstall)')
     p.add_argument('-v', '--verbose', action='store_true',
                    help='show progress markers and subprocess output')
     args = p.parse_args()
@@ -590,6 +599,8 @@ def main() -> None:
         )
     if args.proxy and not args.autoinstall:
         tout.fatal('--proxy needs --autoinstall')
+    if args.kernel_package and not args.autoinstall:
+        tout.fatal('--kernel-package needs --autoinstall')
     check_tools()
     if args.autoinstall and not shutil.which('openssl'):
         tout.fatal('openssl is required when --autoinstall is set')
@@ -644,6 +655,7 @@ def main() -> None:
                     username=args.username,
                     password_hash=hash_password(args.password),
                     proxy=args.proxy,
+                    kernel_package=args.kernel_package,
                 ))
             else:
                 ai.write_text(autoinstall_yaml())
