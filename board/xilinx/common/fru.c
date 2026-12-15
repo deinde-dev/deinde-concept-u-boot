@@ -33,8 +33,7 @@ static int do_fru_capture(struct cmd_tbl *cmdtp, int flag, int argc,
 static int do_fru_display(struct cmd_tbl *cmdtp, int flag, int argc,
 			  char *const argv[])
 {
-	fru_display(1);
-	return CMD_RET_SUCCESS;
+	return fru_display(1);
 }
 
 static int do_fru_generate(struct cmd_tbl *cmdtp, int flag, int argc,
