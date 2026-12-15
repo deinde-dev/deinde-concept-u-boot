@@ -1257,6 +1257,19 @@ error:
 	return ret;
 }
 
+int sqfs_select(struct blk_desc *fs_dev_desc,
+		struct disk_partition *fs_partition)
+{
+	if (ctxt.cur_dev == fs_dev_desc && ctxt.sblk &&
+	    ctxt.cur_part_info.start == fs_partition->start &&
+	    ctxt.cur_part_info.size == fs_partition->size)
+		return 0;
+	if (ctxt.cur_dev)
+		sqfs_close();
+
+	return sqfs_probe(fs_dev_desc, fs_partition);
+}
+
 static char *sqfs_basename(char *path)
 {
 	char *fname;
@@ -1891,6 +1904,83 @@ free_strings:
 	free(dir);
 	free(file);
 
+	sqfs_closedir(dirsp);
+
+	return ret;
+}
+
+int sqfs_readlink(const char *filename, char *buf, int size)
+{
+	struct squashfs_super_block *sblk = ctxt.sblk;
+	struct squashfs_dir_stream *dirs = NULL;
+	struct squashfs_symlink_inode *sym;
+	struct fs_dir_stream *dirsp = NULL;
+	struct squashfs_base_inode *base;
+	struct fs_dirent *dent;
+	unsigned char *ipos;
+	char *dir, *file;
+	int ret, i_number;
+	u32 len;
+
+	sqfs_split_path(&file, &dir, filename);
+	ret = sqfs_opendir_nest(dir, &dirsp);
+	if (ret) {
+		ret = -ENOENT;
+		goto out;
+	}
+	dirs = (struct squashfs_dir_stream *)dirsp;
+
+	while (!sqfs_readdir_nest(dirsp, &dent)) {
+		ret = strcmp(dent->name, file);
+		if (!ret)
+			break;
+		free(dirs->entry);
+		dirs->entry = NULL;
+	}
+	if (ret || !dirs->entry) {
+		ret = -ENOENT;
+		goto out;
+	}
+
+	i_number = dirs->dir_header->inode_number + dirs->entry->inode_offset;
+	ipos = sqfs_find_inode(dirs->inode_table, dirs->inode_table_size,
+			       i_number, sblk->inodes, sblk->block_size);
+	if (!ipos) {
+		ret = -EINVAL;
+		goto out;
+	}
+
+	base = (struct squashfs_base_inode *)ipos;
+	switch (get_unaligned_le16(&base->inode_type)) {
+	case SQFS_SYMLINK_TYPE:
+	case SQFS_LSYMLINK_TYPE:
+		break;
+	default:
+		ret = -EINVAL;
+		goto out;
+	}
+
+	/* the target comes from the disk, so must lie within the table */
+	sym = (struct squashfs_symlink_inode *)ipos;
+	len = get_unaligned_le32(&sym->symlink_size);
+	if (len > dirs->inode_table + dirs->inode_table_size -
+	    (unsigned char *)sym->symlink) {
+		ret = -EINVAL;
+		goto out;
+	}
+	if (len >= size) {
+		ret = -ENAMETOOLONG;
+		goto out;
+	}
+	memcpy(buf, sym->symlink, len);
+	buf[len] = '\0';
+	ret = len;
+
+out:
+	if (dirs)
+		free(dirs->entry);
+	free(dir);
+	free(file);
 	sqfs_closedir(dirsp);
 
 	return ret;

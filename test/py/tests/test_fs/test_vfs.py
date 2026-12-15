@@ -127,3 +127,49 @@ class TestVfsIso:
 # Attach read-only test methods to TestVfsIso
 for _name in RO_TESTS:
     setattr(TestVfsIso, f'test_{_name}', _define_test(_name, 'vfs_ro'))
+
+
+# Tests which also need a symbolic link and a large file, as added by
+# _populate_link_big()
+RO_LINK_TESTS = ['link', 'offset']
+
+# Size of the large file, which must match RO_BIG_SIZE in test/fs/vfs_ro.c
+BIG_SIZE = 300000
+
+
+def _populate_link_big(srcdir):
+    """Add a symbolic link and a large file to the subdirectory
+
+    Each byte of the large file is a function of its position, which the C
+    tests check. It is large enough to need several SquashFS blocks.
+    """
+    subdir = os.path.join(srcdir, 'subdir')
+    os.symlink('nested.txt', os.path.join(subdir, 'link'))
+    with open(os.path.join(subdir, 'big.bin'), 'wb') as f:
+        f.write(bytes(((i * 31) ^ (i >> 9)) & 0xff for i in range(BIG_SIZE)))
+
+
+@pytest.mark.buildconfigspec('sandbox')
+@pytest.mark.buildconfigspec('cmd_vfs')
+@pytest.mark.buildconfigspec('fs_squashfs')
+@pytest.mark.requiredtool('mksquashfs')
+class TestVfsSquashfs:
+    """Test VFS operations on a SquashFS filesystem."""
+
+    @pytest.fixture(scope='class')
+    def fs_image(self, u_boot_config):
+        """Create a SquashFS filesystem image with test files."""
+        fsh = FsHelper(u_boot_config, 'squashfs', 0, 'vfs')
+        fsh.setup()
+        _populate_srcdir(fsh.srcdir)
+        _populate_link_big(fsh.srcdir)
+        fsh.mk_fs()
+
+        yield fsh.fs_img
+
+        fsh.cleanup()
+
+
+# Attach read-only test methods to TestVfsSquashfs
+for _name in RO_TESTS + RO_LINK_TESTS:
+    setattr(TestVfsSquashfs, f'test_{_name}', _define_test(_name, 'vfs_ro'))

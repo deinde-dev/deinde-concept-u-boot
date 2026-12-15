@@ -5,3 +5,4 @@ obj-$(CONFIG_FS_SQUASHFS) = sqfs.o \
 				sqfs_inode.o \
 				sqfs_dir.o \
 				sqfs_decompressor.o
+obj-$(CONFIG_VFS) += vfs.o
