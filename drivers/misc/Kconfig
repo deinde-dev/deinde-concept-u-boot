@@ -96,6 +96,15 @@ config ROCKCHIP_EFUSE
 	  or through child-nodes that are generated based on the e-fuse map
 	  retrieved from the DTS.
 
+config CMD_DUMP_EFUSE
+	bool "Enable the dump_efuse command"
+	depends on ROCKCHIP_EFUSE
+	help
+	  Enable the 'dump_efuse' command, which shows the whole of the
+	  Rockchip e-fuse block as a hex dump. This is useful when bringing up
+	  a new SoC, since it says whether the driver's layout for that SoC
+	  reads anything sensible.
+
 config ROCKCHIP_OTP
 	bool "Rockchip OTP Support"
 	depends on MISC
