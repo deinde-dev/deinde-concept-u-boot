@@ -1361,6 +1361,13 @@ config CMD_BIND
 	  drivers. For example, this can be used to bind a UDC to the usb ether
 	  gadget driver from the command line.
 
+config CMD_C5_PL330_DMA
+	bool "Release Reset DMA Channels for PL330 Handshake"
+	depends on ARCH_SOCFPGA_CYCLONE5
+	help
+	  Provides access to Reset Manager Per2ModRst. Enables DMA
+	  channels for ARM PrimeCell PL330 via reset release.
+
 config CMD_CLK
 	bool "clk - Show and set clock frequencies"
 	depends on CLK
@@ -2174,13 +2181,6 @@ config CMD_AXI
 endmenu
 
 menu "Shell scripting commands"
-
-config CMD_C5_PL330_DMA
-	bool "Release Reset DMA Channels for PL330 Handshake"
-	depends on ARCH_SOCFPGA_CYCLONE5
-	help
-	  Provides access to Reset Manager Per2ModRst. Enables DMA
-	  channels for ARM PrimeCell PL330 via reset release.
 
 config CMD_CAT
 	bool "cat"
