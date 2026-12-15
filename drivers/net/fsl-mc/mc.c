@@ -1995,7 +1995,7 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (get_mc_boot_status() != 0) {
 			printf("fsl-mc: Deploying data path layout ..");
 			printf("ERROR (MC is not booted)\n");
-			return -ENODEV;
+			return CMD_RET_FAILURE;
 		}
 
 		/*
@@ -2031,7 +2031,7 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 			if (get_mc_boot_status() != 0) {
 				printf("fsl-mc: Deploying data path layout ..");
 				printf("ERROR (MC is not booted)\n");
-				return -ENODEV;
+				return CMD_RET_FAILURE;
 			}
 
 			mc_apply_addr = simple_strtoull(argv[3], NULL, 16);
@@ -2049,12 +2049,12 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 			if (!is_dpsparser_supported()) {
 				printf("fsl-mc: apply spb command .. ");
 				printf("ERROR: requires at least MC 10.12.0\n");
-				return err;
+				return CMD_RET_FAILURE;
 			}
 			if (get_mc_boot_status() != 0) {
 				printf("fsl-mc: Deploying Soft Parser Blob...");
 				printf("ERROR (MC is not booted)\n");
-				return err;
+				return CMD_RET_FAILURE;
 			}
 
 			mc_apply_addr = simple_strtoull(argv[3], NULL, 16);
@@ -2079,7 +2079,10 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 		printf("Invalid option: %s\n", argv[1]);
 		goto usage;
 	}
-	return err;
+	if (err)
+		return CMD_RET_FAILURE;
+
+	return CMD_RET_SUCCESS;
  usage:
 	return CMD_RET_USAGE;
 }
