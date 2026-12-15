@@ -10,6 +10,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <mapmem.h>
 #include <asm/arch/sm.h>
 #include <stdlib.h>
 #include <display_options.h>
@@ -19,6 +20,7 @@ static int do_sm_serial(struct cmd_tbl *cmdtp, int flag, int argc,
 			char *const argv[])
 {
 	ulong address;
+	void *buf;
 	int ret;
 
 	if (argc < 2)
@@ -26,7 +28,9 @@ static int do_sm_serial(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	address = simple_strtoul(argv[1], NULL, 0);
 
-	ret = meson_sm_get_serial((void *)address, SM_SERIAL_SIZE);
+	buf = map_sysmem(address, SM_SERIAL_SIZE);
+	ret = meson_sm_get_serial(buf, SM_SERIAL_SIZE);
+	unmap_sysmem(buf);
 	if (ret)
 		return CMD_RET_FAILURE;
 
@@ -83,6 +87,7 @@ static int do_efuse_read(struct cmd_tbl *cmdtp, int flag, int argc,
 			char *const argv[])
 {
 	ulong address, offset, size;
+	void *buf;
 	int ret;
 
 	if (argc < 4)
@@ -93,7 +98,9 @@ static int do_efuse_read(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	address = simple_strtoul(argv[3], NULL, 0);
 
-	ret = meson_sm_read_efuse(offset, (void *)address, size);
+	buf = map_sysmem(address, size);
+	ret = meson_sm_read_efuse(offset, buf, size);
+	unmap_sysmem(buf);
 	if (ret != size)
 		return CMD_RET_FAILURE;
 
@@ -104,6 +111,7 @@ static int do_efuse_write(struct cmd_tbl *cmdtp, int flag, int argc,
 			char *const argv[])
 {
 	ulong address, offset, size;
+	void *buf;
 	int ret;
 
 	if (argc < 4)
@@ -114,7 +122,9 @@ static int do_efuse_write(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	address = simple_strtoul(argv[3], NULL, 0);
 
-	ret = meson_sm_write_efuse(offset, (void *)address, size);
+	buf = map_sysmem(address, size);
+	ret = meson_sm_write_efuse(offset, buf, size);
+	unmap_sysmem(buf);
 	if (ret != size)
 		return CMD_RET_FAILURE;
 
@@ -139,7 +149,7 @@ static int do_efuse_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_FAILURE;
 	}
 
-	ret = meson_sm_read_efuse(offset, (void *)buffer, size);
+	ret = meson_sm_read_efuse(offset, buffer, size);
 	if (ret != size) {
 		ret = CMD_RET_FAILURE;
 		goto free_buffer;
