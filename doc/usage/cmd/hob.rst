@@ -140,8 +140,8 @@ More than two arguments shows the usage message.
 See also
 --------
 
-* *fsp* for the Firmware Support Package which produces the list on most of
-  these boards
+* :doc:`fsp<fsp>` for the Firmware Support Package which produces the list on
+  most of these boards
 * :doc:`cbsysinfo<cbsysinfo>` for the same sort of hand-off information when
   U-Boot is started by coreboot instead
 * :doc:`mtrr<mtrr>` for the cache behaviour of the memory ranges a resource
