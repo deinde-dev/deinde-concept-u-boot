@@ -344,6 +344,7 @@ obj-$(CONFIG_CMD_TCPM) += tcpm.o
 obj-$(CONFIG_CMD_TIME) += time.o
 obj-$(CONFIG_CMD_UBIFS) += ubifs.o
 obj-$(CONFIG_CMD_UFS) += ufs.o
+obj-$(CONFIG_CMD_UUID) += uuid.o
 obj-$(CONFIG_CMDLINE) += version.o
 obj-$(CONFIG_CMD_W1) += w1.o
 ifdef CONFIG_SANDBOX
