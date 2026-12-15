@@ -247,3 +247,9 @@ Run a selection of three suites::
 Run a test with arguments (used by tests declared with UNIT_TEST_ARGS)::
 
     => ut -f fs fs_test_ls_norun fs_type=ext4 fs_image=/tmp/img small=1MB.file
+
+See also
+--------
+
+* :doc:`test_fdtdec<test_fdtdec>` for fdtdec checks which are built into a
+  command of their own rather than into a suite
