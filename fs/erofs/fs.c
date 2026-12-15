@@ -182,14 +182,17 @@ int erofs_readdir(struct fs_dir_stream *fs_dirs, struct fs_dirent **dentp)
 	memcpy(dent->name, de_name, de_namelen);
 	dent->name[de_namelen] = '\0';
 
+	/* the size of a link is the length of its target */
+	dent->size = 0;
 	if (de->file_type == EROFS_FT_DIR) {
 		dent->type = FS_DT_DIR;
-	} else if (de->file_type == EROFS_FT_SYMLINK) {
-		dent->type = FS_DT_LNK;
 	} else {
 		struct erofs_inode vi;
 
-		dent->type = FS_DT_REG;
+		if (de->file_type == EROFS_FT_SYMLINK)
+			dent->type = FS_DT_LNK;
+		else
+			dent->type = FS_DT_REG;
 		vi.nid = de->nid;
 
 		err = erofs_read_inode_from_disk(&vi);
