@@ -114,6 +114,15 @@ config ROCKCHIP_OTP
 	  addressing and a length or through child-nodes that are generated
 	  based on the e-fuse map retrieved from the DTS.
 
+config CMD_DUMP_OTP
+	bool "Enable the dump_otp command"
+	depends on ROCKCHIP_OTP
+	help
+	  Enable the 'dump_otp' command, which shows the whole of the Rockchip
+	  one-time-programmable memory block as a hex dump. This is useful when
+	  bringing up a new SoC, since it says whether the driver's layout for
+	  that SoC reads anything sensible.
+
 config ROCKCHIP_IODOMAIN
 	bool "Rockchip IO-domain driver support"
 	phases ppl spl

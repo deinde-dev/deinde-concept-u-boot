@@ -80,7 +80,7 @@ struct rockchip_otp_data {
 	int block_size;
 };
 
-#if defined(DEBUG)
+#if IS_ENABLED(CONFIG_CMD_DUMP_OTP) && !IS_ENABLED(CONFIG_XPL_BUILD)
 static int dump_otp(struct cmd_tbl *cmdtp, int flag,
 		    int argc, char *const argv[])
 {
