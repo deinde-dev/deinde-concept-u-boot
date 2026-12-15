@@ -146,6 +146,7 @@ static int do_efuse_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	print_buffer(0, buffer, 1, size, 0);
+	ret = CMD_RET_SUCCESS;
 
 free_buffer:
 	free(buffer);
