@@ -136,7 +136,7 @@ static void ddrss_check_ecc_status(void)
  */
 static int ddrss_memory_ecc_err(u64 addr, u64 ecc_err, int range)
 {
-	u64 ecc_start_addr, ecc_end_addr, ecc_temp_addr;
+	u64 ecc_start_addr, ecc_end_addr;
 	u64 val1, val2, val3;
 
 	/* Flush and disable dcache */
@@ -150,9 +150,6 @@ static int ddrss_memory_ecc_err(u64 addr, u64 ecc_err, int range)
 	/* Get the Rx range configuration */
 	ecc_start_addr = ddrss_read(DDRSS_ECC_Rx_STR_ADDR_REG(range));
 	ecc_end_addr = ddrss_read(DDRSS_ECC_Rx_END_ADDR_REG(range));
-
-	/* Calculate the end of the Rx ECC region up to the tested address */
-	ecc_temp_addr = (addr - gd->ram_base) >> 16;
 
 	puts("\tECC test: Disabling DDR ECC ...\n");
 	/* Disable entire region */
@@ -214,7 +211,7 @@ static int do_ddr4_ecc_inject(struct cmd_tbl *cmdtp, int flag, int argc,
 		return cmd_usage(cmdtp);
 
 	if (!ddrss_is_ecc_enabled()) {
-		puts("ECC not enabled. Please enable ECC any try again\n");
+		puts("ECC not enabled. Please enable ECC and try again\n");
 		return CMD_RET_FAILURE;
 	}
 
@@ -222,7 +219,7 @@ static int do_ddr4_ecc_inject(struct cmd_tbl *cmdtp, int flag, int argc,
 	ecc_err = simple_strtoul(argv[3], NULL, 16);
 	range = simple_strtoul(argv[4], NULL, 16);
 
-	if (range < 0 || range > 2) {
+	if (range >= K3_DDRSS_MAX_ECC_REGIONS) {
 		puts("Range must be 0, 1 or 2\n");
 		return CMD_RET_FAILURE;
 	}
