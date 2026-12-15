@@ -186,3 +186,5 @@ See also
   upwards
 * :doc:`cpuid<cpuid>` for whether the CPU supports MTRRs at all
 * :doc:`bdinfo<bdinfo>` for the memory layout the ranges apply to
+* :doc:`hob<hob>` for the memory ranges the firmware running before U-Boot
+  reported, which these registers set the cache behaviour of

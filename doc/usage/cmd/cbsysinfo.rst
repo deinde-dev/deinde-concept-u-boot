@@ -142,5 +142,7 @@ See also
   locates
 * :doc:`cbfsinit<cbfsinit>` for reading the CBFS whose offset and size this
   command reports
+* :doc:`hob<hob>` for the hand-off list which an Intel FSP leaves instead,
+  where U-Boot sets up the memory itself rather than being started by coreboot
 * :doc:`version<version>` which shows the coreboot version and build string
   from the same table
