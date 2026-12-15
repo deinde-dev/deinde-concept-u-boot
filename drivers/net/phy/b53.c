@@ -735,7 +735,7 @@ int do_b53_reg(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	++argv;
 
 	if (!strcmp(cmd, "write")) {
-		if (argc < 4)
+		if (argc < 6)
 			return cmd_usage(cmdtp);
 		mdioname = argv[1];
 		--argc;
