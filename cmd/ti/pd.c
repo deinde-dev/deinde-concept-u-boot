@@ -47,7 +47,7 @@ static void dump_lpsc(struct ti_k3_pd_platdata *data, struct ti_pd *pd)
 		if (lpsc->pd != pd)
 			continue;
 		state = lpsc_get_state(lpsc);
-		if (state > ARRAY_SIZE(lpsc_states))
+		if (state >= ARRAY_SIZE(lpsc_states))
 			state = ARRAY_SIZE(lpsc_states) - 1;
 		printf("    LPSC%d: state=%s, usecount=%d\n",
 		       lpsc->id, lpsc_states[state], lpsc->usecount);
@@ -68,7 +68,7 @@ static void dump_pd(struct ti_k3_pd_platdata *data, struct ti_psc *psc)
 		if (pd->psc != psc)
 			continue;
 		state = ti_pd_state(pd);
-		if (state > ARRAY_SIZE(pd_states))
+		if (state >= ARRAY_SIZE(pd_states))
 			state = ARRAY_SIZE(pd_states) - 1;
 		printf("  PD%d: state=%s, usecount=%d:\n",
 		       pd->id, pd_states[state], pd->usecount);
