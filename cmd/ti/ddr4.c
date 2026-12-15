@@ -211,7 +211,7 @@ static int do_ddr4_ecc_inject(struct cmd_tbl *cmdtp, int flag, int argc,
 		return cmd_usage(cmdtp);
 
 	if (!ddrss_is_ecc_enabled()) {
-		puts("ECC not enabled. Please enable ECC any try again\n");
+		puts("ECC not enabled. Please enable ECC and try again\n");
 		return CMD_RET_FAILURE;
 	}
 
