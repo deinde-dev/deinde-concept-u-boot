@@ -321,9 +321,11 @@ static int do_ddr_test(struct cmd_tbl *cmdtp,
 	puts("Please wait ...\n");
 	if (argc == 5) {
 		size = hextoul(argv[4], NULL);
-		ddr_memory_compare(start_addr, end_addr, size);
+		if (ddr_memory_compare(start_addr, end_addr, size))
+			return CMD_RET_FAILURE;
 	} else {
-		ddr_memory_test(start_addr, end_addr, 0);
+		if (ddr_memory_test(start_addr, end_addr, 0))
+			return CMD_RET_FAILURE;
 	}
 
 	return 0;
