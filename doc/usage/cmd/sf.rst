@@ -287,6 +287,8 @@ See also
   device which the chipset maps into memory
 * :doc:`dfu<dfu>` for letting a USB host write the areas of the flash which
   dfu_alt_info names
+* :doc:`bubt<bubt>` for burning a new boot image onto the flash of a Marvell
+  Armada board, which it erases and writes with these same operations
 
 .. _SPI documentation:
    https://en.wikipedia.org/wiki/Serial_Peripheral_Interface

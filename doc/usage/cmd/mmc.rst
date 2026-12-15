@@ -420,3 +420,5 @@ See also
   same report
 * :doc:`spl<spl>` for preparing the device tree which Falcon mode reads from
   one of these devices
+* :doc:`bubt<bubt>` for burning a new boot image onto the boot partition of
+  an eMMC device on a Marvell Armada board
