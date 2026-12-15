@@ -298,8 +298,7 @@ static int check_carveout(void)
 	return 0;
 }
 
-static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int run_tests(void)
 {
 	/* basic tests */
 	CHECKOK(run_test("", "", ""));
@@ -341,7 +340,17 @@ static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	CHECKOK(check_carveout());
 
+	return 0;
+}
+
+static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
+			  char *const argv[])
+{
+	if (run_tests())
+		return CMD_RET_FAILURE;
+
 	printf("Test passed\n");
+
 	return 0;
 }
 
