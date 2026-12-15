@@ -420,3 +420,5 @@ See also
   bank a capsule update writes to
 * :doc:`efigetenv<efigetenv>` for reading a single UEFI variable into the
   environment
+* :doc:`guid<guid>` for generating an identifier in the order UEFI stores it
+  in

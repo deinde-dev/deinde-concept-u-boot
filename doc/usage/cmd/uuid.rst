@@ -62,14 +62,14 @@ written, which the environment reports itself.
 Configuration
 -------------
 
-The command is only available if CONFIG_CMD_UUID=y, which provides the *guid*
-command as well.
+The command is only available if CONFIG_CMD_UUID=y, which provides the
+:doc:`guid<guid>` command as well.
 
 See also
 --------
 
-* *guid* for the same identifier with its first three fields byte-swapped,
-  which is the form EFI and GPT use
+* :doc:`guid<guid>` for the same identifier with its first three fields
+  byte-swapped, which is the form EFI and GPT use
 * :doc:`gpt<gpt>` for writing a partition table, whose entries carry such
   identifiers
 * :doc:`part<part>` for reading the identifier of a partition which already
