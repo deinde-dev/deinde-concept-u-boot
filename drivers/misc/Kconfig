@@ -20,6 +20,7 @@ config MISC
 
 config TKEY
 	bool "TKey security token support"
+	phases ppl
 	depends on DM
 	default y if SANDBOX
 	select BLAKE2 if !ARGON2
@@ -89,6 +90,7 @@ config QCOM_GENI_MINICORE
 
 config ROCKCHIP_EFUSE
 	bool "Rockchip e-fuse support"
+	phases ppl
 	depends on MISC
 	help
 	  Enable (read-only) access for the e-fuse block found in Rockchip
@@ -107,6 +109,7 @@ config CMD_DUMP_EFUSE
 
 config ROCKCHIP_OTP
 	bool "Rockchip OTP Support"
+	phases ppl
 	depends on MISC
 	help
 	  Enable (read-only) access for the one-time-programmable memory block
@@ -259,6 +262,7 @@ config JZ4780_EFUSE
 
 config LS2_SFP
 	bool "Layerscape Security Fuse Processor"
+	phases ppl
 	depends on FSL_LSCH2 || ARCH_LS1021A
 	depends on MISC
 	imply DM_REGULATOR
@@ -434,6 +438,7 @@ config TEST_DRV
 
 config TURRIS_OMNIA_MCU
 	bool "Enable Turris Omnia MCU driver"
+	phases ppl
 	depends on DM_I2C
 	depends on DM_GPIO
 	depends on DM_RNG
@@ -482,6 +487,7 @@ config QFW_ACPI
 
 config QFW_PIO
 	bool
+	phases ppl
 	depends on QFW
 	help
 	  Hidden option to enable PIO QEMU fw_cfg interface. This will be
@@ -496,6 +502,7 @@ config QFW_MMIO
 
 config QFW_SMBIOS
 	bool
+	phases ppl
 	default y
 	depends on QFW && SMBIOS && !SANDBOX && !SYSINFO_SMBIOS
 	select BLOBLIST
@@ -511,6 +518,7 @@ config I2C_EEPROM
 
 config SPI_EEPROM
 	bool "Enable driver for generic SPI-attached EEPROMs"
+	phases ppl
 	help
 	  Enable a generic driver for EEPROMs attached via SPI.
 

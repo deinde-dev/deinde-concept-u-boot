@@ -107,6 +107,7 @@ config RNG_ARM_RNDR
 
 config TPM_RNG
 	bool "Enable random number generator on TPM device"
+	phases ppl
 	depends on TPM
 	default y
 	help

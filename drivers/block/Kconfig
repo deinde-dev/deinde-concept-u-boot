@@ -57,6 +57,7 @@ config BLOCK_CACHE
 
 config BLKMAP
 	bool "Composable virtual block devices (blkmap)"
+	phases ppl
 	depends on BLK
 	help
 	  Create virtual block devices that are backed by various sources,
@@ -277,6 +278,7 @@ config RKMTD
 
 config BLK_LUKS
 	bool "Enable LUKS detection and decryption support"
+	phases ppl
 	depends on BLK && MBEDTLS_LIB
 	select BLKMAP
 	select AES

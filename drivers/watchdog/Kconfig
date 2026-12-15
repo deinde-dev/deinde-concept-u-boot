@@ -249,6 +249,7 @@ config WDT_MCF
 
 config WDT_MESON_GXBB
 	bool "Amlogic watchdog timer support"
+	phases ppl
 	depends on WDT
 	help
 	  Select this to enable Meson watchdog timer,

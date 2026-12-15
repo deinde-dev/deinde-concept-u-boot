@@ -9,6 +9,7 @@ config UBI_SILENCE_MSG
 
 config MTD_UBI
 	bool "Enable UBI - Unsorted block images"
+	phases ppl
 	depends on MTD
 	select RBTREE
 	select MTD_PARTITIONS
@@ -116,6 +117,7 @@ config MTD_UBI_FM_DEBUG
 
 config UBI_BLOCK
 	bool "Enable UBI block device support"
+	phases ppl
 	depends on CMD_UBI
 	select BLK
 	help

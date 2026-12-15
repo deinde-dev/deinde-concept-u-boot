@@ -2,6 +2,7 @@ menu "Extcon Support"
 
 config EXTCON
 	bool "External Connector Class (extcon) support"
+	phases ppl
 	depends on DM
 	help
 	  Say Y here to enable external connector class (extcon) support.

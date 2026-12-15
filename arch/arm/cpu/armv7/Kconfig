@@ -115,6 +115,7 @@ config ARMV7_PSCI_NR_CPUS
 
 config ARMV7_LPAE
 	bool "Use LPAE page table format" if EXPERT
+	phases ppl
 	depends on CPU_V7A
 	default y if ARMV7_VIRT
 	help

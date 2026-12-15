@@ -269,6 +269,7 @@ config MAX7320_GPIO
 
 config MAX77663_GPIO
 	bool "MAX77663 GPIO cell of PMIC driver"
+	phases ppl
 	depends on DM_GPIO && DM_PMIC_MAX77663
 	help
 	  GPIO driver for MAX77663 PMIC from Maxim Semiconductor.
@@ -278,6 +279,7 @@ config MAX77663_GPIO
 
 config MCP230XX_GPIO
 	bool "MCP230XX GPIO driver"
+	phases ppl
 	depends on DM && DM_I2C && DM_SPI
 	help
 	  Support for Microchip's MCP230XX I2C and SPI connected GPIO devices.
@@ -362,6 +364,7 @@ config CMD_PCA953X
 
 config QCOM_PMIC_GPIO
 	bool "Qualcomm generic PMIC GPIO/keypad driver"
+	phases ppl
 	depends on DM_GPIO && PMIC_QCOM
 	select BUTTON
 	help
@@ -371,6 +374,7 @@ config QCOM_PMIC_GPIO
 
 config PCF8575_GPIO
 	bool "PCF8575 I2C GPIO Expander driver"
+	phases ppl
 	depends on DM_GPIO && DM_I2C
 	help
 	  Support for PCF8575 I2C 16-bit GPIO expander. Most of these
@@ -420,6 +424,7 @@ config SANDBOX_GPIO_COUNT
 
 config SPACEMIT_GPIO
 	bool "Spacemit K1/K3 GPIO driver"
+	phases ppl
 	depends on DM_GPIO && (TARGET_SPACEMIT_K1 || TARGET_SPACEMIT_K3)
 	help
 	  Support the GPIO device in Spacemit K1 and K3 SoCs. The GPIOs are
@@ -475,6 +480,7 @@ config VYBRID_GPIO
 
 config PALMAS_GPIO
 	bool "TI PALMAS series PMICs GPIO"
+	phases ppl
 	depends on DM_GPIO && PMIC_PALMAS
 	help
 	  Select this option to enable GPIO driver for the TI PALMAS

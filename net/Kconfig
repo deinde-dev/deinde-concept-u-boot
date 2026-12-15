@@ -63,6 +63,7 @@ endchoice
 
 config NET_LWIP_VLAN
 	bool "Support VLANs with lwIP"
+	phases ppl
 	depends on NET_LWIP
 	default y
 	help
@@ -170,6 +171,7 @@ config SERVERIP_FROM_PROXYDHCP_DELAY_MS
 
 config KEEP_SERVERADDR
 	bool "Write the server's MAC address to 'serveraddr'"
+	phases ppl
 	default y if SANDBOX
 	help
 	  Keeps the server's MAC address, in the env 'serveraddr'
@@ -277,6 +279,7 @@ endif   # if NET_LEGACY
 
 config IPV6
 	bool "IPv6 support"
+	phases ppl
 	help
 	  Enable IPv6 support. It includes Neighbour Discovery protocol, ICMPv6
 	  and auxiliary stuff to make it work. Since it is enabled u-boot
@@ -291,6 +294,7 @@ source "net/9p/Kconfig"
 
 config BOOTDEV_ETH
 	bool "Enable bootdev for ethernet"
+	phases ppl
 	depends on BOOTSTD
 	default y
 	help
@@ -309,6 +313,7 @@ config NET_RANDOM_ETHADDR
 
 config DNS
 	bool "Enable DNS resolutions"
+	phases ppl
 	select PROT_DNS_LWIP if NET_LWIP
 	help
 	  Selecting this will allow the network stack to use server names
@@ -316,6 +321,7 @@ config DNS
 
 config WGET
 	bool "Enable wget"
+	phases ppl
 	select PROT_TCP if NET_LEGACY
 	select PROT_TCP_LWIP if NET_LWIP
 	help

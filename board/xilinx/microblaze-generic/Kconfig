@@ -40,6 +40,7 @@ config XILINX_MICROBLAZE0_FPGA_FAMILY
 
 config XILINX_MICROBLAZE0_USR_EXCEP
 	bool "MicroBlaze user exception support"
+	phases ppl
 	default y
 	help
 	  Enable this option in order to install the user exception handler
@@ -49,6 +50,7 @@ config XILINX_MICROBLAZE0_USR_EXCEP
 
 config XILINX_MICROBLAZE0_DELAY_SLOT_EXCEP
 	bool "MicroBlaze delay slot exception support"
+	phases ppl
 	default y
 	help
 	  Enable this option if the MicroBlaze processor supports exceptions

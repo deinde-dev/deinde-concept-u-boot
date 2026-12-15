@@ -66,6 +66,7 @@ config USB_MTU3_GADGET
 
 config USB_MTU3_DEBUG
 	bool "Enable Debugging Messages"
+	phases ppl
 	help
 	  Say Y here to enable debugging messages in the MTU3 Driver.
 

@@ -10,6 +10,7 @@ if DM_THERMAL
 
 config SCMI_THERMAL
 	bool "Thermal adapter for SCMI sensors"
+	phases ppl
 	depends on SCMI_FIRMWARE
 	select SCMI_SENSOR
 	help

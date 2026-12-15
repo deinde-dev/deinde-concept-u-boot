@@ -2,6 +2,7 @@ menu "UEFI Support"
 
 config EFI_LOADER
 	bool "Support running UEFI applications"
+	phases ppl
 	depends on ( \
 		ARM && (SYS_CPU = arm1136 || \
 			SYS_CPU = arm1176 || \
@@ -458,6 +459,7 @@ config EFI_DEVICE_PATH_UTIL
 
 config EFI_DT_FIXUP
 	bool "Device tree fixup protocol"
+	phases ppl
 	depends on !GENERATE_ACPI_TABLE
 	default y
 	help
@@ -538,6 +540,7 @@ config EFI_TCG2_PROTOCOL
 
 config EFI_TCG2_PROTOCOL_MEASURE_DTB
 	bool "Measure DTB with EFI_TCG2_PROTOCOL"
+	phases ppl
 	depends on EFI_TCG2_PROTOCOL
 	help
 	  When enabled, the DTB image passed to the booted EFI image is
@@ -608,6 +611,7 @@ config EFI_ECPT
 
 config EFI_EBBR_2_1_CONFORMANCE
 	bool "Add the EBBRv2.1 conformance entry to the ECPT table"
+	phases ppl
 	depends on BOOTMETH_EFI_BOOTMGR
 	depends on EFI_ECPT
 	depends on EFI_LOADER_HII
@@ -631,6 +635,7 @@ config EFI_CONSOLE_DISABLE_ANSI
 
 config EFI_SCROLL_ON_CLEAR_SCREEN
 	bool "Avoid overwriting previous output on clear screen"
+	phases ppl
 	help
 	  Instead of erasing the screen content when the console screen should
 	  be cleared, emit blank new lines so that previous output is scrolled
@@ -640,6 +645,7 @@ config EFI_SCROLL_ON_CLEAR_SCREEN
 
 config EFI_LOG
 	bool "Enable logging of EFI operations"
+	phases ppl
 	select BLOBLIST
 	imply CMD_EFIDEBUG
 	help

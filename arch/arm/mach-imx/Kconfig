@@ -25,6 +25,7 @@ config MXC_GPT_HCLK
 
 config IMX_RDC
 	bool "i.MX Resource domain controller driver"
+	phases ppl
 	depends on ARCH_MX6 || ARCH_MX7
 	help
 	  i.MX Resource domain controller is used to assign masters

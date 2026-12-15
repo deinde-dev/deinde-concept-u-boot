@@ -459,6 +459,7 @@ config ENV_IS_IN_NAND
 
 config ENV_IS_IN_SCSI
 	bool "Environment in an SCSI device"
+	phases ppl
 	depends on SCSI
 	help
 	  Define this if you have an SCSI device which you want to use for the
@@ -588,6 +589,7 @@ config ENV_IS_IN_SPI_FLASH
 
 config ENV_IS_IN_MTD
 	bool "Environment is in MTD flash"
+	phases ppl
 	depends on !CHAIN_OF_TRUST && MTD
 	default y if ARCH_AIROHA
 	help
@@ -694,6 +696,7 @@ config ENV_REDUNDANT
 
 config ENV_REDUNDANT_UPGRADE
 	bool "Enable single-copy to redundant environment upgrade support"
+	phases ppl
 	depends on ENV_REDUNDANT
 	help
 	  Normally, redundant environment is expected to always operate on
@@ -1049,6 +1052,7 @@ config ENV_FDT_PATH
 
 config ENV_APPEND
 	bool "Always append the environment with new data"
+	phases ppl
 	help
 	  If defined, the environment hash table is only ever appended with new
 	  data, but the existing hash table can never be dropped and reloaded
@@ -1057,6 +1061,7 @@ config ENV_APPEND
 
 config ENV_WRITEABLE_LIST
 	bool "Permit write access only to listed variables"
+	phases ppl
 	select ENV_APPEND
 	help
 	  If defined, only environment variables which explicitly set the 'w'

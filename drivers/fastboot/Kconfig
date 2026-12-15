@@ -59,6 +59,7 @@ config UDP_FUNCTION_FASTBOOT
 	depends on NET_LEGACY
 	select FASTBOOT
 	bool "Enable fastboot protocol over UDP"
+	phases ppl
 	help
 	  This enables the fastboot protocol over UDP.
 
@@ -74,6 +75,7 @@ config TCP_FUNCTION_FASTBOOT
 	depends on NET_LEGACY
 	select FASTBOOT
 	bool "Enable fastboot protocol over TCP"
+	phases ppl
 	help
 	  This enables the fastboot protocol over TCP.
 
@@ -173,6 +175,7 @@ config FASTBOOT_FLASH
 
 config FASTBOOT_UUU_SUPPORT
 	bool "Enable UUU support"
+	phases ppl
 	help
 	  This extends the fastboot protocol with the "UCmd" and "ACmd"
 	  commands, which are used by NXP's "universal update utility" (UUU).
@@ -223,6 +226,7 @@ config FASTBOOT_FLASH_MMC_DEV
 
 config FASTBOOT_FLASH_NAND_TRIMFFS
 	bool "Skip empty pages when flashing NAND"
+	phases ppl
 	depends on FASTBOOT_FLASH_NAND
 	help
 	  When flashing NAND enable the DROP_FFS flag to drop trailing all-0xff
@@ -341,6 +345,7 @@ config FASTBOOT_MBR_NAME
 
 config FASTBOOT_CMD_FLASHING
 	bool "Enable the 'flashing lock/unlock/get_unlock_ability' commands"
+	phases ppl
 	depends on FASTBOOT_FLASH && AVB_VERIFY && OPTEE_TA_AVB
 	select SHA256
 	help
@@ -390,6 +395,7 @@ config FASTBOOT_OEM_RUN
 
 config FASTBOOT_CMD_OEM_CONSOLE
 	bool "Enable the 'oem console' command"
+	phases ppl
 	depends on CONSOLE_RECORD
 	help
 	  Add support for the "oem console" command to input and read console

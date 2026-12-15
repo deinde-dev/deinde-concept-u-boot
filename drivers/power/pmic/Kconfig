@@ -129,6 +129,7 @@ config DM_PMIC_PFUZE100
 
 config DM_PMIC_MAX8907
 	bool "Enable Driver Model for PMIC MAX8907"
+	phases ppl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC MAX8907. The driver implements read/write operations.
@@ -138,6 +139,7 @@ config DM_PMIC_MAX8907
 
 config DM_PMIC_MAX77663
 	bool "Enable Driver Model for PMIC MAX77663"
+	phases ppl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for PMIC MAX77663. The driver implements read/write operations.
@@ -244,6 +246,7 @@ config DM_PMIC_SANDBOX
 
 config DM_PMIC_CPCAP
 	bool "Enable Driver Model for Motorola CPCAP"
+	phases ppl
 	help
 	  The CPCAP is a Motorola/ST-Ericsson creation, a multifunctional IC
 	  whose main purpose is power control. It was used in a wide variety of
@@ -306,6 +309,7 @@ config DM_PMIC_TPS65910
 
 config DM_PMIC_TPS80031
 	bool "Enable driver for Texas Instruments TPS80031/TPS80032 PMIC"
+	phases ppl
 	help
 	  This config enables implementation of driver-model pmic uclass features
 	  for TPS80031/TPS80032 PMICs. The driver implements read/write operations.

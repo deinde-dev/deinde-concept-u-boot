@@ -368,6 +368,7 @@ config SYS_MALLOC_LEN
 
 config MALLOC_DEBUG
 	bool "Enable malloc debugging"
+	phases ppl
 	depends on !SYS_MALLOC_LEGACY
 	default y if UNIT_TEST && !CPU_RISCV
 	help
@@ -377,6 +378,7 @@ config MALLOC_DEBUG
 
 config MCHECK_HEAP_PROTECTION
 	bool "Enable mcheck heap protection"
+	phases ppl
 	depends on !TRACE && !SYS_MALLOC_LEGACY
 	help
 	  Enable heap protection using the mcheck library. This adds canary
@@ -387,6 +389,7 @@ config MCHECK_HEAP_PROTECTION
 
 config MCHECK_BACKTRACE
 	bool "Enable backtrace for mcheck caller info"
+	phases ppl
 	depends on MCHECK_HEAP_PROTECTION
 	default y
 	help
@@ -408,6 +411,7 @@ config MCHECK_CALLER_LEN
 
 config MCHECK_LOG
 	bool "Enable malloc traffic log"
+	phases ppl
 	depends on MCHECK_HEAP_PROTECTION && SANDBOX
 	default y
 	help
@@ -565,6 +569,7 @@ config SKIP_RELOCATE
 
 config SKIP_RELOCATE_CODE
 	bool
+	phases ppl
 	help
 	  Skips relocation of U-Boot code to the end of RAM, but still does
 	  relocate data to the end of RAM. This is mainly meant to relocate
@@ -582,6 +587,7 @@ config SKIP_RELOCATE_CODE_DATA_OFFSET
 
 config SKIP_EARLY_DM
 	bool "Skips initialising device model pre-relocation"
+	phases ppl
 	help
 	  Enable this option to skip scanning and probing devices prior to
 	  U-Boot relocation (during board_f). Unless console support is disabled

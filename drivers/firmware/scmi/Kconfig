@@ -45,6 +45,7 @@ config SCMI_AGENT_OPTEE
 
 config SCMI_SENSOR
 	bool "Enable SCMI sensor protocol"
+	phases ppl
 	depends on SCMI_FIRMWARE
 	help
 	  Provide generic discovery, signed scalar readings and configuration

@@ -25,6 +25,7 @@ config FS
 
 config DIR
 	bool "Support for directories"
+	phases ppl
 	depends on FS
 	default y if SANDBOX || ARCH_QEMU_X86 || ARCH_QEMU_ARM
 	help
@@ -33,6 +34,7 @@ config DIR
 
 config FILE
 	bool "Support for files"
+	phases ppl
 	default y if SANDBOX || ARCH_QEMU_X86 || ARCH_QEMU_ARM
 	help
 	  Provides an interface for files, allowing them to be opened, read,
@@ -42,6 +44,7 @@ config FILE
 
 config VFS
 	bool "Virtual filesystem support"
+	phases ppl
 	depends on FS && DIR && FILE
 	default y if ARCH_QEMU_X86 || ARCH_QEMU_ARM
 	select EVENT

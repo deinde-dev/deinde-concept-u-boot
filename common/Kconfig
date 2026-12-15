@@ -17,6 +17,7 @@ config CONSOLE_RECORD
 
 config CONSOLE_RECORD_INIT_F
 	bool "Enable console recording during pre-relocation init"
+	phases ppl
 	depends on CONSOLE_RECORD && SYS_MALLOC_F
 	default y
 	help
@@ -57,6 +58,7 @@ config CONSOLE_RECORD_IN_SIZE
 
 config CONSOLE_PUTSN
 	bool "Enable putsn() function for length-based output"
+	phases ppl
 	default y if SANDBOX
 	help
 	  Enable the putsn() function which outputs a string with a
@@ -169,6 +171,7 @@ config SILENT_U_BOOT_ONLY
 
 config SILENT_CONSOLE_UPDATE_ON_SET
 	bool "Changes to the 'silent' environment variable update immediately"
+	phases ppl
 	depends on SILENT_CONSOLE
 	default y if SILENT_CONSOLE
 	help
@@ -181,6 +184,7 @@ config SILENT_CONSOLE_UPDATE_ON_SET
 
 config SILENT_CONSOLE_UPDATE_ON_RELOC
 	bool "Allow flags to take effect on relocation"
+	phases ppl
 	depends on SILENT_CONSOLE
 	help
 	  In some cases the environment is not available until relocation
@@ -199,6 +203,7 @@ config SILENT_CONSOLE_UNTIL_ENV
 
 config PRE_CONSOLE_BUFFER
 	bool "Buffer characters before the console is available"
+	phases ppl
 	help
 	  Prior to the console being initialised (i.e. serial UART
 	  initialised etc) all console output is silently discarded.
@@ -259,6 +264,7 @@ config CONSOLE_FLUSH_ON_NEWLINE
 
 config CONSOLE_MUX
 	bool "Enable console multiplexing"
+	phases ppl
 	default y if VIDEO || LCD
 	help
 	  This allows multiple devices to be used for each console 'file'.
@@ -270,6 +276,7 @@ config CONSOLE_MUX
 
 config SYS_CONSOLE_IS_IN_ENV
 	bool "Select console devices from the environment"
+	phases ppl
 	default y if CONSOLE_MUX
 	help
 	  This allows multiple input/output devices to be set at boot time.
@@ -322,6 +329,7 @@ config SYS_STDIO_DEREGISTER
 
 config SYS_DEVICE_NULLDEV
 	bool "Enable a null device for stdio"
+	phases ppl
 	default y if SPLASH_SCREEN || SYS_STDIO_DEREGISTER
 	help
 	  Enable creation of a "nulldev" stdio device. This allows silent
@@ -330,6 +338,7 @@ config SYS_DEVICE_NULLDEV
 
 config CONSOLE_PAGER
 	bool "Enable console output paging"
+	phases ppl
 	depends on CONSOLE_MUX
 	imply CMD_CONSOLE_EXTRA
 	imply SERIAL_TERM_PRESENT
@@ -467,6 +476,7 @@ config LOGF_FUNC_PAD
 
 config LOG_SYSLOG
 	bool "Log output to syslog server"
+	phases ppl
 	depends on NET
 	help
 	  Enables a log driver which broadcasts log records via UDP port 514
@@ -552,6 +562,7 @@ config DISPLAY_BOARDINFO_LATE
 
 config DISPLAY_DRAM_CONFIG_VERBOSE
 	bool "Display additional information about DRAM layout"
+	phases ppl
 	help
 	  Display additional information about the board DRAM layout, including
 	  each bank start address, end address and size.
@@ -621,6 +632,7 @@ config EVENT_DYNAMIC
 
 config EVENT_DEBUG
 	bool "Enable event debugging assistance"
+	phases ppl
 	default y if SANDBOX
 	help
 	  Enable this to get useful features for seeing what is happening with
@@ -684,6 +696,7 @@ config BOARD_INIT
 
 config BOARD_POSTCLK_INIT
 	bool "Call board_postclk_init"
+	phases ppl
 	depends on !COMPILE_TEST
 	help
 	  Some boards need this to initialize select items, after clocks /
@@ -701,6 +714,7 @@ config BOARD_LATE_INIT
 
 config CLOCKS
 	bool "Call set_cpu_clk_info"
+	phases ppl
 	depends on ARM
 
 config HWCONFIG
@@ -736,6 +750,7 @@ config MISC_INIT_R
 
 config SYS_MALLOC_BOOTPARAMS
 	bool "Malloc a buffer to use for bootparams"
+	phases ppl
 	help
 	  In some cases rather than using a known location to store the
 	  bi_boot_params portion of gd we need to allocate it from our malloc pool.
@@ -775,6 +790,7 @@ endchoice
 
 config PCI_INIT_R
 	bool "Enumerate PCI buses during init"
+	phases ppl
 	depends on PCI
 	help
 	  With this option U-Boot will call pci_init() soon after relocation,
@@ -784,6 +800,7 @@ config PCI_INIT_R
 
 config SYS_EARLY_PCI_INIT
 	bool "Enumerate PCI buses early during init"
+	phases ppl
 	depends on PCI
 	help
 	  Do early PCI configuration before the eMMC gets initialised,
@@ -827,6 +844,7 @@ config HASH_CRC8
 
 config AVB_VERIFY
 	bool "Build Android Verified Boot operations"
+	phases ppl
 	depends on LIBAVB
 	depends on MMC
 	depends on PARTITION_UUIDS
@@ -1032,6 +1050,7 @@ config UPDATE_FIT
 
 config ANDROID_AB
 	bool "Android A/B updates"
+	phases ppl
 	help
 	  If enabled, adds support for the new Android A/B update model. This
 	  allows the bootloader to select which slot to boot from based on the

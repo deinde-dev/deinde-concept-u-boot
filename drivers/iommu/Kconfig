@@ -6,6 +6,7 @@ menu "IOMMU device drivers"
 
 config IOMMU
 	bool "Enable Driver Model for IOMMU drivers"
+	phases ppl
 	depends on DM
 	help
 	  Enable driver model for IOMMU devices. An IOMMU maps device

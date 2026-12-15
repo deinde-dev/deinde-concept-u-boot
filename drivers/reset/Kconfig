@@ -168,6 +168,7 @@ config SOCFPGA_RESET_LEGACY_COMPAT
 
 config RESET_MEDIATEK
 	bool "Reset controller driver for MediaTek SoCs"
+	phases ppl
 	depends on DM_RESET && ARCH_MEDIATEK && CLK
 	default y
 	help
@@ -249,6 +250,7 @@ config RESET_RASPBERRYPI
 
 config RESET_SCMI
 	bool "Enable SCMI reset domain driver"
+	phases ppl
 	depends on SCMI_FIRMWARE
 	help
 	  Enable this option if you want to support reset controller

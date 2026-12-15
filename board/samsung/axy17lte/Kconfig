@@ -26,6 +26,7 @@ endif
 
 config EXYNOS7880
 	bool "Exynos 7880 SOC support"
+	phases ppl
 	depends on TARGET_A5Y17LTE || TARGET_A7Y17LTE
 	default y
 
@@ -43,5 +44,6 @@ config SYS_CONFIG_NAME
 
 config EXYNOS7870
 	bool "Exynos 7870 SOC support"
+	phases ppl
 	default y
 endif

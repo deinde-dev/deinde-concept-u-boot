@@ -17,5 +17,6 @@ config TQ_COMMON_SOM
 
 config TQ_COMMON_SYSINFO
 	bool
+	phases ppl
 	select SYSINFO
 	imply SYSINFO_TQ_EEPROM

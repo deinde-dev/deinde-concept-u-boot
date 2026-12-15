@@ -132,6 +132,7 @@ config RSA_PUBLIC_KEY_PARSER_LEGACY
 
 config X509_CERTIFICATE_PARSER_LEGACY
 	bool "X.509 certificate parser with legacy certificate library"
+	phases ppl
 	depends on ASYMMETRIC_PUBLIC_KEY_LEGACY
 	select ASN1_DECODER_LEGACY
 	help
@@ -140,6 +141,7 @@ config X509_CERTIFICATE_PARSER_LEGACY
 
 config PKCS7_MESSAGE_PARSER_LEGACY
 	bool "PKCS#7 message parser with legacy certificate library"
+	phases ppl
 	depends on X509_CERTIFICATE_PARSER_LEGACY
 	select ASN1_DECODER_LEGACY
 	help
@@ -148,6 +150,7 @@ config PKCS7_MESSAGE_PARSER_LEGACY
 
 config MSCODE_PARSER_LEGACY
 	bool "MS authenticode parser with legacy certificate library"
+	phases ppl
 	depends on LEGACY_CRYPTO && MSCODE_PARSER
 	select ASN1_DECODER_LEGACY
 	help
@@ -220,6 +223,7 @@ if SHA512_MBEDTLS
 
 config SHA512_SMALLER
 	bool "Enable SHA512 smaller implementation with MbedTLS crypto library"
+	phases ppl
 	depends on SHA512_MBEDTLS
 	default y if SHA512_MBEDTLS
 	help
@@ -317,6 +321,7 @@ config RSA_PUBLIC_KEY_PARSER_MBEDTLS
 
 config X509_CERTIFICATE_PARSER_MBEDTLS
 	bool "X.509 certificate parser with MbedTLS certificate library"
+	phases ppl
 	depends on ASYMMETRIC_PUBLIC_KEY_MBEDTLS
 	select ASN1_DECODER_MBEDTLS
 	help
@@ -325,6 +330,7 @@ config X509_CERTIFICATE_PARSER_MBEDTLS
 
 config PKCS7_MESSAGE_PARSER_MBEDTLS
 	bool "PKCS#7 message parser with MbedTLS certificate library"
+	phases ppl
 	depends on X509_CERTIFICATE_PARSER_MBEDTLS
 	select ASN1_DECODER_MBEDTLS
 	help
@@ -333,6 +339,7 @@ config PKCS7_MESSAGE_PARSER_MBEDTLS
 
 config MSCODE_PARSER_MBEDTLS
 	bool "MS authenticode parser with MbedTLS certificate library"
+	phases ppl
 	depends on MBEDTLS_LIB_X509 && MSCODE_PARSER
 	select ASN1_DECODER_MBEDTLS
 	help
@@ -341,6 +348,7 @@ config MSCODE_PARSER_MBEDTLS
 
 config ECDSA_MBEDTLS
 	bool "Enable ECDSA support with MbedTLS certificate library"
+	phases ppl
 	depends on MBEDTLS_LIB_X509 && ASN1_DECODER_MBEDTLS
 	select BIGNUM_MBEDTLS
 	select ECC_MBEDTLS
@@ -350,6 +358,7 @@ config ECDSA_MBEDTLS
 
 config ECDSA_VERIFY_MBEDTLS
 	bool "Enable ECDSA verify"
+	phases ppl
 	depends on ECDSA_MBEDTLS && ECDSA_VERIFY
 	help
 	  This option enables support of ECDSA signature check with

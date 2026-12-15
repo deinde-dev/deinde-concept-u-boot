@@ -107,6 +107,7 @@ config DM_EVENT
 
 config DM_STDIO
 	bool "Support stdio registration"
+	phases ppl
 	depends on DM
 	default y
 	help
@@ -142,6 +143,7 @@ config DM_INLINE_OFNODE
 
 config DM_DMA
 	bool "Support per-device DMA constraints"
+	phases ppl
 	depends on DM
 	help
 	  Enable this to extract per-device DMA constraints, only supported on
@@ -180,6 +182,7 @@ config SYSCON
 
 config DEVRES
 	bool
+	phases ppl
 	depends on DM
 	help
 	  This option enables the Managed device resources core support.
@@ -216,6 +219,7 @@ config SIMPLE_BUS
 
 config SIMPLE_BUS_CORRECT_RANGE
 	bool "Decode the 'simple-bus' <range> by honoring the #address-cells and #size-cells"
+	phases ppl
 	depends on SIMPLE_BUS
 	default y if SANDBOX
 	help
@@ -293,6 +297,7 @@ config DM_DEV_READ_INLINE
 
 config OFNODE_MULTI_TREE
 	bool "Allow the ofnode interface to access any tree"
+	phases ppl
 	default y if EVENT && !DM_DEV_READ_INLINE && !DM_INLINE_OFNODE
 	help
 	  Normally U-Boot makes use of its control FDT, the one used to bind
@@ -317,6 +322,7 @@ config OFNODE_MULTI_TREE_MAX
 
 config ACPIGEN
 	bool "Support ACPI table generation in driver model"
+	phases ppl
 	depends on ACPI
 	default y if SANDBOX || (GENERATE_ACPI_TABLE && !ARCH_QEMU_X86)
 	select LIB_UUID

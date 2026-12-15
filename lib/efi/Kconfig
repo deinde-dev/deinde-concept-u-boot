@@ -15,6 +15,7 @@ if EFI_LOADER || EFI_APP
 
 config EFI_BINARY_EXEC
 	bool "Execute UEFI binary"
+	phases ppl
 	default y
 	help
 	  Select this option if you want to execute the UEFI binary after
@@ -24,6 +25,7 @@ config EFI_BINARY_EXEC
 
 config EFI_DEVICE_PATH_TO_TEXT
 	bool "Device path to text protocol"
+	phases ppl
 	default y
 	help
 	  The device path to text protocol converts device nodes and paths to

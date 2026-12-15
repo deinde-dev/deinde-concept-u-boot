@@ -1,5 +1,6 @@
 config INTERCONNECT_QCOM_RPMH
 	bool "Enable interconnect support for SoCs with RPMh"
+	phases ppl
 	depends on QCOM_RPMH
 	help
 	  Enable support for the interconnect helpers to vote with
@@ -7,18 +8,21 @@ config INTERCONNECT_QCOM_RPMH
 
 config INTERCONNECT_QCOM_SC7280
 	bool "Enable interconnect support for SC7280 SoC"
+	phases ppl
 	depends on INTERCONNECT_QCOM_RPMH
 	help
 	  Enable support for the interconnect driver for the SC7280 SoC.
 
 config INTERCONNECT_QCOM_QCS8300
 	bool "Enable interconnect support for QCS8300 SoC"
+	phases ppl
 	depends on INTERCONNECT_QCOM_RPMH
 	help
 	  Enable support for the interconnect driver for the QCS8300 SoC.
 
 config INTERCONNECT_QCOM_SM8650
 	bool "Enable interconnect support for SM8650 SoC"
+	phases ppl
 	depends on INTERCONNECT_QCOM_RPMH
 	help
 	  Enable support for the interconnect driver for the SM8650 SoC.

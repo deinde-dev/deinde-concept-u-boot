@@ -153,6 +153,7 @@ config SYS_MMC_MAX_BLK_COUNT
 
 config MMC_HW_PARTITIONING
 	bool "Support for HW partitioning command(eMMC)"
+	phases ppl
 	default y
 	help
 	  This adds a command and an API to do hardware partitioning on eMMC
@@ -160,6 +161,7 @@ config MMC_HW_PARTITIONING
 
 config SUPPORT_EMMC_RPMB
 	bool "Support eMMC replay protected memory block (RPMB)"
+	phases ppl
 	imply CMD_MMC_RPMB
 	select SHA256
 	help
@@ -220,6 +222,7 @@ config MMC_HS200_SUPPORT
 
 config MMC_SKIP_EMMC_DEINIT
 	bool "Skip eMMC deinit on OS handoff"
+	phases ppl
 	depends on MMC_HS200_SUPPORT || MMC_HS400_SUPPORT || MMC_HS400_ES_SUPPORT
 	help
 	  When U-Boot hands off to the OS, the MMC subsystem normally
@@ -244,6 +247,7 @@ config MMC_SKIP_EMMC_DEINIT
 
 config MMC_VERBOSE
 	bool "Output more information about the MMC"
+	phases ppl
 	default y
 	help
 	  Enable the output of more information about the card such as the

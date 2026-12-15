@@ -22,6 +22,7 @@ config LWIP_DEBUG
 
 config LWIP_DEBUG_RXTX
 	bool "Dump packets sent and received by lwIP"
+	phases ppl
 	help
 	  Performs an hexadecimal & ASCII dump of the data received and sent by
 	  the lwIP network stack.
@@ -35,20 +36,25 @@ config LWIP_ASSERT
 
 config PROT_DHCP_LWIP
 	bool
+	phases ppl
 	select PROT_UDP_LWIP
 
 config PROT_DNS_LWIP
 	bool
+	phases ppl
 	select PROT_UDP_LWIP
 
 config PROT_ICMP_LWIP
 	bool
+	phases ppl
 
 config PROT_RAW_LWIP
 	bool
+	phases ppl
 
 config PROT_TCP_LWIP
 	bool
+	phases ppl
 
 config PROT_TCP_SACK_LWIP
 	bool "TCP SACK support"

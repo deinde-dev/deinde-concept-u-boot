@@ -20,6 +20,7 @@ config RPMI_SBI_MPXY
 
 config CMD_MPXY
 	bool "mpxy command"
+	phases ppl
 	depends on RPMI_SBI_MPXY
 	help
 	  Enable the 'mpxy' U-Boot command for listing MPXY channels,

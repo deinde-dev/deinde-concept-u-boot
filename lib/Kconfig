@@ -47,6 +47,7 @@ config BACKTRACE_SUMMARY_FRAMES
 
 config LIB_FORMAT_SIZE
 	bool
+	phases ppl
 	default y
 	help
 	  Enables the format_size() helper which formats a size as a
@@ -61,6 +62,7 @@ config BCH
 
 config BINMAN_FDT
 	bool "Allow access to binman information in the device tree"
+	phases ppl
 	depends on BINMAN && DM && OF_CONTROL
 	default y if OF_SEPARATE || OF_EMBED
 	help
@@ -88,6 +90,7 @@ config CC_OPTIMIZE_LIBS_FOR_SPEED
 
 config CHARSET
 	bool
+	phases ppl
 
 config DYNAMIC_CRC_TABLE
 	bool "Enable Dynamic tables for CRC"
@@ -126,6 +129,7 @@ config LIB_UUID
 
 config RANDOM_UUID
 	bool "GPT Random UUID generation"
+	phases ppl
 	select LIB_UUID
 	help
 	  Enable the generation of partitions with random UUIDs if none
@@ -409,6 +413,7 @@ config ACPI
 
 config GENERATE_ACPI_TABLE
 	bool "Generate an ACPI (Advanced Configuration and Power Interface) table"
+	phases ppl
 	depends on ACPI
 	select ACPIGEN if !QFW_ACPI
 	select BLOBLIST
@@ -453,6 +458,7 @@ config BITREVERSE
 
 config TRACE
 	bool "Support for tracing of function calls and timing"
+	phases ppl
 	imply CMD_TRACE
 	imply TIMER_EARLY
 	help
@@ -488,6 +494,7 @@ config TRACE_CALL_DEPTH_LIMIT
 
 config TRACE_EARLY
 	bool "Enable tracing before relocation"
+	phases ppl
 	depends on TRACE
 	help
 	  Sometimes it is helpful to trace execution of U-Boot before
@@ -717,6 +724,7 @@ config SHA384
 
 config SM3
 	bool "Enable SM3 support"
+	phases ppl
 	help
 	  This option enables support of hashing using
 	  SM3 (ShangMi 3) secure hash function (OSCCA GM/T 0004-2012, ISO/IEC 10118-3)
@@ -742,6 +750,7 @@ if SHA_HW_ACCEL
 
 config SHA512_HW_ACCEL
 	bool "Enable hardware acceleration for SHA512"
+	phases ppl
 	depends on SHA512
 	help
 	  This option enables hardware acceleration for the SHA384 and SHA512
@@ -968,6 +977,7 @@ endmenu
 
 config STREAM_SINK
 	bool "Write a stream to a block device"
+	phases ppl
 	depends on BLK && PARTITIONS
 	help
 	  Write data piece by piece as it arrives, for example from wget,
@@ -976,6 +986,7 @@ config STREAM_SINK
 
 config ERRNO_STR
 	bool "Enable function for getting errno-related string message"
+	phases ppl
 	help
 	  The function errno_str(int errno), returns a pointer to the errno
 	  corresponding text message:
@@ -994,6 +1005,7 @@ config HEXDUMP
 
 config GETOPT
 	bool "Enable getopt"
+	phases ppl
 	help
 	  This enables functions for parsing command-line options.
 
@@ -1178,6 +1190,7 @@ config BLOBLIST_TABLES
 
 config GENERATE_SMBIOS_TABLE
 	bool "Generate an SMBIOS (System Management BIOS) table"
+	phases ppl
 	depends on SMBIOS
 	default y
 	help
@@ -1270,6 +1283,7 @@ config SMBIOS
 
 config SMBIOS_PARSER
 	bool "SMBIOS parser"
+	phases ppl
 	default y if EFI_APP
 	help
 	  A simple parser for SMBIOS data.
@@ -1358,6 +1372,7 @@ config PHANDLE_CHECK_SEQ
 
 config UTHREAD
 	bool "Enable thread support"
+	phases ppl
 	depends on HAVE_INITJMP
 	help
 	  Implement a simple form of cooperative multi-tasking based on

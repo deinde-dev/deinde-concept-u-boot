@@ -56,6 +56,7 @@ endif
 
 config SYSRESET_CV1800B
 	bool "Enable support for Sophgo CV1800B system reset"
+	phases ppl
 	depends on RTC_CV1800B
 	help
 	  Enable system reset and power control through the RTC subsystem
@@ -80,6 +81,7 @@ config SYSRESET_GPIO
 
 config SYSRESET_MAX77663
 	bool "Enable support for MAX77663 PMIC System Reset"
+	phases ppl
 	depends on DM_PMIC_MAX77663
 	select SYSRESET_CMD_POWEROFF if CMD_POWEROFF
 	help
@@ -87,6 +89,7 @@ config SYSRESET_MAX77663
 
 config SYSRESET_MAX8907
 	bool "Enable support for MAX8907 PMIC System Reset"
+	phases ppl
 	depends on DM_PMIC_MAX8907
 	select SYSRESET_CMD_POWEROFF if CMD_POWEROFF
 	help
@@ -107,6 +110,7 @@ config SYSRESET_OCTEON
 
 config SYSRESET_AT91
 	bool "Enable support for Microchip/Atmel reset driver"
+	phases ppl
 	depends on ARCH_AT91
 	select SYSRESET_SPL_AT91 if SPL && SPL_SYSRESET
 	help
@@ -122,6 +126,7 @@ config SYSRESET_SPL_AT91
 
 config SYSRESET_PALMAS
 	bool "Enable support for PALMAS System Reset"
+	phases ppl
 	depends on PMIC_PALMAS
 	select SYSRESET_CMD_POWEROFF if CMD_POWEROFF
 	help
@@ -177,6 +182,7 @@ config SYSRESET_TI_SCI
 
 config SYSRESET_TPS65910
 	bool "Enable support for TPS65910/TPS65911 PMIC System Reset"
+	phases ppl
 	depends on DM_PMIC_TPS65910
 	select SYSRESET_CMD_POWEROFF if CMD_POWEROFF
 	help
@@ -185,6 +191,7 @@ config SYSRESET_TPS65910
 
 config SYSRESET_TPS80031
 	bool "Enable support for TPS80031/TPS80032 PMIC System Reset"
+	phases ppl
 	depends on DM_PMIC_TPS80031
 	select SYSRESET_CMD_POWEROFF if CMD_POWEROFF
 	help
@@ -219,6 +226,7 @@ config SYSRESET_RESETCTL
 
 config SYSRESET_X86
 	bool "Enable support for x86 processor reboot driver"
+	phases ppl
 	depends on X86
 	help
 	  Reboot support for generic x86 processor reset.

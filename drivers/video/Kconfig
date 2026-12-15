@@ -193,6 +193,7 @@ config VIDEO_BPP32
 
 config VIDEO_ANSI
 	bool "Support ANSI escape sequences in video console"
+	phases ppl
 	default y if EFI_LOADER
 	help
 	  Enable ANSI escape sequence decoding for a more fully functional
@@ -280,6 +281,7 @@ config CONSOLE_TRUETYPE_GLYPH_BUF
 
 config CONSOLE_TRUETYPE_SCRATCH
 	bool "TrueType scratch buffer to reduce malloc traffic"
+	phases ppl
 	default y
 	help
 	  Enable a pre-allocated scratch buffer for internal TrueType
@@ -302,6 +304,7 @@ config CONSOLE_TRUETYPE_SCRATCH_SIZE
 
 config VIDEO_GLYPH_STATS
 	bool "Track glyph rendering statistics"
+	phases ppl
 	default y if SANDBOX
 	help
 	  Track cumulative glyph rendering statistics in global_data, so they
@@ -328,6 +331,7 @@ config SYS_WHITE_ON_BLACK
 
 config NO_FB_CLEAR
 	bool "Skip framebuffer clear"
+	phases ppl
 	help
 	  If firmware (whatever loads u-boot) has already put a splash image
 	  on screen, you might want to preserve it until whatever u-boot
@@ -882,11 +886,13 @@ config VIDEO_OMAP3
 
 config I2C_EDID
 	bool "Enable EDID library"
+	phases ppl
 	help
 	  This enables library for accessing EDID data from an LCD panel.
 
 config I2C_EDID_STANDARD
 	bool "Enable standard timings EDID library expansion"
+	phases ppl
 	depends on I2C_EDID
 	help
 	  This enables standard timings expansion for EDID data from an LCD panel.
@@ -1096,6 +1102,7 @@ config VIDEO_DW_MIPI_DSI
 
 config VIDEO_SIMPLE
 	bool "Simple display driver for preconfigured display"
+	phases ppl
 	imply VIDEO_DAMAGE
 	help
 	  Enables a simple generic display driver which utilizes the

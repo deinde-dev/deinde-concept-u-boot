@@ -57,6 +57,7 @@ config REGULATOR_AXP
 
 config REGULATOR_AXP_DRIVEVBUS
 	bool "Enable driver for X-Powers AXP PMIC drivevbus"
+	phases ppl
 	depends on DM_REGULATOR && PMIC_AXP
 	help
 	  Enable support for sensing or driving the USB VBUS on
@@ -64,6 +65,7 @@ config REGULATOR_AXP_DRIVEVBUS
 
 config REGULATOR_AXP_USB_POWER
 	bool "Enable driver for X-Powers AXP PMIC USB power supply"
+	phases ppl
 	depends on DM_REGULATOR && PMIC_AXP
 	help
 	  Enable support for reading the USB power supply status from
@@ -121,6 +123,7 @@ config DM_REGULATOR_PFUZE100
 
 config REGULATOR_PWM
 	bool "Enable driver for PWM regulators"
+	phases ppl
 	depends on DM_REGULATOR && DM_PWM
 	help
 	  Enable support for the PWM regulator functions which voltage are
@@ -131,6 +134,7 @@ config REGULATOR_PWM
 
 config DM_REGULATOR_MAX8907
 	bool "Enable Driver Model for REGULATOR MAX8907"
+	phases ppl
 	depends on DM_REGULATOR && DM_PMIC_MAX8907
 	help
 	  This config enables implementation of driver-model regulator uclass
@@ -140,6 +144,7 @@ config DM_REGULATOR_MAX8907
 
 config DM_REGULATOR_MAX77663
 	bool "Enable Driver Model for REGULATOR MAX77663"
+	phases ppl
 	depends on DM_REGULATOR && DM_PMIC_MAX77663
 	help
 	  This config enables implementation of driver-model regulator uclass
@@ -299,6 +304,7 @@ config DM_REGULATOR_PALMAS
 
 config DM_REGULATOR_PBIAS
 	bool "Enable driver for PBIAS regulator"
+	phases ppl
 	depends on DM_REGULATOR
 	select REGMAP
 	select SYSCON
@@ -332,6 +338,7 @@ config DM_REGULATOR_LP87565
 
 config DM_REGULATOR_STM32_VREFBUF
 	bool "Enable driver for STMicroelectronics STM32 VREFBUF"
+	phases ppl
 	depends on DM_REGULATOR && (STM32H7 || ARCH_STM32MP)
 	help
 	  This driver supports STMicroelectronics STM32 VREFBUF (voltage
@@ -349,6 +356,7 @@ config DM_REGULATOR_TPS65910
 
 config DM_REGULATOR_TPS65911
 	bool "Enable driver for TPS65911 PMIC regulators"
+	phases ppl
 	depends on DM_PMIC_TPS65910
 	help
 	  This config enables implementation of driver-model regulator
@@ -370,6 +378,7 @@ config DM_REGULATOR_TPS62360
 
 config DM_REGULATOR_TPS80031
 	bool "Enable driver for TPS80031/TPS80032 PMIC regulators"
+	phases ppl
 	depends on DM_PMIC_TPS80031
 	help
 	  This enables implementation of driver-model regulator uclass
@@ -398,6 +407,7 @@ config DM_REGULATOR_STPMIC1
 
 config DM_REGULATOR_ANATOP
 	bool "Enable driver for ANATOP regulators"
+	phases ppl
 	depends on DM_REGULATOR
 	select REGMAP
 	select SYSCON
@@ -418,6 +428,7 @@ config DM_REGULATOR_TPS65941
 
 config DM_REGULATOR_SCMI
 	bool "Enable driver for SCMI voltage domain regulators"
+	phases ppl
 	depends on DM_REGULATOR
 	depends on SCMI_FIRMWARE
 	help
@@ -443,6 +454,7 @@ config REGULATOR_RZG2L_USBPHY
 
 config DM_REGULATOR_CPCAP
 	bool "Enable driver for CPCAP PMIC regulators"
+	phases ppl
 	depends on DM_REGULATOR && DM_PMIC_CPCAP
 	help
 	  Enable implementation of driver-model regulator uclass features for

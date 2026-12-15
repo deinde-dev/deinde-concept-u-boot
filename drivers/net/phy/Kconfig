@@ -1,6 +1,7 @@
 
 config BITBANGMII
 	bool "Bit-banged ethernet MII management channel support"
+	phases ppl
 
 config MV88E6352_SWITCH
 	bool "Marvell 88E6352 switch support"
