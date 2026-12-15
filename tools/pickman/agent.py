@@ -58,8 +58,9 @@ use them. After each cherry-pick, before the build test, run:
    ./tools/pickman/pickman split-check -f HEAD~1..HEAD
 
 This converts them in the files the commit adds them to, e.g.
-CONFIG_IS_ENABLED(FOO) becomes IS_ENABLED(CONFIG_FOO), and adds any option
-which the source only enables in U-Boot proper to scripts/conf_nospl. It also
+CONFIG_IS_ENABLED(FOO) becomes IS_ENABLED(CONFIG_FOO), and adds 'phases ppl'
+to the Kconfig entry of any option which the source only enables in U-Boot
+proper. It also
 renames the options which the target renames so that they keep U-Boot
 proper's value in every phase, e.g. CONFIG_TEXT_BASE becomes
 CONFIG_PPL_TEXT_BASE. If it

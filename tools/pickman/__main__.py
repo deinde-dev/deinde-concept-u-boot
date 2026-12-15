@@ -62,8 +62,8 @@ def add_main_commands(subparsers):
     split_cmd.add_argument('range', nargs='?', default='ci/master..HEAD',
                            help='Commits to check (default: ci/master..HEAD)')
     split_cmd.add_argument('-f', '--fix', action='store_true',
-                           help='Convert them in the working tree and add '
-                                'options to conf_nospl as needed')
+                           help="Convert them in the working tree and add "
+                                "'phases ppl' to options as needed")
 
     subparsers.add_parser(
         'check-external',
