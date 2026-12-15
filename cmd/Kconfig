@@ -378,23 +378,13 @@ config CMD_TCPM
 
 config CMD_TLV_EEPROM
 	bool "tlv_eeprom"
-	phases ppl spl
+	phases ppl
 	depends on I2C_EEPROM
 	select CRC32
+	select GETOPT
 	help
 	  Display and program the system EEPROM data block in ONIE Tlvinfo
 	  format. TLV stands for Type-Length-Value.
-
-	  In SPL this provides only the code which reads the EEPROM data block,
-	  since SPL has no command line.
-
-config CMD_TLV_EEPROM
-	phases ppl
-	select GETOPT
-
-config CMD_TLV_EEPROM
-	phases spl
-	select DRIVERS_MISC
 
 config CMD_SBI
 	bool "sbi"
@@ -3780,3 +3770,14 @@ config CMD_SPAWN_NUM_JOBS
 	  spawn command.
 
 endif
+
+config CMD_TLV_EEPROM
+	bool "tlv_eeprom"
+	phases spl
+	depends on I2C_EEPROM
+	select CRC32
+	select DRIVERS_MISC
+	help
+	  Read the system EEPROM data block in ONIE Tlvinfo format. TLV stands
+	  for Type-Length-Value. This provides only the reading code, since
+	  SPL has no command line.
