@@ -636,6 +636,25 @@ CCU_DIV_GATE_DEFINE(CLK_EMMC_X, emmc_x_clk, emmc_x_clk, "pll1_d2_1228p8",
 CCU_GATE_DEFINE(CLK_EMMC_BUS, emmc_bus_clk, emmc_bus_clk, "pmua_aclk",
 		APMU_PMUA_EM_CLK_RES_CTRL, BIT(3), 0);
 
+static const char * const qspi_parents[] = {
+	"pll1_d6_409p6",
+	"pll2_d8",
+	"pll1_d8_307p2",
+	"pll1_d10_245p76",
+	"pll1_d11_223p4",
+	"pll1_d23_106p8",
+	"pll1_d5_491p52",
+	"pll1_d13_189",
+};
+
+CCU_MUX_DIV_GATE_SPLIT_FC_DEFINE(CLK_QSPI, qspi_clk, qspi_clk, qspi_parents,
+				 ARRAY_SIZE(qspi_parents),
+				 APMU_QSPI_CLK_RES_CTRL,
+				 APMU_QSPI_CLK_RES_CTRL, 9, 3, BIT(12), 6, 3,
+				 BIT(4), 0);
+CCU_GATE_DEFINE(CLK_QSPI_BUS, qspi_bus_clk, qspi_bus_clk, "pmua_aclk",
+		APMU_QSPI_CLK_RES_CTRL, BIT(3), 0);
+
 #if !IS_ENABLED(CONFIG_SPL_BUILD)
 static const char * const cci550_clk_parents[] = {
 	"pll1_d5_491p52",
@@ -972,24 +991,6 @@ CCU_GATE_DEFINE(CLK_USB_P1, usb_p1_aclk, usb_p1_aclk, "pmua_aclk",
 CCU_GATE_DEFINE(CLK_USB30, usb30_clk, usb30_clk, "pmua_aclk",
 		APMU_USB_CLK_RES_CTRL, BIT(8), 0);
 
-static const char * const qspi_parents[] = {
-	"pll1_d6_409p6",
-	"pll2_d8",
-	"pll1_d8_307p2",
-	"pll1_d10_245p76",
-	"pll1_d11_223p4",
-	"pll1_d23_106p8",
-	"pll1_d5_491p52",
-	"pll1_d13_189",
-};
-
-CCU_MUX_DIV_GATE_SPLIT_FC_DEFINE(CLK_QSPI, qspi_clk, qspi_clk, qspi_parents,
-				 ARRAY_SIZE(qspi_parents),
-				 APMU_QSPI_CLK_RES_CTRL,
-				 APMU_QSPI_CLK_RES_CTRL, 9, 3, BIT(12), 6, 3,
-				 BIT(4), 0);
-CCU_GATE_DEFINE(CLK_QSPI_BUS, qspi_bus_clk, qspi_bus_clk, "pmua_aclk",
-		APMU_QSPI_CLK_RES_CTRL, BIT(3), 0);
 CCU_GATE_DEFINE(CLK_DMA, dma_clk, dma_clk, "pmua_aclk", APMU_DMA_CLK_RES_CTRL,
 		BIT(3), 0);
 
@@ -1346,6 +1347,8 @@ static struct clk *k1_ccu_apmu_clks[] = {
 	&emmc_x_clk.common.clk,
 	&pmua_aclk.common.clk,
 	&emmc_bus_clk.common.clk,
+	&qspi_clk.common.clk,
+	&qspi_bus_clk.common.clk,
 };
 #else
 static struct clk *k1_ccu_apmu_clks[] = {
