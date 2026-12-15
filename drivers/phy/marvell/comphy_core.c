@@ -69,6 +69,9 @@ int comphy_rx_training(struct udevice *dev, u32 lane)
 {
 	struct chip_serdes_phy_config *chip_cfg = dev_get_priv(dev);
 
+	if (lane >= chip_cfg->comphy_lanes_count)
+		return -EINVAL;
+
 	if (chip_cfg->rx_training)
 		return chip_cfg->rx_training(chip_cfg, lane);
 
