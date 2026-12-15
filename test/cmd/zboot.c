@@ -220,6 +220,12 @@ static int cmd_test_zboot_error(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("zboot wibble", 0));
 	ut_assertok(check_usage(uts));
 
+	/* no sub-command takes an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("zboot dump -x", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	ut_assertok(run_command("zboot start 0", 0));
 	ut_assert_console_end();
 	free(params);
