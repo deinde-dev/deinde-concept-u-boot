@@ -107,11 +107,26 @@ static int cdp_check(struct unit_test_state *uts)
 	return 0;
 }
 
-static int dm_test_lwip_cdp(struct unit_test_state *uts)
+static int dm_test_lwip_cdp_base(struct unit_test_state *uts)
 {
 	const char *const vars[] = { "ethact", "netretry", "vlan", "nvlan" };
 
 	return lwip_test_with_env(uts, vars, ARRAY_SIZE(vars), cdp_check);
 }
+DM_TEST(dm_test_lwip_cdp_base, UTF_SCAN_FDT);
 
-DM_TEST(dm_test_lwip_cdp, UTF_SCAN_FDT);
+/* The command takes no arguments, so anything on the line shows the usage */
+static int dm_test_lwip_cdp_usage(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("cdp extra", 0));
+	ut_assert_nextline("cdp - Perform CDP network configuration");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+
+	/* The trailing space comes from an empty help text */
+	ut_assert_nextline("cdp ");
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_lwip_cdp_usage, UTF_CONSOLE);
