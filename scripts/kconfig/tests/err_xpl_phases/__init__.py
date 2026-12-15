@@ -56,7 +56,6 @@ def test(conf, tmp_path):
         srctree = tmp_path / str(seq)
         os.makedirs(srctree / 'scripts')
         shutil.copy(os.path.join(test_dir, 'Kconfig'), srctree)
-        (srctree / 'scripts' / 'conf_nospl').write_text('')
         if phases is not None:
             (srctree / 'scripts' / 'xpl_phases').write_text(phases)
 

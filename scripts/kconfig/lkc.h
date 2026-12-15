@@ -74,11 +74,11 @@ void set_all_choice_values(struct symbol *csym);
 /**
  * conf_mark_symbols() - Mark symbols with U-Boot flags
  *
- * Symbols which don't have an SPL symbol are marked with SYMBOL_PROPER_ONLY and
- * those with only SPL symbols are marked withSYMBOL_SPL_ONLY, so we know to
- * avoid writing them to the wrong autoconf.h files.
+ * Each xPL symbol, such as SPL_FOO, is marked with SYMBOL_XPL and the option it
+ * is a version of, FOO, with SYMBOL_HAS_XPL, so that each is written to the
+ * right autoconf files
  */
-int conf_mark_symbols(void);
+void conf_mark_symbols(void);
 
 /* confdata.c and expr.c */
 static inline void xfwrite(const void *str, size_t len, size_t count, FILE *out)

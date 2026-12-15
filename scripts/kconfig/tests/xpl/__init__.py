@@ -9,7 +9,7 @@ This checks that:
 - an option with a twin for some phase, e.g. SPL_SERIAL, has the value of its
   twin in each phase, so is not enabled in a phase with no twin
 - an option with no twin has the same value in every phase
-- an option listed in scripts/conf_nospl is left out of the xPL phases
+- an option with 'phases ppl' is left out of the xPL phases
 - an option for one phase has no prefix in that phase
 - the files giving the list of phases are correct
 - a phase can have no devicetree, in which case its tag is empty

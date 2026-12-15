@@ -18,6 +18,7 @@ config CMDLINE
 
 config NET
 	bool "Networking"
+	phases ppl
 
 config TPL_MAX_SIZE
 	hex "Maximum size of TPL"

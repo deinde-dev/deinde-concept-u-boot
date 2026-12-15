@@ -25,8 +25,6 @@ endif
 # We need this, in case the user has it in its environment
 unexport CONFIG_
 
-$(obj)/conf: $(srctree)/scripts/conf_nospl
-
 xconfig: $(obj)/qconf
 	$< $(silent) $(Kconfig)
 

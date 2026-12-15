@@ -270,8 +270,8 @@ block references symbols that will not exist if the condition is not met.
 When working with xPL (see :doc:`spl` for more information), each phase has
 its own config, so the same macro works there too. In an SPL build,
 IS_ENABLED(CONFIG_SOMETHING) checks CONFIG_SPL_SOMETHING if that option exists.
-If it does not, the option takes U-Boot proper's value, unless it is listed in
-scripts/conf_nospl, in which case it is never enabled in xPL.
+If it does not, the option takes U-Boot proper's value, unless its Kconfig entry
+has ``phases ppl``, in which case it is never enabled in xPL.
 
 The same applies in Makefiles, so a plain ``CONFIG_`` reference selects the
 right value for the phase being built:
