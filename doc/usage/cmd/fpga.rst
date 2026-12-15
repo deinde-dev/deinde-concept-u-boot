@@ -206,3 +206,5 @@ See also
 * :doc:`load<load>` for doing that from any filesystem U-Boot can read
 * :doc:`iminfo<iminfo>` for checking the mkimage wrapper which
   'fpga loadmk' takes
+* :doc:`sysid<sysid>` for the identity of an Altera system, which says which
+  design an FPGA holds

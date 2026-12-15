@@ -127,3 +127,5 @@ See also
 * :doc:`mw<mw>` for preparing the memory a write is to take
 * :doc:`fuse<fuse>` for one-time-programmable memory on boards which reach it
   through their own command rather than this one
+* :doc:`sysid<sysid>` for the Altera system-identity peripheral, which is a
+  misc device with a command of its own
