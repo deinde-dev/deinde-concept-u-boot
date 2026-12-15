@@ -1491,15 +1491,6 @@ config CMD_FPGA_LOAD_SECURE
 	  Enables the fpga loads command which is used to load secure
 	  (authenticated or encrypted or both) bitstreams on to FPGA.
 
-config CMD_FPGAD
-	bool "fpgad - dump FPGA registers"
-	depends on GDSYS_LEGACY_DRIVERS
-	help
-	  (legacy, needs conversion to driver model)
-	  Provides a way to dump FPGA registers by calling the board-specific
-	  fpga_get_reg() function. This functions similarly to the 'md'
-	  command.
-
 config CMD_FUSE
 	bool "fuse - support for the fuse subssystem"
 	depends on !COMPILE_TEST

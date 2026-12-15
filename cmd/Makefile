@@ -92,7 +92,6 @@ obj-$(CONFIG_CMD_SELECT_FONT) += font.o
 obj-$(CONFIG_CMD_FLASH) += flash.o
 obj-$(CONFIG_CMD_FPGA) += fpga.o
 obj-$(CONFIG_CMD_LUKS) += luks.o
-obj-$(CONFIG_CMD_FPGAD) += fpgad.o
 obj-$(CONFIG_CMD_FS_LEGACY) += fs_legacy.o
 obj-$(CONFIG_CMD_VFS) += vfs.o fs.o
 obj-$(CONFIG_CMD_VFS_EXTRA) += fs_extra.o

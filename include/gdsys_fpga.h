@@ -7,35 +7,6 @@
 #ifndef __GDSYS_FPGA_H
 #define __GDSYS_FPGA_H
 
-#ifdef CONFIG_GDSYS_LEGACY_DRIVERS
-int init_func_fpga(void);
-
-enum {
-	FPGA_STATE_DONE_FAILED = 1 << 0,
-	FPGA_STATE_REFLECTION_FAILED = 1 << 1,
-	FPGA_STATE_PLATFORM = 1 << 2,
-};
-
-int get_fpga_state(unsigned dev);
-
-int fpga_set_reg(u32 fpga, u16 *reg, off_t regoff, u16 data);
-int fpga_get_reg(u32 fpga, u16 *reg, off_t regoff, u16 *data);
-
-extern struct ihs_fpga *fpga_ptr[];
-
-#define FPGA_SET_REG(ix, fld, val) \
-	fpga_set_reg((ix), \
-		     &fpga_ptr[ix]->fld, \
-		     offsetof(struct ihs_fpga, fld), \
-		     val)
-
-#define FPGA_GET_REG(ix, fld, val) \
-	fpga_get_reg((ix), \
-		     &fpga_ptr[ix]->fld, \
-		     offsetof(struct ihs_fpga, fld), \
-		     val)
-#endif
-
 struct ihs_gpio {
 	u16 read;
 	u16 clear;
