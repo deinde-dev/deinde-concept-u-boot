@@ -129,3 +129,5 @@ See also
   through their own command rather than this one
 * :doc:`sysid<sysid>` for the Altera system-identity peripheral, which is a
   misc device with a command of its own
+* :doc:`gsc<gsc>` for the Gateworks System Controller, another misc device
+  with a command of its own
