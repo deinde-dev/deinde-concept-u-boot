@@ -664,7 +664,7 @@ int do_b53_reg_read(const char *name, int argc, char *const argv[])
 		       page, offset, value64);
 		break;
 	case 64:
-		ret = b53_mdio_read48(bus, page, offset, &value64);
+		ret = b53_mdio_read64(bus, page, offset, &value64);
 		printf("page=0x%02x, offset=0x%02x, value=0x%016llx\n",
 		       page, offset, value64);
 		break;
