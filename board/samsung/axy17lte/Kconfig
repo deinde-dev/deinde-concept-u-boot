@@ -9,10 +9,6 @@ config SYS_VENDOR
 
 config SYS_CONFIG_NAME
 	default "exynos78x0-common"
-
-config EXYNOS7880
-	bool "Exynos 7880 SOC support"
-	default y
 endif
 
 if TARGET_A7Y17LTE
@@ -26,11 +22,12 @@ config SYS_VENDOR
 
 config SYS_CONFIG_NAME
 	default "exynos78x0-common"
+endif
 
 config EXYNOS7880
 	bool "Exynos 7880 SOC support"
+	depends on TARGET_A5Y17LTE || TARGET_A7Y17LTE
 	default y
-endif
 
 if TARGET_A3Y17LTE
 config SYS_BOARD
