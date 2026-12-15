@@ -1189,7 +1189,6 @@ static int do_bubt_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	size_t image_size;
 	char src_dev_name[8];
 	char dst_dev_name[8];
-	char *name;
 	int  err;
 
 	if (argc < 2)
@@ -1200,17 +1199,15 @@ static int do_bubt_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 		copy_filename(net_boot_file_name, argv[1],
 			      sizeof(net_boot_file_name));
 
-	if (argc >= 3) {
-		strncpy(dst_dev_name, argv[2], 8);
-	} else {
-		name = DEFAULT_BUBT_DST;
-		strncpy(dst_dev_name, name, 8);
-	}
+	if (argc >= 3)
+		strlcpy(dst_dev_name, argv[2], sizeof(dst_dev_name));
+	else
+		strlcpy(dst_dev_name, DEFAULT_BUBT_DST, sizeof(dst_dev_name));
 
 	if (argc >= 4)
-		strncpy(src_dev_name, argv[3], 8);
+		strlcpy(src_dev_name, argv[3], sizeof(src_dev_name));
 	else
-		strncpy(src_dev_name, DEFAULT_BUBT_SRC, 8);
+		strlcpy(src_dev_name, DEFAULT_BUBT_SRC, sizeof(src_dev_name));
 
 	/* Figure out the destination device */
 	dst = find_bubt_dev(dst_dev_name);
