@@ -34,7 +34,7 @@ int mvebu_comphy_rx_training_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
 	}
 
 	uclass_foreach_dev(dev, uc) {
-		if (!(memcmp(dev->name, "comphy", 5))) {
+		if (!strncmp(dev->name, "comphy", strlen("comphy"))) {
 			if (i == cp_index) {
 				ret = comphy_rx_training(dev, comphy_index);
 				if (ret) {
