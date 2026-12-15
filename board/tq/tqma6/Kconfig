@@ -95,6 +95,4 @@ config TEXT_BASE
 	phases spl
 	default 0x00908000
 
-source "board/tq/common/Kconfig"
-
 endif
