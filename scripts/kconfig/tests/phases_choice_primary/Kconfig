@@ -1,0 +1,21 @@
+config SPL
+	bool "Enable SPL"
+
+choice
+	prompt "Board"
+	default BOARD_A
+
+config BOARD_A
+	bool "Board A"
+	phases ppl
+
+config BOARD_B
+	bool "Board B"
+
+endchoice
+
+config BOARD_NAME
+	string "Board name"
+	phases ppl spl
+	default "a" if BOARD_A
+	default "other"

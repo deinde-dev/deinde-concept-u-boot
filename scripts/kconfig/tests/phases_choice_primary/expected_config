@@ -1,0 +1,13 @@
+#
+# Automatically generated file; DO NOT EDIT.
+# Main menu
+#
+CONFIG_SPL=y
+CONFIG_BOARD_A=y
+# CONFIG_BOARD_B is not set
+CONFIG_BOARD_NAME="a"
+
+#
+# SPL phase options
+#
+CONFIG_SPL_BOARD_NAME="other"

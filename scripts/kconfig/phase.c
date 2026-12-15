@@ -717,9 +717,10 @@ static void phase_check_written(struct menu *menu)
  *
  * Every entry for a phased option needs a 'phases' line, so that it is clear
  * which phases it applies to. The options in a phased choice take its phases
- * unless they list some of them, while a choice without phases cannot hold
- * phased options. A symbol which a
- * phased option creates cannot have an entry of its own.
+ * unless they list some of them. An option in a choice without phases can
+ * only list the primary phase, which keeps it out of the other phases; its
+ * entry is otherwise left as it is. A symbol which a phased option creates
+ * cannot have an entry of its own.
  *
  * @list: First entry in the list to check
  * @choice: Entry of the choice which holds the list, or NULL if none
@@ -731,10 +732,14 @@ static void phase_check(struct menu *list, const struct menu *choice)
 	for (menu = list; menu; menu = menu->next) {
 		bool is_choice = menu->sym && sym_is_choice(menu->sym);
 
-		if (menu->sym && menu->phases && choice && !choice->phases)
-			phase_error(menu,
-				    "'phases' is not supported in a choice without phases");
-		else if (menu->sym && choice &&
+		if (menu->sym && menu->phases && choice && !choice->phases) {
+			if (menu->phases != PHASE_BIT(PHASE_PRIMARY))
+				phase_error(menu,
+					    "'%s' is in a choice without phases, so can only have the primary phase",
+					    menu->sym->name);
+			/* the symbol keeps its phases, but not its entry */
+			menu->phases = 0;
+		} else if (menu->sym && choice &&
 			 (menu->phases & ~choice->phases))
 			phase_error(menu,
 				    "'%s' is in a choice, so cannot have phases which the choice does not",
