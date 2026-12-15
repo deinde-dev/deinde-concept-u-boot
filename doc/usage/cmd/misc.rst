@@ -131,3 +131,5 @@ See also
   misc device with a command of its own
 * :doc:`gsc<gsc>` for the Gateworks System Controller, another misc device
   with a command of its own
+* :doc:`dump_efuse<dump_efuse>` for a hex dump of the whole e-fuse block of a
+  Rockchip SoC, which is a misc device too
