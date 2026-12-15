@@ -7,8 +7,7 @@
 
 #include <command.h>
 
-static int do_compressed(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_compressed(struct getopt_state *gs)
 {
 	/* c.li a0, 0; c.li a0, 0 */
 	asm volatile (".long 0x45014501\n");
@@ -16,15 +15,13 @@ static int do_compressed(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_ebreak(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_ebreak(struct getopt_state *gs)
 {
 	asm volatile ("ebreak\n");
 	return CMD_RET_FAILURE;
 }
 
-static int do_ialign16(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_ialign16(struct getopt_state *gs)
 {
 	asm volatile (
 		/* jump skipping 2 bytes */
@@ -36,16 +33,14 @@ static int do_ialign16(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_rdcycle(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_rdcycle(struct getopt_state *gs)
 {
 	printf("cycle = 0x%lx\n", csr_read(CSR_CYCLE));
 
 	return CMD_RET_SUCCESS;
 }
 
-static int do_unaligned(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_unaligned(struct getopt_state *gs)
 {
 	asm volatile (
 		"auipc a1, 0\n"
@@ -56,26 +51,25 @@ static int do_unaligned(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_undefined(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_undefined(struct getopt_state *gs)
 {
 	asm volatile (".word 0xffffffff\n");
 	return CMD_RET_FAILURE;
 }
 
 static struct cmd_tbl cmd_sub[] = {
-	U_BOOT_CMD_MKENT(compressed, CONFIG_SYS_MAXARGS, 1, do_compressed,
-			 "", ""),
-	U_BOOT_CMD_MKENT(ebreak, CONFIG_SYS_MAXARGS, 1, do_ebreak,
-			 "", ""),
-	U_BOOT_CMD_MKENT(ialign16, CONFIG_SYS_MAXARGS, 1, do_ialign16,
-			 "", ""),
-	U_BOOT_CMD_MKENT(rdcycle, CONFIG_SYS_MAXARGS, 1, do_rdcycle,
-			 "", ""),
-	U_BOOT_CMD_MKENT(unaligned, CONFIG_SYS_MAXARGS, 1, do_unaligned,
-			 "", ""),
-	U_BOOT_CMD_MKENT(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(compressed, CONFIG_SYS_MAXARGS, 1,
+				do_compressed, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(ebreak, CONFIG_SYS_MAXARGS, 1, do_ebreak,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(ialign16, CONFIG_SYS_MAXARGS, 1, do_ialign16,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(rdcycle, CONFIG_SYS_MAXARGS, 1, do_rdcycle,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(unaligned, CONFIG_SYS_MAXARGS, 1, do_unaligned,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
+				"", ""),
 };
 
 U_BOOT_LONGHELP(exception,

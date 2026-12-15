@@ -2832,6 +2832,7 @@ config CMD_EFICONFIG
 config CMD_EXCEPTION
 	bool "exception - raise exception"
 	depends on ARM || RISCV || SANDBOX || X86
+	select GETOPT
 	help
 	  Enable the 'exception' command which allows to raise an exception.
 

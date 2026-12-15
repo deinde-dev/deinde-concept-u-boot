@@ -8,8 +8,7 @@
 #include <command.h>
 #include <env.h>
 
-static int do_sigsegv(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_sigsegv(struct getopt_state *gs)
 {
 	u8 *ptr = NULL;
 
@@ -17,8 +16,7 @@ static int do_sigsegv(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_FAILURE;
 }
 
-static int do_undefined(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_undefined(struct getopt_state *gs)
 {
 #ifdef __powerpc__
 	asm volatile (".long 0xffffffff\n");
@@ -29,10 +27,10 @@ static int do_undefined(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_sub[] = {
-	U_BOOT_CMD_MKENT(sigsegv, CONFIG_SYS_MAXARGS, 1, do_sigsegv,
-			 "", ""),
-	U_BOOT_CMD_MKENT(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
-			 "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(sigsegv, CONFIG_SYS_MAXARGS, 1, do_sigsegv,
+				"", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(undefined, CONFIG_SYS_MAXARGS, 1, do_undefined,
+				"", ""),
 };
 
 U_BOOT_LONGHELP(exception,
