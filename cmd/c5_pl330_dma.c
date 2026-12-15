@@ -40,8 +40,12 @@ static int do_dmareset(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
+U_BOOT_LONGHELP(dmareset,
+	"<channel 0-7> [<channel 0-7> ...]\n"
+	"    - release the reset of one or more DMA channels");
+
 U_BOOT_CMD(
 	dmareset, 8, 0, do_dmareset,
 	"Release PL330 DMA channel reset(s) for SoCFPGA",
-	"dmareset <channel 0-7> [<channel 0-7> ...]  - release reset for one or more DMA channels"
+	dmareset_help_text
 );
