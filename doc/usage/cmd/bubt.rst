@@ -160,3 +160,5 @@ See also
 * :doc:`nand<nand>` for the same on raw NAND
 * :doc:`mmc<mmc>` for choosing the hardware partition an eMMC device boots
   from, which decides where this command writes
+* :doc:`mvebu_comphy_rx_training<mvebu_comphy_rx_training>` for the other
+  command these boards carry, which tunes a SerDes lane
