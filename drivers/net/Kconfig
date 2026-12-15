@@ -375,6 +375,7 @@ config E1000_SPI
 config CMD_E1000
 	bool "Enable the e1000 command"
 	depends on E1000
+	select GETOPT
 	help
 	  This enables the 'e1000' management command for E1000 devices. When
 	  used on devices with SPI support you can reprogram the EEPROM from
