@@ -7,6 +7,7 @@
  */
 
 #include <command.h>
+#include <errno.h>
 #include <fdtdec.h>
 #include <getopt.h>
 #include <linux/libfdt.h>
@@ -110,10 +111,8 @@ static int run_test(const char *aliases, const char *nodes, const char *expect)
 	int i;
 
 	blob = malloc(FDT_SIZE);
-	if (!blob) {
-		printf("%s: out of memory\n", __func__);
-		return 1;
-	}
+	if (!blob)
+		return cmd_fail(-ENOMEM, "%s: out of memory\n", __func__);
 
 	printf("aliases=%s, nodes=%s, expect=%s: ", aliases, nodes, expect);
 	CHECKVAL(make_fdt(blob, FDT_SIZE, aliases, nodes), 0);
@@ -276,10 +275,8 @@ static int check_carveout(void)
 	void *fdt;
 
 	fdt = malloc(FDT_SIZE);
-	if (!fdt) {
-		printf("%s: out of memory\n", __func__);
-		return 1;
-	}
+	if (!fdt)
+		return cmd_fail(-ENOMEM, "%s: out of memory\n", __func__);
 
 #ifndef CONFIG_PHYS_64BIT
 	CHECKVAL(make_fdt_carveout(fdt, FDT_SIZE, 1, 1), 0);
