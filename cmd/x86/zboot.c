@@ -63,15 +63,14 @@ static int do_zboot_load(struct getopt_state *gs)
 
 static int do_zboot_setup(struct getopt_state *gs)
 {
-	if (!bmi.base_ptr) {
-		printf("base is not set: use 'zboot load' first\n");
-		return CMD_RET_FAILURE;
-	}
+	int ret;
 
-	if (zboot_setup(&bmi)) {
-		puts("Setting up boot parameters failed ...\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!bmi.base_ptr)
+		return cmd_fail(0, "base is not set: use 'zboot load' first\n");
+
+	ret = zboot_setup(&bmi);
+	if (ret)
+		return cmd_fail(ret, "Setting up boot parameters failed ...\n");
 
 	return 0;
 }
@@ -88,10 +87,8 @@ static int do_zboot_go(struct getopt_state *gs)
 	int ret;
 
 	ret = zboot_go(&bmi);
-	if (ret) {
-		printf("Kernel returned! (err=%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Kernel returned! (err=%d)\n", ret);
 
 	return 0;
 }
@@ -100,10 +97,8 @@ static int do_zboot_dump(struct getopt_state *gs)
 {
 	if (gs->argc > 1)
 		bmi.base_ptr = (void *)hextoul(gs->argv[1], NULL);
-	if (!bmi.base_ptr) {
-		printf("No zboot setup_base\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!bmi.base_ptr)
+		return cmd_fail(0, "No zboot setup_base\n");
 	zimage_dump(&bmi, true);
 
 	return 0;
