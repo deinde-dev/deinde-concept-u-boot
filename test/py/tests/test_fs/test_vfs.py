@@ -173,3 +173,29 @@ class TestVfsSquashfs:
 # Attach read-only test methods to TestVfsSquashfs
 for _name in RO_TESTS + RO_LINK_TESTS:
     setattr(TestVfsSquashfs, f'test_{_name}', _define_test(_name, 'vfs_ro'))
+
+
+@pytest.mark.buildconfigspec('sandbox')
+@pytest.mark.buildconfigspec('cmd_vfs')
+@pytest.mark.buildconfigspec('fs_erofs')
+@pytest.mark.requiredtool('mkfs.erofs')
+class TestVfsErofs:
+    """Test VFS operations on an EROFS filesystem."""
+
+    @pytest.fixture(scope='class')
+    def fs_image(self, u_boot_config):
+        """Create an EROFS filesystem image with test files."""
+        fsh = FsHelper(u_boot_config, 'erofs', 0, 'vfs')
+        fsh.setup()
+        _populate_srcdir(fsh.srcdir)
+        _populate_link_big(fsh.srcdir)
+        fsh.mk_fs()
+
+        yield fsh.fs_img
+
+        fsh.cleanup()
+
+
+# Attach read-only test methods to TestVfsErofs
+for _name in RO_TESTS + RO_LINK_TESTS:
+    setattr(TestVfsErofs, f'test_{_name}', _define_test(_name, 'vfs_ro'))

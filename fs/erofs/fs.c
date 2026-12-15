@@ -50,6 +50,17 @@ error:
 	return ret;
 }
 
+int erofs_select(struct blk_desc *fs_dev_desc,
+		 struct disk_partition *fs_partition)
+{
+	if (ctxt.cur_dev == fs_dev_desc &&
+	    ctxt.cur_part_info.start == fs_partition->start &&
+	    ctxt.cur_part_info.size == fs_partition->size)
+		return 0;
+
+	return erofs_probe(fs_dev_desc, fs_partition);
+}
+
 struct erofs_dir_stream {
 	struct fs_dir_stream fs_dirs;
 	struct fs_dirent dirent;
@@ -242,6 +253,27 @@ int erofs_size(const char *filename, loff_t *size)
 	}
 	*size = vi.i_size;
 	return 0;
+}
+
+int erofs_readlink(const char *filename, char *buf, int size)
+{
+	struct erofs_inode vi;
+	int err;
+
+	err = erofs_ilookup(filename, &vi);
+	if (err)
+		return err;
+	if (!S_ISLNK(vi.i_mode))
+		return -EINVAL;
+	if (vi.i_size >= size)
+		return -ENAMETOOLONG;
+
+	err = erofs_pread(&vi, buf, vi.i_size, 0);
+	if (err)
+		return err;
+	buf[vi.i_size] = '\0';
+
+	return vi.i_size;
 }
 
 int erofs_read(const char *filename, void *buf, loff_t offset, loff_t len,
