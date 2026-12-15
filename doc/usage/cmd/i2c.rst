@@ -332,3 +332,5 @@ See also
   its own, read through that driver rather than over I2C
 * :doc:`tcpm<tcpm>` for a Type-C port controller on the bus, with the power it
   has negotiated shown rather than its registers
+* :doc:`pca953x<pca953x>` for a GPIO expander on the bus, with its pins shown
+  by direction and level rather than as register values

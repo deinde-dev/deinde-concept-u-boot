@@ -162,3 +162,5 @@ See also
 * :doc:`led<led>` for an LED wired to a GPIO pin
 * :doc:`pinmux<pinmux>` for the pin-controller which decides whether a pin
   is a GPIO at all
+* :doc:`pca953x<pca953x>` for an I2C expander on a board which still uses the
+  legacy driver for it, where the pins are not GPIOs to this command
