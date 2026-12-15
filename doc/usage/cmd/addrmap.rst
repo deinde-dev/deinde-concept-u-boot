@@ -66,3 +66,5 @@ See also
 * :doc:`bdinfo<bdinfo>` for the addresses of the board's memory and devices
 * :doc:`meminfo<meminfo>` for the memory layout and the pages which are mapped
 * :doc:`md<md>` for displaying the memory at a virtual address
+* :doc:`reginfo<reginfo>` for the PowerPC TLB entries these mappings come from,
+  including the invalid ones
