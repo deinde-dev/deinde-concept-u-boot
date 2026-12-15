@@ -30,13 +30,19 @@ int mvebu_comphy_rx_training_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
 	ret = uclass_get(UCLASS_MISC, &uc);
 	if (ret) {
 		printf("Couldn't find UCLASS_MISC\n");
-		return ret;
+		return CMD_RET_FAILURE;
 	}
 
 	uclass_foreach_dev(dev, uc) {
 		if (!(memcmp(dev->name, "comphy", 5))) {
 			if (i == cp_index) {
-				comphy_rx_training(dev, comphy_index);
+				ret = comphy_rx_training(dev, comphy_index);
+				if (ret) {
+					printf("RX training failed (err=%d)\n",
+					       ret);
+					return CMD_RET_FAILURE;
+				}
+
 				return 0;
 			}
 
@@ -44,9 +50,9 @@ int mvebu_comphy_rx_training_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
 		}
 	}
 
-	printf("Coudn't find comphy %d\n", cp_index);
+	printf("Couldn't find comphy %d\n", cp_index);
 
-	return 0;
+	return CMD_RET_FAILURE;
 }
 
 U_BOOT_CMD(
