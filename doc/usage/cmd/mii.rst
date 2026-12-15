@@ -179,4 +179,6 @@ See also
 * :doc:`e1000<e1000>` for the card an Intel PRO/1000 PHY belongs to
 * :doc:`b53_reg<b53_reg>` for the paged registers of a Broadcom switch, which
   answers on the MDIO bus but is not a PHY
+* :doc:`mvsw_reg<mvsw_reg>` for the registers of a Marvell 88E6352 switch,
+  reached through its SMI interface on the same bus
 * :doc:`dm<dm>` for checking which MDIO buses are bound and which have probed

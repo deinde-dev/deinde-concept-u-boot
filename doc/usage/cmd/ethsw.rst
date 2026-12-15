@@ -196,3 +196,5 @@ See also
   MDIO uclass
 * :doc:`b53_reg<b53_reg>` for the registers of a Broadcom switch, which this
   command does not drive
+* :doc:`mvsw_reg<mvsw_reg>` for the registers of a Marvell 88E6352 switch,
+  which this command does not drive either

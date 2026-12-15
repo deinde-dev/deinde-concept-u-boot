@@ -88,6 +88,8 @@ transfer fails, the return value $? is set to 1 (false).
 See also
 --------
 
+* :doc:`mvsw_reg<mvsw_reg>` for the same job on a Marvell switch, whose
+  registers are reached by device address rather than by page
 * :doc:`ethsw<ethsw>` for switches which U-Boot drives through a switch
   command rather than by register
 * :doc:`mii<mii>` for the ordinary PHY registers on the same MDIO bus
