@@ -100,8 +100,9 @@ for _name in VFS_TESTS:
     setattr(TestVfsFat, f'test_{_name}', _define_test(_name))
 
 
-# Read-only tests applicable to ISO 9660
-ISO_TESTS = ['cat', 'cd', 'load', 'ls', 'nested', 'size']
+# Tests which only read, for read-only filesystems such as ISO 9660. Each
+# entry 'foo' runs the C test fs_test_vfs_ro_foo
+RO_TESTS = ['cat', 'cd', 'load', 'ls', 'nested', 'size']
 
 
 @pytest.mark.buildconfigspec('sandbox')
@@ -123,7 +124,6 @@ class TestVfsIso:
         fsh.cleanup()
 
 
-# Attach read-only test methods to TestVfsIso (using vfs_iso prefix)
-for _name in ISO_TESTS:
-    setattr(TestVfsIso, f'test_{_name}',
-            _define_test(_name, 'vfs_iso'))
+# Attach read-only test methods to TestVfsIso
+for _name in RO_TESTS:
+    setattr(TestVfsIso, f'test_{_name}', _define_test(_name, 'vfs_ro'))

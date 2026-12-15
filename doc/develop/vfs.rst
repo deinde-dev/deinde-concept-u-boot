@@ -453,7 +453,7 @@ command, mostly using sandbox hostfs. Their names start with
 ``dm_test_vfs_``, or ``dm_test_fs_`` for the uclasses. Those for devfs,
 in ``test/dm/devfs.c``, start with ``dm_test_devfs_``.
 
-The tests in ``test/fs/vfs.c`` and ``test/fs/vfs_iso.c`` run the commands
+The tests in ``test/fs/vfs.c`` and ``test/fs/vfs_ro.c`` run the commands
 on ext4, FAT and ISO 9660 images. ``test/py/tests/test_fs/test_vfs.py``
 creates the images and runs these tests on each one.
 
