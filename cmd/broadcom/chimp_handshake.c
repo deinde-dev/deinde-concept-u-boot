@@ -10,19 +10,17 @@
 static int do_chimp_hs(struct cmd_tbl *cmdtp, int flag, int argc,
 		       char *const argv[])
 {
-	int ret = CMD_RET_USAGE;
 	u32 hstatus;
 
-	/* Returns 1, if handshake call is success */
 	if (chimp_handshake_status_optee(0, &hstatus))
-		ret = CMD_RET_SUCCESS;
+		return CMD_RET_FAILURE;
 
 	if (hstatus == CHIMP_HANDSHAKE_SUCCESS)
 		printf("ChiMP Handshake successful\n");
 	else
 		printf("ERROR: ChiMP Handshake status 0x%x\n", hstatus);
 
-	return ret;
+	return CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD
