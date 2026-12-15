@@ -194,3 +194,5 @@ See also
 * :doc:`mii<mii>` for reading and writing the registers of an Ethernet PHY
 * :doc:`mdio<mdio>` for reaching those registers through the driver-model
   MDIO uclass
+* :doc:`b53_reg<b53_reg>` for the registers of a Broadcom switch, which this
+  command does not drive
