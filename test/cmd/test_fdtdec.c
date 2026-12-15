@@ -109,6 +109,16 @@ static int cmd_test_test_fdtdec_args(struct unit_test_state *uts)
 	ut_assert_nextline("Test passed");
 	ut_assert_console_end();
 
+	/* the command has no options, so the framework refuses one */
+	ut_asserteq(1, run_command("test_fdtdec -x", 0));
+	ut_assert_nextline("test_fdtdec - test_fdtdec");
+	ut_assert_nextline_empty();
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP)) {
+		ut_assert_nextline("Usage:");
+		ut_assert_nextline("test_fdtdec Run tests for fdtdec library");
+	}
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_test_fdtdec_args, UTF_CONSOLE);

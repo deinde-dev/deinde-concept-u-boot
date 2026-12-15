@@ -8,6 +8,7 @@
 
 #include <command.h>
 #include <fdtdec.h>
+#include <getopt.h>
 #include <linux/libfdt.h>
 #include <malloc.h>
 #include <os.h>
@@ -343,8 +344,7 @@ static int run_tests(void)
 	return 0;
 }
 
-static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_test_fdtdec(struct getopt_state *gs)
 {
 	if (run_tests())
 		return CMD_RET_FAILURE;
@@ -354,7 +354,7 @@ static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	test_fdtdec, 3, 1, do_test_fdtdec,
 	"test_fdtdec",
 	"Run tests for fdtdec library");

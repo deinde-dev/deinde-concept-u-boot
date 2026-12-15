@@ -1288,6 +1288,7 @@ source "lib/optee/Kconfig"
 config TEST_FDTDEC
 	bool "enable fdtdec test"
 	depends on OF_LIBFDT
+	select GETOPT
 
 config LIB_DATE
 	bool
