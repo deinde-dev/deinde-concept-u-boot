@@ -17,10 +17,8 @@ static int do_dmareset(struct cmd_tbl *cmdtp, int flag, int argc,
 	u8 val;
 	int i, ch;
 
-	if (argc < 2) {
-		printf("Usage: dmareset <channel 0-7> [<channel 0-7> ...]\n");
+	if (argc < 2)
 		return CMD_RET_USAGE;
-	}
 
 	/* Read current register value */
 	val = readb(SOCFPGA_RSTMGR_ADDRESS + RSTMGR_PERMODRST);
