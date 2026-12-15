@@ -32,5 +32,5 @@ static int do_chimp_fastboot_secure(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD
 	(chimp_ld_secure, 1, 0, do_chimp_fastboot_secure,
 	 "Invoke chimp fw load via optee",
-	 "chimp_ld_secure\n"
+	 ""
 );

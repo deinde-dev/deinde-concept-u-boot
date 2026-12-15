@@ -28,5 +28,5 @@ static int do_chimp_hs(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD
 	(chimp_hs, 1, 1, do_chimp_hs,
 	 "Verify the Chimp handshake",
-	 "chimp_hs\n"
+	 ""
 );

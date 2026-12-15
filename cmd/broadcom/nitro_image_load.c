@@ -127,6 +127,8 @@ error:
 
 U_BOOT_CMD
 	(spi_nitro_images_addr, 3, 1, do_spi_images_addr,
-	 "Load the bnxt bin header and sets envs ",
-	 "spi_nitro_images_addr <load_addr> <spi_base_addr>\n"
+	 "Load the bnxt bin header and set the env vars",
+	 "<load_addr> <spi_base_addr>\n"
+	 "\tload_addr     - address the image header is loaded at\n"
+	 "\tspi_base_addr - offset of the images within SPI flash"
 );
