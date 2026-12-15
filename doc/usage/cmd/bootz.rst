@@ -81,6 +81,8 @@ See also
 --------
 
 * :doc:`booti<booti>` for booting a Linux kernel in the newer Image format
+* :doc:`zboot<zboot>` for booting the x86 bzImage, a different format with a
+  similar name
 * :doc:`bootm<bootm>` for booting a kernel wrapped in a FIT or legacy image,
   which carries its own load address and compression type
 * :doc:`bootefi<bootefi>` for booting a kernel through the UEFI sub-system

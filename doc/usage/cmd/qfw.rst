@@ -248,4 +248,4 @@ See also
 * :doc:`cpu<cpu>` for details of the CPUs which *qfw cpus* counts
 * :doc:`meminfo<meminfo>` for the memory map U-Boot itself uses, rather than
   the one *qfw e820* reports
-* *zboot* for booting the kernel which *qfw load* places in memory
+* :doc:`zboot<zboot>` for booting the kernel which *qfw load* places in memory
