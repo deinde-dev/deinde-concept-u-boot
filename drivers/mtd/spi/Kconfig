@@ -298,7 +298,7 @@ endif # MTD
 config SPI_FLASH_SFDP_SUPPORT
 	bool "SFDP table parsing support for SPI NOR flashes"
 	phases ppl spl
-	depends on !SPI_FLASH_BAR
+	depends on !PPL_SPI_FLASH_BAR
 	help
 	  Enable support for parsing and auto discovery of parameters for
 	  SPI NOR flashes using Serial Flash Discoverable Parameters (SFDP)

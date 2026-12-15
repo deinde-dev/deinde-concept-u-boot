@@ -1396,7 +1396,7 @@ config SPI_FLASH_SUPPORT
 config SPI_FLASH_TINY
 	bool "Enable low footprint SPI Flash support"
 	phases spl tpl
-	depends on SPI_FLASH_SUPPORT && !SPI_FLASH_BAR
+	depends on SPI_FLASH_SUPPORT && !PPL_SPI_FLASH_BAR
 	default y if SPI_FLASH
 	help
 	  Enable lightweight SPI Flash support that supports just reading
