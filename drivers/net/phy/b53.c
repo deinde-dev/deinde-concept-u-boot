@@ -751,8 +751,10 @@ int do_b53_reg(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	} else {
 		return cmd_usage(cmdtp);
 	}
+	if (ret)
+		return CMD_RET_FAILURE;
 
-	return ret;
+	return CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(b53_reg, 7, 1, do_b53_reg,
