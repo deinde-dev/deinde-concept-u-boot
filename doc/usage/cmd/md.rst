@@ -123,6 +123,8 @@ See also
 * :doc:`iotrace<iotrace>` for filling a buffer in memory with a record of every
   I/O access
 * :doc:`aes<aes>` for encrypting a region of memory, which md then shows
+* :doc:`blob<blob>` for wrapping a region of memory into a blob, which md then
+  shows
 * :doc:`pcap<pcap>` for filling a buffer with the network packets U-Boot sends
   and receives
 * :doc:`mw<mw>` for writing a value to memory, which md then shows
