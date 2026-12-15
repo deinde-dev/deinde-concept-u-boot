@@ -25,11 +25,10 @@ The number of bytes read is saved in the environment variable filesize and
 the address they were read to in fileaddr, both in hexadecimal. Neither is
 changed if the file cannot be read.
 
-A path may name a symbolic link, in which case the link is followed. The
-driver resolves the target from the root of the filesystem, so a relative
-target only works for a link in the root directory. Only the last component
-of a path may be a symbolic link: the walk stops at a link part-way along
-one, so such a path cannot be read.
+A path may name a symbolic link, in which case the link is followed. A
+relative target is taken from the directory holding the link. Only the last
+component of a path may be a symbolic link: the walk stops at a link
+part-way along one, so such a path cannot be read.
 
 A path naming a directory cannot be read either, since a directory holds no
 file data.

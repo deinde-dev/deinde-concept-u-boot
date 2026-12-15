@@ -326,6 +326,13 @@ static int cmd_test_erofsload_subdir_norun(struct unit_test_state *uts)
 	ut_assert_nextlinen("14 bytes read in ");
 	ut_assert_console_end();
 
+	/* a relative target starts from the directory holding the link */
+	ut_assertok(run_commandf("erofsload host 0 %lx docs/notelink",
+				 (ulong)LOAD_ADDR));
+	ut_assert_nextlinen("5 bytes read in ");
+	ut_assert_console_end();
+	ut_asserteq(NOTE_SIZE, env_get_hex("filesize", 0));
+
 	/* a link part-way along a path is not followed, so this fails */
 	ut_asserteq(1, run_commandf("erofsload host 0 %lx sym/note.txt",
 				    (ulong)LOAD_ADDR));

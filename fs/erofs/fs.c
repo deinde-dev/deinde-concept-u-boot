@@ -60,25 +60,37 @@ struct erofs_dir_stream {
 	erofs_off_t pos;
 };
 
-static int erofs_readlink(struct erofs_inode *vi)
+/**
+ * erofs_follow_link() - Look up the file which a symbolic link points to
+ *
+ * @path: Path of the link, used for a target which is a relative path
+ * @vi: Inode of the link, which is updated to the inode of the target
+ * Return: 0 if OK, -ve on error
+ */
+static int erofs_follow_link(const char *path, struct erofs_inode *vi)
 {
-	size_t alloc_size;
-	char *target;
+	const char *slash = strrchr(path, '/');
+	size_t alloc_size, dirlen;
+	char *target, *name;
 	int err;
 
-	if (__builtin_add_overflow(vi->i_size, 1, &alloc_size))
+	/* a relative target starts from the directory holding the link */
+	dirlen = slash ? slash - path + 1 : 0;
+	if (__builtin_add_overflow(vi->i_size, dirlen + 1, &alloc_size))
 		return -EFSCORRUPTED;
 
 	target = malloc(alloc_size);
 	if (!target)
 		return -ENOMEM;
-	target[vi->i_size] = '\0';
+	memcpy(target, path, dirlen);
+	name = target + dirlen;
+	name[vi->i_size] = '\0';
 
-	err = erofs_pread(vi, target, vi->i_size, 0);
+	err = erofs_pread(vi, name, vi->i_size, 0);
 	if (err)
 		goto err_out;
 
-	err = erofs_ilookup(target, vi);
+	err = erofs_ilookup(*name == '/' ? name : target, vi);
 	if (err)
 		goto err_out;
 
@@ -101,7 +113,7 @@ int erofs_opendir(const char *filename, struct fs_dir_stream **dirsp)
 		goto err_out;
 
 	if (S_ISLNK(dirs->inode.i_mode)) {
-		err = erofs_readlink(&dirs->inode);
+		err = erofs_follow_link(filename, &dirs->inode);
 		if (err)
 			goto err_out;
 	}
@@ -233,7 +245,7 @@ int erofs_read(const char *filename, void *buf, loff_t offset, loff_t len,
 		return err;
 
 	if (S_ISLNK(vi.i_mode)) {
-		err = erofs_readlink(&vi);
+		err = erofs_follow_link(filename, &vi);
 		if (err)
 			return err;
 	}
