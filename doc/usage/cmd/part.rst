@@ -308,3 +308,4 @@ See also
 * :doc:`gpt<gpt>` for writing a GUID Partition Table to a device
 * :doc:`lsblk<lsblk>` for the devices which can be given to this command
 * :doc:`mbr<mbr>` for writing an MBR partition table to a device
+* :doc:`uuid<uuid>` for generating an identifier of the kind listed here
