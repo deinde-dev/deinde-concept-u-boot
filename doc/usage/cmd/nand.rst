@@ -343,3 +343,5 @@ See also
   blocks this command exposes
 * :doc:`spl<spl>` for preparing the device tree which Falcon mode reads from
   these chips
+* :doc:`bubt<bubt>` for burning a new boot image onto the first blocks of
+  such a chip on a Marvell Armada board

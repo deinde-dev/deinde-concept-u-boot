@@ -496,9 +496,8 @@ static int spi_burn_image(size_t image_size)
 		return -ENOMEDIUM;
 	}
 
-	erase_bytes = image_size +
-		(flash->erase_size - image_size % flash->erase_size);
-	printf("Erasing %d bytes (%d blocks) at offset 0 ...",
+	erase_bytes = ALIGN(image_size, flash->erase_size);
+	printf("Erasing %u bytes (%u blocks) at offset 0 ...",
 	       erase_bytes, erase_bytes / flash->erase_size);
 	ret = spi_flash_erase(flash, 0, erase_bytes);
 	if (ret)
@@ -1189,7 +1188,6 @@ static int do_bubt_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	size_t image_size;
 	char src_dev_name[8];
 	char dst_dev_name[8];
-	char *name;
 	int  err;
 
 	if (argc < 2)
@@ -1200,17 +1198,15 @@ static int do_bubt_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 		copy_filename(net_boot_file_name, argv[1],
 			      sizeof(net_boot_file_name));
 
-	if (argc >= 3) {
-		strncpy(dst_dev_name, argv[2], 8);
-	} else {
-		name = DEFAULT_BUBT_DST;
-		strncpy(dst_dev_name, name, 8);
-	}
+	if (argc >= 3)
+		strlcpy(dst_dev_name, argv[2], sizeof(dst_dev_name));
+	else
+		strlcpy(dst_dev_name, DEFAULT_BUBT_DST, sizeof(dst_dev_name));
 
 	if (argc >= 4)
-		strncpy(src_dev_name, argv[3], 8);
+		strlcpy(src_dev_name, argv[3], sizeof(src_dev_name));
 	else
-		strncpy(src_dev_name, DEFAULT_BUBT_SRC, 8);
+		strlcpy(src_dev_name, DEFAULT_BUBT_SRC, sizeof(src_dev_name));
 
 	/* Figure out the destination device */
 	dst = find_bubt_dev(dst_dev_name);
@@ -1230,7 +1226,7 @@ static int do_bubt_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	}
 
 	if (!bubt_is_dev_active(src))
-		return -ENODEV;
+		return CMD_RET_FAILURE;
 
 	printf("Burning U-Boot image \"%s\" from \"%s\" to \"%s\"\n",
 	       net_boot_file_name, src->name, dst->name);
@@ -1254,12 +1250,11 @@ U_BOOT_CMD(
 	bubt, 4, 0, do_bubt_cmd,
 	"Burn a u-boot image to flash",
 	"[file-name] [destination [source]]\n"
-	"\t-file-name     The image file name to burn. Default = " CONFIG_MVEBU_UBOOT_DFLT_NAME "\n"
-	"\t-destination   Flash to burn to [spi, nand, mmc, sata]. Default = " DEFAULT_BUBT_DST "\n"
-	"\t-source        The source to load image from [tftp, usb, mmc, sata]. Default = " DEFAULT_BUBT_SRC "\n"
+	"\tfile-name      The image file name to burn. Default = " CONFIG_MVEBU_UBOOT_DFLT_NAME "\n"
+	"\tdestination    Flash to burn to [spi, nand, mmc, sata]. Default = " DEFAULT_BUBT_DST "\n"
+	"\tsource         Load image from [tftp, usb, mmc, sata]. Default = " DEFAULT_BUBT_SRC "\n"
 	"Examples:\n"
 	"\tbubt - Burn flash-image.bin from tftp to active boot device\n"
 	"\tbubt flash-image-new.bin nand - Burn flash-image-new.bin from tftp to NAND flash\n"
-	"\tbubt backup-flash-image.bin mmc usb - Burn backup-flash-image.bin from usb to MMC\n"
-
+	"\tbubt backup-flash-image.bin mmc usb - Burn backup-flash-image.bin from usb to MMC"
 );

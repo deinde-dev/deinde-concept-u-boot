@@ -120,7 +120,7 @@ int comphy_cp110_sfi_rx_training(struct chip_serdes_phy_config *ptr_chip_cfg,
 
 	if (type != COMPHY_TYPE_SFI0 && type != COMPHY_TYPE_SFI1) {
 		pr_err("Comphy %d isn't configured to SFI\n", lane);
-		return 0;
+		return -EINVAL;
 	}
 
 	/* Mode is not relevant for xfi training */
