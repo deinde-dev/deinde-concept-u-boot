@@ -96,6 +96,7 @@ obj-$(CONFIG_CMD_EROFS) += erofsload.o erofsls.o
 endif
 obj-$(CONFIG_CMD_ETHSW) += ethsw.o
 obj-$(CONFIG_CMD_EVENT) += event.o
+obj-$(CONFIG_CMD_EXCEPTION) += exception.o
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_EXT4) += ext4ls.o
 obj-$(CONFIG_CMD_EXT4_WRITE) += ext4write.o
