@@ -496,9 +496,8 @@ static int spi_burn_image(size_t image_size)
 		return -ENOMEDIUM;
 	}
 
-	erase_bytes = image_size +
-		(flash->erase_size - image_size % flash->erase_size);
-	printf("Erasing %d bytes (%d blocks) at offset 0 ...",
+	erase_bytes = ALIGN(image_size, flash->erase_size);
+	printf("Erasing %u bytes (%u blocks) at offset 0 ...",
 	       erase_bytes, erase_bytes / flash->erase_size);
 	ret = spi_flash_erase(flash, 0, erase_bytes);
 	if (ret)
