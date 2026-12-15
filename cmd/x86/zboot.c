@@ -18,10 +18,11 @@
 /* Current state of the boot */
 static struct bootm_info bmi;
 
-static int do_zboot_start(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_zboot_start(struct getopt_state *gs)
 {
 	ulong bzimage_addr = 0, bzimage_size, initrd_addr, initrd_size;
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *s, *cmdline;
 	ulong base_addr;
 	int i;
@@ -49,65 +50,55 @@ static int do_zboot_start(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_zboot_load(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_zboot_load(struct getopt_state *gs)
 {
 	int ret;
 
 	ret = zboot_load(&bmi);
 	if (ret)
-		return ret;
+		return CMD_RET_FAILURE;
 
 	return 0;
 }
 
-static int do_zboot_setup(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_zboot_setup(struct getopt_state *gs)
 {
-	if (!bmi.base_ptr) {
-		printf("base is not set: use 'zboot load' first\n");
-		return CMD_RET_FAILURE;
-	}
+	int ret;
 
-	if (zboot_setup(&bmi)) {
-		puts("Setting up boot parameters failed ...\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!bmi.base_ptr)
+		return cmd_fail(0, "base is not set: use 'zboot load' first\n");
+
+	ret = zboot_setup(&bmi);
+	if (ret)
+		return cmd_fail(ret, "Setting up boot parameters failed ...\n");
 
 	return 0;
 }
 
-static int do_zboot_info(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_zboot_info(struct getopt_state *gs)
 {
 	zboot_info(&bmi);
 
 	return 0;
 }
 
-static int do_zboot_go(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_zboot_go(struct getopt_state *gs)
 {
 	int ret;
 
 	ret = zboot_go(&bmi);
-	if (ret) {
-		printf("Kernel returned! (err=%d)\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Kernel returned! (err=%d)\n", ret);
 
 	return 0;
 }
 
-static int do_zboot_dump(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_zboot_dump(struct getopt_state *gs)
 {
-	if (argc > 1)
-		bmi.base_ptr = (void *)hextoul(argv[1], NULL);
-	if (!bmi.base_ptr) {
-		printf("No zboot setup_base\n");
-		return CMD_RET_FAILURE;
-	}
+	if (gs->argc > 1)
+		bmi.base_ptr = (void *)hextoul(gs->argv[1], NULL);
+	if (!bmi.base_ptr)
+		return cmd_fail(0, "No zboot setup_base\n");
 	zimage_dump(&bmi, true);
 
 	return 0;
@@ -115,30 +106,29 @@ static int do_zboot_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /* Note: This defines the complete_zboot() function */
 U_BOOT_SUBCMDS(zboot,
-	U_BOOT_CMD_MKENT(start, 8, 1, do_zboot_start, "", ""),
-	U_BOOT_CMD_MKENT(load, 1, 1, do_zboot_load, "", ""),
-	U_BOOT_CMD_MKENT(setup, 1, 1, do_zboot_setup, "", ""),
-	U_BOOT_CMD_MKENT(info, 1, 1, do_zboot_info, "", ""),
-	U_BOOT_CMD_MKENT(go, 1, 1, do_zboot_go, "", ""),
-	U_BOOT_CMD_MKENT(dump, 2, 1, do_zboot_dump, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(start, 8, 1, do_zboot_start, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(load, 1, 1, do_zboot_load, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(setup, 1, 1, do_zboot_setup, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 1, 1, do_zboot_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(go, 1, 1, do_zboot_go, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, 2, 1, do_zboot_dump, "", ""),
 )
 
-static int do_zboot_states(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[], int state_mask)
+static int do_zboot_states(struct getopt_state *gs, int state_mask)
 {
 	int ret = 0;
 
 	log_debug("state_mask %x\n", state_mask);
 	if (state_mask & ZBOOT_STATE_START)
-		ret = do_zboot_start(cmdtp, flag, argc, argv);
+		ret = do_zboot_start(gs);
 	if (!ret && (state_mask & ZBOOT_STATE_LOAD))
-		ret = do_zboot_load(cmdtp, flag, argc, argv);
+		ret = do_zboot_load(gs);
 	if (!ret && (state_mask & ZBOOT_STATE_SETUP))
-		ret = do_zboot_setup(cmdtp, flag, argc, argv);
+		ret = do_zboot_setup(gs);
 	if (!ret && (state_mask & ZBOOT_STATE_INFO))
-		ret = do_zboot_info(cmdtp, flag, argc, argv);
+		ret = do_zboot_info(gs);
 	if (!ret && (state_mask & ZBOOT_STATE_GO))
-		ret = do_zboot_go(cmdtp, flag, argc, argv);
+		ret = do_zboot_go(gs);
 	if (ret)
 		return ret;
 
@@ -147,14 +137,11 @@ static int do_zboot_states(struct cmd_tbl *cmdtp, int flag, int argc,
 
 int do_zboot_parent(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-
 	/* determine if we have a sub command */
-	if (argc > 1) {
+	if (gs->argc > 1) {
 		char *endp;
 
-		hextoul(argv[1], &endp);
+		hextoul(gs->argv[1], &endp);
 		/*
 		 * endp pointing to nul means that argv[1] was just a valid
 		 * number, so pass it along to the normal processing
@@ -163,9 +150,8 @@ int do_zboot_parent(struct getopt_state *gs)
 			return do_zboot(gs);
 	}
 
-	do_zboot_states(NULL, gs->cmd_flag, argc, argv, ZBOOT_STATE_START |
-			ZBOOT_STATE_LOAD | ZBOOT_STATE_SETUP |
-			ZBOOT_STATE_INFO | ZBOOT_STATE_GO);
+	do_zboot_states(gs, ZBOOT_STATE_START | ZBOOT_STATE_LOAD |
+			ZBOOT_STATE_SETUP | ZBOOT_STATE_INFO | ZBOOT_STATE_GO);
 
 	return CMD_RET_FAILURE;
 }
