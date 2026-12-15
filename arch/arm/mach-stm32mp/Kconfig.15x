@@ -13,6 +13,7 @@ choice
 
 config TARGET_ST_STM32MP15X
 	bool "STMicroelectronics STM32MP15x boards"
+	phases ppl
 	imply BOOTSTAGE
 	imply CMD_BOOTSTAGE
 	imply CMD_CLS if CMD_BMP

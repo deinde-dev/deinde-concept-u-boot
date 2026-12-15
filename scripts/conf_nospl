@@ -10,14 +10,3 @@ be enabled in SPL builds. It is necessary since kconfig cannot tell (just by
 looking at the Kconfig description) whether it applies to Proper builds only,
 or to all builds.
 
-ARCH_VERSAL_NET
-AVB_ROOT_KEY_BUILTIN
-AVB_ROOT_KEY_TEE
-DEBUG_UART_XTENSA_SEMIHOSTING
-FASTBOOT_FLASH_BLOCK
-FASTBOOT_FLASH_NAND
-FASTBOOT_FLASH_SPI
-OF_PASSAGE
-TARGET_KMCOGE5NE
-TARGET_KMETER1
-TARGET_ST_STM32MP15X

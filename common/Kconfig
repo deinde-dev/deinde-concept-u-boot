@@ -888,6 +888,7 @@ choice
 
 config AVB_ROOT_KEY_BUILTIN
 	bool "Built-in key hard-coded in avb_verify.c"
+	phases ppl
 	help
 	  Use the avb_root_pub[] blob compiled into U-Boot. By default this is
 	  the AVB reference/test key and is intended for development only;
@@ -895,6 +896,7 @@ config AVB_ROOT_KEY_BUILTIN
 
 config AVB_ROOT_KEY_TEE
 	bool "Read root key digest from OP-TEE"
+	phases ppl
 	depends on OPTEE_TA_AVB
 	help
 	  Obtain the SHA-256 digest of the trusted root key from OP-TEE secure

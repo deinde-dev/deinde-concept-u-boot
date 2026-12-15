@@ -1222,6 +1222,7 @@ config ARCH_VERSAL2
 
 config ARCH_VERSAL_NET
 	bool "Support Xilinx Versal NET Platform"
+	phases ppl
 	select ARM64
 	select CLK
 	select DM

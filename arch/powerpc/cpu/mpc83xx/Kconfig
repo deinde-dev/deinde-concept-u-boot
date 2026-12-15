@@ -32,11 +32,13 @@ config TARGET_MPC837XERDB
 
 config TARGET_KMETER1
 	bool "Support kmeter1"
+	phases ppl
 	select VENDOR_KM
 	select KM_ENABLE_FULL_DM_DTS_SUPPORT
 
 config TARGET_KMCOGE5NE
 	bool "Support kmcoge5ne"
+	phases ppl
 	select VENDOR_KM
 	select KM_ENABLE_FULL_DM_DTS_SUPPORT
 
