@@ -202,3 +202,5 @@ See also
 * :doc:`cmp<cmp>` for comparing two regions without the DRAM range checks
 * :doc:`meminfo<meminfo>` for where the DRAM of this board starts and how much
   of it there is
+* :doc:`pd<pd>` for the other command the TI SoC code provides, which switches
+  the power domains of a K3 device

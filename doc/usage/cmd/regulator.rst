@@ -210,3 +210,5 @@ See also
   is a PMBus chip
 * :doc:`adc<adc>` for an analogue-to-digital converter which takes its
   reference voltage from a supply
+* :doc:`pd<pd>` for the power domains inside a TI K3 SoC, which these supplies
+  feed

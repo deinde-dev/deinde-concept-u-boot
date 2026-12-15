@@ -121,3 +121,4 @@ See also
 * :doc:`pmic<pmic>` for the register-level view of a power management chip,
   which is often what provides these clocks
 * :doc:`regulator<regulator>` for the supplies such a chip provides
+* :doc:`pd<pd>` for the power domains which gate these clocks on a TI K3 SoC
