@@ -367,6 +367,7 @@ config MIPS_RELOCATION_TABLE_SIZE
 
 config RESTORE_EXCEPTION_VECTOR_BASE
 	bool "Restore exception vector base before booting linux kernel"
+	phases ppl
 	help
 	  In U-Boot the exception vector base will be moved to top of memory,
 	  to be used to display register dump when exception occurs.
@@ -413,6 +414,7 @@ menu "OS boot interface"
 
 config MIPS_BOOT_CMDLINE_LEGACY
 	bool "Hand over legacy command line to Linux kernel"
+	phases ppl
 	default y
 	help
 	  Enable this option if you want U-Boot to hand over the Yamon-style
@@ -422,6 +424,7 @@ config MIPS_BOOT_CMDLINE_LEGACY
 
 config MIPS_BOOT_ENV_LEGACY
 	bool "Hand over legacy environment to Linux kernel"
+	phases ppl
 	default y
 	help
 	  Enable this option if you want U-Boot to hand over the Yamon-style
@@ -431,6 +434,7 @@ config MIPS_BOOT_ENV_LEGACY
 
 config MIPS_BOOT_FDT
 	bool "Hand over a flattened device tree to Linux kernel"
+	phases ppl
 	help
 	  Enable this option if you want U-Boot to hand over a flattened
 	  device tree to the kernel. According to UHI register $a0 will be set

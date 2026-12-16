@@ -1,6 +1,7 @@
 # OP-TEE Trusted Execution Environment Configuration
 config OPTEE
 	bool "OP-TEE"
+	phases ppl
 	depends on ARM_SMCCC
 	help
 	  This implements the OP-TEE Trusted Execution Environment (TEE)

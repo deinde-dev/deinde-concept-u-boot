@@ -323,6 +323,7 @@ config RISCV_ISA_ZALRSC
 
 config RISCV_ISA_ZICBOM
 	bool "Zicbom support"
+	phases ppl
 	depends on !SYS_DISABLE_DCACHE_OPS
 
 config DMA_ADDR_T_64BIT
@@ -463,6 +464,7 @@ config STACK_SIZE_SHIFT
 	default 14
 
 config OF_BOARD_FIXUP
+	phases ppl
 	default y if OF_SEPARATE && RISCV_SMODE && !EFI_APP
 
 config SPL_LOAD_FIT_OPENSBI_OS_BOOT

@@ -114,6 +114,7 @@ config CLK_ICS8N3QV01
 
 config CLK_INTEL
 	bool "Enable clock driver for Intel x86"
+	phases ppl
 	depends on CLK && X86
 	help
 	  This provides very basic support for clocks on Intel SoCs. The driver
@@ -191,6 +192,7 @@ config CLK_HSDK
 
 config CLK_RS9_PCIE
 	tristate "Clock driver for Renesas 9-series PCIe clock generators"
+	phases ppl
 	depends on CLK
 	help
 	  This driver supports the Renesas 9-series PCIe clock generator

@@ -96,6 +96,7 @@ if SPI_FLASH
 
 config BOOTDEV_SPI_FLASH
 	bool "SPI Flash bootdev support"
+	phases ppl
 	depends on BOOTSTD
 	help
 	  Enable a boot device for SPI flash. This allows reading a script
@@ -114,6 +115,7 @@ config SPI_FLASH_SMART_HWCAPS
 
 config SPI_NOR_BOOT_SOFT_RESET_EXT_INVERT
 	bool "Command extension type is INVERT for Software Reset on boot"
+	phases ppl
 	help
 	  Because of SFDP information can not be get before boot.
 	  So define command extension type is INVERT when Software Reset on boot only.
@@ -135,6 +137,7 @@ config SPI_FLASH_SOFT_RESET_ON_BOOT
 
 config SPI_FLASH_BAR
 	bool "SPI flash Bank/Extended address register support"
+	phases ppl
 	help
 	  Enable the SPI flash Bank/Extended address register support.
 	  Bank/Extended address registers are used to access the flash
@@ -184,6 +187,7 @@ config SPI_FLASH_ISSI
 
 config SPI_FLASH_MACRONIX
 	bool "Macronix SPI flash support"
+	phases ppl
 	help
 	  Add support for various Macronix SPI flash chips (MX25Lxxx)
 
@@ -231,6 +235,7 @@ config SPI_FLASH_SST
 
 config SPI_FLASH_WINBOND
 	bool "Winbond SPI flash support"
+	phases ppl
 	help
 	  Add support for various Winbond SPI flash chips (W25xxx)
 
@@ -298,7 +303,7 @@ endif # MTD
 config SPI_FLASH_SFDP_SUPPORT
 	bool "SFDP table parsing support for SPI NOR flashes"
 	phases ppl spl
-	depends on !SPI_FLASH_BAR
+	depends on !PPL_SPI_FLASH_BAR
 	help
 	  Enable support for parsing and auto discovery of parameters for
 	  SPI NOR flashes using Serial Flash Discoverable Parameters (SFDP)

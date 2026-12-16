@@ -1,5 +1,6 @@
 config SM
 	bool
+	phases ppl
 
 config MESON_SM
 	bool "Amlogic Secure Monitor driver"

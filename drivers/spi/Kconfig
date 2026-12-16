@@ -52,6 +52,7 @@ config SPI_MEM
 
 config SPI_DIRMAP
 	bool "SPI direct mapping"
+	phases ppl
 	select SPI_MEM
 	help
 	  Enable the SPI direct mapping API. Most modern SPI controllers can
@@ -424,6 +425,7 @@ config NPCM_PSPI
 
 config NXP_FSPI
 	bool "NXP FlexSPI driver"
+	phases ppl
 	select SPI_MEM
 	help
 	  Enable the NXP FlexSPI (FSPI) driver. This driver can be used to
@@ -687,6 +689,7 @@ config ZYNQMP_GQSPI
 
 config SPI_STACKED_PARALLEL
 	bool "Enable support for stacked or parallel memories"
+	phases ppl
 	help
 	  Enable support for stacked/or parallel memories. This functionality
 	  may appear on Xilinx hardware. By default this is disabled.

@@ -40,6 +40,7 @@ config IMX8M_DRAM_INLINE_ECC
 
 config IMX8M_VDD_SOC_850MV
 	bool "imx8mp change the vdd_soc voltage to 850mv"
+	phases ppl
 	depends on IMX8MP
 
 config IMX8M_LPDDR4_FREQ0_2400MTS

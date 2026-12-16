@@ -24,6 +24,7 @@ config ARMV8_SPL_EXCEPTION_VECTORS
 
 config ARMV8_MULTIENTRY
 	bool "Enable multiple CPUs to enter into U-Boot"
+	phases ppl
 
 config ARMV8_SET_SMPEN
 	bool "Enable data coherency with other cores in cluster"
@@ -99,6 +100,7 @@ config SPL_RECOVER_DATA_SECTION
 
 config SEC_FIRMWARE_ARMV8_PSCI
 	bool "PSCI implementation in secure monitor firmware"
+	phases ppl
 	depends on ARMV8_SEC_FIRMWARE_SUPPORT || SPL_ARMV8_SEC_FIRMWARE_SUPPORT
 	depends on ARMV8_PSCI=n
 	help
@@ -117,6 +119,7 @@ endmenu
 
 config PSCI_RESET
 	bool "Use PSCI for reset and shutdown"
+	phases ppl
 	default y
 	select ARM_SMCCC if OF_CONTROL
 	depends on !ARCH_APPLE && !ARCH_BCM283X && !ARCH_EXYNOS7 && \
@@ -196,6 +199,7 @@ config ARMV8_EA_EL3_FIRST
 
 config ARMV8_UDELAY_EVENT_STREAM
 	bool "Use the event stream for udelay"
+	phases ppl
 	default y if ARCH_VEXPRESS64
 	help
 	  Use the event stream provided by the AArch64 architectural timer for

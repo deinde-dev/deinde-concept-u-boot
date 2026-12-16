@@ -1,5 +1,6 @@
 config TEGRA_AES
 	bool "Support the Tegra AES"
+	phases ppl
 	depends on ARCH_TEGRA && DM_AES
 	help
 	  This provides a means to encrypt and decrypt data using the Tegra

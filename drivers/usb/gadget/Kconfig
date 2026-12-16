@@ -145,6 +145,7 @@ endif # USB_GADGET_DWC2_OTG
 
 config USB_GADGET_OS_DESCRIPTORS
 	bool "USB OS Feature Descriptors support"
+	phases ppl
 	help
 	  This is a porting patch from linux kernel: 37a3a533429e
 	  ("usb: gadget: OS Feature Descriptors support"), the original commit

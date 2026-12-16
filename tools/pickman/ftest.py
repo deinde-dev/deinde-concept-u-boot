@@ -14685,15 +14685,19 @@ class TestSplitcfg(unittest.TestCase):
             'doc/a.rst', 'CONFIG_TEXT_BASE\n', {1: {'TEXT_BASE'}}))
 
     def test_options(self):
-        """Test working out which options need adding to conf_nospl"""
+        """Test working out which options need 'phases ppl'"""
         prefixes = splitcfg.get_prefixes('')
         variants = splitcfg.get_variants(
             'config SPL_DM_MMC\nmenuconfig TPL_FOO\n  config VPL_BAR\n',
             prefixes)
         self.assertEqual({'DM_MMC', 'FOO', 'BAR'}, variants)
-        nospl = splitcfg.get_nospl(
-            '# Options\n\nText here\nACPIGEN\nUTHREAD\n')
-        self.assertEqual({'ACPIGEN', 'UTHREAD'}, nospl)
+
+        # The 'phases' line of a choice does not belong to the option before
+        phased = splitcfg.get_phased(
+            'config ACPIGEN\n\tphases ppl\nconfig UTHREAD\n'
+            '\tphases ppl spl\nconfig PLAIN\nchoice\n\tphases ppl spl\n'
+            'config IN_CHOICE\n')
+        self.assertEqual({'ACPIGEN', 'UTHREAD'}, phased)
 
         def finding(path, kind, option):
             return splitcfg.Finding(path, 1, kind, option, '')
@@ -14709,8 +14713,8 @@ class TestSplitcfg(unittest.TestCase):
             finding('doc/a.rst', 'CONFIG_IS_ENABLED()', 'DOC'),
         ]
         self.assertEqual(['MK', 'NEW'],
-                         splitcfg.needs_nospl(found, variants, nospl,
-                                              prefixes))
+                         splitcfg.needs_phases(found, variants, phased,
+                                               prefixes))
 
     def test_prefixes(self):
         """Test reading the Kconfig prefixes from the table of xPL phases"""
@@ -14728,18 +14732,34 @@ class TestSplitcfg(unittest.TestCase):
         # An option with the prefix of a new phase is that phase's variant
         found = [splitcfg.Finding('a.c', 1, 'CONFIG_IS_ENABLED()', 'MPL_X',
                                   '')]
-        self.assertEqual([], splitcfg.needs_nospl(found, set(), set(),
-                                                  prefixes))
-        self.assertEqual(['MPL_X'], splitcfg.needs_nospl(
+        self.assertEqual([], splitcfg.needs_phases(found, set(), set(),
+                                                   prefixes))
+        self.assertEqual(['MPL_X'], splitcfg.needs_phases(
             found, set(), set(), splitcfg.get_prefixes('')))
 
-    def test_add_nospl(self):
-        """Test adding options to conf_nospl"""
-        text = '# Options\n\nSome text\n\nACPIGEN\nUTHREAD\n'
+    def test_add_phases(self):
+        """Test adding 'phases ppl' to an option's Kconfig entries"""
+        # The line goes after the type, even if that follows other lines,
+        # and in every entry for the option
+        text = ('config FOO\n\tbool "Foo"\n\tdepends on BAR\n\n'
+                'config FOOD\n\tbool "Food"\n\n'
+                'menuconfig FOO\n\tdepends on BAZ\n\tbool \\\n'
+                '\t\t"Foo again"\n\thelp\n\t  bool in help\n')
         self.assertEqual(
-            '# Options\n\nSome text\n\nACPIGEN\nNEW\nUTHREAD\n',
-            splitcfg.add_nospl(text, ['NEW', 'ACPIGEN']))
-        self.assertEqual('A\nB\n', splitcfg.add_nospl('', ['B', 'A']))
+            'config FOO\n\tbool "Foo"\n\tphases ppl\n\tdepends on BAR\n\n'
+            'config FOOD\n\tbool "Food"\n\n'
+            'menuconfig FOO\n\tdepends on BAZ\n\tbool \\\n'
+            '\t\t"Foo again"\n\tphases ppl\n\thelp\n\t  bool in help\n',
+            splitcfg.add_phases(text, 'FOO'))
+
+        # An entry with no type gets the line straight after 'config', and
+        # one before the help is not confused by its text
+        self.assertEqual(
+            'config FOO\n\tphases ppl\n\tdefault y\n\thelp\n\t  bool x\n',
+            splitcfg.add_phases(
+                'config FOO\n\tdefault y\n\thelp\n\t  bool x\n', 'FOO'))
+        self.assertEqual('config BAR\n',
+                         splitcfg.add_phases('config BAR\n', 'FOO'))
 
     def test_convert(self):
         """Test converting old-style constructs"""
@@ -14806,8 +14826,8 @@ class TestSplitcfg(unittest.TestCase):
             ['a.c:3: CONFIG_IS_ENABLED() FOO',
              'a.c:4: config_opt_enabled()',
              'doc/a.rst:5 (not code, so not converted): CONFIG_VAL() BAR',
-             'Only enabled in U-Boot proper upstream, so need adding to '
-             'scripts/conf_nospl: FOO'],
+             "Only enabled in U-Boot proper upstream, so need 'phases ppl': "
+             'FOO'],
             splitcfg.format_report(found, ['FOO']))
         self.assertEqual([], splitcfg.format_report([], []))
         self.assertEqual(
@@ -14851,8 +14871,9 @@ class TestSplitCheck(unittest.TestCase):
                     ['config', 'user.name', 'Test']]:
             subprocess.run(['git'] + cmd, check=True, capture_output=True)
         self._write('include/linux/kconfig.h', '#define IS_ENABLED(x)\n')
-        self._write('scripts/conf_nospl', '# Options\n\nACPIGEN\n')
-        self._write('Kconfig', 'config FOO\n\tbool\nconfig SPL_FOO\n\tbool\n')
+        self._write('Kconfig', 'config FOO\n\tbool\nconfig SPL_FOO\n\tbool\n'
+                    'config ACPIGEN\n\tbool\n\tphases ppl\n')
+        self._write('drivers/Kconfig', 'config BAR\n\tbool "Bar"\n')
         self._commit('base')
 
     def tearDown(self):
@@ -14906,8 +14927,8 @@ class TestSplitCheck(unittest.TestCase):
             ['drivers/Makefile:1: CONFIG_$(PHASE_) FOO',
              'drivers/Makefile:2: CONFIG_$(PHASE_) BAR',
              'drivers/foo.c:1: CONFIG_IS_ENABLED() FOO',
-             'Only enabled in U-Boot proper upstream, so need adding to '
-             'scripts/conf_nospl: BAR'], lines)
+             "Only enabled in U-Boot proper upstream, so need 'phases ppl': "
+             'BAR'], lines)
 
     def test_new_phase(self):
         """Test a tree whose table of xPL phases adds a phase"""
@@ -14918,8 +14939,8 @@ class TestSplitCheck(unittest.TestCase):
         ret, lines = self._run('HEAD~1..HEAD')
         self.assertEqual(1, ret)
         self.assertEqual(
-            'Only enabled in U-Boot proper upstream, so need adding to '
-            'scripts/conf_nospl: FOO', lines[-1])
+            "Only enabled in U-Boot proper upstream, so need 'phases ppl': "
+            'FOO', lines[-1])
 
     def test_fix(self):
         """Test adapting the working tree"""
@@ -14928,29 +14949,40 @@ class TestSplitCheck(unittest.TestCase):
         self._commit('doc')
         ret, lines = self._run('HEAD~2', fix=True)
         self.assertEqual(1, ret)
-        self.assertIn('note: [pickman] convert to per-phase config macros; '
-                      'add BAR to conf_nospl', lines)
+        self.assertIn("note: [pickman] convert to per-phase config macros; "
+                      "add 'phases ppl' to BAR", lines)
         self.assertEqual(['doc/a.rst:1 (not code, so not converted): '
                           'CONFIG_IS_ENABLED() FOO'], lines[-1:])
         self.assertEqual('obj-$(CONFIG_FOO) += foo.o\n'
                          'obj-$(CONFIG_BAR) += bar.o\n',
                          tools.read_file('drivers/Makefile', binary=False))
-        self.assertEqual('# Options\n\nACPIGEN\nBAR\n',
-                         tools.read_file('scripts/conf_nospl', binary=False))
+        self.assertEqual('config BAR\n\tbool "Bar"\n\tphases ppl\n',
+                         tools.read_file('drivers/Kconfig', binary=False))
 
-    def test_fix_only_nospl(self):
-        """Test a fix which only adds to conf_nospl"""
+    def test_fix_only_phases(self):
+        """Test a fix which only adds 'phases ppl'"""
         self._write('drivers/Makefile',
                     'obj-$(CONFIG_$(PHASE_)BAR) += bar.o\n')
         self._commit('pick')
         tools.write_file('drivers/Makefile', 'obj-y += bar.o\n',
                          binary=False)
-        os.remove('scripts/conf_nospl')
         ret, lines = self._run('HEAD~1..HEAD', fix=True)
         self.assertEqual(0, ret)
-        self.assertIn('note: [pickman] add BAR to conf_nospl', lines)
-        self.assertEqual('BAR\n',
-                         tools.read_file('scripts/conf_nospl', binary=False))
+        self.assertIn("note: [pickman] add 'phases ppl' to BAR", lines)
+        self.assertEqual('config BAR\n\tbool "Bar"\n\tphases ppl\n',
+                         tools.read_file('drivers/Kconfig', binary=False))
+
+    def test_fix_no_entry(self):
+        """Test a fix for an option which has no Kconfig entry"""
+        self._write('drivers/Makefile',
+                    'obj-$(CONFIG_$(PHASE_)NEW) += new.o\n')
+        self._commit('pick')
+        ret, lines = self._run('HEAD~1..HEAD', fix=True)
+        self.assertEqual(1, ret)
+        self.assertNotIn("add 'phases ppl'", ' '.join(lines))
+        self.assertEqual(
+            "Only enabled in U-Boot proper upstream, so need 'phases ppl': "
+            'NEW', lines[-1])
 
     def test_fix_needs_head(self):
         """Test that -f refuses a range which does not end at HEAD"""
@@ -15089,8 +15121,8 @@ class TestSplitCheck(unittest.TestCase):
         self._pick()
         ret, lines = self._run('HEAD~1')
         self.assertEqual(1, ret)
-        self.assertIn('Only enabled in U-Boot proper upstream, so need adding '
-                      'to scripts/conf_nospl: BAR FOO', lines)
+        self.assertIn("Only enabled in U-Boot proper upstream, so need 'phases "
+                      "ppl': BAR FOO", lines)
 
 if __name__ == '__main__':
     unittest.main()

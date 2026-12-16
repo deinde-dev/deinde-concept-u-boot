@@ -109,6 +109,7 @@ config SYS_I2C_EARLY_INIT
 
 config I2C_CROS_EC_TUNNEL
 	bool "Chrome OS EC tunnel I2C bus"
+	phases ppl
 	depends on CROS_EC
 	help
 	  This provides an I2C bus that will tunnel i2c commands through to
@@ -119,6 +120,7 @@ config I2C_CROS_EC_TUNNEL
 
 config I2C_CROS_EC_LDO
 	bool "Provide access to LDOs on the Chrome OS EC"
+	phases ppl
 	depends on CROS_EC
 	help
 	  On many Chromebooks the main PMIC is inaccessible to the AP. This is

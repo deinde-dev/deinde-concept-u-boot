@@ -6,6 +6,7 @@ menu "Boot images"
 
 config ANDROID_BOOT_IMAGE
 	bool "Android Boot Images"
+	phases ppl
 	default y if FASTBOOT
 	help
 	  This enables support for booting images which use the Android
@@ -278,6 +279,7 @@ config FIT_SIGNATURE_MAX_SIZE
 
 config FIT_CIPHER
 	bool "Enable ciphering data in a FIT uImages"
+	phases ppl
 	depends on DM
 	select AES
 	help
@@ -286,6 +288,7 @@ config FIT_CIPHER
 
 config FIT_VERITY
 	bool "dm-verity boot parameter generation from FIT metadata"
+	phases ppl
 	depends on FIT && OF_LIBFDT
 	help
 	  When a FIT configuration contains loadable sub-images of type
@@ -486,6 +489,7 @@ endif  # BOOT
 
 config PXE_UTILS
 	bool
+	phases ppl
 	select MENU
 	select VIDIMG if VIDEO
 	help
@@ -546,6 +550,7 @@ config BOOT_DEFAULTS
 
 config BOOTCTL
 	bool "Support for boot control"
+	phases ppl
 	depends on EXPO && CMDLINE
 	default y if SANDBOX || EFI_APP
 	help
@@ -722,6 +727,7 @@ if BOOTSTD
 
 config BOOTSTD_FULL
 	bool "Enhanced features for standard boot"
+	phases ppl
 	default y if SANDBOX
 	imply BOOTSTD_DEFAULTS
 	help
@@ -759,6 +765,7 @@ config BOOTSTD_BOOTCOMMAND
 
 config BOOTSTD_MENU
 	bool "Provide a menu of available bootflows for standard boot"
+	phases ppl
 	depends on BOOTSTD_FULL && EXPO
 	default y
 	help
@@ -766,6 +773,7 @@ config BOOTSTD_MENU
 
 config BOOTSTD_PROG
 	bool "Use programmatic boot"
+	phases ppl
 	depends on !CMDLINE
 	select LIB_BOOTI if ARM64
 	select LIB_BOOTM
@@ -788,6 +796,7 @@ config BOOTMETH_GLOBAL
 
 config BOOTMETH_ANDROID
 	bool "Bootdev support for Android"
+	phases ppl
 	depends on X86 || ARM || SANDBOX
 	depends on CMDLINE
 	select ANDROID_BOOT_IMAGE
@@ -807,6 +816,7 @@ config BOOTMETH_ANDROID
 
 config BOOTMETH_CROS
 	bool "Bootdev support for Chromium OS"
+	phases ppl
 	depends on X86 || ARM || SANDBOX
 	default y if !ARM
 	select EFI_PARTITION
@@ -823,6 +833,7 @@ config BOOTMETH_CROS
 
 config BOOTMETH_EXTLINUX
 	bool "Bootdev support for extlinux boot"
+	phases ppl
 	select PXE_UTILS
 	default y
 	help
@@ -838,6 +849,7 @@ config BOOTMETH_EXTLINUX
 
 config BOOTMETH_EXTLINUX_PXE
 	bool "Bootdev support for extlinux boot over network"
+	phases ppl
 	depends on CMD_PXE && CMD_NET && DM_ETH
 	default y
 	help
@@ -861,6 +873,7 @@ config BOOTMETH_EXTLINUX_LOCALBOOT
 
 config BOOTMETH_BLS
 	bool "Bootdev support for Boot Loader Specification (BLS) Type #1"
+	phases ppl
 	select PXE_UTILS
 	select PXE_INITRD_LIST
 	default y if SANDBOX || MACH_QEMU
@@ -883,6 +896,7 @@ config BOOTMETH_BLS
 
 config BOOTMETH_EFI
 	bool "Bootdev support for EFI boot"
+	phases ppl
 	depends on EFI_BINARY_EXEC
 	imply CMD_TFTPBOOT if CMD_NET
 	default y
@@ -906,6 +920,7 @@ config BOOTMETH_EFI
 
 config BOOTMETH_EFI_BOOTMGR
 	bool "Bootdev support for EFI boot manager"
+	phases ppl
 	depends on EFI_BOOTMGR
 	select BOOTMETH_GLOBAL
 	default y if !ARCH_SUNXI  # Temporary work-around for sunxi
@@ -916,6 +931,7 @@ config BOOTMETH_EFI_BOOTMGR
 
 config BOOTMETH_FEL
 	bool "Bootdev support for Sunxi FEL"
+	phases ppl
 	depends on ARCH_SUNXI
 	default y
 	help
@@ -930,6 +946,7 @@ config BOOTMETH_FEL
 
 config BOOTMETH_QFW
 	bool "Boot method using QEMU parameters"
+	phases ppl
 	depends on QFW
 	default y
 	help
@@ -939,6 +956,7 @@ config BOOTMETH_QFW
 
 config BOOTMETH_DISTRO
 	bool  # Options needed to boot any distro
+	phases ppl
 	select BOOTMETH_SCRIPT if CMDLINE # E.g. Armbian uses scripts
 	select BOOTMETH_EXTLINUX  # E.g. Debian uses these
 	select BOOTMETH_EXTLINUX_PXE if CMD_PXE && CMD_NET && DM_ETH
@@ -988,6 +1006,7 @@ config BOOTMETH_VBE_SIMPLE
 
 config BOOTMETH_VBE_ABREC_OS
 	bool "Bootdev support for VBE 'a/b/recovery' method for the OS"
+	phases ppl
 	imply SPL_CRC8
 	imply VPL_CRC8
 	default y if SANDBOX && !SPL
@@ -1004,6 +1023,7 @@ if BOOTMETH_VBE_SIMPLE
 
 config BOOTMETH_VBE_SIMPLE_OS
 	bool "Bootdev support for VBE 'simple' method OS phase"
+	phases ppl
 	default y
 	help
 	  Enables support for the OS parts of VBE 'simple' boot. This includes
@@ -1017,6 +1037,7 @@ endif # BOOTMETH_VBE
 
 config EXPO
 	bool "Support for expos - groups of scenes displaying a UI"
+	phases ppl
 	depends on VIDEO
 	default y if BOOTMETH_VBE
 	select CLI_READLINE_CALLBACK if CMDLINE_EDITING
@@ -1032,6 +1053,7 @@ config EXPO
 
 config EXPO_DUMP
 	bool "Allow dumping the contents of an expo"
+	phases ppl
 	depends on EXPO
 	default y if SANDBOX
 	help
@@ -1041,6 +1063,7 @@ config EXPO_DUMP
 
 config EXPO_TEST
 	bool "Enable test mode for expo"
+	phases ppl
 	depends on EXPO
 	default y if SANDBOX || EFI_APP
 	help
@@ -1051,6 +1074,7 @@ config EXPO_TEST
 
 config EXPO_LOG_FILTER
 	bool "Enable expo log filter"
+	phases ppl
 	depends on EXPO
 	default y if SANDBOX
 	help
@@ -1061,6 +1085,7 @@ config EXPO_LOG_FILTER
 
 config EXPO_EDITENV
 	bool "Expo-based environment variable editor"
+	phases ppl
 	depends on EXPO
 	default y if SANDBOX
 	help
@@ -1070,6 +1095,7 @@ config EXPO_EDITENV
 
 config BOOTMETH_RAUC
 	bool "Bootdev support for RAUC A/B systems"
+	phases ppl
 	default y if BOOTSTD_FULL
 	depends on CMDLINE
 	select HUSH_PARSER
@@ -1143,6 +1169,7 @@ config BOOTMETH_RAUC_RESET_ALL_ZERO_TRIES
 endif # BOOTMETH_RAUC
 config BOOTMETH_SANDBOX
 	def_bool y
+	phases ppl
 	depends on SANDBOX
 	help
 	  This is a sandbox bootmeth driver used for testing. It always returns
@@ -1150,6 +1177,7 @@ config BOOTMETH_SANDBOX
 
 config BOOTMETH_SCRIPT
 	bool "Bootdev support for U-Boot scripts"
+	phases ppl
 	default y if BOOTSTD_FULL
 	depends on CMDLINE
 	select HUSH_PARSER
@@ -1192,6 +1220,7 @@ if UPL
 
 config UPL_READ
 	bool "upl - Support reading a Universal Payload handoff"
+	phases ppl
 	help
 	  Provides support for decoding a UPL-format payload into a C structure
 	  which can be used elsewhere in U-Boot. This is just the reading
@@ -1407,6 +1436,7 @@ endmenu		# Boot images
 
 config IMAGEMAP
 	bool "On-demand image loading from storage"
+	phases ppl
 	depends on DM && LMB && BLK && PARTITIONS
 	help
 	  Read image data from a storage device on demand instead of
@@ -1470,6 +1500,7 @@ config BOOTSTAGE
 
 config BOOTSTAGE_REPORT
 	bool "Display a detailed boot timing report before booting the OS"
+	phases ppl
 	depends on BOOTSTAGE
 	help
 	  Enable output of a boot time report just before the OS is booted.
@@ -2190,6 +2221,7 @@ config FDT_FIXUP_PARTITIONS
 
 config FDT_SIMPLEFB
 	bool "FDT tools for simplefb support"
+	phases ppl
 	depends on VIDEO
 	help
 	  Enable the fdt tools to manage the simple fb nodes in device tree.
@@ -2230,6 +2262,7 @@ endif # OF_LIBFDT
 config SUPPORT_EXTENSION_SCAN
 	select OF_LIBFDT_OVERLAY
         bool
+	phases ppl
 
 config USE_BOOTARGS
 	bool "Enable boot arguments"
@@ -2342,6 +2375,7 @@ menu "Configuration editor"
 
 config CEDIT
 	bool "Configuration editor"
+	phases ppl
 	depends on EXPO && DM_RTC
 	help
 	  Provides a way to deal with board configuration and present it to

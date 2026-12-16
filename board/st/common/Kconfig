@@ -1,5 +1,6 @@
 config CMD_STBOARD
 	bool "stboard - command for OTP board information"
+	phases ppl
 	depends on ARCH_STM32MP
 	default y if TARGET_ST_STM32MP13X || TARGET_ST_STM32MP15X || TARGET_ST_STM32MP21X || TARGET_ST_STM32MP23X || TARGET_ST_STM32MP25X
 	help

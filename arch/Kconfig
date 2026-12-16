@@ -512,6 +512,7 @@ endmenu
 
 config SYS_HAS_NONCACHED_MEMORY
 	bool "Enable reserving a non-cached memory area for drivers"
+	phases ppl
 	depends on (ARM || MIPS) && (RTL8169 || MEDIATEK_ETH)
 	help
 	  This is useful for drivers that would otherwise require a lot of

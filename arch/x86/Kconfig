@@ -1124,6 +1124,7 @@ config INTEL_GMA_ACPI
 
 config INTEL_GENERIC_WIFI
 	bool "Enable generation of ACPI tables for Intel WiFi"
+	phases ppl
 	help
 	  Select this option to provide code to a build generic WiFi ACPI table
 	  for Intel WiFi devices. This is not a WiFi driver and offers no

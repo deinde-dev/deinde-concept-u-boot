@@ -2273,6 +2273,10 @@ source "arch/arm/mach-imx/mx6/Kconfig"
 
 source "arch/arm/mach-imx/mx7/Kconfig"
 
+if TARGET_TQMA6 || TARGET_TQMA6UL || TARGET_TQMA7
+source "board/tq/common/Kconfig"
+endif
+
 source "arch/arm/mach-imx/mx7ulp/Kconfig"
 
 source "arch/arm/mach-imx/imx8/Kconfig"

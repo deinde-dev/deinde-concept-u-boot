@@ -77,6 +77,7 @@ config OF_REAL
 
 config OF_BOARD_FIXUP
 	bool "Board-specific manipulation of Device Tree"
+	phases ppl
 	depends on !COMPILE_TEST
 	select EVENT
 	help
@@ -203,6 +204,7 @@ endchoice
 
 config OF_BLOBLIST
 	bool "DTB is provided by a bloblist"
+	phases ppl
 	help
 	  Select this to read the devicetree from the bloblist. This allows
 	  using a bloblist to transfer the devicetree between  U-Boot phases.

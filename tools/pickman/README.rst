@@ -435,9 +435,8 @@ exist in the target, so a commit which uses them fails to build.
 
 There is a subtler problem too. In the source, ``CONFIG_IS_ENABLED(FOO)`` is
 false in SPL when there is no ``CONFIG_SPL_FOO``, but in the target
-``CONFIG_FOO`` takes U-Boot proper's value in SPL unless ``FOO`` is listed in
-``scripts/conf_nospl``. Converting the macro alone could therefore add code to
-SPL.
+``CONFIG_FOO`` takes U-Boot proper's value in SPL unless its Kconfig entry has
+``phases ppl``. Converting the macro alone could therefore add code to SPL.
 
 A few options are renamed in the target, since the old name would take each
 phase's own value. ``CONFIG_TEXT_BASE`` is U-Boot proper's text base in every
@@ -455,9 +454,8 @@ When the target has a split config, the cherry-pick agent is told to run
 ``split-check -f`` after each pick. This converts the macros in the lines the
 commit adds, e.g. ``CONFIG_IS_ENABLED(FOO)`` becomes ``IS_ENABLED(CONFIG_FOO)``
 and ``obj-$(CONFIG_$(PHASE_)FOO)`` becomes ``obj-$(CONFIG_FOO)``, renames
-any renamed option, and adds any option which the source only enables in U-Boot
-proper to ``conf_nospl``. A
-commit which ends up with no changes is kept as an empty commit, since the
+any renamed option, and adds ``phases ppl`` to the Kconfig entries of any option
+which the source only enables in U-Boot proper. A commit which ends up with no changes is kept as an empty commit, since the
 target already does what it intended. Documentation, and tools such as
 ``qconfig.py`` which parse the macros, are reported but left alone.
 

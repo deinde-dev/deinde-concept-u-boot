@@ -109,6 +109,4 @@ endchoice
 config IMX_CONFIG
 	default "board/tq/tqma6ul/tqma6ul.cfg"
 
-source "board/tq/common/Kconfig"
-
 endif

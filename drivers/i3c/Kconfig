@@ -1,5 +1,6 @@
 menuconfig I3C
 	bool "I3C support"
+	phases ppl
 	select I2C
 	select DEVRES
 	help

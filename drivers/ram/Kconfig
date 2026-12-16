@@ -135,6 +135,7 @@ config K3_INLINE_ECC
 
 config K3_MULTI_DDR
 	bool "Enable support for multiple K3 DDRSS controllers"
+	phases ppl
 	depends on K3_DDRSS
 	help
 	  Enabling this option adds support for configuring multiple DDR memory

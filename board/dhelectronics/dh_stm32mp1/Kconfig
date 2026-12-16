@@ -18,7 +18,6 @@ config ENV_OFFSET
 config ENV_OFFSET_REDUND
 	default 0x1F0000 if ENV_IS_IN_SPI_FLASH
 
-source "board/st/common/Kconfig"
 endif
 
 if TARGET_DH_STM32MP13X
@@ -41,5 +40,4 @@ config ENV_OFFSET
 config ENV_OFFSET_REDUND
 	default 0x3F0000 if ENV_IS_IN_SPI_FLASH
 
-source "board/st/common/Kconfig"
 endif

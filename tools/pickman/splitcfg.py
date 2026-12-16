@@ -17,7 +17,7 @@ finds them in the lines a commit adds and converts them. It also finds the
 options which such a commit keeps out of SPL without an SPL Kconfig option:
 upstream, CONFIG_IS_ENABLED(FOO) is false in SPL when there is no
 CONFIG_SPL_FOO, but here CONFIG_FOO takes U-Boot proper's value in SPL unless
-FOO is listed in scripts/conf_nospl.
+its Kconfig entry has 'phases ppl'.
 
 A few options are renamed, since the old name would take each phase's own
 value: CONFIG_TEXT_BASE is U-Boot proper's text base in every phase upstream,
@@ -37,9 +37,6 @@ from u_boot_pylib import xpl
 
 # The header which defines (or no longer defines) CONFIG_IS_ENABLED()
 KCONFIG_H = 'include/linux/kconfig.h'
-
-# Options which are never enabled in xPL, despite having no xPL variant
-CONF_NOSPL = 'scripts/conf_nospl'
 
 # The table of xPL phases, which gives the Kconfig prefix of each
 XPL_PHASES = 'scripts/xpl_phases'
@@ -66,9 +63,17 @@ PPL_PREFIX = 'PPL_'
 # Kind of Finding for a renamed option
 RENAMED = 'renamed option'
 
-# Extended regex matching the Kconfig lines which define any option, along
-# with the 'phases' lines which say which phases an entry applies to
-KCONFIG_DEF = r'^\s*((menu)?config\s+[A-Z0-9_]+|phases\s)'
+# Extended regex matching the Kconfig lines which define any option or
+# choice, along with the 'phases' lines which say which phases an entry
+# applies to
+KCONFIG_DEF = r'^\s*((menu)?config\s+[A-Z0-9_]+|choice\b|phases\s)'
+
+# The line which keeps an option out of the xPL phases
+PHASES_PPL = '\tphases ppl\n'
+
+# Regex matching the line which gives an option's type
+RE_TYPE = re.compile(r'\s+(bool|tristate|int|hex|string|def_bool|'
+                     r'def_tristate)\b')
 
 # Name of U-Boot proper in a Kconfig 'phases' line
 PRIMARY_PHASE = 'ppl'
@@ -283,6 +288,33 @@ def get_variants(kconfig_grep, prefixes):
     return variants
 
 
+def _parse_entries(kconfig_grep):
+    """Get the options defined in the Kconfig files, with their phases
+
+    Args:
+        kconfig_grep (str): Output of grepping the Kconfig files with
+            KCONFIG_DEF
+
+    Returns:
+        list of list: [name, phases] for each entry, where phases is the list
+            of words in its 'phases' line, or None if it has none
+    """
+    entries = []
+    choice = False
+    for line in kconfig_grep.splitlines():
+        fields = line.split()
+        if fields[:1] == ['phases']:
+            # The 'phases' line of a choice is not the option's
+            if entries and not choice:
+                entries[-1][1] = fields[1:]
+        elif fields[:1] == ['choice']:
+            choice = True
+        elif len(fields) > 1 and fields[0] in ('config', 'menuconfig'):
+            entries.append([fields[1], None])
+            choice = False
+    return entries
+
+
 def get_renamed(kconfig_grep):
     """Get the options which this tree renames with the PPL_ prefix
 
@@ -299,13 +331,7 @@ def get_renamed(kconfig_grep):
         set of str: Old names, e.g. 'TEXT_BASE', where the tree has an option
             with the PPL_ prefix but none with the old name in U-Boot proper
     """
-    entries = []
-    for line in kconfig_grep.splitlines():
-        fields = line.split()
-        if fields[:1] == ['phases'] and entries:
-            entries[-1][1] = fields[1:]
-        elif len(fields) > 1 and fields[0] in ('config', 'menuconfig'):
-            entries.append([fields[1], None])
+    entries = _parse_entries(kconfig_grep)
     symbols = {name for name, _ in entries}
     proper = {name for name, phases in entries
               if phases is None or PRIMARY_PHASE in phases}
@@ -313,59 +339,88 @@ def get_renamed(kconfig_grep):
             if name.startswith(PPL_PREFIX)} - proper
 
 
-def get_nospl(text):
-    """Get the options listed in conf_nospl
+def get_phased(kconfig_grep):
+    """Get the options which have a 'phases' line
+
+    Such an option is either for U-Boot proper only, or has its own symbol
+    for some xPL phases, so its value in xPL does not come from U-Boot
+    proper.
 
     Args:
-        text (str): Contents of scripts/conf_nospl
+        kconfig_grep (str): Output of grepping the Kconfig files with
+            KCONFIG_DEF
 
     Returns:
         set of str: Option names
     """
-    return set(re.findall(r'^([A-Z0-9_]+)$', text, re.M))
+    return {name for name, phases in _parse_entries(kconfig_grep) if phases}
 
 
-def needs_nospl(found, variants, nospl, prefixes):
-    """Find options which need adding to conf_nospl
+def needs_phases(found, variants, phased, prefixes):
+    """Find options which need 'phases ppl'
 
     Upstream, these are only enabled in U-Boot proper, since the code or
     Makefile asks for the phase's option and there is no xPL variant. Here,
-    unless listed in conf_nospl, they take U-Boot proper's value in xPL too.
+    unless the option has 'phases ppl', it takes U-Boot proper's value in
+    xPL too.
 
     Args:
         found (list of Finding): Constructs found
-        variants (set of str): Options with an xPL variant
-        nospl (set of str): Options already in conf_nospl
+        variants (set of str): Options with an xPL variant written out by
+            hand, e.g. SPL_FOO
+        phased (set of str): Options with a 'phases' line, from get_phased()
         prefixes (tuple of str): Prefix of each phase, from get_prefixes()
 
     Returns:
         list of str: Sorted option names
     """
+    known = variants | phased
     need = set()
     for item in found:
         if (item.kind in PHASE_KINDS and item.option and is_code(item.path)
                 and not item.option.startswith(prefixes) and
-                item.option not in variants and item.option not in nospl):
+                item.option not in known):
             need.add(item.option)
     return sorted(need)
 
 
-def add_nospl(text, options):
-    """Add options to conf_nospl, keeping the list sorted
+def add_phases(text, option):
+    """Add 'phases ppl' to each entry for an option in a Kconfig file
+
+    The line goes after the line giving the option's type, if the entry has
+    one, else just after the 'config' line.
 
     Args:
-        text (str): Contents of scripts/conf_nospl
-        options (list of str): Options to add
+        text (str): Contents of the Kconfig file
+        option (str): Option to update
 
     Returns:
-        str: New contents
+        str: New contents, the same as @text if it has no entry for @option
     """
-    lines = text.splitlines()
-    first = next((i for i, line in enumerate(lines)
-                  if re.fullmatch(r'[A-Z0-9_]+', line)), len(lines))
-    body = [line for line in lines[first:] if line]
-    body = sorted(set(body) | set(options))
-    return '\n'.join(lines[:first] + body) + '\n'
+    lines = text.splitlines(keepends=True)
+    out = []
+    i = 0
+    while i < len(lines):
+        out.append(lines[i])
+        if not re.match(rf'\s*(menu)?config\s+{option}\s*$', lines[i]):
+            i += 1
+            continue
+
+        # Look through the entry's attributes for its type
+        j = i + 1
+        ins = j
+        while (j < len(lines) and lines[j].strip() and lines[j][0] in ' \t'
+               and lines[j].split()[0] not in ('help', '---help---')):
+            if RE_TYPE.match(lines[j]):
+                while lines[j].rstrip('\n').endswith('\\'):
+                    j += 1
+                ins = j + 1
+                break
+            j += 1
+        out.extend(lines[i + 1:ins])
+        out.append(PHASES_PPL)
+        i = ins
+    return ''.join(out)
 
 
 def _split_args(text, start):
@@ -500,7 +555,7 @@ def format_report(found, need):
 
     Args:
         found (list of Finding): Constructs found
-        need (list of str): Options which need adding to conf_nospl
+        need (list of str): Options which need 'phases ppl'
 
     Returns:
         list of str: Lines of the report, empty if there is nothing to report
@@ -516,6 +571,6 @@ def format_report(found, need):
             where += ' (not code, so not converted)'
         lines.append(f'{where}: {item.kind} {item.option or ""}'.rstrip())
     if need:
-        lines.append('Only enabled in U-Boot proper upstream, so need adding '
-                     f"to {CONF_NOSPL}: {' '.join(need)}")
+        lines.append("Only enabled in U-Boot proper upstream, so need 'phases "
+                     f"ppl': {' '.join(need)}")
     return lines

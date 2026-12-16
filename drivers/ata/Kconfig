@@ -85,6 +85,7 @@ config DWC_AHSATA
 
 config DWC_AHSATA_AHCI
 	bool "Enable DWC AHSATA AHCI driver support"
+	phases ppl
 	depends on DWC_AHSATA
 	default y
 	help

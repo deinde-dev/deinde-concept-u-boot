@@ -135,6 +135,7 @@ config SANDBOX_POWER_DOMAIN
 
 config SCMI_POWER_DOMAIN
 	bool "Enable SCMI power domain driver"
+	phases ppl
 	depends on POWER_DOMAIN && SCMI_FIRMWARE
 	help
 	  Enable power domain implementation based on SCMI power domain

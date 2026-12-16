@@ -122,6 +122,7 @@ config DM_SERIAL
 
 config SERIAL_RX_BUFFER
 	bool "Enable RX buffer for serial input"
+	phases ppl
 	depends on DM_SERIAL
 	help
 	  Enable RX buffer support for the serial driver. This enables
@@ -137,6 +138,7 @@ config SERIAL_RX_BUFFER_SIZE
 
 config SERIAL_PUTS
 	bool "Enable printing strings all at once"
+	phases ppl
 	depends on DM_SERIAL
 	help
 	  Some serial drivers are much more efficient when printing multiple
@@ -177,6 +179,7 @@ config SERIAL_PROBE_ALL
 
 config SERIAL_TERM_PRESENT
 	bool "Assume there is a serial terminal present on the serial line"
+	phases ppl
 	depends on DM_SERIAL
 	default y if EFI_LOADER
 	help

@@ -13,6 +13,7 @@ config ACPI_PMC
 
 config ACPI_PMC_SANDBOX
 	bool "Test power manager (PMC) for sandbox"
+	phases ppl
 	depends on ACPI_PMC && SANDBOX
 	help
 	  This driver emulates a PMC (Power-Management Controller) so that

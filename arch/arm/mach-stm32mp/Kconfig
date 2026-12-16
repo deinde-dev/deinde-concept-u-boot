@@ -219,6 +219,13 @@ source "arch/arm/mach-stm32mp/Kconfig.15x"
 source "arch/arm/mach-stm32mp/Kconfig.21x"
 source "arch/arm/mach-stm32mp/Kconfig.23x"
 source "arch/arm/mach-stm32mp/Kconfig.25x"
+
+if TARGET_ST_STM32MP13X || TARGET_ST_STM32MP15X || TARGET_ST_STM32MP21X || \
+	TARGET_ST_STM32MP23X || TARGET_ST_STM32MP25X || TARGET_DH_STM32MP13X || \
+	TARGET_DH_STM32MP1_PDK2
+source "board/st/common/Kconfig"
+endif
+
 source "arch/arm/mach-stm32mp/cmd_stm32prog/Kconfig"
 
 config STM32MP15_PWR

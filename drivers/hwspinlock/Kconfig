@@ -2,6 +2,7 @@ menu "Hardware Spinlock Support"
 
 config DM_HWSPINLOCK
 	bool "Enable U-Boot hardware spinlock support"
+	phases ppl
 	help
 	  This option enables U-Boot hardware spinlock support
 

@@ -98,6 +98,4 @@ endchoice
 config IMX_CONFIG
 	default "board/tq/tqma7/tqma7.cfg"
 
-source "board/tq/common/Kconfig"
-
 endif

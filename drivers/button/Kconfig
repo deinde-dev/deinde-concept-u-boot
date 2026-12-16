@@ -2,6 +2,7 @@ menu "Button Support"
 
 config BUTTON
 	bool "Enable button support"
+	phases ppl
 	depends on DM
 	help
 	  Many boards have buttons which can be used to change behaviour (reset, ...).
@@ -11,6 +12,7 @@ config BUTTON
 
 config BUTTON_REMAP_PHONE_KEYS
 	bool "Remap phone keys for navigation"
+	phases ppl
 	depends on BUTTON
 	help
 	  Enable remapping of phone keys to navigation keys. This is useful for

@@ -1,5 +1,6 @@
 menuconfig CMDLINE
 	bool "Command line interface"
+	phases ppl
 	default y
 	select GETOPT
 	help
@@ -23,6 +24,7 @@ if CMDLINE
 
 config HUSH_PARSER
 	bool "Use hush shell"
+	phases ppl
 	select GETOPT
 	help
 	  This option enables the "hush" shell (from Busybox) as command line
@@ -38,6 +40,7 @@ depends on HUSH_PARSER
 
 config HUSH_OLD_PARSER
 	bool "Use hush old parser"
+	phases ppl
 	default y
 	select GETOPT
 	help
@@ -48,6 +51,7 @@ config HUSH_OLD_PARSER
 
 config HUSH_MODERN_PARSER
 	bool "Use hush modern parser"
+	phases ppl
 	help
 	  This option enables the new flavor of hush based on hush upstream
 	  Busybox.
@@ -77,6 +81,7 @@ config CMDLINE_EDITING
 
 config CMDLINE_EDITOR
 	bool "Enhanced command-line editing features"
+	phases ppl
 	depends on CMDLINE_EDITING
 	default y if EXPO
 	help
@@ -113,6 +118,7 @@ config CMDLINE_UNDO_COUNT
 
 config CMDLINE_PS_SUPPORT
 	bool "Enable support for changing the command prompt string at run-time"
+	phases ppl
 	depends on HUSH_PARSER
 	help
 	  Only static string in the prompt is supported so far.  The string is
@@ -247,6 +253,7 @@ config CMD_BDI
 
 config CMD_BDINFO_EXTRA
 	bool "bdinfo extra features"
+	phases ppl
 	default y if SANDBOX || X86
 	help
 	  Show additional information about the board. This uses a little more
@@ -378,23 +385,13 @@ config CMD_TCPM
 
 config CMD_TLV_EEPROM
 	bool "tlv_eeprom"
-	phases ppl spl
+	phases ppl
 	depends on I2C_EEPROM
 	select CRC32
+	select GETOPT
 	help
 	  Display and program the system EEPROM data block in ONIE Tlvinfo
 	  format. TLV stands for Type-Length-Value.
-
-	  In SPL this provides only the code which reads the EEPROM data block,
-	  since SPL has no command line.
-
-config CMD_TLV_EEPROM
-	phases ppl
-	select GETOPT
-
-config CMD_TLV_EEPROM
-	phases spl
-	select DRIVERS_MISC
 
 config CMD_SBI
 	bool "sbi"
@@ -452,6 +449,7 @@ config CMD_BOOTD
 
 config CMD_BOOTM
 	bool "bootm"
+	phases ppl
 	depends on BOOT
 	depends on LMB
 	default y
@@ -512,6 +510,7 @@ config CMD_BOOTFLOW_FULL
 
 config CMD_BOOTMETH
 	bool "bootmeth"
+	phases ppl
 	depends on BOOTSTD
 	default y if BOOTSTD_FULL
 	select GETOPT
@@ -599,6 +598,7 @@ config CMD_BOOTEFI_BINARY
 
 config CMD_BOOTEFI_BOOTMGR
 	bool "UEFI Boot Manager command"
+	phases ppl
 	depends on EFI_BOOTMGR
 	default y
 	help
@@ -621,6 +621,7 @@ endif
 
 config CMD_BOOTMENU
 	bool "bootmenu"
+	phases ppl
 	select MENU
 	select CHARSET
 	select GETOPT
@@ -684,6 +685,7 @@ config CMD_ELF_BOOTVX
 
 config CMD_ELF_FDT_SETUP
 	bool "Flattened Device Tree setup in bootelf cmd"
+	phases ppl
 	depends on CMD_ELF
 	select OF_LIBFDT
 	help
@@ -1011,6 +1013,7 @@ config CMD_CRC32
 
 config CRC32_VERIFY
 	bool "crc32 -v"
+	phases ppl
 	depends on CMD_CRC32
 	help
 	  Add -v option to verify data against a crc32 checksum.
@@ -1426,6 +1429,7 @@ config CMD_FASTBOOT
 
 config CMD_FASTBOOT_ABORT_KEYED
 	bool "fastboot abort with any key"
+	phases ppl
 	depends on CMD_FASTBOOT && USB_FUNCTION_FASTBOOT
 	help
 	  Allow interruption of USB fastboot mode by any key presses,
@@ -1729,6 +1733,7 @@ config CMD_BKOPS_ENABLE
 
 config CMD_MMC_REG
 	bool "Enable support for reading card registers in the mmc command"
+	phases ppl
 	depends on CMD_MMC
 	help
 	  Enable the commands for reading card registers. This is useful
@@ -1736,6 +1741,7 @@ config CMD_MMC_REG
 
 config CMD_MMC_RPMB
 	bool "Enable support for RPMB in the mmc command"
+	phases ppl
 	depends on SUPPORT_EMMC_RPMB
 	help
 	  Enable the commands for reading, writing and programming the
@@ -1743,6 +1749,7 @@ config CMD_MMC_RPMB
 
 config CMD_MMC_SWRITE
 	bool "mmc swrite"
+	phases ppl
 	depends on MMC_WRITE
 	select IMAGE_SPARSE
 	help
@@ -1796,6 +1803,7 @@ config CMD_MTD
 
 config CMD_MTD_OTP
 	bool "mtd otp"
+	phases ppl
 	depends on CMD_MTD
 	select HEXDUMP
 	help
@@ -1803,6 +1811,7 @@ config CMD_MTD_OTP
 
 config CMD_MTD_MARKBAD
 	bool "mtd markbad"
+	phases ppl
 	depends on CMD_MTD
 	help
 	  MTD markbad command support.
@@ -1811,6 +1820,7 @@ config CMD_MTD_MARKBAD
 
 config CMD_MTD_NAND_WRITE_TEST
 	bool "mtd nand_write_test (destructive)"
+	phases ppl
 	depends on CMD_MTD
 	help
 	  MTD nand_write_test command support.
@@ -1825,6 +1835,7 @@ config CMD_MTD_NAND_WRITE_TEST
 
 config CMD_MTD_NAND_READ_TEST
 	bool "mtd nand_read_test"
+	phases ppl
 	depends on CMD_MTD
 	help
 	  MTD nand_read_test command support.
@@ -1935,6 +1946,7 @@ config CMD_PART_FIND
 
 config CMD_PART_DUPCHECK
 	bool "part dupcheck"
+	phases ppl
 	depends on CMD_PART && BLK
 	help
 	  Adds the 'part dupcheck' subcommand, which scans all block devices
@@ -1964,6 +1976,7 @@ config CMD_PCI_MPS
 
 config CMD_PINMUX
 	bool "pinmux - show pins muxing"
+	phases ppl
 	depends on PINCTRL
 	default y if PINCTRL
 	select GETOPT
@@ -2143,6 +2156,7 @@ config CMD_PVBLOCK
 
 config CMD_VIRTIO
 	bool "virtio"
+	phases ppl
 	depends on VIRTIO_BLK
 	default y if VIRTIO_BLK
 	select GETOPT
@@ -2246,6 +2260,7 @@ config CMD_BOOTP
 
 config CMD_DHCP6
 	bool "dhcp6"
+	phases ppl
 	depends on IPV6
 	select GETOPT
 	select PROT_UDP_LWIP if NET_LWIP
@@ -2267,6 +2282,7 @@ config DHCP6_ENTERPRISE_ID
 
 config DHCP6_RAPID_COMMIT
 	bool "Request Rapid Commit (2-message exchange) from DHCPv6 server"
+	phases ppl
 	default n
 	help
 	  Request the Rapid Commit option (option 14) in DHCPv6 Solicit
@@ -2414,6 +2430,7 @@ endif  # CMD_BOOTP
 
 config CMD_PCAP
 	bool "pcap capture"
+	phases ppl
 	select GETOPT
 	help
 	  Selecting this will allow capturing all Ethernet packets and store
@@ -2424,6 +2441,7 @@ endif
 
 config CMD_RARP
 	bool "rarpboot"
+	phases ppl
 	select GETOPT
 	help
 	  Boot image via network using RARP/TFTP protocol
@@ -2439,6 +2457,7 @@ config SYS_DISABLE_AUTOLOAD
 
 config CMD_PING6
 	bool "ping6"
+	phases ppl
 	depends on IPV6
 	select GETOPT
 	default y if (CMD_PING && IPV6)
@@ -2448,6 +2467,7 @@ config CMD_PING6
 
 config CMD_CDP
 	bool "cdp"
+	phases ppl
 	select GETOPT
 	help
 	  The cdp command is used to announce the U-Boot device in the network
@@ -2456,6 +2476,7 @@ config CMD_CDP
 
 config CMD_LINK_LOCAL
 	bool "linklocal"
+	phases ppl
 	depends on (LIB_RAND || LIB_HW_RAND)
 	select GETOPT
 	help
@@ -2472,6 +2493,7 @@ config CMD_NCSI
 
 config IPV6_ROUTER_DISCOVERY
 	bool "Do IPv6 router discovery"
+	phases ppl
 	depends on IPV6
 	help
 	  Will automatically perform router solicitation on first IPv6
@@ -2497,6 +2519,7 @@ config NET_TFTP_VARS
 
 config CMD_DHCP
 	bool "dhcp"
+	phases ppl
 	select GETOPT
 	select PROT_DHCP_LWIP if NET_LWIP
 	select CMD_BOOTP if NET_LEGACY
@@ -2521,6 +2544,7 @@ config CMD_ETHSW
 
 config CMD_WOL
 	bool "wol"
+	phases ppl
 	select GETOPT
 	help
 	  Wait for a Wake-on-LAN magic packet on the active Ethernet interface.
@@ -2528,6 +2552,7 @@ config CMD_WOL
 
 config CMD_MII
 	bool "mii"
+	phases ppl
 	select GETOPT
 	imply CMD_MDIO
 	help
@@ -2553,6 +2578,7 @@ config CMD_MDIO
 
 config CMD_NFS
 	bool "nfs"
+	phases ppl
 	select GETOPT
 	select PROT_UDP_LWIP if NET_LWIP
 	help
@@ -2569,6 +2595,7 @@ config NFS_TIMEOUT
 
 config CMD_PING
 	bool "ping"
+	phases ppl
 	select GETOPT
 	select PROT_RAW_LWIP if NET_LWIP
 	help
@@ -2576,6 +2603,7 @@ config CMD_PING
 
 config CMD_SNTP
 	bool "sntp"
+	phases ppl
 	select GETOPT
 	select PROT_UDP if NET_LEGACY
 	select PROT_UDP_LWIP if NET_LWIP
@@ -2603,6 +2631,7 @@ config CMD_TFTPSRV
 
 config CMD_WGET
 	bool "wget"
+	phases ppl
 	default y if SANDBOX || ARCH_QEMU_ARM
 	select GETOPT
 	select WGET
@@ -2612,6 +2641,7 @@ config CMD_WGET
 
 config WGET_HTTPS
 	bool "wget https"
+	phases ppl
 	depends on CMD_WGET
 	depends on PROT_TCP_LWIP
 	depends on MBEDTLS_LIB
@@ -2631,6 +2661,7 @@ config WGET_HTTPS
 
 config WGET_STREAM
 	bool "wget -o: write the download to a block device"
+	phases ppl
 	depends on CMD_WGET && NET_LWIP && BLK && PARTITIONS
 	default y
 	select STREAM_SINK
@@ -2641,6 +2672,7 @@ config WGET_STREAM
 
 config WGET_CACERT
 	bool "wget cacert"
+	phases ppl
 	depends on CMD_WGET
 	depends on WGET_HTTPS
 	help
@@ -2663,6 +2695,7 @@ config WGET_BUILTIN_CACERT_PATH
 
 config CMD_PXE
 	bool "pxe"
+	phases ppl
 	select GETOPT
 	select PXE_UTILS
 	select CMD_TFTPBOOT
@@ -3656,6 +3689,7 @@ config CMD_MALLOC
 
 config CMD_MALLOC_LEAK
 	bool "malloc leak - Detect heap leaks"
+	phases ppl
 	depends on CMD_MALLOC && SANDBOX && !SYS_MALLOC_LEGACY
 	default y
 	help
@@ -3666,6 +3700,7 @@ config CMD_MALLOC_LEAK
 
 config CMD_MALLOC_LOG
 	bool "malloc log - Log malloc traffic"
+	phases ppl
 	depends on CMD_MALLOC && MCHECK_LOG
 	default y
 	help
@@ -3780,3 +3815,14 @@ config CMD_SPAWN_NUM_JOBS
 	  spawn command.
 
 endif
+
+config CMD_TLV_EEPROM
+	bool "tlv_eeprom"
+	phases spl
+	depends on I2C_EEPROM
+	select CRC32
+	select DRIVERS_MISC
+	help
+	  Read the system EEPROM data block in ONIE Tlvinfo format. TLV stands
+	  for Type-Length-Value. This provides only the reading code, since
+	  SPL has no command line.

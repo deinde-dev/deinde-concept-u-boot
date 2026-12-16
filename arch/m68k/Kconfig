@@ -244,6 +244,7 @@ config M68K_QEMU
 
 config MCFTMR
 	bool "Use DMA timer"
+	phases ppl
 	default y if !M68K_QEMU
 	default n if M68K_QEMU
 

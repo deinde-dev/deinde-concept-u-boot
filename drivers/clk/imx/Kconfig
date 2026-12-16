@@ -9,6 +9,7 @@ config CLK_IMX6Q
 
 config CLK_IMX6UL
 	bool "Clock support for i.MX6UL"
+	phases ppl
 	depends on ARCH_MX6
 	select CLK
 	select CLK_CCF

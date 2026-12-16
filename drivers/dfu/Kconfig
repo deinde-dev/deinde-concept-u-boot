@@ -37,6 +37,7 @@ config DFU_OVER_TFTP
 
 config DFU_WRITE_ALT
 	bool
+	phases ppl
 
 if DFU
 config DFU_TFTP
@@ -60,18 +61,21 @@ config DFU_TIMEOUT
 
 config DFU_MMC
 	bool "MMC back end for DFU"
+	phases ppl
 	depends on MMC
 	help
 	  This option enables using DFU to read and write to MMC based storage.
 
 config DFU_MTD
 	bool "MTD back end for DFU"
+	phases ppl
 	depends on DM_MTD
 	help
 	  This option enables using DFU to read and write to on any MTD device.
 
 config DFU_NAND
 	bool "NAND back end for DFU"
+	phases ppl
 	depends on CMD_MTDPARTS
 	depends on MTD_RAW_NAND
 	help
@@ -101,6 +105,7 @@ config DFU_RAM
 
 config DFU_SF
 	bool "SPI flash back end for DFU"
+	phases ppl
 	depends on SPI_FLASH || DM_SPI_FLASH
 	help
 	  This option enables using DFU to read and write to SPI flash based
@@ -108,6 +113,7 @@ config DFU_SF
 
 config DFU_SF_PART
 	bool "MTD partition support for SPI flash back end"
+	phases ppl
 	depends on DFU_SF && CMD_MTDPARTS
 	default y
 	help
@@ -116,6 +122,7 @@ config DFU_SF_PART
 
 config DFU_VIRT
 	bool "VIRTUAL flash back end for DFU"
+	phases ppl
 	help
 	  This option enables using DFU to read and write to VIRTUAL device
 	  used at board level to manage specific behavior
@@ -123,6 +130,7 @@ config DFU_VIRT
 
 config DFU_SCSI
 	bool "SCSI flash back end for DFU"
+	phases ppl
 	help
 	  This option enables using DFU to read and write to SCSI devices
 	  used at board level to manage specific behavior

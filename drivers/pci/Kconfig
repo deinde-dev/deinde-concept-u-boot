@@ -483,6 +483,7 @@ config PCIE_XILINX_NWL
 
 config PCIE_AMD_CPM
 	bool "AMD Versal CPM PCIe host bridge support"
+	phases ppl
 	depends on ARCH_VERSAL
 	depends on DM_GPIO
 	select SYS_PCI_64BIT
@@ -526,6 +527,7 @@ config PCIE_DW_AMD
 
 config PCIE_DW_IMX
 	bool "i.MX DW PCIe controller support"
+	phases ppl
 	depends on ARCH_IMX8M || ARCH_IMX9
 	select PCIE_DW_COMMON
 	select DM_REGULATOR

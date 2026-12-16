@@ -28,6 +28,7 @@ if UNIT_TEST
 
 config UNIT_TEST_DURATION
 	bool "Report unit-test duration"
+	phases ppl
 	default y
 	help
 	  Enable this short the time taken by each test suite. This is reported
@@ -89,6 +90,7 @@ config UT_BOOTSTD
 
 config UT_COMPRESSION
 	bool "Unit test for compression"
+	phases ppl
 	depends on CMDLINE && GZIP_COMPRESSED && BZIP2 && LZMA && LZO && LZ4 && ZSTD
 	default y
 	help
@@ -113,6 +115,7 @@ config UT_TIME
 
 config UT_UNICODE
 	bool "Unit tests for Unicode functions"
+	phases ppl
 	default y
 	select CHARSET
 	help

@@ -104,6 +104,7 @@ config MDIO_MUX_SANDBOX
 
 config DM_ETH_PHY
 	bool "Enable Driver Model for Ethernet Generic PHY drivers"
+	phases ppl
 	depends on DM
 	help
 	  Enable driver model for Ethernet Generic PHY .
@@ -253,6 +254,7 @@ config DM9000_USE_16BIT
 
 config DWC_ETH_QOS
 	bool "Synopsys DWC Ethernet QOS device support"
+	phases ppl
 	select PHYLIB
 	help
 	  This driver supports the Synopsys Designware Ethernet QOS (Quality
@@ -490,6 +492,7 @@ config FEC_MXC_MDIO_BASE
 
 config FEC_MXC
 	bool "FEC Ethernet controller"
+	phases ppl
 	depends on MX28 || MX5 || MX6 || MX7 || IMX8 || IMX8M || IMX8ULP || IMX91 || IMX93 || VF610
 	help
 	  This driver supports the 10/100 Fast Ethernet controller for
@@ -729,6 +732,7 @@ config RGMII
 
 config MII
 	bool "Enable MII"
+	phases ppl
 	help
 	  Enable support of the Media-Independent Interface (MII)
 
@@ -780,6 +784,7 @@ config SMC911X
 
 config SMC911X_32_BIT
 	bool "Enable SMC911X 32-bit interface"
+	phases ppl
 	depends on SMC911X
 	help
 	  Define this if data bus is 32 bits. If your processor use a
@@ -833,6 +838,7 @@ config TULIP
 
 config TULIP_SUPPORT_NON_PCI
 	bool "No PCI controller"
+	phases ppl
 	depends on TULIP
 	default n
 	help
@@ -841,6 +847,7 @@ config TULIP_SUPPORT_NON_PCI
 
 config TULIP_IGNORE_TX_NO_CARRIER
 	bool "Ignore tx no carrier error"
+	phases ppl
 	depends on TULIP
 	default n
 	help
@@ -852,6 +859,7 @@ config TULIP_IGNORE_TX_NO_CARRIER
 
 config TULIP_MULTIPLE_TX_DESC
 	bool "Use multiple tx descriptors"
+	phases ppl
 	depends on TULIP
 	default n
 	help
@@ -907,6 +915,7 @@ config PIC32_ETH
 
 config GMAC_ROCKCHIP
 	bool "Rockchip Synopsys Designware Ethernet MAC"
+	phases ppl
 	depends on ETH_DESIGNWARE && ARCH_ROCKCHIP
 	help
 	  This driver provides Rockchip SoCs network support based on the

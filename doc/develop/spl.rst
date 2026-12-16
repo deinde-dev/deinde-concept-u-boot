@@ -358,7 +358,7 @@ Some rules apply to such an entry:
   The options in the choice take its phases, so they do not need a
   ``phases`` line. An option which is only in some of those phases lists
   them, e.g. here SPL only offers RNDIS. An option in a choice without a
-  ``phases`` line cannot have one::
+  ``phases`` line can only have ``phases ppl``, which keeps it out of xPL::
 
     choice
 	prompt "USB Ethernet Gadget Model"

@@ -29,6 +29,7 @@ config FAT_WRITE
 
 config FAT_RENAME
 	bool "Enable filesystem rename support"
+	phases ppl
 	depends on FAT_WRITE
 	help
 	  This provides support for renaming and moving files within a

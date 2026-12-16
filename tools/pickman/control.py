@@ -882,7 +882,7 @@ def split_scan(base, head):
 
     Returns:
         tuple: (found, need) where found is a list of splitcfg.Finding and
-            need is a list of options which need adding to conf_nospl
+            need is a list of options which need 'phases ppl'
     """
     diff_args = ['diff', '-U0', base] + ([head] if head else [])
     renamed = splitcfg.get_renamed(_grep_kconfig(base, splitcfg.KCONFIG_DEF))
@@ -891,8 +891,26 @@ def split_scan(base, head):
         _read_tree_file(head, splitcfg.XPL_PHASES))
     kconfig = _grep_kconfig(head, splitcfg.kconfig_regex(prefixes))
     variants = splitcfg.get_variants(kconfig, prefixes)
-    nospl = splitcfg.get_nospl(_read_tree_file(head, splitcfg.CONF_NOSPL))
-    return found, splitcfg.needs_nospl(found, variants, nospl, prefixes)
+    phased = splitcfg.get_phased(_grep_kconfig(head, splitcfg.KCONFIG_DEF))
+    return found, splitcfg.needs_phases(found, variants, phased, prefixes)
+
+
+def _kconfig_files(option):
+    """Find the Kconfig files in the working tree which define an option
+
+    Args:
+        option (str): Option name, without CONFIG_
+
+    Returns:
+        list of str: Paths of the files, empty if there are none
+    """
+    try:
+        out = command.output('git', 'grep', '-l', '-E',
+                             rf'^\s*(menu)?config\s+{option}\s*$', '--',
+                             '*Kconfig*')
+    except command.CommandExc:
+        return []
+    return out.splitlines()
 
 
 def split_fix(found, need):
@@ -900,10 +918,12 @@ def split_fix(found, need):
 
     Args:
         found (list of splitcfg.Finding): Constructs found
-        need (list of str): Options to add to conf_nospl
+        need (list of str): Options which need 'phases ppl'
 
     Returns:
-        list of str: Files which were changed
+        tuple:
+            list of str: Files which were changed
+            list of str: Options which were given 'phases ppl'
     """
     changed = []
     for path in sorted({item.path for item in found}):
@@ -918,21 +938,27 @@ def split_fix(found, need):
         if new != old:
             tools.write_file(path, new, binary=False)
             changed.append(path)
-    if need:
-        old = _read_tree_file(None, splitcfg.CONF_NOSPL)
-        tools.write_file(splitcfg.CONF_NOSPL, splitcfg.add_nospl(old, need),
-                         binary=False)
-        changed.append(splitcfg.CONF_NOSPL)
-    return changed
+    added = []
+    for option in need:
+        for path in _kconfig_files(option):
+            old = tools.read_file(path, binary=False)
+            new = splitcfg.add_phases(old, option)
+            if new != old:
+                tools.write_file(path, new, binary=False)
+                if path not in changed:
+                    changed.append(path)
+                if option not in added:
+                    added.append(option)
+    return changed, added
 
 
-def split_fix_note(found, changed, need):
+def split_fix_note(found, changed, added):
     """Describe how split_fix() adapts a commit, for its commit message
 
     Args:
         found (list of splitcfg.Finding): Constructs found
         changed (list of str): Files which split_fix() changed
-        need (list of str): Options added to conf_nospl
+        added (list of str): Options which split_fix() gave 'phases ppl'
 
     Returns:
         str: Note line, starting '[pickman]'
@@ -946,8 +972,8 @@ def split_fix_note(found, changed, need):
     if names:
         parts.append('use ' + ', '.join(splitcfg.PPL_PREFIX + name
                                         for name in names))
-    if need:
-        parts.append(f"add {', '.join(need)} to conf_nospl")
+    if added:
+        parts.append(f"add 'phases ppl' to {', '.join(added)}")
     return f"[pickman] {'; '.join(parts)}"
 
 
@@ -963,10 +989,14 @@ def split_amend():
             needs changing
     """
     found, need = split_scan('HEAD~1', 'HEAD')
-    changed = split_fix(found, need) if found or need else []
+    changed, added = split_fix(found, need) if found or need else ([], [])
+    missing = [option for option in need if option not in added]
+    if missing:
+        tout.warning("No Kconfig entry to add 'phases ppl' to: "
+                     f"{' '.join(missing)}")
     if not changed:
         return ''
-    note = split_fix_note(found, changed, need)
+    note = split_fix_note(found, changed, added)
     msg = run_git(['log', '-1', '--format=%B'])
     run_git(['add', '--'] + changed)
 
@@ -1022,11 +1052,16 @@ def do_split_check(args, dbs):  # pylint: disable=unused-argument
         if head != 'HEAD':
             tout.error('-f needs a range ending at HEAD')
             return 1
-        changed = split_fix(found, need)
+        changed, added = split_fix(found, need)
         if changed:
             tout.info(f"Adapted for the split config: {' '.join(changed)}")
-            tout.info(f'note: {split_fix_note(found, changed, need)}')
+            tout.info(f'note: {split_fix_note(found, changed, added)}')
+
+        # Once the macros are converted, the scan no longer finds an option
+        # which could not be given 'phases ppl', so keep reporting it
+        missing = [option for option in need if option not in added]
         found, need = split_scan(base, None)
+        need = sorted(set(need) | set(missing))
     lines = splitcfg.format_report(found, need)
     for line in lines:
         tout.warning(line)

@@ -2,6 +2,7 @@ menu "MTD Support"
 
 config MTD_PARTITIONS
 	bool
+	phases ppl
 	select PARTITIONS
 
 config MTD
@@ -53,6 +54,7 @@ config MTD_VIRT_CONCAT
 
 config MTD_BLOCK
 	bool "Enable block device access to MTD devices"
+	phases ppl
 	select BLK
 	help
 	  Enable support for block device access to MTD devices

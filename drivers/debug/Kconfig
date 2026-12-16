@@ -1,5 +1,6 @@
 config DEBUG_DEV
 	bool "Devices which can show debug output"
+	phases ppl
 	depends on DM
 	help
 	  Enable a uclass for devices which can get a message out of U-Boot
@@ -26,6 +27,7 @@ config DEBUG_DEV_ANNOUNCE
 
 config DEBUG_EM100
 	bool "Debug output through a Dediprog EM100Pro"
+	phases ppl
 	depends on DM_SPI
 	help
 	  Send debug output to a Dediprog EM100Pro emulating the boot flash.
@@ -37,6 +39,7 @@ config DEBUG_EM100
 
 config DEBUG_SANDBOX
 	bool "Sandbox debug device"
+	phases ppl
 	depends on SANDBOX
 	default y if SANDBOX
 	help

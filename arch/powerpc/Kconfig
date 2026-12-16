@@ -47,6 +47,7 @@ config HIGH_BATS
 
 config SYS_INIT_RAM_LOCK
 	bool "Lock some portion of L1 for initial ram stack"
+	phases ppl
 	depends on MPC83xx || MPC85xx
 
 config SYS_SRIO

@@ -2,6 +2,7 @@ menu "Interconnect Support"
 
 config INTERCONNECT
 	bool "Enable interconnect support using Driver Model"
+	phases ppl
 	depends on DM && OF_CONTROL
 	help
 	  Enable support for the interconnect driver class. Many SoCs allow
@@ -11,6 +12,7 @@ if INTERCONNECT
 
 config INTERCONNECT_SANDBOX
 	bool "Enable interconnect sandbox driver"
+	phases ppl
 	depends on SANDBOX
 	help
 	  Enable support for the interconnect sandbox drivers.
