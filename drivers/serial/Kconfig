@@ -528,6 +528,7 @@ config DEBUG_UART_MT7620
 
 config DEBUG_UART_XTENSA_SEMIHOSTING
 	bool "Xtensa semihosting"
+	phases ppl
 	depends on XTENSA_SEMIHOSTING_SERIAL
 	help
 	  Select this to enable the debug UART using the Xtensa semihosting driver.

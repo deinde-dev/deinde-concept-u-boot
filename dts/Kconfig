@@ -194,6 +194,7 @@ config OF_EMBED
 
 config OF_PASSAGE
 	bool "DTB is provided by a standard passage, in a bloblist"
+	phases ppl
 	help
 	  Select this to read the devicetree using the standard passage
 	  mechanism, i.e. from a previous phase in bloblist using arch-specific

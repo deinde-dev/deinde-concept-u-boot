@@ -1389,7 +1389,7 @@ static int conf_touch_changed(const char *old_fname, const char *new_fname,
  * The file is added to the dependencies of auto.conf, so that changing it
  * updates the configuration
  *
- * @fname: Leaf name of the file, e.g. "conf_nospl"
+ * @fname: Leaf name of the file, e.g. "xpl_phases"
  * Return: the open file, or NULL on error (an error message has been shown)
  */
 static FILE *u_boot_open_script(const char *fname)
@@ -1745,8 +1745,7 @@ int conf_write_autoconf(bool support_xpl)
 		num_xpls = num_phases + 1;
 		if (u_boot_write_phases())
 			return 1;
-		if (conf_mark_symbols())
-			return 1;
+		conf_mark_symbols();
 	}
 
 	conf_write_dep("include/config/auto.conf.cmd");
@@ -2186,47 +2185,7 @@ void conf_mark_xpl_symbols(void)
 	}
 }
 
-static int u_boot_read_conf_nospl(const char *fname)
-{
-	char buf[256];
-	FILE *f;
-	char *s;
-
-	f = u_boot_open_script(fname);
-	if (!f)
-		return 1;
-	while (s = fgets(buf, sizeof(buf), f), s) {
-		struct symbol *sym;
-		int len;
-
-		len = strlen(s);
-		if (len)
-			s[len - 1] = '\0';
-		if (*s == '#' || !*s)
-			continue;
-
-		sym = sym_find(s);
-		if (!sym) {
-			/*
-			 * perhaps we could drop these in config_nospl
-			 *
-			 * fprintf(stderr, "Unknown symbol from '%s': %s\n",
-			 *	fullname, s);
-			 */
-			continue;
-		}
-		sym->flags |= SYMBOL_NO_XPL;
-	}
-	fclose(f);
-
-	return 0;
-}
-
-int conf_mark_symbols(void)
+void conf_mark_symbols(void)
 {
 	conf_mark_xpl_symbols();
-	if (u_boot_read_conf_nospl("conf_nospl"))
-		return 1;
-
-	return 0;
 }

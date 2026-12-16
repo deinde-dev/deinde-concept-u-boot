@@ -184,18 +184,13 @@ struct symbol {
 #define SYMBOL_HAS_XPL		0x800000
 
 /*
- * U-Boot: Marks a symbol with no xPL version. These symbols cannot be computed
- * by looking at the Kconfig, so there is a conf_nospl file which holds s list.
+ * U-Boot: Marks a symbol which is only for the primary phase, from a 'phases'
+ * line which lists just that phase, so it is left out of the xPL phases.
  *
  * Generally, options which have no SPL_ prefix (e.g. CONFIG_FOO) apply to all
  * xPL build phases. This allows things like ARCH_ARM to propagate to all builds
  * without the hassle of generating a separate xPL version for each phase. But in
  * some cases this is not wanted.
- *
- * This file lists options which don't have an xPL equivalent, but still should
- * not be enabled in xPL builds. It is necessary since kconfig cannot tell (just
- * by looking at the Kconfig description) whether it applies to Proper builds
- * only, or to all builds.
  */
 #define SYMBOL_NO_XPL		0x1000000
 

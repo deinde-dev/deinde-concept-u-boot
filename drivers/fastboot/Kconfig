@@ -193,14 +193,17 @@ config FASTBOOT_FLASH_MMC
 
 config FASTBOOT_FLASH_NAND
 	bool "FASTBOOT on NAND"
+	phases ppl
 	depends on MTD_RAW_NAND && CMD_MTDPARTS
 
 config FASTBOOT_FLASH_SPI
 	bool "FASTBOOT on SPI flash"
+	phases ppl
 	depends on DM_SPI_FLASH
 
 config FASTBOOT_FLASH_BLOCK
 	bool "FASTBOOT on block device"
+	phases ppl
 	depends on BLK
 
 endchoice
