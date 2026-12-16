@@ -112975,3 +112975,48 @@ All 24 commits are on branch `cherry-43a07c2968c8` (based on `ci/master`), and t
 
 ---
 
+## 2026-12-15: us/next
+
+Branch: cherry-cd99245fb363
+
+Commits:
+- cd99245fb363 Dockerfile: Set SHELL to in turn set pipefail
+- be5a28d3be6c Dockerfile: Make downloading toolchains more robust
+- a229be215497 Dockerfile: Be more polite in two git clones
+- 5d74478c6591 Dockerfile, CI: Update to the latest Ubuntu 'Noble' build
+- 3de6c829c46e Merge patch series "Dockerfile: Minor robustness updates"
+
+### Conversation log
+The second pick hit a small conflict in the Dockerfile's wget line; I'm merging both versions together.
+
+The fourth pick (Ubuntu Noble update) conflicts in the CI image references; checking them now.
+
+This tree uses its own sjg20 CI images built from its own Dockerfile, so I'll keep its image references in both CI files and take only the Dockerfile FROM bump.
+
+The `-q` flag isn't valid for `--continue`, so nothing was committed; retrying without it.
+
+The merge commit re-applies the whole series, which is already on the branch, so I'm checking that the Dockerfile conflict is only duplicate content before keeping our side.
+
+All 5 commits are on `cherry-cd99245fb363` (based on `ci/master`) and the sandbox build passes with no warnings or errors, both after each pick and at the end. `split-check` changed nothing in any of them.
+
+| Commit | Result |
+|---|---|
+| `32872a8899b2` Dockerfile: Set SHELL to in turn set pipefail | Clean, same delta as the original (+3) |
+| `34657b2406f2` Dockerfile: Make downloading toolchains more robust | Conflict resolved |
+| `ac87adb26056` Dockerfile: Be more polite in two git clones | Clean, same delta as the original (4+/4-) |
+| `6ddea2e60eed` Dockerfile, CI: Update to the latest Ubuntu 'Noble' build | Conflict resolved, smaller delta |
+| `d173ada5cb18` Merge patch series "Dockerfile: Minor robustness updates" | Empty commit |
+
+**Fix-ups (each has a note line at the end of its commit message):**
+- **Make downloading toolchains more robust:** this tree's wget line already had `-4 --tries=5 --timeout=60 ... || exit 1`. I kept those and added `--retry-connrefused`.
+- **Update to the latest Ubuntu 'Noble' build:** I took only the Dockerfile change, `FROM ubuntu:noble-20261110.1`. In `.azure-pipelines.yml` and `.gitlab-ci.yml` I kept this tree's own `sjg20/u-boot-gitlab-ci-runner` images rather than switching to Tom's `trini/...noble-20261110.1-24Nov2026` image.
+- **Merge commit:** the whole series was already applied by the four commits before it. I kept the merge as an empty commit and removed the `# Conflicts:` lines that git left in its message.
+
+**Concerning delta:** the Noble commit changes 1 file instead of 3 (1 line instead of 3). That is on purpose, because of the image choice above, not a failed pick.
+
+**Follow-up:** CI still uses the existing sjg20 images, so these Dockerfile changes, including the new Ubuntu base, won't affect CI until someone builds a new image and updates both CI files to use it. The `docker-build` skill does this.
+
+The branch is ready to push and hasn't been merged anywhere.
+
+---
+
