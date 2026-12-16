@@ -99,3 +99,5 @@ See also
   container in the first place
 * *bmode* for choosing the device the next boot comes from, on the i.MX parts
   which have it
+* :doc:`snvs_cfg<snvs_cfg>` for the other i.MX8 commands which ask the system
+  controller to act, in their case on the tamper detectors
