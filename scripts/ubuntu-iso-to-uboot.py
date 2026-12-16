@@ -406,6 +406,8 @@ def autoinstall_yaml(
     hostname: str = 'ubuntu-uboot',
     username: str = 'ubuntu',
     password_hash: str = '',
+    proxy: str = '',
+    kernel_package: str = '',
 ) -> str:
     """Return an autoinstall snippet that seeds BLS entries on the
     installed ESP.
@@ -436,6 +438,11 @@ def autoinstall_yaml(
             (used only when @unattended)
         password_hash (str): SHA-512 crypt hash for that user, as
             produced by hash_password() (used only when @unattended)
+        proxy (str): HTTP proxy for the installer to download packages
+            through, which the installed system keeps for apt and snapd,
+            or '' for none (used only when @unattended)
+        kernel_package (str): Kernel package to install, e.g. linux-virtual,
+            or '' for the installer's default (used only when @unattended)
 
     Returns:
         str: autoinstall.yaml document body
@@ -461,6 +468,10 @@ autoinstall:
   ssh:
     install-server: true
 '''
+        if proxy:
+            unattended_block += f'  proxy: {proxy}\n'
+        if kernel_package:
+            unattended_block += f'  kernel:\n    package: {kernel_package}\n'
     body = (
         '  late-commands:\n'
         # Write BLS entries to the install target's ESP. The kernel
@@ -558,6 +569,14 @@ def main() -> None:
                    help='plaintext password for the autoinstall user; '
                         'hashed with `openssl passwd -6` before being '
                         'written to autoinstall.yaml (default: %(default)s)')
+    p.add_argument('--proxy', default='',
+                   help='HTTP proxy for the autoinstall to download packages '
+                        'through, e.g. an apt cache; the installed system '
+                        'keeps it (needs --autoinstall)')
+    p.add_argument('--kernel-package', default='',
+                   help='kernel package for the autoinstall to install, e.g. '
+                        'linux-virtual for a VM, instead of the default '
+                        '(needs --autoinstall)')
     p.add_argument('-v', '--verbose', action='store_true',
                    help='show progress markers and subprocess output')
     args = p.parse_args()
@@ -578,6 +597,10 @@ def main() -> None:
             "late-commands copy u-boot.efi from /usr/lib/u-boot/u-boot.efi, "
             'which is only planted when the install squashfs is modified'
         )
+    if args.proxy and not args.autoinstall:
+        tout.fatal('--proxy needs --autoinstall')
+    if args.kernel_package and not args.autoinstall:
+        tout.fatal('--kernel-package needs --autoinstall')
     check_tools()
     if args.autoinstall and not shutil.which('openssl'):
         tout.fatal('openssl is required when --autoinstall is set')
@@ -631,6 +654,8 @@ def main() -> None:
                     hostname=args.hostname,
                     username=args.username,
                     password_hash=hash_password(args.password),
+                    proxy=args.proxy,
+                    kernel_package=args.kernel_package,
                 ))
             else:
                 ai.write_text(autoinstall_yaml())
