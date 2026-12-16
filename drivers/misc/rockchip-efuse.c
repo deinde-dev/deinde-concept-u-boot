@@ -55,7 +55,7 @@ struct rockchip_efuse_data {
 	int block_size;
 };
 
-#if defined(DEBUG)
+#if IS_ENABLED(CONFIG_CMD_DUMP_EFUSE) && !IS_ENABLED(CONFIG_XPL_BUILD)
 static int dump_efuse(struct cmd_tbl *cmdtp, int flag,
 		      int argc, char *const argv[])
 {

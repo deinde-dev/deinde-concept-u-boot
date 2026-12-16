@@ -129,3 +129,5 @@ See also
 * :doc:`cyclic<cyclic>` for the list of functions U-Boot calls regularly,
   which is how it services a running watchdog
 * :doc:`reset<reset>` for resetting the board without waiting for a timeout
+* :doc:`gsc<gsc>` for the boot watchdog in the Gateworks System Controller,
+  which U-Boot does not service

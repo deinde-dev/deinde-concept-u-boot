@@ -51,3 +51,5 @@ See also
 
 * :doc:`adc<adc>` for reading a raw value from an analogue sensor which
   reports no units of its own
+* :doc:`gsc<gsc>` for the board temperature on Gateworks boards, which the
+  system controller measures
