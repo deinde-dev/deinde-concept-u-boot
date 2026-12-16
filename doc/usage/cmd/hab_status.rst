@@ -110,6 +110,8 @@ See also
 
 * :doc:`hab_auth_img<hab_auth_img>` for authenticating an image, which records
   its events here
+* :doc:`hab_auth_img_or_fail<hab_auth_img_or_fail>` for doing the same and
+  handing a closed device back to the boot ROM if the image is refused
 * :doc:`fuse<fuse>` for reading the SEC_CONFIG fuse this command reports, and
   for blowing it to close the device
 

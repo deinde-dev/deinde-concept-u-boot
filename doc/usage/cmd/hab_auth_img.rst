@@ -87,6 +87,8 @@ refuses it. With fewer than two arguments the usage message is shown.
 See also
 --------
 
+* :doc:`hab_auth_img_or_fail<hab_auth_img_or_fail>` for authenticating an
+  image and handing a closed device back to the boot ROM if it is refused
 * :doc:`hab_status<hab_status>` for the status and events this command reports
 * :doc:`fuse<fuse>` for the SEC_CONFIG fuse which decides whether an image
   really has to authenticate
