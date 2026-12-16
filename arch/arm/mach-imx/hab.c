@@ -603,7 +603,7 @@ static int do_hab_status(struct cmd_tbl *cmdtp, int flag, int argc,
 		return 1;
 	}
 
-	if (strcmp("m4", argv[1]) == 0)
+	if (argc == 2 && strcmp("m4", argv[1]) == 0)
 		get_hab_status_m4();
 	else
 		get_hab_status();
@@ -708,8 +708,8 @@ static int do_authenticate_image_or_failover(struct cmd_tbl *cmdtp, int flag,
 	}
 
 	if (do_authenticate_image(NULL, flag, argc, argv) != CMD_RET_SUCCESS) {
-		fprintf(stderr, "authentication fail -> %s %s %s %s\n",
-			argv[0], argv[1], argv[2], argv[3]);
+		fprintf(stderr, "authentication fail -> %s %s %s\n",
+			argv[0], argv[1], argv[2]);
 		do_hab_failsafe(0, 0, 1, NULL);
 	};
 	ret = CMD_RET_SUCCESS;

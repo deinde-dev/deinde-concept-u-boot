@@ -198,3 +198,5 @@ See also
   Rockchip SoC, which this command does not reach
 * :doc:`dump_otp<dump_otp>` for the same on the Rockchip SoCs which have an
   OTP controller
+* :doc:`hab_status<hab_status>` for the i.MX secure-boot state which the
+  SEC_CONFIG and field-return fuses control
