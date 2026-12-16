@@ -91,6 +91,9 @@ See also
   enclave whose fuses this command writes
 * :doc:`ahab_commit<ahab_commit>` for the other way fuses are written, from the
   revocation information in an authenticated container
+* :doc:`ahab_return_lifecycle<ahab_return_lifecycle>` for the other command
+  taking a signed message block, which moves the lifecycle rather than
+  programming fuses
 * :doc:`ahab_dump<ahab_dump>` for the enclave's own log, which a refused write
   leaves a trace in
 

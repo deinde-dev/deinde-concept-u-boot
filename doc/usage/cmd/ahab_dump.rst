@@ -85,5 +85,7 @@ See also
   authenticated container asked for
 * :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for programming a fuse from a
   signed message block, whose failures this dump records
+* :doc:`ahab_return_lifecycle<ahab_return_lifecycle>` for moving a part to OEM
+  field return, whose failures it records too
 
 doc/imx/ahab/ holds the guides for signing a container and closing a device.
