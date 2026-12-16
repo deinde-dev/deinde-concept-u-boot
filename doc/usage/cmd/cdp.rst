@@ -38,6 +38,12 @@ Both values are also given to the network stack, so a later network command
 tags its packets with them. A field which the reply leaves out is not stored,
 so the variable keeps whatever value it had.
 
+Either network stack provides the command and the two differ in what they make
+of a reply. The legacy stack stores a VLAN of 4095, which means untagged, as
+*none*, and reports that nothing answered. lwIP deletes the variable for that
+VLAN instead and prints nothing when nothing answers, leaving the return value
+to say so.
+
 Note that no announcement carries any information about the board. The device
 ID, port ID, platform and version fields are built only when
 CONFIG_CDP_DEVICE_ID and friends are defined, and no Kconfig option sets any of
@@ -57,19 +63,15 @@ This is a board on a port offering both VLANs::
     vlan=100
     nvlan=42
 
-With nothing on the other end answering, the command says so::
+With nothing on the other end answering, the legacy stack says so::
 
     => cdp
     Using eth@10002000 device
     cdp failed; perhaps not a CISCO switch?
 
-A reply which is too short to make sense of is reported and dropped, which
-leaves the command with nothing to report::
-
-    => cdp
-    Using eth@10002000 device
-    ** CDP packet is too short
-    cdp failed; perhaps not a CISCO switch?
+A reply which is too short to hold a CDP header, or whose checksum is wrong,
+is dropped without a word, so the command behaves as if nothing had answered
+at all.
 
 Return value
 ------------
@@ -81,8 +83,9 @@ command can succeed without setting anything.
 Configuration
 -------------
 
-The command is only available if CONFIG_CMD_CDP=y, which needs the legacy
-network stack.
+The command is only available if CONFIG_CMD_CDP=y. That builds the command for
+whichever network stack the board uses, net/cdp.c for the legacy stack and
+net/lwip/cdp.c for lwIP, both of which share the packet parser.
 
 See also
 --------

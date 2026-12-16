@@ -12,6 +12,7 @@
 #include <efi_api.h>
 #include <efi_load_initrd.h>
 #include <env.h>
+#include <getopt.h>
 #include <rand.h>
 #include <time.h>
 #include <asm/io.h>
@@ -609,8 +610,10 @@ void gen_rand_uuid_str(char *uuid_str, int str_format)
 }
 
 #if !defined(CONFIG_XPL_BUILD) && defined(CONFIG_CMD_UUID)
-int do_uuid(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_uuid(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	char uuid[UUID_STR_LEN + 1];
 	int str_format;
 
@@ -619,33 +622,35 @@ int do_uuid(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	else
 		str_format = UUID_STR_FORMAT_GUID;
 
-	if (argc > 2)
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 2)
 		return CMD_RET_USAGE;
 
 	gen_rand_uuid_str(uuid, str_format);
 
 	if (argc == 1)
 		printf("%s\n", uuid);
-	else
-		env_set(argv[1], uuid);
+	else if (env_set(argv[1], uuid))
+		return CMD_RET_FAILURE;
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(uuid, CONFIG_SYS_MAXARGS, 1, do_uuid,
-	   "UUID - generate random Universally Unique Identifier",
-	   "[<varname>]\n"
-	   "Argument:\n"
-	   "varname: for set result in a environment variable\n"
-	   "e.g. uuid uuid_env"
+U_BOOT_CMD_NOOPTS(
+	uuid, CONFIG_SYS_MAXARGS, 1, do_uuid,
+	"UUID - generate random Universally Unique Identifier",
+	"[<varname>]\n"
+	"Argument:\n"
+	"varname: for set result in a environment variable\n"
+	"e.g. uuid uuid_env"
 );
 
-U_BOOT_CMD(guid, CONFIG_SYS_MAXARGS, 1, do_uuid,
-	   "GUID - generate Globally Unique Identifier based on random UUID",
-	   "[<varname>]\n"
-	   "Argument:\n"
-	   "varname: for set result in a environment variable\n"
-	   "e.g. guid guid_env"
+U_BOOT_CMD_NOOPTS(
+	guid, CONFIG_SYS_MAXARGS, 1, do_uuid,
+	"GUID - generate Globally Unique Identifier based on random UUID",
+	"[<varname>]\n"
+	"Argument:\n"
+	"varname: for set result in a environment variable\n"
+	"e.g. guid guid_env"
 );
 #endif /* CONFIG_CMD_UUID */
 #endif /* CONFIG_RANDOM_UUID || CONFIG_CMD_UUID */

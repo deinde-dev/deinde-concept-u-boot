@@ -377,3 +377,5 @@ See also
   to
 * :doc:`read<read>` and :doc:`write<write>` for reading and writing the blocks
   a partition holds
+* :doc:`uuid<uuid>` for generating an identifier to give an entry of the table
+* :doc:`guid<guid>` for generating one in the order this table stores it in

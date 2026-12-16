@@ -3,6 +3,7 @@
 #include <command.h>
 #include <console.h>
 #include <env.h>
+#include <getopt.h>
 #include <memalign.h>
 #include <net.h>
 #include <time.h>
@@ -74,7 +75,7 @@ static int cdp_set_vlan(const char *name, const char *kind, int id)
 	return id == VLAN_VID_MASK ? env_set(name, NULL) : env_set_ulong(name, id);
 }
 
-static int do_cdp(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_cdp(struct getopt_state *gs)
 {
 	struct net_lwip_ctx net = {};
 	int ret;
@@ -95,4 +96,4 @@ static int do_cdp(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(cdp, 1, 1, do_cdp, "Perform CDP network configuration", "");
+U_BOOT_CMD_NOOPTS(cdp, 1, 1, do_cdp, "Perform CDP network configuration", "");
