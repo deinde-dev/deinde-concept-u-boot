@@ -152,3 +152,5 @@ See also
   partition of its EEPROM
 * :doc:`tlv_eeprom<tlv_eeprom>` for reading and writing the same sort of chip
   in the ONIE TlvInfo format
+* :doc:`fru<fru>` for decoding a read which has brought in an IPMI FRU
+  information table

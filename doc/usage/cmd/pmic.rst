@@ -113,10 +113,50 @@ the chip, reports the error and the errno behind it::
     PMIC max reg: 16
     Error: -14 (Bad address)
 
+Legacy command
+--------------
+
+A board which has not been converted to driver model builds a different
+pmic command, from the legacy power code. It covers much the same ground,
+but it names the device in every sub-command rather than remembering a
+current one, so it has no *dev* sub-command::
+
+    pmic list
+    pmic <name> dump
+    pmic <name> read <reg>
+    pmic <name> write <reg> <value>
+    pmic <name> bat state
+    pmic <name> bat charge
+
+*list* shows each device which a driver has registered, with the type of
+bus it is on and the number of that bus. On a Novena, whose board code
+registers a PFUZE100 on I2C bus 1, it gives::
+
+    => pmic list
+    PMIC devices:
+    name: PFUZE100 bus: I2C_1
+
+*dump* prints the name of the device and then every one of its registers,
+eight to a line, each line labelled with the register number of its first
+entry and each value shown as eight hex digits. *read* prints one register
+in the same form, after a blank line, and *write* prints nothing.
+
+The two battery sub-commands need a driver which provides a fuel gauge and
+a charger: *state* shows what the fuel gauge makes of the battery and
+*charge* starts charging, which runs until Ctrl-C is pressed.
+
+The name must be one which *list* shows: any other name makes the command
+fail without printing anything. A register number beyond the end of the
+chip is reported by the driver, after which *read* still prints a line and
+reports success, and so does a sub-command which is not recognised at all.
+
 Configuration
 -------------
 
-The pmic command is only available if CONFIG_CMD_PMIC=y.
+The pmic command is only available if CONFIG_CMD_PMIC=y. The legacy
+command comes with CONFIG_POWER_LEGACY=y instead, and the two cannot both
+be built: CONFIG_POWER_LEGACY depends on CONFIG_DM_PMIC being off, which
+is what CONFIG_CMD_PMIC requires.
 
 Return value
 ------------
