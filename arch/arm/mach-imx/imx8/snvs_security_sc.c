@@ -7,7 +7,7 @@
  * Configuration of the Tamper pins in different mode:
  *  - default (no tamper pins): _default_
  *  - passive mode expecting VCC on the line: "_passive_vcc_"
- *  - passive mode expecting VCC on the line: "_passive_gnd_"
+ *  - passive mode expecting GND on the line: "_passive_gnd_"
  *  - active mode: "_active_"
  */
 
