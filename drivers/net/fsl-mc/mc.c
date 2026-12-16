@@ -1995,7 +1995,7 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (get_mc_boot_status() != 0) {
 			printf("fsl-mc: Deploying data path layout ..");
 			printf("ERROR (MC is not booted)\n");
-			return -ENODEV;
+			return CMD_RET_FAILURE;
 		}
 
 		/*
@@ -2031,7 +2031,7 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 			if (get_mc_boot_status() != 0) {
 				printf("fsl-mc: Deploying data path layout ..");
 				printf("ERROR (MC is not booted)\n");
-				return -ENODEV;
+				return CMD_RET_FAILURE;
 			}
 
 			mc_apply_addr = simple_strtoull(argv[3], NULL, 16);
@@ -2049,12 +2049,12 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 			if (!is_dpsparser_supported()) {
 				printf("fsl-mc: apply spb command .. ");
 				printf("ERROR: requires at least MC 10.12.0\n");
-				return err;
+				return CMD_RET_FAILURE;
 			}
 			if (get_mc_boot_status() != 0) {
 				printf("fsl-mc: Deploying Soft Parser Blob...");
 				printf("ERROR (MC is not booted)\n");
-				return err;
+				return CMD_RET_FAILURE;
 			}
 
 			mc_apply_addr = simple_strtoull(argv[3], NULL, 16);
@@ -2079,7 +2079,10 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 		printf("Invalid option: %s\n", argv[1]);
 		goto usage;
 	}
-	return err;
+	if (err)
+		return CMD_RET_FAILURE;
+
+	return CMD_RET_SUCCESS;
  usage:
 	return CMD_RET_USAGE;
 }
@@ -2087,12 +2090,12 @@ static int do_fsl_mc(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD(
 	fsl_mc,  CONFIG_SYS_MAXARGS,  1,   do_fsl_mc,
 	"DPAA2 command to manage Management Complex (MC)",
-	"fsl_mc start mc <fw_addr> <DPC_addr> - Start the Management Complex firmware\n"
+	"start mc <fw_addr> <DPC_addr> - Start the Management Complex firmware\n"
 	"fsl_mc apply dpl <dpl_addr> [nowait] - Apply the DPL (Data Path Layout) file\n"
 	"fsl_mc lazyapply dpl <DPL_addr> [nowait] - Apply the DPL (Data Path Layout) file on exit\n"
 	"fsl_mc apply spb <spb_addr> - Apply the SPB Soft Parser Blob\n"
 	"fsl_mc start aiop <fw_addr> - Start AIOP\n"
-	"fsl_mc dump_log - Dump the MC Log\n"
+	"fsl_mc dump_log - Dump the MC Log"
 );
 
 void mc_env_boot(void)

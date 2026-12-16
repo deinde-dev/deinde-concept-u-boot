@@ -148,7 +148,7 @@ static void pfe_command_pe(int argc, char *const argv[])
 			printf("Usage: pfe pe lmem [read | write] <parameters>\n");
 		}
 	} else {
-		if (strcmp(argv[2], "help") != 0)
+		if (argc >= 3 && strcmp(argv[2], "help") != 0)
 			printf("Unknown option: %s\n", argv[2]);
 
 		printf("Usage: pfe pe <parameters>\n");

@@ -113,4 +113,10 @@ See also
 * :doc:`ncsi<ncsi>` for configuring a device whose port is shared with a
   management controller
 * :doc:`wol<wol>` for waiting on the current device for a wake-up packet
+* :doc:`e1000<e1000>` for the MAC address an Intel PRO/1000 card holds in its
+  own memory, which need not be the one in use
+* :doc:`pfe<pfe>` for the state of the packet-forwarding engine behind the
+  Ethernet devices of an LS1012A
+* :doc:`fsl_mc<fsl_mc>` for the Management Complex which owns the Ethernet
+  devices of a DPAA2 SoC
 * :doc:`dm<dm>` for the driver-model tree the devices appear in

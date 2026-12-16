@@ -317,18 +317,16 @@ static int e1000_spi_eeprom_program(struct e1000_hw *hw,
 	return 0;
 }
 
-static int do_e1000_spi_show(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
-			     int argc, char *const argv[])
+static int do_e1000_spi_show(struct e1000_hw *hw, int argc,
+			     char *const argv[])
 {
 	unsigned int length = 0;
 	u16 i, offset = 0;
 	u8 *buffer;
 	int err;
 
-	if (argc > 2) {
-		cmd_usage(cmdtp);
-		return 1;
-	}
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 2)
+		return CMD_RET_USAGE;
 
 	/* Parse the offset and length */
 	if (argc >= 1)
@@ -386,17 +384,15 @@ static int do_e1000_spi_show(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
 	return 0;
 }
 
-static int do_e1000_spi_dump(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
-			     int argc, char *const argv[])
+static int do_e1000_spi_dump(struct e1000_hw *hw, int argc,
+			     char *const argv[])
 {
 	unsigned int length;
 	u16 offset;
 	void *dest;
 
-	if (argc != 3) {
-		cmd_usage(cmdtp);
-		return 1;
-	}
+	if (argc != 3)
+		return CMD_RET_USAGE;
 
 	/* Parse the arguments */
 	dest = (void *)hextoul(argv[0], NULL);
@@ -431,17 +427,15 @@ static int do_e1000_spi_dump(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
 	return 0;
 }
 
-static int do_e1000_spi_program(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
-				int argc, char *const argv[])
+static int do_e1000_spi_program(struct e1000_hw *hw, int argc,
+				char *const argv[])
 {
 	unsigned int length;
 	const void *source;
 	u16 offset;
 
-	if (argc != 3) {
-		cmd_usage(cmdtp);
-		return 1;
-	}
+	if (argc != 3)
+		return CMD_RET_USAGE;
 
 	/* Parse the arguments */
 	source = (const void *)hextoul(argv[0], NULL);
@@ -466,8 +460,8 @@ static int do_e1000_spi_program(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
 	return 0;
 }
 
-static int do_e1000_spi_checksum(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
-				 int argc, char *const argv[])
+static int do_e1000_spi_checksum(struct e1000_hw *hw, int argc,
+				 char *const argv[])
 {
 	uint16_t i, length, checksum = 0, checksum_reg;
 	uint16_t *buffer;
@@ -478,10 +472,8 @@ static int do_e1000_spi_checksum(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
 		upd = 0;
 	else if ((argc == 1) && !strcmp(argv[0], "update"))
 		upd = 1;
-	else {
-		cmd_usage(cmdtp);
-		return 1;
-	}
+	else
+		return CMD_RET_USAGE;
 
 	/* Allocate a temporary buffer */
 	length = sizeof(uint16_t) * (EEPROM_CHECKSUM_REG + 1);
@@ -547,13 +539,10 @@ free_exit:
 	return ret;
 }
 
-int do_e1000_spi(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
-		 int argc, char *const argv[])
+int do_e1000_spi(struct e1000_hw *hw, int argc, char *const argv[])
 {
-	if (argc < 1) {
-		cmd_usage(cmdtp);
-		return 1;
-	}
+	if (argc < 1)
+		return CMD_RET_USAGE;
 
 	/* Make sure it has an SPI chip */
 	if (hw->eeprom.type != e1000_eeprom_spi) {
@@ -564,19 +553,18 @@ int do_e1000_spi(struct cmd_tbl *cmdtp, struct e1000_hw *hw,
 
 	/* Check the eeprom sub-sub-command arguments */
 	if (!strcmp(argv[0], "show"))
-		return do_e1000_spi_show(cmdtp, hw, argc - 1, argv + 1);
+		return do_e1000_spi_show(hw, argc - 1, argv + 1);
 
 	if (!strcmp(argv[0], "dump"))
-		return do_e1000_spi_dump(cmdtp, hw, argc - 1, argv + 1);
+		return do_e1000_spi_dump(hw, argc - 1, argv + 1);
 
 	if (!strcmp(argv[0], "program"))
-		return do_e1000_spi_program(cmdtp, hw, argc - 1, argv + 1);
+		return do_e1000_spi_program(hw, argc - 1, argv + 1);
 
 	if (!strcmp(argv[0], "checksum"))
-		return do_e1000_spi_checksum(cmdtp, hw, argc - 1, argv + 1);
+		return do_e1000_spi_checksum(hw, argc - 1, argv + 1);
 
-	cmd_usage(cmdtp);
-	return 1;
+	return CMD_RET_USAGE;
 }
 
 #endif /* not CONFIG_CMD_E1000 */

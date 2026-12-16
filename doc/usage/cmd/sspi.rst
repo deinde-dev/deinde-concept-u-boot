@@ -116,3 +116,5 @@ See also
 * :doc:`i3c<i3c>` for talking to devices on an I3C bus
 * :doc:`i2c<i2c>` for talking to devices on an I2C bus
 * :doc:`w1<w1>` for reading an EEPROM on a 1-Wire bus
+* :doc:`e1000<e1000>` for reading an Intel network card's EEPROM over the SPI
+  bus the card provides

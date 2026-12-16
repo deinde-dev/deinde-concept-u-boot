@@ -31,6 +31,7 @@ tested on both gig copper and gig fiber boards
 #include <cpu_func.h>
 #include <dm.h>
 #include <errno.h>
+#include <getopt.h>
 #include <log.h>
 #include <malloc.h>
 #include <memalign.h>
@@ -5616,9 +5617,9 @@ static int e1000_write_hwaddr(struct udevice *dev)
 }
 
 #ifdef CONFIG_CMD_E1000
-static int do_e1000(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_e1000(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	unsigned char *mac = NULL;
 	struct eth_pdata *plat;
 	struct udevice *dev;
@@ -5629,10 +5630,8 @@ static int do_e1000(struct cmd_tbl *cmdtp, int flag, int argc,
 #endif
 	int cardnum;
 
-	if (argc < 3) {
-		cmd_usage(cmdtp);
-		return 1;
-	}
+	if (gs->argc < 3)
+		return CMD_RET_USAGE;
 
 	/* Make sure we can find the requested e1000 card */
 	cardnum = dectoul(argv[1], NULL);
@@ -5642,10 +5641,9 @@ static int do_e1000(struct cmd_tbl *cmdtp, int flag, int argc,
 		plat = dev_get_plat(dev);
 		mac = plat->enetaddr;
 	}
-	if (!mac) {
-		printf("e1000: ERROR: No such device: e1000#%s\n", argv[1]);
-		return 1;
-	}
+	if (!mac)
+		return cmd_fail(ret, "e1000: ERROR: No such device: e1000#%s\n",
+				argv[1]);
 
 	if (!strcmp(argv[2], "print-mac-address")) {
 		printf("%02x:%02x:%02x:%02x:%02x:%02x\n",
@@ -5657,14 +5655,13 @@ static int do_e1000(struct cmd_tbl *cmdtp, int flag, int argc,
 	hw = dev_get_priv(dev);
 	/* Handle the "SPI" subcommand */
 	if (!strcmp(argv[2], "spi"))
-		return do_e1000_spi(cmdtp, hw, argc - 3, argv + 3);
+		return do_e1000_spi(hw, gs->argc - 3, argv + 3);
 #endif
 
-	cmd_usage(cmdtp);
-	return 1;
+	return CMD_RET_USAGE;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	e1000, 7, 0, do_e1000,
 	"Intel e1000 controller management",
 	/*  */"<card#> print-mac-address\n"

@@ -664,7 +664,7 @@ int do_b53_reg_read(const char *name, int argc, char *const argv[])
 		       page, offset, value64);
 		break;
 	case 64:
-		ret = b53_mdio_read48(bus, page, offset, &value64);
+		ret = b53_mdio_read64(bus, page, offset, &value64);
 		printf("page=0x%02x, offset=0x%02x, value=0x%016llx\n",
 		       page, offset, value64);
 		break;
@@ -735,7 +735,7 @@ int do_b53_reg(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	++argv;
 
 	if (!strcmp(cmd, "write")) {
-		if (argc < 4)
+		if (argc < 6)
 			return cmd_usage(cmdtp);
 		mdioname = argv[1];
 		--argc;
@@ -751,8 +751,10 @@ int do_b53_reg(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	} else {
 		return cmd_usage(cmdtp);
 	}
+	if (ret)
+		return CMD_RET_FAILURE;
 
-	return ret;
+	return CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(b53_reg, 7, 1, do_b53_reg,
