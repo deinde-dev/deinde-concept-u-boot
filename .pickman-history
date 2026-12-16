@@ -112917,3 +112917,61 @@ The job log also shows `buildman --maintainer-check` printing a "dubious ownersh
 
 ---
 
+## 2026-12-15: us/next
+
+Branch: cherry-43a07c2968c8
+
+Commits:
+- 43a07c2968c8 arm64: renesas: Disable DM_SPI_FLASH on Renesas R-Car Gen3 Salvator-X(S) and ULCB
+- 492b03877061 board: traverse: Constify driver ops
+- 61e86fa32383 board: spacemit: k1: rename configs/k1.h to configs/spacemit-k1.h
+- 58401149d913 clk: spacemit: k1: Use generic CCF enable/disable callbacks
+- 87cac3169a07 clk: spacemit: k3: use dummy clock to solve parent lookup
+- d5402140b1ec mmc: spacemit: k3: Add compatible string
+- a9e9e4334030 clk: spacemit: k1: Add GPIO and AIB clock support in SPL
+- 18b03ad7a95b pinctrl: spacemit: Add SPL support for K1/K3 pinctrl driver
+- c5c9dc84c604 gpio: spacemit: Add SPL support for K1/K3 GPIO driver
+- 83ef149ad806 doc: spacemit: spacemit-pico-itx: use mainline opensbi
+- 75c100273c12 ram: spacemit: Add DDR driver for K3 SoC
+- 236f9891fd20 riscv: spacemit: k3: Add SPL initialization support
+- 4f85c50dc193 riscv: dts: spacemit: k3: Add SPL device and image descriptions
+- 3d2b0187c460 configs: spacemit: k3: Enable SPL support
+- 5743fa09059b doc: spacemit: k3: Add SPL build instructions
+- c8682051bcfe riscv: spacemit: k3: Allocate SPL FIT load buffer
+- 6c9eb8b44629 riscv: spacemit: k3: set boot device to SPI NOR
+- c50b4c51ea20 riscv: dts: spacemit: k3: spl: Enable various devices
+- 1eb21873deb6 configs: spacemit: k3: spl: Enable boot from SPI NOR
+- 7f8a718b4f8f riscv: spacemit: k3: spl: Pass detected DRAM size to the next stage
+- 0e5a5d35b67f configs: spacemit: k3: Use the FIT devicetree passed from SPL
+- 4d7629dfa398 riscv: spacemit: k3: spl: Detect the boot device
+- 8cfbd27ec5ea configs: spacemit: k3: spl: Enable YMODEM loading
+- 6b001d2df11c Merge tag 'spacemit-next-20261215' of https://git.u-boot-project.org/u-boot/custodians/u-boot-spacemit into next
+
+### Conversation log
+Resolving a simple include conflict in board/spacemit/k1/spl.c (header rename), then continuing the picks.
+
+Handling a Kconfig conflict in drivers/gpio/Kconfig — checking how this tree models SPL-only options before resolving.
+
+Picks 1–23 are done with clean builds. Next: the merge commit, then a check of the SpaceMIT files for phase macros.
+
+Merge commit has no conflict resolution of its own and all its content is already applied; resolving by keeping HEAD.
+
+Now a final whole-range split-check, a sanity scan for phase macros, and the final build.
+
+All 24 commits are on branch `cherry-43a07c2968c8` (based on `ci/master`), and the final sandbox build passes with no warnings or errors. The branch is ready to push; nothing was pushed or merged.
+
+**Fix-ups** (each amended commit has a one-line note at the end of its message):
+1. **`61e86fa32383` (rename `configs/k1.h` to `configs/spacemit-k1.h`)**: conflicted in `board/spacemit/k1/spl.c` because this tree orders the includes differently. I kept this tree's order and changed only the include name. Note: `[Resolved include-order conflict in board/spacemit/k1/spl.c]`
+2. **`c5c9dc84c604` (gpio: SPL support for K1/K3)**: a context conflict in `drivers/gpio/Kconfig`. I added the new `SPL_SPACEMIT_GPIO` option as-is. It shows 8 insertions instead of 7 because of an extra blank line. Note: `[Resolved context conflict in drivers/gpio/Kconfig]`
+3. **`6b001d2df11c` (the merge)**: everything it brings in was already applied by the 23 picks, and it makes no changes of its own. It conflicted again in `board/spacemit/k1/spl.c`, so I kept this tree's version and committed it as an empty commit. I removed the `# Conflicts:` lines git left in the message. Note: `[Kept HEAD for board/spacemit/k1/spl.c; all changes already applied by the picks above]`
+
+**`split-check`** found nothing to convert, both after each pick and across the whole range. A manual search of the added lines also found no `CONFIG_IS_ENABLED()`, `CONFIG_VAL()`, `$(PHASE_)`/`$(SPL_)`-style variables or `CONFIG_TEXT_BASE`. The new `SPL_PINCTRL_SPACEMIT_K1` and `SPL_SPACEMIT_GPIO` options went in unchanged; this tree already has other `SPL_` options, such as `SPL_POWER_TPS65910`.
+
+**Deltas:** apart from that one-line difference in the gpio commit, every pick changes the same files and line counts as the original.
+
+**Builds:**
+- **Sandbox:** built after every pick and once at the end, all passing.
+- **`spacemit_k3` and `spacemit_k1` (extra check):** both compile U-Boot and SPL. The image packaging step fails only because the firmware files (OpenSBI and the LPDDR5 blob) aren't available here, which is normal for a build without them.
+
+---
+
