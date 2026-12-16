@@ -722,7 +722,7 @@ static int do_ahab_commit(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD(auth_cntr, CONFIG_SYS_MAXARGS, 1, do_authenticate,
-	   "autenticate OS container via AHAB",
+	   "authenticate OS container via AHAB",
 	   "addr\n"
 	   "addr - OS container hex address\n"
 );
@@ -754,7 +754,7 @@ U_BOOT_CMD(ahab_return_lifecycle, CONFIG_SYS_MAXARGS, 1, do_ahab_return_lifecycl
 	   "addr - Return lifecycle message block signed by OEM SRK\n"
 );
 
-U_BOOT_CMD(ahab_derive, CONFIG_SYS_MAXARGS, 3, do_ahab_derive,
+U_BOOT_CMD(ahab_derive, CONFIG_SYS_MAXARGS, 1, do_ahab_derive,
 	   "Derive the hardware unique key",
 	   "addr [16|32]\n"
 	   "Store at addr the derivation of the HUK on 16 or 32 bytes.\n"
