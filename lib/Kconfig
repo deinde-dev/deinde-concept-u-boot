@@ -741,6 +741,8 @@ config SHA_HW_ACCEL
 config SHA_HW_ACCEL
 	phases spl
 	default y if PPL_SHA_HW_ACCEL
+	# hw_sha1() and friends under drivers/crypto
+	select PPL_SPL_CRYPTO if HASH
 
 if SPL
 
@@ -770,6 +772,8 @@ config SHA_PROG_HW_ACCEL
 	phases spl
 	depends on PPL_SHA_PROG_HW_ACCEL
 	default y
+	# hw_sha_init() and friends under drivers/crypto
+	select PPL_SPL_CRYPTO if HASH
 
 endif
 
