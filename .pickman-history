@@ -113020,3 +113020,39 @@ The branch is ready to push and hasn't been merged anywhere.
 
 ---
 
+### Review: 2026-12-16
+
+Branch: cherry-cd99245fb363
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: the rebase failed: GitLab gave no reason....
+
+### Conversation log
+The rebase onto ci/master was clean. Next I'll check that the series delta is unchanged and run the build.
+
+The fix was to rebase the branch onto the latest master myself. No code changes were needed. The new branch `cherry-cd99245fb363-v2` is checked out and has not been pushed.
+
+**The cause:** `ci/master` moved forward 8 commits after the branch was created, when the `cmd-cov-out-imxhab` series was merged as `472e6f7dab4c`. That series only touches `arch/arm/mach-imx/hab.c` and `doc/usage/cmd/*.rst`, so it doesn't overlap with the Dockerfile, the CI files or `.pickman-history`.
+
+**What I did:**
+- Created `cherry-cd99245fb363-v2` from `cherry-cd99245fb363` and rebased it onto `ci/master` (`472e6f7dab4c`). There were no conflicts, and the empty merge commit was kept.
+- The series' changes are identical before and after: the diff from master to the branch tip is byte-for-byte the same as it was on the old base.
+- `buildman -L --board sandbox -w -o /tmp/pickman` built 1 board with no errors or warnings.
+
+| New hash | Commit |
+|---|---|
+| `8b011409345d` | Dockerfile: Set SHELL to in turn set pipefail |
+| `ac38f5d7553d` | Dockerfile: Make downloading toolchains more robust |
+| `c80a22a57913` | Dockerfile: Be more polite in two git clones |
+| `f16282928831` | Dockerfile, CI: Update to the latest Ubuntu 'Noble' build |
+| `e33444d38316` | Merge patch series "Dockerfile: Minor robustness updates" (empty) |
+| `5ce8236c4f92` | pickman: Record cherry-pick of 5 commits from us/next |
+
+**A possible cause GitLab didn't report:** since the rebase applies cleanly with git, GitLab's failure may have come from the empty merge commit, which its server-side rebase may not handle. I haven't confirmed this. Once v2 is pushed, the branch sits directly on master, so GitLab shouldn't need to rebase again unless master moves. If it fails again, the next thing to try is dropping the empty commit.
+
+**Suggested reply for the MR:**
+
+> I've rebased the branch onto the latest master (472e6f7dab4c, 'cmd-cov-out-imxhab'). The rebase was clean with no conflicts, because the new master commits only touch the imx HAB code and docs, not the Dockerfile or CI files. The series' changes are the same as before, and the sandbox build passes. The branch now sits directly on master, so it should merge without GitLab needing to rebase. If GitLab's rebase fails again, the empty "Merge patch series" commit may be the cause, and I can drop it.
+
+---
+
