@@ -200,3 +200,5 @@ See also
   OTP controller
 * :doc:`hab_status<hab_status>` for the i.MX secure-boot state which the
   SEC_CONFIG and field-return fuses control
+* :doc:`ahab_status<ahab_status>` for the i.MX secure-boot state which the SRK
+  hash fuses programmed here decide
