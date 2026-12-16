@@ -159,6 +159,7 @@ config IMX_ELE_DEK_ENCAP
 config CMD_PRIBLOB
 	bool "Support the set_priblob_bitfield command"
 	depends on HAS_CAAM && IMX_HAB
+	depends on ARCH_MX6 || ARCH_IMX8M
 	help
 	  This option enables the priblob command which can be used
 	  to set the priblob setting to 0x3.
