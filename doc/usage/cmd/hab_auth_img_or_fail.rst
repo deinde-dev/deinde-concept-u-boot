@@ -90,6 +90,8 @@ See also
 
 * :doc:`hab_auth_img<hab_auth_img>` for authenticating an image without
   falling back on the boot ROM
+* :doc:`hab_failsafe<hab_failsafe>` for the boot ROM routine this command
+  enters where an image is refused
 * :doc:`hab_status<hab_status>` for the status and events this command reports
 * :doc:`fuse<fuse>` for the SEC_CONFIG fuse which decides whether this command
   does anything at all

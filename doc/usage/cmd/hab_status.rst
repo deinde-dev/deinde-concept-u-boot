@@ -112,6 +112,8 @@ See also
   its events here
 * :doc:`hab_auth_img_or_fail<hab_auth_img_or_fail>` for doing the same and
   handing a closed device back to the boot ROM if the image is refused
+* :doc:`hab_failsafe<hab_failsafe>` for entering the boot ROM's failsafe mode
+  deliberately
 * :doc:`fuse<fuse>` for reading the SEC_CONFIG fuse this command reports, and
   for blowing it to close the device
 
