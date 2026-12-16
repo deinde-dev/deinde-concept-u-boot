@@ -108,6 +108,8 @@ argument is given.
 See also
 --------
 
+* :doc:`hab_auth_img<hab_auth_img>` for authenticating an image, which records
+  its events here
 * :doc:`fuse<fuse>` for reading the SEC_CONFIG fuse this command reports, and
   for blowing it to close the device
 
