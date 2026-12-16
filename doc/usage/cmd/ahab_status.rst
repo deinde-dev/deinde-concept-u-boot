@@ -126,6 +126,8 @@ See also
 
 * :doc:`auth_cntr<auth_cntr>` for authenticating a container, which records
   its events here
+* :doc:`ahab_close<ahab_close>` for moving the lifecycle this command reports
+  on to OEM closed
 * :doc:`fuse<fuse>` for programming the SRK hash fuses whose state decides
   whether the engine trusts an image, and for reading them back
 * *hab_status* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M SoCs,

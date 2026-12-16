@@ -202,3 +202,5 @@ See also
   SEC_CONFIG and field-return fuses control
 * :doc:`ahab_status<ahab_status>` for the i.MX secure-boot state which the SRK
   hash fuses programmed here decide
+* :doc:`ahab_close<ahab_close>` for committing an i.MX8, i.MX8ULP or i.MX9 part
+  to the SRK hash programmed here

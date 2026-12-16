@@ -102,6 +102,8 @@ See also
 * :doc:`ahab_status<ahab_status>` for the events the engine recorded while
   refusing a container, and for the lifecycle which decides whether it checks
   one at all
+* :doc:`ahab_close<ahab_close>` for closing the part, after which the engine
+  refuses a container this command would otherwise accept unsigned
 * :doc:`booti<booti>` for starting the kernel image this command has
   authenticated and copied into place
 * *hab_auth_img* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M
