@@ -70,7 +70,8 @@ controller refuses, so a failure can leave part of the configuration
 applied.
 
 Only the registers above are written. The status registers are cleared with
-*snvs_clear_status*, the DGO registers configured with *snvs_dgo_cfg* and the
+*snvs_clear_status*, the DGO registers configured with
+:doc:`snvs_dgo_cfg<snvs_dgo_cfg>` and the
 pads put into tamper mode with *tamper_pin_cfg*; a working tamper setup needs
 all four, and the pads have to be configured before the detectors are
 enabled.
@@ -119,8 +120,8 @@ See also
 
 * :doc:`boottype<boottype>` for the other i.MX8 command which asks the system
   controller about the part
-* *snvs_dgo_cfg* for the analogue side of the tamper pins, which has to be
-  configured as well
+* :doc:`snvs_dgo_cfg<snvs_dgo_cfg>` for the analogue side of the tamper pins,
+  which has to be configured as well
 * *tamper_pin_cfg* for putting a pad into tamper mode
 * *snvs_clear_status* for clearing the status a tamper leaves behind
 * *snvs_sec_status* for reading back everything the four configuration
