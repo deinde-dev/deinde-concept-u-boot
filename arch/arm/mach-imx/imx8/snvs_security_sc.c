@@ -703,11 +703,11 @@ U_BOOT_CMD(snvs_dgo_cfg,
 );
 
 U_BOOT_LONGHELP(tamper_pin_cfg,
-	"snvs_dgo_cfg\n"
+	"tamper_pin_cfg\n"
 	"\tpad\n"
 	"\tvalue\n"
 	"\n"
-	"ALL values should be in hexadecimal format\n");
+	"The pad is in decimal, the value in hexadecimal format\n");
 
 static int do_tamper_pin_cfg(struct cmd_tbl *cmdtp, int flag, int argc,
 			     char *const argv[])
@@ -736,8 +736,6 @@ U_BOOT_CMD(tamper_pin_cfg,
 
 U_BOOT_LONGHELP(snvs_clear_status,
 	"snvs_clear_status\n"
-	"\tHPSR\n"
-	"\tHPSVSR\n"
 	"\tLPSR\n"
 	"\tLPTDSR\n"
 	"\n"
@@ -912,6 +910,6 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(snvs_sec_status,
 	   1, 1, do_snvs_sec_status,
-	   "tamper pin configuration",
+	   "display the SNVS security status",
 	   snvs_sec_status_help_text
 );
