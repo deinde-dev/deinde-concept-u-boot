@@ -292,7 +292,7 @@ static int check_write_secvio_config(u32 id, u32 *_p1, u32 *_p2,
 	u32 d4 = ptr_value(_p4);
 	u32 d5 = ptr_value(_p5);
 
-	err = sc_seco_secvio_config(-1, id, SC_WRITE_CONF, &d1, &d2, &d3, &d4, &d4, _cnt);
+	err = sc_seco_secvio_config(-1, id, SC_WRITE_CONF, &d1, &d2, &d3, &d4, &d5, _cnt);
 	if (err) {
 		printf("Failed to set secvio configuration\n");
 		debug("Failed to set conf id 0x%x with values ", id);
@@ -375,9 +375,9 @@ static int apply_snvs_config(struct snvs_security_sc_conf *cnf)
 	err = check_write_secvio_config(SC_CONF_OFFSET_OF(lp.act_tamper1_cfg),
 					&cnf->lp.act_tamper1_cfg,
 					&cnf->lp.act_tamper2_cfg,
-					&cnf->lp.act_tamper2_cfg,
-					&cnf->lp.act_tamper2_cfg,
-					&cnf->lp.act_tamper2_cfg, 5);
+					&cnf->lp.act_tamper3_cfg,
+					&cnf->lp.act_tamper4_cfg,
+					&cnf->lp.act_tamper5_cfg, 5);
 	if (err)
 		goto exit;
 
