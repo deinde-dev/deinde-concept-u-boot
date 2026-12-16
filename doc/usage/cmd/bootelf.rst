@@ -146,3 +146,5 @@ See also
 * :doc:`go<go>` for calling code at an address which is already known
 * :doc:`icache<icache>` for invalidating the instruction cache by hand, which
   this command does over the image it loads
+* :doc:`bootaux<bootaux>` for starting an ELF image on the auxiliary core of
+  an i.MX part, which has a cut-down loader of its own
