@@ -118,6 +118,8 @@ See also
 * :doc:`blob<blob>` for the generic CAAM blob commands, which encapsulate and
   decapsulate arbitrary data rather than a boot DEK
 * :doc:`fuse<fuse>` for the fuses holding the key this blob is tied to
+* :doc:`mfgprot<mfgprot>` for the other CAAM command used in the factory,
+  which proves a board's identity rather than wrapping a key
 
 The notes under doc/imx/habv4 describe how the blob fits into an encrypted
 boot image, and carry the signing scripts which append it.

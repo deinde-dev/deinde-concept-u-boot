@@ -208,3 +208,5 @@ See also
   fuses which only a signed message block can program
 * :doc:`dek_blob<dek_blob>` for wrapping a key under the i.MX fuses this
   command programs, which is what ties an encrypted boot image to one part
+* :doc:`mfgprot<mfgprot>` for the manufacturing-protection key an i.MX part
+  derives from those same fuses
