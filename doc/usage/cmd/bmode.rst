@@ -132,3 +132,5 @@ See also
   the board without changing the boot source
 * :doc:`bootcount<bootcount>` for the counter which decides between the
   primary and secondary images on some boards
+* :doc:`qb<qb>` for the i.MX DDR Quick Boot data, which is held on the device
+  the ROM boots from
