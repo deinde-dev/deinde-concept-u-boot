@@ -113165,3 +113165,50 @@ The branch has not been merged or pushed.
 
 ---
 
+## 2026-12-16: us/next
+
+Branch: cherry-21598ae6ce91
+
+Commits:
+- 21598ae6ce91 mtd: spi-nor: Add variant of mt25qu256a chip
+- cdb3447362f6 spi: dw: Add supports_op function to reject unsupported transfer modes
+- b65787cd8a8a Merge patch series "SPI/NOR Flash Fixes"
+
+### Conversation log
+Resolving a simple Kconfig conflict in the second pick (keep both lines).
+
+Options without a 'phases' line are presumably available in every phase, so the select is fine. Continuing the pick.
+
+Now adding a note to the commit message about the fix-up.
+
+The build reports a warning; checking what it is.
+
+SPI_MEM is a single shared option across phases, so selecting it from a per-phase option triggers a warning. Checking the docs for the intended pattern.
+
+Build is clean now. Next, the merge commit.
+
+The merge content is already applied by the two picks; resolving by keeping the current tree so it is an empty commit.
+
+All three commits are now on branch cherry-21598ae6ce91, based on ci/master, and the final sandbox build passes with no warnings or errors.
+
+```
+4f0e73403fa1 Merge patch series "SPI/NOR Flash Fixes"
+82c28b4b162c spi: dw: Add supports_op function to reject unsupported transfer modes
+96a26885487a mtd: spi-nor: Add variant of mt25qu256a chip
+```
+
+**The commits:**
+- **mtd: spi-nor (21598ae6ce91):** applied cleanly. Its size matches the original (1 file, +2 lines). split-check changed nothing.
+- **spi: dw (cdb3447362f6):** this one needed a fix-up.
+  - **Conflict:** this tree's DESIGNWARE_SPI has a `phases ppl spl` line where upstream adds `select SPI_MEM`. I kept both lines.
+  - **Warning:** kconfig then warned that the select sets SPI_MEM for every phase, because SPI_MEM is a single option shared by all phases. Setting it everywhere is what we want: the new dw_spi_supports_op() calls spi_mem_default_supports_op() in every phase the driver is built for, and upstream also has only one SPI_MEM option. So I changed it to `select PPL_SPI_MEM`, which the warning suggests for a deliberate select, and the build is clean again.
+  - **Note added to the commit message:** `[Keep the phases line; select PPL_SPI_MEM as SPI_MEM is not phased]`
+  - **Delta:** still matches the original (2 files, +15 lines). split-check changed nothing.
+- **Merge (b65787cd8a8a):** the two picks already contain everything it changes, so it is an empty commit. It had a Kconfig conflict, which I resolved by keeping the current tree. I recreated it with the original author and message plus the cherry-picked-from line.
+
+None of the commits differs much from its original.
+
+The branch is ready to push and is not merged anywhere.
+
+---
+
