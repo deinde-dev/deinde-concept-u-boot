@@ -14,3 +14,14 @@
 	compatible = "bluewater,snapper9260", "atmel,at91sam9260",
 		"atmel,at91sam9";
 };
+
+&macb0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	phy-handle = <&ethphy>;
+
+	/* the PHY's address is strapped to 31 */
+	ethphy: ethernet-phy@1f {
+		reg = <31>;
+	};
+};
