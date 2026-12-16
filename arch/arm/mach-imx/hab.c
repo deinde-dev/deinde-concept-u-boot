@@ -603,7 +603,7 @@ static int do_hab_status(struct cmd_tbl *cmdtp, int flag, int argc,
 		return 1;
 	}
 
-	if (strcmp("m4", argv[1]) == 0)
+	if (argc == 2 && strcmp("m4", argv[1]) == 0)
 		get_hab_status_m4();
 	else
 		get_hab_status();
