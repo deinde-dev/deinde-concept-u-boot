@@ -113056,3 +113056,28 @@ The fix was to rebase the branch onto the latest master myself. No code changes 
 
 ---
 
+### Review: 2026-12-16
+
+Branch: cherry-cd99245fb363
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 16 Dec 15:19 U...
+
+### Conversation log
+The comment needs no code change. Simon approved the MR, then pickman pushed to the branch at 16 Dec 15:19 UTC, and GitLab reset the approval when it saw the push. It only needs re-approving.
+
+**What I did:**
+- `ci/master` is still at `472e6f7dab4c`, and the pushed branch (`ci/cherry-cd99245fb363`, tip `3c9a7e9b5118`) sits directly on top of it, so it didn't need rebasing.
+- `cherry-cd99245fb363-v2` already exists, so I created **`cherry-cd99245fb363-v3`** from the pushed tip and left it checked out. It has not been pushed. It holds the same commits as the MR: the Dockerfile series, then two pickman history commits.
+- I left out one leftover commit that was only on the local `cherry-cd99245fb363` branch: `e3e271f4cf05` "pickman: Record cherry-pick of 5 commits from us/next", dated 15 Dec 23:13. It was never pushed, and it appends a second copy of the same `.pickman-history` entry that `5ce8236c4f92` already records. If you want that branch tidy, delete that commit from it.
+- `buildman -L --board sandbox -w -o /tmp/pickman` built sandbox with no errors or warnings.
+- The changes from master to the branch tip are only `tools/docker/Dockerfile` (+15/−6 in total) and `.pickman-history`.
+
+**Suggested reply for the MR:**
+
+> No code changes needed. The approval was reset only because pickman pushed its review-handling record (a `.pickman-history` update) after the approval. The branch is still directly on top of master (472e6f7dab4c), the Dockerfile changes are the same as before, and the sandbox build passes. Please re-approve to merge.
+
+Simon needs to re-approve the MR for `merge_approved.py` to merge it. If pickman pushes `-v3` first, that push will reset the approval again, so he should re-approve after the push.
+
+---
+
