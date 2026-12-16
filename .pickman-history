@@ -113126,3 +113126,42 @@ The branch is ready to push and hasn't been merged anywhere.
 
 ---
 
+## 2026-12-16: us/next
+
+Branch: cherry-48e88ab29a50
+
+Commits:
+- 48e88ab29a50 CI: Dockerfile: add opensc for pkcs11-tool binary
+- 6f54162bc70d CI: Dockerfile: add zstd
+- 8ac136ae9c5a CI: Dockerfile: add cryptsetup-bin for veritysetup binary
+- e2911a7c94e4 Gitlab CI: add test_kconfig_spl to the test allow-list for sandbox_spl
+- cd403f29cf3a Merge patch series "CI: skip fewer tests"
+
+### Conversation log
+ci/master already has zstd in the Dockerfile, so I'm keeping the existing version and recording this pick as an empty commit.
+
+This tree already installs the full 'cryptsetup' package, which depends on cryptsetup-bin, so veritysetup is already there. I'm keeping the existing line and making this an empty commit too.
+
+The merge commit re-applies the whole series, so it conflicts the same way. Resolving it to match what's already on the branch.
+
+All 5 commits are on branch cherry-48e88ab29a50, on top of ci/master, and the sandbox build passes with no warnings or errors, both after each pick and at the end. Only two of the five commits change anything; the other three are empty commits kept so the history is preserved.
+
+| Original | Result |
+|---|---|
+| 48e88ab29a50 add opensc | Applied cleanly (adds one line to the Dockerfile) |
+| 6f54162bc70d add zstd | **Empty**: ci/master already has zstd in the Dockerfile |
+| 8ac136ae9c5a add cryptsetup-bin | **Empty**: this tree already installs the full 'cryptsetup' package, which depends on cryptsetup-bin, so veritysetup is already in the image |
+| e2911a7c94e4 test_kconfig_spl allow-list | Applied cleanly, same size as the original (one line changed in .gitlab-ci.yml) |
+| cd403f29cf3a Merge "CI: skip fewer tests" | **Empty**: it re-applies the whole series, so it hit the same Dockerfile conflicts. I kept this tree's version, which leaves nothing new to add |
+
+**Fix-ups:**
+- The three empty commits each have a one-line note at the end of the message saying why. For the zstd and cryptsetup-bin picks I created the commits by hand, keeping the original author, date and "cherry picked from" line.
+- I removed the "# Conflicts:" lines that git added to the merge commit's message.
+- `pickman split-check` found nothing to convert in any commit.
+
+**Deltas:** No commit is worrying. The two commits that applied match their originals exactly, and the three empty ones are empty because the change is already in this tree. In total the branch changes 2 files against ci/master (2 insertions, 1 deletion).
+
+The branch has not been merged or pushed.
+
+---
+
