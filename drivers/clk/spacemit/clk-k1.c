@@ -10,6 +10,7 @@
 
 #include <dm.h>
 #include <dm/device_compat.h>
+#include <dm/uclass-internal.h>
 #include <dm/lists.h>
 #include <regmap.h>
 #include <linux/clk-provider.h>
@@ -1538,16 +1539,32 @@ static int k1_clk_register(struct udevice *dev, struct regmap *regmap,
 	return 0;
 }
 
+/*
+ * Each controller needs the fixed-rate clocks as parents. The devicetree
+ * normally provides them and parents are looked up by name, so only register
+ * them if no device has the name yet. Otherwise each probe adds unused
+ * duplicates, using up SPL's pre-relocation heap.
+ */
+static void k1_register_fixed_clks(void)
+{
+	struct udevice *dev;
+
+	if (!uclass_find_device_by_name(UCLASS_CLK, "clock-24m", &dev))
+		return;
+
+	clk_register_fixed_rate(NULL, "clock-1m", 1000000);
+	clk_register_fixed_rate(NULL, "clock-24m", 24000000);
+	clk_register_fixed_rate(NULL, "clock-3m", 3000000);
+	clk_register_fixed_rate(NULL, "clock-32k", 32000);
+}
+
 static int k1_clk_probe(struct udevice *dev)
 {
 	struct regmap *base_regmap, *lock_regmap = NULL;
 	const struct spacemit_ccu_data *data;
 	int ret;
 
-	clk_register_fixed_rate(NULL, "clock-1m", 1000000);
-	clk_register_fixed_rate(NULL, "clock-24m", 24000000);
-	clk_register_fixed_rate(NULL, "clock-3m", 3000000);
-	clk_register_fixed_rate(NULL, "clock-32k", 32000);
+	k1_register_fixed_clks();
 
 	ret = regmap_init_mem(dev_ofnode(dev), &base_regmap);
 	if (ret)
@@ -1634,10 +1651,7 @@ static int k1_apbc_clk_probe(struct udevice *dev)
 	if (ret)
 		return ret;
 
-	clk_register_fixed_rate(NULL, "clock-1m", 1000000);
-	clk_register_fixed_rate(NULL, "clock-24m", 24000000);
-	clk_register_fixed_rate(NULL, "clock-3m", 3000000);
-	clk_register_fixed_rate(NULL, "clock-32k", 32000);
+	k1_register_fixed_clks();
 
 	/* probe PLL controller */
 	ret = clk_get_by_index(dev, 5, &clk);
