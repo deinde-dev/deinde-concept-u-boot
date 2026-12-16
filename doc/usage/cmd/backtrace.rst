@@ -74,3 +74,5 @@ See also
 * :doc:`malloc<malloc>` for the heap checker, which notes a condensed
   backtrace of the caller for each allocation
 * :doc:`exception<exception>` for causing a fault deliberately
+* :doc:`kgdb<kgdb>` for the same stack read by a debugger, which can also
+  walk it

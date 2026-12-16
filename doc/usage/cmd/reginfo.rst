@@ -100,3 +100,5 @@ See also
 * :doc:`md<md>` for reading a register whose address is known
 * *siuinfo*, *memcinfo*, *carinfo* and *iopinfo* for the MPC8xx registers one
   group at a time
+* :doc:`kgdb<kgdb>` for the CPU's own registers, which a debugger reads
+  rather than this command

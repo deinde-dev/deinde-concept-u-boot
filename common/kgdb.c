@@ -91,6 +91,8 @@
 
 #include <kgdb.h>
 #include <command.h>
+#include <string.h>
+#include <vsprintf.h>
 
 #undef KGDB_DEBUG
 

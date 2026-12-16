@@ -143,3 +143,5 @@ See also
   choosing, without causing a fault
 * :doc:`irqinfo<irqinfo>` for the interrupt handlers which are installed
 * :doc:`interrupts<interrupts>` for enabling and disabling interrupts
+* :doc:`kgdb<kgdb>` for handing the board to a debugger, which then sees any
+  exception this command raises
