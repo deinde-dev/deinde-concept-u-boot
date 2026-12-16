@@ -7,7 +7,9 @@
  */
 
 #include <command.h>
+#include <errno.h>
 #include <fdtdec.h>
+#include <getopt.h>
 #include <linux/libfdt.h>
 #include <malloc.h>
 #include <os.h>
@@ -109,10 +111,8 @@ static int run_test(const char *aliases, const char *nodes, const char *expect)
 	int i;
 
 	blob = malloc(FDT_SIZE);
-	if (!blob) {
-		printf("%s: out of memory\n", __func__);
-		return 1;
-	}
+	if (!blob)
+		return cmd_fail(-ENOMEM, "%s: out of memory\n", __func__);
 
 	printf("aliases=%s, nodes=%s, expect=%s: ", aliases, nodes, expect);
 	CHECKVAL(make_fdt(blob, FDT_SIZE, aliases, nodes), 0);
@@ -275,10 +275,8 @@ static int check_carveout(void)
 	void *fdt;
 
 	fdt = malloc(FDT_SIZE);
-	if (!fdt) {
-		printf("%s: out of memory\n", __func__);
-		return 1;
-	}
+	if (!fdt)
+		return cmd_fail(-ENOMEM, "%s: out of memory\n", __func__);
 
 #ifndef CONFIG_PHYS_64BIT
 	CHECKVAL(make_fdt_carveout(fdt, FDT_SIZE, 1, 1), 0);
@@ -298,8 +296,7 @@ static int check_carveout(void)
 	return 0;
 }
 
-static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int run_tests(void)
 {
 	/* basic tests */
 	CHECKOK(run_test("", "", ""));
@@ -341,11 +338,20 @@ static int do_test_fdtdec(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	CHECKOK(check_carveout());
 
-	printf("Test passed\n");
 	return 0;
 }
 
-U_BOOT_CMD(
+static int do_test_fdtdec(struct getopt_state *gs)
+{
+	if (run_tests())
+		return CMD_RET_FAILURE;
+
+	printf("Test passed\n");
+
+	return 0;
+}
+
+U_BOOT_CMD_NOOPTS(
 	test_fdtdec, 3, 1, do_test_fdtdec,
 	"test_fdtdec",
 	"Run tests for fdtdec library");

@@ -410,3 +410,5 @@ See also
   *fdt chosen* adds to the working FDT
 * :doc:`spl<spl>` for exporting a device tree with the boot-time fix-ups in
   it, which it leaves as the working FDT
+* :doc:`test_fdtdec<test_fdtdec>` for self-checks on the library which reads
+  values out of a device tree
