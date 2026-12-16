@@ -83,5 +83,7 @@ See also
   dump records
 * :doc:`ahab_commit<ahab_commit>` for committing to the fuses what an
   authenticated container asked for
+* :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for programming a fuse from a
+  signed message block, whose failures this dump records
 
 doc/imx/ahab/ holds the guides for signing a container and closing a device.

@@ -95,6 +95,8 @@ See also
   move to the OEM closed lifecycle
 * :doc:`ahab_dump<ahab_dump>` for the enclave's own log, where a commit the
   engine refuses leaves a trace, on i.MX8ULP and i.MX9
+* :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for writing a fuse from a
+  signed message block rather than from a container's revocation information
 * :doc:`fuse<fuse>` for reading the fuses back, which this command does not do
 
 doc/imx/ahab/ holds the guides for signing a container and closing a device.

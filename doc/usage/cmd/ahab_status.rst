@@ -132,6 +132,8 @@ See also
   revocations an authenticated container asked for
 * :doc:`ahab_dump<ahab_dump>` for the raw log behind the events this command
   names, on i.MX8ULP and i.MX9
+* :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for programming the fuses only
+  the enclave can write, on i.MX8ULP and i.MX9
 * :doc:`fuse<fuse>` for programming the SRK hash fuses whose state decides
   whether the engine trusts an image, and for reading them back
 * *hab_status* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M SoCs,

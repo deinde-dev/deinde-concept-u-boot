@@ -204,3 +204,5 @@ See also
   hash fuses programmed here decide
 * :doc:`ahab_close<ahab_close>` for committing an i.MX8, i.MX8ULP or i.MX9 part
   to the SRK hash programmed here
+* :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for the i.MX8ULP and i.MX9
+  fuses which only a signed message block can program
