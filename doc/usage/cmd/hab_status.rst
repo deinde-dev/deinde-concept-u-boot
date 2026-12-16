@@ -114,6 +114,8 @@ See also
   handing a closed device back to the boot ROM if the image is refused
 * :doc:`hab_failsafe<hab_failsafe>` for entering the boot ROM's failsafe mode
   deliberately
+* :doc:`hab_version<hab_version>` for the version of the engine whose state
+  this command reports
 * :doc:`fuse<fuse>` for reading the SEC_CONFIG fuse this command reports, and
   for blowing it to close the device
 
