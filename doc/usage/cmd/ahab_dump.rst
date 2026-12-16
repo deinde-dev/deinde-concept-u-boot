@@ -87,5 +87,7 @@ See also
   signed message block, whose failures this dump records
 * :doc:`ahab_return_lifecycle<ahab_return_lifecycle>` for moving a part to OEM
   field return, whose failures it records too
+* :doc:`ahab_derive<ahab_derive>` for deriving a key from the hardware unique
+  key of the same enclave
 
 doc/imx/ahab/ holds the guides for signing a container and closing a device.

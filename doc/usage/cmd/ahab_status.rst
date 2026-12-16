@@ -136,6 +136,8 @@ See also
   the enclave can write, on i.MX8ULP and i.MX9
 * :doc:`ahab_return_lifecycle<ahab_return_lifecycle>` for moving the lifecycle
   this command reports on to OEM field return, on i.MX8ULP and i.MX9
+* :doc:`ahab_derive<ahab_derive>` for deriving a key from the hardware unique
+  key of the same enclave, on i.MX8ULP and i.MX9
 * :doc:`fuse<fuse>` for programming the SRK hash fuses whose state decides
   whether the engine trusts an image, and for reading them back
 * *hab_status* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M SoCs,
