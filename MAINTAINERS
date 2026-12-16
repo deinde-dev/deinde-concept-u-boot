@@ -840,7 +840,9 @@ F:	drivers/spi/spi-aspeed-smc.c
 
 BINMAN
 M:	Alper Nebi Yasak <alpernebiyasak@gmail.com>
+M:	David Lechner <dlechner@baylibre.com>
 S:	Maintained
+T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-binman.git
 W:	https://github.com/deinde-dev/binman
 F:	tools/binman/
 
