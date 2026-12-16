@@ -722,7 +722,7 @@ static int do_ahab_commit(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD(auth_cntr, CONFIG_SYS_MAXARGS, 1, do_authenticate,
-	   "autenticate OS container via AHAB",
+	   "authenticate OS container via AHAB",
 	   "addr\n"
 	   "addr - OS container hex address\n"
 );
