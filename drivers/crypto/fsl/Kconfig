@@ -87,6 +87,10 @@ config FSL_CAAM_RNG
 	phases ppl
 	default y
 
+config FSL_CAAM_RNG
+	phases spl
+	select PPL_SPL_CRYPTO
+
 endif
 
 config FSL_DCP_RNG
