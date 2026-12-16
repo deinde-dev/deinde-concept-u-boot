@@ -2,9 +2,12 @@
 # This Dockerfile is used to build an image containing basic stuff to be used
 # to build U-Boot and run our test suites.
 
-FROM ubuntu:noble-20251013
+FROM ubuntu:noble-20261110.1
 LABEL org.opencontainers.image.authors="Tom Rini <trini@konsulko.com>"
 LABEL org.opencontainers.image.description=" This image is for building U-Boot inside a container"
+
+# Ensure we have pipefail set in all steps
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Used by Docker to set the target platform: valid values are linux/arm64
 # and linux/amd64
@@ -44,7 +47,7 @@ RUN if [ "$TARGETPLATFORM" = "linux/amd64" ]; then HOSTARCH=x86_64; else HOSTARC
 	\
 	) | while read url; do \
 		# Read the URL and unpack it into /opt
-		wget -4 --tries=5 --timeout=60 -O - $url | tar -C /opt -xJ || exit 1; \
+		wget -4 --tries=5 --timeout=60 --retry-connrefused -O - $url | tar -C /opt -xJ || exit 1; \
 	done
 
 # Manually install other toolchains
@@ -171,9 +174,9 @@ RUN for pkg in ovmf-ia32 qemu-efi-riscv64; do \
 
 # Build GRUB UEFI targets for ARM & RISC-V, 32-bit and 64-bit, and LoongArch
 # 64-bit
-RUN git clone https://https.git.savannah.gnu.org/git/grub.git /tmp/grub && \
+RUN git clone --depth 1 -b grub-2.14 \
+	https://gitlab.freedesktop.org/gnu-grub/grub.git /tmp/grub && \
 	cd /tmp/grub && \
-	git checkout grub-2.14 && \
 	git config --global user.name "GitLab CI Runner" && \
 	git config --global user.email trini@konsulko.com && \
 	GNULIB_URL=https://https.git.savannah.gnu.org/git/gnulib.git ./bootstrap && \
@@ -257,9 +260,9 @@ RUN git clone https://https.git.savannah.gnu.org/git/grub.git /tmp/grub && \
 	grub-core normal echo lsefimmap lsefi lsefisystab efinet tftp minicmd && \
 	rm -rf /tmp/grub
 
-RUN git clone https://gitlab.com/qemu-project/qemu.git /tmp/qemu && \
+RUN git clone --depth 1 -b v10.1.2 \
+	https://gitlab.com/qemu-project/qemu.git /tmp/qemu && \
 	cd /tmp/qemu && \
-	git checkout v10.1.2 && \
 	# config user.name and user.email to make 'git am' happy
 	git config user.name u-boot && \
 	git config user.email u-boot@denx.de && \
