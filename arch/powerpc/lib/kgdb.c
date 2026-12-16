@@ -1,5 +1,6 @@
 #include <command.h>
 #include <kgdb.h>
+#include <asm/ppc.h>
 #include <asm/ptrace.h>
 #include <asm/signal.h>
 #include <asm/processor.h>
