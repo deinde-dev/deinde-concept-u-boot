@@ -104,6 +104,8 @@ See also
   one at all
 * :doc:`ahab_close<ahab_close>` for closing the part, after which the engine
   refuses a container this command would otherwise accept unsigned
+* :doc:`ahab_commit<ahab_commit>` for making permanent the key revocation a
+  container authenticated here carries
 * :doc:`booti<booti>` for starting the kernel image this command has
   authenticated and copied into place
 * *hab_auth_img* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M
