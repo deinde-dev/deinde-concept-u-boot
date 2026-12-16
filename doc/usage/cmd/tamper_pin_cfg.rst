@@ -97,4 +97,5 @@ See also
 * :doc:`pinmux<pinmux>` for the generic way of showing a pad's function,
   which says nothing about these pads: the i.MX8 pinctrl driver implements
   set_state() alone, so it has no per-pin operations for that command to use
-* *snvs_sec_status* for reading back the pads this command has configured
+* :doc:`snvs_sec_status<snvs_sec_status>` for reading back the pads this
+  command has configured

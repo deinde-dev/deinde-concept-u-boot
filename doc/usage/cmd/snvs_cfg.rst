@@ -123,5 +123,5 @@ See also
   which has to be configured as well
 * :doc:`tamper_pin_cfg<tamper_pin_cfg>` for putting a pad into tamper mode
 * *snvs_clear_status* for clearing the status a tamper leaves behind
-* *snvs_sec_status* for reading back everything the four configuration
-  commands have set
+* :doc:`snvs_sec_status<snvs_sec_status>` for reading back everything the
+  four configuration commands have set
