@@ -35,6 +35,9 @@ static int do_mfgprot(struct cmd_tbl *cmdtp, int flag, int argc, char *const arg
 	int m_size, i, ret;
 	u32 m_addr;
 
+	if (argc < 2)
+		return CMD_RET_USAGE;
+
 	pubk = "pubk";
 	sign = "sign";
 	sel = argv[1];
