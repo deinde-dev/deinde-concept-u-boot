@@ -93,6 +93,8 @@ See also
   this command makes permanent
 * :doc:`ahab_close<ahab_close>` for the other fuse change the engine makes, the
   move to the OEM closed lifecycle
+* :doc:`ahab_dump<ahab_dump>` for the enclave's own log, where a commit the
+  engine refuses leaves a trace, on i.MX8ULP and i.MX9
 * :doc:`fuse<fuse>` for reading the fuses back, which this command does not do
 
 doc/imx/ahab/ holds the guides for signing a container and closing a device.
