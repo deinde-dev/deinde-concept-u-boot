@@ -135,4 +135,5 @@ See also
 * :doc:`tamper_pin_cfg<tamper_pin_cfg>` for setting the pins
 * :doc:`fuse<fuse>` for reading and writing the fuses by bank and word, which
   is how the eight shown here are changed
-* *snvs_clear_status* for clearing the status registers this command reads
+* :doc:`snvs_clear_status<snvs_clear_status>` for clearing the status
+  registers this command reads
