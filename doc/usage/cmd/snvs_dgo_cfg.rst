@@ -60,7 +60,7 @@ so a failure can leave part of the configuration applied.
 This command covers the pins' analogue behaviour alone. The detectors which
 act on them are configured with :doc:`snvs_cfg<snvs_cfg>`, and the pads
 themselves have to be switched to their tamper function with
-*tamper_pin_cfg* before any of this has an effect.
+:doc:`tamper_pin_cfg<tamper_pin_cfg>` before any of this has an effect.
 
 Example
 -------
@@ -108,6 +108,6 @@ See also
 --------
 
 * :doc:`snvs_cfg<snvs_cfg>` for the detectors which act on these pins
-* *tamper_pin_cfg* for putting a pad into tamper mode
+* :doc:`tamper_pin_cfg<tamper_pin_cfg>` for putting a pad into tamper mode
 * *snvs_clear_status* for clearing the status a tamper leaves behind
 * *snvs_sec_status* for reading the DGO registers back
