@@ -68,8 +68,8 @@ static int do_smn(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_LONGHELP(smn,
-	"md <addr> [<count>] [<bus>] - read <count> words from SMN address\n"
-	"smn mw <addr> <value> [<bus>]  - write a word to SMN address\n"
+	"md <addr> [<count> [<bus>]] - read <count> words from SMN address\n"
+	"smn mw <addr> <value> [<bus>]   - write a word to SMN address\n"
 	"<bus> is the root bus whose index/data pair to use (default 0)");
 
 U_BOOT_CMD(smn, 5, 1, do_smn, "AMD System Management Network access",
