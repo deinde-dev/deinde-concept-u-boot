@@ -71,9 +71,14 @@ static int bct_patch(u8 *bct, u8 *ebt, u32 ebt_size)
 static int do_ebtupdate(struct cmd_tbl *cmdtp, int flag, int argc,
 			char *const argv[])
 {
-	u32 bct_addr = hextoul(argv[1], NULL);
-	u32 ebt_addr = hextoul(argv[2], NULL);
-	u32 ebt_size = hextoul(argv[3], NULL);
+	u32 bct_addr, ebt_addr, ebt_size;
+
+	if (argc < 4)
+		return CMD_RET_USAGE;
+
+	bct_addr = hextoul(argv[1], NULL);
+	ebt_addr = hextoul(argv[2], NULL);
+	ebt_size = hextoul(argv[3], NULL);
 
 	return bct_patch((u8 *)bct_addr, (u8 *)ebt_addr, ebt_size);
 }
