@@ -9,6 +9,10 @@ At arch level: add linker flag -pie
 	These fixups are described in the ARM ELF documentation as type 23
 	(program-base-relative) and 2 (symbol-relative)
 
+	The relocation code only handles R_ARM_RELATIVE (R_AARCH64_RELATIVE
+	on 64-bit ARM) fixups, so the build checks that no others are
+	generated.
+
 At cpu level: modify linker file and add a relocation and fixup loop
 
 	the linker file must be modified to include the .rel.dyn and .dynsym
