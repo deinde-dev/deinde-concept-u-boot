@@ -51,7 +51,7 @@ static int do_mon_install(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(mon_install, 3, 0, do_mon_install,
 	   "Install boot kernel at 'addr'",
-	   ""
+	   "<addr> [<bm_addr>]"
 );
 
 static void core_spin(void)
