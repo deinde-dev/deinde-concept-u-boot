@@ -105,7 +105,7 @@ See also
 * :doc:`reginfo<reginfo>` for these registers along with the System Interface
   Unit and the system integration timers, in one listing
 * :doc:`siuinfo<siuinfo>` for the System Interface Unit registers on their own
-* *carinfo* for the clocks and reset registers
+* :doc:`carinfo<carinfo>` for the clocks and reset registers
 * *iopinfo* for the I/O port registers
 * *brginfo* for the baud rate generators
 * :doc:`md<md>` for reading one of these registers by address
