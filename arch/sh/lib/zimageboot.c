@@ -53,7 +53,8 @@ int do_sh_zimageboot(struct cmd_tbl *cmdtp, int flag, int argc,
 	memset(param, 0, 0x1000);
 
 	/* Set commandline */
-	strcpy(cmdline, bootargs);
+	if (bootargs)
+		strcpy(cmdline, bootargs);
 
 	/* Boot */
 	zboot_entry(0, NULL);
