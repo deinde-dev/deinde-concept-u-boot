@@ -89,20 +89,30 @@ static void cpld_dump_regs(void)
 
 int cpld_cmd(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
+	const char *bank;
 	int rc = 0;
 
 	if (argc <= 1)
 		return cmd_usage(cmdtp);
 
+	/* 'cpld_cmd reset' on its own selects the default bank */
+	bank = argc > 2 ? argv[2] : "";
+
 	if (strcmp(argv[1], "reset") == 0) {
-		if (strcmp(argv[2], "altbank") == 0)
+		if (strcmp(bank, "altbank") == 0)
 			cpld_set_altbank();
 		else
 			cpld_set_defbank();
 	} else if (strcmp(argv[1], "lane_mux") == 0) {
-		u32 lane = hextoul(argv[2], NULL);
-		u8 val = (u8)hextoul(argv[3], NULL);
-		u8 reg = CPLD_READ(serdes_mux);
+		u32 lane;
+		u8 val, reg;
+
+		if (argc < 4)
+			return cmd_usage(cmdtp);
+
+		lane = hextoul(argv[2], NULL);
+		val = (u8)hextoul(argv[3], NULL);
+		reg = CPLD_READ(serdes_mux);
 
 		switch (lane) {
 		case 0x6:
