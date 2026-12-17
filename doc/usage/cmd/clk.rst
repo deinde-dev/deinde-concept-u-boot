@@ -122,3 +122,5 @@ See also
   which is often what provides these clocks
 * :doc:`regulator<regulator>` for the supplies such a chip provides
 * :doc:`pd<pd>` for the power domains which gate these clocks on a TI K3 SoC
+* :doc:`clocks<clocks>` for the rates an i.MX, SoCFPGA, Atheros or MPC83xx SoC
+  reports from its own registers, which needs no clock driver

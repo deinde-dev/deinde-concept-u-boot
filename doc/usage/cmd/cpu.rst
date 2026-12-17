@@ -122,3 +122,5 @@ See also
 * :doc:`rproc<rproc>` for the remote processors beside the ones U-Boot runs on
 * :doc:`sbi<sbi>` for the interface the firmware below U-Boot provides on
   RISC-V
+* :doc:`clocks<clocks>` for the clock rates an i.MX, SoCFPGA, Atheros or
+  MPC83xx SoC reports, the Arm core clock among them
