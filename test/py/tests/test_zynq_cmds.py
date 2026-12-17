@@ -1,0 +1,105 @@
+# SPDX-License-Identifier:      GPL-2.0+
+#
+# Copyright 2026 Simon Glass <sjg@chromium.org>
+
+""" Tests for the zynq and zynqmp commands
+
+Neither sandbox nor any QEMU board which CI runs carries these commands, so
+the tests run on the Xilinx Zynq and Zynq UltraScale+ boards in the lab. Only
+read-only sub-commands are used, so nothing the tests do survives a reset.
+"""
+
+import re
+import pytest
+
+@pytest.mark.buildconfigspec('cmd_zynq')
+def test_zynq_cmd_usage(ubman):
+    """Check that the zynq command shows its usage message
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynq')
+    assert 'zynq - Zynq specific commands' in output
+    assert 'Usage:' in output
+    assert ubman.run_command('echo $?') == '1'
+
+    output = ubman.run_command('zynq nosuchthing')
+    assert 'zynq - Zynq specific commands' in output
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('cmd_zynq_rsa')
+def test_zynq_cmd_rsa_args(ubman):
+    """Check that 'zynq rsa' without an address shows the usage message
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynq rsa')
+    assert 'rsa <baseaddr>' in output
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('cmd_zynq_aes')
+def test_zynq_cmd_aes_args(ubman):
+    """Check that 'zynq aes' refuses a count between its two forms
+
+    The command takes either 'aes load|loadp src len' or
+    'aes src srclen dst dstlen', so three arguments is too few either way.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynq aes 100')
+    assert 'aes <srcaddr> <srclen> <dstaddr> <dstlen>' in output
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+def test_zynqmp_cmd_usage(ubman):
+    """Check that the zynqmp command shows its usage message
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp')
+    assert 'zynqmp - ZynqMP sub-system' in output
+    assert 'zynqmp mmio_read address' in output
+    assert ubman.run_command('echo $?') == '1'
+
+    output = ubman.run_command('zynqmp nosuchthing')
+    assert 'zynqmp - ZynqMP sub-system' in output
+    assert ubman.run_command('echo $?') == '1'
+
+    output = ubman.run_command('zynqmp mmio_read')
+    assert 'zynqmp - ZynqMP sub-system' in output
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+def test_zynqmp_cmd_mmio_read(ubman):
+    """Read a register which the board code itself reads on every boot
+
+    The CSU multi-boot register is at a fixed address on every ZynqMP part
+    and multi_boot() in board/xilinx/zynqmp/zynqmp.c reads it through the
+    same firmware call, so the PMU firmware is known to allow it. Its value
+    differs from board to board, so check only the form of the line.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp mmio_read ffca0010')
+    assert re.match('^mmio read value at 0xffca0010 = 0x[0-9a-f]+$', output)
+    assert ubman.run_command('echo $?') == '0'
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+def test_zynqmp_cmd_verify_auth(ubman):
+    """Check that 'zynqmp verify_auth' reports the boot authentication state
+
+    The sub-command reads the CSU status register, which print_secure_boot()
+    reads at boot as well, and records the result in the boot_auth
+    environment variable, which it leaves set.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    ubman.run_command('zynqmp verify_auth')
+    assert ubman.run_command('echo $?') == '0'
+    assert ubman.run_command('echo $boot_auth') in ('0', '1')
