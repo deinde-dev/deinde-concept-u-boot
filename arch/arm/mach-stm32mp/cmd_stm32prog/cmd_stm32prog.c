@@ -47,6 +47,8 @@ static int do_stm32prog(struct cmd_tbl *cmdtp, int flag, int argc,
 	bool reset = false;
 	struct image_header_s header;
 	struct stm32prog_data *data;
+	uintptr_t uimage, dtb, initrd, script;
+	size_t initrd_size;
 
 	if (argc < 3 ||  argc > 5)
 		return CMD_RET_USAGE;
@@ -115,35 +117,39 @@ static int do_stm32prog(struct cmd_tbl *cmdtp, int flag, int argc,
 		goto cleanup;
 	}
 
+	uimage = data->uimage;
+	dtb = data->dtb;
+	initrd = data->initrd;
+	initrd_size = data->initrd_size;
+	script = data->script;
+
 	stm32prog_clean(data);
 	free(stm32prog_data);
 	stm32prog_data = NULL;
 
 	puts("Download done\n");
 
-	if (data->uimage) {
+	if (uimage) {
 		char boot_addr_start[20];
 		char dtb_addr[20];
 		char initrd_addr[40];
 		char *fdt_arg, *initrd_arg;
-		const void *uimage = (void *)data->uimage;
-		const void *dtb = (void *)data->dtb;
-		const void *initrd = (void *)data->initrd;
 		struct bootm_info bmi;
 
 		fdt_arg = dtb_addr;
 		if (!dtb)
 			fdt_arg = env_get("fdtcontroladdr");
 		else
-			snprintf(dtb_addr, sizeof(dtb_addr) - 1, "0x%p", dtb);
+			snprintf(dtb_addr, sizeof(dtb_addr) - 1, "0x%p",
+				 (void *)dtb);
 
 		snprintf(boot_addr_start, sizeof(boot_addr_start) - 1,
-			 "0x%p", uimage);
+			 "0x%p", (void *)uimage);
 
 		initrd_arg = NULL;
 		if (initrd) {
 			snprintf(initrd_addr, sizeof(initrd_addr) - 1,
-				 "0x%p:0x%zx", initrd, data->initrd_size);
+				 "0x%p:0x%zx", (void *)initrd, initrd_size);
 			initrd_arg = initrd_addr;
 		}
 
@@ -156,13 +162,13 @@ static int do_stm32prog(struct cmd_tbl *cmdtp, int flag, int argc,
 		bmi.conf_fdt = fdt_arg;
 
 		/* Try bootm for legacy and FIT format image */
-		if (genimg_get_format(uimage) != IMAGE_FORMAT_INVALID)
+		if (genimg_get_format((void *)uimage) != IMAGE_FORMAT_INVALID)
 			bootm_run(&bmi);
 		else if (IS_ENABLED(CONFIG_CMD_BOOTZ))
 			bootz_run(&bmi);
 	}
-	if (data->script)
-		cmd_source_script(data->script, NULL, NULL);
+	if (script)
+		cmd_source_script(script, NULL, NULL);
 
 	if (reset) {
 		puts("Reset...\n");
