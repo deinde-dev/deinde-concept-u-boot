@@ -48,7 +48,11 @@
 
 #define DDR_FIRMWARE_BASE	0xc082d000
 
-#define DDR_DEFAULT_CS_NUM      2
+/*
+ * Used when the EEPROM has no DDR information. The DDR firmware does not
+ * train CS1 and often hangs on a cold boot when asked to, so use one rank.
+ */
+#define DDR_DEFAULT_CS_NUM      1
 #define DDR_DEFAULT_TYPE        "LPDDR4X"
 #define DDR_DEFAULT_TX_ODT      80
 #define DDR_DEFAULT_DATA_RATE   2400
