@@ -684,10 +684,12 @@ static int do_b1x5v2_autodetect(struct cmd_tbl *cmdtp, int flag, int argc, char 
 	int err;
 
 	err = b1x5v2_board_type_autodetect();
-	if (!err)
-		printf("Identified %s\n", env_get("devicetype"));
+	if (err)
+		return CMD_RET_FAILURE;
 
-	return 0;
+	printf("Identified %s\n", env_get("devicetype"));
+
+	return CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(
