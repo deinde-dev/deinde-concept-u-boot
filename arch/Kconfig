@@ -1,6 +1,13 @@
 config ARCH_MAP_SYSMEM
 	depends on SANDBOX
 	def_bool y
+	help
+	  U-Boot (and in particular the md command) generally uses effective
+	  addresses, so they do not need to be translated to physical
+	  addresses. Sandbox needs this though, since it keeps its own RAM
+	  buffer which contains all addressable memory. This option causes
+	  some memory accesses to be mapped through map_sysmem() and
+	  unmap_sysmem().
 
 config CREATE_ARCH_SYMLINK
 	bool
@@ -57,6 +64,8 @@ config SYS_CACHELINE_SIZE
 	# Fall-back for MIPS and RISC-V
 	default 64 if RISCV
 	default 32 if MIPS
+	help
+	  Size of a cache line of the CPU, in bytes.
 
 config SYS_DTC_PAD_BYTES
 	int "Size in bytes to pad device tree blob"

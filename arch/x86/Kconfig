@@ -187,6 +187,9 @@ config SMM_TSEG_SIZE
 config X86_RESET_VECTOR
 	bool
 	select BINMAN
+	help
+	  Include the x86 reset-vector code. This is not needed when U-Boot
+	  runs from coreboot or another bootloader.
 
 # The following options control where the 16-bit and 32-bit init lies
 # If SPL is enabled then it normally holds this init code, and U-Boot proper
