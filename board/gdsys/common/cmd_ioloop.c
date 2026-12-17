@@ -124,6 +124,12 @@ int do_ioreflect(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	gdsys_soc_get_fpga(dev, &fpga);
 	regmap_init_mem(dev_ofnode(dev), &map);
 
+	/*
+	 * If a parameter, it is the report rate in packets.
+	 */
+	if (argc > 1)
+		rate = dectoul(argv[1], NULL);
+
 	/* Enable receive path */
 	misc_set_enabled(dev, true);
 
@@ -276,7 +282,7 @@ U_BOOT_CMD(
 U_BOOT_CMD(
 	ioreflect, 2,	0,	do_ioreflect,
 	"fpga io-endpoint reflector",
-	"reportrate"
+	"[reportrate]"
 );
 
 U_BOOT_CMD(
