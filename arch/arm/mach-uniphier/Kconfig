@@ -105,7 +105,7 @@ config CMD_DDRPHY_DUMP
 		ARCH_UNIPHIER_SLD8 || ARCH_UNIPHIER_LD11
 	default y
 	help
-	  The command "ddrphy" shows the resulting parameters of DDR PHY
+	  The command "ddr" shows the resulting parameters of DDR PHY
 	  training; it is useful for the evaluation of DDR PHY training.
 
 config CMD_DDRMPHY_DUMP
@@ -113,7 +113,7 @@ config CMD_DDRMPHY_DUMP
 	depends on ARCH_UNIPHIER_PXS2 || ARCH_UNIPHIER_LD6B
 	default y
 	help
-	  The command "ddrmphy" shows the resulting parameters of DDR Multi PHY
+	  The command "ddrm" shows the resulting parameters of DDR Multi PHY
 	  training; it is useful for the evaluation of DDR Multi PHY training.
 
 config SYS_SOC
