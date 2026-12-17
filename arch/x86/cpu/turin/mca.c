@@ -64,6 +64,7 @@ static int do_mca(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_LONGHELP(mca,
-	"[all|clear] - show banks with a valid error (all: every bank; clear: clear them)");
+	"[all|clear] - show banks with a valid error\n"
+	"    all: every bank; clear: clear them");
 
 U_BOOT_CMD(mca, 2, 1, do_mca, "show machine-check banks", mca_help_text);
