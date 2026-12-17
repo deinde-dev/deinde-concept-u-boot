@@ -85,7 +85,7 @@ number, in which case nothing is copied.
 See also
 --------
 
-* *mon_power* for the other half of the interface, which asks the installed
-  monitor to power a core on or off
+* :doc:`mon_power<mon_power>` for the other half of the interface, which asks
+  the installed monitor to power a core on or off
 * :doc:`bootz<bootz>` for starting the kernel which then calls the monitor
 * :doc:`../../board/ti/ks2_evm` for the boards this command is built for
