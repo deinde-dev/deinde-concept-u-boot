@@ -9,6 +9,10 @@
 #include <irq_func.h>
 #include <mpc83xx.h>
 #include <command.h>
+#include <string.h>
+#include <vsprintf.h>
+#include <asm/immap_83xx.h>
+#include <asm/ppc.h>
 
 void ecc_print_status(void)
 {
