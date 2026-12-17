@@ -112,7 +112,7 @@ the command shows its usage message and $? is 1 (false).
 See also
 --------
 
-* *iopset* for changing one of these bits
+* :doc:`iopset<iopset>` for changing one of these bits
 * :doc:`siuinfo<siuinfo>` for the System Interface Unit registers
 * :doc:`memcinfo<memcinfo>` for the memory controller registers
 * :doc:`carinfo<carinfo>` for the clocks and reset registers
