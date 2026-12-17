@@ -758,6 +758,7 @@ static int print_vdd(void)
 	vdd_last = read_voltage(i2caddress);
 	if (vdd_last < 0) {
 		printf("VID: Couldn't read sensor abort VID adjustment\n");
+		ret = -1;
 		goto exit;
 	}
 	printf("VID: Core voltage is at %d mV\n", vdd_last);
@@ -791,7 +792,8 @@ static int do_vdd_read(struct cmd_tbl *cmdtp, int flag, int argc,
 {
 	if (argc < 1)
 		return CMD_RET_USAGE;
-	print_vdd();
+	if (print_vdd() < 0)
+		return CMD_RET_FAILURE;
 
 	return 0;
 }
