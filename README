@@ -133,43 +133,6 @@ See doc/arch/sandbox/sandbox.rst for more details.
 
 The following options need to be configured:
 
-- 85xx CPU Options:
-		CONFIG_SYS_PPC64
-
-		Specifies that the core is a 64-bit PowerPC implementation (implements
-		the "64" category of the Power ISA). This is necessary for ePAPR
-		compliance, among other possible reasons.
-
-		CONFIG_SYS_FSL_ERRATUM_A004510
-
-		Enables a workaround for erratum A004510.  If set,
-		then CONFIG_SYS_FSL_ERRATUM_A004510_SVR_REV and
-		CFG_SYS_FSL_CORENET_SNOOPVEC_COREONLY must be set.
-
-		CONFIG_SYS_FSL_ERRATUM_A004510_SVR_REV
-		CONFIG_SYS_FSL_ERRATUM_A004510_SVR_REV2 (optional)
-
-		Defines one or two SoC revisions (low 8 bits of SVR)
-		for which the A004510 workaround should be applied.
-
-		The rest of SVR is either not relevant to the decision
-		of whether the erratum is present (e.g. p2040 versus
-		p2041) or is implied by the build target, which controls
-		whether CONFIG_SYS_FSL_ERRATUM_A004510 is set.
-
-		See Freescale App Note 4493 for more information about
-		this erratum.
-
-		CFG_SYS_FSL_CORENET_SNOOPVEC_COREONLY
-
-		This is the value to write into CCSR offset 0x18600
-		according to the A004510 workaround.
-
-		CONFIG_SYS_FSL_SINGLE_SOURCE_CLK
-		Single Source Clock is clocking mode present in some of FSL SoC's.
-		In this mode, a single differential clock is used to supply
-		clocks to the sysclock, ddrclock and usbclock.
-
 - Generic CPU options:
 
 		CONFIG_SYS_FSL_DDR
