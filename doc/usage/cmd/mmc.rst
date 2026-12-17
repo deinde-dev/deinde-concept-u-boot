@@ -424,3 +424,5 @@ See also
   an eMMC device on a Marvell Armada board
 * :doc:`qb<qb>` for writing the i.MX DDR Quick Boot data into the boot
   hardware partition of such a device
+* :doc:`mmcsetn<mmcsetn>` for finding which of these devices is the eMMC of a
+  UniPhier board, whose number is not fixed
