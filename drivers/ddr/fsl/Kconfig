@@ -165,20 +165,6 @@ endmenu
 config FSL_DMA
 	def_bool y if DDR_ECC && MPC85xx && !ECC_INIT_VIA_DDRCONTROLLER
 
-config DDR_ECC
-	bool "ECC DDR memory support"
-
-config DDR_ECC_CMD
-	bool "Access the ECC features of the memory controller"
-	depends on DDR_ECC && MPC83xx
-	default y
-
-config ECC_INIT_VIA_DDRCONTROLLER
-	bool "DDR Memory controller initializes memory."
-	help
-	  Use the DDR controller to auto initialize memory.  If not enabled,
-	  the DMA controller is responsible for doing this.
-
 config SYS_DDR_RAW_TIMING
 	bool "Get DDR timing information from something other than SPD"
 	help
@@ -194,6 +180,32 @@ config SYS_FSL_DDR_INTLV_256B
 	  with ARM core.
 
 endif
+
+config DDR_ECC
+	bool "ECC DDR memory support"
+	depends on SYS_FSL_DDR || SYS_FSL_MMDC || MPC83xx
+	help
+	  Enable error checking and correction in the DDR controller. This is
+	  only of use where the board's memory has the extra devices which hold
+	  the check bits. The controller then corrects a single-bit error as it
+	  reads and reports a multiple-bit one.
+
+config DDR_ECC_CMD
+	bool "Access the ECC features of the memory controller"
+	depends on DDR_ECC && MPC83xx
+	default y
+	help
+	  Enable the 'ecc' command, which shows what the controller has
+	  detected, clears its error and capture registers, and injects errors
+	  so that the handling of an ECC error can be tried out on a board
+	  which is working.
+
+config ECC_INIT_VIA_DDRCONTROLLER
+	bool "DDR Memory controller initializes memory."
+	depends on SYS_FSL_DDR || SYS_FSL_MMDC || MPC83xx
+	help
+	  Use the DDR controller to auto initialize memory.  If not enabled,
+	  the DMA controller is responsible for doing this.
 
 menu "PowerPC / M68K initial memory controller definitions (FLASH, SDRAM, etc)"
 	depends on MCF52x2 || MPC8xx || MPC83xx || MPC85xx

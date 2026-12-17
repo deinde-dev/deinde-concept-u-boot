@@ -193,10 +193,8 @@ static int do_iopset(struct cmd_tbl *cmdtp, int flag, int argc,
 		INT
 	} cmd = DAT;
 
-	if (argc != 5) {
-		puts("iopset PORT PIN CMD VALUE\n");
-		return 1;
-	}
+	if (argc != 5)
+		return CMD_RET_USAGE;
 	port = argv[1][0] - 'A';
 	if (port > 3)
 		port -= 0x20;
@@ -395,7 +393,8 @@ U_BOOT_CMD(
 U_BOOT_CMD(
 	iopset,	5,	0,	do_iopset,
 	"set I/O Port registers",
-	"PORT PIN CMD VALUE\nPORT: A-D, PIN: 0-31, CMD: [dat|dir|odr|sor], VALUE: 0|1"
+	"PORT PIN CMD VALUE\n"
+	"PORT: A-D, PIN: 0-31, CMD: [dat|dir|par|odr|sor|int], VALUE: 0|1"
 );
 
 U_BOOT_CMD(
