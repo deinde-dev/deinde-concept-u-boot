@@ -113,3 +113,5 @@ See also
 * :doc:`ahab_derive<ahab_derive>` for sealing data to an i.MX8ULP or i.MX9 part
   through a key derived from its hardware unique key, rather than by wrapping
   it
+* :doc:`set_priblob_bitfield<set_priblob_bitfield>` for stopping the CAAM block
+  of an i.MX part making any further blob at all

@@ -210,3 +210,5 @@ See also
   command programs, which is what ties an encrypted boot image to one part
 * :doc:`mfgprot<mfgprot>` for the manufacturing-protection key an i.MX part
   derives from those same fuses
+* :doc:`set_priblob_bitfield<set_priblob_bitfield>` for the part of locking an
+  i.MX part down which lives in a register rather than in fuses

@@ -120,6 +120,8 @@ See also
 * :doc:`fuse<fuse>` for the fuses holding the key this blob is tied to
 * :doc:`mfgprot<mfgprot>` for the other CAAM command used in the factory,
   which proves a board's identity rather than wrapping a key
+* :doc:`set_priblob_bitfield<set_priblob_bitfield>` for stopping CAAM making
+  any further blob, once this one has been made
 
 The notes under doc/imx/habv4 describe how the blob fits into an encrypted
 boot image, and carry the signing scripts which append it.
