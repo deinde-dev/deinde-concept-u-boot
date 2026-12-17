@@ -207,7 +207,7 @@ Legacy boot
 U-Boot supports a legacy image format, enabled by `CONFIG_LEGACY_IMAGE_FORMAT`.
 This is not recommended as it is quite limited and insecure. Use
 :doc:`../fit/index` instead. It is documented here for old boards which still
-use it.
+use it. See :doc:`../legacy_image` for a description of the format.
 
 Arguments are:
 
