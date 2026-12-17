@@ -512,11 +512,19 @@ config SYS_FMAN_FW_ADDR
 	hex "FMAN Firmware Address"
 	depends on FMAN_ENET
 	default 0x0
+	help
+	  Address in the storage device where the FMan microcode is located.
+	  Its meaning depends on the firmware location (SYS_QE_FMAN_FW_IN_...)
 
 config SYS_QE_FMAN_FW_LENGTH
 	hex "FMAN QE Firmware length"
 	depends on FMAN_ENET || QE || U_QE
 	default 0x10000
+	help
+	  Maximum possible size of the firmware. The firmware binary format
+	  has a field giving its actual size, but it may not be possible to
+	  read any part of the firmware without first allocating storage to
+	  hold all of it.
 
 config SYS_FMAN_V3
 	bool

@@ -22,10 +22,18 @@ config SYS_QE_FW_ADDR
 	hex "QE Firmware Address"
 	depends on FMAN_ENET || QE || U_QE
 	default 0x0
+	help
+	  Address in the storage device where the QE microcode is located.
+	  Its meaning depends on the firmware location chosen below.
+
 choice
 	prompt "QUICC Engine FMan ethernet firmware location"
 	depends on FMAN_ENET || QE
 	default SYS_QE_FMAN_FW_IN_ROM
+	help
+	  The QUICC Engine (QE) and Frame Manager (FMan) both load firmware in
+	  the QE firmware binary format. This often needs to happen while
+	  U-Boot is booting. Select the storage device holding it.
 
 config SYS_QE_FMAN_FW_IN_FS
 	depends on FS_LOADER && FMAN_ENET
@@ -33,18 +41,32 @@ config SYS_QE_FMAN_FW_IN_FS
 
 config SYS_QE_FMAN_FW_IN_NOR
 	bool "NOR flash"
+	help
+	  The firmware is in NOR flash, mapped as normal addressable memory
+	  via the LBC. SYS_FMAN_FW_ADDR is the virtual address in NOR flash.
 
 config SYS_QE_FMAN_FW_IN_NAND
 	bool "NAND flash"
+	help
+	  The firmware is in NAND flash. SYS_FMAN_FW_ADDR is the offset within
+	  NAND flash.
 
 config SYS_QE_FMAN_FW_IN_SPIFLASH
 	bool "SPI flash"
 
 config SYS_QE_FMAN_FW_IN_MMC
 	bool "MMC"
+	help
+	  The firmware is on the primary SD/MMC device. SYS_FMAN_FW_ADDR is the
+	  byte offset on that device.
 
 config SYS_QE_FMAN_FW_IN_REMOTE
 	bool "Remote memory location (PCI)"
+	help
+	  The firmware is in the remote (master) memory space.
+	  SYS_FMAN_FW_ADDR is a virtual address which can be mapped from slave
+	  TLB->slave LAW->slave SRIO or PCIE outbound window->master inbound
+	  window->master LAW->the microcode address in master's memory space.
 
 config SYS_QE_FMAN_FW_IN_ROM
 	bool "Firmware is already in ROM"
