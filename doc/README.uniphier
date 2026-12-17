@@ -390,14 +390,22 @@ Write 'fitImage' and 'extlinux/extlinux.conf' to the file system.
 UniPhier specific commands
 --------------------------
 
- - pinmon (enabled by CONFIG_CMD_PINMON)
-     shows the boot mode pins that has been latched at the power-on reset
+Each of these has a page under doc/usage/cmd/, except ddr, which is described
+on the ddrm page because doc/usage/cmd/ddr.rst is a different command of that
+name.
 
- - ddrphy (enabled by CONFIG_CMD_DDRPHY_DUMP)
+ - pinmon (enabled by CONFIG_CMD_PINMON)
+     shows the boot mode pins that have been latched at the power-on reset
+
+ - ddr (enabled by CONFIG_CMD_DDRPHY_DUMP)
      shows the DDR PHY parameters set by the PHY training
 
- - ddrmphy (enabled by CONFIG_CMD_DDRMPHY_DUMP)
+ - ddrm (enabled by CONFIG_CMD_DDRMPHY_DUMP)
      shows the DDR Multi PHY parameters set by the PHY training
+
+ - mmcsetn, sdsetn (enabled by CONFIG_MMC)
+     put the device number of the first eMMC device or SD card into the
+     mmc_first_dev or sd_first_dev environment variable
 
 
 Supported devices
