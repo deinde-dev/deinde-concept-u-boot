@@ -130,10 +130,10 @@ psc_cmd_usage:
 
 U_BOOT_CMD(
 	psc,	3,	0,	do_psc_cmd,
-	"<enable/disable psc module os disable domain>",
+	"<enable/disable psc module or disable domain>",
 	"<mod/domain index> <en|di|domain>\n"
 	"Intended to control Power and Sleep Controller (PSC) domains and\n"
-	"modules. The module or domain index exectly corresponds to ones\n"
+	"modules. The module or domain index exactly corresponds to ones\n"
 	"listed in official TRM. For instance, to enable MSMC RAM clock\n"
 	"domain use command: psc 14 en.\n"
 );
