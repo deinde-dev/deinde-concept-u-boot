@@ -98,7 +98,6 @@ int do_mon_power(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(mon_power, 3, 0, do_mon_power,
 	   "Power On/Off secondary core",
-	   "mon_power <coreid> <oper>\n"
-	   "- coreid (1-3) and oper (1 - ON, 0 - OFF)\n"
-	   ""
+	   "<coreid> <oper>\n"
+	   "- coreid (1-3) and oper (1 - ON, 0 - OFF)"
 );
