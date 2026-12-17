@@ -125,5 +125,5 @@ See also
 * :doc:`fpga<fpga>` for loading a bitstream which is not encrypted
 * :doc:`aes<aes>` for encrypting and decrypting memory with a key held in a
   slot of an AES device
-* *zynqmp* for the same facilities on the Zynq UltraScale+
+* :doc:`zynqmp<zynqmp>` for the same facilities on the Zynq UltraScale+
 * :doc:`../../board/xilinx/zynq` for the boards which carry this command
