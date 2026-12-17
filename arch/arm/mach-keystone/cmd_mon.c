@@ -31,7 +31,7 @@ static int do_mon_install(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	if (image_get_magic(header) != IH_MAGIC) {
 		printf("## Please update monitor image\n");
-		return -EFAULT;
+		return CMD_RET_FAILURE;
 	}
 
 	load_addr = image_get_load(header);
