@@ -42,6 +42,7 @@ Correct flow of setting up the MAC address (summarized):
 4. Program the address into hardware if the following conditions are met:
 	a) The relevant driver has a 'write_addr' function
 	b) The user hasn't set an 'ethmacskip' environment variable
+	   ('eth1macskip' for eth1 and so on)
 	c) The address is valid (unicast, not all-zeros)
 
 Previous behavior had the MAC address always being programmed into hardware
