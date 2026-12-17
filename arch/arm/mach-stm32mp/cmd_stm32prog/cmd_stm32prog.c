@@ -89,7 +89,7 @@ static int do_stm32prog(struct cmd_tbl *cmdtp, int flag, int argc,
 	data = (struct stm32prog_data *)malloc(sizeof(*data));
 
 	if (!data) {
-		log_err("Alloc failed.");
+		log_err("Alloc failed.\n");
 		return CMD_RET_FAILURE;
 	}
 	stm32prog_data = data;
