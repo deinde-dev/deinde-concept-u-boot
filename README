@@ -133,10 +133,6 @@ See doc/arch/sandbox/sandbox.rst for more details.
 
 The following options need to be configured:
 
-- CPU Type:	Define exactly one, e.g. CONFIG_MPC85XX.
-
-- Board Type:	Define exactly one.
-
 - 85xx CPU Options:
 		CONFIG_SYS_PPC64
 
@@ -220,20 +216,6 @@ The following options need to be configured:
 		 * Adds the "fdt" command
 		 * The bootm command automatically updates the fdt
 
-		OF_TBCLK - The timebase frequency.
-
-		boards with QUICC Engines require OF_QE to set UCC MAC
-		addresses
-
-		CONFIG_OF_IDE_FIXUP
-
-		U-Boot can detect if an IDE device is present or not.
-		If not, and this new config option is activated, U-Boot
-		removes the ATA node from the DTS before booting Linux,
-		so the Linux IDE driver does not probe the device and
-		crash. This is needed for buggy hardware (uc101) where
-		no pull down resistor is connected to the signal IDE5V_DD7.
-
 - vxWorks boot parameters:
 
 		bootvx constructs a valid bootline using the following
@@ -259,11 +241,6 @@ The following options need to be configured:
 		If you have Amba PrimeCell PL010 or PL011 UARTs on your board,
 		define this to a list of base addresses for each (supported)
 		port. See e.g. include/configs/versatile.h
-
-		CONFIG_SERIAL_HW_FLOW_CONTROL
-
-		Define this variable to enable hw flow control in serial driver.
-		Current user of this option is drivers/serial/nsl16550.c driver
 
 - Removal of commands
 		If no commands are needed to boot, you can disable
@@ -320,36 +297,15 @@ The following options need to be configured:
 		This does not do anything useful unless you set at least one
 		of CONFIG_CMD_E1000 or CONFIG_E1000_SPI_GENERIC.
 
-		CONFIG_NATSEMI
-		Support for National dp83815 chips.
-
-		CONFIG_NS8382X
-		Support for National dp8382[01] gigabit chips.
-
 - NETWORK Support (other):
 		CONFIG_CALXEDA_XGMAC
 		Support for the Calxeda XGMAC device
-
-		CONFIG_LAN91C96
-		Support for SMSC's LAN91C96 chips.
-
-			CONFIG_LAN91C96_USE_32_BIT
-			Define this to enable 32 bit addressing
 
 			CFG_SYS_DAVINCI_EMAC_PHY_COUNT
 			Define this if you have more then 3 PHYs.
 
 		CONFIG_FTGMAC100
 		Support for Faraday's FTGMAC100 Gigabit SoC Ethernet
-
-			CONFIG_FTGMAC100_EGIGA
-			Define this to use GE link update with gigabit PHY.
-			Define this if FTGMAC100 is connected to gigabit PHY.
-			If your system has 10/100 PHY only, it might not occur
-			wrong behavior. Because PHY usually return timeout or
-			useless data when polling gigabit status and gigabit
-			control registers. This behavior won't affect the
-			correctnessof 10/100 link speed update.
 
 		CONFIG_SH_ETHER
 		Support for Renesas on-chip Ethernet controller
@@ -381,71 +337,9 @@ The following options need to be configured:
 		Define this to enable authorized functions in the TPM library.
 		Requires CONFIG_TPM and CONFIG_SHA1.
 
-- USB Support:
-		At the moment only the UHCI host controller is
-		supported (PIP405, MIP405); define
-		CONFIG_USB_UHCI to enable it.
-		define CONFIG_USB_KEYBOARD to enable the USB Keyboard
-		and define CONFIG_USB_STORAGE to enable the USB
-		storage devices.
-		Note:
-		Supported are USB Keyboards and USB Floppy drives
-		(TEAC FD-05PUB).
-
-		CONFIG_USB_DWC2_REG_ADDR the physical CPU address of the DWC2
-		HW module registers.
-
-- USB Device:
-		Define the below if you wish to use the USB console.
-		Once firmware is rebuilt from a serial console issue the
-		command "env set stdin usbtty; env set stdout usbtty" and
-		attach your USB cable. The Unix command "dmesg" should print
-		it has found a new device. The environment variable usbtty
-		can be set to gserial or cdc_acm to enable your device to
-		appear to a USB host as a Linux gserial device or a
-		Common Device Class Abstract Control Model serial device.
-		If you select usbtty = gserial you should be able to enumerate
-		a Linux host by
-		# modprobe usbserial vendor=0xVendorID product=0xProductID
-		else if using cdc_acm, simply setting the environment
-		variable usbtty to be cdc_acm should suffice. The following
-		might be defined in YourBoardName.h
-
-		If you have a USB-IF assigned VendorID then you may wish to
-		define your own vendor specific values either in BoardName.h
-		or directly in usbd_vendor_info.h. If you don't define
-		CONFIG_USBD_MANUFACTURER, CONFIG_USBD_PRODUCT_NAME,
-		CONFIG_USBD_VENDORID and CONFIG_USBD_PRODUCTID, then U-Boot
-		should pretend to be a Linux device to it's target host.
-
-			CONFIG_USBD_MANUFACTURER
-			Define this string as the name of your company for
-			- CONFIG_USBD_MANUFACTURER "my company"
-
-			CONFIG_USBD_PRODUCT_NAME
-			Define this string as the name of your product
-			- CONFIG_USBD_PRODUCT_NAME "acme usb device"
-
-			CONFIG_USBD_VENDORID
-			Define this as your assigned Vendor ID from the USB
-			Implementors Forum. This *must* be a genuine Vendor ID
-			to avoid polluting the USB namespace.
-			- CONFIG_USBD_VENDORID 0xFFFF
-
-			CONFIG_USBD_PRODUCTID
-			Define this as the unique Product ID
-			for your device
-			- CONFIG_USBD_PRODUCTID 0xFFFF
-
 - MMC Support:
 		CONFIG_SH_MMCIF
 		Support for Renesas on-chip MMCIF controller
-
-			CONFIG_SH_MMCIF_ADDR
-			Define the base address of MMCIF registers
-
-			CONFIG_SH_MMCIF_CLK
-			Define the clock frequency for MMCIF
 
 - USB Device Firmware Update (DFU) class support:
 		CONFIG_DFU_OVER_USB
@@ -482,38 +376,6 @@ The following options need to be configured:
 		Poll timeout [ms], which the device sends to the host when
 		entering dfuMANIFEST state. Host waits this timeout, before
 		sending again an USB request to the device.
-
-- Keyboard Support:
-		See Kconfig help for available keyboard drivers.
-
-- MII/PHY support:
-		CONFIG_PHY_CLOCK_FREQ (ppc4xx)
-
-		The clock frequency of the MII bus
-
-		CONFIG_PHY_CMD_DELAY (ppc4xx)
-
-		Some PHY like Intel LXT971A need extra delay after
-		command issued before MII status register can be read
-
-- BOOTP Recovery Mode:
-		CONFIG_BOOTP_RANDOM_DELAY
-
-		If you have many targets in a network that try to
-		boot using BOOTP, you may want to avoid that all
-		systems send out BOOTP requests at precisely the same
-		moment (which would happen for instance at recovery
-		from a power failure, when all systems will try to
-		boot, thus flooding the BOOTP server. Defining
-		CONFIG_BOOTP_RANDOM_DELAY causes a random delay to be
-		inserted before sending out BOOTP requests. The
-		following delays are inserted then:
-
-		1st BOOTP request:	delay 0 ... 1 sec
-		2nd BOOTP request:	delay 0 ... 2 sec
-		3rd BOOTP request:	delay 0 ... 4 sec
-		4th and following
-		BOOTP requests:		delay 0 ... 8 sec
 
 		CFG_BOOTP_ID_CACHE_SIZE
 
@@ -552,78 +414,9 @@ The following options need to be configured:
 		non-usable ethernet node of device-tree are either not present
 		or their status has been marked as "disabled".
 
- - CDP Options:
-		CONFIG_CDP_DEVICE_ID
-
-		The device id used in CDP trigger frames.
-
-		CONFIG_CDP_DEVICE_ID_PREFIX
-
-		A two character string which is prefixed to the MAC address
-		of the device.
-
-		CONFIG_CDP_PORT_ID
-
-		A printf format string which contains the ascii name of
-		the port. Normally is set to "eth%d" which sets
-		eth0 for the first Ethernet, eth1 for the second etc.
-
-		CONFIG_CDP_CAPABILITIES
-
-		A 32bit integer which indicates the device capabilities;
-		0x00000010 for a normal host which does not forwards.
-
-		CONFIG_CDP_VERSION
-
-		An ascii string containing the version of the software.
-
-		CONFIG_CDP_PLATFORM
-
-		An ascii string containing the name of the platform.
-
-		CONFIG_CDP_TRIGGER
-
-		A 32bit integer sent on the trigger.
-
-		CONFIG_CDP_POWER_CONSUMPTION
-
-		A 16bit integer containing the power consumption of the
-		device in .1 of milliwatts.
-
-		CONFIG_CDP_APPLIANCE_VLAN_TYPE
-
-		A byte containing the id of the VLAN.
-
 - I2C Support:
 		CFG_SYS_NUM_I2C_BUSES
 		Hold the number of i2c buses you want to use.
-
-		CFG_SYS_I2C_BUSES
-		hold a list of buses you want to use
-
-		 CFG_SYS_I2C_BUSES	{{0, {I2C_NULL_HOP}}, \
-					{0, {{I2C_MUX_PCA9547, 0x70, 1}}}, \
-					{0, {{I2C_MUX_PCA9547, 0x70, 2}}}, \
-					{0, {{I2C_MUX_PCA9547, 0x70, 3}}}, \
-					{0, {{I2C_MUX_PCA9547, 0x70, 4}}}, \
-					{0, {{I2C_MUX_PCA9547, 0x70, 5}}}, \
-					{1, {I2C_NULL_HOP}}, \
-					{1, {{I2C_MUX_PCA9544, 0x72, 1}}}, \
-					{1, {{I2C_MUX_PCA9544, 0x72, 2}}}, \
-					}
-
-		which defines
-			bus 0 on adapter 0 without a mux
-			bus 1 on adapter 0 with a PCA9547 on address 0x70 port 1
-			bus 2 on adapter 0 with a PCA9547 on address 0x70 port 2
-			bus 3 on adapter 0 with a PCA9547 on address 0x70 port 3
-			bus 4 on adapter 0 with a PCA9547 on address 0x70 port 4
-			bus 5 on adapter 0 with a PCA9547 on address 0x70 port 5
-			bus 6 on adapter 1 without a mux
-			bus 7 on adapter 1 with a PCA9544 on address 0x72 port 1
-			bus 8 on adapter 1 with a PCA9544 on address 0x72 port 2
-
-		If you do not have i2c muxes on your board, omit this define.
 
 - SPI Support:	CONFIG_SPI
 
@@ -638,16 +431,6 @@ The following options need to be configured:
 - FPGA Support: CONFIG_FPGA
 
 		Enables FPGA subsystem.
-
-		CONFIG_FPGA_<vendor>
-
-		Enables support for specific chip vendors.
-		(ALTERA, XILINX)
-
-		CONFIG_FPGA_<family>
-
-		Enables support for FPGA family.
-		(SPARTAN2, SPARTAN3, VIRTEX2, CYCLONE2, ACEX1K, ACEX)
 
 		CONFIG_SYS_FPGA_CHECK_BUSY
 
@@ -728,38 +511,6 @@ The following options need to be configured:
 		This way you can tell Linux not to use this memory,
 		either, which results in a memory region that will
 		not be affected by reboots.
-
-		*WARNING* If your board configuration uses automatic
-		detection of the RAM size, you must make sure that
-		this memory test is non-destructive. So far, the
-		following board configurations are known to be
-		"pRAM-clean":
-
-			IVMS8, IVML24, SPD8xx,
-			HERMES, IP860, RPXlite, LWMON,
-			FLAGADM
-
-- Error Recovery:
-	Note:
-
-		In the current implementation, the local variables
-		space and global environment variables space are
-		separated. Local variables are those you define by
-		simply typing `name=value'. To access a local
-		variable later on, you have write `$name' or
-		`${name}'; to execute the contents of a variable
-		directly type `$name' at the command prompt.
-
-		Global environment variables are those you use "env set"
-		or "env print" to work with. To run a command stored
-		in such a variable, you need to use the run command,
-		and you must not use the '$' sign to access them.
-
-		To store commands and special characters in a
-		variable, please use double quotation marks
-		surrounding the whole text of the variable, instead
-		of the backslashes before semicolons and special
-		symbols.
 
 - Default Environment:
 		CFG_EXTRA_ENV_SETTINGS
@@ -861,25 +612,9 @@ The following options need to be configured:
 		CONFIG_SPL
 		Enable building of SPL globally.
 
-		CONFIG_SPL_PANIC_ON_RAW_IMAGE
-		When defined, SPL will panic() if the image it has
-		loaded does not have a signature.
-		Defining this is useful when code which loads images
-		in SPL cannot guarantee that absolutely all read errors
-		will be caught.
-		An example is the LPC32XX MLC NAND driver, which will
-		consider that a completely unreadable NAND block is bad,
-		and thus should be skipped silently.
-
 		CONFIG_SPL_DISPLAY_PRINT
 		For ARM, enable an optional function to print more information
 		about the running system.
-
-		CONFIG_SPL_MPC83XX_WAIT_FOR_NAND
-		Set this for NAND SPL on PPC mpc83xx targets, so that
-		start.S waits for the rest of the SPL to load before
-		continuing (the hardware starts execution after just
-		loading the first page rather than the full 4K).
 
 		CONFIG_SPL_UBI
 		Support for a lightweight UBI (fastmap) scanner and
@@ -993,9 +728,6 @@ Low Level (hardware related) configuration options:
 
 - CONFIG_SYS_SCCR:	System Clock and reset Control Register (15-27)
 
-- CONFIG_SYS_OR_TIMING_SDRAM:
-		SDRAM timing
-
 - CONFIG_SYS_SRIOn_MEM_VIRT:
 		Virtual Address of SRIO port 'n' memory region
 
@@ -1012,10 +744,6 @@ Low Level (hardware related) configuration options:
 		Example of drivers that use it:
 		- drivers/mtd/nand/raw/ndfc.c
 		- drivers/mtd/nand/raw/mxc_nand.c
-
-- CONFIG_SYS_NDFC_EBC0_CFG
-		Sets the EBC0_CFG register for the NDFC. If not defined
-		a default value will be used.
 
 - CONFIG_SYS_SPD_BUS_NUM
 		If SPD EEPROM is on an I2C bus other than the first
