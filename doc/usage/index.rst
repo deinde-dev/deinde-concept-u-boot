@@ -36,6 +36,15 @@ that apply.
 
    cmd/*
 
+Arch- and board-specific commands
+---------------------------------
+
+.. toctree::
+   :maxdepth: 1
+   :glob:
+
+   cmd/*/index
+
 Booting OS
 ----------
 

@@ -117,6 +117,8 @@ own, or an unrecognised sub-command — the return value $? is set to 1
 See also
 --------
 
+* :doc:`cpld_cmd<nxp/cpld_cmd>` for the same job on P2041RDB, whose CPLD also
+  multiplexes the SerDes lanes
 * :doc:`reset<reset>` for resetting the SoC without choosing a flash bank
 * *qixis_reset* for the same idea on a board whose sequencer is a QIXIS FPGA
   rather than a CPLD
