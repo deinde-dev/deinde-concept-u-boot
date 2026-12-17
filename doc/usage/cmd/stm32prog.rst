@@ -160,3 +160,6 @@ See also
   has loaded into RAM
 * :doc:`source<source>` for running a U-Boot script the host has loaded
 * :doc:`mtd<mtd>` for the NAND and NOR partitions the layout can name
+* :doc:`stm32key<stm32key>` for programming the same SoC's keys from the
+  command line, which this command's virtual OTP partition does from the
+  host
