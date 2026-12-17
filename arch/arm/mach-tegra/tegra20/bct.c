@@ -13,11 +13,13 @@
 #include "bct.h"
 #include "uboot_aes.h"
 
-/*
- * @param  bct		boot config table start in RAM
- * @param  ect		bootloader start in RAM
- * @param  ebt_size	bootloader file size in bytes
- * Return: 0, or 1 if failed
+/**
+ * bct_patch() - re-encrypt a BCT and bootloader for a re-crypted device
+ *
+ * @bct: boot config table start in RAM
+ * @ebt: bootloader start in RAM
+ * @ebt_size: bootloader file size in bytes
+ * Return: 0 if OK, 1 if a crypto operation fails
  */
 static int bct_patch(u8 *bct, u8 *ebt, u32 ebt_size)
 {
@@ -71,9 +73,14 @@ static int bct_patch(u8 *bct, u8 *ebt, u32 ebt_size)
 static int do_ebtupdate(struct cmd_tbl *cmdtp, int flag, int argc,
 			char *const argv[])
 {
-	u32 bct_addr = hextoul(argv[1], NULL);
-	u32 ebt_addr = hextoul(argv[2], NULL);
-	u32 ebt_size = hextoul(argv[3], NULL);
+	u32 bct_addr, ebt_addr, ebt_size;
+
+	if (argc < 4)
+		return CMD_RET_USAGE;
+
+	bct_addr = hextoul(argv[1], NULL);
+	ebt_addr = hextoul(argv[2], NULL);
+	ebt_size = hextoul(argv[3], NULL);
 
 	return bct_patch((u8 *)bct_addr, (u8 *)ebt_addr, ebt_size);
 }
