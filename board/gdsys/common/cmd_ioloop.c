@@ -22,6 +22,9 @@
 
 const int HEADER_WORDS = sizeof(struct io_generic_packet) / 2;
 
+/* Payload which a packet buffer has room for, in 16-bit words */
+#define MAX_PACKET_WORDS	128
+
 enum status_print_type {
 	STATUS_LOUD = 0,
 	STATUS_SILENT = 1,
@@ -65,7 +68,7 @@ static void io_check_status(struct udevice *dev, enum status_print_type type)
 static void io_send(struct udevice *dev, uint size)
 {
 	uint k;
-	u16 buffer[HEADER_WORDS + 128];
+	u16 buffer[HEADER_WORDS + MAX_PACKET_WORDS];
 	struct io_generic_packet header = {
 		.source_address = 1,
 		.packet_type = 1,
@@ -188,6 +191,11 @@ int do_ioloop(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	 * packet size is specified since argc > 1
 	 */
 	size = dectoul(argv[1], NULL);
+	if (size > 2 * MAX_PACKET_WORDS) {
+		printf("Packet size must be at most %u bytes\n",
+		       2 * MAX_PACKET_WORDS);
+		return CMD_RET_FAILURE;
+	}
 
 	/*
 	 * If another parameter, it is the test rate in packets per second.
