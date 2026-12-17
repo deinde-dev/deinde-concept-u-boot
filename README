@@ -708,20 +708,6 @@ Low Level (hardware related) configuration options:
 		- drivers/mtd/nand/raw/ndfc.c
 		- drivers/mtd/nand/raw/mxc_nand.c
 
-- CONFIG_SYS_SPD_BUS_NUM
-		If SPD EEPROM is on an I2C bus other than the first
-		one, specify here. Note that the value must resolve
-		to something your driver can deal with.
-
-- CONFIG_FSL_DDR_INTERACTIVE
-		Enable interactive DDR debugging. See doc/README.fsl-ddr.
-
-- CONFIG_FSL_DDR_SYNC_REFRESH
-		Enable sync of refresh for multiple controllers.
-
-- CONFIG_FSL_DDR_BIST
-		Enable built-in memory test for Freescale DDR controllers.
-
 - CONFIG_RMII
 		Enable RMII mode for all FECs.
 		Note that this is a global option, we can't
