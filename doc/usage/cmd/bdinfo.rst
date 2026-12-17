@@ -245,3 +245,5 @@ See also
 * :doc:`sbi<sbi>` for the firmware which started U-Boot on RISC-V
 * :doc:`reginfo<reginfo>` for the PowerPC registers which map the memory and
   the buses these addresses are in
+* :doc:`clocks<clocks>` for the SoC's own report of the clock rates behind the
+  frequencies shown here, and :doc:`clock<clock>` for the same on an RK3288
