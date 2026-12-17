@@ -420,11 +420,10 @@ int do_bootoctlinux(struct cmd_tbl *cmdtp, int flag, int argc,
 	for (i = 0; i < CVMX_MAX_NODES; i++)
 		debug("%s%d", i > 0 ? ", " : "", boot_args.num_cores[i]);
 	debug("\n num skipped: ");
-	for (i = 0; i < CVMX_MAX_NODES; i++) {
+	for (i = 0; i < CVMX_MAX_NODES; i++)
 		debug("%s%d", i > 0 ? ", " : "", boot_args.num_skipped[i]);
-		debug("\n coremask:\n");
-		cvmx_coremask_dprint(&boot_args.coremask);
-	}
+	debug("\n coremask:\n");
+	cvmx_coremask_dprint(&boot_args.coremask);
 
 	if (boot_args.endbootargs) {
 		debug("endbootargs set, adjusting argc from %d to %d, arg_count: %d, arg_start: %d\n",
