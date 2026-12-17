@@ -748,6 +748,8 @@ config RMII
 	bool "Enable RMII"
 	help
 	  Enable support of the Reduced Media-Independent Interface (RMII)
+	  on the MPC8xx FEC. This applies to all FECs: one cannot use MII
+	  while another uses RMII.
 
 config PCNET
 	bool "AMD PCnet series Ethernet controller driver"

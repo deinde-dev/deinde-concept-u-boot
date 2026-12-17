@@ -103,8 +103,16 @@ config SAVEENV
 config ENV_OVERWRITE
 	bool "Enable overwriting environment"
 	help
-	  Use this to permit overriding of certain environmental variables
-	  like Ethernet and Serial
+	  U-Boot treats the "serial#" (board serial number) and "ethaddr"
+	  (Ethernet address) environment variables as parameters set once by
+	  the board vendor, and protects them from casual modification. Once
+	  set they are read-only, and attempts to write or delete them are
+	  rejected.
+
+	  Enable this to remove that protection, so that anybody can change
+	  or delete these variables. The ".flags" variable and
+	  ENV_FLAGS_LIST_STATIC provide a more flexible way to control access
+	  to any variable.
 
 config ENV_OVERWRITE_ETHADDR_ONCE
 	bool "Enable overwriting ethaddr environment variables once"

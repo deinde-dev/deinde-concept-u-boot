@@ -115,6 +115,10 @@ config FPGA_VIRTEX2
 config SYS_FPGA_CHECK_BUSY
 	bool "Perform busy check during load from FPGA"
 	depends on FPGA_SPARTAN2 || FPGA_SPARTAN3 || FPGA_VIRTEX2
+	help
+	  Check the busy status of the FPGA configuration interface while
+	  loading. This needs a board- or device-specific function to be
+	  written.
 
 config FPGA_ZYNQPL
 	bool "Enable Xilinx FPGA for Zynq"

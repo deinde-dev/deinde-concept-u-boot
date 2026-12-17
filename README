@@ -135,18 +135,8 @@ The following options need to be configured:
 
 - Generic CPU options:
 
-		CONFIG_SYS_FSL_DDR
-		Freescale DDR driver in use. This type of DDR controller is
-		found in mpc83xx, mpc85xx as well as some ARM core SoCs.
-
 		CFG_SYS_FSL_DDR_ADDR
 		Freescale DDR memory-mapped register base.
-
-		CONFIG_SYS_FSL_IFC_CLK_DIV
-		Defines divider of platform clock(clock input to IFC controller).
-
-		CONFIG_SYS_FSL_LBC_CLK_DIV
-		Defines divider of platform clock(clock input to eLBC controller).
 
 		CFG_SYS_FSL_DDR_SDRAM_BASE_PHY
 		Physical address from the view of DDR controllers. It is the
@@ -167,28 +157,6 @@ The following options need to be configured:
 		different from COUNTER_FREQUENCY, and can only be determined
 		at run time.
 
-- Linux Kernel Interface:
-		CONFIG_OF_LIBFDT
-
-		New kernel versions are expecting firmware settings to be
-		passed using flattened device trees (based on open firmware
-		concepts).
-
-		CONFIG_OF_LIBFDT
-		 * New libfdt-based support
-		 * Adds the "fdt" command
-		 * The bootm command automatically updates the fdt
-
-- vxWorks boot parameters:
-
-		bootvx constructs a valid bootline using the following
-		environments variables: bootdev, bootfile, ipaddr, netmask,
-		serverip, gatewayip, hostname, othbootargs.
-		It loads the vxWorks image pointed bootfile.
-
-		Note: If a "bootargs" environment is defined, it will override
-		the defaults discussed just above.
-
 - Cache Configuration for ARM:
 		CFG_SYS_PL310_BASE - Physical base address of PL310
 					controller register space
@@ -204,21 +172,6 @@ The following options need to be configured:
 		If you have Amba PrimeCell PL010 or PL011 UARTs on your board,
 		define this to a list of base addresses for each (supported)
 		port. See e.g. include/configs/versatile.h
-
-- Removal of commands
-		If no commands are needed to boot, you can disable
-		CONFIG_CMDLINE to remove them. In this case, the command line
-		will not be available, and when U-Boot wants to execute the
-		boot command (on start-up) it will call board_run_command()
-		instead. This can reduce image size significantly for very
-		simple boot procedures.
-
-- Regular expression support:
-		CONFIG_REGEX
-		If this variable is defined, U-Boot is linked against
-		the SLRE (Super Light Regular Expression) library,
-		which adds regex support to some commands, as for
-		example "env grep" and "setexpr".
 
 - Watchdog:
 		CFG_SYS_WATCHDOG_FREQ
@@ -238,97 +191,9 @@ The following options need to be configured:
 		Note that if the GPIO device uses I2C, then the I2C interface
 		must also be configured. See I2C Support, below.
 
-- Timestamp Support:
-
-		When CONFIG_TIMESTAMP is selected, the timestamp
-		(date and time) of an image is printed by image
-		commands like bootm or iminfo. This option is
-		automatically enabled when you select CONFIG_CMD_DATE .
-
-- Partition Labels (disklabels) Supported:
-		Zero or more of the following:
-		CONFIG_ISO_PARTITION   ISO partition table, used on CDROM etc.
-		CONFIG_EFI_PARTITION   GPT partition table, common when EFI is the
-				       bootloader.  Note 2TB partition limit; see
-				       disk/part_efi.c
-		CONFIG_SCSI) you must configure support for at
-		least one non-MTD partition type as well.
-
-- NETWORK Support (PCI):
-		CONFIG_E1000_SPI
-		Utility code for direct access to the SPI bus on Intel 8257x.
-		This does not do anything useful unless you set at least one
-		of CONFIG_CMD_E1000 or CONFIG_E1000_SPI_GENERIC.
-
 - NETWORK Support (other):
-		CONFIG_CALXEDA_XGMAC
-		Support for the Calxeda XGMAC device
-
 			CFG_SYS_DAVINCI_EMAC_PHY_COUNT
 			Define this if you have more then 3 PHYs.
-
-		CONFIG_FTGMAC100
-		Support for Faraday's FTGMAC100 Gigabit SoC Ethernet
-
-		CONFIG_SH_ETHER
-		Support for Renesas on-chip Ethernet controller
-
-- TPM Support:
-		CONFIG_TPM
-		Support TPM devices.
-
-		CONFIG_TPM_TIS_INFINEON
-		Support for Infineon i2c bus TPM devices. Only one device
-		per system is supported at this time.
-
-			CONFIG_TPM_TIS_I2C_BURST_LIMITATION
-			Define the burst count bytes upper limit
-
-		CONFIG_TPM_ATMEL_TWI
-		Support for Atmel TWI TPM device. Requires I2C support.
-
-		CONFIG_TPM_TIS_LPC
-		Support for generic parallel port TPM devices. Only one device
-		per system is supported at this time.
-
-		CONFIG_TPM
-		Define this to enable the TPM support library which provides
-		functional interfaces to some TPM commands.
-		Requires support for a TPM device.
-
-		CONFIG_TPM_AUTH_SESSIONS
-		Define this to enable authorized functions in the TPM library.
-		Requires CONFIG_TPM and CONFIG_SHA1.
-
-- MMC Support:
-		CONFIG_SH_MMCIF
-		Support for Renesas on-chip MMCIF controller
-
-- USB Device Firmware Update (DFU) class support:
-		CONFIG_DFU_OVER_USB
-		This enables the USB portion of the DFU USB class
-
-		CONFIG_DFU_NAND
-		This enables support for exposing NAND devices via DFU.
-
-		CONFIG_DFU_RAM
-		This enables support for exposing RAM via DFU.
-		Note: DFU spec refer to non-volatile memory usage, but
-		allow usages beyond the scope of spec - here RAM usage,
-		one that would help mostly the developer.
-
-		CONFIG_SYS_DFU_DATA_BUF_SIZE
-		Dfu transfer uses a buffer before writing data to the
-		raw storage device. Make the size (in bytes) of this buffer
-		configurable. The size of this buffer is also configurable
-		through the "dfu_bufsiz" environment variable.
-
-		CONFIG_SYS_DFU_MAX_FILE_SIZE
-		When updating files rather than the raw storage device,
-		we use a static buffer to copy the file into and then write
-		the buffer once we've been given the whole file.  Define
-		this to the maximum filesize (in bytes) for the buffer.
-		Default is 4 MiB if undefined.
 
 		DFU_DEFAULT_POLL_TIMEOUT
 		Poll timeout [ms], is the timeout a device can send to the
@@ -358,16 +223,6 @@ The following options need to be configured:
 		requests. Increasing this will allow U-Boot to accept offers
 		from a BOOTP client in networks with unusually high latency.
 
-- DHCP Advanced Options:
-
- - Link-local IP address negotiation:
-		Negotiate with other link-local clients on the local network
-		for an address that doesn't require explicit configuration.
-		This is especially useful if a DHCP server cannot be guaranteed
-		to exist in all environments that the device must operate.
-
-		See doc/README.link-local for more information.
-
  - MAC address from environment variables
 
 		FDT_SEQ_MACADDR_FROM_ENV
@@ -381,26 +236,9 @@ The following options need to be configured:
 		CFG_SYS_NUM_I2C_BUSES
 		Hold the number of i2c buses you want to use.
 
-- SPI Support:	CONFIG_SPI
-
-		Enables SPI driver (so far only tested with
-		SPI EEPROM, also an instance works with Crystal A/D and
-		D/As on the SACSng board)
-
 		CFG_SYS_SPI_MXC_WAIT
 		Timeout for waiting until spi transfer completed.
 		default: (CONFIG_SYS_HZ/100)     /* 10 ms */
-
-- FPGA Support: CONFIG_FPGA
-
-		Enables FPGA subsystem.
-
-		CONFIG_SYS_FPGA_CHECK_BUSY
-
-		Enable checks on FPGA configuration interface busy
-		status by the configuration function. This option
-		will require a board or device specific function to
-		be written.
 
 		CFG_FPGA_DELAY
 
@@ -430,27 +268,6 @@ The following options need to be configured:
 
 		Time to wait after FPGA configuration. The default is
 		200 ms.
-
-- Vendor Parameter Protection:
-
-		U-Boot considers the values of the environment
-		variables "serial#" (Board Serial Number) and
-		"ethaddr" (Ethernet Address) to be parameters that
-		are set once by the board vendor / manufacturer, and
-		protects these variables from casual modification by
-		the user. Once set, these variables are read-only,
-		and write or delete attempts are rejected. You can
-		change this behaviour:
-
-		If CONFIG_ENV_OVERWRITE is #defined in your config
-		file, the write protection for vendor parameters is
-		completely disabled. Anybody can change or delete
-		these parameters.
-
-		The same can be accomplished in a more flexible way
-		for any variable by configuring the type of access
-		to allow for those variables in the ".flags" variable
-		or by setting CONFIG_ENV_FLAGS_LIST_STATIC.
 
 - Protected RAM:
 		CFG_PRAM
@@ -501,88 +318,6 @@ The following options need to be configured:
 		the environment like the "source" command or the
 		boot command first.
 
-- Automatic software updates via TFTP server
-		CONFIG_UPDATE_TFTP
-		CONFIG_UPDATE_TFTP_CNT_MAX
-		CONFIG_UPDATE_TFTP_MSEC_MAX
-
-		These options enable and control the auto-update feature;
-		for a more detailed description refer to doc/README.update.
-
-- MTD Support (mtdparts command, UBI support)
-		CONFIG_MTD_UBI_WL_THRESHOLD
-		This parameter defines the maximum difference between the highest
-		erase counter value and the lowest erase counter value of eraseblocks
-		of UBI devices. When this threshold is exceeded, UBI starts performing
-		wear leveling by means of moving data from eraseblock with low erase
-		counter to eraseblocks with high erase counter.
-
-		The default value should be OK for SLC NAND flashes, NOR flashes and
-		other flashes which have eraseblock life-cycle 100000 or more.
-		However, in case of MLC NAND flashes which typically have eraseblock
-		life-cycle less than 10000, the threshold should be lessened (e.g.,
-		to 128 or 256, although it does not have to be power of 2).
-
-		default: 4096
-
-		CONFIG_MTD_UBI_BEB_LIMIT
-		This option specifies the maximum bad physical eraseblocks UBI
-		expects on the MTD device (per 1024 eraseblocks). If the
-		underlying flash does not admit of bad eraseblocks (e.g. NOR
-		flash), this value is ignored.
-
-		NAND datasheets often specify the minimum and maximum NVM
-		(Number of Valid Blocks) for the flashes' endurance lifetime.
-		The maximum expected bad eraseblocks per 1024 eraseblocks
-		then can be calculated as "1024 * (1 - MinNVB / MaxNVB)",
-		which gives 20 for most NANDs (MaxNVB is basically the total
-		count of eraseblocks on the chip).
-
-		To put it differently, if this value is 20, UBI will try to
-		reserve about 1.9% of physical eraseblocks for bad blocks
-		handling. And that will be 1.9% of eraseblocks on the entire
-		NAND chip, not just the MTD partition UBI attaches. This means
-		that if you have, say, a NAND flash chip admits maximum 40 bad
-		eraseblocks, and it is split on two MTD partitions of the same
-		size, UBI will reserve 40 eraseblocks when attaching a
-		partition.
-
-		default: 20
-
-		CONFIG_MTD_UBI_FASTMAP
-		Fastmap is a mechanism which allows attaching an UBI device
-		in nearly constant time. Instead of scanning the whole MTD device it
-		only has to locate a checkpoint (called fastmap) on the device.
-		The on-flash fastmap contains all information needed to attach
-		the device. Using fastmap makes only sense on large devices where
-		attaching by scanning takes long. UBI will not automatically install
-		a fastmap on old images, but you can set the UBI parameter
-		CONFIG_MTD_UBI_FASTMAP_AUTOCONVERT to 1 if you want so. Please note
-		that fastmap-enabled images are still usable with UBI implementations
-		without	fastmap support. On typical flash devices the whole fastmap
-		fits into one PEB. UBI will reserve PEBs to hold two fastmaps.
-
-		CONFIG_MTD_UBI_FASTMAP_AUTOCONVERT
-		Set this parameter to enable fastmap automatically on images
-		without a fastmap.
-		default: 0
-
-		CONFIG_MTD_UBI_FM_DEBUG
-		Enable UBI fastmap debug
-		default: 0
-
-- SPL framework
-		CONFIG_SPL
-		Enable building of SPL globally.
-
-		CONFIG_SPL_DISPLAY_PRINT
-		For ARM, enable an optional function to print more information
-		about the running system.
-
-		CONFIG_SPL_UBI
-		Support for a lightweight UBI (fastmap) scanner and
-		loader
-
 		CONFIG_SYS_NAND_5_ADDR_CYCLE, CONFIG_SYS_NAND_PAGE_SIZE,
 		CONFIG_SYS_NAND_OOBSIZE, CONFIG_SYS_NAND_BLOCK_SIZE,
 		CONFIG_SYS_NAND_BAD_BLOCK_POS, CFG_SYS_NAND_ECCPOS,
@@ -599,15 +334,6 @@ The following options need to be configured:
 		CFG_SYS_NAND_U_BOOT_START
 		Entry point in loaded image to jump to
 
-		CONFIG_SPL_RAM_DEVICE
-		Support for running image already present in ram, in SPL binary
-
-		CONFIG_SPL_FIT_PRINT
-		Printing information about a FIT image adds quite a bit of
-		code to SPL. So this is normally disabled in SPL. Use this
-		option to re-enable it. This will affect the output of the
-		bootm command when booting a FIT image.
-
 - Interrupt support (PPC):
 
 		There are common interrupt_init() and timer_interrupt()
@@ -622,26 +348,8 @@ The following options need to be configured:
 		general timer_interrupt().
 
 
-Board initialization settings:
-------------------------------
-
-During Initialization u-boot calls a number of board specific functions
-to allow the preparation of board specific prerequisites, e.g. pin setup
-before drivers are initialized. To enable these callbacks the
-following configuration macros have to be defined. Currently this is
-architecture specific, so please check arch/your_architecture/lib/board.c
-typically in board_init_f() and board_init_r().
-
-- CONFIG_BOARD_EARLY_INIT_F: Call board_early_init_f()
-- CONFIG_BOARD_EARLY_INIT_R: Call board_early_init_r()
-- CONFIG_BOARD_LATE_INIT: Call board_late_init()
-
 Low Level (hardware related) configuration options:
 ---------------------------------------------------
-
-- CONFIG_SYS_CCSRBAR_DEFAULT:
-		Default (power-on reset) physical address of CCSR on Freescale
-		PowerPC SOCs.
 
 - CFG_SYS_CCSRBAR:
 		Virtual address of CCSR.  On a 32-bit build, this is typically
@@ -669,10 +377,6 @@ Low Level (hardware related) configuration options:
 		used in assembly code, so it must not contain typecasts or
 		integer size suffixes (e.g. "ULL").
 
-- CONFIG_SYS_IMMR:	Physical address of the Internal Memory.
-		DO NOT CHANGE unless you know exactly what you're
-		doing! (11-4) [MPC8xx systems only]
-
 - CFG_SYS_INIT_RAM_ADDR:
 
 		Start address of memory area that can be used for
@@ -686,8 +390,6 @@ Low Level (hardware related) configuration options:
 		U-Boot uses the following memory types:
 		- MPC8xx: IMMR (internal memory of the CPU)
 
-- CONFIG_SYS_SCCR:	System Clock and reset Control Register (15-27)
-
 - CONFIG_SYS_SRIOn_MEM_VIRT:
 		Virtual Address of SRIO port 'n' memory region
 
@@ -697,67 +399,6 @@ Low Level (hardware related) configuration options:
 - CONFIG_SYS_SRIOn_MEM_SIZE:
 		Size of SRIO port 'n' memory region
 
-- CONFIG_SYS_NAND_BUSWIDTH_16BIT
-		Defined to tell the NAND controller that the NAND chip is using
-		a 16 bit bus.
-		Not all NAND drivers use this symbol.
-		Example of drivers that use it:
-		- drivers/mtd/nand/raw/ndfc.c
-		- drivers/mtd/nand/raw/mxc_nand.c
-
-- CONFIG_RMII
-		Enable RMII mode for all FECs.
-		Note that this is a global option, we can't
-		have one FEC in standard MII mode and another in RMII mode.
-
-- CONFIG_CRC32_VERIFY
-		Add a verify option to the crc32 command.
-		The syntax is:
-
-		=> crc32 -v <address> <count> <crc32>
-
-		Where address/count indicate a memory area
-		and crc32 is the correct crc32 which the
-		area should have.
-
-- CONFIG_LOOPW
-		Add the "loopw" memory command. This only takes effect if
-		the memory commands are activated globally (CONFIG_CMD_MEMORY).
-
-- CONFIG_CMD_MX_CYCLIC
-		Add the "mdc" and "mwc" memory commands. These are cyclic
-		"md/mw" commands.
-		Examples:
-
-		=> mdc.b 10 4 500
-		This command will print 4 bytes (10,11,12,13) each 500 ms.
-
-		=> mwc.l 100 12345678 10
-		This command will write 12345678 to address 100 all 10 ms.
-
-		This only takes effect if the memory commands are activated
-		globally (CONFIG_CMD_MEMORY).
-
-
-Freescale Layerscape Management Complex Firmware Support:
----------------------------------------------------------
-The Freescale Layerscape Management Complex (MC) supports the loading of
-"firmware".
-This firmware often needs to be loaded during U-Boot booting, so macros
-are used to identify the storage device (NOR flash, SPI, etc) and the address
-within that device.
-
-- CONFIG_FSL_MC_ENET
-	Enable the MC driver for Layerscape SoCs.
-
-Freescale Layerscape Debug Server Support:
--------------------------------------------
-The Freescale Layerscape Debug Server Support supports the loading of
-"Debug Server firmware" and triggering SP boot-rom.
-This firmware often needs to be loaded during U-Boot booting.
-
-- CONFIG_SYS_MC_RSV_MEM_ALIGN
-	Define alignment of reserved memory MC requires
 
 
 Building the Software:

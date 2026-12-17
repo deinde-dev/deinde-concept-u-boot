@@ -11,6 +11,10 @@ menuconfig CMDLINE
 	  Depending on the number of commands enabled, this can add
 	  substantially to the size of U-Boot.
 
+	  If no commands are needed to boot, disable this option. U-Boot then
+	  calls board_run_command() to run the boot command. This can reduce
+	  the image size significantly for very simple boot procedures.
+
 config CLI_SIMPLE_PARSE
 	bool
 	default y if CMDLINE
