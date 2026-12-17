@@ -55,15 +55,13 @@ int validate_coremask(struct cvmx_coremask *pcm)
 	}
 
 	if (!cvmx_coremask_is_subset(&coremask_override, pcm)) {
-		struct cvmx_coremask print_cm;
-
 		puts("Notice: coremask changed from:\n");
 		cvmx_coremask_print(pcm);
 		puts("based on coremask_override of:\n");
 		cvmx_coremask_print(&coremask_override);
-		cvmx_coremask_and(&print_cm, pcm, &coremask_override);
+		cvmx_coremask_and(pcm, pcm, &coremask_override);
 		puts("to:\n");
-		cvmx_coremask_print(&print_cm);
+		cvmx_coremask_print(pcm);
 	}
 
 	return 0;
