@@ -100,3 +100,5 @@ See also
   rather than the board
 * :doc:`sbi<sbi>` for whether the RISC-V firmware below U-Boot offers the
   system reset extension this command uses
+* :doc:`bmode<bmode>` for choosing where the boot ROM of an i.MX part looks
+  for its image, and resetting into that choice

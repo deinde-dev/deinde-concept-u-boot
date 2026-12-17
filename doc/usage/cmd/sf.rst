@@ -289,6 +289,8 @@ See also
   dfu_alt_info names
 * :doc:`bubt<bubt>` for burning a new boot image onto the flash of a Marvell
   Armada board, which it erases and writes with these same operations
+* :doc:`qb<qb>` for writing the i.MX DDR Quick Boot data into a reserved
+  region of such a flash
 
 .. _SPI documentation:
    https://en.wikipedia.org/wiki/Serial_Peripheral_Interface

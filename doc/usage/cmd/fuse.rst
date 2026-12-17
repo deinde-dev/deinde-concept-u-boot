@@ -206,3 +206,9 @@ See also
   to the SRK hash programmed here
 * :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for the i.MX8ULP and i.MX9
   fuses which only a signed message block can program
+* :doc:`dek_blob<dek_blob>` for wrapping a key under the i.MX fuses this
+  command programs, which is what ties an encrypted boot image to one part
+* :doc:`mfgprot<mfgprot>` for the manufacturing-protection key an i.MX part
+  derives from those same fuses
+* :doc:`set_priblob_bitfield<set_priblob_bitfield>` for the part of locking an
+  i.MX part down which lives in a register rather than in fuses

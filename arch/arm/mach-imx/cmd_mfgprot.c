@@ -16,6 +16,7 @@
 #include <fsl_sec.h>
 #include <mapmem.h>
 #include <memalign.h>
+#include <vsprintf.h>
 
 /**
  * do_mfgprot() - Handle the "mfgprot" command-line command
@@ -33,6 +34,9 @@ static int do_mfgprot(struct cmd_tbl *cmdtp, int flag, int argc, char *const arg
 	char *pubk, *sign, *sel;
 	int m_size, i, ret;
 	u32 m_addr;
+
+	if (argc < 2)
+		return CMD_RET_USAGE;
 
 	pubk = "pubk";
 	sign = "sign";

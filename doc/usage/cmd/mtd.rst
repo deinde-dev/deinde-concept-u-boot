@@ -295,3 +295,5 @@ See also
   sector
 * :doc:`protect<protect>` for keeping parallel NOR flash sectors from being
   written
+* :doc:`nandbcb<nandbcb>` for the i.MX boot control blocks, whose area has to
+  be erased with this command before *nandbcb bcbonly* rewrites it

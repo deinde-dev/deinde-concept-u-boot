@@ -345,3 +345,5 @@ See also
   these chips
 * :doc:`bubt<bubt>` for burning a new boot image onto the first blocks of
   such a chip on a Marvell Armada board
+* :doc:`nandbcb<nandbcb>` for the boot control blocks an i.MX or Vybrid boot
+  ROM reads from the first blocks of such a chip

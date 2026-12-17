@@ -94,3 +94,5 @@ See also
 * :doc:`iminfo<iminfo>` for the entry point recorded in an image header
 * :doc:`load<load>` for reading an application into memory first
 * :doc:`bootm<bootm>` for booting an operating system, which does not return
+* :doc:`bootaux<bootaux>` for starting code on the auxiliary core of an i.MX
+  part, which leaves U-Boot running on the main one
