@@ -142,5 +142,7 @@ See also
   whether the engine trusts an image, and for reading them back
 * *hab_status* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M SoCs,
   whose boot ROM implements HABv4 rather than AHAB
+* :doc:`esbc_validate<nxp/esbc_validate>` for validating an image on an NXP
+  QorIQ or Layerscape board, which has no enclave to report a state like this
 
 doc/imx/ahab/ holds the guides for signing an image and closing a device.
