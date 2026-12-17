@@ -130,3 +130,5 @@ strongly encouraged to place these in the architecture header files, if they are
 generic to a given SoC, or under the board directory if board specific. Placing
 them under the board.h file in the *include/configs/* directory should be seen
 as a last resort.
+
+The ``CFG`` settings in common use are described in :doc:`cfg_settings`.

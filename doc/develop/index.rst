@@ -25,6 +25,7 @@ General
    security
    sending_patches
    system_configuration
+   cfg_settings
    ide_integration
 
 Implementation
