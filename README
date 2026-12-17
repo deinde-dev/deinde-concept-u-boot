@@ -62,47 +62,6 @@ allows you to download tarballs of any version you might be interested in.
 Official releases are also available from the OSUOSL file server through HTTPS:
 https://u-boot.osuosl.org/.
 
-Where we come from:
-===================
-
-- start from 8xxrom sources
-- create PPCBoot project (https://sourceforge.net/projects/ppcboot)
-- clean up code
-- make it easier to add custom boards
-- make it possible to add other [PowerPC] CPUs
-- extend functions, especially:
-  * Provide extended interface to Linux boot loader
-  * S-Record download
-  * network boot
-  * ATA disk / SCSI ... boot
-- create ARMBoot project (https://sourceforge.net/projects/armboot)
-- add other CPU families (starting with ARM)
-- create U-Boot project (https://sourceforge.net/projects/u-boot)
-- current project page: see https://www.denx.de/wiki/U-Boot
-
-
-Names and Spelling:
-===================
-
-The "official" name of this project is "Das U-Boot". The spelling
-"U-Boot" shall be used in all written text (documentation, comments
-in source files etc.). Example:
-
-	This is the README file for the U-Boot project.
-
-File names etc. shall be based on the string "u-boot". Examples:
-
-	include/asm-ppc/u-boot.h
-
-	#include <asm/u-boot.h>
-
-Variable names, preprocessor constants etc. shall be either based on
-the string "u_boot" or on "U_BOOT". Example:
-
-	U_BOOT_VERSION		u_boot_logo
-	IH_OS_U_BOOT		u_boot_hush_start
-
-
 Contributing
 ============
 
