@@ -641,7 +641,7 @@ static int do_fsa_gpio(struct cmd_tbl *cmdtp, int flag, int argc, char * const a
 	i = simple_strtoul(argv[0], NULL, 10);
 
 	if (i < 0 || i >= (int)ARRAY_SIZE(user_info.gpios)) {
-		printf("invalid index %d", i);
+		printf("invalid index %d\n", i);
 		return CMD_RET_FAILURE;
 	}
 
@@ -654,7 +654,7 @@ static int do_fsa_gpio(struct cmd_tbl *cmdtp, int flag, int argc, char * const a
 		desc.offset = i - board_info.sockgpios;
 		desc.source = 0x20;
 	} else {
-		printf("invalid index %d", i);
+		printf("invalid index %d\n", i);
 		return CMD_RET_FAILURE;
 	}
 
@@ -684,7 +684,7 @@ static int do_fsa_gpio(struct cmd_tbl *cmdtp, int flag, int argc, char * const a
 			}
 		};
 		if (j >= ARRAY_SIZE(fsa_gpio_config_names)) {
-			printf("invalid config type '%s\n", argv[2]);
+			printf("invalid config type '%s'\n", argv[2]);
 			return CMD_RET_FAILURE;
 		}
 	}
