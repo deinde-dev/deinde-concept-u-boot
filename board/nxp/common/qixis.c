@@ -344,7 +344,7 @@ static int qixis_reset_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
 		u8 rcfg = QIXIS_READ(rcfg_ctl);
 
 		if (argv[2] == NULL) {
-			printf("qixis watchdog <watchdog_period>\n");
+			printf("qixis_reset watchdog <watchdog_period>\n");
 			return 0;
 		}
 		for (i = 0; i < ARRAY_SIZE(period); i++) {
@@ -380,8 +380,8 @@ U_BOOT_CMD(
 	"qixis_reset sd - reset to sd\n"
 	"qixis_reset sd_qspi - reset to sd with qspi support\n"
 	"qixis_reset qspi - reset to qspi\n"
-	"qixis watchdog <watchdog_period> - set the watchdog period\n"
-	"	period: 1s 2s 4s 8s 16s 32s 1min 2min 4min 8min\n"
+	"qixis_reset watchdog <watchdog_period> - set the watchdog period\n"
+	"	period: 2s 4s 8s 16s 32s 1min 2min 4min 8min\n"
 	"qixis_reset dump - display the QIXIS registers\n"
 	"qixis_reset emmc - reset to emmc\n"
 	"qixis_reset switch - display switch\n"
