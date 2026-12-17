@@ -485,7 +485,7 @@ int do_bootoctlinux(struct cmd_tbl *cmdtp, int flag, int argc,
 		    gd->ram_size, OCTEON_RESERVED_LOW_MEM_SIZE,
 		    (void *)CKSEG0ADDR(BOOTLOADER_BOOTMEM_DESC_SPACE))) {
 		printf("FATAL: Error initializing free memory list\n");
-		return 0;
+		return CMD_RET_FAILURE;
 	}
 
 	first_core = cvmx_coremask_get_first_core(&coremask_to_run);
@@ -561,7 +561,7 @@ int do_bootoctlinux(struct cmd_tbl *cmdtp, int flag, int argc,
 					 num_dwords);
 	if (ret) {
 		printf("Error installing NMI handler for SMP core startup\n");
-		return 0;
+		return CMD_RET_FAILURE;
 	}
 
 	/* Write NMI handler parameters for Linux kernel booting */
