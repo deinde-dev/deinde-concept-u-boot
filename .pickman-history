@@ -113212,3 +113212,66 @@ The branch is ready to push and is not merged anywhere.
 
 ---
 
+### Pipeline fix: 2026-12-16 (attempt 1)
+
+Branch: cherry-21598ae6ce91
+
+Failed jobs:
+- build all platforms 6/6 (world_build)
+- build all platforms 1/6 (world_build)
+
+### Conversation log
+I'm comparing board sizes on ci/master with the branch to see how much space each one needs.
+
+The new flash entry adds 24 bytes, which pushes u-boot.kwb past a 0x100 boundary. Both boards were already at their limit. Next I'm checking how earlier size overflows on these boards were handled.
+
+Now I'm rebuilding lsxhl with its outputs kept, to measure how much headroom it has.
+
+I'll try turning off the VxWorks 'bootvx' command on both boards, since a Buffalo LinkStation boots Linux. Then I'll run savedefconfig to put the line in the right place.
+
+savedefconfig also moved DM_GPIO. That change is unrelated, so I'll keep only the bootvx line.
+
+Both boards build. I'm checking how much margin is left before amending the commit.
+
+The kwb image is now 0x5f900, which leaves 1.75 KiB of headroom. Next I'm amending the commit and finishing the rebase.
+
+The rebase is done. Now I'm creating the fix1 branch and running the sandbox build and the two failing shards.
+
+The sandbox build and the boards from the failing shards are building in the background. I'll report once they finish.
+
+The board list in the instructions matched no boards, so I'll build the two failing shards the same way CI does.
+
+Shards 1/6 and 6/6 (about 520 boards) are now building in the background. I'll report once they finish.
+
+I've fixed the failure by amending the first commit, and the result is on local branch cherry-21598ae6ce91-fix1 (not pushed). Both failing shards now build all their boards cleanly.
+
+**Root cause:** Both jobs failed on a single board each: `lsxhl` in shard 1/6 and `lschlv2` in shard 6/6. The first commit, "mtd: spi-nor: Add variant of mt25qu256a chip" (from 21598ae6ce91), adds one entry to `micron_nor_parts` in `micron-st.c`. That grows the table by 24 bytes and u-boot.bin by 40 bytes. These boards use CONFIG_SPI_FLASH_STMICRO, and their u-boot.kwb was already exactly at its 0x60000 limit. The extra bytes push the image to 0x60100, over the limit. This is not an infrastructure problem.
+
+**Fix:** I added `# CONFIG_CMD_ELF_BOOTVX is not set` to `configs/lsxhl_defconfig` and `configs/lschlv2_defconfig`. This removes the 'bootvx' command, which boots VxWorks images; these Buffalo LinkStation boards boot Linux. u-boot.kwb is now 0x5f900 on both boards, which leaves 1.75 KiB of headroom.
+
+The tradeoff is that both boards lose the 'bootvx' command, which is a small change in what users of these boards get. The alternative, used earlier for 475c955199cf, is to record a divergence in `.pickman-diverge`. That doesn't work here, because the upstream change adds a flash chip rather than a different way of writing the same code.
+
+The note added to the end of the commit message is:
+```
+[pickman] Disable CMD_ELF_BOOTVX on lsxhl and lschlv2 so u-boot.kwb fits
+the 0x60000 limit after the 24-byte flash-table growth
+```
+
+I added the option line by hand. Running savedefconfig would also have moved an unrelated CONFIG_DM_GPIO line, so I left that out.
+
+**Checks:**
+- `um build sandbox` is clean.
+- `lsxhl` and `lschlv2` build without errors.
+- Shards 1/6 (261 boards) and 6/6 (260 boards) built with the same buildman flags as CI, with no errors or warnings.
+- The board list in the instructions, `buildman -o /tmp/pickman 1,6,all,platforms,sandbox`, matched no boards ("No matching boards found"). That is why I ran the shards CI's way instead.
+
+The final branch is:
+```
+32344341a68b pickman: Record cherry-pick of 3 commits from us/next
+6a9898148188 Merge patch series "SPI/NOR Flash Fixes"
+681228525eee spi: dw: Add supports_op function to reject unsupported transfer modes
+05aeac442111 mtd: spi-nor: Add variant of mt25qu256a chip   <- amended
+```
+
+---
+
