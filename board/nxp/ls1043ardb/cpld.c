@@ -140,17 +140,21 @@ void cpld_rev_bit(unsigned char *value)
 
 int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
+	const char *bank;
 	int rc = 0;
 
 	if (argc <= 1)
 		return cmd_usage(cmdtp);
 
+	/* 'cpld reset' on its own selects the default bank */
+	bank = argc > 2 ? argv[2] : "";
+
 	if (strcmp(argv[1], "reset") == 0) {
-		if (strcmp(argv[2], "altbank") == 0)
+		if (strcmp(bank, "altbank") == 0)
 			cpld_set_altbank();
-		else if (strcmp(argv[2], "nand") == 0)
+		else if (strcmp(bank, "nand") == 0)
 			cpld_set_nand();
-		else if (strcmp(argv[2], "sd") == 0)
+		else if (strcmp(bank, "sd") == 0)
 			cpld_set_sd();
 		else
 			cpld_set_defbank();
