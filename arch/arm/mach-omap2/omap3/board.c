@@ -290,7 +290,7 @@ static int do_switch_ecc(struct cmd_tbl *cmdtp, int flag, int argc,
 	int hw, strength = 1;
 
 	if (argc < 2 || argc > 3)
-		goto usage;
+		return CMD_RET_USAGE;
 
 	if (strncmp(argv[1], "hw", 2) == 0) {
 		hw = 1;
@@ -300,7 +300,7 @@ static int do_switch_ecc(struct cmd_tbl *cmdtp, int flag, int argc,
 			else if (strncmp(argv[2], "bch16", 5) == 0)
 				strength = 16;
 			else if (strncmp(argv[2], "hamming", 7) != 0)
-				goto usage;
+				return CMD_RET_USAGE;
 		}
 	} else if (strncmp(argv[1], "sw", 2) == 0) {
 		hw = 0;
@@ -308,17 +308,13 @@ static int do_switch_ecc(struct cmd_tbl *cmdtp, int flag, int argc,
 			if (strncmp(argv[2], "bch8", 4) == 0)
 				strength = 8;
 			else if (strncmp(argv[2], "hamming", 7) != 0)
-				goto usage;
+				return CMD_RET_USAGE;
 		}
 	} else {
-		goto usage;
+		return CMD_RET_USAGE;
 	}
 
 	return -omap_nand_switch_ecc(hw, strength);
-
-usage:
-	printf ("Usage: nandecc %s\n", cmdtp->usage);
-	return 1;
 }
 
 U_BOOT_CMD(
