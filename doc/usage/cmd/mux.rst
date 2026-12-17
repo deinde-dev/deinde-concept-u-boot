@@ -144,3 +144,5 @@ See also
   kind of mux, set up from the devicetree rather than by hand
 * :doc:`dm<dm>` for the mux chips listed along with the rest of the
   driver-model tree
+* :doc:`mux<nxp/mux>` for the unrelated command of the same name on the NXP
+  P1010RDB, which switches the pins shared by two of the SoC's controllers
