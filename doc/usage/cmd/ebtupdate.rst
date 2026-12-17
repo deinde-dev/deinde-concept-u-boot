@@ -99,5 +99,5 @@ See also
 * :doc:`load<load>` for reading the new bootloader into RAM
 * :doc:`size<size>` for the size of the bootloader file, which this command
   takes as its third argument
-* *enterrcm* for handing a Tegra device to the boot ROM instead, so that the
-  bootloader can be written over USB
+* :doc:`enterrcm<enterrcm>` for handing a Tegra device to the boot ROM
+  instead, so that the bootloader can be written over USB
