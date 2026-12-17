@@ -61,6 +61,7 @@ variable.
 See also
 --------
 
-* *sdsetn* for the same search over SD cards rather than eMMC devices
+* :doc:`sdsetn<sdsetn>` for the same search over SD cards rather than eMMC
+  devices
 * :doc:`mmc<mmc>` for working with the device once its number is known
 * :doc:`env<env>` for reading and saving the variable the command sets
