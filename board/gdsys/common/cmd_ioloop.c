@@ -181,13 +181,13 @@ int do_ioloop(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	/*
 	 * packet size is specified since argc > 1
 	 */
-	size = dectoul(argv[2], NULL);
+	size = dectoul(argv[1], NULL);
 
 	/*
 	 * If another parameter, it is the test rate in packets per second.
 	 */
 	if (argc > 2)
-		rate = dectoul(argv[3], NULL);
+		rate = dectoul(argv[2], NULL);
 
 	/* Enable receive path */
 	misc_set_enabled(dev, true);
