@@ -113275,3 +113275,166 @@ The final branch is:
 
 ---
 
+## 2026-12-16: us/next
+
+Branch: cherry-e1243ca2ca38
+
+Commits:
+- e1243ca2ca38 mtd: spi-nor: Update XM25QU512C to XM25QU512D
+- 090b552c02ff mtd: spi-nor: Add support for XMC XM25QU01D
+- 2407c1fa0b94 mtd: SYS_FLASH_CFI_WIDTH_32BIT for QEMU ARM and RISC-V
+- e54ea16aece8 clk: stm32mp1: add support for IWDG1
+- d9abc56a5c1b ARM: dts: stm32: set noautostart to iwdg2 in stm32mp157a-dk1-u-boot
+- 8174662cc164 ARM: dts: stm32: set noautostart to iwdg2 in stm32mp157c-ed1-u-boot
+- 18480df8b321 fastboot: improve the oem format command
+- 41c821e7b26b configs: stm32mp25: enable the LVDS panel of the STM32MP257F-EV1
+- c5dc6fa8fbbd board: stm32mp25: add splash screen with stmicroelectronics logo
+- 1e8f7847cafc pinctrl: stm32: Support I/O synchronization parameters
+- 8927f34549cd gpio: stm32_gpio: flag secured pin as protected
+- 0dd1d9ed803a dm: gpio: Add GPIOF_PROTECTED flag test
+- 23b7f921125f gpio: stm32_gpio: support RIF semaphore handling
+- 80d37c8e3db8 gpio: stm32_gpio: release RIF semaphores before OS boot
+- d1a467f4d24d pinctrl: stm32: depend on STM32_GPIO
+- 6ff380ac7978 pinctrl: stm32: Isolate IO sync code
+- cd982bad4355 gpio: stm32: Isolate RIF related code
+- c5310863c7e3 rng: stm32: fix RNG_CR_CONFIG1/3 definitions
+- 8d6f137758ac rng: stm32: update STM32MP15 max RNG clock frequency
+- 0393eff3a185 rng: stm32: add STM32MP25 support
+- f0446df0414f configs: stm32mp23: activate CONFIG_RNG_STM32
+- 251c881352d8 configs: stm32mp25: activate CONFIG_RNG_STM32
+- 05c1046febea rng: stm32: add STM32MP21 support
+- 75a57ccf7743 configs: stm32mp21: activate CONFIG_RNG_STM32
+- 6e6606232133 rng: stm32: update default RNG configuration for STM32MP25
+- 0437c5d2a8bd configs: stm32: enable SYSCON for stm32f469-disco
+- 1e63e8b3555d configs: stm32: enable SYSCON for stm32f769-disco
+- 7c06f5c0a6f3 configs: stm32: enable SYSCON for stm32f769-disco_spl
+- 08074508a83a configs: stm32: enable SYSCON for stm32f746-disco
+- 8864b430ccb6 configs: stm32: enable SYSCON for stm32f746-disco_spl
+- 52cdab33135f configs: stm32: enable SYSCON for stm32746g-eval
+- 1fcc849f9f46 configs: stm32: enable SYSCON for stm32746g-eval_spl
+- ea2fd8278904 configs: stm32: resync stm32746g-eval_spl_defconfig
+- e4defb332648 configs: stm32: resync stm32f746-disco_spl_defconfig
+- cf611d09a589 configs: stm32: resync stm32f769-disco_spl_defconfig
+- 9008906698c2 rtc: stm32: add STM32MP25 support
+- 32fea71aecb6 configs: stm32mp21: enable RTC related flags
+- 8c1135641b6b configs: stm32mp23: enable RTC related flags
+- 902c57241010 configs: stm32mp25: enable RTC related flags
+- 97639055b5c7 clk: stm32mp25: remove PCIE bus clock from the clock configuration
+- c3fd1ab6b41c clk: stm32: Replace dev_err() message in clk_stm32_resolve_clk_name()
+- 6cc717f056b1 clk: stm32mp21: Remove FLEXGEN_28 which is reserved
+- fc6d99bd8022 clk: clk-uclass: check parent device UCLASS_CLK before retrieving clock pointer
+- 76ec18df4bbd clk: scmi: do not register clock without a name
+- 1caf77a5dad2 mailbox: stm32-ipcc: support ipcc probe without clock
+- 06f8030fbf8f mailbox: stm32-ipcc: fix binding issue
+- 9ef480a4473f mailbox: stm32-ipcc: add stm32_ipcc_of_xlate
+- aba1f81acc13 dt-bindings: arm: stm32: support Engicam MicroGEA-STM32MP257D-RMM board
+- db567f96b51c arm64: dts: st: add power-domains to sdmmc1 on stm32mp231
+- c8c2e3934024 arm64: dts: st: add power-domains to sdmmc1 on stm32mp251
+- 103043d708a1 arm64: dts: st: add SDMMC2 support on stm32mp25
+- c7e369debf15 arm64: dts: st: add CAN1 support on stm32mp25
+- 6f31f0b85197 arm64: dts: st: add i2c1 pins for stm32mp25
+- 534e46fdc551 arm64: dts: st: add ltdc pins for stm32mp25
+- 518b62b9a29a arm64: dts: st: add can1 pins for stm32mp25
+- e539fca7073d arm64: dts: st: add pwm2/pwm4 pins for stm32mp25
+- df2fa88aaf4b arm64: dts: st: add sai1 pins for stm32mp25
+- 824cba75245f arm64: dts: st: add sdmmc2 pins for stm32mp25
+- 503ebc7c765c arm64: dts: st: add spi1 pins for stm32mp25
+- 95b11536d062 arm64: dts: st: add usart1 pins for stm32mp25
+- 8aa871e9e2b5 arm64: dts: st: support Engicam MicroGEA-STM32MP257 SoM
+- 2d6d26e2e33f arm64: dts: st: support Engicam MicroGEA-STM32MP257D-RMM board
+- 80030ae21a47 arm64: dts: st: move Engicam MicroGEA-STM32MP257D-RMM display to an overlay
+- ca49e69689e8 arm64: dts: st: add Engicam MicroGEA-STM32MP257D-RMM LVDS display overlay
+- 8cd5e753563a arm: stm32mp: stm32mp2: move boot device environment helpers to SoC code
+- 9ebb9ac4d3fd splash: make splash_video_logo_load() available to boards
+- ea851ee3b07a arm: stm32mp: move FWU multi-bank support to SoC code
+- 22aaff94992f configs: stm32mp25: move FWU A/B boot environment to common settings
+- 1e5a6bdd1e29 video: simple_panel: add Ampire AM-1280800W8TZQW-T00H panel
+- 762ebee5ca9f video: stm32: ltdc: select the pixel clock source on STM32MP25
+- fca04262a2a3 boot: extension: allow longer overlay file names
+- e0d3dcf858c6 dts: support applying DT overlays to the control DT with OF_UPSTREAM
+- 0b2dcceea4e1 board: engicam: stm32mp2: add MicroGEA-STM32MP257D-RMM board
+- 2bac678ee408 board: engicam: stm32mp2: add splash screen
+- 07b9f36afe68 board: engicam: stm32mp2: support FWU A/B bank bootup
+- c25a6b823887 board: engicam: stm32mp2: enable simple framebuffer for the splash screen
+- 405797ee4850 Merge tag 'u-boot-stm32-20261215' of https://git.u-boot-project.org/u-boot/custodians/u-boot-stm into next
+
+### Conversation log
+Fast enough. Continuing with the next batch.
+
+Simple conflict: keep this tree's IS_ENABLED() form and add the new line.
+
+Fine — just line moves. Continuing.
+
+Consistent with existing Kconfig conventions. Amending with the note.
+
+All but four commits are in so far. Three conflicts were simple and I fixed them. Next, I'm applying a split-check conversion to the Engicam splash commit.
+
+I'm checking whether split-check's 'phases ppl' changes to OF_BOARD_SETUP and ENV_IS_IN_UBI would break SPL users elsewhere in the tree.
+
+Last one is the merge. Its conflicts come from my earlier fix-ups. First I'm checking the merge adds nothing beyond the 76 commits.
+
+The merge adds nothing beyond the branch commits, so I'm resolving it as an empty commit that keeps this tree's content.
+
+All 77 commits are in. Running the final build, plus the new GPIO test and a check that the affected STM32MP25 boards build:
+
+All 77 commits are on `cherry-e1243ca2ca38` (76 commits plus the merge, which is an empty commit), based on ci/master. It is ready to push and is not merged anywhere.
+
+**Build:** the sandbox build passes after every pick and at the end, with no warnings or errors. I also built stm32mp25-microgea-rmm, stm32mp25, stm32mp23 and stm32mp21, and all pass. The sandbox `ut dm gpio*` tests pass (15 run, 0 failures), including the new GPIOF_PROTECTED test.
+
+**Fix-ups** (each amended commit ends with a note line):
+1. **18480df8b321** (fastboot oem format): the conflict was in how `mmc_dev` is declared. I kept this tree's `IS_ENABLED(CONFIG_FASTBOOT_FLASH_MMC, ...)` form and added the new `part` line.
+2. **8cd5e753563a** (move boot device env helpers to SoC code): the conflict was the helpers left in `board/st/stm32mp2/stm32mp2.c`; I dropped them because the commit moves them to `env.c`. split-check then converted the `CONFIG_IS_ENABLED()` calls in `env.c` and added `phases ppl` to ENV_IS_IN_UBI. I kept that: upstream only builds `ubi.o` in U-Boot proper anyway.
+3. **ea851ee3b07a** (move FWU to SoC code): the conflict was in `board/st/common/Makefile`. I kept this tree's `obj-$(CONFIG_DFU_VIRT)` line in place of `$(PHASE_)`.
+4. **2bac678ee408** and **07b9f36afe68** (Engicam splash and FWU): split-check converted SPLASH_SOURCE and OF_BOARD_FIXUP to `IS_ENABLED()`.
+5. **c25a6b823887** (Engicam simplefb): I resolved the conflict around OF_BOARD_FIXUP and split-check converted OF_BOARD_SETUP. **One thing to check:** split-check also wanted to add `phases ppl` to OF_BOARD_SETUP in `boot/Kconfig`, and I did not take that part. It would switch the option off in SPL for every board. The K3 falcon path, for example, calls `ft_board_setup()` from SPL using `IS_ENABLED(CONFIG_OF_BOARD_SETUP)`, as upstream does. This board has no SPL, so the code conversion alone is enough.
+6. **405797ee4850** (merge): it conflicted because of the fix-ups above. I checked that the merge adds nothing beyond the commits on its branch, kept this tree's content, and committed it as empty with a note.
+
+**Deltas:** every pick has the same files and line counts as the original. The three "resync defconfig" commits only move the `CONFIG_SPL_TEXT_BASE` line.
+
+The original merge message has a broken CI link (`https://ghttps://...`). I left it as it is.
+
+---
+
+### Pipeline fix: 2026-12-17 (attempt 1)
+
+Branch: cherry-e1243ca2ca38
+
+Failed jobs:
+- build all platforms 6/6 (world_build)
+- build all platforms 5/6 (world_build)
+- build all platforms 4/6 (world_build)
+- build all platforms 3/6 (world_build)
+- build all platforms 2/6 (world_build)
+- build all platforms 1/6 (world_build)
+- check for stale CONFIG options in config files (test_suites)
+
+### Conversation log
+Both failures still apply to the rebased branch. The fix for the stm32_gpio SPL error is dm_remove_ptr(). I'm checking what the API Kconfig option is now called.
+
+I've amended the gpio commit. Now I'm renaming CONFIG_API to CONFIG_LEGACY_API in the board's defconfig and checking that savedefconfig agrees.
+
+The option position matches. The other ordering differences were already there, so I'm leaving them alone.
+
+The fix branch is ready and the stale-config check passes. Now building sandbox and the stm32 boards.
+
+Both failures still happen on the rebased branch, and both are fixed on the local branch `cherry-e1243ca2ca38-fix1` (not pushed). The original `cherry-e1243ca2ca38` is unchanged.
+
+**1. World builds 1/6–6/6: `stm32_gpio.c` fails to compile in SPL**
+- **Responsible commit:** 162990f8db2d "gpio: stm32_gpio: release RIF semaphores before OS boot"
+- **Root cause:** In this tree, `struct driver` only has a real `.remove` member when `DM_DEVICE_REMOVE` is enabled. Otherwise it is a placeholder (`struct dm_absent`), so SPL builds with remove disabled (stm32mp15, the stm32f7 SPL boards, etc.) fail on `.remove = gpio_stm32_remove` ("excess elements in struct initializer").
+- **Fix:** Changed it to `.remove = dm_remove_ptr(gpio_stm32_remove)`, the helper this tree provides for this case.
+
+**2. Stale CONFIG check: `CONFIG_API is not in Kconfig`**
+- **Responsible commit:** 96d354ed8674 "board: engicam: stm32mp2: add MicroGEA-STM32MP257D-RMM board"
+- **Root cause:** This tree has renamed `CONFIG_API` to `CONFIG_LEGACY_API` (`legacy_api/Kconfig`), so the new `stm32mp25-microgea-rmm_defconfig` uses the old name.
+- **Fix:** Changed it to `CONFIG_LEGACY_API=y`. Running savedefconfig confirms the option is enabled and in the right place.
+
+Both commits were amended in place, each with a `[pickman]` note added to the commit message. The branch still has 78 commits on top of `ci/master`, and the whole change against the old tip is one line in each of the two files.
+
+**Verification:**
+- `um build sandbox` built cleanly.
+- I ran buildman on `stm32 sandbox` rather than the board list in the instructions, which was made of words from the job names. All 45 boards built with no errors, including the stm32mp15 SPL boards that failed in CI. The only warnings were devicetree warnings on sandbox64 and sandbox64_lwip, which have nothing to do with these files.
+- `./tools/qconfig.py --check-stale` reports no stale options.
+
+---
+
