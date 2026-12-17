@@ -100,5 +100,6 @@ does not have, in which case it shows its usage message and writes nothing.
 See also
 --------
 
-* *getclk* for reading back the rate a PLL and its dividers end up at
+* :doc:`getclk<getclk>` for reading back the rate a PLL and its dividers end
+  up at
 * *psc* for powering up the modules those clocks feed
