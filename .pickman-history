@@ -113395,3 +113395,46 @@ The original merge message has a broken CI link (`https://ghttps://...`). I left
 
 ---
 
+### Pipeline fix: 2026-12-17 (attempt 1)
+
+Branch: cherry-e1243ca2ca38
+
+Failed jobs:
+- build all platforms 6/6 (world_build)
+- build all platforms 5/6 (world_build)
+- build all platforms 4/6 (world_build)
+- build all platforms 3/6 (world_build)
+- build all platforms 2/6 (world_build)
+- build all platforms 1/6 (world_build)
+- check for stale CONFIG options in config files (test_suites)
+
+### Conversation log
+Both failures still apply to the rebased branch. The fix for the stm32_gpio SPL error is dm_remove_ptr(). I'm checking what the API Kconfig option is now called.
+
+I've amended the gpio commit. Now I'm renaming CONFIG_API to CONFIG_LEGACY_API in the board's defconfig and checking that savedefconfig agrees.
+
+The option position matches. The other ordering differences were already there, so I'm leaving them alone.
+
+The fix branch is ready and the stale-config check passes. Now building sandbox and the stm32 boards.
+
+Both failures still happen on the rebased branch, and both are fixed on the local branch `cherry-e1243ca2ca38-fix1` (not pushed). The original `cherry-e1243ca2ca38` is unchanged.
+
+**1. World builds 1/6–6/6: `stm32_gpio.c` fails to compile in SPL**
+- **Responsible commit:** 162990f8db2d "gpio: stm32_gpio: release RIF semaphores before OS boot"
+- **Root cause:** In this tree, `struct driver` only has a real `.remove` member when `DM_DEVICE_REMOVE` is enabled. Otherwise it is a placeholder (`struct dm_absent`), so SPL builds with remove disabled (stm32mp15, the stm32f7 SPL boards, etc.) fail on `.remove = gpio_stm32_remove` ("excess elements in struct initializer").
+- **Fix:** Changed it to `.remove = dm_remove_ptr(gpio_stm32_remove)`, the helper this tree provides for this case.
+
+**2. Stale CONFIG check: `CONFIG_API is not in Kconfig`**
+- **Responsible commit:** 96d354ed8674 "board: engicam: stm32mp2: add MicroGEA-STM32MP257D-RMM board"
+- **Root cause:** This tree has renamed `CONFIG_API` to `CONFIG_LEGACY_API` (`legacy_api/Kconfig`), so the new `stm32mp25-microgea-rmm_defconfig` uses the old name.
+- **Fix:** Changed it to `CONFIG_LEGACY_API=y`. Running savedefconfig confirms the option is enabled and in the right place.
+
+Both commits were amended in place, each with a `[pickman]` note added to the commit message. The branch still has 78 commits on top of `ci/master`, and the whole change against the old tip is one line in each of the two files.
+
+**Verification:**
+- `um build sandbox` built cleanly.
+- I ran buildman on `stm32 sandbox` rather than the board list in the instructions, which was made of words from the job names. All 45 boards built with no errors, including the stm32mp15 SPL boards that failed in CI. The only warnings were devicetree warnings on sandbox64 and sandbox64_lwip, which have nothing to do with these files.
+- `./tools/qconfig.py --check-stale` reports no stale options.
+
+---
+
