@@ -537,14 +537,20 @@ static uint32_t rkclk_pll_get_rate(struct rockchip_cru *cru,
 {
 	uint32_t nr, no, nf;
 	uint32_t con;
-	int pll_id = rk_pll_id(clk_id);
-	struct rk3288_pll *pll = &cru->pll[pll_id];
+	int pll_id;
+	struct rk3288_pll *pll;
 	static u8 clk_shift[CLK_COUNT] = {
 		0xff, APLL_MODE_SHIFT, DPLL_MODE_SHIFT, CPLL_MODE_SHIFT,
 		GPLL_MODE_SHIFT, NPLL_MODE_SHIFT
 	};
 	uint shift;
 
+	/* the oscillator is not a PLL, so it has neither an index nor a mode */
+	if (clk_id == CLK_OSC)
+		return OSC_HZ;
+
+	pll_id = rk_pll_id(clk_id);
+	pll = &cru->pll[pll_id];
 	con = readl(&cru->cru_mode_con);
 	shift = clk_shift[clk_id];
 	switch ((con >> shift) & CRU_MODE_MASK) {
