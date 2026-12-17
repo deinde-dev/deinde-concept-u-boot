@@ -35,12 +35,13 @@ pm
 Configuration
 -------------
 
-The fch command is available on AMD EPYC Turin.
+The fch command is available on AMD EPYC Turin, where CONFIG_ARCH_AMD_TURIN
+builds it along with the rest of the SoC's code.
 
 Example
 -------
 
-::
+On the Gigabyte MZ33-AR1::
 
     => fch irq
     Index  PIC  APIC
@@ -53,3 +54,28 @@ Example
     => fch pm
     fed80300: e3060b77 00000402 021c0514 55432106  w............!CU
     ...
+
+The irq listing has one line per routed source; with -a it has 0x80, one for
+every source the FCH has. The pm dump is always 16 lines, covering PMx00 to
+PMxff.
+
+Return value
+------------
+
+The return value $? is 0 (true) once the listing or the dump is shown. The
+command makes nothing of what it reads, so there is no failure to report: a
+source which no interrupt controller can deliver is listed like any other.
+
+It is 1 (false), with the usage message, if no sub-command is given, or the
+sub-command is neither irq nor pm, or more than two arguments are given. An
+argument after irq which is not -a is ignored.
+
+See also
+--------
+
+* :doc:`mca<mca>` for the machine-check banks of the same processor
+* :doc:`smn<smn>` for the registers of the processor's internal blocks, which
+  is where the rest of the FCH's settings live
+* :doc:`ioapic<ioapic>` for the I/O APIC which the routing shown here
+  delivers to in APIC mode
+* :doc:`irqinfo<irqinfo>` for the handlers installed for those interrupts
