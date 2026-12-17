@@ -7,7 +7,7 @@
  * Configuration of the Tamper pins in different mode:
  *  - default (no tamper pins): _default_
  *  - passive mode expecting VCC on the line: "_passive_vcc_"
- *  - passive mode expecting VCC on the line: "_passive_gnd_"
+ *  - passive mode expecting GND on the line: "_passive_gnd_"
  *  - active mode: "_active_"
  */
 
@@ -292,7 +292,7 @@ static int check_write_secvio_config(u32 id, u32 *_p1, u32 *_p2,
 	u32 d4 = ptr_value(_p4);
 	u32 d5 = ptr_value(_p5);
 
-	err = sc_seco_secvio_config(-1, id, SC_WRITE_CONF, &d1, &d2, &d3, &d4, &d4, _cnt);
+	err = sc_seco_secvio_config(-1, id, SC_WRITE_CONF, &d1, &d2, &d3, &d4, &d5, _cnt);
 	if (err) {
 		printf("Failed to set secvio configuration\n");
 		debug("Failed to set conf id 0x%x with values ", id);
@@ -375,9 +375,9 @@ static int apply_snvs_config(struct snvs_security_sc_conf *cnf)
 	err = check_write_secvio_config(SC_CONF_OFFSET_OF(lp.act_tamper1_cfg),
 					&cnf->lp.act_tamper1_cfg,
 					&cnf->lp.act_tamper2_cfg,
-					&cnf->lp.act_tamper2_cfg,
-					&cnf->lp.act_tamper2_cfg,
-					&cnf->lp.act_tamper2_cfg, 5);
+					&cnf->lp.act_tamper3_cfg,
+					&cnf->lp.act_tamper4_cfg,
+					&cnf->lp.act_tamper5_cfg, 5);
 	if (err)
 		goto exit;
 
@@ -703,11 +703,11 @@ U_BOOT_CMD(snvs_dgo_cfg,
 );
 
 U_BOOT_LONGHELP(tamper_pin_cfg,
-	"snvs_dgo_cfg\n"
+	"tamper_pin_cfg\n"
 	"\tpad\n"
 	"\tvalue\n"
 	"\n"
-	"ALL values should be in hexadecimal format\n");
+	"The pad is in decimal, the value in hexadecimal format\n");
 
 static int do_tamper_pin_cfg(struct cmd_tbl *cmdtp, int flag, int argc,
 			     char *const argv[])
@@ -736,8 +736,6 @@ U_BOOT_CMD(tamper_pin_cfg,
 
 U_BOOT_LONGHELP(snvs_clear_status,
 	"snvs_clear_status\n"
-	"\tHPSR\n"
-	"\tHPSVSR\n"
 	"\tLPSR\n"
 	"\tLPTDSR\n"
 	"\n"
@@ -912,6 +910,6 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(snvs_sec_status,
 	   1, 1, do_snvs_sec_status,
-	   "tamper pin configuration",
+	   "display the SNVS security status",
 	   snvs_sec_status_help_text
 );

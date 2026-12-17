@@ -115,12 +115,16 @@ source "board/siemens/capricorn/Kconfig"
 
 config IMX_SNVS_SEC_SC
 	bool "Support SNVS configuration"
+	depends on IMX8QXP
 	help
 	  Allow to configure the SNVS via SCU API to configure tampers and secure
 	  violation.
 
+	  The tamper pins are named with the SC_P_CSI_* pads of i.MX8QXP, which
+	  i.MX8QM does not have, so this is available on i.MX8QXP alone.
+
 config IMX_SNVS_SEC_SC_AUTO
-	bool "Support SNVS configuration command"
+	bool "Apply the SNVS configuration at boot"
 	depends on IMX_SNVS_SEC_SC
 	help
 	  This configuration will apply the selected configurations automatically

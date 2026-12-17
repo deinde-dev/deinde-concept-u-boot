@@ -212,3 +212,7 @@ See also
   derives from those same fuses
 * :doc:`set_priblob_bitfield<set_priblob_bitfield>` for the part of locking an
   i.MX part down which lives in a register rather than in fuses
+* :doc:`boottype<boottype>` for which container an i.MX8 part booted, the
+  choice these fuses direct
+* :doc:`snvs_sec_status<snvs_sec_status>` for the eight i.MX8 security fuses
+  shown beside the SNVS registers they apply to
