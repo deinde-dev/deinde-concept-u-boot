@@ -24,8 +24,8 @@ is a debugging aid for board bring-up: every sub-command writes to the DRAM it
 is pointed at, so none of them is safe to run over memory U-Boot or a loaded
 image is using.
 
-There are two commands of this name, each built from its own file for its own
-family of SoCs. A board has one or the other, never both:
+The TI SoC code provides two commands of this name, each built from its own
+file for its own family of SoCs. A board has one or the other, never both:
 
 CONFIG_CMD_DDR3
     cmd/ti/ddr3.c, for the EMIF controller of the Keystone 2 and DRA7xx
@@ -204,3 +204,6 @@ See also
   of it there is
 * :doc:`pd<pd>` for the other command the TI SoC code provides, which switches
   the power domains of a K3 device
+* :doc:`ddrm<ddrm>` for UniPhier's DDR PHY dump commands, one of which is an
+  unrelated command also called ddr: it reports the delays the PHY trained to
+  rather than exercising the DRAM
