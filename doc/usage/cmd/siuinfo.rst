@@ -96,7 +96,7 @@ See also
 
 * :doc:`reginfo<reginfo>` for the same registers along with the memory
   controller and the system integration timers, in one listing
-* *memcinfo* for the memory controller registers on their own
+* :doc:`memcinfo<memcinfo>` for the memory controller registers on their own
 * *carinfo* for the clocks and reset registers
 * *iopinfo* for the I/O port registers
 * *brginfo* for the baud rate generators
