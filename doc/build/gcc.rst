@@ -105,6 +105,9 @@ You can adjust the configuration using
 
     make menuconfig
 
+If a board's defconfig is missing, check doc/README.scrapyard for a list of
+boards which are no longer supported.
+
 Building
 --------
 
@@ -169,6 +172,14 @@ Further important build parameters are
 
 * O=<dir> - generate all output files in directory <dir>, including .config
 * V=1 - verbose build
+
+Extra flags for the preprocessor, assembler and C compiler can be given in the
+KCPPFLAGS, KAFLAGS and KCFLAGS variables. For example, to treat all compiler
+warnings as errors:
+
+.. code-block:: bash
+
+    make KCFLAGS=-Werror
 
 Devicetree compiler
 ~~~~~~~~~~~~~~~~~~~
