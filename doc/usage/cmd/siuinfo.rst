@@ -99,5 +99,5 @@ See also
 * :doc:`memcinfo<memcinfo>` for the memory controller registers on their own
 * :doc:`carinfo<carinfo>` for the clocks and reset registers
 * *iopinfo* for the I/O port registers
-* *brginfo* for the baud rate generators
+* :doc:`brginfo<brginfo>` for the baud rate generators
 * :doc:`md<md>` for reading one of these registers by address
