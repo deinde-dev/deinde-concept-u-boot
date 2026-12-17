@@ -19,6 +19,7 @@
 #include <crypto/mscode.h>
 #include <crypto/pkcs7_parser.h>
 #include <linux/err.h>
+#include <linux/log2.h>
 
 static int machines[] = {
 #if defined(__aarch64__)
@@ -499,6 +500,12 @@ bool efi_image_parse(void *efi, size_t len, struct efi_image_regions **regp,
 	    !pe_range_ok(len, 0, header_size) ||
 	    header_size < sections_off + sections_size) {
 		EFI_PRINT("Invalid PE headers\n");
+		return false;
+	}
+
+	/* PECOFF requires the file alignment to be a power of two */
+	if (!is_power_of_2(align)) {
+		EFI_PRINT("Invalid file alignment %u\n", align);
 		return false;
 	}
 
