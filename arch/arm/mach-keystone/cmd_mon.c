@@ -31,7 +31,7 @@ static int do_mon_install(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	if (image_get_magic(header) != IH_MAGIC) {
 		printf("## Please update monitor image\n");
-		return -EFAULT;
+		return CMD_RET_FAILURE;
 	}
 
 	load_addr = image_get_load(header);
@@ -51,7 +51,7 @@ static int do_mon_install(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(mon_install, 3, 0, do_mon_install,
 	   "Install boot kernel at 'addr'",
-	   ""
+	   "<addr> [<bm_addr>]"
 );
 
 static void core_spin(void)
@@ -98,7 +98,6 @@ int do_mon_power(struct cmd_tbl *cmdtp, int flag, int argc,
 
 U_BOOT_CMD(mon_power, 3, 0, do_mon_power,
 	   "Power On/Off secondary core",
-	   "mon_power <coreid> <oper>\n"
-	   "- coreid (1-3) and oper (1 - ON, 0 - OFF)\n"
-	   ""
+	   "<coreid> <oper>\n"
+	   "- coreid (1-3) and oper (1 - ON, 0 - OFF)"
 );

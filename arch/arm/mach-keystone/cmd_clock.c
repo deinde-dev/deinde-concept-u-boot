@@ -61,7 +61,7 @@ pll_cmd_usage:
 U_BOOT_CMD(
 	pllset, 5,      0,      do_pll_cmd,
 	"set pll multiplier and pre divider",
-	PLLSET_CMD_LIST " <mult> <div> <OD>\n"
+	PLLSET_CMD_LIST " <mult> <div> <OD>"
 );
 
 int do_getclk_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
@@ -130,10 +130,10 @@ psc_cmd_usage:
 
 U_BOOT_CMD(
 	psc,	3,	0,	do_psc_cmd,
-	"<enable/disable psc module os disable domain>",
+	"<enable/disable psc module or disable domain>",
 	"<mod/domain index> <en|di|domain>\n"
 	"Intended to control Power and Sleep Controller (PSC) domains and\n"
-	"modules. The module or domain index exectly corresponds to ones\n"
+	"modules. The module or domain index exactly corresponds to ones\n"
 	"listed in official TRM. For instance, to enable MSMC RAM clock\n"
-	"domain use command: psc 14 en.\n"
+	"domain use command: psc 14 en."
 );
