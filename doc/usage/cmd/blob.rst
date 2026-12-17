@@ -108,8 +108,8 @@ See also
   held in memory
 * :doc:`md<md>` for showing the data a blob is made from, or the data unwrapped
   from one
-* *dek_blob* for wrapping a data-encryption key on i.MX, in the format the HAB
-  boot ROM expects
+* :doc:`dek_blob<dek_blob>` for wrapping a data-encryption key on i.MX, in the
+  format the HAB boot ROM expects
 * :doc:`ahab_derive<ahab_derive>` for sealing data to an i.MX8ULP or i.MX9 part
   through a key derived from its hardware unique key, rather than by wrapping
   it
