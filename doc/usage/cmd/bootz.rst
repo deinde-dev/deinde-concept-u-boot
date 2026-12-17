@@ -90,3 +90,5 @@ See also
   RAM disk into memory in the first place
 * :doc:`fdt<fdt>` for examining and changing the device tree before it is
   passed to the kernel
+* :doc:`mon_install<mon_install>` for the boot monitor a TI Keystone 2 board
+  needs in place before this command starts an SMP kernel
