@@ -419,7 +419,7 @@ static int do_zynq_rsa(struct cmd_tbl *cmdtp, int flag, int argc,
 	char *endp;
 
 	if (argc != cmdtp->maxargs)
-		return CMD_RET_FAILURE;
+		return CMD_RET_USAGE;
 
 	src_ptr = hextoul(argv[2], &endp);
 	if (*argv[2] == 0 || *endp != 0)
@@ -441,7 +441,7 @@ static int zynq_decrypt_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	int status;
 	u8 imgtype = BIT_NONE;
 
-	if (argc < 5 && argc > cmdtp->maxargs)
+	if (argc < 5 || argc > cmdtp->maxargs)
 		return CMD_RET_USAGE;
 
 	if (argc == 5) {
