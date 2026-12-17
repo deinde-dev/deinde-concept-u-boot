@@ -98,6 +98,6 @@ See also
   controller and the system integration timers, in one listing
 * :doc:`memcinfo<memcinfo>` for the memory controller registers on their own
 * :doc:`carinfo<carinfo>` for the clocks and reset registers
-* *iopinfo* for the I/O port registers
+* :doc:`iopinfo<iopinfo>` for the I/O port registers
 * :doc:`brginfo<brginfo>` for the baud rate generators
 * :doc:`md<md>` for reading one of these registers by address

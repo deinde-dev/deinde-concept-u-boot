@@ -79,7 +79,7 @@ See also
 
 * :doc:`siuinfo<siuinfo>` for the System Interface Unit registers
 * :doc:`memcinfo<memcinfo>` for the memory controller registers
-* *iopinfo* for the I/O port registers
+* :doc:`iopinfo<iopinfo>` for the I/O port registers
 * :doc:`brginfo<brginfo>` for the baud rate generators, whose input clock
   SCCR divides
 * :doc:`reginfo<reginfo>` for the System Interface Unit, the memory

@@ -103,6 +103,6 @@ See also
   generators run from
 * :doc:`siuinfo<siuinfo>` for the System Interface Unit registers
 * :doc:`memcinfo<memcinfo>` for the memory controller registers
-* *iopinfo* for the I/O port registers, which say whether a pin is wired to a
-  serial controller
+* :doc:`iopinfo<iopinfo>` for the I/O port registers, which say whether a pin
+  is wired to a serial controller
 * :doc:`md<md>` for reading one of these registers by address
