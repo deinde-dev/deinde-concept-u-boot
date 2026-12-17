@@ -441,7 +441,7 @@ static int zynq_decrypt_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	int status;
 	u8 imgtype = BIT_NONE;
 
-	if (argc < 5 && argc > cmdtp->maxargs)
+	if (argc < 5 || argc > cmdtp->maxargs)
 		return CMD_RET_USAGE;
 
 	if (argc == 5) {
