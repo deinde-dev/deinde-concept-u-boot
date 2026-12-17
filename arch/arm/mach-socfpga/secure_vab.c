@@ -78,7 +78,7 @@ int socfpga_vendor_authentication(void **p_image, size_t *p_size)
 	}
 
 	if (!IS_ALIGNED(img_sz, sizeof(u32))) {
-		printf("Image size (%ld bytes) not aliged to 4 bytes!\n",
+		printf("Image size (%ld bytes) not aligned to 4 bytes!\n",
 		       img_sz);
 		return -EBFONT;
 	}

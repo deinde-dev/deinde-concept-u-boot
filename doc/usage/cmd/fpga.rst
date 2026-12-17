@@ -208,3 +208,5 @@ See also
   'fpga loadmk' takes
 * :doc:`sysid<sysid>` for the identity of an Altera system, which says which
   design an FPGA holds
+* :doc:`bridge<bridge>` for reaching the design on a SoCFPGA board, whose
+  bridges this command shuts down before it configures the fabric

@@ -27,7 +27,7 @@ static int do_vab(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 U_BOOT_CMD(
-	vab,	3,	2,	do_vab,
+	vab,	3,	1,	do_vab,
 	"perform vendor authorization",
 	"addr len   - authorize 'len' bytes starting at\n"
 	"                 'addr' via vendor public key"

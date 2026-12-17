@@ -92,6 +92,8 @@ See also
 * :doc:`hab_status<hab_status>` for the status and events this command reports
 * :doc:`fuse<fuse>` for the SEC_CONFIG fuse which decides whether an image
   really has to authenticate
+* :doc:`vab<vab>` for the same job on an Altera SoCFPGA board, where the
+  Secure Device Manager checks the image
 
 doc/imx/habv4/ holds the guides for signing an image and for attaching a CSF
 to an additional image.
