@@ -75,6 +75,12 @@ result U-Boot sees only 2 GiB even on a 4 GiB board. Mapping and training the
 high bank in the SPL is still to be done; until then the upper 2 GiB is
 unavailable.
 
+When the EEPROM holds no DDR information, as on the board in the U-Boot lab,
+the SPL defaults to one chip select. With two, the DDR firmware hangs on most
+boots after the board has been powered off for a few minutes, and the second
+bank still does not work. Bringing up the high bank will need two chip
+selects again.
+
 Booting
 ~~~~~~~
 Sample boot log from Banana Pi BPI-F3 board
