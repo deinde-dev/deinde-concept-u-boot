@@ -191,5 +191,5 @@ U_BOOT_CMD(stm32prog, 5, 0, do_stm32prog,
 	   "  <link> = serial|usb\n"
 	   "  <dev>  = device instance\n"
 	   "  <addr> = address of flashlayout\n"
-	   "  <size> = size of flashlayout (optional for image with STM32 header)\n"
+	   "  <size> = size of flashlayout (optional for image with STM32 header)"
 );
