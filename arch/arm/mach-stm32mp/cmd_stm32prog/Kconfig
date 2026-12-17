@@ -1,5 +1,5 @@
 config CMD_STM32PROG
-	bool "command stm32prog for STM32CudeProgrammer"
+	bool "command stm32prog for STM32CubeProgrammer"
 	select DFU
 	select DFU_RAM
 	select DFU_VIRT
@@ -11,7 +11,7 @@ config CMD_STM32PROG
 	imply DFU_MTD if MTD
 	help
 	  activate a specific command stm32prog for STM32MP soc family
-	  witch update the device with the tools STM32CubeProgrammer
+	  which update the device with the tools STM32CubeProgrammer
 	  NB: access to not volatile memory (NOR/NAND/SD/eMMC) is based
 	  on U-Boot DFU framework
 
@@ -22,7 +22,7 @@ config CMD_STM32PROG_USB
 	default y
 	help
 	  activate the command "stm32prog usb" for STM32MP soc family
-	  witch update the device with the tools STM32CubeProgrammer,
+	  which update the device with the tools STM32CubeProgrammer,
 	  using USB with DFU protocol
 
 config CMD_STM32PROG_SERIAL

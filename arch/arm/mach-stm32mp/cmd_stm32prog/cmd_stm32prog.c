@@ -186,7 +186,7 @@ cleanup:
 }
 
 U_BOOT_CMD(stm32prog, 5, 0, do_stm32prog,
-	   "start communication with tools STM32Cubeprogrammer",
+	   "start communication with tools STM32CubeProgrammer",
 	   "<link> <dev> [<addr>] [<size>]\n"
 	   "  <link> = serial|usb\n"
 	   "  <dev>  = device instance\n"
