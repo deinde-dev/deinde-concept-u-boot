@@ -420,11 +420,10 @@ int do_bootoctlinux(struct cmd_tbl *cmdtp, int flag, int argc,
 	for (i = 0; i < CVMX_MAX_NODES; i++)
 		debug("%s%d", i > 0 ? ", " : "", boot_args.num_cores[i]);
 	debug("\n num skipped: ");
-	for (i = 0; i < CVMX_MAX_NODES; i++) {
+	for (i = 0; i < CVMX_MAX_NODES; i++)
 		debug("%s%d", i > 0 ? ", " : "", boot_args.num_skipped[i]);
-		debug("\n coremask:\n");
-		cvmx_coremask_dprint(&boot_args.coremask);
-	}
+	debug("\n coremask:\n");
+	cvmx_coremask_dprint(&boot_args.coremask);
 
 	if (boot_args.endbootargs) {
 		debug("endbootargs set, adjusting argc from %d to %d, arg_count: %d, arg_start: %d\n",
@@ -486,7 +485,7 @@ int do_bootoctlinux(struct cmd_tbl *cmdtp, int flag, int argc,
 		    gd->ram_size, OCTEON_RESERVED_LOW_MEM_SIZE,
 		    (void *)CKSEG0ADDR(BOOTLOADER_BOOTMEM_DESC_SPACE))) {
 		printf("FATAL: Error initializing free memory list\n");
-		return 0;
+		return CMD_RET_FAILURE;
 	}
 
 	first_core = cvmx_coremask_get_first_core(&coremask_to_run);
@@ -562,7 +561,7 @@ int do_bootoctlinux(struct cmd_tbl *cmdtp, int flag, int argc,
 					 num_dwords);
 	if (ret) {
 		printf("Error installing NMI handler for SMP core startup\n");
-		return 0;
+		return CMD_RET_FAILURE;
 	}
 
 	/* Write NMI handler parameters for Linux kernel booting */
