@@ -205,4 +205,12 @@
 	/delete-property/ clocks;
 	/delete-property/ clock-names;
 	clock-frequency = <14745600>;
+
+	/*
+	 * The BootROM leaves the pins muxed for the UART. Before relocation
+	 * the pinctrl node is not bound, so selecting the default state fails
+	 * with -ENODEV and prints a warning
+	 */
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
 };
