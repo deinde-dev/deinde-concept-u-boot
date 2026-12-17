@@ -314,7 +314,10 @@ static int do_switch_ecc(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_USAGE;
 	}
 
-	return -omap_nand_switch_ecc(hw, strength);
+	if (omap_nand_switch_ecc(hw, strength))
+		return CMD_RET_FAILURE;
+
+	return 0;
 }
 
 U_BOOT_CMD(
