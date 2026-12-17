@@ -660,15 +660,18 @@ int misc_init_r(void)
 static int pin_mux_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
 		       char *const argv[])
 {
+	int ret;
+
 	if (argc < 2)
 		return CMD_RET_USAGE;
 	if (strcmp(argv[1], "ifc") == 0)
-		config_board_mux(MUX_TYPE_IFC);
+		ret = config_board_mux(MUX_TYPE_IFC);
 	else if (strcmp(argv[1], "sdhc") == 0)
-		config_board_mux(MUX_TYPE_SDHC);
+		ret = config_board_mux(MUX_TYPE_SDHC);
 	else
 		return CMD_RET_USAGE;
-	return 0;
+
+	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(
