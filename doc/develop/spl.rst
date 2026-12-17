@@ -21,6 +21,8 @@ and u-boot-spl.map
 
 A config option named CONFIG_XPL_BUILD is enabled by Kconfig for xPL builds.
 Source files can therefore be compiled for xPL with different settings.
+CONFIG_TPL_BUILD and CONFIG_VPL_BUILD are also set when building TPL and VPL
+respectively. Where possible, use xpl_phase() instead of checking these.
 
 For example::
 

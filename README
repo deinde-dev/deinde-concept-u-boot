@@ -738,24 +738,6 @@ Low Level (hardware related) configuration options:
 		This only takes effect if the memory commands are activated
 		globally (CONFIG_CMD_MEMORY).
 
-- CONFIG_XPL_BUILD
-		Set when the currently running compilation is for an artifact
-		that will end up in one of the 'xPL' builds, i.e. SPL, TPL or
-		VPL. Code that needs phase-specific behaviour can check this,
-		or (where possible) use xpl_phase() instead.
-
-- CONFIG_TPL_BUILD
-		Set when the currently running compilation is for an artifact
-		that will end up in the TPL build (as opposed to SPL, VPL or
-		U-Boot proper). Code that needs phase-specific behaviour can
-		check this, or (where possible) use xpl_phase() instead.
-
-- CONFIG_VPL_BUILD
-		Set when the currently running compilation is for an artifact
-		that will end up in the VPL build (as opposed to the SPL, TPL
-		or U-Boot proper). Code that needs phase-specific behaviour can
-		check this, or (where possible) use xpl_phase() instead.
-
 
 Freescale Layerscape Management Complex Firmware Support:
 ---------------------------------------------------------
