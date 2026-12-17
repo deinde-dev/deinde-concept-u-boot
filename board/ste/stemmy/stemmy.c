@@ -12,6 +12,8 @@
 #include <asm/setup.h>
 #include <asm/system.h>
 
+#include "stemmy-radio.h"
+
 DECLARE_GLOBAL_DATA_PTR;
 
 /* Parse atags provided by Samsung bootloader to get available memory */
@@ -70,6 +72,7 @@ int board_fit_config_name_match(const char *name)
 	const char *dt_name;
 
 	switch (fw_mach) {
+	case 3294:
 	case 5000:
 		dt_name = "ste-ux500-samsung-janice";
 		break;
@@ -77,6 +80,7 @@ int board_fit_config_name_match(const char *name)
 	case 5002:
 		dt_name = "ste-ux500-samsung-gavini";
 		break;
+	case 3297:
 	case 5003:
 		switch (fw_board_id_get()) {
 		case 0x101:
@@ -544,6 +548,8 @@ int ft_board_setup(void *fdt, struct bd_info *bd)
 		}
 		skomer_kyle_patch_display(fdt);
 	}
+
+	stemmy_radio_fixup(fdt);
 
 	return 0;
 }
