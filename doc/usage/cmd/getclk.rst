@@ -83,4 +83,4 @@ See also
 --------
 
 * :doc:`pllset<pllset>` for changing the rate this command reports
-* *psc* for powering up the modules these clocks feed
+* :doc:`psc<psc>` for powering up the modules these clocks feed

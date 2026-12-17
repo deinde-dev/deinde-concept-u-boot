@@ -102,4 +102,4 @@ See also
 
 * :doc:`getclk<getclk>` for reading back the rate a PLL and its dividers end
   up at
-* *psc* for powering up the modules those clocks feed
+* :doc:`psc<psc>` for powering up the modules those clocks feed
