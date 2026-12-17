@@ -244,12 +244,14 @@ int do_ecc(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		} else if (strcmp(argv[1], "inject") == 0) {
 			val = ddr->ecc_err_inject;
 
-			if (strcmp(argv[2], "en") == 0)
+			if (strcmp(argv[2], "en") == 0) {
 				val |= ECC_ERR_INJECT_EIEN;
-			else if (strcmp(argv[2], "dis") == 0)
+			} else if (strcmp(argv[2], "dis") == 0) {
 				val &= ~ECC_ERR_INJECT_EIEN;
-			else
+			} else {
 				printf("Incorrect command\n");
+				return 1;
+			}
 
 			ddr->ecc_err_inject = val;
 			sync();
@@ -258,12 +260,14 @@ int do_ecc(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		} else if (strcmp(argv[1], "mirror") == 0) {
 			val = ddr->ecc_err_inject;
 
-			if (strcmp(argv[2], "en") == 0)
+			if (strcmp(argv[2], "en") == 0) {
 				val |= ECC_ERR_INJECT_EMB;
-			else if (strcmp(argv[2], "dis") == 0)
+			} else if (strcmp(argv[2], "dis") == 0) {
 				val &= ~ECC_ERR_INJECT_EMB;
-			else
+			} else {
 				printf("Incorrect command\n");
+				return 1;
+			}
 
 			ddr->ecc_err_inject = val;
 			return 0;
