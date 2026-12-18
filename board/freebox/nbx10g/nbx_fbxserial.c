@@ -55,9 +55,14 @@ static int nbx_fbx_check_serial(struct nbx_fbx_serial *fs)
 		return -EINVAL;
 	}
 
-	/* Check for silly len */
+	/*
+	 * Check for a silly len. The CRC runs over the structure from the
+	 * magic onwards, so a len below the size of the crc32 field underflows
+	 * the subtraction below, and one above the size of the structure reads
+	 * past the end of it.
+	 */
 	len = be32_to_cpu(fs->len);
-	if (len > NBX_FBXSERIAL_MAX_SIZE) {
+	if (len < sizeof(fs->crc32) || len > sizeof(*fs)) {
 		printf("Silly len for serial info (%d)\n", len);
 		return -EINVAL;
 	}

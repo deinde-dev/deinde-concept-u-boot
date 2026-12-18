@@ -51,9 +51,6 @@ struct nbx_serial_extinfo {
 #define NBX_MAC_ADDR_SIZE		6
 #define NBX_RANDOM_DATA_SIZE		32
 
-/* Maximum size for CRC validation */
-#define NBX_FBXSERIAL_MAX_SIZE		8192
-
 struct nbx_fbx_serial {
 	u32 crc32;
 	u32 magic;
