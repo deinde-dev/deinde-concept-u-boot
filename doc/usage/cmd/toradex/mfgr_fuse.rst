@@ -100,5 +100,7 @@ See also
 
 * :doc:`fuse<../fuse>` for reading and writing the same memory a word at a
   time
+* :doc:`updt_fuse<updt_fuse>` for adding the fast-boot bit to the boot
+  configuration this command writes
 * :doc:`cfgblock<cfgblock>` for the production data which goes with these
   fuses, and which holds the module's Ethernet address

@@ -164,6 +164,7 @@ See also
   reaching its boot partitions
 * :doc:`eeprom<../eeprom>` for the chip the carrier block always lives in
 * :doc:`mfgr_fuse<mfgr_fuse>` for the boot-configuration fuses which the
-  production line programs alongside this block
+  production line programs alongside this block, and
+  :doc:`updt_fuse<updt_fuse>` for the fast-boot bit within them
 * :doc:`The Toradex boards<../../../board/toradex/index>` for the modules
   which carry this command
