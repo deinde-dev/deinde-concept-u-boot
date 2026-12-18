@@ -121,6 +121,8 @@ of a chip which is not there reports success and a value of its own.
 See also
 --------
 
+* :doc:`hd44780<hd44780>` for driving the display module these ports are
+  wired to, which writes the same registers a byte at a time
 * :doc:`sspi<../sspi>` for sending an arbitrary message to a device on the
   SPI bus, which is what this command does for one chip
 * :doc:`gpio<../gpio>` for the pins of a driver-model expander, which is

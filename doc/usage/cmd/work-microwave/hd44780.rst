@@ -1,0 +1,126 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+.. index::
+   single: hd44780 (command)
+
+hd44780 command
+===============
+
+Synopsis
+--------
+
+::
+
+    hd44780 cmd <val>
+    hd44780 data <val>
+    hd44780 str "<text>"
+
+Description
+-----------
+
+The hd44780 command drives the character display module of a WORK Microwave
+work_92105 board by hand. The module is HD44780-compatible and hangs off
+the board's MAX6957AAX port expander, which carries its RS, R/W and enable
+signals on single pins and its eight data lines as one group; the command
+writes those pins over SPI for each byte it sends.
+
+cmd
+    send *val* as an instruction, with RS low
+
+data
+    send *val* as one character of data, with RS high
+
+str
+    send each character of *text* as data
+
+All three take exactly one argument after the sub-command; any other number
+of arguments, or a sub-command which is none of these three, shows the
+usage message. *val* is read with the usual prefix rules, so a plain number
+is decimal and 0x makes it hexadecimal; a word which does not parse at all
+is sent as zero.
+
+Text containing a space has to be quoted, which only the hush parser can do,
+so the command's Kconfig entry is usable on a board with that parser alone.
+The code refuses to build otherwise.
+
+The command knows nothing of the module beyond how to write a byte to it.
+It never reads the module back, waits 2ms after a clear instruction and
+100us after anything else, and reports success whatever the module does.
+
+These are the instructions the board itself sends, and so the values most
+worth giving to *cmd*:
+
+======= ==================================================================
+Value   Instruction
+======= ==================================================================
+0x01    clear the display and return the cursor to the start
+0x06    entry mode: move the cursor on after each character
+0x0c    turn the display on, with no cursor
+0x38    function set: eight data bits, two lines, a 5x8 font
+0x40    set the character-generator address, ORed with the address
+0x80    set the display-data address, ORed with the address
+======= ==================================================================
+
+The second line of the display starts at display-data address 64. The board
+writes the U-Boot version at address 0, the build date at 64 and the build
+time at 84, which is the second line's twentieth column.
+
+The board also fills the character generator at start-up, so characters 8
+to 15 are an empty rectangle, a filled right arrow, a filled left arrow, an
+up-and-down arrow, a plus/minus sign, a bold exclamation mark, an empty
+square and a struck-out square. *hd44780 data 9* therefore draws a right
+arrow.
+
+Example
+-------
+
+The output below is derived from the code rather than captured, since
+nothing in the tree can run this board.
+
+The command prints nothing of its own. Clearing the display, writing a
+line and then a right arrow at the start of the second line::
+
+    => hd44780 cmd 0x01
+    => hd44780 str "Updating firmware"
+    => hd44780 cmd 0xc0
+    => hd44780 data 9
+
+A sub-command which is not one of the three shows the usage message::
+
+    => hd44780 send 1
+    hd44780 - HD44780 LCD driver control
+
+    Usage:
+    hd44780 hd44780 - control LCD driver:
+            hd44780 cmd <val> - send command <val> to driver;
+            hd44780 data <val> - send data <val> to driver;
+            hd44780 str "<text>" - send "<text>" to driver.
+
+Configuration
+-------------
+
+The command is enabled by CONFIG_CMD_HD44760, whose name has a typo in it,
+and which exists only for the work_92105 board. It is set in
+configs/work_92105_defconfig, together with CONFIG_HUSH_PARSER, which it
+needs.
+
+Return value
+------------
+
+The variable *$?* takes the following values
+
++---+------------------------------------------------+
+| 0 | the bytes are sent to the display              |
++---+------------------------------------------------+
+| 1 | the usage message is shown, for an unknown     |
+|   | sub-command or a wrong number of arguments     |
++---+------------------------------------------------+
+
+See also
+--------
+
+* :doc:`max6957aax<max6957aax>` for the port expander this command writes
+  through, whose registers it can set one at a time
+* :doc:`lcdputs<../lcdputs>` for writing a string to a video console, which
+  is how a board with a framebuffer does this
+* :doc:`cls<../cls>` for clearing such a console
