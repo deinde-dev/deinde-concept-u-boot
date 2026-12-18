@@ -113842,3 +113842,56 @@ If pickman pushes another record commit when it handles this review, GitLab will
 
 ---
 
+## 2026-12-17: us/next
+
+Branch: cherry-336cae4aa2b6
+
+Commits:
+- 336cae4aa2b6 dt-bindings: arm: google: Add dt bindings for frankel/blazer/mustang
+- d1201fb58c47 arm64: dts: google: Add initial dts for frankel/blazer/mustang
+- 39af775dc661 arm64: dts: google: lga: fixup #size-cells DT warning
+- f33b9ca07060 arm: Add Google Tensor SoC architecture support
+- 748da8ead061 board: google: Add Google Tensor G5 board support
+- fa64cdab035e arm: dts: lga: Enable console UART in U-Boot
+- 792ab70a7ac2 configs: google: Add lga default configuration
+- 0e90dc3af8db doc: board: google: Add Google Tensor G5 documentation
+- 36f9c476d9f4 Merge patch series "arm: google: Add initial support for Google Tensor G5"
+
+### Conversation log
+The first three commits are picked with no changes and the sandbox build passes. Next is the Tensor SoC arch commit.
+
+Simple conflict: keep both entries.
+
+The first five commits are in. The Kconfig conflict in commit 4 was resolved and the sandbox builds pass. Now picking the DTS and config commits.
+
+The merge commit's diff duplicates the series already picked, so I'll keep the current branch's versions of the files and make it an empty commit.
+
+All 9 commits are there. Final sandbox build, plus a build of the new google_lga board as a sanity check:
+
+All 9 commits are cherry-picked onto `cherry-336cae4aa2b6` (based on `ci/master`), and the sandbox build passes with no warnings or errors. The branch is ready to push.
+
+```
+8422ebef3c98 Merge patch series "arm: google: Add initial support for Google Tensor G5"
+c8ed1728caa0 doc: board: google: Add Google Tensor G5 documentation
+bae28dce4c9e configs: google: Add lga default configuration
+d12beea43e48 arm: dts: lga: Enable console UART in U-Boot
+0431fc50016e board: google: Add Google Tensor G5 board support
+31ca204d9061 arm: Add Google Tensor SoC architecture support
+e62040224f8b arm64: dts: google: lga: fixup #size-cells DT warning
+181fec8d54a2 arm64: dts: google: Add initial dts for frankel/blazer/mustang
+62be11d70683 dt-bindings: arm: google: Add dt bindings for frankel/blazer/mustang
+```
+
+I also built the new `google_lga` board as an extra check, and it builds cleanly too.
+
+**Fix-ups (each has a note at the end of its commit message):**
+1. **`arm: Add Google Tensor SoC architecture support`**: one conflict in `arch/arm/Kconfig`. This tree has `ARCH_EFI_ARM` at the end of the SoC choice, so I kept it and added `ARCH_GOOGLE` after it. All the options `ARCH_GOOGLE` selects already exist in this tree.
+2. **`configs: google: Add lga default configuration`**: split-check changed `CONFIG_TEXT_BASE` to `CONFIG_PPL_TEXT_BASE` in `configs/google_lga_defconfig`. I amended the commit with the note `[pickman] use PPL_TEXT_BASE`.
+3. **Merge commit**: picking it with `-m 1` re-applies the whole series, which caused conflicts in `arch/arm/Kconfig` and `configs/google_lga_defconfig`. I checked that the merge adds nothing beyond the 8 series commits, kept the branch's versions, and committed it as an empty commit. I removed the `# Conflicts:` lines git left in the message and added the note `[Empty: the series is already applied by the preceding cherry-picks]`.
+
+Split-check made no changes to the other commits. The new `doc/board/google/lga.rst` only mentions `CONFIG_DEFAULT_DEVICE_TREE`, so it needed no change.
+
+**Deltas:** every picked commit has the same files and line counts as the original, so none are a concern.
+
+---
+
