@@ -113556,3 +113556,28 @@ Sandbox doesn't compile these device trees, so I also built the two boards that 
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 02:17 U...
+
+### Conversation log
+The branch already sits on the current ci/master, so it doesn't need a rebase. The comment only asks for re-approval and needs no code change. I'll create the next local branch and check the build.
+
+The comment needs no code change. GitLab reset Simon's approval because pickman pushed the rebased branch at 18 Dec 02:17 UTC, after he approved it. All it needs now is a re-approval.
+
+**What I did**
+- **Branch:** I created `cherry-ecbc44106a92-v3` from `cherry-ecbc44106a92` and left it checked out. I used -v3 because `-v2` already exists from the last round. It is not pushed.
+- **Base:** the branch already contains the latest ci/master (784bc3b4923d), so I didn't rebase it.
+- **Commits:** unchanged. They are the three cherry-picks, the pickman record commit and the review-handling record commit (e6768cd1e874).
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors.
+
+The local j722s_evm_r5 SPL size overflow I reported last round (0x5a bytes) is unchanged. It fails the same way on ci/master and needs a separate fix.
+
+**Suggested reply for the MR**
+> No code changes needed. The approval was reset only because pickman pushed the rebased branch (onto the latest ci/master, with all commits unchanged per range-diff) after the approval. The earlier pipeline 14430 failures were lab timeouts on rpi5 and jerry, which don't use the K3 device trees this series changes. Please re-approve once the new pipeline passes.
+
+---
+
