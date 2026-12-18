@@ -410,7 +410,7 @@ static int do_upgrade_available(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (boot_retry > 2) {
 			if (upgrade_failure_fallback() == 0)
 				do_reset(NULL, 0, 0, NULL);
-			return -1;
+			return CMD_RET_FAILURE;
 		}
 	}
 	return 0;
