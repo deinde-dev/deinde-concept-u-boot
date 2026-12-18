@@ -27,9 +27,9 @@ quickest way of telling whether the driver reads anything sensible on a SoC it
 has not been tried on before.
 
 Reading stops where the driver says the block ends, so the length of the dump
-says how large the driver believes the block to be: 32 bytes on the RK3036 and
-RK3288, 64 on the RK3128 and 128 on the RK3399. Nothing can be written, since
-the driver offers no write method.
+says how large the driver believes the block to be: 32 bytes on the RK3036,
+RK3066A, RK3188, RK3228, RK3288 and RK3328, 64 on the RK3128 and 128 on the
+RK3399. Nothing can be written, since the driver offers no write method.
 
 The command takes no arguments. It reads four bytes at a time, and each line
 of the dump gives the offset within the block, the four bytes in hex and
@@ -57,11 +57,16 @@ Where the devicetree describes no e-fuse block, the command says so::
     => dump_efuse
     dump_efuse: no misc-device found
 
+That message is left out when CONFIG_CMD_ERR_MSG=n, in which case the command
+prints nothing at all there.
+
 Configuration
 -------------
 
 The command is only available if CONFIG_CMD_DUMP_EFUSE=y, which needs
-CONFIG_ROCKCHIP_EFUSE=y. It is not built for SPL.
+CONFIG_ROCKCHIP_EFUSE=y. It is not built for SPL. The boards which set it are
+firefly-rk3288 and rock2, the second of these so that the command can be
+tested on real hardware.
 
 Return value
 ------------

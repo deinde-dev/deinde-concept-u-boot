@@ -10,6 +10,7 @@
 #include <command.h>
 #include <display_options.h>
 #include <dm.h>
+#include <getopt.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <linux/iopoll.h>
@@ -56,8 +57,7 @@ struct rockchip_efuse_data {
 };
 
 #if IS_ENABLED(CONFIG_CMD_DUMP_EFUSE) && !IS_ENABLED(CONFIG_XPL_BUILD)
-static int dump_efuse(struct cmd_tbl *cmdtp, int flag,
-		      int argc, char *const argv[])
+static int dump_efuse(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	u8 data[4];
@@ -66,7 +66,7 @@ static int dump_efuse(struct cmd_tbl *cmdtp, int flag,
 	ret = uclass_get_device_by_driver(UCLASS_MISC,
 					  DM_DRIVER_GET(rockchip_efuse), &dev);
 	if (ret) {
-		printf("%s: no misc-device found\n", __func__);
+		cmd_err("%s: no misc-device found\n", __func__);
 		return 0;
 	}
 
@@ -81,7 +81,7 @@ static int dump_efuse(struct cmd_tbl *cmdtp, int flag,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	dump_efuse, 1, 1, dump_efuse,
 	"Dump the content of the efuse",
 	""

@@ -101,6 +101,7 @@ config ROCKCHIP_EFUSE
 config CMD_DUMP_EFUSE
 	bool "Enable the dump_efuse command"
 	depends on ROCKCHIP_EFUSE
+	select GETOPT
 	help
 	  Enable the 'dump_efuse' command, which shows the whole of the
 	  Rockchip e-fuse block as a hex dump. This is useful when bringing up
@@ -120,6 +121,7 @@ config ROCKCHIP_OTP
 config CMD_DUMP_OTP
 	bool "Enable the dump_otp command"
 	depends on ROCKCHIP_OTP
+	select GETOPT
 	help
 	  Enable the 'dump_otp' command, which shows the whole of the Rockchip
 	  one-time-programmable memory block as a hex dump. This is useful when
