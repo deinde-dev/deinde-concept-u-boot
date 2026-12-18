@@ -52,7 +52,7 @@ static int calc_sum(struct udevice *dev, uint start_bit, uint bit_count)
  * @devname: RTC device name to use, or NULL for the first one
  * @devp: Returns RTC device on success
  * Return: calculated checksum for CMOS RAM, -ENOENT if there is no coreboot
- *	table, or another -ve error code
+ *	table or it has no CMOS checksum range, or another -ve error code
  */
 static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 		       struct udevice **devp)
@@ -69,6 +69,11 @@ static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 	if (ret) {
 		printf("Failed to get RTC device: %dE\n", ret);
 		return ret;
+	}
+
+	if (!tab->cmos_range_start) {
+		printf("No CMOS checksum range in sysinfo table\n");
+		return -ENOENT;
 	}
 
 	ret = calc_sum(dev, tab->cmos_range_start,
