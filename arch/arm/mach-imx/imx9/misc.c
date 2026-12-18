@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <cpu_func.h>
+#include <getopt.h>
 #include <init.h>
 #include <log.h>
 #include <asm/io.h>
@@ -18,7 +19,7 @@
 #include <linux/sizes.h>
 #include <display_options.h>
 
-static int do_v2x_status(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_v2x_status(struct getopt_state *gs)
 {
 	int ret;
 	u32 resp = 0;
@@ -87,9 +88,9 @@ static int do_ele_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(v2x_status, CONFIG_SYS_MAXARGS, 1, do_v2x_status,
-	   "display v2x status",
-	   ""
+U_BOOT_CMD_NOOPTS(v2x_status, CONFIG_SYS_MAXARGS, 1, do_v2x_status,
+		  "display v2x status",
+		  ""
 );
 
 U_BOOT_CMD(ele_info, CONFIG_SYS_MAXARGS, 1, do_ele_info,
