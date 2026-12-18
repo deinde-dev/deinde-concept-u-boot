@@ -106,3 +106,5 @@ See also
   through the CPLD which sequences its reset
 * :doc:`esbc_halt<nxp/esbc_halt>` for spinning the core of an NXP QorIQ or
   Layerscape board, which only a reset undoes
+* :doc:`qixis_reset<nxp/qixis_reset>` for resetting an NXP development board
+  into a chosen boot source

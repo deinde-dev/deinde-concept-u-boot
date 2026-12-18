@@ -131,3 +131,5 @@ See also
 * :doc:`reset<reset>` for resetting the board without waiting for a timeout
 * :doc:`gsc<gsc>` for the boot watchdog in the Gateworks System Controller,
   which U-Boot does not service
+* :doc:`qixis_reset<nxp/qixis_reset>` for the watchdog in the QIXIS FPGA of an
+  NXP development board, which U-Boot does not service either
