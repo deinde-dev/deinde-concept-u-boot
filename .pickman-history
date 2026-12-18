@@ -113613,3 +113613,47 @@ The comment needs no code change. Pipeline 14456 failed in one job only, a flaky
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 04:28 U...
+
+### Conversation log
+The branch is behind ci/master (now c30856315d87), so it needs a rebase. I'll record the commit stats before rebasing.
+
+My range-diff used the wrong range, so I'll redo it properly.
+
+All 7 commits are identical. Next I'll build each rebased commit.
+
+All builds passed (1 OK, 0 warnings, 0 errors each). Now I'll create the -v5 branch.
+
+I rebased the branch onto the latest ci/master with no conflicts, and nothing changed in the commits. The review comment needs no code change: it only asks Simon to approve again. GitLab cleared his approval when pickman pushed the branch at 18 Dec 04:28 UTC, after he had approved.
+
+**Rebase**
+- ci/master has moved on to c30856315d87, which adds 25 NXP, Cavium, Synology and Renesas board and documentation commits, so `git rebase --keep-empty ci/master` was needed. It finished without conflicts.
+- `git range-diff` shows all 7 commits are identical to before: the two device-tree commits, the empty merge commit, the pickman cherry-pick record and the three review-handling records.
+- `git show --stat` matches the old commits exactly: +1/−71 and +8/−8 for the two device-tree commits, nothing for the empty merge, and the same `.pickman-history` additions.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed on each of the 7 rebased commits with no warnings or errors.
+
+**Branch**
+- The result is on `cherry-ecbc44106a92-v5` (head d9657f1d66db), which is checked out and not pushed. I used -v5 because -v2, -v3 and -v4 already exist.
+
+```
+d9657f1d66db pickman: Record review handling for cherry-ecbc44106a92
+e0abc9296496 pickman: Record review handling for cherry-ecbc44106a92
+6e536dcf4a59 pickman: Record review handling for cherry-ecbc44106a92
+25c22d72070c pickman: Record cherry-pick of 3 commits from us/next
+65610509f682 Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+0d31aa6f5eb5 arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+efa104e22e9f arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+```
+
+This push will clear Simon's approval again, so he will need to re-approve once the new pipeline finishes.
+
+**Suggested reply for the MR**
+> No code changes needed. The approval was reset only because pickman pushed the branch after it was approved. I've now rebased onto the latest ci/master (c30856315d87) with no conflicts, and range-diff shows every commit unchanged; sandbox builds cleanly at each commit. The earlier pipeline failures (14430: rpi5/jerry, 14456: samus_tpl) were lab timeouts on boards that don't use the K3 device trees this series changes. Please re-approve once the new pipeline passes.
+
+---
+
