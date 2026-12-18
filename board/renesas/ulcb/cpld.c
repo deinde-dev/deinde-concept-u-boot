@@ -123,6 +123,8 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc,
 	} else if (argc == 4 && strcmp(argv[1], "write") == 0) {
 		val = hextoul(argv[3], NULL);
 		cpld_write(dev, addr, val);
+	} else {
+		return CMD_RET_USAGE;
 	}
 
 	return 0;

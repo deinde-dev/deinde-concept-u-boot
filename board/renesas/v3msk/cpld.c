@@ -300,6 +300,8 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[
 	} else if (argc == 4 && strcmp(argv[1], "write") == 0) {
 		val = simple_strtoul(argv[3], NULL, 16);
 		cpld_write(dev, addr, val);
+	} else {
+		return CMD_RET_USAGE;
 	}
 
 	return 0;
