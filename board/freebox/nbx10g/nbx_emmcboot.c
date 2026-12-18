@@ -24,7 +24,6 @@
 #include <asm/byteorder.h>
 #include <linux/errno.h>
 #include "nbx_imagetag.h"
-#include "nbx_nrboot.h"
 
 /* Partition offsets defined in Kconfig (CONFIG_NBX_MMC_PART_*) */
 
@@ -135,7 +134,26 @@ static int mvebu_count_bits(u16 val)
 	return found;
 }
 
-int mvebu_check_nrboot(struct mmc *mmc, unsigned long offset)
+/**
+ * mvebu_check_nrboot() - Check and update reboot tracking counter
+ * @mmc: MMC device
+ * @offset: Byte offset in MMC where nrboot data is stored
+ *
+ * This function reads the reboot tracking counter, checks if we've
+ * exceeded the maximum number of failed boots (4), and updates the
+ * counter for the current boot attempt.
+ *
+ * The counter uses a bit-field encoding:
+ * - nrboot: Running count of boot attempts
+ * - nrsuccess: Count of successful boots
+ *
+ * If boot - success >= MAX_FAILURE (4), the system is considered
+ * degraded and should use the fallback boot bank.
+ *
+ * Return: 1 if system is healthy (try newer bank first),
+ *         0 if system is degraded (use stable bank first)
+ */
+static int mvebu_check_nrboot(struct mmc *mmc, unsigned long offset)
 {
 	struct blk_desc *bd = mmc_get_blk_desc(mmc);
 	struct mvebu_nrboot *nr;
