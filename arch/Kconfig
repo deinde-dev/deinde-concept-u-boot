@@ -87,7 +87,7 @@ config LINKER_LIST_ALIGN
 
 config RELA_PACK
 	bool "Pack the relocation table"
-	depends on (ARM64 || (RISCV && 64BIT) || X86_64) && !EFI_APP
+	depends on (ARM || (RISCV && 64BIT) || X86_64) && !EFI_APP
 	default y
 	help
 	  Store the relocation table in a packed format, saving around 90%
@@ -95,9 +95,10 @@ config RELA_PACK
 	  relative and the linker writes each addend into the image itself,
 	  so most of each 24-byte entry in '.rela.dyn' is redundant. The
 	  tools/packrela tool rewrites the table after linking as DT_RELR
-	  location words plus a variable-length delta step for each
-	  location, and the binary image shrinks accordingly, typically by
-	  7-11%. There is no change in functionality.
+	  location words plus, where the table carries addends, a
+	  variable-length delta step for each location. The binary image
+	  shrinks accordingly, typically by 7-11%. There is no change in
+	  functionality.
 
 choice
 	prompt "Architecture select"

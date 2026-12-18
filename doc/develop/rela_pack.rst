@@ -48,6 +48,19 @@ most steps fit in one byte. Relocations also cluster densely, so most
 locations are covered by bitmap entries, and the whole table needs a
 little over two bytes per relocation.
 
+32-bit images
+-------------
+
+A 32-bit image packs the same way at its own word size: the two size
+words and the location words are 32 bits wide and a bitmap entry covers
+31 words. A 32-bit image with a REL-format table has no addends to
+carry: the in-image value is the only copy, so the packed table holds
+locations alone and the decoder adds the relocation offset to each value
+in place, exactly as the unpacked loop does on those architectures. Note
+that this does not reset a word which was changed before relocation;
+that has always been so with REL relocations, since there is nothing to
+reset it from.
+
 The addends cannot be left out, even though the linker writes each one
 into the image. Code which runs before relocation may change a word
 which has a relocation entry: a driver probed before relocation may, for

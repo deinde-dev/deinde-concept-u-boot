@@ -1663,7 +1663,8 @@ binary_size_check: u-boot-nodtb.bin FORCE
 			}' \
 		| sh -c 'read end start && echo $$((end - start))'); \
 	if [ -n "$$map_size" ]; then \
-		if test $$map_size -ne $$file_size; then \
+		if test $$map_size -ne $$file_size -a \
+			\( -z "$(CONFIG_RELA_PACK)" -o $$map_size -lt $$file_size \); then \
 			echo "u-boot.map shows a binary size of $$map_size" >&2 ; \
 			echo "  but u-boot-nodtb.bin shows $$file_size" >&2 ; \
 			exit 1; \
