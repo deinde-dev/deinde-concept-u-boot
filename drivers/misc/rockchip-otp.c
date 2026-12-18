@@ -91,7 +91,7 @@ static int dump_otp(struct getopt_state *gs)
 	ret = uclass_get_device_by_driver(UCLASS_MISC,
 					  DM_DRIVER_GET(rockchip_otp), &dev);
 	if (ret) {
-		printf("%s: no misc-device found\n", __func__);
+		cmd_err("%s: no misc-device found\n", __func__);
 		return 0;
 	}
 
