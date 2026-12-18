@@ -139,6 +139,106 @@ static void do_elf_reloc_fixups32(unsigned int text_base, uintptr_t size,
 }
 #endif
 
+/**
+ * reloc_one() - Store a relocated value at one location
+ *
+ * Checks that the location lies within the image and that the value it
+ * holds looks like a link-time address, as the fixup functions above do,
+ * then stores the addend plus the relocation offset, resetting any value
+ * which was changed before relocation.
+ *
+ * @text_base: Link address of the image
+ * @size: Size of the region which runs out of RAM
+ * @offset: Link address of the location to fix up
+ * @delta: Difference between the addend and the location
+ */
+static void reloc_one(unsigned int text_base, uintptr_t size, ulong offset,
+		      long delta)
+{
+	ulong *ptr;
+
+	if (offset < text_base || offset >= text_base + size) {
+		debug("   packed reloc %lx outside image\n", offset);
+		return;
+	}
+	ptr = (ulong *)(offset + gd->reloc_off);
+	if (*ptr >= text_base && *ptr <= text_base + size)
+		*ptr = offset + delta + gd->reloc_off;
+	else
+		debug("   packed reloc %lx: value %lx, limit %lX\n", offset,
+		      *ptr, text_base + size);
+}
+
+/**
+ * next_step() - Decode the next delta step from a packed table
+ *
+ * Reads one zigzag-encoded ULEB128 value and advances the cursor.
+ *
+ * @stepp: Cursor in the encoded bytes; updated on return
+ * Return: the decoded, signed step
+ */
+static long next_step(const u8 **stepp)
+{
+	const u8 *p = *stepp;
+	uint shift = 0;
+	ulong val = 0;
+	u8 byte;
+
+	do {
+		byte = *p++;
+		val |= (ulong)(byte & 0x7f) << shift;
+		shift += 7;
+	} while (byte & 0x80);
+	*stepp = p;
+
+	return (long)(val >> 1) ^ -(long)(val & 1);
+}
+
+/**
+ * do_packed_reloc_fixups() - Decode a packed relocation table
+ *
+ * The table is packed (see tools/packrela.c): two size words, then
+ * location words, which are address entries (bit 0 clear), each naming
+ * a location to fix and setting the base for bitmap entries (bit 0
+ * set), in which bit n covers the (n - 1)th word after the base. One
+ * zigzag-encoded ULEB128 delta step per location follows the location
+ * words, in decode order; the running sum of the steps is the delta for
+ * a location, and the location plus its delta is the addend to store.
+ *
+ * @text_base: Link address of the image
+ * @size: Size of the region which runs out of RAM
+ */
+static void do_packed_reloc_fixups(unsigned int text_base, uintptr_t size)
+{
+	u64 *ptr = (u64 *)__rel_dyn_start;
+	u64 *relr = ptr + 2;
+	u64 *end = (u64 *)((u8 *)relr + ptr[1]);
+	const u8 *step = (u8 *)end;
+	long delta = 0;
+	u64 base = 0;
+
+	while (relr < end) {
+		u64 word = *relr++;
+		uint i;
+
+		if (!(word & 1)) {
+			delta += next_step(&step);
+			reloc_one(text_base, size, word, delta);
+			base = word + sizeof(u64);
+		} else {
+			for (i = 1; word >>= 1; i++) {
+				if (word & 1) {
+					delta += next_step(&step);
+					reloc_one(text_base, size,
+						  base + (i - 1) * sizeof(u64),
+						  delta);
+				}
+			}
+			base += 63 * sizeof(u64);
+		}
+	}
+}
+
 /*
  * The relocation table can be corrupted by .bss writes before relocation.
  * Validate types, locations and targets to reject most corrupted entries.
@@ -164,6 +264,10 @@ int do_elf_reloc_fixups(void)
 #else
 	panic("No CONFIG_PPL_TEXT_BASE");
 #endif
+	if (IS_ENABLED(CONFIG_RELA_PACK)) {
+		do_packed_reloc_fixups(text_base, size);
+		return 0;
+	}
 #if IS_ENABLED(CONFIG_X86_64)
 	do_elf_reloc_fixups64(text_base, size, re_src, re_end);
 #else

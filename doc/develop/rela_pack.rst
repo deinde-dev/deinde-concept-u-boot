@@ -76,7 +76,8 @@ image relocates itself to the top of memory, and the
 position-independent start-up code in arch/arm/cpu/armv8/start.S, when
 CONFIG_POSITION_INDEPENDENT fixes up the image at its load address.
 On RISC-V the decoder is in the fix_rela_dyn code in
-arch/riscv/cpu/start.S.
+arch/riscv/cpu/start.S and on x86_64 it is written in C, in
+arch/x86/lib/relocate.c.
 
 The packed table makes CONFIG_STATIC_RELA and the prelink-riscv step
 unnecessary, since these exist only to write the relocated values into
