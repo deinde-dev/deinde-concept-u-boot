@@ -118,5 +118,7 @@ See also
 
 * :doc:`km_setboardid` for taking the inventory values as they are, rather
   than checking them against a list
+* :doc:`km_checktestboot` for the other check the boot command makes,
+  whether the board should boot its test software
 * :doc:`saveenv<../saveenv>` for keeping the variables this command sets
 * :doc:`printenv<../printenv>` for showing them

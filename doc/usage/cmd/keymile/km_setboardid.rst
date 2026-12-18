@@ -87,5 +87,7 @@ See also
 
 * :doc:`km_checkbidhwk` for checking the same two values against the list of
   boards the software supports
+* :doc:`km_checktestboot` for the other check the boot command makes,
+  whether the board should boot its test software
 * :doc:`saveenv<../saveenv>` for keeping the variables this command sets
 * :doc:`printenv<../printenv>` for showing them
