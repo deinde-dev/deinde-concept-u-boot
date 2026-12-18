@@ -139,8 +139,8 @@ See also
 --------
 
 * *hsdk_go* for starting the application once the hardware is configured
-* *hsdk_clock* for the clock rates, which are set separately from the
-  configuration this command applies
+* :doc:`hsdk_clock<hsdk_clock>` for the clock rates, which are set
+  separately from the configuration this command applies
 * :doc:`run<../run>` for running one of the board's helper variables
 * :doc:`setenv<../setenv>` for setting the variables by hand
 * :doc:`reset<../reset>` for the only way to let this command run again
