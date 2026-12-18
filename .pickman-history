@@ -113481,3 +113481,179 @@ None of the commits has a worrying size difference. The branch is ready to push 
 
 ---
 
+## 2026-12-17: us/next
+
+Branch: cherry-ecbc44106a92
+
+Commits:
+- ecbc44106a92 arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+- c2adabbeaaf3 arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+- 79ec2cf8541b Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+
+### Conversation log
+The first two commits picked cleanly and build; committing the empty merge commit now.
+
+All 3 commits are cherry-picked onto `cherry-ecbc44106a92` (based on ci/master), and the final sandbox build passed with no warnings or errors.
+
+```
+2e6ed3599851 Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+0234614f2019 arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+dfcdcc221f94 arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+```
+
+- **Conflicts and fix-ups:** none. `pickman split-check` changed nothing for any of the three commits, so no messages were amended.
+- **Deltas:** the two regular commits match their originals exactly (2 files, +1/−71 and +8/−8). The merge commit is empty, as expected, and is kept as an empty commit so its message stays in the history.
+- **Leftover references:** nothing in `arch/` still points at the deleted `k3-am67a-r5.dtsi`.
+
+The branch is ready for pushing and has not been merged anywhere.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14430 failed after you approved it; r...
+
+### Conversation log
+Looking at why pipeline 14430 failed before rebasing.
+
+Both failures are lab hardware timeouts on rpi5 and jerry (no U-Boot prompt at boot), and neither board uses the K3 device trees. Now rebasing.
+
+Deltas match the originals. Checking the range-diff, then building each commit.
+
+Sandbox doesn't compile these device trees, so I'll also build the two R5 boards that do.
+
+SPL overflows by 0x5a bytes on j722s_evm_r5. Checking whether ci/master already has this problem.
+
+I rebased the branch onto ci/master without conflicts, and the review comment needs no code change. The pipeline failures are lab-board problems that have nothing to do with this series. The result is on `cherry-ecbc44106a92-v2`, which is checked out and not pushed.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` went through cleanly, and `git range-diff` shows all 4 commits are identical to before.
+- The two device-tree commits have the same file changes as before (+1/−71 and +8/−8), the merge commit is still empty, and the pickman record commit is unchanged.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed on each of the 4 rebased commits.
+
+```
+2d2330811a08 pickman: Record cherry-pick of 3 commits from us/next
+dfa88f415b15 Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+1fd801f4854a arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+a43508ab2685 arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+```
+
+**Why pipeline 14430 failed**
+Two jobs failed in the `sjg-lab` stage:
+- **rpi5** (job 944023) and **jerry** (job 943987): labgrid timed out waiting for the board's login prompt, then stopped with "Lab failure: Marking connection bad". No tests ran on either board.
+- Neither board (`rpi_arm64`, `chromebook_jerry`) uses the K3 device trees this series changes, so these are lab problems, not regressions.
+
+**Extra check on the boards this series affects**
+Sandbox doesn't compile these device trees, so I also built the two boards that do. Their results are the same as on ci/master:
+- **am67a_beagley_ai_r5** builds, with warnings only because TI's firmware files are missing in this local build.
+- **j722s_evm_r5** fails because its first-stage loader (SPL) is 0x5a bytes over the size limit (0x2ef5a against 0x2ef00). ci/master fails in exactly the same way, and the series doesn't change the size, so this is an existing problem that needs fixing separately.
+
+**Suggested reply for the MR**
+> Rebased onto the latest ci/master; no conflicts and all commits are unchanged (range-diff identical). Pipeline 14430 failed only in the sjg-lab stage, on rpi5 and jerry: both are lab timeouts waiting for the U-Boot prompt ("Lab failure: Marking connection bad"), with no tests run. Neither board uses the K3 device trees touched here, so the failures are unrelated to this series. No code changes needed; this is ready to merge once the new pipeline passes (or re-approve if the lab is still flaky).
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 02:17 U...
+
+### Conversation log
+The branch already sits on the current ci/master, so it doesn't need a rebase. The comment only asks for re-approval and needs no code change. I'll create the next local branch and check the build.
+
+The comment needs no code change. GitLab reset Simon's approval because pickman pushed the rebased branch at 18 Dec 02:17 UTC, after he approved it. All it needs now is a re-approval.
+
+**What I did**
+- **Branch:** I created `cherry-ecbc44106a92-v3` from `cherry-ecbc44106a92` and left it checked out. I used -v3 because `-v2` already exists from the last round. It is not pushed.
+- **Base:** the branch already contains the latest ci/master (784bc3b4923d), so I didn't rebase it.
+- **Commits:** unchanged. They are the three cherry-picks, the pickman record commit and the review-handling record commit (e6768cd1e874).
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors.
+
+The local j722s_evm_r5 SPL size overflow I reported last round (0x5a bytes) is unchanged. It fails the same way on ci/master and needs a separate fix.
+
+**Suggested reply for the MR**
+> No code changes needed. The approval was reset only because pickman pushed the rebased branch (onto the latest ci/master, with all commits unchanged per range-diff) after the approval. The earlier pipeline 14430 failures were lab timeouts on rpi5 and jerry, which don't use the K3 device trees this series changes. Please re-approve once the new pipeline passes.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14456 failed after you approved it; r...
+
+### Conversation log
+Pipeline 14456 failed only in samus_tpl, which is another lab timeout. I'm checking the log details now.
+
+samus_tpl passed in every other recent pipeline, including pipeline 14430 for this MR, which ran the same code changes. Next I'll create the -v4 branch and build.
+
+The comment needs no code change. Pipeline 14456 failed in one job only, a flaky lab run on samus_tpl, and that board doesn't use the device trees this series changes.
+
+**Why pipeline 14456 failed**
+- The only failing job was **samus_tpl** (job 945401) in the `sjg-lab` stage. Every other job passed.
+- On the first attempt the board booted all the way to the U-Boot prompt. The serial console then dropped characters from labgrid's check command: U-Boot received `ho 'OOTB''KWMCNC'` instead of an `echo` command and replied "Unknown command 'ho'".
+- labgrid then reset the board and gave up after 2 seconds, while the board was still in its 7-second SDRAM training. It stopped with "Lab failure: Marking connection bad" and no tests ran.
+- samus_tpl is an x86 Chromebook board, so it doesn't use the K3 device trees this series changes.
+- samus_tpl passed in this MR's earlier pipeline 14430 with the same code changes, and in the six other recent pipelines on other MRs (14443 to 14474). This was a one-off lab glitch.
+
+**What I did**
+- **Branch:** I created `cherry-ecbc44106a92-v4` from `cherry-ecbc44106a92` and left it checked out. I used -v4 because -v2 and -v3 already exist. It is not pushed.
+- **Base:** the branch already contains the latest ci/master (784bc3b4923d), so it didn't need a rebase.
+- **Commits:** unchanged. The head is cb7dfed9cd49, the commit pipeline 14456 tested.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors.
+
+**Suggested reply for the MR**
+> No code changes needed. Pipeline 14456 failed only in sjg-lab/samus_tpl, which is a lab glitch: U-Boot reached its prompt, but the serial console dropped characters from labgrid's check command ("Unknown command 'ho'"), and after a reset labgrid timed out during SDRAM training ("Lab failure: Marking connection bad"), with no tests run. samus is an x86 board and doesn't use the K3 device trees this series changes, and samus_tpl passed on this MR's previous pipeline (14430) with the same code. Please re-approve to merge.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 04:28 U...
+
+### Conversation log
+The branch is behind ci/master (now c30856315d87), so it needs a rebase. I'll record the commit stats before rebasing.
+
+My range-diff used the wrong range, so I'll redo it properly.
+
+All 7 commits are identical. Next I'll build each rebased commit.
+
+All builds passed (1 OK, 0 warnings, 0 errors each). Now I'll create the -v5 branch.
+
+I rebased the branch onto the latest ci/master with no conflicts, and nothing changed in the commits. The review comment needs no code change: it only asks Simon to approve again. GitLab cleared his approval when pickman pushed the branch at 18 Dec 04:28 UTC, after he had approved.
+
+**Rebase**
+- ci/master has moved on to c30856315d87, which adds 25 NXP, Cavium, Synology and Renesas board and documentation commits, so `git rebase --keep-empty ci/master` was needed. It finished without conflicts.
+- `git range-diff` shows all 7 commits are identical to before: the two device-tree commits, the empty merge commit, the pickman cherry-pick record and the three review-handling records.
+- `git show --stat` matches the old commits exactly: +1/−71 and +8/−8 for the two device-tree commits, nothing for the empty merge, and the same `.pickman-history` additions.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed on each of the 7 rebased commits with no warnings or errors.
+
+**Branch**
+- The result is on `cherry-ecbc44106a92-v5` (head d9657f1d66db), which is checked out and not pushed. I used -v5 because -v2, -v3 and -v4 already exist.
+
+```
+d9657f1d66db pickman: Record review handling for cherry-ecbc44106a92
+e0abc9296496 pickman: Record review handling for cherry-ecbc44106a92
+6e536dcf4a59 pickman: Record review handling for cherry-ecbc44106a92
+25c22d72070c pickman: Record cherry-pick of 3 commits from us/next
+65610509f682 Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+0d31aa6f5eb5 arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+efa104e22e9f arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+```
+
+This push will clear Simon's approval again, so he will need to re-approve once the new pipeline finishes.
+
+**Suggested reply for the MR**
+> No code changes needed. The approval was reset only because pickman pushed the branch after it was approved. I've now rebased onto the latest ci/master (c30856315d87) with no conflicts, and range-diff shows every commit unchanged; sandbox builds cleanly at each commit. The earlier pipeline failures (14430: rpi5/jerry, 14456: samus_tpl) were lab timeouts on boards that don't use the K3 device trees this series changes. Please re-approve once the new pipeline passes.
+
+---
+
