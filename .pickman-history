@@ -113438,3 +113438,46 @@ Both commits were amended in place, each with a `[pickman]` note added to the co
 
 ---
 
+## 2026-12-17: us/next
+
+Branch: cherry-b19bd507fefa
+
+Commits:
+- b19bd507fefa boot: fit: bound the external data size on the imagemap storage path
+- 332f0241848e test: boot: imagemap: check the data-size bound on a direct read
+- b68da7d69e3e Merge patch series "boot: fit: bound the external data size on the imagemap storage path"
+
+### Conversation log
+Resolving a simple conflict in test/boot/imagemap.c in the second pick: the new tests and an existing `#if IS_ENABLED(CONFIG_MTD_BLOCK)` block land in the same spot.
+
+The conflict is only the `#if` line (target uses IS_ENABLED form). Keep the new tests and the target's `#if`.
+
+Amend with notes for both the conflict and the conversion.
+
+Build passes. Running the new tests quickly too, then the merge commit.
+
+The merge's diff against its first parent is the same series content, which is already applied, so I'll keep our side.
+
+The `-x` trailer is missing because I committed with `-C`, so I'll add it.
+
+All 3 commits are now on the `cherry-b19bd507fefa` branch (based on `ci/master`), and the sandbox build passes with no warnings or errors.
+
+```
+24bae4f6312b Merge patch series "boot: fit: bound the external data size on the imagemap storage path"
+c9f72430b3bf test: boot: imagemap: check the data-size bound on a direct read
+9b18050e24e3 boot: fit: bound the external data size on the imagemap storage path
+```
+
+**Per commit:**
+1. **b19bd507fefa → 9b18050e24e3:** applied cleanly, and `split-check` found nothing to change. It matches the original: `boot/image-fit.c`, +17.
+2. **332f0241848e → c9f72430b3bf:** this one needed two fix-ups, both recorded as notes at the end of the commit message:
+   - **Conflict in `test/boot/imagemap.c`:** the new tests go just before the `MTD_BLOCK` test block. The source writes that guard as `#if CONFIG_IS_ENABLED(MTD_BLOCK)`, but the target already has it as `#if IS_ENABLED(CONFIG_MTD_BLOCK)`. I added the new tests and kept the target's line.
+   - **`split-check`:** it changed two `CONFIG_IS_ENABLED(FIT)` checks in the new tests to `IS_ENABLED(CONFIG_FIT)`.
+
+   It still matches the original: `test/boot/imagemap.c`, +205. The two new tests, `imagemap_test_fit_oversize_datasz` and `imagemap_test_fit_direct_read`, pass on sandbox.
+3. **b68da7d69e3e → 24bae4f6312b (merge):** this is an empty commit, as expected. Picking it with `-m 1` tried to apply the whole series again and hit the same `#if` conflict. Since the first two picks already contain that content, I kept the branch's version, which left nothing to commit. I made it with `--allow-empty`, using the original message and author, and added the `(cherry picked from commit ...)` line by hand.
+
+None of the commits has a worrying size difference. The branch is ready to push and has not been merged anywhere.
+
+---
+
