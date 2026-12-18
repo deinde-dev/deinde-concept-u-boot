@@ -70,8 +70,8 @@ pin exists, so it is 0 even where the GPIO cannot be claimed.
 See also
 --------
 
-* :doc:`usrbutton<usrbutton>` for the other command the Capricorn board code
-  provides
+* :doc:`usrbutton<usrbutton>` for the service button on the Capricorn board
+* :doc:`ddr_si<ddr_si>` for the DDR signal-integrity test on the same board
 * :doc:`gpio<../gpio>` for driving the reset line by hand
 * :doc:`mii<../mii>` for reading the PHY's registers once it has restarted
 * :doc:`net<../net>` for listing the Ethernet devices

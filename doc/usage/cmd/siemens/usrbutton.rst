@@ -83,8 +83,8 @@ See also
 
 * :doc:`dfubutton<dfubutton>` for the draco boards' equivalent, which reads
   two pins and never prints the state
-* :doc:`switch_rst<switch_rst>` for the other command the Capricorn board
-  code provides
+* :doc:`switch_rst<switch_rst>` for the Ethernet reset on the same board
+* :doc:`ddr_si<ddr_si>` for the DDR signal-integrity test on the same board
 * :doc:`button<../button>` for the generic button command, which reads the
   buttons a board describes in its devicetree
 * :doc:`gpio<../gpio>` for reading or driving a pin directly
