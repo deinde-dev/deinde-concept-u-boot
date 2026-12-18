@@ -81,6 +81,8 @@ success, so a script tests for the button with::
 See also
 --------
 
+* :doc:`switch_rst<switch_rst>` for the other command the Capricorn board
+  code provides
 * :doc:`button<../button>` for the generic button command, which reads the
   buttons a board describes in its devicetree
 * :doc:`gpio<../gpio>` for reading or driving a pin directly
