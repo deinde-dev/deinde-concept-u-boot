@@ -168,5 +168,7 @@ See also
   :doc:`updt_fuse<updt_fuse>` for the fast-boot bit within them
 * :doc:`pf0100_otp_prog<pf0100_otp_prog>` for the power-management chip's
   fuses, which the same line programs
+* :doc:`select_dt_from_module_version<select_dt_from_module_version>` for the
+  Apalis iMX8 revision, which comes from pins rather than from this block
 * :doc:`The Toradex boards<../../../board/toradex/index>` for the modules
   which carry this command
