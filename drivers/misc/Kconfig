@@ -101,6 +101,7 @@ config ROCKCHIP_EFUSE
 config CMD_DUMP_EFUSE
 	bool "Enable the dump_efuse command"
 	depends on ROCKCHIP_EFUSE
+	select GETOPT
 	help
 	  Enable the 'dump_efuse' command, which shows the whole of the
 	  Rockchip e-fuse block as a hex dump. This is useful when bringing up
