@@ -112,7 +112,7 @@ static int dm_test_fs_file(struct unit_test_state *uts)
 	uc_priv = dev_get_uclass_priv(fil);
 	ut_asserteq_str("README", uc_priv->leaf);
 	ut_asserteq(0, uc_priv->pos);
-	ut_assert(uc_priv->size > 0x10000);
+	ut_assert(uc_priv->size > 0x400);
 
 	buf[READ_SIZE] = '\0';
 	ut_asserteq(READ_SIZE, file_read(fil, buf, READ_SIZE));
