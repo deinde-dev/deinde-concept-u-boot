@@ -14,6 +14,7 @@
 #include <div64.h>
 #include <dm/read.h>
 #include <errno.h>
+#include <getopt.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <log.h>
@@ -1003,41 +1004,44 @@ int set_clk_enet(enum enet_freq type)
  * Dump some clockes.
  */
 #ifndef CONFIG_XPL_BUILD
-int do_showclocks(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[])
+/* Format for each line of the listing: the widest name is 17 characters */
+#define CLOCK_FMT	"%-18s %8d MHz\n"
+
+int do_showclocks(struct getopt_state *gs)
 {
 	u32 freq;
 
 	freq = decode_pll(ARM_PLL_CLK);
-	printf("ARM_PLL    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "ARM_PLL", freq / 1000);
 	freq = decode_pll(DRAM_PLL_CLK);
-	printf("DRAM_PLL    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "DRAM_PLL", freq / 1000);
 	freq = decode_pll(SYS_PLL_PFD0);
-	printf("SYS_PLL_PFD0    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "SYS_PLL_PFD0", freq / 1000);
 	freq = decode_pll(SYS_PLL_PFD0_DIV2);
-	printf("SYS_PLL_PFD0_DIV2    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "SYS_PLL_PFD0_DIV2", freq / 1000);
 	freq = decode_pll(SYS_PLL_PFD1);
-	printf("SYS_PLL_PFD1    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "SYS_PLL_PFD1", freq / 1000);
 	freq = decode_pll(SYS_PLL_PFD1_DIV2);
-	printf("SYS_PLL_PFD1_DIV2    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "SYS_PLL_PFD1_DIV2", freq / 1000);
 	freq = decode_pll(SYS_PLL_PFD2);
-	printf("SYS_PLL_PFD2    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "SYS_PLL_PFD2", freq / 1000);
 	freq = decode_pll(SYS_PLL_PFD2_DIV2);
-	printf("SYS_PLL_PFD2_DIV2    %8d MHz\n", freq / 1000);
+	printf(CLOCK_FMT, "SYS_PLL_PFD2_DIV2", freq / 1000);
 	freq = mxc_get_clock(MXC_ARM_CLK);
-	printf("ARM CORE    %8d MHz\n", freq / 1000000);
+	printf(CLOCK_FMT, "ARM CORE", freq / 1000000);
 	freq = mxc_get_clock(MXC_IPG_CLK);
-	printf("IPG         %8d MHz\n", freq / 1000000);
+	printf(CLOCK_FMT, "IPG", freq / 1000000);
 	freq = mxc_get_clock(MXC_UART_CLK);
-	printf("UART3          %8d MHz\n", freq / 1000000);
+	printf(CLOCK_FMT, "UART3", freq / 1000000);
 	freq = mxc_get_clock(MXC_ESDHC_CLK);
-	printf("USDHC1         %8d MHz\n", freq / 1000000);
+	printf(CLOCK_FMT, "USDHC1", freq / 1000000);
 	freq = mxc_get_clock(MXC_FLEXSPI_CLK);
-	printf("FLEXSPI           %8d MHz\n", freq / 1000000);
+	printf(CLOCK_FMT, "FLEXSPI", freq / 1000000);
 
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	clocks,	CONFIG_SYS_MAXARGS, 1, do_showclocks,
 	"display clocks",
 	""

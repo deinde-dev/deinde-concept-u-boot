@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <env.h>
 #include <clk.h>
+#include <getopt.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/armv7.h>
@@ -145,8 +146,7 @@ int ft_system_setup(void *blob, struct bd_info *bd)
 	return 0;
 }
 
-static int do_clock(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_clock(struct getopt_state *gs)
 {
 	static const struct {
 		char *name;
@@ -168,7 +168,7 @@ static int do_clock(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	ret = rockchip_get_clk(&dev);
 	if (ret) {
-		printf("clk-uclass not found\n");
+		cmd_err("clk-uclass not found\n");
 		return 0;
 	}
 
@@ -188,7 +188,7 @@ static int do_clock(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	clock, 2, 1, do_clock,
 	"display information about clocks",
 	""

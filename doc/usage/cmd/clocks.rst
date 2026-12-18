@@ -49,7 +49,8 @@ i.MX8ULP
 
 i.MX9
     the Arm and DRAM PLLs and the system PLL dividers, then the Arm core, IPG,
-    UART3, USDHC1 and FlexSPI clocks, all in MHz.
+    UART3, USDHC1 and FlexSPI clocks, all in MHz. This is the one form which
+    prints the names and the rates each in a column.
 
 i.MX28 and i.MX23
     the CPU, bus, EMI and GPMI clocks in MHz.
@@ -78,6 +79,10 @@ Most forms are declared with CONFIG_SYS_MAXARGS, so an extra argument is
 accepted and ignored. The two MPC83xx forms accept no argument and show the
 usage message instead. Every form but the one in arch/powerpc/cpu/mpc83xx is
 repeatable, so pressing Enter after it runs it again.
+
+The i.MX9 form is declared as a command which takes no options, so where
+CONFIG_CMD_ARG_CHECK is enabled an option such as 'clocks -x' shows the usage
+message rather than being ignored. The other forms still accept one.
 
 Example
 -------
@@ -118,8 +123,9 @@ read as 0::
 
 An industrial-grade part of the same SoC reports 800 MHz for the Arm PLL, and
 a board with a different memory reports the DRAM PLL rate its data rate needs.
-The columns are not aligned with each other: each line carries its own padding,
-so a longer name pushes its rate further to the right.
+The columns of this form are not aligned with each other: each line carries its
+own padding, so a longer name pushes its rate further to the right. The i.MX9
+form is the one which prints both in a column.
 
 Configuration
 -------------
