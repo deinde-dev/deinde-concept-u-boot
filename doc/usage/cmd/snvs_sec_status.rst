@@ -22,7 +22,9 @@ which carry the tamper signals, the fuses which decide how the part treats a
 violation, the SNVS registers themselves and the DGO registers behind the
 pins. It takes no arguments and changes nothing, so it is the way to see what
 the configuration commands have done, and the way to read the status
-registers before clearing them.
+registers before clearing them. Anything after the command name shows the
+usage message, an option such as ``snvs_sec_status -x`` included, since the
+command accepts no argument at all.
 
 Four sections are printed, each as a list of raw values. Nothing is decoded:
 the numbers are what the system controller returned.
@@ -54,13 +56,14 @@ A read the system controller refuses is reported in place of its value, as
 ``Failed to read Pin <n>``, ``Failed to read Fuse <n>``,
 ``Failed to read SNVS <n>`` or ``Failed to read DGO <n>``, and the command
 carries on with the next one. The last two name the register in decimal,
-where the value lines name it in hex.
+where the value lines name it in hex. Where CONFIG_CMD_ERR_MSG is disabled
+those four messages are left out, so a refused read shows as nothing at all:
+the item's line is simply missing from the listing.
 
 Example
 -------
 
-The output is derived from the code rather than captured, since no i.MX8
-board is in reach of the test lab.
+The output is derived from the code rather than captured from a board.
 
 This shows a part which has just been given the default configuration built
 into U-Boot, so the lock registers read 1f0703ff and 1f0003ff, the low-power
