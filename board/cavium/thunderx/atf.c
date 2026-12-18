@@ -308,7 +308,7 @@ U_BOOT_CMD(
 	"\t envcount - number of environment strings\n"
 	"\t envstring index - print the environment string\n"
 	"\t part - print MMC partition table\n"
-	"\t ver - print ATF call set versions\n"
+	"\t ver - print ATF call set versions"
 );
 
 #endif
