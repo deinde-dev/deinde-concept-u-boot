@@ -5,6 +5,7 @@
 
 #include <command.h>
 #include <efi.h>
+#include <getopt.h>
 #include <u-boot/uuid.h>
 #include <asm/global_data.h>
 #include <asm/hob.h>
@@ -88,9 +89,10 @@ static void show_hob_details(const struct hob_header *hdr)
 	}
 }
 
-static int do_hob(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_hob(struct getopt_state *gs)
 {
 	const struct hob_header *hdr;
+	char *arg;
 	uint type;
 	char *desc;
 	int i = 0;
@@ -98,18 +100,21 @@ static int do_hob(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	char uuid[UUID_STR_LEN + 1];
 	bool verbose = false;
 	int seq = -1;	/* Show all by default */
+	int opt;
 
-	argc--;
-	argv++;
-	if (argc) {
-		if (!strcmp("-v", *argv)) {
+	while ((opt = getopt(gs, "+v")) > 0) {
+		switch (opt) {
+		case 'v':
 			verbose = true;
-			argc--;
-			argv++;
+			break;
+		default:
+			return CMD_RET_USAGE;
 		}
-		if (argc)
-			seq = simple_strtol(*argv, NULL, 16);
 	}
+
+	arg = getopt_pop(gs);
+	if (arg)
+		seq = simple_strtol(arg, NULL, 16);
 	hdr = gd->arch.hob_list;
 
 	printf("HOB list address: 0x%08x\n\n", (unsigned int)hdr);
@@ -156,9 +161,9 @@ static int do_hob(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-U_BOOT_CMD(hob, 3, 1, do_hob,
-	   "Show Hand-Off Block (HOB) information",
-	   "[-v] [seq]  - show the HOB list\n"
-	   "    -v   show record details\n"
-	   "    seq  record # in hex (default all)"
+U_BOOT_CMD_GETOPT(hob, 3, 1, do_hob,
+		  "Show Hand-Off Block (HOB) information",
+		  "[-v] [seq]  - show the HOB list\n"
+		  "    -v   show record details\n"
+		  "    seq  record # in hex (default all)"
 );

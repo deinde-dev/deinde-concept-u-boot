@@ -396,6 +396,7 @@ config INTEL_ME_FILE
 
 config USE_HOB
 	bool "Use HOB (Hand-Off Block)"
+	select GETOPT
 	help
 	  Select this option to access HOB (Hand-Off Block) data structures
 	  and parse HOBs. This HOB infra structure can be reused with
