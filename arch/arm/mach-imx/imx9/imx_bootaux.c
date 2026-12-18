@@ -403,7 +403,7 @@ U_BOOT_CMD(
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 
 static int do_prepaux(struct cmd_tbl *cmdtp, int flag, int argc,
@@ -433,7 +433,7 @@ U_BOOT_CMD(
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 
 #if IS_ENABLED(CONFIG_AHAB_BOOT)
@@ -447,7 +447,7 @@ U_BOOT_CMD(
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 #else
 U_BOOT_CMD(
@@ -460,6 +460,6 @@ U_BOOT_CMD(
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 #endif
