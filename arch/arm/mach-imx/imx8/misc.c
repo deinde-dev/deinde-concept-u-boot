@@ -73,10 +73,8 @@ int do_boottype(struct getopt_state *gs)
 	if (gs->argc > 2)
 		return CMD_RET_USAGE;
 
-	if (sc_misc_get_boot_type(-1, &boot_type) != 0) {
-		puts("boottype cannot be retrieved\n");
-		return CMD_RET_FAILURE;
-	}
+	if (sc_misc_get_boot_type(-1, &boot_type) != 0)
+		return cmd_fail(0, "boottype cannot be retrieved\n");
 
 	if (gs->argc > 1)
 		printf("Boottype: %d\n", boot_type);
