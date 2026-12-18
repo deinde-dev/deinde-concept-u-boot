@@ -19,6 +19,7 @@
 #include <spi.h>
 #include <vsprintf.h>
 #include <linux/delay.h>
+#include <linux/errno.h>
 
 #define ZL30733_SPI_HZ		12500000
 #define ZL30733_SPI_MODE	SPI_MODE_0
@@ -133,7 +134,7 @@ static int zl30733_probe_print(void)
 {
 	struct udevice *bus;
 	struct spi_slave *slave;
-	int i, ret;
+	int i, ret, err = 0;
 
 	for (i = 0; i < ARRAY_SIZE(nbxv3_dplls); i++) {
 		const struct nbxv3_dpll *d = &nbxv3_dplls[i];
@@ -145,6 +146,7 @@ static int zl30733_probe_print(void)
 		if (ret) {
 			printf("DPLL: %s spi%d:%d not reachable (%d)\n",
 			       d->label, d->bus, d->cs, ret);
+			err = ret;
 			continue;
 		}
 
@@ -152,15 +154,17 @@ static int zl30733_probe_print(void)
 		if (ret) {
 			printf("DPLL: %s spi_claim_bus failed (%d)\n",
 			       d->label, ret);
+			err = ret;
 			continue;
 		}
 
-		zl30733_dump(slave, d);
+		if (zl30733_dump(slave, d))
+			err = -EIO;
 
 		spi_release_bus(slave);
 	}
 
-	return 0;
+	return err;
 }
 
 static int nbxv3_dpll_last_stage_init(void)
@@ -174,7 +178,7 @@ EVENT_SPY_SIMPLE(EVT_LAST_STAGE_INIT, nbxv3_dpll_last_stage_init);
 static int do_dpll_info(struct cmd_tbl *cmdtp, int flag, int argc,
 			char *const argv[])
 {
-	return zl30733_probe_print() < 0 ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
+	return zl30733_probe_print() ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(
