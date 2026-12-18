@@ -345,5 +345,7 @@ See also
   all, and for the bus numbering this command uses
 * :doc:`pmic<pmic>` for the registers of a power-management chip which provides
   several such supplies
+* :doc:`vdd_override<nxp/vdd_override>` for the core voltage of an NXP QorIQ
+  or Layerscape SoC, which some boards set over PMBus
 * :doc:`../../develop/pmbus` for the framework the command sits on and how to
   support a new chip
