@@ -113509,3 +113509,50 @@ The branch is ready for pushing and has not been merged anywhere.
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14430 failed after you approved it; r...
+
+### Conversation log
+Looking at why pipeline 14430 failed before rebasing.
+
+Both failures are lab hardware timeouts on rpi5 and jerry (no U-Boot prompt at boot), and neither board uses the K3 device trees. Now rebasing.
+
+Deltas match the originals. Checking the range-diff, then building each commit.
+
+Sandbox doesn't compile these device trees, so I'll also build the two R5 boards that do.
+
+SPL overflows by 0x5a bytes on j722s_evm_r5. Checking whether ci/master already has this problem.
+
+I rebased the branch onto ci/master without conflicts, and the review comment needs no code change. The pipeline failures are lab-board problems that have nothing to do with this series. The result is on `cherry-ecbc44106a92-v2`, which is checked out and not pushed.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` went through cleanly, and `git range-diff` shows all 4 commits are identical to before.
+- The two device-tree commits have the same file changes as before (+1/−71 and +8/−8), the merge commit is still empty, and the pickman record commit is unchanged.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed on each of the 4 rebased commits.
+
+```
+2d2330811a08 pickman: Record cherry-pick of 3 commits from us/next
+dfa88f415b15 Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+1fd801f4854a arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+a43508ab2685 arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+```
+
+**Why pipeline 14430 failed**
+Two jobs failed in the `sjg-lab` stage:
+- **rpi5** (job 944023) and **jerry** (job 943987): labgrid timed out waiting for the board's login prompt, then stopped with "Lab failure: Marking connection bad". No tests ran on either board.
+- Neither board (`rpi_arm64`, `chromebook_jerry`) uses the K3 device trees this series changes, so these are lab problems, not regressions.
+
+**Extra check on the boards this series affects**
+Sandbox doesn't compile these device trees, so I also built the two boards that do. Their results are the same as on ci/master:
+- **am67a_beagley_ai_r5** builds, with warnings only because TI's firmware files are missing in this local build.
+- **j722s_evm_r5** fails because its first-stage loader (SPL) is 0x5a bytes over the size limit (0x2ef5a against 0x2ef00). ci/master fails in exactly the same way, and the series doesn't change the size, so this is an existing problem that needs fixing separately.
+
+**Suggested reply for the MR**
+> Rebased onto the latest ci/master; no conflicts and all commits are unchanged (range-diff identical). Pipeline 14430 failed only in the sjg-lab stage, on rpi5 and jerry: both are lab timeouts waiting for the U-Boot prompt ("Lab failure: Marking connection bad"), with no tests run. Neither board uses the K3 device trees touched here, so the failures are unrelated to this series. No code changes needed; this is ready to merge once the new pipeline passes (or re-approve if the lab is still flaky).
+
+---
+
