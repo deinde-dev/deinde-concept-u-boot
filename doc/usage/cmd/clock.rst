@@ -18,7 +18,9 @@ Description
 
 The clock command reports the rate of the oscillator and of each phase-locked
 loop of an RK3288 SoC. It is defined by the machine code of that SoC alone, so
-no other board has it, and it takes no sub-command and no option.
+no other board has it, and it takes no sub-command and no option. Where
+CONFIG_CMD_ARG_CHECK is enabled an option such as 'clock -x' shows the usage
+message; an extra argument is accepted and ignored either way.
 
 The command asks the Rockchip clock driver for the rate of each clock of the
 clock and reset unit in turn:
@@ -78,7 +80,9 @@ Return value
 
 The return value $? is 0 (true) whatever the clocks are doing, and also where
 the clock driver cannot be found at all: the command prints
-'clk-uclass not found' in that case and still reports success.
+'clk-uclass not found' in that case and still reports success. Where
+CONFIG_CMD_ERR_MSG is disabled that message is left out, so the command then
+prints nothing at all.
 
 See also
 --------
