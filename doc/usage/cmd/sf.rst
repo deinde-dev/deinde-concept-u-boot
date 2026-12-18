@@ -291,6 +291,8 @@ See also
   Armada board, which it erases and writes with these same operations
 * :doc:`qb<qb>` for writing the i.MX DDR Quick Boot data into a reserved
   region of such a flash
+* :doc:`atf<cavium/atf>` for reaching the NOR flash of a ThunderX board,
+  which its firmware owns rather than U-Boot
 
 .. _SPI documentation:
    https://en.wikipedia.org/wiki/Serial_Peripheral_Interface
