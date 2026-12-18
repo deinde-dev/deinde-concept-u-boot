@@ -113732,3 +113732,42 @@ I made no code changes. Pipeline 14443 failed because of a hardware problem in t
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 04:30 U...
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: GitLab reset your approval; re-approve to merg...
+
+### Conversation log
+Clean rebase. Now I'll check the deltas and build each commit.
+
+The deltas match exactly. Next I'll build after each code commit and at the tip.
+
+All builds pass. `-v2` already exists, so I'll create `-v3`.
+
+I rebased the branch onto the latest `ci/master` with no conflicts and changed no code. Neither review comment asks for a code change: both just say your approval was reset and you need to re-approve.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` moved all 5 commits over the 52 new commits on `ci/master`. The empty merge commit was kept.
+- Each rebased commit has exactly the same diff as before:
+  - `a1836b92c978` SPL_ config options: 16 lines added across 2 Kconfig files.
+  - `dc377738b877` beagleplay dts: 28 lines removed.
+  - `2afb9e85a533` merge: empty.
+  - `0c5bb5ed9f77` and `f2898f25eb5f` pickman records: 47 and 28 lines added to `.pickman-history`.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors after each code commit and at the tip.
+
+**Review comments**
+- **Approval reset by the push at 18 Dec 04:30 UTC:** this is GitLab's normal behaviour when a branch is pushed after approval. You just need to re-approve.
+- **"GitLab reset your approval":** the same situation, so again just re-approve.
+
+**Branch**
+`cherry-ed716965d5eb-v2` already existed, so I created `cherry-ed716965d5eb-v3` at `f2898f25eb5f` and left it checked out. It has not been pushed; pickman will push it to `cherry-ed716965d5eb`. That push will reset the approval again, so you'll need to re-approve once the new pipeline finishes.
+
+**Suggested reply for the MR**
+
+> Rebased onto the latest master (52 new commits) with no conflicts. Each commit's diff is unchanged: the SPL_PMIC_TPS65219 / SPL_DM_REGULATOR_TPS65219 Kconfig additions, the beagleplay dtsi bootph-all removal and the empty merge commit. The sandbox build passes at each commit. There are no code changes, since both comments are only about GitLab resetting the approval after a push. Please re-approve once the new pipeline is green.
+
+---
+
