@@ -117,7 +117,8 @@ in which case the command prints that address::
     Command 'hdr' failed: Error 1
 
 The usage message is shown if no sub-command is given, or if it is not *hdr*,
-or if anything follows it.
+or if anything follows it, or if an option is given, since the command takes
+none.
 
 See also
 --------
