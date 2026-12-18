@@ -10,6 +10,7 @@
 #include <command.h>
 #include <dm.h>
 #include <errno.h>
+#include <getopt.h>
 #include <rtc.h>
 #include <asm/cb_sysinfo.h>
 #include <asm/global_data.h>
@@ -87,15 +88,14 @@ static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 	return ret;
 }
 
-static int do_cbcmos_check(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_cbcmos_check(struct getopt_state *gs)
 {
 	const struct sysinfo_t *tab = get_table();
 	struct udevice *dev;
 	u16 cur, sum;
 	int ret;
 
-	ret = prep_cbcmos(tab, argv[1], &dev);
+	ret = prep_cbcmos(tab, gs->argv[1], &dev);
 	if (ret < 0)
 		return CMD_RET_FAILURE;
 	sum = ret;
@@ -113,15 +113,14 @@ static int do_cbcmos_check(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_cbcmos_update(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_cbcmos_update(struct getopt_state *gs)
 {
 	const struct sysinfo_t *tab = get_table();
 	struct udevice *dev;
 	u16 sum;
 	int ret;
 
-	ret = prep_cbcmos(tab, argv[1], &dev);
+	ret = prep_cbcmos(tab, gs->argv[1], &dev);
 	if (ret < 0)
 		return CMD_RET_FAILURE;
 	sum = ret;
@@ -141,5 +140,5 @@ U_BOOT_LONGHELP(cbcmos,
 	"cbcmos update    - Update CMOS-RAM checksum");
 
 U_BOOT_CMD_WITH_SUBCMDS(cbcmos, "coreboot CMOS RAM", cbcmos_help_text,
-	U_BOOT_SUBCMD_MKENT(check, 2, 1, do_cbcmos_check),
-	U_BOOT_SUBCMD_MKENT(update, 2, 1, do_cbcmos_update));
+	U_BOOT_CMD_MKENT_NOOPTS(check, 2, 1, do_cbcmos_check, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(update, 2, 1, do_cbcmos_update, "", ""));
