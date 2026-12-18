@@ -254,16 +254,12 @@ static int do_bootaux_cntr(struct cmd_tbl *cmdtp, int flag, int argc,
 	ulong addr, entry;
 	int ret, up;
 	u32 core = 0;
-	u32 stop = 0;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	if (argc > 2)
 		core = simple_strtoul(argv[2], NULL, 10);
-
-	if (argc > 3)
-		stop = simple_strtoul(argv[3], NULL, 10);
 
 	up = arch_auxiliary_core_check_up(core);
 	if (up) {
@@ -323,16 +319,12 @@ static int do_bootaux(struct cmd_tbl *cmdtp, int flag, int argc,
 	ulong addr;
 	int ret, up;
 	u32 core = 0;
-	u32 stop = 0;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	if (argc > 2)
 		core = simple_strtoul(argv[2], NULL, 10);
-
-	if (argc > 3)
-		stop = simple_strtoul(argv[3], NULL, 10);
 
 	up = arch_auxiliary_core_check_up(core);
 	if (up) {
