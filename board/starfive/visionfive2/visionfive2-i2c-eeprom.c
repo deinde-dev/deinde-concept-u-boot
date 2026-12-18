@@ -455,7 +455,7 @@ const char *get_product_id_from_eeprom(void)
 	return pbuf.eeprom.atom1.data.pstr;
 }
 
-int do_mac(struct getopt_state *gs)
+static int do_mac(struct getopt_state *gs)
 {
 	char *cmd;
 	int ret;
