@@ -741,16 +741,29 @@ config SYS_FSL_ERRATUM_A004849
 
 config SYS_FSL_ERRATUM_A004510
 	bool
+	help
+	  Enable a workaround for erratum A004510. This also needs
+	  CFG_SYS_FSL_CORENET_SNOOPVEC_COREONLY, the value to write to CCSR
+	  offset 0x18600. See Freescale App Note 4493 for more information
+	  about this erratum.
 
 config SYS_FSL_ERRATUM_A004510_SVR_REV
 	hex
 	depends on SYS_FSL_ERRATUM_A004510
 	default 0x10
+	help
+	  SoC revision (low 8 bits of SVR) for which to apply the A004510
+	  workaround. The rest of SVR is either not relevant to whether the
+	  erratum is present (e.g. p2040 versus p2041) or is implied by the
+	  build target, which controls whether SYS_FSL_ERRATUM_A004510 is set.
 
 config SYS_FSL_ERRATUM_A004510_SVR_REV2
 	hex
 	depends on (SYS_FSL_ERRATUM_A004510 && ARCH_P2041)
 	default 0x11
+	help
+	  A second SoC revision for which to apply the A004510 workaround.
+	  See SYS_FSL_ERRATUM_A004510_SVR_REV
 
 config SYS_FSL_ERRATUM_A005125
 	bool
@@ -985,6 +998,10 @@ config SYS_L3_SIZE
 
 config SYS_PPC64
 	bool
+	help
+	  Specifies that the core is a 64-bit PowerPC implementation, i.e.
+	  it implements the "64" category of the Power ISA. This is needed
+	  for ePAPR compliance, among other reasons.
 
 config SYS_PPC_E500_USE_DEBUG_TLB
 	bool
@@ -1077,6 +1094,10 @@ config SYS_FSL_PCIE_COMPAT
 
 config SYS_FSL_SINGLE_SOURCE_CLK
 	bool
+	help
+	  Single Source Clock is a clocking mode present in some Freescale
+	  SoCs. In this mode a single differential clock supplies the system,
+	  DDR and USB clocks.
 
 config SYS_FSL_SRIO_LIODN
 	bool

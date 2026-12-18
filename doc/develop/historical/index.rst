@@ -9,4 +9,5 @@ years.
 .. toctree::
    :maxdepth: 1
 
+   origins
    generic_board

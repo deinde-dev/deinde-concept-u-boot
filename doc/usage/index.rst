@@ -12,6 +12,7 @@ Use U-Boot
    environment
    fdt_overlays
    fit/index
+   legacy_image
    luks
    tkey-fde
    mtd_concat

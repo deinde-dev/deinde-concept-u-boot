@@ -207,6 +207,14 @@ If your file uses driver model, include <dm.h> in the C file. Do not include
 dm.h in a header file. Try to use forward declarations (e.g. ``struct
 udevice``) instead.
 
+Project name
+------------
+
+The official name of the project is "Das U-Boot". Write "U-Boot" in all text,
+including documentation and comments. File names and the like are based on
+"u-boot", e.g. ``arch/arm/include/asm/u-boot.h``, and identifiers on "u_boot"
+or "U_BOOT", e.g. ``U_BOOT_VERSION`` and ``IH_OS_U_BOOT``.
+
 Filenames
 ---------
 

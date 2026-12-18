@@ -359,6 +359,9 @@ config FIT_PRINT
 	phases ppl spl vpl
 	help
 	  Support printing the content of the fitImage in a verbose manner.
+	  This adds quite a bit of code, so it is normally disabled in xPL
+	  phases. It affects the output of the bootm command when booting a
+	  FIT.
 
 config FIT_PRINT
 	phases spl vpl

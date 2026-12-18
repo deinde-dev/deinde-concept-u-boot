@@ -76,3 +76,14 @@ Do not flash until the image runs from RAM. Load it over JTAG, or tftp it
 from a U-Boot that already works and run it, same as :doc:`/arch/powerpc/pbl`
 says. If nothing comes out of the serial port, check the baud rate, the
 boot switch, the RCW and the DDR setup, in that order.
+
+Timer interrupt
+---------------
+
+The common interrupt_init() and timer_interrupt() in
+arch/powerpc/lib/interrupts.c call the CPU-specific interrupt_init_cpu() and
+timer_interrupt_cpu(). interrupt_init_cpu() sets the decrementer count for one
+tick; a CPU which reloads the decrementer itself after an interrupt sets it to
+zero. When a watchdog is enabled, timer_interrupt() calls schedule() every
+CFG_SYS_WATCHDOG_FREQ ticks. MPC83xx uses its own timer driver
+(CONFIG_MPC83XX_TIMER) instead.

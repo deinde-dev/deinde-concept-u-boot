@@ -737,6 +737,9 @@ config SYS_NAND_BAD_BLOCK_POS
 	int
 	default 0 if HAS_NAND_LARGE_BADBLOCK_POS
 	default 5 if HAS_NAND_SMALL_BADBLOCK_POS
+	help
+	  Position of the bad-block marker in the out-of-band area of the
+	  NAND chip from which SPL reads U-Boot.
 
 config SYS_NAND_U_BOOT_LOCATIONS
 	bool "Define U-Boot binaries locations in NAND"

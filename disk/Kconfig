@@ -59,6 +59,8 @@ config ISO_PARTITION
 	bool "Enable ISO partition table"
 	phases ppl spl
 	select PARTITIONS
+	help
+	  Support the ISO partition table, as used on CD-ROMs.
 
 config ISO_PARTITION
 	phases ppl

@@ -30,13 +30,19 @@ config SYS_FSL_DDR_LE
 
 config FSL_DDR_BIST
 	bool
+	help
+	  Enable the built-in memory test for Freescale DDR controllers.
 
 config FSL_DDR_INTERACTIVE
 	bool
 	select CLI_SIMPLE_PARSE
+	help
+	  Enable interactive DDR debugging. See doc/README.fsl-ddr
 
 config FSL_DDR_SYNC_REFRESH
 	bool
+	help
+	  Synchronise the refresh of multiple DDR controllers.
 
 config FSL_DDR_FIRST_SLOT_QUAD_CAPABLE
 	bool

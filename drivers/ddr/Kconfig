@@ -34,6 +34,10 @@ config SYS_SPD_BUS_NUM
 	int "I2C bus number for DDR SPD"
 	depends on DDR_SPD || SYS_I2C_LEGACY || SPL_SYS_I2C_LEGACY
 	default 0
+	help
+	  If the SPD EEPROM is on an I2C bus other than the first one, set
+	  the bus number here. The value must be one that the I2C driver can
+	  deal with.
 
 source "drivers/ddr/altera/Kconfig"
 source "drivers/ddr/imx/Kconfig"
