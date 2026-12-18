@@ -109,3 +109,5 @@ See also
 * :doc:`adc<adc>` for the raw value of the channel an ADC-driven button reads
 * :doc:`kbd<boundary/kbd>` for the buttons of a Boundary Devices board, which
   are read from a fixed list rather than from the devicetree
+* :doc:`button<lacie/button>` for the command of the same name on the LaCie
+  boards, which reads one fixed pin and reports the opposite values
