@@ -117,7 +117,8 @@ This EEPROM follows the Raspberry Pi HAT layout and holds two MAC addresses,
 one per Ethernet port, as well as a vendor string, a product serial number
 and a flag for the on-board WIFI and Bluetooth module. *raw* shows the
 memory copy as a hex dump. Nothing is shown by the bare command until the
-EEPROM has been read.
+EEPROM has been read. The four sub-commands which take no value ignore an
+argument given after them.
 
 Example
 -------
@@ -165,7 +166,13 @@ Return value
 The return value $? is set to 0 (true) in nearly every case, including the
 ones where the command reports that it cannot do what was asked. It is set
 to 1 (false) where a sub-command is not recognised, where a value is missing,
-and, on the VisionFive 2, where reading or writing the EEPROM fails.
+and, on the VisionFive 2, where writing the EEPROM fails.
+
+On the VisionFive 2, *read_eeprom* hands back whatever the I2C layer returns,
+so a failed read gives a negative error number rather than 1. The hush parser
+takes any return below -1 as a request to abandon the rest of the command
+line and sets $? to two less than the error number, so a script cannot test
+this sub-command as it would any other.
 
 See also
 --------
