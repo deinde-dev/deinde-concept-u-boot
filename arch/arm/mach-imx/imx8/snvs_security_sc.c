@@ -12,6 +12,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <log.h>
 #include <stddef.h>
 #include <firmware/imx/sci/sci.h>
@@ -780,8 +781,7 @@ U_BOOT_LONGHELP(snvs_sec_status,
 	"snvs_sec_status\n"
 	"Display information about the security related to tamper and secvio\n");
 
-static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_snvs_sec_status(struct getopt_state *gs)
 {
 	int err;
 	u32 idx;
@@ -858,7 +858,7 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (!err)
 			printf("\t- Pin %d: %.8x\n", pad_id, data[0]);
 		else
-			printf("Failed to read Pin %d\n", pad_id);
+			cmd_err("Failed to read Pin %d\n", pad_id);
 	}
 
 	/* Fuses */
@@ -870,7 +870,7 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (!err)
 			printf("\t- Fuse %d: %.8x\n", fuse_id, data[0]);
 		else
-			printf("Failed to read Fuse %d\n", fuse_id);
+			cmd_err("Failed to read Fuse %d\n", fuse_id);
 	}
 
 	/* SNVS */
@@ -889,7 +889,7 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 				printf(" %.8x", data[subidx]);
 			printf("\n");
 		} else {
-			printf("Failed to read SNVS %d\n", reg->id);
+			cmd_err("Failed to read SNVS %d\n", reg->id);
 		}
 	}
 
@@ -902,14 +902,14 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (!err)
 			printf("\t- DGO %.2x: %.8x\n", dgo_id, data[0]);
 		else
-			printf("Failed to read DGO %d\n", dgo_id);
+			cmd_err("Failed to read DGO %d\n", dgo_id);
 	}
 
 	return 0;
 }
 
-U_BOOT_CMD(snvs_sec_status,
-	   1, 1, do_snvs_sec_status,
-	   "display the SNVS security status",
-	   snvs_sec_status_help_text
+U_BOOT_CMD_NOOPTS(snvs_sec_status,
+		  1, 1, do_snvs_sec_status,
+		  "display the SNVS security status",
+		  snvs_sec_status_help_text
 );

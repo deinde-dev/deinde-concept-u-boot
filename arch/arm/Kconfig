@@ -787,6 +787,7 @@ config ARCH_IMX8
 	select SYS_FSL_SEC_LE
 	select DM
 	select DM_EVENT
+	select GETOPT
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
 	select OF_CONTROL
