@@ -79,7 +79,7 @@ static int do_ddr_set_ptn(struct cmd_tbl *cmdtp, int flag, int argc,
 {
 	int i, n;
 
-	if (argc < 1)
+	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	/* number of patterns: 2 exponent */
@@ -237,7 +237,7 @@ static int do_ddr_si_test(struct cmd_tbl *cmdtp, int flag, int argc, char *const
 	unsigned long iteration, wr_iter;
 	int direction, i;
 
-	if (argc < 3 || argc > 4)
+	if (argc != 4)
 		return CMD_RET_USAGE;
 
 	/* get arguments */

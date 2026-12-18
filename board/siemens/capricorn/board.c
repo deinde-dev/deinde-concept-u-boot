@@ -511,6 +511,6 @@ do_eth_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 U_BOOT_CMD(
 	switch_rst, CONFIG_SYS_MAXARGS, 2, do_eth_reset,
 	"Reset eth phy",
-	"[print]"
+	""
 );
 #endif /* ! CONFIG_XPL_BUILD */

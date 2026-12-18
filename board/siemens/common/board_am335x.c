@@ -195,8 +195,12 @@ void set_env_gpios(unsigned char state)
 					pos2 = idx;
 			}
 		}
-		/* Bad led description skip this definition */
-		if (pos2 <= pos1 || ccount > 2)
+		/*
+		 * Bad led description skip this definition. The first two
+		 * fields are copied into str_tmp, so they must fit in it.
+		 */
+		if (pos2 <= pos1 || ccount > 2 ||
+		    pos1 >= sizeof(str_tmp) || pos2 - pos1 > sizeof(str_tmp))
 			continue;
 
 		/* Get pin number and request gpio */
@@ -223,7 +227,8 @@ void set_env_gpios(unsigned char state)
 		} else {
 			/* get pin state 1 and set */
 			memset(str_tmp, 0, sizeof(str_tmp));
-			strcpy(str_tmp, ptr_env+pos2+1);
+			strlcpy(str_tmp, ptr_env + pos2 + 1,
+				sizeof(str_tmp));
 			gpio_s1 = (unsigned char)simple_strtoul(str_tmp, NULL,
 								0);
 			gpio_direction_output(gpio_n, gpio_s1);
