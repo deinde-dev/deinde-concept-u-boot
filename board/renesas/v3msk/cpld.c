@@ -271,7 +271,7 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[
 		       (cpld_read(dev, CPLD_ADDR_DIPSW) >> 8) ^ 0xf);
 		printf("Power config:           0x%08x\n",
 		       cpld_read(dev, CPLD_ADDR_POWER_CFG));
-		printf("Periferals config:      0x%08x\n",
+		printf("Peripherals config:     0x%08x\n",
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG2) << 16) |
 			cpld_read(dev, CPLD_ADDR_PERI_CFG1));
 		printf("PCB version:            %d.%d\n",

@@ -103,7 +103,7 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[
 		       (cpld_read(dev, CPLD_ADDR_DIPSW5) ^ 0xff) & 0xf);
 		printf("Power config:           0x%08x\n",
 		       cpld_read(dev, CPLD_ADDR_POWER_CFG));
-		printf("Periferals config:      0x%08x\n",
+		printf("Peripherals config:     0x%08x\n",
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG_3) << 24) |
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG_2) << 16) |
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG_1) << 8) |
