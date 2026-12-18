@@ -108,6 +108,9 @@ static int do_emsdp_rom(struct cmd_tbl *cmdtp, int flag, int argc,
 {
 	u32 creg_boot = readl(CREG_BOOT);
 
+	if (argc < 2)
+		return CMD_RET_USAGE;
+
 	if (!strcmp(argv[1], "unlock"))
 		creg_boot &= ~CREG_BOOT_WP_BIT;
 	else if (!strcmp(argv[1], "lock"))
