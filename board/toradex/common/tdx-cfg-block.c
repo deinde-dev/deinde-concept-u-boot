@@ -499,7 +499,7 @@ static int get_cfgblock_interactive(void)
 	len = cli_readline(message);
 
 	if (len > 4) {
-		printf("Invalid module PID4. Too many digits\n");
+		cmd_err("Invalid module PID4. Too many digits\n");
 		return -EINVAL;
 	}
 
@@ -518,7 +518,7 @@ static int get_cfgblock_interactive(void)
 
 	ret = parse_assembly_string(console_buffer, &tdx_hw_tag.ver_assembly);
 	if (ret) {
-		printf("Parsing module version failed\n");
+		cmd_err("Parsing module version failed\n");
 		return ret;
 	}
 
@@ -538,7 +538,7 @@ static int get_cfgblock_barcode(char *barcode, struct toradex_hw *tag,
 	char revision[3] = {barcode[6], barcode[7], '\0'};
 
 	if (strlen(barcode) < 16) {
-		printf("Argument too short, barcode is 16 chars long\n");
+		cmd_err("Argument too short, barcode is 16 chars long\n");
 		return -1;
 	}
 
@@ -747,7 +747,7 @@ static int get_cfgblock_carrier_interactive(void)
 
 	ret = parse_assembly_string(console_buffer, &tdx_car_hw_tag.ver_assembly);
 	if (ret) {
-		printf("Parsing module version failed\n");
+		cmd_err("Parsing module version failed\n");
 		return ret;
 	}
 
@@ -777,10 +777,8 @@ static int do_cfgblock_carrier_create(int argc, char * const argv[])
 
 	/* Allocate RAM area for config block */
 	config_block = memalign(ARCH_DMA_MINALIGN, size);
-	if (!config_block) {
-		printf("Not enough malloc space available!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!config_block)
+		return cmd_fail(-ENOMEM, "Not enough malloc space available!\n");
 
 	memset(config_block, 0xff, size);
 	read_tdx_cfg_block_carrier();
@@ -829,8 +827,8 @@ static int do_cfgblock_carrier_create(int argc, char * const argv[])
 	err = write_tdx_eeprom_data(TDX_EEPROM_ID_CARRIER, 0x0, config_block,
 				    size);
 	if (err) {
-		printf("Failed to write Toradex Extra config block: %d\n",
-		       err);
+		cmd_err("Failed to write Toradex Extra config block: %d\n",
+			err);
 		ret = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -864,10 +862,8 @@ static int do_cfgblock_create(int argc, char * const argv[])
 
 	/* Allocate RAM area for config block */
 	config_block = memalign(ARCH_DMA_MINALIGN, size);
-	if (!config_block) {
-		printf("Not enough malloc space available!\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!config_block)
+		return cmd_fail(-ENOMEM, "Not enough malloc space available!\n");
 
 	memset(config_block, 0xff, size);
 
@@ -950,7 +946,7 @@ static int do_cfgblock_create(int argc, char * const argv[])
 	err = -EINVAL;
 #endif
 	if (err) {
-		printf("Failed to write Toradex config block: %d\n", err);
+		cmd_err("Failed to write Toradex config block: %d\n", err);
 		ret = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -975,11 +971,10 @@ static int do_cfgblock(struct getopt_state *gs)
 		return do_cfgblock_create(argc, argv);
 	} else if (!strcmp(argv[1], "reload")) {
 		ret = read_tdx_cfg_block();
-		if (ret) {
-			printf("Failed to reload Toradex config block: %d\n",
-			       ret);
-			return CMD_RET_FAILURE;
-		}
+		if (ret)
+			return cmd_fail(ret,
+					"Failed to reload Toradex config block: %d\n",
+					ret);
 		return CMD_RET_SUCCESS;
 	}
 
