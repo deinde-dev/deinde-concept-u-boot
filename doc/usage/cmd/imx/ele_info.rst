@@ -132,4 +132,4 @@ See also
   implements, and the lifecycle in words rather than as a bit
 * :doc:`fuse<../fuse>` for reading and writing the fuses which hold the key
   hashes this command reports
-* *v2x_status* for the state of the V2X block beside the ELE
+* :doc:`v2x_status<v2x_status>` for the state of the V2X block beside the ELE
