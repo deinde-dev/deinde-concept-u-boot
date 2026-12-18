@@ -1525,6 +1525,25 @@ int vfs_read_file(const char *path, void *buf, loff_t pos, long size,
 	return 0;
 }
 
+int vfs_write_file(const char *path, const void *buf, loff_t pos, long size,
+		   long *actualp)
+{
+	struct udevice *fil;
+	long actual;
+	int ret;
+
+	ret = vfs_open_file(path, DIR_O_RDWR, &fil);
+	if (ret)
+		return log_msg_ret("vwo", ret);
+	actual = file_write_at(fil, buf, pos, size);
+	file_close(fil);
+	if (actual < 0)
+		return log_msg_ret("vww", actual);
+	*actualp = actual;
+
+	return 0;
+}
+
 /**
  * mount_nodev() - Create and mount a filesystem which needs no device
  *

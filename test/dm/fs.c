@@ -671,6 +671,39 @@ static int dm_test_vfs_root_files(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_root_files, UTF_SCAN_FDT);
 
+/* Test writing part of a file with vfs_write_file() */
+static int dm_test_vfs_write_file(struct unit_test_state *uts)
+{
+	struct fs_dirent dent;
+	char buf[10];
+	long actual;
+
+	ut_assertok(vfs_init());
+	ut_assertok(vfs_mkdir("/tmp"));
+
+	/* this creates the file */
+	ut_assertok(vfs_write_file("/tmp/file", "hello", 0, 5, &actual));
+	ut_asserteq(5, actual);
+
+	/* writing part-way through keeps the rest */
+	ut_assertok(vfs_write_file("/tmp/file", "XY", 1, 2, &actual));
+	ut_asserteq(2, actual);
+	ut_assertok(vfs_read_file("/tmp/file", buf, 0, 5, &actual));
+	ut_asserteq(5, actual);
+	ut_asserteq_mem("hXYlo", buf, 5);
+
+	/* writing nothing creates an empty file */
+	ut_assertok(vfs_write_file("/tmp/empty", buf, 0, 0, &actual));
+	ut_asserteq(0, actual);
+	ut_assertok(vfs_stat("/tmp/empty", &dent));
+	ut_asserteq(0, dent.size);
+
+	ut_assertok(vfs_unlink_recursive("/tmp"));
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_write_file, UTF_SCAN_FDT);
+
 /* Test the ls command */
 static int dm_test_vfs_ls(struct unit_test_state *uts)
 {

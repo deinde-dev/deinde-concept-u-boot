@@ -487,6 +487,22 @@ int vfs_read_file(const char *path, void *buf, loff_t pos, long size,
 		  long *actualp);
 
 /**
+ * vfs_write_file() - Write part of a file by VFS path
+ *
+ * The file is created if it does not exist. Any data outside the region
+ * written is kept.
+ *
+ * @path: Path of the file
+ * @buf: Data to write
+ * @pos: Offset within the file to start writing at
+ * @size: Number of bytes to write, which may be 0 to just create the file
+ * @actualp: Returns the number of bytes written
+ * Return: 0 if OK, -ve on error
+ */
+int vfs_write_file(const char *path, const void *buf, loff_t pos, long size,
+		   long *actualp);
+
+/**
  * vfs_print_mounts() - Print all current mounts
  */
 void vfs_print_mounts(void);
