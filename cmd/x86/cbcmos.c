@@ -20,7 +20,7 @@ DECLARE_GLOBAL_DATA_PTR;
 static const struct sysinfo_t *get_table(void)
 {
 	if (!gd->arch.coreboot_table) {
-		printf("No coreboot sysinfo table found\n");
+		cmd_err("No coreboot sysinfo table found\n");
 		return NULL;
 	}
 
@@ -68,19 +68,19 @@ static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 	else
 		ret = uclass_first_device_err(UCLASS_RTC, &dev);
 	if (ret) {
-		printf("Failed to get RTC device: %dE\n", ret);
+		cmd_err("Failed to get RTC device: %dE\n", ret);
 		return ret;
 	}
 
 	if (!tab->cmos_range_start) {
-		printf("No CMOS checksum range in sysinfo table\n");
+		cmd_err("No CMOS checksum range in sysinfo table\n");
 		return -ENOENT;
 	}
 
 	ret = calc_sum(dev, tab->cmos_range_start,
 		       tab->cmos_range_end + 1 - tab->cmos_range_start);
 	if (ret < 0) {
-		printf("Failed to read RTC device: %dE\n", ret);
+		cmd_err("Failed to read RTC device: %dE\n", ret);
 		return ret;
 	}
 	*devp = dev;
@@ -101,10 +101,8 @@ static int do_cbcmos_check(struct getopt_state *gs)
 	sum = ret;
 
 	ret = rtc_read16(dev, tab->cmos_checksum_location / 8, &cur);
-	if (ret < 0) {
-		printf("Failed to read RTC device: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "Failed to read RTC device: %dE\n", ret);
 	if (sum != cur) {
 		printf("Checksum %04x error: calculated %04x\n", cur, sum);
 		return CMD_RET_FAILURE;
@@ -126,10 +124,8 @@ static int do_cbcmos_update(struct getopt_state *gs)
 	sum = ret;
 
 	ret = rtc_write16(dev, tab->cmos_checksum_location / 8, sum);
-	if (ret < 0) {
-		printf("Failed to write RTC device: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "Failed to write RTC device: %dE\n", ret);
 	printf("Checksum %04x written\n", sum);
 
 	return 0;
