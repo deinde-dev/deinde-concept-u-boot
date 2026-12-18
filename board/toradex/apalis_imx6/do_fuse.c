@@ -93,6 +93,6 @@ U_BOOT_CMD(
 U_BOOT_CMD(
 	updt_fuse, 2, 0, do_updt_fuse,
 	"OTP fusing during module update",
-	"updt_fuse [-n] [-y] - boot cfg fast boot mode fusing"
+	"[-n] [-y] - boot cfg fast boot mode fusing"
 );
 #endif /* CONFIG_XPL_BUILD */
