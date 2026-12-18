@@ -113895,3 +113895,34 @@ Split-check made no changes to the other commits. The new `doc/board/google/lga.
 
 ---
 
+### Review: 2026-12-18
+
+Branch: cherry-336cae4aa2b6
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: it conflicts with master....
+
+### Conversation log
+Both sides added entries after the same point; keep both (HEAD's first, then ours).
+
+Now compare the per-commit deltas and build each commit.
+
+I rebased the branch onto the latest `ci/master` and left the result checked out as `cherry-336cae4aa2b6-v2` (top commit `d37603462efa`). I haven't pushed it.
+
+**Rebase**
+- All 9 picked commits, including the empty merge commit, applied cleanly with no code conflicts.
+- The only conflict was in `.pickman-history`, in the last commit (`pickman: Record cherry-pick of 9 commits from us/next`). Master had added an entry for another MR (`cherry-ed716965d5eb`) at the same place. I kept both entries, master's first and this one after it, separated by the usual `---` and `## 2026-12-17: us/next` header.
+- Every commit has the same files and line counts as before the rebase, and the merge commit is still empty.
+
+**Builds**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at each of the 10 rebased commits, with no warnings or errors.
+- I also built `google_lga` at the top of the branch as an extra check, and it builds cleanly.
+
+**Review comment**
+The comment only said the branch conflicts with master, so the rebase fixes it. No code changes were needed.
+
+**Suggested reply for the MR**
+> Rebased onto the latest master. The only conflict was in `.pickman-history`, where master had added another MR's entry in the same place; I kept both entries. All 9 series commits applied cleanly with the same file and line counts as before, and the merge commit is still empty. The sandbox build passes at every commit and `google_lga` builds cleanly. Please re-approve once the new pipeline is green.
+
+---
+
