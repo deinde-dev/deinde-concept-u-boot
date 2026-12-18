@@ -168,7 +168,7 @@ static int do_clock(struct getopt_state *gs)
 
 	ret = rockchip_get_clk(&dev);
 	if (ret) {
-		printf("clk-uclass not found\n");
+		cmd_err("clk-uclass not found\n");
 		return 0;
 	}
 
