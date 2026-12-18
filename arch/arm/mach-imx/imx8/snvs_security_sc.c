@@ -12,6 +12,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <log.h>
 #include <stddef.h>
 #include <firmware/imx/sci/sci.h>
@@ -780,8 +781,7 @@ U_BOOT_LONGHELP(snvs_sec_status,
 	"snvs_sec_status\n"
 	"Display information about the security related to tamper and secvio\n");
 
-static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_snvs_sec_status(struct getopt_state *gs)
 {
 	int err;
 	u32 idx;
@@ -908,8 +908,8 @@ static int do_snvs_sec_status(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(snvs_sec_status,
-	   1, 1, do_snvs_sec_status,
-	   "display the SNVS security status",
-	   snvs_sec_status_help_text
+U_BOOT_CMD_NOOPTS(snvs_sec_status,
+		  1, 1, do_snvs_sec_status,
+		  "display the SNVS security status",
+		  snvs_sec_status_help_text
 );
