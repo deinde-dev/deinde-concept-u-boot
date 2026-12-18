@@ -164,3 +164,5 @@ See also
   is a GPIO at all
 * :doc:`pca953x<pca953x>` for an I2C expander on a board which still uses the
   legacy driver for it, where the pins are not GPIOs to this command
+* :doc:`kbd<boundary/kbd>` for the six pins a Boundary Devices board wires to
+  buttons, which it reads as one keypress

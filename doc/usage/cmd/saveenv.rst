@@ -78,3 +78,5 @@ See also
 * :doc:`eraseenv<eraseenv>` for removing the stored copy
 * :doc:`setenv<setenv>` for changing a variable in memory
 * :doc:`printenv<printenv>` for showing what is about to be written
+* :doc:`syno<synology/syno>` for reading a Synology board's factory data into
+  variables which this command then keeps

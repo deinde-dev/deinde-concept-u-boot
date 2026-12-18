@@ -148,7 +148,7 @@ ssize_t atf_env_string(size_t index, char *str)
 
 	smc_call(&regs);
 
-	if (regs.regs > 0) {
+	if ((ssize_t)regs.regs[0] > 0) {
 		buf[0] = regs.regs[0];
 		buf[1] = regs.regs[1];
 		buf[2] = regs.regs[2];
@@ -200,7 +200,7 @@ static void atf_print_part_table(void)
 		ret = atf_get_part(part, i);
 
 		if (ret < 0) {
-			printf("Uknown error while reading partition: %d\n",
+			printf("Unknown error while reading partition: %d\n",
 			       ret);
 			return;
 		}
@@ -308,7 +308,7 @@ U_BOOT_CMD(
 	"\t envcount - number of environment strings\n"
 	"\t envstring index - print the environment string\n"
 	"\t part - print MMC partition table\n"
-	"\t ver - print ATF call set versions\n"
+	"\t ver - print ATF call set versions"
 );
 
 #endif

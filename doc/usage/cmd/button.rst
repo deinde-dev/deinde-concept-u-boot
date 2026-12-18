@@ -107,3 +107,5 @@ See also
 * :doc:`gpio<gpio>` for the pins a GPIO-driven button is wired to
 * :doc:`led<led>` for the other simple device whose state the board exposes
 * :doc:`adc<adc>` for the raw value of the channel an ADC-driven button reads
+* :doc:`kbd<boundary/kbd>` for the buttons of a Boundary Devices board, which
+  are read from a fixed list rather than from the devicetree

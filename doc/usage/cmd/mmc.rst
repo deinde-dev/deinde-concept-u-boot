@@ -427,3 +427,5 @@ See also
 * :doc:`mmcsetn<mmcsetn>` for finding which of these devices is the eMMC of a
   UniPhier board, whose number is not fixed, and :doc:`sdsetn<sdsetn>` for
   the same with an SD card
+* :doc:`atf<cavium/atf>` for reaching the eMMC of a ThunderX board through
+  its firmware, which owns the boot media there

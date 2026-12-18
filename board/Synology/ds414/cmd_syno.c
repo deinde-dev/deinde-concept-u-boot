@@ -94,6 +94,7 @@ int do_syno_populate(int argc, char *const argv[])
 		bufp = strstr(bufp + n + 1, SYNO_CHKSUM_TAG);
 		if (!bufp) {
 			printf("Serial number checksum tag missing!\n");
+			ret = 1;
 			goto out_unmap;
 		}
 
@@ -209,6 +210,8 @@ static int do_syno(struct cmd_tbl *cmdtp, int flag, int argc,
 		ret = do_syno_populate(argc, argv);
 	else if (!strcmp(cmd, "clk_gate"))
 		ret = do_syno_clk_gate(argc, argv);
+	else
+		goto usage;
 
 	if (ret != -1)
 		return ret;
@@ -220,5 +223,5 @@ U_BOOT_CMD(
 	syno, 5, 1, do_syno,
 	"Synology specific commands",
 	"populate_env                 - Read vendor data from SPI flash into environment\n"
-	"clk_gate (get|set name 1|0)  - Manage clock gating\n"
+	"clk_gate (get|set name 1|0)  - Manage clock gating"
 );
