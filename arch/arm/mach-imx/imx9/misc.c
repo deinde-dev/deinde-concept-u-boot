@@ -43,7 +43,7 @@ static int do_v2x_status(struct getopt_state *gs)
 	return CMD_RET_SUCCESS;
 }
 
-static int do_ele_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_ele_info(struct getopt_state *gs)
 {
 	int ret;
 	u32 res = 0, length;
@@ -93,7 +93,7 @@ U_BOOT_CMD_NOOPTS(v2x_status, CONFIG_SYS_MAXARGS, 1, do_v2x_status,
 		  ""
 );
 
-U_BOOT_CMD(ele_info, CONFIG_SYS_MAXARGS, 1, do_ele_info,
-	   "display ELE information",
-	   ""
+U_BOOT_CMD_NOOPTS(ele_info, CONFIG_SYS_MAXARGS, 1, do_ele_info,
+		  "display ELE information",
+		  ""
 );
