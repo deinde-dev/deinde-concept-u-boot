@@ -301,6 +301,6 @@ err_free:
 U_BOOT_CMD(
 	fd_write,	1,	0,	do_fd_write,
 	"Write test factory-data values to SPI NOR",
-	"\n"
+	""
 );
 #endif
