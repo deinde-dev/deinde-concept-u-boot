@@ -111,5 +111,5 @@ See also
 * :doc:`lane_bank` for the LS1021A-TWR, where the lane assignment is chosen
   by a CPLD and the command changes it rather than reporting it
 * :doc:`cpld_cmd` for the P2041RDB, whose CPLD multiplexes four SerDes lanes
-* *dpll_info* for the other read-only diagnostic on an LX2160A board,
+* :doc:`dpll_info` for the other read-only diagnostic on an LX2160A board,
   which reports the DPLLs driving the SerDes reference clocks
