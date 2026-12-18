@@ -127,3 +127,5 @@ See also
 
 * :doc:`pci_mps<pci_mps>` for setting the Maximum Payload Size of the PCI
   Express devices this command enumerates
+* :doc:`pcie<theadorable/pcie>` for a check that one board's two PCIe
+  devices are present with the link they should have
