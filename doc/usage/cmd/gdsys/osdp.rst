@@ -73,7 +73,7 @@ Configuration
 
 The command is available if CONFIG_GDSYS_LEGACY_OSD_CMDS=y and CONFIG_OSD=y.
 The first option can only be set on a Gazerbeam board, where it defaults to y,
-and it provides :doc:`osdw<osdw>` and the *osdsize* command as well.
+and it provides :doc:`osdw<osdw>` and :doc:`osdsize<osdsize>` as well.
 
 Return value
 ------------
@@ -92,5 +92,5 @@ See also
 --------
 
 * :doc:`osdw<osdw>` for writing raw data rather than text
-* *osdsize* for setting the size of the display in characters
+* :doc:`osdsize<osdsize>` for setting the size of the display in characters
 * :doc:`osd<../osd>` for the generic command, which writes one selected OSD
