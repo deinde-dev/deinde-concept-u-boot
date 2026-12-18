@@ -392,16 +392,18 @@ static int convert_flash_bank(int bank)
 static int flash_bank_cmd(struct cmd_tbl *cmdtp, int flag, int argc,
 			  char *const argv[])
 {
+	int ret;
+
 	if (argc != 2)
 		return CMD_RET_USAGE;
 	if (strcmp(argv[1], "1") == 0)
-		convert_flash_bank(BOOT_FROM_LOWER_BANK);
+		ret = convert_flash_bank(BOOT_FROM_LOWER_BANK);
 	else if (strcmp(argv[1], "2") == 0)
-		convert_flash_bank(BOOT_FROM_UPPER_BANK);
+		ret = convert_flash_bank(BOOT_FROM_UPPER_BANK);
 	else
 		return CMD_RET_USAGE;
 
-	return 0;
+	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
 U_BOOT_CMD(

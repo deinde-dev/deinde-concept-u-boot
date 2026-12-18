@@ -126,6 +126,12 @@ See also
 
 * :doc:`cpld<../cpld>` for the same command on the other QorIQ and Layerscape
   boards, which have no SerDes multiplexing to offer
+* :doc:`boot_bank` for selecting the flash bank on the LS1021A-TWR and the
+  LS1012A-RDB, whose reset and lane multiplexing are separate commands
+* :doc:`lane_bank` for the LS1021A-TWR's SerDes multiplexing, which is a
+  command of its own rather than a sub-command
+* :doc:`lx2160_serdes` for reading the SerDes configuration of an LX2160A,
+  which has no multiplexer to drive
 * :doc:`reset<../reset>` for resetting the SoC without choosing a flash bank
 * :doc:`bmode<../bmode>` for choosing where the boot ROM of an i.MX part looks
   for its image, and resetting into that choice

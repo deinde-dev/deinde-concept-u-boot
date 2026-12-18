@@ -128,6 +128,8 @@ does not return at all.
 See also
 --------
 
+* :doc:`boot_bank` for choosing the flash bank on the LS1021A-TWR and the
+  LS1012A-RDB, which have no QIXIS FPGA
 * :doc:`reset<../reset>` for resetting the SoC without choosing a boot source
 * :doc:`bmode<../bmode>` for the same idea on an i.MX part, where the boot ROM
   rather than an FPGA picks the device

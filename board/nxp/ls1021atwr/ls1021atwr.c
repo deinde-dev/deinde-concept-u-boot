@@ -743,6 +743,8 @@ U_BOOT_CMD(
 	"	-change lane C to PCIeX1\n"
 	"lane_bank pciex2\n"
 	"	-change lane C & lane D to PCIeX2\n"
-	"\nWARNING: If you aren't familiar with the setting of serdes, don't try to change anything!\n"
+	"lane_bank show\n"
+	"	-show the current lane assignment\n"
+	"\nWARNING: If you aren't familiar with the setting of serdes, don't try to change anything!"
 );
 #endif
