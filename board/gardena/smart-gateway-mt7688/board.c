@@ -211,6 +211,7 @@ int do_fd_write(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	struct spi_flash *sf;
 	u8 *buf;
 	int ret = CMD_RET_FAILURE;
+	int err;
 
 	buf = malloc(FACTORY_DATA_SECT_SIZE);
 	if (!buf) {
@@ -230,10 +231,10 @@ int do_fd_write(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	/* Generate the factory-data struct */
 
 	/* Fist read complete sector into buffer */
-	ret = spi_flash_read(sf, FACTORY_DATA_OFFS, FACTORY_DATA_SECT_SIZE,
+	err = spi_flash_read(sf, FACTORY_DATA_OFFS, FACTORY_DATA_SECT_SIZE,
 			     (void *)buf);
-	if (ret) {
-		printf("F-Data:spi_flash_read failed (%d)\n", ret);
+	if (err) {
+		printf("F-Data:spi_flash_read failed (%d)\n", err);
 		goto err_spi_flash;
 	}
 
@@ -271,20 +272,21 @@ int do_fd_write(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 
 	fd->crc = crc32(0, (u8 *)&fd->magic, FACTORY_DATA_CRC_LEN);
 
-	ret = spi_flash_erase(sf, FACTORY_DATA_OFFS, FACTORY_DATA_SECT_SIZE);
-	if (ret) {
-		printf("F-Data:spi_flash_erase failed (%d)\n", ret);
+	err = spi_flash_erase(sf, FACTORY_DATA_OFFS, FACTORY_DATA_SECT_SIZE);
+	if (err) {
+		printf("F-Data:spi_flash_erase failed (%d)\n", err);
 		goto err_spi_flash;
 	}
 
-	ret = spi_flash_write(sf, FACTORY_DATA_OFFS, FACTORY_DATA_SECT_SIZE,
+	err = spi_flash_write(sf, FACTORY_DATA_OFFS, FACTORY_DATA_SECT_SIZE,
 			      buf);
-	if (ret) {
-		printf("F-Data:spi_flash_write failed (%d)\n", ret);
+	if (err) {
+		printf("F-Data:spi_flash_write failed (%d)\n", err);
 		goto err_spi_flash;
 	}
 
 	printf("F-Data:factory-data values written to SPI NOR flash\n");
+	ret = CMD_RET_SUCCESS;
 
 err_spi_flash:
 	spi_flash_free(sf);
