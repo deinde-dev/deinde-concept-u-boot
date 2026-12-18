@@ -148,7 +148,7 @@ ssize_t atf_env_string(size_t index, char *str)
 
 	smc_call(&regs);
 
-	if (regs.regs > 0) {
+	if ((ssize_t)regs.regs[0] > 0) {
 		buf[0] = regs.regs[0];
 		buf[1] = regs.regs[1];
 		buf[2] = regs.regs[2];
