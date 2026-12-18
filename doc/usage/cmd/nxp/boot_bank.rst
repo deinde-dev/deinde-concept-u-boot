@@ -108,6 +108,8 @@ See also
 
 * :doc:`cpld_reset` for resetting the LS1021A-TWR through the same CPLD
   without changing the bank
+* :doc:`lane_bank` for the other thing the LS1021A-TWR CPLD multiplexes, its
+  SerDes lanes
 * :doc:`qixis_reset` for the same idea on the QorIQ and Layerscape boards
   which have a QIXIS FPGA rather than a CPLD
 * :doc:`cpld_cmd` for the P2041RDB, whose CPLD selects the bank and

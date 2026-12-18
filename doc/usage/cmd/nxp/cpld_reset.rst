@@ -26,7 +26,7 @@ the way to make a change to those take effect, and the way to undo one.
 
 conf
     reset the board with the CPLD's configuration registers as they stand.
-    Anything :doc:`boot_bank` or *lane_bank* has written is therefore
+    Anything :doc:`boot_bank` or :doc:`lane_bank` has written is therefore
     kept, which is what makes those commands take effect. This is the
     default when no argument is given
 
@@ -76,5 +76,7 @@ See also
 
 * :doc:`boot_bank` for choosing which flash bank the CPLD points the SoC at,
   which needs one of these resets to take effect
+* :doc:`lane_bank` for the SerDes lane assignment the same CPLD multiplexes,
+  which needs one too
 * :doc:`reset<../reset>` for resetting the SoC alone, leaving the CPLD and so
   the board's configuration as they are
