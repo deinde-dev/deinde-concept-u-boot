@@ -405,6 +405,7 @@ config USE_HOB
 config HAVE_FSP
 	bool "Add an Firmware Support Package binary"
 	depends on !EFI_CLIENT
+	select GETOPT
 	select USE_HOB
 	select HAS_ROM
 	help
