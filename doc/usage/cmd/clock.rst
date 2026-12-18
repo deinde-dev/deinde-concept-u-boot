@@ -78,11 +78,11 @@ machine code, so every RK3288 board has it and no other board does.
 Return value
 ------------
 
-The return value $? is 0 (true) whatever the clocks are doing, and also where
-the clock driver cannot be found at all: the command prints
-'clk-uclass not found' in that case and still reports success. Where
-CONFIG_CMD_ERR_MSG is disabled that message is left out, so the command then
-prints nothing at all.
+The return value $? is 0 (true) whatever the clocks are doing, and 1 (false)
+where the clock driver cannot be found at all: the command prints
+'clk-uclass not found' in that case and lists nothing. Where
+CONFIG_CMD_ERR_MSG is disabled that message is left out and the command
+framework reports the command's name and the error number in its place.
 
 See also
 --------

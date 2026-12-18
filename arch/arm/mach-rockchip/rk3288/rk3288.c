@@ -167,10 +167,8 @@ static int do_clock(struct getopt_state *gs)
 	struct udevice *dev;
 
 	ret = rockchip_get_clk(&dev);
-	if (ret) {
-		cmd_err("clk-uclass not found\n");
-		return 0;
-	}
+	if (ret)
+		return cmd_fail(ret, "clk-uclass not found\n");
 
 	for (i = 0; i < ARRAY_SIZE(clks); i++) {
 		struct clk clk;
