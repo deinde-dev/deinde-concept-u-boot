@@ -970,6 +970,9 @@ static int do_cfgblock(struct getopt_state *gs)
 	if (!strcmp(argv[1], "create")) {
 		return do_cfgblock_create(argc, argv);
 	} else if (!strcmp(argv[1], "reload")) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 2)
+			return CMD_RET_USAGE;
+
 		ret = read_tdx_cfg_block();
 		if (ret)
 			return cmd_fail(ret,

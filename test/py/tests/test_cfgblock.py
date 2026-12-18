@@ -73,3 +73,19 @@ def test_cfgblock_usage(ubman):
     for cmd in ('cfgblock', 'cfgblock show'):
         assert get_lines(ubman, cmd) == USAGE
         assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('tdx_cfg_block')
+@pytest.mark.buildconfigspec('sys_longhelp')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_cfgblock_reload_stray(ubman):
+    """Check that reload refuses an argument of its own
+
+    The sub-command takes nothing after it, so an argument there is a
+    mistake. The check is under CONFIG_CMD_ARG_CHECK, since without it the
+    argument is simply ignored.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    assert get_lines(ubman, 'cfgblock reload extra') == USAGE
+    assert ubman.run_command('echo $?') == '1'
