@@ -156,3 +156,5 @@ See also
   information table
 * :doc:`mac<mac>` for the board-identity EEPROM of an NXP, SiFive or StarFive
   board, which holds the MAC addresses U-Boot boots with
+* :doc:`cfgblock<toradex/cfgblock>` for the Toradex config block, which a
+  carrier board holds in such a chip
