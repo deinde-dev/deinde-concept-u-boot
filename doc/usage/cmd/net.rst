@@ -120,3 +120,5 @@ See also
 * :doc:`fsl_mc<fsl_mc>` for the Management Complex which owns the Ethernet
   devices of a DPAA2 SoC
 * :doc:`dm<dm>` for the driver-model tree the devices appear in
+* :doc:`mac<mac>` for the board EEPROM which supplies those addresses on an
+  NXP, SiFive or StarFive board

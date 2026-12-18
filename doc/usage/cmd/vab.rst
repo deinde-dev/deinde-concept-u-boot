@@ -127,3 +127,5 @@ See also
   authenticates
 * :doc:`bootm<bootm>` for booting a FIT, which authenticates each image it
   loads on a board with VAB enabled
+* :doc:`esbc_validate<nxp/esbc_validate>` for the same job on an NXP QorIQ or
+  Layerscape board, where the SEC block checks the signature

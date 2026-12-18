@@ -94,6 +94,8 @@ See also
   really has to authenticate
 * :doc:`vab<vab>` for the same job on an Altera SoCFPGA board, where the
   Secure Device Manager checks the image
+* :doc:`esbc_validate<nxp/esbc_validate>` for the same job on an NXP QorIQ or
+  Layerscape board, where the SEC block checks the signature
 
 doc/imx/habv4/ holds the guides for signing an image and for attaching a CSF
 to an additional image.

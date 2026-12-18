@@ -136,3 +136,5 @@ See also
   the ROM boots from
 * :doc:`cpld<cpld>` for the same choice on an NXP QorIQ board, where a CPLD
   rather than the boot ROM selects the device
+* :doc:`qixis_reset<nxp/qixis_reset>` for the same idea on an NXP QorIQ or
+  Layerscape development board, where an FPGA sequencer picks the device

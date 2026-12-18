@@ -212,3 +212,5 @@ See also
   reference voltage from a supply
 * :doc:`pd<pd>` for the power domains inside a TI K3 SoC, which these supplies
   feed
+* :doc:`vdd_override<nxp/vdd_override>` for the core supply of an NXP QorIQ or
+  Layerscape SoC, which board code rather than driver model sets
