@@ -166,3 +166,5 @@ See also
   legacy driver for it, where the pins are not GPIOs to this command
 * :doc:`kbd<boundary/kbd>` for the six pins a Boundary Devices board wires to
   buttons, which it reads as one keypress
+* :doc:`max6957aax<work-microwave/max6957aax>` for the ports of a SPI
+  expander which a WORK Microwave board drives without a GPIO driver
