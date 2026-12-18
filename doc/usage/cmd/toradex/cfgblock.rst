@@ -163,5 +163,7 @@ See also
 * :doc:`mmc<../mmc>` for the device most modules keep the block in, and for
   reaching its boot partitions
 * :doc:`eeprom<../eeprom>` for the chip the carrier block always lives in
+* :doc:`mfgr_fuse<mfgr_fuse>` for the boot-configuration fuses which the
+  production line programs alongside this block
 * :doc:`The Toradex boards<../../../board/toradex/index>` for the modules
   which carry this command
