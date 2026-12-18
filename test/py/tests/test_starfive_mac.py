@@ -149,6 +149,22 @@ def test_mac_read_eeprom_cmd(ubman):
 
 @pytest.mark.buildconfigspec('target_starfive_visionfive2')
 @pytest.mark.buildconfigspec('id_eeprom')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_mac_stray_arg_cmd(ubman):
+    """Check that an argument after a sub-command which takes none is refused
+
+    Only 'mac raw' is used here, since the other three either read the device
+    or change the memory copy.
+
+    Args:
+        ubman: U-Boot console
+    """
+    lines = get_lines(ubman, 'mac raw extra')
+    assert lines[0] == USAGE
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('target_starfive_visionfive2')
+@pytest.mark.buildconfigspec('id_eeprom')
 def test_mac_usage_cmd(ubman):
     """Check that a sub-command the command does not have shows the usage
 

@@ -117,8 +117,9 @@ This EEPROM follows the Raspberry Pi HAT layout and holds two MAC addresses,
 one per Ethernet port, as well as a vendor string, a product serial number
 and a flag for the on-board WIFI and Bluetooth module. *raw* shows the
 memory copy as a hex dump. Nothing is shown by the bare command until the
-EEPROM has been read. The four sub-commands which take no value ignore an
-argument given after them.
+EEPROM has been read. The four sub-commands which take no value show the
+usage message if an argument is given after them, unless
+CONFIG_CMD_ARG_CHECK is disabled, in which case it is ignored.
 
 Example
 -------
