@@ -113481,3 +113481,31 @@ None of the commits has a worrying size difference. The branch is ready to push 
 
 ---
 
+## 2026-12-17: us/next
+
+Branch: cherry-ecbc44106a92
+
+Commits:
+- ecbc44106a92 arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+- c2adabbeaaf3 arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+- 79ec2cf8541b Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+
+### Conversation log
+The first two commits picked cleanly and build; committing the empty merge commit now.
+
+All 3 commits are cherry-picked onto `cherry-ecbc44106a92` (based on ci/master), and the final sandbox build passed with no warnings or errors.
+
+```
+2e6ed3599851 Merge patch series "Use k3-j722s-r5 also for the AM67A-based BeagleY-AI"
+0234614f2019 arm: dts: k3-j722s-r5: Move DMA access configuration to generic dtsi
+dfcdcc221f94 arm: dts: k3-am67a-r5-beagley-ai: Switch to k3-j722s-r5.dtsi
+```
+
+- **Conflicts and fix-ups:** none. `pickman split-check` changed nothing for any of the three commits, so no messages were amended.
+- **Deltas:** the two regular commits match their originals exactly (2 files, +1/−71 and +8/−8). The merge commit is empty, as expected, and is kept as an empty commit so its message stays in the history.
+- **Leftover references:** nothing in `arch/` still points at the deleted `k3-am67a-r5.dtsi`.
+
+The branch is ready for pushing and has not been merged anywhere.
+
+---
+
