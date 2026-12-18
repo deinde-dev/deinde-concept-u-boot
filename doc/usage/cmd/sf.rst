@@ -293,6 +293,8 @@ See also
   region of such a flash
 * :doc:`atf<cavium/atf>` for reaching the NOR flash of a ThunderX board,
   which its firmware owns rather than U-Boot
+* :doc:`syno<synology/syno>` for reading the factory data which a Synology
+  board keeps in a sector of such a flash
 
 .. _SPI documentation:
    https://en.wikipedia.org/wiki/Serial_Peripheral_Interface
