@@ -458,6 +458,7 @@ const char *get_product_id_from_eeprom(void)
 int do_mac(struct getopt_state *gs)
 {
 	char *cmd;
+	int ret;
 
 	if (gs->argc == 1) {
 		show_eeprom();
@@ -469,7 +470,11 @@ int do_mac(struct getopt_state *gs)
 	/* Commands with no argument */
 	if (!strcmp(cmd, "read_eeprom")) {
 		has_been_read = 0;
-		return read_eeprom();
+		ret = read_eeprom();
+		if (ret)
+			return cmd_fail(ret, "Reading the EEPROM failed.\n");
+
+		return 0;
 	} else if (!strcmp(cmd, "initialize")) {
 		init_local_copy();
 		return 0;

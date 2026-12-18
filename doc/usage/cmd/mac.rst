@@ -166,13 +166,11 @@ Return value
 The return value $? is set to 0 (true) in nearly every case, including the
 ones where the command reports that it cannot do what was asked. It is set
 to 1 (false) where a sub-command is not recognised, where a value is missing,
-and, on the VisionFive 2, where writing the EEPROM fails.
+and, on the VisionFive 2, where reading or writing the EEPROM fails.
 
-On the VisionFive 2, *read_eeprom* hands back whatever the I2C layer returns,
-so a failed read gives a negative error number rather than 1. The hush parser
-takes any return below -1 as a request to abandon the rest of the command
-line and sets $? to two less than the error number, so a script cannot test
-this sub-command as it would any other.
+On the VisionFive 2 a failed read reports::
+
+    Reading the EEPROM failed.
 
 See also
 --------
