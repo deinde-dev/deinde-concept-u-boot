@@ -732,10 +732,11 @@ static int do_fsa(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[]
 U_BOOT_LONGHELP(fsa,
 		"dev [dev] - show or set current FSA adapter\n"
 		"fsa gpio - show current gpio descriptors\n"
-		"fsa gpio [<offset>]|[<offset> <source>] - show a specific gpio descriptor\n"
-		"fsa gpio [<offset> <name> <input|output-low|output-high> [source]] - set a gpio descriptor\n"
+		"fsa gpio <offset> - show one descriptor\n"
+		"fsa gpio <offset> <name> <input|output-low|output-high> - set one descriptor\n"
+		"fsa gpio <offset> \"\" - erase one descriptor\n"
 		"fsa description [description] - show or set the FSA user description string\n"
-		"fsa overlay [overlay] - show or set the FSA overlay string\n"
+		"fsa overlay [overlay] - show or set the FSA overlay string"
 );
 
 U_BOOT_CMD(fsa, 6, 1, do_fsa,
