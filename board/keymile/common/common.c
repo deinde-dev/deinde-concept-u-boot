@@ -276,7 +276,7 @@ static int do_checkboardidhwk(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	if (!ivmbid || !ivmhwkey) {
 		printf("Error: IVM_BoardId and/or IVM_HWKey not set!\n");
-		return rc;
+		return CMD_RET_FAILURE;
 	}
 
 	/* now try to read values from environment if available */
