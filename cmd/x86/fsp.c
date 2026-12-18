@@ -23,12 +23,19 @@ static int do_hdr(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	 * around, and we didn't keep a pointer to it.
 	 */
 	hdr = gd->arch.fsp_s_hdr;
+#else
+	hdr = fsp_find_header();
+#endif
+	if (!hdr || hdr->sign != EFI_FSPH_SIGNATURE) {
+		printf("No FSP header at 0x%lx\n", (ulong)hdr);
+		return CMD_RET_FAILURE;
+	}
+
 	img_addr = hdr->img_base;
+#ifdef CONFIG_FSP_VERSION2
 	addr = img_addr;
 #else
 	addr = CONFIG_FSP_ADDR;
-	hdr = fsp_find_header();
-	img_addr = hdr->img_base;
 #endif
 	sign = (char *)&hdr->sign;
 
