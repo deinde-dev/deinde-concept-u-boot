@@ -48,14 +48,18 @@ print
     command looks at how many arguments it was given rather than at what they
     say.
 
+The command takes no option, so ``boottype -x`` shows the usage message where
+CONFIG_CMD_ARG_CHECK is enabled, and prints the value without it, as any other
+second word does. More than one argument shows the usage message as well, and
+again only where that option is enabled.
+
 Nothing else is reported: the names above are not printed, so a script which
 wants to act on the boot type compares the variable against these numbers.
 
 Example
 -------
 
-The output is derived from the code rather than captured, since no i.MX8
-board is in reach of the test lab.
+The output is derived from the code rather than captured from a board.
 
 This shows a part which booted its primary container, on a Colibri iMX8X::
 
@@ -88,8 +92,10 @@ Return value
 
 The return value $? is 0 (true) when the boot type has been read, and 1
 (false) when the system controller does not answer, which is reported as
-``boottype cannot be retrieved``. Giving more than one argument shows the
-usage message, which also gives 1.
+``boottype cannot be retrieved``. Where CONFIG_CMD_ERR_MSG is disabled that
+message is left out and the command reports ``boottype: failed`` in its
+place. Giving more than one argument shows the usage message, which also
+gives 1.
 
 See also
 --------
