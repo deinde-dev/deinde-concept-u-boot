@@ -130,17 +130,17 @@ static int do_osd_size(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD(
 	osdw, 5, 0, do_osd_write,
 	"write 8-bit hex encoded buffer to osd memory",
-	"osdw [pos_x] [pos_y] [buffer] [count] - write 8-bit hex encoded buffer to osd memory\n"
+	"[pos_x] [pos_y] [buffer] [count] - write 8-bit hex encoded buffer to osd memory\n"
 );
 
 U_BOOT_CMD(
 	osdp, 5, 0, do_osd_print,
 	"write ASCII buffer to osd memory",
-	"osdp [pos_x] [pos_y] [color] [text] - write ASCII buffer to osd memory\n"
+	"[pos_x] [pos_y] [color] [text] - write ASCII buffer to osd memory\n"
 );
 
 U_BOOT_CMD(
 	osdsize, 3, 0, do_osd_size,
 	"set OSD XY size in characters",
-	"osdsize [size_x] [size_y] - set OSD XY size in characters\n"
+	"[size_x] [size_y] - set OSD XY size in characters\n"
 );
