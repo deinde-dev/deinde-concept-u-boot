@@ -246,7 +246,6 @@ static int do_ddr_si_test(struct cmd_tbl *cmdtp, int flag, int argc, char *const
 	end_addr = simple_strtoul(argv[2], NULL, 0);
 	iteration = simple_strtoul(argv[3], NULL, 10);
 
-	n_word = (end_addr - start_addr) / (num_ptn32 * 4);
 	printf("\nDDR signal integrity %s test: start\n", argv[0]);
 	/* checks */
 	if (start_addr & 0xF) {
@@ -273,6 +272,8 @@ static int do_ddr_si_test(struct cmd_tbl *cmdtp, int flag, int argc, char *const
 		printf("ERROR: no test pattern specified\n\n");
 		return CMD_RET_USAGE;
 	}
+
+	n_word = (end_addr - start_addr) / (num_ptn32 * 4);
 
 	/* print parameters */
 	printf("start_address = 0x%016llX\n", start_addr);
