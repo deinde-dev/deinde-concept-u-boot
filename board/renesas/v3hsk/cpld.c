@@ -80,7 +80,7 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[
 					  DM_DRIVER_GET(sysreset_renesas_v3hsk),
 					  &dev);
 	if (ret)
-		return ret;
+		return cmd_fail(ret, "Cannot find CPLD: %dE\n", ret);
 
 	if (argc == 2 && strcmp(argv[1], "info") == 0) {
 		printf("Product:                0x%08x\n",
@@ -103,7 +103,7 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[
 		       (cpld_read(dev, CPLD_ADDR_DIPSW5) ^ 0xff) & 0xf);
 		printf("Power config:           0x%08x\n",
 		       cpld_read(dev, CPLD_ADDR_POWER_CFG));
-		printf("Periferals config:      0x%08x\n",
+		printf("Peripherals config:     0x%08x\n",
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG_3) << 24) |
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG_2) << 16) |
 		       (cpld_read(dev, CPLD_ADDR_PERI_CFG_1) << 8) |
@@ -134,6 +134,8 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[
 	} else if (argc == 4 && strcmp(argv[1], "write") == 0) {
 		val = simple_strtoul(argv[3], NULL, 16);
 		cpld_write(dev, addr, val);
+	} else {
+		return CMD_RET_USAGE;
 	}
 
 	return 0;
@@ -143,7 +145,7 @@ U_BOOT_CMD(cpld, 4, 1, do_cpld,
 	   "CPLD access",
 	   "info\n"
 	   "cpld read addr\n"
-	   "cpld write addr val\n"
+	   "cpld write addr val"
 );
 
 static int renesas_v3hsk_sysreset_request(struct udevice *dev, enum sysreset_t type)

@@ -150,6 +150,8 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc,
 			val |= MUX_VAL_SCIFA0_USB;
 		}
 		cpld_write(addr, val);
+	} else {
+		return CMD_RET_USAGE;
 	}
 
 	return 0;
@@ -159,7 +161,7 @@ U_BOOT_CMD(
 	cpld, 4, 1, do_cpld,
 	"CPLD access",
 	"read addr\n"
-	"cpld write addr val\n"
+	"cpld write addr val"
 );
 
 void reset_cpu(void)

@@ -93,7 +93,7 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc,
 					  DM_DRIVER_GET(sysreset_renesas_ulcb),
 					  &dev);
 	if (ret)
-		return ret;
+		return cmd_fail(ret, "Cannot find CPLD: %dE\n", ret);
 
 	if (argc == 2 && strcmp(argv[1], "info") == 0) {
 		printf("CPLD version:\t\t\t0x%08x\n",
@@ -123,6 +123,8 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc,
 	} else if (argc == 4 && strcmp(argv[1], "write") == 0) {
 		val = hextoul(argv[3], NULL);
 		cpld_write(dev, addr, val);
+	} else {
+		return CMD_RET_USAGE;
 	}
 
 	return 0;
@@ -133,7 +135,7 @@ U_BOOT_CMD(
 	"CPLD access",
 	"info\n"
 	"cpld read addr\n"
-	"cpld write addr val\n"
+	"cpld write addr val"
 );
 
 static int renesas_ulcb_sysreset_request(struct udevice *dev, enum sysreset_t type)
