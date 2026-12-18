@@ -14,6 +14,7 @@
 #include <div64.h>
 #include <dm/read.h>
 #include <errno.h>
+#include <getopt.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <log.h>
@@ -1006,7 +1007,7 @@ int set_clk_enet(enum enet_freq type)
 /* Format for each line of the listing: the widest name is 17 characters */
 #define CLOCK_FMT	"%-18s %8d MHz\n"
 
-int do_showclocks(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[])
+int do_showclocks(struct getopt_state *gs)
 {
 	u32 freq;
 
@@ -1040,7 +1041,7 @@ int do_showclocks(struct cmd_tbl *cmdtp, int flag, int argc, char * const argv[]
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	clocks,	CONFIG_SYS_MAXARGS, 1, do_showclocks,
 	"display clocks",
 	""

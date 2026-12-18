@@ -827,6 +827,7 @@ config ARCH_IMX9
 	select DM_EVENT
 	select MACH_IMX
 	select SUPPORT_SPL
+	select GETOPT
 	select GPIO_EXTRA_HEADER
 	select MISC
 	select IMX_ELE
