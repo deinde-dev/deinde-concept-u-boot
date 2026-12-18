@@ -113816,3 +113816,29 @@ I rebased the branch onto the latest `ci/master` and made no code changes: pipel
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 05:42 U...
+
+### Conversation log
+The branch merges cleanly with `ci/master`, and the 17 new upstream commits are unrelated (keymile and Toradex docs and help text), so I won't rebase. Building now.
+
+The comment needs no code changes, so I left the branch as it was. GitLab reset your approval because pickman pushed the rebased branch (from the last round) at 18 Dec 05:42 UTC. Re-approving is all that's needed.
+
+**What I did**
+- Checked out `cherry-ed716965d5eb` at `68324d290cac`, which is the same commit pickman pushed. It still holds the 3 picked commits plus pickman's record commits.
+- I didn't rebase this time. `ci/master` has 17 new commits, but they only touch keymile and Toradex board help text and docs. `git merge-tree` shows the branch merges cleanly into `ci/master`, so a rebase would only cause another push and another approval reset.
+- `buildman -L --board sandbox -w -o /tmp/pickman` built cleanly with no warnings or errors.
+- Created `cherry-ed716965d5eb-v5` at `68324d290cac` (`-v2` to `-v4` already existed) and left it checked out. It is not pushed.
+
+If pickman pushes another record commit when it handles this review, GitLab will reset the approval again. In that case, re-approve after that push rather than before. The `play` (BeaglePlay) board was resetting itself in the last pipeline (14489), so it's worth checking that `play` passes in the new pipeline.
+
+**Suggested reply for the MR**
+
+> This comment is only about the approval reset after pickman pushed the rebased branch at 05:42 UTC, so there are no code changes. The branch is the same as that push. It still merges cleanly into the latest master, since the 17 new upstream commits are unrelated keymile and Toradex doc changes, and the sandbox build passes. Please re-approve once the pipeline is green.
+
+---
+
