@@ -206,7 +206,7 @@ int ihs_video_out_print(struct udevice *dev, uint col, uint row, ulong color,
 	u8 buffer[2 * MAX_VIDEOMEM_WIDTH];
 	uint k;
 	uint charcount = strlen(text);
-	uint len = min(charcount, 2 * MAX_VIDEOMEM_WIDTH);
+	uint len = min(charcount, MAX_VIDEOMEM_WIDTH);
 
 	for (k = 0; k < len; ++k) {
 		buffer[2 * k] = text[k];
