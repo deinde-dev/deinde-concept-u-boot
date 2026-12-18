@@ -277,8 +277,8 @@ static void mvebu_try_emmcboot(struct mmc *mmc, unsigned long offset,
 
 		console_env = env_get("console");
 		if (console_env)
-			snprintf(bootargs, sizeof(bootargs), "%s bank=%s",
-				 console_env, bank);
+			snprintf(bootargs, sizeof(bootargs),
+				 "console=%s bank=%s", console_env, bank);
 		else
 			snprintf(bootargs, sizeof(bootargs), "bank=%s", bank);
 
