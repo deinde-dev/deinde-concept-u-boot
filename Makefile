@@ -2222,7 +2222,9 @@ ifeq ($(CONFIG_KALLSYMS),y)
 endif
 ifeq ($(CONFIG_RISCV),y)
 ifneq ($(CONFIG_EFI_APP),y)
+ifneq ($(CONFIG_RELA_PACK),y)
 	@tools/prelink-riscv $@
+endif
 endif
 endif
 ifeq ($(CONFIG_RELA_PACK),y)

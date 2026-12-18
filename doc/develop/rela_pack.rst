@@ -13,7 +13,7 @@ relative relocation, so it holds only a location and an addend, and the
 linker writes the addend into the image as well, so most of each 24-byte
 entry is redundant.
 
-With CONFIG_RELA_PACK enabled (the default on arm64), the
+With CONFIG_RELA_PACK enabled (the default where it is supported), the
 tools/packrela tool rewrites the table in a packed format after linking,
 shrinking it to about a tenth of its size, and the relocation code
 decodes the packed format instead. The image shrinks accordingly, with
@@ -75,10 +75,14 @@ decodes the table. It is used in two places: relocate_code(), when the
 image relocates itself to the top of memory, and the
 position-independent start-up code in arch/arm/cpu/armv8/start.S, when
 CONFIG_POSITION_INDEPENDENT fixes up the image at its load address.
+On RISC-V the decoder is in the fix_rela_dyn code in
+arch/riscv/cpu/start.S.
 
-The packed table makes CONFIG_STATIC_RELA unnecessary, since that
-option exists only to write the relocated values into the image, which
-packrela itself does.
+The packed table makes CONFIG_STATIC_RELA and the prelink-riscv step
+unnecessary, since these exist only to write the relocated values into
+the image, which packrela itself does. On RISC-V it also resolves the
+few absolute relocations against symbols, using the dynamic-symbol
+table, so the start-up code no longer needs that table at run time.
 
 A devicetree appended to the image, as the SPL FIT loader does, follows
 the packed table rather than the '_end' symbol, so fdt_find_separate()
