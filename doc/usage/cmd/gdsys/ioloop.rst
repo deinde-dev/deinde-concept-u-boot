@@ -102,4 +102,6 @@ See also
 * :doc:`iodev<iodev>` for selecting the endpoint the test runs on
 * :doc:`ioreflect<ioreflect>` for the other end of the test, which sends the
   packets back
+* :doc:`hydrate<hydrate>` for the equivalent link test on a ControlCenter DC
+  board, whose FPGA is reached over PCIe
 * :doc:`fpga<../fpga>` for loading the FPGA which holds the endpoint

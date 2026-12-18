@@ -74,4 +74,6 @@ See also
 
 * :doc:`iodev<iodev>` for selecting the endpoint to reflect on
 * :doc:`ioloop<ioloop>` for the other end of the test, which sends the packets
+* :doc:`hydrate<hydrate>` for the equivalent link test on a ControlCenter DC
+  board, whose FPGA is reached over PCIe
 * :doc:`fpga<../fpga>` for loading the FPGA which holds the endpoint
