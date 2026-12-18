@@ -93,7 +93,7 @@ static int do_cpld(struct cmd_tbl *cmdtp, int flag, int argc,
 					  DM_DRIVER_GET(sysreset_renesas_ulcb),
 					  &dev);
 	if (ret)
-		return ret;
+		return cmd_fail(ret, "Cannot find CPLD: %dE\n", ret);
 
 	if (argc == 2 && strcmp(argv[1], "info") == 0) {
 		printf("CPLD version:\t\t\t0x%08x\n",
