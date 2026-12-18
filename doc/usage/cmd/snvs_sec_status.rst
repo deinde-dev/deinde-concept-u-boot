@@ -55,10 +55,13 @@ DGO
 A read the system controller refuses is reported in place of its value, as
 ``Failed to read Pin <n>``, ``Failed to read Fuse <n>``,
 ``Failed to read SNVS <n>`` or ``Failed to read DGO <n>``, and the command
-carries on with the next one. The last two name the register in decimal,
-where the value lines name it in hex. Where CONFIG_CMD_ERR_MSG is disabled
-those four messages are left out, so a refused read shows as nothing at all:
-the item's line is simply missing from the listing.
+carries on with the next one, so the listing shows everything the part is
+willing to report. The last two name the register in decimal, where the
+value lines name it in hex. Where CONFIG_CMD_ERR_MSG is disabled those four
+messages are left out, so a refused read shows as nothing at all: the item's
+line is simply missing from the listing and the command reports
+``snvs_sec_status: failed, err <n>`` at the end instead, naming the error
+from the last read it was refused.
 
 Example
 -------
@@ -127,8 +130,10 @@ alone can set.
 Return value
 ------------
 
-The return value $? is always 0 (true), even where every read failed: the
-command reports each failure as it goes and does not pass it back.
+The return value $? is 0 (true) if the system controller answered every read
+and 1 (false) if it refused any of them. The listing is printed either way,
+as far as it could be read, so a script can show it and still see that it is
+incomplete.
 
 See also
 --------
