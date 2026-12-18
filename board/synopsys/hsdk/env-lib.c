@@ -274,7 +274,7 @@ static int arg_read_set(const struct env_map_common *map, u32 i, int argc,
 int args_envs_enumerate(const struct env_map_common *map, int enum_by,
 			int argc, char *const argv[])
 {
-	u32 i;
+	int i;
 
 	if (argc % enum_by) {
 		pr_err("unexpected argument number: %d\n", argc);
@@ -287,11 +287,6 @@ int args_envs_enumerate(const struct env_map_common *map, int enum_by,
 			return i;
 
 		debug("ARG: found '%s' with index %d\n", map[i].env_name, i);
-
-		if (i < 0) {
-			pr_err("unknown arg: %s\n", argv[0]);
-			return -EINVAL;
-		}
 
 		if (arg_read_set(map, i, argc, argv))
 			return -EINVAL;
