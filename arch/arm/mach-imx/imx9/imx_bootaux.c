@@ -83,9 +83,9 @@ int arch_auxiliary_core_prepare(u32 core_id)
 	return 0;
 }
 
-bool arch_auxiliary_core_prepared(u32 core_id)
+int arch_auxiliary_core_prepared(u32 core_id)
 {
-	return true;
+	return 1;
 }
 #endif
 
