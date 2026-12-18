@@ -466,9 +466,6 @@ int do_mac(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return 0;
 	}
 
-	if (argc > 3)
-		return CMD_RET_USAGE;
-
 	cmd = argv[1];
 
 	/* Commands with no argument */
