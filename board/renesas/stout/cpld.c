@@ -161,7 +161,7 @@ U_BOOT_CMD(
 	cpld, 4, 1, do_cpld,
 	"CPLD access",
 	"read addr\n"
-	"cpld write addr val\n"
+	"cpld write addr val"
 );
 
 void reset_cpu(void)

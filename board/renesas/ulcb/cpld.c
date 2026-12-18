@@ -135,7 +135,7 @@ U_BOOT_CMD(
 	"CPLD access",
 	"info\n"
 	"cpld read addr\n"
-	"cpld write addr val\n"
+	"cpld write addr val"
 );
 
 static int renesas_ulcb_sysreset_request(struct udevice *dev, enum sysreset_t type)
