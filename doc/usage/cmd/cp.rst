@@ -136,3 +136,5 @@ See also
 * :doc:`erase<erase>` for erasing a flash sector, which a copy to it needs
   first
 * :doc:`protect<protect>` for the protection which stops a copy to flash
+* :doc:`emsdp<synopsys/emsdp>` for the write-protection which stops a copy to
+  the non-volatile memory of the ARC EM SDP board

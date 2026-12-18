@@ -23,7 +23,7 @@ static int env_read_common(u32 index, const struct env_map_common *map)
 {
 	u32 val;
 
-	if (!env_get_yesno(map[index].env_name)) {
+	if (env_get(map[index].env_name)) {
 		if (map[index].type == ENV_HEX) {
 			val = (u32)env_get_hex(map[index].env_name, 0);
 			debug("ENV: %s: = %#x\n", map[index].env_name, val);
@@ -54,7 +54,7 @@ static int env_read_core(u32 index, const struct env_map_percpu *map)
 
 	for (u32 i = 0; i < NR_CPUS; i++) {
 		sprintf(command, "%s_%u", map[index].env_name, i);
-		if (!env_get_yesno(command)) {
+		if (env_get(command)) {
 			if (map[index].type == ENV_HEX) {
 				val = (u32)env_get_hex(command, 0);
 				debug("ENV: %s: = %#x\n", command, val);
@@ -274,7 +274,7 @@ static int arg_read_set(const struct env_map_common *map, u32 i, int argc,
 int args_envs_enumerate(const struct env_map_common *map, int enum_by,
 			int argc, char *const argv[])
 {
-	u32 i;
+	int i;
 
 	if (argc % enum_by) {
 		pr_err("unexpected argument number: %d\n", argc);
@@ -287,11 +287,6 @@ int args_envs_enumerate(const struct env_map_common *map, int enum_by,
 			return i;
 
 		debug("ARG: found '%s' with index %d\n", map[i].env_name, i);
-
-		if (i < 0) {
-			pr_err("unknown arg: %s\n", argv[0]);
-			return -EINVAL;
-		}
 
 		if (arg_read_set(map, i, argc, argv))
 			return -EINVAL;
