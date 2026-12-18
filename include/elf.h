@@ -226,6 +226,8 @@ typedef struct {
 #define EM_MN10200	90		/* Matsushita MN10200 */
 #define EM_PJ		91		/* picoJava */
 #define EM_NUM		92		/* number of machine types */
+#define EM_AARCH64	183		/* ARM 64-bit architecture */
+#define EM_RISCV	243		/* RISC-V */
 
 /* Version */
 #define EV_NONE		0		/* Invalid */
