@@ -57,3 +57,5 @@ See also
 * :doc:`video<video>` for the same operation as a sub-command, along with the
   rest of the video-console commands
 * :doc:`setcurs<setcurs>` for setting the position this command writes at
+* :doc:`hd44780<work-microwave/hd44780>` for writing to a character display
+  module which has no console of its own

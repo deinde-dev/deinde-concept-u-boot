@@ -331,6 +331,9 @@ static int do_hd44780(struct cmd_tbl *cmdtp, int flag, int argc,
 		hd44780_write_char(simple_strtol(argv[2], NULL, 0));
 	else if (strcasecmp(cmd, "str") == 0)
 		hd44780_write_str(argv[2]);
+	else
+		return CMD_RET_USAGE;
+
 	return 0;
 }
 

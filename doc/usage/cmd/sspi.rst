@@ -118,3 +118,5 @@ See also
 * :doc:`w1<w1>` for reading an EEPROM on a 1-Wire bus
 * :doc:`e1000<e1000>` for reading an Intel network card's EEPROM over the SPI
   bus the card provides
+* :doc:`max6957aax<work-microwave/max6957aax>` for the registers of one SPI
+  port expander, which a WORK Microwave board reaches without a driver
