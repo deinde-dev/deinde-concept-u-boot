@@ -738,29 +738,39 @@ void tweak_memory_bridge_cfg(void)
 	writel(UPDATE_VAL, CREG_AXI_M_UPDT(M_SDIO));
 }
 
-static void setup_clocks(void)
+static int setup_clocks(void)
 {
 	ulong rate;
+	int ret, err = 0;
 
 	/* Setup CPU clock */
 	if (env_common.cpu_freq.set) {
 		rate = env_common.cpu_freq.val;
-		soc_clk_ctl("cpu-clk", &rate, CLK_ON | CLK_SET | CLK_MHZ);
+		ret = soc_clk_ctl("cpu-clk", &rate, CLK_ON | CLK_SET | CLK_MHZ);
+		if (ret && !err)
+			err = ret;
 	}
 
 	/* Setup TUN clock */
 	if (env_common.tun_freq.set) {
 		rate = env_common.tun_freq.val;
 		if (rate)
-			soc_clk_ctl("tun-clk", &rate, CLK_ON | CLK_SET | CLK_MHZ);
+			ret = soc_clk_ctl("tun-clk", &rate,
+					  CLK_ON | CLK_SET | CLK_MHZ);
 		else
-			soc_clk_ctl("tun-clk", NULL, CLK_OFF);
+			ret = soc_clk_ctl("tun-clk", NULL, CLK_OFF);
+		if (ret && !err)
+			err = ret;
 	}
 
 	if (env_common.axi_freq.set) {
 		rate = env_common.axi_freq.val;
-		soc_clk_ctl("axi-clk", &rate, CLK_SET | CLK_ON | CLK_MHZ);
+		ret = soc_clk_ctl("axi-clk", &rate, CLK_SET | CLK_ON | CLK_MHZ);
+		if (ret && !err)
+			err = ret;
 	}
+
+	return err;
 }
 
 static void do_init_cluster(void)
@@ -1058,7 +1068,9 @@ static int do_hsdk_clock_set(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_FAILURE;
 
 	/* Setup clock tree HW */
-	setup_clocks();
+	ret = setup_clocks();
+	if (ret)
+		return CMD_RET_FAILURE;
 
 	return CMD_RET_SUCCESS;
 }

@@ -42,8 +42,9 @@ tun_freq
 
 Every rate is in MHz. The command checks the ranges above itself, and the
 clock driver checks that the rate is one the hardware has, reporting
-``clk: invalid rate=<rate> Hz`` for one which is not; the command does not
-look at that, so it leaves the clock as it was and still succeeds.
+``clk: invalid rate=<rate> Hz`` for one which is not and leaving the clock
+as it was. The command sets the other two clocks whatever happens to one
+of them, and fails once it has tried all three.
 
 The sub-commands are:
 
@@ -104,6 +105,13 @@ A rate outside the range of its clock is refused, and nothing is set::
     Set clocks to values specified in args
     Variable 'cpu_freq' must be between 100 and 1000
 
+A rate within the range but not one the hardware has passes the command's
+own check and is refused by the clock driver::
+
+    hsdk# hsdk_clock set axi_freq 300
+    Set clocks to values specified in args
+    clk: invalid rate=300000000 Hz
+
 So is a name the command does not know, or a name with no rate after it::
 
     hsdk# hsdk_clock set ddr_freq 800
@@ -134,6 +142,8 @@ The return value $? is 0 (true) on success. It is 1 (false) when:
 * the sub-command is missing or is not one of the four above;
 * *set* is given an odd number of arguments, a name it does not know, a
   rate it cannot parse or a rate outside the range of its clock;
+* *set* asks for a rate which the clock driver refuses, or cannot switch
+  the tunnel clock off;
 * *get* cannot read one of the three clocks or cannot set one of the
   variables.
 
