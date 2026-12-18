@@ -23,8 +23,8 @@ counters stay level as long as the path works and drift apart as soon as
 packets are lost.
 
 Something has to send the packets back for them to be counted, which is what
-*ioreflect* on the card at the other end is for. The command itself only
-sends, receives and reports.
+:doc:`ioreflect<ioreflect>` on the card at the other end is for. The command
+itself only sends, receives and reports.
 
 Each packet carries source address 1, packet type 1, the length asked for and
 a payload of ascending bytes. The counters are reset when the command starts,
@@ -50,7 +50,7 @@ Example
 -------
 
 This runs the test on a Gazerbeam at ten 64-byte packets a second, against a
-card running *ioreflect*. The columns are the number of packets still
+card running ioreflect. The columns are the number of packets still
 outstanding, the number sent, the number received and the number of endpoint
 errors seen::
 
@@ -83,9 +83,9 @@ before it looks at its arguments::
 Configuration
 -------------
 
-The command is available if CONFIG_CMD_IOLOOP=y, which also provides *iodev*
-and *ioreflect*. The option can only be set on a Gazerbeam board, which is the
-only board setting it.
+The command is available if CONFIG_CMD_IOLOOP=y, which also provides
+:doc:`iodev<iodev>` and :doc:`ioreflect<ioreflect>`. The option can only be set
+on a Gazerbeam board, which is the only board setting it.
 
 Return value
 ------------
@@ -100,5 +100,6 @@ See also
 --------
 
 * :doc:`iodev<iodev>` for selecting the endpoint the test runs on
-* *ioreflect* for the other end of the test, which sends the packets back
+* :doc:`ioreflect<ioreflect>` for the other end of the test, which sends the
+  packets back
 * :doc:`fpga<../fpga>` for loading the FPGA which holds the endpoint

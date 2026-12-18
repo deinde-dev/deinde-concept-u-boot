@@ -61,8 +61,8 @@ Configuration
 -------------
 
 The command is available if CONFIG_CMD_IOLOOP=y, which also provides
-:doc:`ioloop<ioloop>` and *ioreflect*. The option can only be set on a Gazerbeam board, which is the
-only board setting it.
+:doc:`ioloop<ioloop>` and :doc:`ioreflect<ioreflect>`. The option can only be
+set on a Gazerbeam board, which is the only board setting it.
 
 Return value
 ------------
@@ -76,7 +76,8 @@ See also
 --------
 
 * :doc:`ioloop<ioloop>` for the loop test which runs on the selected endpoint
-* *ioreflect* for sending back what the selected endpoint receives
+* :doc:`ioreflect<ioreflect>` for sending back what the selected endpoint
+  receives
 * :doc:`fpga<../fpga>` for loading the FPGA which holds the endpoints
 * :doc:`misc<../misc>` for listing the misc-uclass devices, which is where the
   endpoints live
