@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <cpu_func.h>
+#include <getopt.h>
 #include <init.h>
 #include <log.h>
 #include <asm/io.h>
@@ -18,22 +19,20 @@
 #include <linux/sizes.h>
 #include <display_options.h>
 
-static int do_v2x_status(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_v2x_status(struct getopt_state *gs)
 {
 	int ret;
 	u32 resp = 0;
 	struct v2x_get_state state;
 
-	if (is_imx91() || is_imx93()) {
-		printf("No V2X supported\n");
-		return CMD_RET_FAILURE;
-	}
+	if (is_imx91() || is_imx93())
+		return cmd_fail(0, "No V2X supported\n");
 
 	ret = ele_v2x_get_state(&state, &resp);
-	if (ret) {
-		printf("get v2x state failed, resp 0x%x, ret %d\n", resp, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret,
+				"get v2x state failed, resp 0x%x, ret %d\n",
+				resp, ret);
 
 	printf("V2X state: 0x%x\n", state.v2x_state);
 	printf("V2X power state: 0x%x\n", state.v2x_power_state);
@@ -42,7 +41,7 @@ static int do_v2x_status(struct cmd_tbl *cmdtp, int flag, int argc, char *const 
 	return CMD_RET_SUCCESS;
 }
 
-static int do_ele_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_ele_info(struct getopt_state *gs)
 {
 	int ret;
 	u32 res = 0, length;
@@ -54,10 +53,10 @@ static int do_ele_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	flush_dcache_range((ulong)info, (ulong)info + sizeof(struct ele_get_info_data));
 
 	ret = ele_get_info(info, &res);
-	if (ret) {
-		printf("Get ELE info failed, resp 0x%x, ret %d\n", res, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret,
+				"Get ELE info failed, resp 0x%x, ret %d\n",
+				res, ret);
 
 	invalidate_dcache_range((ulong)info, (ulong)info + sizeof(struct ele_get_info_data));
 
@@ -87,12 +86,12 @@ static int do_ele_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const ar
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(v2x_status, CONFIG_SYS_MAXARGS, 1, do_v2x_status,
-	   "display v2x status",
-	   ""
+U_BOOT_CMD_NOOPTS(v2x_status, CONFIG_SYS_MAXARGS, 1, do_v2x_status,
+		  "display v2x status",
+		  ""
 );
 
-U_BOOT_CMD(ele_info, CONFIG_SYS_MAXARGS, 1, do_ele_info,
-	   "display ELE information",
-	   ""
+U_BOOT_CMD_NOOPTS(ele_info, CONFIG_SYS_MAXARGS, 1, do_ele_info,
+		  "display ELE information",
+		  ""
 );

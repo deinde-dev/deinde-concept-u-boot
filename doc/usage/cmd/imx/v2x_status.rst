@@ -21,7 +21,10 @@ V2X is a second security subsystem beside the EdgeLock Enclave, there to sign
 and verify the messages a vehicle sends to other vehicles and to the roadside,
 and it has firmware and a power state of its own.
 
-The command takes no arguments. Anything given is ignored.
+The command takes no arguments. An extra argument is accepted and ignored,
+but the command is declared as one which takes no options, so where
+CONFIG_CMD_ARG_CHECK is enabled an option such as 'v2x_status -x' shows the
+usage message.
 
 It asks the ELE for the V2X state and prints the three values the reply
 carries:
@@ -79,6 +82,12 @@ Return value
 
 The return value $? is 0 (true) when the V2X state has been read, and 1
 (false) when the part has no V2X block and when the message to the ELE fails.
+
+Where CONFIG_CMD_ERR_MSG is disabled the command's own messages are left out
+and the command framework reports the failure in their place: 'v2x_status:
+failed' for a part with no V2X block, which has no error number, and
+'v2x_status: failed, err -110' where the message to the ELE fails. The line
+the ELE API prints is a plain printf() and appears either way.
 
 See also
 --------
