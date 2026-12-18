@@ -100,3 +100,5 @@ See also
 
 * :doc:`bootaux<../bootaux>` for starting the core once it has been prepared
 * :doc:`stopaux<stopaux>` for stopping it again
+* :doc:`bootaux_cntr<bootaux_cntr>` for starting it from a signed container on
+  a board built for AHAB

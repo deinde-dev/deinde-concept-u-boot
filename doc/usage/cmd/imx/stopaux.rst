@@ -93,3 +93,5 @@ See also
 
 * :doc:`bootaux<../bootaux>` for starting the core this command stops
 * :doc:`prepaux<prepaux>` for powering the core up before it is started
+* :doc:`bootaux_cntr<bootaux_cntr>` for the form bootaux takes on a board
+  built for AHAB
