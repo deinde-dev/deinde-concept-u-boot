@@ -227,8 +227,10 @@ static int do_setboardid(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(km_setboardid, 1, 0, do_setboardid, "setboardid",
-	   "read out bid and hwkey from IVM and set in environment");
+U_BOOT_CMD(km_setboardid, 1, 0, do_setboardid,
+	   "read out bid and hwkey from IVM and set in environment",
+	   ""
+);
 
 /*
  * command km_checkbidhwk
