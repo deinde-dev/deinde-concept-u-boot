@@ -441,6 +441,12 @@ which use it directly. A partition which the VFS cannot mount, such as
 one with a filesystem which has no VFS driver, is read through that
 layer instead.
 
+The EFI file protocol, which EFI applications such as GRUB and shim use to
+read files, works the same way. When the partition is mounted, wherever that
+is, it uses the VFS. Otherwise it uses the legacy filesystem layer. It does
+not mount partitions itself, but standard boot has normally mounted the one
+holding the EFI application by the time it runs.
+
 Each filesystem which has no block device, other than the VFS root, has a
 bootdev of its own, so that ``bootflow scan`` can look at it. These find
 nothing for now, since the bootmeths read files only from a partition. A

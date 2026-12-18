@@ -15,6 +15,7 @@ obj-y += stream_sink.o
 endif
 obj-$(CONFIG_ECDSA_VERIFY_MBEDTLS) += ecdsa.o
 obj-$(CONFIG_EFI_LOADER) += efi_device_path.o
+obj-$(CONFIG_EFI_LOADER) += efi_file.o
 obj-$(CONFIG_EFI_LOADER) += efi_memory.o
 obj-$(CONFIG_EFI_LOADER) += efi_state.o
 obj-$(CONFIG_EFI_LOADER) += efi_variable.o

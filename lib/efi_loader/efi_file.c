@@ -10,11 +10,13 @@
 #include <charset.h>
 #include <efi_loader.h>
 #include <efi_log.h>
+#include <file.h>
 #include <log.h>
 #include <malloc.h>
 #include <mapmem.h>
 #include <fs_legacy.h>
 #include <part.h>
+#include <vfs.h>
 
 /* GUID for file system information */
 const efi_guid_t efi_file_system_info_guid = EFI_FILE_SYSTEM_INFO_GUID;
@@ -40,8 +42,13 @@ struct file_handle {
 	/* for reading a directory: */
 	struct fs_dir_stream *dirs;
 	struct fs_dirent *dent;
+	struct vfs_dir vdir;
+	bool vdir_open;
+	struct fs_dirent vdent;
 
 	char *path;
+	/* VFS path of the file, or NULL to use the legacy filesystem layer */
+	char *vpath;
 };
 #define to_fh(x) container_of(x, struct file_handle, base)
 
@@ -61,6 +68,49 @@ static int set_blk_dev(struct file_handle *fh)
 }
 
 /**
+ * use_vfs() - check whether to access a file through the VFS
+ *
+ * @fh:		file handle
+ * Return:	true to use the VFS, false to use the legacy filesystem layer
+ */
+static bool use_vfs(struct file_handle *fh)
+{
+	return IS_ENABLED(CONFIG_VFS) && fh->vpath;
+}
+
+/**
+ * efi_vfs_path() - Find the VFS path of a file
+ *
+ * When the partition holding the file system is mounted in the VFS, files are
+ * accessed through the VFS. Otherwise the legacy filesystem layer is used.
+ *
+ * @fs:		file system
+ * @path:	path of the file within the file system, "" for the root
+ * @vpathp:	returns the allocated VFS path, or NULL if the partition is not
+ *		mounted
+ * Return:	0 if OK, -ENOMEM if out of memory
+ */
+static int efi_vfs_path(struct file_system *fs, const char *path,
+			char **vpathp)
+{
+	char dir[FILE_MAX_PATH_LEN];
+	struct udevice *mnt;
+
+	*vpathp = NULL;
+	if (!IS_ENABLED(CONFIG_VFS) ||
+	    vfs_find_blk(fs->desc, fs->part, &mnt) ||
+	    vfs_mount_path(mnt, dir, sizeof(dir)))
+		return 0;
+
+	*vpathp = malloc(strlen(dir) + strlen(path) + 1);
+	if (!*vpathp)
+		return -ENOMEM;
+	sprintf(*vpathp, "%s%s", dir, path);
+
+	return 0;
+}
+
+/**
  * is_dir() - check if file handle points to directory
  *
  * We assume that set_blk_dev(fh) has been called already.
@@ -71,6 +121,12 @@ static int set_blk_dev(struct file_handle *fh)
 static int is_dir(struct file_handle *fh)
 {
 	struct fs_dir_stream *dirs;
+
+	if (use_vfs(fh)) {
+		struct fs_dirent dent;
+
+		return !vfs_stat(fh->vpath, &dent) && dent.type == FS_DT_DIR;
+	}
 
 	dirs = fs_opendir(fh->path);
 	if (!dirs)
@@ -154,6 +210,14 @@ static int efi_create_file(struct file_handle *fh, u64 attributes)
 	loff_t actwrite;
 	void *buffer = &actwrite;
 
+	if (use_vfs(fh)) {
+		long actual;
+
+		if (attributes & EFI_FILE_DIRECTORY)
+			return vfs_mkdir(fh->vpath);
+		return vfs_write_file(fh->vpath, buffer, 0, 0, &actual);
+	}
+
 	if (attributes & EFI_FILE_DIRECTORY)
 		return fs_mkdir(fh->path);
 	else
@@ -221,21 +285,32 @@ static struct efi_file_handle *file_open(struct file_system *fs,
 
 		if (sanitize_path(fh->path))
 			goto error;
+		if (efi_vfs_path(fs, fh->path, &fh->vpath))
+			goto error;
 
 		/* check if file exists: */
-		if (set_blk_dev(fh))
-			goto error;
+		if (use_vfs(fh)) {
+			struct fs_dirent dent;
 
-		exists = fs_exists(fh->path);
-		/* fs_exists() calls fs_close(), so open file system again */
-		if (set_blk_dev(fh))
-			goto error;
+			exists = !vfs_stat(fh->vpath, &dent);
+		} else {
+			if (set_blk_dev(fh))
+				goto error;
+
+			exists = fs_exists(fh->path);
+			/*
+			 * fs_exists() calls fs_close(), so open file system
+			 * again
+			 */
+			if (set_blk_dev(fh))
+				goto error;
+		}
 
 		if (!exists) {
 			if (!(open_mode & EFI_FILE_MODE_CREATE) ||
 			    efi_create_file(fh, attributes))
 				goto error;
-			if (set_blk_dev(fh))
+			if (!use_vfs(fh) && set_blk_dev(fh))
 				goto error;
 		}
 
@@ -244,11 +319,15 @@ static struct efi_file_handle *file_open(struct file_system *fs,
 	} else {
 		fh->isdir = 1;
 		strcpy(fh->path, "");
+		if (efi_vfs_path(fs, fh->path, &fh->vpath))
+			goto error;
 	}
 
 	return &fh->base;
 
 error:
+	if (fh)
+		free(fh->vpath);
 	free(path);
 	free(fh);
 	return NULL;
@@ -380,9 +459,28 @@ out:
 	return EFI_EXIT(ret);
 }
 
+/**
+ * close_dir() - stop reading a directory
+ *
+ * The next read of the directory starts again with its first entry.
+ *
+ * @fh:		file handle
+ */
+static void close_dir(struct file_handle *fh)
+{
+	if (IS_ENABLED(CONFIG_VFS) && fh->vdir_open) {
+		vfs_closedir(&fh->vdir);
+		fh->vdir_open = false;
+	}
+	fs_closedir(fh->dirs);
+	fh->dirs = NULL;
+	fh->dent = NULL;
+}
+
 static efi_status_t fh_close(struct file_handle *fh)
 {
-	fs_closedir(fh->dirs);
+	close_dir(fh);
+	free(fh->vpath);
 	free(fh->path);
 	free(fh);
 	return EFI_SUCCESS;
@@ -419,8 +517,13 @@ static efi_status_t EFIAPI efi_file_delete(struct efi_file_handle *file)
 	ofs = efi_logs_call(EFILP_FILE, EFILF_DELETE, 1,
 			    (u64)map_to_sysmem(file));
 
-	if (set_blk_dev(fh) || fs_unlink(fh->path))
+	if (use_vfs(fh)) {
+		close_dir(fh);
+		if (fh->isdir ? vfs_rmdir(fh->vpath) : vfs_unlink(fh->vpath))
+			ret = EFI_WARN_DELETE_FAILURE;
+	} else if (set_blk_dev(fh) || fs_unlink(fh->path)) {
 		ret = EFI_WARN_DELETE_FAILURE;
+	}
 
 	fh_close(fh);
 	efi_loge_call(ofs, ret, 0);
@@ -438,6 +541,16 @@ static efi_status_t EFIAPI efi_file_delete(struct efi_file_handle *file)
 static efi_status_t efi_get_file_size(struct file_handle *fh,
 				      loff_t *file_size)
 {
+	if (use_vfs(fh)) {
+		struct fs_dirent dent;
+
+		if (vfs_stat(fh->vpath, &dent))
+			return EFI_DEVICE_ERROR;
+		*file_size = dent.size;
+
+		return EFI_SUCCESS;
+	}
+
 	if (set_blk_dev(fh))
 		return EFI_DEVICE_ERROR;
 
@@ -506,11 +619,22 @@ static efi_status_t fh_read(struct file_handle *fh, u64 *buffer_size,
 		return ret;
 	}
 
-	if (set_blk_dev(fh))
-		return EFI_DEVICE_ERROR;
-	if (fs_legacy_read(fh->path, map_to_sysmem(buffer), fh->offset,
-			   *buffer_size, &actread))
-		return EFI_DEVICE_ERROR;
+	if (use_vfs(fh)) {
+		u64 len = min(*buffer_size, (u64)(file_size - fh->offset));
+		long actual = 0;
+
+		/* a length of 0 would read the whole file */
+		if (len && vfs_read_file(fh->vpath, buffer, fh->offset, len,
+					 &actual))
+			return EFI_DEVICE_ERROR;
+		actread = actual;
+	} else {
+		if (set_blk_dev(fh))
+			return EFI_DEVICE_ERROR;
+		if (fs_legacy_read(fh->path, map_to_sysmem(buffer), fh->offset,
+				   *buffer_size, &actread))
+			return EFI_DEVICE_ERROR;
+	}
 
 	*buffer_size = actread;
 	fh->offset += actread;
@@ -529,6 +653,62 @@ static void rtc2efi(struct efi_time *time, struct rtc_time *tm)
 	time->second = tm->tm_sec;
 }
 
+/**
+ * fh_dir_next() - get the next entry in a directory
+ *
+ * @fh:		file handle of the directory
+ * @dentp:	returns the entry, or NULL if there are no more
+ * Return:	0 if OK, -ve on error
+ */
+static int fh_dir_next(struct file_handle *fh, struct fs_dirent **dentp)
+{
+	int ret;
+
+	/*
+	 * So this is a bit awkward.  Since fs layer is stateful and we
+	 * can't rewind an entry, in the EFI_BUFFER_TOO_SMALL case
+	 * fh_dir_read() might have to return without consuming the dent.. so
+	 * it is stashed for the next call.
+	 */
+	if (fh->dent) {
+		*dentp = fh->dent;
+		return 0;
+	}
+
+	if (use_vfs(fh)) {
+		if (!fh->vdir_open) {
+			assert(fh->offset == 0);
+			ret = vfs_opendir(fh->vpath, &fh->vdir);
+			if (ret)
+				return ret;
+			fh->vdir_open = true;
+		}
+		ret = vfs_readdir(&fh->vdir, &fh->vdent);
+		if (ret == -ENOENT) {
+			*dentp = NULL;
+			return 0;
+		}
+		if (ret)
+			return ret;
+		*dentp = &fh->vdent;
+
+		return 0;
+	}
+
+	if (set_blk_dev(fh))
+		return -EIO;
+
+	if (!fh->dirs) {
+		assert(fh->offset == 0);
+		fh->dirs = fs_opendir(fh->path);
+		if (!fh->dirs)
+			return -EIO;
+	}
+	*dentp = fs_readdir(fh->dirs);
+
+	return 0;
+}
+
 static efi_status_t fh_dir_read(struct file_handle *fh, u64 *buffer_size,
 				void *buffer)
 {
@@ -537,28 +717,8 @@ static efi_status_t fh_dir_read(struct file_handle *fh, u64 *buffer_size,
 	u64 required_size;
 	u16 *dst;
 
-	if (set_blk_dev(fh))
+	if (fh_dir_next(fh, &dent))
 		return EFI_DEVICE_ERROR;
-
-	if (!fh->dirs) {
-		assert(fh->offset == 0);
-		fh->dirs = fs_opendir(fh->path);
-		if (!fh->dirs)
-			return EFI_DEVICE_ERROR;
-		fh->dent = NULL;
-	}
-
-	/*
-	 * So this is a bit awkward.  Since fs layer is stateful and we
-	 * can't rewind an entry, in the EFI_BUFFER_TOO_SMALL case below
-	 * we might have to return without consuming the dent.. so we
-	 * have to stash it for next call.
-	 */
-	if (fh->dent) {
-		dent = fh->dent;
-	} else {
-		dent = fs_readdir(fh->dirs);
-	}
 
 	if (!dent) {
 		/* no more files in directory */
@@ -717,14 +877,25 @@ static efi_status_t efi_file_write_int(struct efi_file_handle *this,
 	if (!*buffer_size)
 		goto out;
 
-	if (set_blk_dev(fh)) {
-		ret = EFI_DEVICE_ERROR;
-		goto out;
-	}
-	if (fs_write(fh->path, map_to_sysmem(buffer), fh->offset, *buffer_size,
-		     &actwrite)) {
-		ret = EFI_DEVICE_ERROR;
-		goto out;
+	if (use_vfs(fh)) {
+		long actual;
+
+		if (vfs_write_file(fh->vpath, buffer, fh->offset, *buffer_size,
+				   &actual)) {
+			ret = EFI_DEVICE_ERROR;
+			goto out;
+		}
+		actwrite = actual;
+	} else {
+		if (set_blk_dev(fh)) {
+			ret = EFI_DEVICE_ERROR;
+			goto out;
+		}
+		if (fs_write(fh->path, map_to_sysmem(buffer), fh->offset,
+			     *buffer_size, &actwrite)) {
+			ret = EFI_DEVICE_ERROR;
+			goto out;
+		}
 	}
 	*buffer_size = actwrite;
 	fh->offset += actwrite;
@@ -848,8 +1019,7 @@ efi_status_t efi_file_setpos_int(struct efi_file_handle *file, u64 pos)
 			ret = EFI_UNSUPPORTED;
 			goto error;
 		}
-		fs_closedir(fh->dirs);
-		fh->dirs = NULL;
+		close_dir(fh);
 	}
 
 	if (pos == ~0ULL) {
@@ -1015,7 +1185,7 @@ static efi_status_t EFIAPI efi_file_setinfo(struct efi_file_handle *file,
 {
 	struct file_handle *fh = to_fh(file);
 	efi_status_t ret = EFI_UNSUPPORTED;
-	char *new_file_name = NULL, *new_path = NULL;
+	char *new_file_name = NULL, *new_path = NULL, *new_vpath = NULL;
 	int ofs;
 
 	EFI_ENTRY("%p, %pUs, %zu, %p", file, info_type, buffer_size, buffer);
@@ -1051,10 +1221,6 @@ static efi_status_t EFIAPI efi_file_setinfo(struct efi_file_handle *file,
 			int dlen;
 			int rv;
 
-			if (set_blk_dev(fh)) {
-				ret = EFI_DEVICE_ERROR;
-				goto out;
-			}
 			dlen = filename - fh->path;
 			new_path = calloc(1, dlen + strlen(new_file_name) + 1);
 			if (!new_path) {
@@ -1064,20 +1230,48 @@ static efi_status_t EFIAPI efi_file_setinfo(struct efi_file_handle *file,
 			memcpy(new_path, fh->path, dlen);
 			strcpy(new_path + dlen, new_file_name);
 			sanitize_path(new_path);
-			rv = fs_exists(new_path);
-			if (rv) {
-				ret = EFI_ACCESS_DENIED;
-				goto out;
-			}
-			/* fs_exists() calls fs_close(), so open file system again */
-			if (set_blk_dev(fh)) {
-				ret = EFI_DEVICE_ERROR;
-				goto out;
-			}
-			rv = fs_rename(fh->path, new_path);
-			if (rv) {
-				ret = EFI_ACCESS_DENIED;
-				goto out;
+			if (use_vfs(fh)) {
+				struct fs_dirent dent;
+
+				if (efi_vfs_path(fh->fs, new_path, &new_vpath)) {
+					ret = EFI_OUT_OF_RESOURCES;
+					goto out;
+				}
+				if (!new_vpath) {
+					ret = EFI_DEVICE_ERROR;
+					goto out;
+				}
+				if (!vfs_stat(new_vpath, &dent) ||
+				    vfs_rename(fh->vpath, new_vpath)) {
+					ret = EFI_ACCESS_DENIED;
+					goto out;
+				}
+				free(fh->vpath);
+				fh->vpath = new_vpath;
+				new_vpath = NULL;
+			} else {
+				if (set_blk_dev(fh)) {
+					ret = EFI_DEVICE_ERROR;
+					goto out;
+				}
+				rv = fs_exists(new_path);
+				if (rv) {
+					ret = EFI_ACCESS_DENIED;
+					goto out;
+				}
+				/*
+				 * fs_exists() calls fs_close(), so open file
+				 * system again
+				 */
+				if (set_blk_dev(fh)) {
+					ret = EFI_DEVICE_ERROR;
+					goto out;
+				}
+				rv = fs_rename(fh->path, new_path);
+				if (rv) {
+					ret = EFI_ACCESS_DENIED;
+					goto out;
+				}
 			}
 			free(fh->path);
 			fh->path = new_path;
@@ -1107,6 +1301,7 @@ static efi_status_t EFIAPI efi_file_setinfo(struct efi_file_handle *file,
 		ret = EFI_UNSUPPORTED;
 	}
 out:
+	free(new_vpath);
 	free(new_path);
 	free(new_file_name);
 	efi_loge_call(ofs, ret, 0);
