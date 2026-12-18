@@ -83,9 +83,9 @@ int arch_auxiliary_core_prepare(u32 core_id)
 	return 0;
 }
 
-bool arch_auxiliary_core_prepared(u32 core_id)
+int arch_auxiliary_core_prepared(u32 core_id)
 {
-	return true;
+	return 1;
 }
 #endif
 
@@ -254,16 +254,12 @@ static int do_bootaux_cntr(struct cmd_tbl *cmdtp, int flag, int argc,
 	ulong addr, entry;
 	int ret, up;
 	u32 core = 0;
-	u32 stop = 0;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	if (argc > 2)
 		core = simple_strtoul(argv[2], NULL, 10);
-
-	if (argc > 3)
-		stop = simple_strtoul(argv[3], NULL, 10);
 
 	up = arch_auxiliary_core_check_up(core);
 	if (up) {
@@ -323,16 +319,12 @@ static int do_bootaux(struct cmd_tbl *cmdtp, int flag, int argc,
 	ulong addr;
 	int ret, up;
 	u32 core = 0;
-	u32 stop = 0;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	if (argc > 2)
 		core = simple_strtoul(argv[2], NULL, 10);
-
-	if (argc > 3)
-		stop = simple_strtoul(argv[3], NULL, 10);
 
 	up = arch_auxiliary_core_check_up(core);
 	if (up) {
@@ -397,13 +389,13 @@ U_BOOT_CMD(
 	stopaux, CONFIG_SYS_MAXARGS, 1,	do_stopaux,
 	"Stop auxiliary core",
 	"<address> [<core>]\n"
-	"   - start auxiliary core [<core>] (default 0),\n"
-	"     at address <address>\n"
+	"   - stop auxiliary core [<core>] (default 0)\n"
+	"     <address> is ignored, but one must be given\n"
 	"     <core>:\n"
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 
 static int do_prepaux(struct cmd_tbl *cmdtp, int flag, int argc,
@@ -427,13 +419,13 @@ static int do_prepaux(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD(
 	prepaux, CONFIG_SYS_MAXARGS, 1,	do_prepaux,
 	"prepare auxiliary core",
-	"[<core>]\n"
-	"   - prep auxiliary core [<core>] (default 0),\n"
+	"<core>\n"
+	"   - prepare auxiliary core <core>\n"
 	"     <core>:\n"
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 
 #if IS_ENABLED(CONFIG_AHAB_BOOT)
@@ -447,7 +439,7 @@ U_BOOT_CMD(
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 #else
 U_BOOT_CMD(
@@ -460,6 +452,6 @@ U_BOOT_CMD(
 	"         0 - CM33\n"
 	"         1 - CM70\n"
 	"         7 - CM71\n"
-	"         8 - CM33 Sync\n"
+	"         8 - CM33 Sync"
 );
 #endif
