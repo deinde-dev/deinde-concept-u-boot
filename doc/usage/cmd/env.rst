@@ -460,3 +460,5 @@ See also
   memory
 * :doc:`efigetenv<efigetenv>` for setting a variable to the contents of a
   UEFI variable
+* :doc:`select_dt_from_module_version<toradex/select_dt_from_module_version>`
+  for setting the two variables which name an Apalis iMX8 module's devicetree

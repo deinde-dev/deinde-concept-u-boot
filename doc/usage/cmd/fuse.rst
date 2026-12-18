@@ -200,6 +200,9 @@ See also
   OTP controller
 * :doc:`hab_status<hab_status>` for the i.MX secure-boot state which the
   SEC_CONFIG and field-return fuses control
+* :doc:`mfgr_fuse<toradex/mfgr_fuse>` for programming the boot configuration
+  of a Toradex iMX6 module, which writes some of these same words, and
+  :doc:`updt_fuse<toradex/updt_fuse>` for the fast-boot bit within it
 * :doc:`ahab_status<ahab_status>` for the i.MX secure-boot state which the SRK
   hash fuses programmed here decide
 * :doc:`ahab_close<ahab_close>` for committing an i.MX8, i.MX8ULP or i.MX9 part

@@ -334,3 +334,5 @@ See also
   has negotiated shown rather than its registers
 * :doc:`pca953x<pca953x>` for a GPIO expander on the bus, with its pins shown
   by direction and level rather than as register values
+* :doc:`pf0100_otp_prog<toradex/pf0100_otp_prog>` for fusing a power-management
+  chip on the bus of a Toradex iMX6 module

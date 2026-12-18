@@ -429,3 +429,5 @@ See also
   the same with an SD card
 * :doc:`atf<cavium/atf>` for reaching the eMMC of a ThunderX board through
   its firmware, which owns the boot media there
+* :doc:`cfgblock<toradex/cfgblock>` for the Toradex config block, which most
+  of those modules keep in the first boot partition of such a device

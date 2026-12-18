@@ -830,7 +830,7 @@ static int do_cfgblock_carrier_create(struct cmd_tbl *cmdtp, int flag, int argc,
 				    size);
 	if (err) {
 		printf("Failed to write Toradex Extra config block: %d\n",
-		       ret);
+		       err);
 		ret = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -952,7 +952,7 @@ static int do_cfgblock_create(struct cmd_tbl *cmdtp, int flag, int argc,
 	err = -EINVAL;
 #endif
 	if (err) {
-		printf("Failed to write Toradex config block: %d\n", ret);
+		printf("Failed to write Toradex config block: %d\n", err);
 		ret = CMD_RET_FAILURE;
 		goto out;
 	}
@@ -991,6 +991,6 @@ U_BOOT_CMD(
 	cfgblock, 5, 0, do_cfgblock,
 	"Toradex config block handling commands",
 	"create [-y] [barcode] - (Re-)create Toradex config block\n"
-	"create carrier [-y] [barcode] - (Re-)create Toradex Carrier config block\n"
+	"cfgblock create carrier [-y] [barcode] - (Re-)create Toradex Carrier config block\n"
 	"cfgblock reload - Reload Toradex config block from flash"
 );

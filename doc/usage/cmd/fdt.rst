@@ -412,3 +412,5 @@ See also
   it, which it leaves as the working FDT
 * :doc:`test_fdtdec<test_fdtdec>` for self-checks on the library which reads
   values out of a device tree
+* :doc:`select_dt_from_module_version<toradex/select_dt_from_module_version>`
+  for naming the device tree an Apalis iMX8 module needs
