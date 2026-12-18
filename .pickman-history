@@ -113657,3 +113657,188 @@ This push will clear Simon's approval again, so he will need to re-approve once 
 
 ---
 
+## 2026-12-17: us/next
+
+Branch: cherry-ed716965d5eb
+
+Commits:
+- ed716965d5eb drivers: power: add SPL_ config options for TPS65219 and its regulators
+- 2084b47a2da9 arm: dts: k3-am625-beagleplay: drop bootph-all tags for regulators
+- be1316de5553 Merge patch series "Exclude TPS65219 drivers from SPL by default"
+
+### Conversation log
+Not already applied. The conflict is simple: the target drops $(PHASE_) everywhere, so I keep HEAD's lines.
+
+I'm applying split-check's conversion and amending the first commit, then I'll build.
+
+The first commit message ended up with a duplicate note line. I'll fix that with a rebase of my own unpushed branch.
+
+I garbled that rewrite with a bad awk/cherry-pick invocation. I'll recover from the known-good commits (2ce7fc5dcaea is the second pick, and its parent is the first).
+
+Both commits are restored with tidy messages and identical trees. Next I'll build, then pick the merge.
+
+As expected, the merge re-applies the series diff. Everything is already in place, so I keep ours for both Makefiles and the merge stays empty.
+
+The message kept the '# Conflicts:' lines. I'll replace them with a note.
+
+All 3 commits are on branch `cherry-ed716965d5eb` (based on `ci/master`), and the sandbox build passes with no warnings or errors after each pick and at the end.
+
+```
+6039c77cf262 Merge patch series "Exclude TPS65219 drivers from SPL by default"
+5c742b9b71e8 arm: dts: k3-am625-beagleplay: drop bootph-all tags for regulators
+cfaac8f27b8a drivers: power: add SPL_ config options for TPS65219 and its regulators
+```
+
+The series was not already in `ci/master`: neither the "cherry picked from" search nor the exact-subject search found anything.
+
+**Fix-ups:**
+- **ed716965d5eb (SPL_ options):** this conflicted in `drivers/power/regulator/Makefile`. The source changes `obj-$(CONFIG_DM_REGULATOR_TPS65219)` to use `$(PHASE_)`, but the target already uses plain `CONFIG_` names, so I kept the target's lines. `split-check` then turned the `$(PHASE_)` line in `drivers/power/pmic/Makefile` back into `obj-$(CONFIG_PMIC_TPS65219)`. That leaves only the two Kconfig additions, `SPL_PMIC_TPS65219` and `SPL_DM_REGULATOR_TPS65219`, both off by default. With a separate config per phase, those Kconfig entries alone are what keep the drivers out of SPL. I added two note lines to the commit message:
+  - `[pickman] resolve regulator Makefile conflict by keeping plain CONFIG_ names`
+  - `[pickman] convert to per-phase config macros`
+- **2084b47a2da9 (beagleplay dts):** applied cleanly, with the same 28 deleted lines as the original. `split-check` changed nothing.
+- **be1316de5553 (merge):** with `-m 1` it re-applied the whole series, which conflicted again on the same Makefile. The previous two commits already contain everything, so I kept the target's files and committed it empty with the note `[pickman] empty: the series is already applied by the previous two commits`.
+
+**Deltas:** the first commit is 16 lines across 2 files, against 20 lines across 4 in the original. The whole difference is the two Makefile lines, which the target handles through its per-phase config. The other two commits match the original.
+
+While fixing a duplicated note line in the first commit's message, I briefly broke the branch with a bad command. I rebuilt it from the known-good commits, and the files in the branch are the same as before. The history was only rewritten on this local branch, which has not been pushed.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14443 failed after you approved it; r...
+
+### Conversation log
+Only one job failed in pipeline 14443: the lab job `jerry`. I'm reading its log now.
+
+I made no code changes. Pipeline 14443 failed because of a hardware problem in the lab, not because of this series, so the MR is fine to re-approve.
+
+**Why the pipeline failed**
+- Only one job failed in pipeline 14443: `jerry` (job 944451, stage `sjg-lab`, the chromebook_jerry board). Every other job passed.
+- U-Boot was written to the board through the em100 (`rockchip-em100`), but it never produced a U-Boot prompt, even after a reset and retry. The log shows `pexpect.exceptions.TIMEOUT: Timeout of 15 seconds exceeded during waiting for login`, then `Lab failure: Marking connection bad`. That means no tests ran at all; the board just didn't come up.
+- The series can't affect jerry. It only adds `SPL_PMIC_TPS65219` and `SPL_DM_REGULATOR_TPS65219`, which depend on `SPL_DM_PMIC`. Jerry's defconfig leaves `SPL_DM_PMIC` unset and uses `PMIC_RK8XX`, so it can't see the new options. The rest of the series is the beagleplay `.dtsi` change, which jerry doesn't build.
+- Jerry is flaky in general: in the last few hours it also failed on MR 2117, but it passed on MRs 2118, 2116, 2115, 2112, 2114 and 2103.
+
+**What I did**
+- Checked out `cherry-ed716965d5eb` and ran `buildman -L --board sandbox -w -o /tmp/pickman`, which built cleanly with no warnings or errors.
+- Created `cherry-ed716965d5eb-v2` at the same commit (e6b582e76bf1) and left it checked out. I haven't pushed it.
+
+**Suggested reply for the MR**
+
+> Pipeline 14443 failed on the lab `jerry` job only (job 944451). It's a lab problem, not a code failure: after the em100 write the board never reached a U-Boot prompt ("Timeout of 15 seconds exceeded during waiting for login" / "Lab failure: Marking connection bad"), so no tests ran. This series can't affect jerry: the new SPL_PMIC_TPS65219 and SPL_DM_REGULATOR_TPS65219 options depend on SPL_DM_PMIC, which chromebook_jerry doesn't enable, and the only other change is the beagleplay dtsi. Jerry passes on other recent MRs (2118, 2116, 2115, 2112). No code changes are needed; please re-approve to merge, or re-run the jerry job if you'd like a green pipeline first.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 04:30 U...
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: GitLab reset your approval; re-approve to merg...
+
+### Conversation log
+Clean rebase. Now I'll check the deltas and build each commit.
+
+The deltas match exactly. Next I'll build after each code commit and at the tip.
+
+All builds pass. `-v2` already exists, so I'll create `-v3`.
+
+I rebased the branch onto the latest `ci/master` with no conflicts and changed no code. Neither review comment asks for a code change: both just say your approval was reset and you need to re-approve.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` moved all 5 commits over the 52 new commits on `ci/master`. The empty merge commit was kept.
+- Each rebased commit has exactly the same diff as before:
+  - `a1836b92c978` SPL_ config options: 16 lines added across 2 Kconfig files.
+  - `dc377738b877` beagleplay dts: 28 lines removed.
+  - `2afb9e85a533` merge: empty.
+  - `0c5bb5ed9f77` and `f2898f25eb5f` pickman records: 47 and 28 lines added to `.pickman-history`.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors after each code commit and at the tip.
+
+**Review comments**
+- **Approval reset by the push at 18 Dec 04:30 UTC:** this is GitLab's normal behaviour when a branch is pushed after approval. You just need to re-approve.
+- **"GitLab reset your approval":** the same situation, so again just re-approve.
+
+**Branch**
+`cherry-ed716965d5eb-v2` already existed, so I created `cherry-ed716965d5eb-v3` at `f2898f25eb5f` and left it checked out. It has not been pushed; pickman will push it to `cherry-ed716965d5eb`. That push will reset the approval again, so you'll need to re-approve once the new pipeline finishes.
+
+**Suggested reply for the MR**
+
+> Rebased onto the latest master (52 new commits) with no conflicts. Each commit's diff is unchanged: the SPL_PMIC_TPS65219 / SPL_DM_REGULATOR_TPS65219 Kconfig additions, the beagleplay dtsi bootph-all removal and the empty merge commit. The sandbox build passes at each commit. There are no code changes, since both comments are only about GitLab resetting the approval after a push. Please re-approve once the new pipeline is green.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14489 failed after you approved it; r...
+
+### Conversation log
+The rebase hit a conflict in `.pickman-history`: both sides append an entry at the end of the file. I'm resolving it by keeping both entries.
+
+The rebase is done. Now I'm comparing the commit deltas and checking why pipeline 14489 failed.
+
+The range-diff shows every commit is identical apart from the context in the history file. I'm starting the builds while I look into the pipeline.
+
+The only failure is the lab job `play`, which is the BeaglePlay, the board this series touches. I need to look at this one closely.
+
+The board booted to U-Boot with this series and tests ran. Now I'm finding which test failed.
+
+The evidence points to a lab problem. The builds all passed, so I'm creating the next local branch.
+
+I rebased the branch onto the latest `ci/master` and made no code changes: pipeline 14489 failed because the BeaglePlay lab board kept resetting, not because of this series. The result is on `cherry-ed716965d5eb-v4`, which is checked out and not pushed.
+
+**Why pipeline 14489 failed**
+- Only one job failed: `play` (job 947089, the am62x_beagleplay_a53 board). Since this series changes BeaglePlay regulator handling, I checked it carefully.
+- The board booted this series' U-Boot and passed 43 tests. During `test_sleep` (`sleep 3`) it then reset into the AM62x boot ROM, which printed its UART banner (`...616d363278...` is "am62x"). The lab then marked the connection bad: "Lab failure: Timeout executing 'sleep 3'".
+- Two other runs show this is the board, not the series:
+  - The earlier `play` run of this same series (job 944497, pipeline 14443) passed all 46 tests, including `test_sleep`.
+  - The next `play` run, on MR 2119 (a doc-only change, job 947241), reset into the boot ROM in the same way during `dm tree`.
+- Every other recent `play` run on other MRs passed, so the board seems to have started resetting at about 05:00 UTC. It may need a power cycle or a closer look.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` moved all 6 commits over 21 new upstream commits.
+- There was one conflict, in `.pickman-history` on the first pickman record commit. Both sides add an entry at the end of the file, so I kept both: upstream's MR 2112 entry first, then this branch's entry. The commit still adds 47 lines, the same as before.
+- `git range-diff` shows every commit unchanged, apart from the context line of that history hunk. The SPL Kconfig commit is +16 across 2 files, the beagleplay dtsi commit is −28, and the merge commit is still empty.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors on both code commits and at the tip.
+
+**Branch**
+`-v2` and `-v3` already existed, so the new branch is `cherry-ed716965d5eb-v4` at `3af995fb0cfc`. Once pickman pushes it, GitLab will reset your approval again, so you'll need to re-approve after the new pipeline finishes.
+
+**Suggested reply for the MR**
+
+> Pipeline 14489 failed only on the lab `play` job (947089), and the cause is the board, not this series. U-Boot from this branch booted and passed 43 tests, then the board reset into the AM62x boot ROM during `sleep 3`, and the lab marked the connection bad. The same series passed every `play` test, including `test_sleep`, in pipeline 14443. The next `play` run, on doc-only MR 2119 (job 947241), reset the same way during `dm tree`, so the board looks unstable at the moment. I've rebased onto the latest master; every commit is unchanged and the sandbox build passes at each one. No code changes are needed, so please re-approve once the new pipeline passes. If `play` still fails, the board probably needs a power cycle.
+
+---
+
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 05:42 U...
+
+### Conversation log
+The branch merges cleanly with `ci/master`, and the 17 new upstream commits are unrelated (keymile and Toradex docs and help text), so I won't rebase. Building now.
+
+The comment needs no code changes, so I left the branch as it was. GitLab reset your approval because pickman pushed the rebased branch (from the last round) at 18 Dec 05:42 UTC. Re-approving is all that's needed.
+
+**What I did**
+- Checked out `cherry-ed716965d5eb` at `68324d290cac`, which is the same commit pickman pushed. It still holds the 3 picked commits plus pickman's record commits.
+- I didn't rebase this time. `ci/master` has 17 new commits, but they only touch keymile and Toradex board help text and docs. `git merge-tree` shows the branch merges cleanly into `ci/master`, so a rebase would only cause another push and another approval reset.
+- `buildman -L --board sandbox -w -o /tmp/pickman` built cleanly with no warnings or errors.
+- Created `cherry-ed716965d5eb-v5` at `68324d290cac` (`-v2` to `-v4` already existed) and left it checked out. It is not pushed.
+
+If pickman pushes another record commit when it handles this review, GitLab will reset the approval again. In that case, re-approve after that push rather than before. The `play` (BeaglePlay) board was resetting itself in the last pipeline (14489), so it's worth checking that `play` passes in the new pipeline.
+
+**Suggested reply for the MR**
+
+> This comment is only about the approval reset after pickman pushed the rebased branch at 05:42 UTC, so there are no code changes. The branch is the same as that push. It still merges cleanly into the latest master, since the 17 new upstream commits are unrelated keymile and Toradex doc changes, and the sandbox build passes. Please re-approve once the pipeline is green.
+
+---
+
