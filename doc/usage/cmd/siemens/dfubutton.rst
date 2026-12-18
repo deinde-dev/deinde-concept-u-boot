@@ -77,6 +77,7 @@ See also
 --------
 
 * *draco_led* for the LEDs which the same boards show DFU mode with
+* :doc:`testwdt<testwdt>` for another command the same board code provides
 * :doc:`dfu<../dfu>` for the device-firmware-upgrade mode the button asks for
 * :doc:`usrbutton<usrbutton>` for the Capricorn boards' equivalent, which can
   print the state as well as return it
