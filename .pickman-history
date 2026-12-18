@@ -113926,3 +113926,28 @@ The comment only said the branch conflicts with master, so the rebase fixes it. 
 
 ---
 
+### Review: 2026-12-18
+
+Branch: cherry-336cae4aa2b6
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 18 Dec 14:56 U...
+
+### Conversation log
+The branch still merges cleanly with master, so no rebase or code change is needed. I'll create the `-v3` branch and check the build.
+
+The bot's comment needs no code change, only your re-approval. GitLab dropped your earlier approval because pickman pushed the rebased branch at 18 Dec 14:56 UTC, after you had approved it.
+
+**What I did**
+- **Branch:** I created `cherry-336cae4aa2b6-v3` from the branch as it is now (top commit `e1a400c493a3`) and left it checked out. I used `-v3` because `-v2` already exists. Nothing is pushed.
+- **No new commits:** the branch is identical to the one already pushed.
+- **No rebase:** master has 6 new commits since the last rebase, but a test merge with the branch is clean. That meant there was no reason to change the branch.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passes with no warnings or errors.
+
+**Suggested reply for the MR**
+> No code changes needed: the approval was reset only because the rebased branch was pushed after the earlier approval. The branch still merges cleanly with the latest master and the sandbox build passes. Please re-approve so it can be merged.
+
+**Before you re-approve:** pickman may push the `-v3` branch when it records this review. If it does, GitLab could drop the approval again. The content would be the same, so it's best to re-approve after that push, once the new pipeline is green.
+
+---
+
