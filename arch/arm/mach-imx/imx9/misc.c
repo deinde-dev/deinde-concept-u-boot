@@ -53,10 +53,10 @@ static int do_ele_info(struct getopt_state *gs)
 	flush_dcache_range((ulong)info, (ulong)info + sizeof(struct ele_get_info_data));
 
 	ret = ele_get_info(info, &res);
-	if (ret) {
-		printf("Get ELE info failed, resp 0x%x, ret %d\n", res, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret,
+				"Get ELE info failed, resp 0x%x, ret %d\n",
+				res, ret);
 
 	invalidate_dcache_range((ulong)info, (ulong)info + sizeof(struct ele_get_info_data));
 
