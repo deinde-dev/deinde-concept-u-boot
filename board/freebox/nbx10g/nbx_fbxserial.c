@@ -239,7 +239,10 @@ static int do_fbxserial_init(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc >= 2)
 		offset = hextoul(argv[1], NULL);
 
-	return nbx_fbx_init_ethaddr(dev, offset);
+	if (nbx_fbx_init_ethaddr(dev, offset))
+		return CMD_RET_FAILURE;
+
+	return CMD_RET_SUCCESS;
 }
 
 static struct cmd_tbl cmd_fbxserial_sub[] = {
