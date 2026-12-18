@@ -22,6 +22,13 @@ timestamps which coreboot records as it boots, each with the name of the event
 it marks, and the contents of the coreboot console buffer. Press Ctrl-C to stop
 the console output part-way through.
 
+The command takes no arguments. With CONFIG_CMD_ARG_CHECK enabled one shows
+the usage message; without it a stray argument is ignored and the table is
+shown as usual.
+
+Where coreboot provides no CMOS option table the `option_table` pointer is
+zero and no option listing follows it.
+
 Example
 -------
 
