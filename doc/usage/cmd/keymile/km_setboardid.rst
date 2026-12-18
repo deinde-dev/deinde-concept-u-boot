@@ -85,7 +85,7 @@ be read.
 See also
 --------
 
-* *km_checkbidhwk* for checking the same two values against the list of
+* :doc:`km_checkbidhwk` for checking the same two values against the list of
   boards the software supports
 * :doc:`saveenv<../saveenv>` for keeping the variables this command sets
 * :doc:`printenv<../printenv>` for showing them
