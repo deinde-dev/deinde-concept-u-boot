@@ -227,8 +227,10 @@ static int do_setboardid(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(km_setboardid, 1, 0, do_setboardid, "setboardid",
-	   "read out bid and hwkey from IVM and set in environment");
+U_BOOT_CMD(km_setboardid, 1, 0, do_setboardid,
+	   "read out bid and hwkey from IVM and set in environment",
+	   ""
+);
 
 /*
  * command km_checkbidhwk
@@ -285,7 +287,7 @@ static int do_checkboardidhwk(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (p)
 		rc = strict_strtoul(p, 16, &envhwkey);
 	if (rc != 0) {
-		printf("strict_strtoul returns error: %d", rc);
+		printf("strict_strtoul returns error: %d\n", rc);
 		return rc;
 	}
 
