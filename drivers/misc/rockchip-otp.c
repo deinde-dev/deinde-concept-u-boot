@@ -7,6 +7,7 @@
 #include <command.h>
 #include <display_options.h>
 #include <dm.h>
+#include <getopt.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <linux/iopoll.h>
@@ -81,8 +82,7 @@ struct rockchip_otp_data {
 };
 
 #if IS_ENABLED(CONFIG_CMD_DUMP_OTP) && !IS_ENABLED(CONFIG_XPL_BUILD)
-static int dump_otp(struct cmd_tbl *cmdtp, int flag,
-		    int argc, char *const argv[])
+static int dump_otp(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	u8 data[4];
@@ -106,7 +106,7 @@ static int dump_otp(struct cmd_tbl *cmdtp, int flag,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	dump_otp, 1, 1, dump_otp,
 	"Dump the content of the otp",
 	""
