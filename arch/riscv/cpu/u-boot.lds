@@ -51,6 +51,19 @@ SECTIONS
 
 	. = ALIGN(8);
 
+	.dynsym : {
+		__dyn_sym_start = .;
+		*(.dynsym)
+		__dyn_sym_end = .;
+		. = ALIGN(8);
+	}
+
+	/*
+	 * The linker emits one DT_RELA entry covering both of the
+	 * relocation sections below, so they must stay adjacent, with
+	 * nothing placed between them, for the prelink-riscv tool to see
+	 * every relocation.
+	 */
 	.efi_runtime_rel : {
 		__efi_runtime_rel_start = .;
 		*(.rel*.efi_runtime)
@@ -68,13 +81,6 @@ SECTIONS
 	}
 
 	. = ALIGN(8);
-
-	.dynsym : {
-		__dyn_sym_start = .;
-		*(.dynsym)
-		__dyn_sym_end = .;
-		. = ALIGN(8);
-	}
 
 	_end = .;
 

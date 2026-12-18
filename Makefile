@@ -2222,8 +2222,13 @@ ifeq ($(CONFIG_KALLSYMS),y)
 endif
 ifeq ($(CONFIG_RISCV),y)
 ifneq ($(CONFIG_EFI_APP),y)
+ifneq ($(CONFIG_RELA_PACK),y)
 	@tools/prelink-riscv $@
 endif
+endif
+endif
+ifeq ($(CONFIG_RELA_PACK),y)
+	@tools/packrela $@
 endif
 
 # Common step: create archive and prepare modified object files
@@ -2713,11 +2718,12 @@ System.map:	u-boot
 		@$(call SYSTEM_MAP,$<) > $@
 
 # ARM relocations should all be R_ARM_RELATIVE (32-bit) or
-# R_AARCH64_RELATIVE (64-bit).
+# R_AARCH64_RELATIVE (64-bit). An empty list is fine too: once the table
+# is packed, an image without EFI-runtime relocations has none left.
 checkarmreloc: u-boot
 	@RELOC="`$(READELF) -r -W $< | cut -d ' ' -f 4 | \
 		grep R_A | sort -u`"; \
-	if test "$$RELOC" != "R_ARM_RELATIVE" -a \
+	if test -n "$$RELOC" -a "$$RELOC" != "R_ARM_RELATIVE" -a \
 		 "$$RELOC" != "R_AARCH64_RELATIVE"; then \
 		echo "$< contains unexpected relocations: $$RELOC"; \
 		false; \

@@ -378,6 +378,81 @@ copy_loop:
  * Update dynamic relocations after board_init_f
  */
 fix_rela_dyn:
+#ifdef CONFIG_RELA_PACK
+	/*
+	 * The table is packed (see tools/packrela.c): two size words,
+	 * then location words (address entries with bit 0 clear, each
+	 * naming a location to fix and setting the base for bitmap
+	 * entries, which have bit 0 set and in which bit n covers the
+	 * (n - 1)th word after the base), then one zigzag-encoded
+	 * ULEB128 delta step per location, in decode order. The running
+	 * sum of the steps is the delta for a location, and the location
+	 * plus its delta is the addend, so storing the addend plus the
+	 * offset resets any value changed before relocation, as the
+	 * unpacked code does.
+	 *
+	 * rela_fix decodes the next step from the cursor in t5 and fixes
+	 * the location in \loc, keeping the running delta in a3 and
+	 * clobbering a0, a1 and a2.
+	 */
+.macro rela_fix loc
+	mv	a0, zero		/* a0 <- the decoded step */
+	mv	a1, zero		/* a1 <- shift for the next group */
+12:
+	lbu	a2, 0(t5)		/* a2 <- next byte */
+	addi	t5, t5, 1
+	andi	a4, a2, 0x7f
+	sll	a4, a4, a1
+	add	a0, a0, a4		/* add the 7-bit group */
+	addi	a1, a1, 7
+	andi	a4, a2, 0x80
+	bnez	a4, 12b			/* continuation bit: more bytes */
+	andi	a1, a0, 1		/* undo the zigzag encoding */
+	neg	a1, a1
+	srli	a0, a0, 1
+	xor	a0, a0, a1
+	add	a3, a3, a0		/* a3 <- delta for this location */
+	add	a0, \loc, a3		/* a0 <- addend (the linked value) */
+	add	a0, a0, t6		/* a0 <- relocated value */
+	add	a1, \loc, t6		/* a1 <- location to fix up in RAM */
+	SREG	a0, 0(a1)
+.endm
+
+	la	t1, __rel_dyn_start
+	add	t1, t1, t6		/* t1 <- the packed table in RAM */
+	LREG	t0, REGBYTES(t1)	/* t0 <- size of the location words */
+	addi	t1, t1, 2 * REGBYTES	/* t1 <- the first location word */
+	add	t2, t1, t0		/* t2 <- end of the location words */
+	mv	t5, t2			/* t5 <- the delta steps follow them */
+	mv	t4, zero		/* t4 <- bitmap base location */
+	mv	a3, zero		/* a3 <- running delta */
+6:
+	bgeu	t1, t2, 11f
+	LREG	t0, 0(t1)		/* t0 <- next word */
+	addi	t1, t1, REGBYTES
+	andi	t3, t0, 1
+	bnez	t3, 7f
+
+	/* address entry: fix the location it names */
+	addi	t4, t0, REGBYTES	/* bitmaps cover the words after it */
+	rela_fix t0
+	j	6b
+
+	/* bitmap entry: fix the locations whose bits are set */
+7:
+	mv	t3, t4			/* t3 <- location for bit 1 */
+	addi	t4, t4, 63 * REGBYTES	/* advance the base */
+8:
+	srli	t0, t0, 1
+	beqz	t0, 6b
+	andi	a0, t0, 1
+	beqz	a0, 9f
+	rela_fix t3
+9:
+	addi	t3, t3, REGBYTES
+	j	8b
+11:
+#else
 	la	t1, __rel_dyn_start
 	la	t2, __rel_dyn_end
 	beq	t1, t2, clear_bss
@@ -418,6 +493,7 @@ fix_rela_dyn:
 10:
 	addi	t1, t1, (REGBYTES * 3)
 	blt	t1, t2, 6b
+#endif /* CONFIG_RELA_PACK */
 
 /*
  * trap update

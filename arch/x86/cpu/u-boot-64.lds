@@ -79,17 +79,17 @@ SECTIONS
 	.dynsym : { *(.dynsym*) }
 
 	. = ALIGN(4);
+	.dynamic : {
+		*(.dynamic)
+		. = ALIGN(8);
+	}
+
+	. = ALIGN(8);
 	__rel_dyn_start = .;
 	.rela.dyn : {
 		*(.rela*)
 	}
 	__rel_dyn_end = .;
-	. = ALIGN(4);
-
-	.dynamic : {
-		*(.dynamic)
-		. = ALIGN(8);
-	}
 
 	_end = .;
 

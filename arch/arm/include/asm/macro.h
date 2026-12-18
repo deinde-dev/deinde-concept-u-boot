@@ -352,6 +352,90 @@ lr	.req	x30
 .endm
 #endif
 
+/*
+ * rela_fix - fix one location from a packed relocation table
+ *
+ * \loc: the location (a link address) to fix
+ * x3: byte cursor in the encoded delta steps, advanced
+ * x7: relocation offset
+ * x8: running delta, updated
+ *
+ * Decodes one zigzag-encoded ULEB128 step, adds it to the running
+ * delta, then stores the addend (the location plus the delta) plus the
+ * relocation offset at the relocated location. Clobbers x2, x9 and x10.
+ */
+.macro rela_fix, loc
+	mov	x2, #0			/* x2 <- the decoded step */
+	mov	x9, #0			/* x9 <- shift for the next group */
+8006 :	ldrb	w10, [x3], #1		/* x10 <- next byte */
+	tbz	w10, #7, 8007f		/* no continuation bit: last byte */
+	lsl	x10, x10, x9
+	add	x2, x2, x10		/* add the group, with bit 7 ... */
+	mov	x10, #0x80
+	lsl	x10, x10, x9
+	sub	x2, x2, x10		/* ... which this takes off again */
+	add	x9, x9, #7
+	b	8006b
+8007 :	lsl	x10, x10, x9
+	add	x2, x2, x10
+	and	x9, x2, #1		/* undo the zigzag encoding */
+	neg	x9, x9
+	eor	x2, x9, x2, lsr #1
+	add	x8, x8, x2		/* x8 <- delta for this location */
+	add	x2, \loc, x8		/* x2 <- addend (the linked value) */
+	add	x2, x2, x7		/* x2 <- relocated value */
+	add	x9, \loc, x7		/* x9 <- location to fix up */
+	str	x2, [x9]
+.endm
+
+/*
+ * rela_unpack - apply a packed relocation table (see tools/packrela.c)
+ *
+ * x2: runtime address of the packed table
+ * x7: relocation offset, added to a linked location to find where to
+ *     apply the fix and to the addend to make the value to store there
+ *
+ * The table starts with two words: the size in bytes of everything
+ * which follows the first word, then the size in bytes of the location
+ * words. An even location word names a location to fix and sets the
+ * base for any bitmaps which follow; an odd word is a bitmap in which
+ * bit n covers the (n - 1)th word after the base, and advances the base
+ * by 63 words. After the location words come the delta steps, one per
+ * location in decode order: the step from the previous location's delta
+ * to this one's, zigzag-encoded as ULEB128 bytes. The location plus its
+ * delta is the addend, so storing addend plus offset resets any value
+ * which was changed before relocation, as the unpacked code does.
+ * Clobbers x0 to x6 and x8 to x10, including x2.
+ */
+.macro rela_unpack
+	ldr	x6, [x2, #8]		/* x6 <- size of the location words */
+	add	x5, x2, #16		/* x5 <- the first location word */
+	add	x6, x5, x6		/* x6 <- end of the location words */
+	mov	x3, x6			/* x3 <- the delta steps follow them */
+	mov	x4, #0			/* x4 <- bitmap base location */
+	mov	x8, #0			/* x8 <- running delta */
+8000 :	cmp	x5, x6
+	b.hs	8005f
+	ldr	x0, [x5], #8		/* x0 <- next word */
+	tbnz	x0, #0, 8001f
+
+	/* address entry: fix the location it names */
+	add	x4, x0, #8		/* bitmaps cover the words after it */
+	rela_fix	x0
+	b	8000b
+
+	/* bitmap entry: fix the locations whose bits are set */
+8001 :	mov	x1, x4			/* x1 <- location for bit 1 */
+	add	x4, x4, #63 * 8		/* advance the base */
+8002 :	lsr	x0, x0, #1
+	cbz	x0, 8000b
+	tbz	x0, #0, 8004f
+	rela_fix	x1
+8004 :	add	x1, x1, #8
+	b	8002b
+8005 :
+.endm
+
 #endif /* CONFIG_ARM64 */
 
 #endif /* __ASSEMBLY__ */
