@@ -397,7 +397,7 @@ static int do_upgrade_available(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (upgrade_available) {
 		boot_retry = dectoul(env_get("boot_retries"), NULL);
 		boot_retry++;
-		sprintf(boot_buf, "%lx", boot_retry);
+		sprintf(boot_buf, "%lu", boot_retry);
 		env_set("boot_retries", boot_buf);
 		env_save();
 
