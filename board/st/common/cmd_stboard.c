@@ -154,7 +154,7 @@ static int do_stboard(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	if (strict_strtoul(argv[4], 10, &bom) < 0 ||
 	    bom == 0 || bom > 15) {
-		printf("argument %d invalid: %s\n", 4, argv[3]);
+		printf("argument %d invalid: %s\n", 5, argv[4]);
 		return CMD_RET_USAGE;
 	}
 
