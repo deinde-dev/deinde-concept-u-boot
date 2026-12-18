@@ -106,8 +106,14 @@ static struct usb_request *
 mv_ep_alloc_request(struct usb_ep *ep, unsigned int gfp_flags);
 static void mv_ep_free_request(struct usb_ep *ep, struct usb_request *_req);
 
+static int mv_udc_start(struct usb_gadget *g,
+			struct usb_gadget_driver *driver);
+static int mv_udc_stop(struct usb_gadget *g);
+
 static struct usb_gadget_ops mv_udc_ops = {
 	.pullup = mv_pullup,
+	.udc_start = mv_udc_start,
+	.udc_stop = mv_udc_stop,
 };
 
 static struct usb_ep_ops mv_ep_ops = {
@@ -123,13 +129,27 @@ static struct usb_ep_ops mv_ep_ops = {
 static const struct usb_ep mv_ep_init[2] = {
 	[0] = {	/* EP 0 */
 		.maxpacket	= 64,
+		.maxpacket_limit = 64,
 		.name		= "ep0",
 		.ops		= &mv_ep_ops,
+		.caps		= {
+			.type_control	= 1,
+			.dir_in		= 1,
+			.dir_out	= 1,
+		},
 	},
 	[1] = {	/* EP 1..n */
 		.maxpacket	= 512,
+		.maxpacket_limit = 512,
 		.name		= "ep-",
 		.ops		= &mv_ep_ops,
+		.caps		= {
+			.type_iso	= 1,
+			.type_bulk	= 1,
+			.type_int	= 1,
+			.dir_in		= 1,
+			.dir_out	= 1,
+		},
 	},
 };
 
@@ -1106,15 +1126,28 @@ void usbphy_init(void)
 	reg32_write(USB2_PHY_REG0D, 0x1c);
 }
 
-int usb_gadget_register_driver(struct usb_gadget_driver *driver)
+static int mv_udc_start(struct usb_gadget *g, struct usb_gadget_driver *driver)
+{
+	controller.driver = driver;
+
+	return 0;
+}
+
+static int mv_udc_stop(struct usb_gadget *g)
+{
+	controller.driver = NULL;
+
+	mv_ep_free_request(&controller.ep[0].ep, &controller.ep0_req->req);
+	free(controller.items_mem);
+	free(controller.epts);
+
+	return 0;
+}
+
+int usb_gadget_udc_bringup(void)
 {
 	struct mv_udc *udc;
 	int ret;
-
-	if (!driver)
-		return -EINVAL;
-	if (!driver->bind || !driver->setup || !driver->disconnect)
-		return -EINVAL;
 
 	usbphy_init();
 
@@ -1128,25 +1161,8 @@ int usb_gadget_register_driver(struct usb_gadget_driver *driver)
 	/* select ULPI phy */
 	writel(PTS(PTS_ENABLE) | PFSC, &udc->portsc);
 
-	ret = driver->bind(&controller.gadget);
-	if (ret) {
-		DBG("driver->bind() returned %d\n", ret);
-		return ret;
-	}
-	controller.driver = driver;
+	if (controller.gadget.udc)
+		return 0;
 
-	return 0;
-}
-
-int usb_gadget_unregister_driver(struct usb_gadget_driver *driver)
-{
-	udc_disconnect();
-	driver->unbind(&controller.gadget);
-	controller.driver = NULL;
-
-	mv_ep_free_request(&controller.ep[0].ep, &controller.ep0_req->req);
-	free(controller.items_mem);
-	free(controller.epts);
-
-	return 0;
+	return usb_add_gadget_udc(NULL, &controller.gadget);
 }

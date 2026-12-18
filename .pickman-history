@@ -113951,3 +113951,180 @@ The bot's comment needs no code change, only your re-approval. GitLab dropped yo
 
 ---
 
+## 2026-12-18: us/next
+
+Branch: cherry-9d0d665ec6a7
+
+Commits:
+- 9d0d665ec6a7 usb: host: re-import xhci-ext-caps.h from kernel v6.16
+- cd97b4986020 usb: dwc3: restore to original v3.19-rc1 kernel import
+- a452b9a4a092 usb: dwc3: import from kernel v3.19
+- a27eb54a56bf usb: dwc3: import from kernel v4.0
+- b5a49fbd120f usb: dwc3: import from kernel v4.1
+- 0f17bb18adf4 usb: dwc3: import from kernel v4.2
+- d8db5c7fb02e usb: dwc3: import from kernel v4.3
+- b8bb6f41803a usb: dwc3: import from kernel v4.4
+- 0e635f4afaa7 usb: dwc3: import from kernel v4.5
+- 9b1aa3dae804 usb: dwc3: import from kernel v4.6
+- 3544ce476a63 usb: dwc3: import from kernel v4.7
+- aba3b3ea2830 usb: dwc3: import from kernel v4.8
+- 25c5d72f4830 usb: dwc3: import from kernel v4.9
+- a74ffff82784 usb: dwc3: import from kernel v4.10
+- 2a420560db96 usb: dwc3: import from kernel v4.11
+- 05ed3020aaeb usb: dwc3: import from kernel v4.12
+- fddd2baf64c3 usb: dwc3: import from kernel v4.13
+- d2438794c623 usb: dwc3: import from kernel v4.14
+- 76a49a31c460 usb: dwc3: import from kernel v4.15
+- dc58a683d4b1 usb: dwc3: import from kernel v4.16
+- 5c5121592d28 usb: dwc3: import from kernel v4.17
+- 588508e1e445 usb: dwc3: import from kernel v4.18
+- 89a0178ffc96 usb: dwc3: import from kernel v4.19
+- d07d66eeeefd usb: dwc3: import from kernel v4.20
+- dca5aa998e2a usb: dwc3: import from kernel v5.0
+- 766294c1b6c1 usb: dwc3: import from kernel v5.1
+- 9ad190b4d7fb usb: dwc3: import from kernel v5.2
+- 23592fa883da usb: dwc3: import from kernel v5.3
+- 28bb7fe2ea31 usb: dwc3: import from kernel v5.4
+- c025d724cf68 usb: dwc3: import from kernel v5.5
+- 695fa5c72d30 usb: dwc3: import from kernel v5.6
+- be240fed7cde usb: dwc3: import from kernel v5.7
+- be397c103d58 usb: dwc3: import from kernel v5.8
+- bd80d3004ece usb: dwc3: import from kernel v5.9
+- 45aee59ef013 usb: dwc3: import from kernel v5.10
+- ef7744842637 usb: dwc3: import from kernel v5.11
+- 9dddf97db6d4 usb: dwc3: import from kernel v5.12
+- a28cf3b1f5c2 usb: dwc3: import from kernel v5.13
+- 671fb854fccf usb: dwc3: import from kernel v5.14
+- e41f3de2957d usb: dwc3: import from kernel v5.15
+- e65cf4e3209c usb: dwc3: import from kernel v5.16
+- bf3fde3deab4 usb: dwc3: import from kernel v5.17
+- f736cd3a032b usb: dwc3: import from kernel v5.18
+- 602dd04bdb5e usb: dwc3: import from kernel v5.19
+- dac6e370827b usb: dwc3: import from kernel v6.0
+- 1e86fa6c3c56 usb: dwc3: import from kernel v6.1
+- 3648d00ba09c usb: dwc3: import from kernel v6.2
+- 18b0b00065b0 usb: dwc3: import from kernel v6.3
+- 0eaffe93dd9f usb: dwc3: import from kernel v6.4
+- 26cd188cb92e usb: dwc3: import from kernel v6.5
+- 91e1527f96c0 usb: dwc3: import from kernel v6.6
+- 1d01266bdf88 usb: dwc3: import from kernel v6.7
+- f7a6f42c4540 usb: dwc3: import from kernel v6.8
+- 63b186813d8f usb: dwc3: import from kernel v6.9
+- 5da9972c8c34 usb: dwc3: import from kernel v6.10
+- b41b1461e3b1 usb: dwc3: import from kernel v6.11
+- 4df8852722af usb: dwc3: import from kernel v6.12
+- 49bdc33e20fa usb: dwc3: import from kernel v6.13
+- 86a13f6c2f93 usb: dwc3: import from kernel v6.14
+- bbf58520fc36 usb: dwc3: import from kernel v6.15
+- 574a5a7be338 usb: dwc3: import from kernel v6.16
+- 10df4935e954 usb: gadget: re-import epautoconf.c from kernel v6.16
+- ac62a57c4d2a usb: udc: re-import udc-core.c from kernel v6.16
+- ef9156fe9d75 x86: asm: io.h: add rmb() and wmb()
+- 59153d82b990 dm: add helpers needed by the resynced DWC3 code
+- 8eb317f655e4 reset: add reset_control_assert() and reset_control_deassert()
+- a1ce0a49fb6c phy: cadence: use reset_control_assert() from reset.h
+- be09a2441133 usb: phy: add the usb_phy helpers needed by the resynced DWC3 code
+- 04c520c83367 usb: gadget: adapt the gadget API after the resync
+- 2e3610da0c36 usb: gadget: udc: make udc-core build in U-Boot
+- cb95c783de1b usb: host: xhci: fix up after the resync
+- 32a7b5d6f763 usb: dwc3: core: remove the code U-Boot does not use
+- adbeeae8c28f usb: dwc3: core: bring back the U-Boot entry points
+- a65ef2296a50 usb: dwc3: core: adapt to the U-Boot APIs
+- 01cfa1c8a249 usb: dwc3: adapt io.h, the Makefile and the TI glue
+- 2710ff78834e usb: dwc3: make gadget and ep0 build in U-Boot
+- 167d6f0ba07f usb: dwc3: ep0: flush and invalidate cache around ep0 transfers
+- 4b7ee69f1b0f usb: dwc3: gadget: flush and invalidate cache around transfers
+- f839363d0769 usb: dwc3: core: flush the event buffer after allocation
+- 0c04ed553c52 usb: dwc3: make the am62 glue build in U-Boot
+- d2d4ba235afb usb: gadget: ci_udc: move to the udc-core registration
+- 90c1186c7c66 usb: gadget: ci_udc: set endpoint capabilities
+- ea43876328c4 usb: gadget: dwc2_udc_otg: fix up after the resync
+- 0f466564327a usb: gadget: fix up the function drivers after the resync
+- 87adab046d9e usb: gadget: at91_udc: register with udc-core
+- 8c2c62a82789 usb: gadget: atmel_usba_udc: fix up after the resync
+- 2a59b9d172e3 usb: gadget: atmel_usba_udc: set endpoint capabilities
+- 1a700cd58929 usb: gadget: at91_udc: set endpoint capabilities
+- 6eb72787d39b usb: musb-new: fix up after the resync
+- e135121f4235 usb: musb-new: set endpoint capabilities
+- 438ed7d4f26e usb: mtu3: fix up after the resync
+- 07c5104325fe usb: mtu3: set endpoint capabilities
+- 32274c714514 usb: cdns3: fix up after the resync
+- 375c99452e9c usb: dwc3: enable SUSPHY again after xhci is registered
+- c48d8a5ce438 configs: am65x_evm_r5_usbdfu: drop partition support from SPL
+- 74251aafc98a configs: imx6dl_mamoj: drop partition support from SPL
+- 357b2ed9f1ea Merge branch 'next' of https://git.u-boot-project.org/u-boot/custodians/u-boot-usb into next
+
+### Conversation log
+I've set up the branch and picked the first commit cleanly; now running the rest in batches, building after each.
+
+Commit 2 conflicted (an upstream "restore to kernel import" step); I'm resolving it by taking the source's version of the files, as these are verbatim kernel imports.
+
+Commits 3–61 (the kernel imports) all applied cleanly with matching deltas and passing builds. Now the two re-imports, then the U-Boot adaptation commits.
+
+Keeping both sides of this conflict (two independent new inline helpers):
+
+Resolved two small header conflicts (read.h, phy.h) at commits 65 and 68; continuing with commit 69 onwards.
+
+Resolved as expected: only the local config-macro differences remain.
+
+Up to commit 80 now; resolving a conflict in ci_udc.c (commit 81), and I'll also check that the am62 glue keeps this tree's dm_remove_ptr().
+
+Commit 80 replaced dwc3-am62.c and lost this tree's dm_remove_ptr() wrapper, which is needed when DM_DEVICE_REMOVE is off. I'm amending that commit on the local branch (not yet pushed).
+
+The sandbox build passes again from commit 84 onwards. Now resolving a conflict in atmel_usba_udc.c (commit 86).
+
+Only config-macro and dm_remove_ptr() differences, and the build passes. Continuing.
+
+All 96 regular commits are in; the two defconfig picks use syntax this tree still accepts. Now the merge commit.
+
+The merge brings in nothing beyond the 96 picked commits (first parent is the merge base), so I'm resolving by keeping the current tree, giving an empty commit.
+
+The final sandbox build passes. As an extra check, I'll build a few real boards that use the changed drivers (dwc3/am62, dwc2, atmel_usba, ci_udc, musb, cdns3), since sandbox doesn't build dwc3.
+
+Three boards fail. Checking each, and whether they also fail on ci/master:
+
+Only the expected mid-series composite.c error remains at this point (fixed by commit 84). Amending, then moving to the endpoint-caps commit:
+
+All 97 commits are present, including the empty merge. Running the final builds:
+
+spacemit_k1 now builds. Checking that its warnings are the same as on ci/master:
+
+The branch `cherry-9d0d665ec6a7` (based on ci/master) has all 97 commits and the final sandbox build passes. It isn't pushed or merged.
+
+**Build result**
+- **Final sandbox build:** OK, no warnings or errors.
+- **Mid-series sandbox failures:** commits 62–83 don't build on sandbox. Commit 62 imports the kernel's epautoconf.c unchanged, and the gadget API, udc-core and function drivers are only adapted in later commits. The build passes again from commit 84 ("usb: gadget: fix up the function drivers after the resync"). This looks like the upstream series' own ordering rather than a problem with the picks, but I didn't build the upstream commits to confirm it.
+- **Extra board builds** (sandbox doesn't build dwc3, so I also built 30 boards that use the changed drivers):
+  - spacemit_k1 failed with a link clash, which I fixed (see below). Its warnings now match ci/master.
+  - am62x_evm_r5_ethboot and imx6dl_mamoj still fail because SPL is too big. Both already fail on ci/master: am62x_evm_r5_ethboot by the same 0x548 bytes, and imx6dl_mamoj's overflow drops from 1872 to 984 bytes.
+  - The rest build, with warnings only.
+
+**Fix-ups** (each noted at the end of its commit message)
+- **Commits 2 and 62:** conflicts resolved by taking the source's version of the files, since these steps import kernel files unchanged.
+- **split-check:** it converted `CONFIG_IS_ENABLED()` in commits 73, 81, 83, 86 and 89, and I added its note line to each.
+- **Simple conflicts kept this tree's `IS_ENABLED()` / no-`$(PHASE_)` form:**
+  - include/dm/read.h (65)
+  - include/linux/usb/phy.h (68)
+  - udc/Makefile (70)
+  - dwc3/core.c (74)
+  - dwc3/Makefile (75)
+  - ci_udc.c (81)
+  - dwc2_udc_otg.c (83)
+  - atmel_usba_udc.c (86)
+- **dwc3 core.c (73):** I put back this tree's limit of `dm_usb_gadget_handle_interrupts()` to `CONFIG_USB_DWC3_GADGET`. It came from the spacemit_k1 pick, to avoid a link clash with the K1 gadget driver.
+- **dwc3-am62.c (80):** the replaced file lost `dm_remove_ptr()` for `.remove`, which builds need when `DM_DEVICE_REMOVE` is off. I put it back.
+- **k1x_usb2_ci.c (81, 82):** this driver exists only in this tree, and it clashed at link time with udc-core's `usb_gadget_register_driver()`. I converted it the same way upstream converts ci_udc:
+  - In 81: `udc_start()`/`udc_stop()` plus `usb_gadget_udc_bringup()`.
+  - In 82: endpoint caps and `maxpacket_limit`.
+
+  It builds, but it hasn't been tested on hardware, so **USB gadget (DFU/fastboot) on K1 boards needs a run before this goes in**.
+- **Merge commit (97):** its first parent is the merge base, so it brings in nothing beyond the 96 picks. I resolved it by keeping the branch's version, giving an empty commit, and removed the "# Conflicts" lines from its message.
+
+Fixing commits 80–82 meant rebasing the new branch locally; nothing had been pushed.
+
+**Deltas:** every commit's file list and line counts match the original, except two small differences that come from conflict context, not lost changes:
+- **62:** 132/157 lines against 133/159, though the resulting file is identical to the source.
+- **86:** 25/73 against 23/71, coming from the conflict resolution.
+
+---
+
