@@ -1,5 +1,6 @@
 #include <command.h>
 #include <console.h> /* ctrlc */
+#include <errno.h>
 #include <pci.h>
 #include <asm/io.h>
 #include <mach/soc.h>
@@ -98,7 +99,7 @@ int do_hydrate(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 						    0x4000);
 
 	if (!fpga)
-		return -1;
+		return cmd_fail(-ENODEV, "No FPGA found\n");
 
 	while (1) {
 		u32 res;
