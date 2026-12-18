@@ -219,8 +219,8 @@ static void set_mac_address(char *string, int index)
 
 	if (strncasecmp(STARFIVE_OUI_PREFIX, string,
 			strlen(STARFIVE_OUI_PREFIX))) {
-		printf("The MAC address doesn't match StarFive OUI %s\n",
-		       STARFIVE_OUI_PREFIX);
+		cmd_err("The MAC address doesn't match StarFive OUI %s\n",
+			STARFIVE_OUI_PREFIX);
 		return;
 	}
 	mac = (index == 0) ? pbuf.eeprom.atom4.data.mac0_addr :
@@ -284,20 +284,18 @@ static int prog_eeprom(unsigned int size)
 	struct udevice *dev;
 	int ret;
 
-	if (is_match_magic()) {
-		printf("MAGIC ERROR, Please check the data@%p.\n", pbuf.buf);
-		return CMD_RET_FAILURE;
-	}
+	if (is_match_magic())
+		return cmd_fail(0, "MAGIC ERROR, Please check the data@%p.\n",
+				pbuf.buf);
 
 	ret = i2c_get_chip_for_busnum(CONFIG_SYS_EEPROM_BUS_NUM,
 				      CONFIG_SYS_I2C_EEPROM_ADDR,
 				      CONFIG_SYS_I2C_EEPROM_ADDR_LEN,
 				      &dev);
-	if (ret) {
-		printf("Get i2c bus:%d addr:%d fail.\n", CONFIG_SYS_EEPROM_BUS_NUM,
-		       CONFIG_SYS_I2C_EEPROM_ADDR);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Get i2c bus:%d addr:%d fail.\n",
+				CONFIG_SYS_EEPROM_BUS_NUM,
+				CONFIG_SYS_I2C_EEPROM_ADDR);
 
 	for (i = 0, p = (u8 *)pbuf.buf; i < size; ) {
 		if (!ret)
@@ -324,8 +322,7 @@ static int prog_eeprom(unsigned int size)
 
 	if (ret) {
 		has_been_read = -1;
-		printf("Programming failed.\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret, "Programming failed.\n");
 	}
 
 	printf("Programming passed.\n");
@@ -367,8 +364,8 @@ static void set_pcb_revision(char *string)
 
 	p = simple_strtoul(string, &string, 16);
 	if (p > U8_MAX) {
-		printf("%s must not be greater than %d\n", "PCB revision",
-		       U8_MAX);
+		cmd_err("%s must not be greater than %d\n", "PCB revision",
+			U8_MAX);
 		return;
 	}
 
@@ -387,7 +384,7 @@ static void set_pcb_revision(char *string)
 static void set_bom_revision(char *string)
 {
 	if (string[0] < 'A' || string[0] > 'Z') {
-		printf("BOM revision must be an uppercase letter between A and Z\n");
+		cmd_err("BOM revision must be an uppercase letter between A and Z\n");
 		return;
 	}
 
@@ -487,7 +484,7 @@ int do_mac(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	if (is_match_magic()) {
-		printf("Please read the EEPROM ('read_eeprom') and/or initialize the EEPROM ('initialize') first.\n");
+		cmd_err("Please read the EEPROM ('read_eeprom') and/or initialize the EEPROM ('initialize') first.\n");
 		return 0;
 	}
 
