@@ -25,8 +25,8 @@ Neither board configures its cluster while U-Boot starts up: U-Boot runs
 on CPU 0 with whatever the boot ROM left behind, and the caches, the
 closely coupled memories and the other CPUs are set up only when this
 command runs. It is therefore the first half of starting a bare-metal
-application, the second being *hsdk_go*, and the environment is how the
-application describes what it wants.
+application, the second being :doc:`hsdk_go<hsdk_go>`, and the
+environment is how the application describes what it wants.
 
 The command takes no arguments. It
 
@@ -138,7 +138,8 @@ makes the command show its usage message, which gives 1 as well.
 See also
 --------
 
-* *hsdk_go* for starting the application once the hardware is configured
+* :doc:`hsdk_go<hsdk_go>` for starting the application once the hardware
+  is configured
 * :doc:`hsdk_clock<hsdk_clock>` for the clock rates, which are set
   separately from the configuration this command applies
 * :doc:`run<../run>` for running one of the board's helper variables

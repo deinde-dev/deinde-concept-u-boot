@@ -145,7 +145,7 @@ See also
 
 * :doc:`hsdk_init<hsdk_init>` for the cluster configuration, which is
   applied separately from the clock rates
-* *hsdk_go* for starting an application once both are set
+* :doc:`hsdk_go<hsdk_go>` for starting an application once both are set
 * :doc:`clk<../clk>` for the generic clock command, which the HSDK does
   not enable
 * :doc:`saveenv<../saveenv>` for keeping the rates *get* writes
