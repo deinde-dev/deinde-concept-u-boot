@@ -94,6 +94,7 @@ int do_syno_populate(int argc, char *const argv[])
 		bufp = strstr(bufp + n + 1, SYNO_CHKSUM_TAG);
 		if (!bufp) {
 			printf("Serial number checksum tag missing!\n");
+			ret = 1;
 			goto out_unmap;
 		}
 
