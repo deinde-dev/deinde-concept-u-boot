@@ -70,7 +70,8 @@ message shown, when no voltage is given or the voltage is not a number.
 See also
 --------
 
-* *vdd_read* for reading the core voltage back without changing it
+* :doc:`vdd_read<vdd_read>` for reading the core voltage back without
+  changing it
 * :doc:`pmbus<../pmbus>` for talking to a PMBus regulator register by
   register, which is how some of these boards set the voltage
 * :doc:`regulator<../regulator>` for regulators which driver model manages,

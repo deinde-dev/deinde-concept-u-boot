@@ -347,5 +347,6 @@ See also
   several such supplies
 * :doc:`vdd_override<nxp/vdd_override>` for the core voltage of an NXP QorIQ
   or Layerscape SoC, which some boards set over PMBus
+* :doc:`vdd_read<nxp/vdd_read>` for reading that voltage back
 * :doc:`../../develop/pmbus` for the framework the command sits on and how to
   support a new chip
