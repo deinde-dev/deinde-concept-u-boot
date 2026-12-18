@@ -142,5 +142,7 @@ See also
 
 * :doc:`booti<../booti>`, which this command runs once it has an image and a
   device tree in memory
+* :doc:`fbxserial<fbxserial>` for the board's serial number and MAC
+  address, which live in the same eMMC
 * :doc:`mmc<../mmc>` for reading or writing the same eMMC device by hand,
   which is how a bank is programmed in the first place
