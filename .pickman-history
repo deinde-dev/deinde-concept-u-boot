@@ -113771,3 +113771,48 @@ I rebased the branch onto the latest `ci/master` with no conflicts and changed n
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14489 failed after you approved it; r...
+
+### Conversation log
+The rebase hit a conflict in `.pickman-history`: both sides append an entry at the end of the file. I'm resolving it by keeping both entries.
+
+The rebase is done. Now I'm comparing the commit deltas and checking why pipeline 14489 failed.
+
+The range-diff shows every commit is identical apart from the context in the history file. I'm starting the builds while I look into the pipeline.
+
+The only failure is the lab job `play`, which is the BeaglePlay, the board this series touches. I need to look at this one closely.
+
+The board booted to U-Boot with this series and tests ran. Now I'm finding which test failed.
+
+The evidence points to a lab problem. The builds all passed, so I'm creating the next local branch.
+
+I rebased the branch onto the latest `ci/master` and made no code changes: pipeline 14489 failed because the BeaglePlay lab board kept resetting, not because of this series. The result is on `cherry-ed716965d5eb-v4`, which is checked out and not pushed.
+
+**Why pipeline 14489 failed**
+- Only one job failed: `play` (job 947089, the am62x_beagleplay_a53 board). Since this series changes BeaglePlay regulator handling, I checked it carefully.
+- The board booted this series' U-Boot and passed 43 tests. During `test_sleep` (`sleep 3`) it then reset into the AM62x boot ROM, which printed its UART banner (`...616d363278...` is "am62x"). The lab then marked the connection bad: "Lab failure: Timeout executing 'sleep 3'".
+- Two other runs show this is the board, not the series:
+  - The earlier `play` run of this same series (job 944497, pipeline 14443) passed all 46 tests, including `test_sleep`.
+  - The next `play` run, on MR 2119 (a doc-only change, job 947241), reset into the boot ROM in the same way during `dm tree`.
+- Every other recent `play` run on other MRs passed, so the board seems to have started resetting at about 05:00 UTC. It may need a power cycle or a closer look.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` moved all 6 commits over 21 new upstream commits.
+- There was one conflict, in `.pickman-history` on the first pickman record commit. Both sides add an entry at the end of the file, so I kept both: upstream's MR 2112 entry first, then this branch's entry. The commit still adds 47 lines, the same as before.
+- `git range-diff` shows every commit unchanged, apart from the context line of that history hunk. The SPL Kconfig commit is +16 across 2 files, the beagleplay dtsi commit is −28, and the merge commit is still empty.
+- `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors on both code commits and at the tip.
+
+**Branch**
+`-v2` and `-v3` already existed, so the new branch is `cherry-ed716965d5eb-v4` at `3af995fb0cfc`. Once pickman pushes it, GitLab will reset your approval again, so you'll need to re-approve after the new pipeline finishes.
+
+**Suggested reply for the MR**
+
+> Pipeline 14489 failed only on the lab `play` job (947089), and the cause is the board, not this series. U-Boot from this branch booted and passed 43 tests, then the board reset into the AM62x boot ROM during `sleep 3`, and the lab marked the connection bad. The same series passed every `play` test, including `test_sleep`, in pipeline 14443. The next `play` run, on doc-only MR 2119 (job 947241), reset the same way during `dm tree`, so the board looks unstable at the moment. I've rebased onto the latest master; every commit is unchanged and the sandbox build passes at each one. No code changes are needed, so please re-approve once the new pipeline passes. If `play` still fails, the board probably needs a power cycle.
+
+---
+
