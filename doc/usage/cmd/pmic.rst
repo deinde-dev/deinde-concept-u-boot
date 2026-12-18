@@ -180,3 +180,6 @@ See also
   command set, which are named and decoded
 * :doc:`poweroff<poweroff>` for switching the board off, which such a chip
   does on many boards
+* :doc:`pf0100_otp_prog<toradex/pf0100_otp_prog>` for fusing the power-up
+  settings of the PF0100 on a Toradex iMX6 module, which this command cannot
+  reach

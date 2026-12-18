@@ -102,5 +102,7 @@ See also
   time
 * :doc:`updt_fuse<updt_fuse>` for adding the fast-boot bit to the boot
   configuration this command writes
+* :doc:`pf0100_otp_prog<pf0100_otp_prog>` for the power-management chip's own
+  fuses, which the same production step programs
 * :doc:`cfgblock<cfgblock>` for the production data which goes with these
   fuses, and which holds the module's Ethernet address
