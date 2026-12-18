@@ -78,11 +78,14 @@ which is otherwise read once as the board starts up. It is what to run after
 writing a block, or after the storage has been changed by other means.
 Nothing is reported when the block is read.
 
+The sub-command takes no arguments of its own, and anything after it shows
+the usage message where CONFIG_CMD_ARG_CHECK is enabled.
+
 Example
 -------
 
-The output is derived from the code rather than captured, since these modules
-cannot be run in a test lab.
+The output is derived from the code rather than captured: every example but
+the first writes the module's identity, which no test may do.
 
 Reloading a block which is there says nothing at all::
 
@@ -119,7 +122,9 @@ A barcode shorter than sixteen digits is refused::
     Argument too short, barcode is 16 chars long
     =>
 
-So is a sub-command the command does not know::
+A sub-command the command does not know shows the usage message, as do the
+command on its own, an argument after *reload* and *-y* before *create*
+rather than after it::
 
     => cfgblock show
     cfgblock - Toradex config block handling commands
@@ -141,6 +146,13 @@ one of which each module selects, and its position by
 CONFIG_TDX_CFG_BLOCK_OFFSET, plus CONFIG_TDX_CFG_BLOCK_DEV and
 CONFIG_TDX_CFG_BLOCK_PART for the eMMC case.
 
+CONFIG_CMD_ARG_CHECK, on by default, builds the check which refuses an
+argument after *reload*; without it that argument is ignored.
+CONFIG_CMD_ERR_MSG, also on by default, builds the error messages below.
+Without it the command prints its name and the error number in their place,
+except on the paths which report what stands in the way and return 0, whose
+messages are always built.
+
 Return value
 ------------
 
@@ -155,7 +167,8 @@ the storage refuses the write, which the command reports as *Failed to write
 Toradex config block* with the error number. A reload which finds no valid
 block reports *Failed to reload Toradex config block: -22* and is 1 as well.
 
-A sub-command other than *create* or *reload* shows the usage message.
+A sub-command other than *create* or *reload* shows the usage message, and so
+is 1, as do the command on its own and an argument after *reload*.
 
 See also
 --------
