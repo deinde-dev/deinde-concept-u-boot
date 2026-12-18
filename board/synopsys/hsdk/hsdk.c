@@ -949,6 +949,7 @@ static int do_hsdk_go(struct cmd_tbl *cmdtp, int flag, int argc,
 	 * Check for 'halt' parameter. 'halt' = enter halt-mode just before
 	 * starting the application; can be used for debug.
 	 */
+	env_common.halt_on_boot = false;
 	if (argc > 1) {
 		env_common.halt_on_boot = !strcmp(argv[1], "halt");
 		if (!env_common.halt_on_boot) {
