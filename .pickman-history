@@ -113704,3 +113704,31 @@ While fixing a duplicated note line in the first commit's message, I briefly bro
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ed716965d5eb
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14443 failed after you approved it; r...
+
+### Conversation log
+Only one job failed in pipeline 14443: the lab job `jerry`. I'm reading its log now.
+
+I made no code changes. Pipeline 14443 failed because of a hardware problem in the lab, not because of this series, so the MR is fine to re-approve.
+
+**Why the pipeline failed**
+- Only one job failed in pipeline 14443: `jerry` (job 944451, stage `sjg-lab`, the chromebook_jerry board). Every other job passed.
+- U-Boot was written to the board through the em100 (`rockchip-em100`), but it never produced a U-Boot prompt, even after a reset and retry. The log shows `pexpect.exceptions.TIMEOUT: Timeout of 15 seconds exceeded during waiting for login`, then `Lab failure: Marking connection bad`. That means no tests ran at all; the board just didn't come up.
+- The series can't affect jerry. It only adds `SPL_PMIC_TPS65219` and `SPL_DM_REGULATOR_TPS65219`, which depend on `SPL_DM_PMIC`. Jerry's defconfig leaves `SPL_DM_PMIC` unset and uses `PMIC_RK8XX`, so it can't see the new options. The rest of the series is the beagleplay `.dtsi` change, which jerry doesn't build.
+- Jerry is flaky in general: in the last few hours it also failed on MR 2117, but it passed on MRs 2118, 2116, 2115, 2112, 2114 and 2103.
+
+**What I did**
+- Checked out `cherry-ed716965d5eb` and ran `buildman -L --board sandbox -w -o /tmp/pickman`, which built cleanly with no warnings or errors.
+- Created `cherry-ed716965d5eb-v2` at the same commit (e6b582e76bf1) and left it checked out. I haven't pushed it.
+
+**Suggested reply for the MR**
+
+> Pipeline 14443 failed on the lab `jerry` job only (job 944451). It's a lab problem, not a code failure: after the em100 write the board never reached a U-Boot prompt ("Timeout of 15 seconds exceeded during waiting for login" / "Lab failure: Marking connection bad"), so no tests ran. This series can't affect jerry: the new SPL_PMIC_TPS65219 and SPL_DM_REGULATOR_TPS65219 options depend on SPL_DM_PMIC, which chromebook_jerry doesn't enable, and the only other change is the beagleplay dtsi. Jerry passes on other recent MRs (2118, 2116, 2115, 2112). No code changes are needed; please re-approve to merge, or re-run the jerry job if you'd like a green pipeline first.
+
+---
+
