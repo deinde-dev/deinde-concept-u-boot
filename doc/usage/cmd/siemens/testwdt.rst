@@ -58,7 +58,7 @@ See also
 
 * :doc:`dfubutton<dfubutton>` for another command the same board code
   provides
-* *draco_led* for the LEDs on those boards
+* :doc:`draco_led<draco_led>` for the LEDs on those boards
 * :doc:`wdt<../wdt>` for the generic watchdog command, which can start and
   stop a watchdog device and expire it without hanging U-Boot
 * :doc:`reset<../reset>` for resetting the board the ordinary way

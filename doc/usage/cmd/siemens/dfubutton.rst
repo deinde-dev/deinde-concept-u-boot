@@ -76,7 +76,8 @@ and 0 when neither is. This is the other way round from most commands, where
 See also
 --------
 
-* *draco_led* for the LEDs which the same boards show DFU mode with
+* :doc:`draco_led<draco_led>` for the LEDs which the same boards show DFU
+  mode with
 * :doc:`testwdt<testwdt>` for another command the same board code provides
 * :doc:`dfu<../dfu>` for the device-firmware-upgrade mode the button asks for
 * :doc:`usrbutton<usrbutton>` for the Capricorn boards' equivalent, which can
