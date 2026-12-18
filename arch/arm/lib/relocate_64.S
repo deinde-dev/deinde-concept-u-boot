@@ -59,6 +59,10 @@ copy_loop:
 	 */
 	adrp	x2, __rel_dyn_start		/* x2 <- address bits [31:12] */
 	add	x2, x2, :lo12:__rel_dyn_start	/* x2 <- address bits [11:00] */
+#ifdef CONFIG_RELA_PACK
+	mov	x7, x9			/* x7 <- linked-to-copy offset */
+	rela_unpack
+#else
 	adrp	x3, __rel_dyn_end		/* x3 <- address bits [31:12] */
 	add	x3, x3, :lo12:__rel_dyn_end	/* x3 <- address bits [11:00] */
 fixloop:
@@ -75,6 +79,7 @@ fixloop:
 fixnext:
 	cmp	x2, x3
 	b.lo	fixloop
+#endif
 
 relocate_done:
 	switch_el x1, 3f, 2f, 1f

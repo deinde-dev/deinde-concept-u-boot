@@ -62,6 +62,7 @@ Implementation
    mon
    pmbus
    printf
+   rela_pack
    smbios
    spl
    splash

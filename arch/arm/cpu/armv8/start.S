@@ -99,6 +99,10 @@ pie_fixup:
 	beq	pie_fixup_done
 	adrp    x2, __rel_dyn_start     /* x2 <- Runtime &__rel_dyn_start */
 	add     x2, x2, #:lo12:__rel_dyn_start
+#ifdef CONFIG_RELA_PACK
+	mov	x7, x9			/* x7 <- linked-to-runtime offset */
+	rela_unpack
+#else
 	adrp    x3, __rel_dyn_end       /* x3 <- Runtime &__rel_dyn_end */
 	add     x3, x3, #:lo12:__rel_dyn_end
 pie_fix_loop:
@@ -113,6 +117,7 @@ pie_fix_loop:
 pie_skip_reloc:
 	cmp	x2, x3
 	b.lo	pie_fix_loop
+#endif
 pie_fixup_done:
 #endif
 
