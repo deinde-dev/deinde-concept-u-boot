@@ -169,4 +169,5 @@ See also
 * :doc:`eeprom<eeprom>` for reading and writing an EEPROM as plain bytes
 * :doc:`fru<fru>` for the same sort of board information in the IPMI FRU
   format, which AMD and Xilinx boards use
-* *mac* for the same sort of board information in the older Freescale format
+* :doc:`mac<mac>` for the same sort of board information in the older
+  Freescale format
