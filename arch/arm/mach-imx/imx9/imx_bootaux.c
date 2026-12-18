@@ -397,8 +397,8 @@ U_BOOT_CMD(
 	stopaux, CONFIG_SYS_MAXARGS, 1,	do_stopaux,
 	"Stop auxiliary core",
 	"<address> [<core>]\n"
-	"   - start auxiliary core [<core>] (default 0),\n"
-	"     at address <address>\n"
+	"   - stop auxiliary core [<core>] (default 0)\n"
+	"     <address> is ignored, but one must be given\n"
 	"     <core>:\n"
 	"         0 - CM33\n"
 	"         1 - CM70\n"
