@@ -6,12 +6,16 @@
 # Modified for U-Boot
 # An xPL phase builds in a directory named after it, e.g. tpl/common
 -include include/config/xpl.conf
+ifeq ($(origin src),command line)
+prefix := .
+else
 prefix := $(firstword $(foreach p,$(XPL_PHASES),$(if $(filter $(p)/%,$(obj)),$(p))))
 ifneq ($(prefix),)
 src := $(patsubst $(prefix)/%,%,$(obj))
 else
 prefix := .
 src := $(obj)
+endif
 endif
 
 PHONY := __build
@@ -55,7 +59,8 @@ include scripts/Makefile.compiler
 
 # The filename Kbuild has precedence over Makefile
 kbuild-dir := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
-include $(or $(wildcard $(kbuild-dir)/Kbuild),$(kbuild-dir)/Makefile)
+kbuild-file := $(or $(wildcard $(kbuild-dir)/Kbuild),$(kbuild-dir)/Makefile)
+include $(kbuild-file)
 
 # Added for U-Boot
 asflags-y  += $(PLATFORM_CPPFLAGS)
@@ -497,6 +502,10 @@ $(subdir-ym):
 	$(if $(filter $@/, $(KBUILD_SINGLE_TARGETS)),single-build=) \
 	need-builtin=$(if $(filter $@/built-in.a, $(subdir-builtin)),1) \
 	need-modorder=$(if $(filter $@/modules.order, $(subdir-modorder)),1)
+
+PHONY += __dtc_flags
+__dtc_flags:
+	@echo $(DTC_FLAGS)
 
 # Add FORCE to the prequisites of a target to force it to be always rebuilt.
 # ---------------------------------------------------------------------------
