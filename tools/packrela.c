@@ -4,13 +4,16 @@
  *
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  *
- * All the relocations in a U-Boot image are relative, and the linker
- * writes each addend into the image as well as into the relocation
- * entry, so the 24-byte Elf64_Rela entries carry little information
- * beyond the location they name. This tool rewrites the '.rela.dyn'
- * section contents as a packed table and shrinks the section, so that
- * objcopy produces a smaller binary. A packed table is typically about
- * a tenth of the size of the original section.
+ * Almost all the relocations in a U-Boot image are relative, and the
+ * linker writes each addend into the image as well as into the
+ * relocation entry, so the 24-byte Elf64_Rela entries carry little
+ * information beyond the location they name. The few absolute
+ * relocations, against symbols, resolve to link-time addresses, which
+ * move by the same offset, so they pack the same way once this tool
+ * writes the resolved value into the image. The tool rewrites the
+ * '.rela.dyn' section contents as a packed table and shrinks the
+ * section, so that objcopy produces a smaller binary. A packed table is
+ * typically about a tenth of the size of the original section.
  *
  * The locations cannot stand alone: code which runs before relocation
  * may change a word which has a relocation, such as a list head in the
@@ -51,6 +54,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#define ARRAY_SIZE(x)		(sizeof(x) / sizeof((x)[0]))
+
 static const char *prog = "packrela";
 
 /**
@@ -62,6 +67,26 @@ static const char *prog = "packrela";
 struct reloc {
 	uint64_t off;
 	uint64_t val;
+};
+
+/**
+ * struct machine_info - Relocation types for a machine
+ *
+ * @machine: ELF machine number
+ * @rel_type: type number of a relative relocation
+ * @abs_type: type number of an absolute (symbol) relocation, or 0 if
+ *	these are not allowed
+ */
+struct machine_info {
+	int machine;
+	uint32_t rel_type;
+	uint32_t abs_type;
+};
+
+static const struct machine_info machines[] = {
+	{ EM_AARCH64, R_AARCH64_RELATIVE, 0 },
+	{ EM_RISCV, R_RISCV_RELATIVE, R_RISCV_64 },
+	{ EM_X86_64, R_X86_64_RELATIVE, 0 },
 };
 
 /**
@@ -161,6 +186,27 @@ static Elf64_Shdr *find_rela(uint8_t *buf)
 }
 
 /**
+ * find_dynsym() - Find the dynamic-symbol table of an image
+ *
+ * @buf: Mapped ELF image
+ * Return: section header for the SHT_DYNSYM section, or NULL if there
+ *	is none
+ */
+static Elf64_Shdr *find_dynsym(uint8_t *buf)
+{
+	Elf64_Ehdr *ehdr = (Elf64_Ehdr *)buf;
+	Elf64_Shdr *shdr = (Elf64_Shdr *)(buf + ehdr->e_shoff);
+	size_t i;
+
+	for (i = 0; i < ehdr->e_shnum; i++) {
+		if (shdr[i].sh_type == SHT_DYNSYM)
+			return &shdr[i];
+	}
+
+	return NULL;
+}
+
+/**
  * find_file_offset() - Map a virtual address to a file offset
  *
  * @shdr: Section-header table
@@ -198,10 +244,11 @@ static int cmp_reloc(const void *a, const void *b)
 /**
  * collect_relocs() - Check each relocation and collect it
  *
- * Checks that each relocation entry is a relative relocation and that
- * its location lies within the image, writes the addend to the
- * location, then produces the list of relocations, sorted by location
- * with any duplicates dropped.
+ * Checks that each relocation entry is of an allowed type and that its
+ * location lies within the image, writes the linked value (the addend,
+ * plus the symbol value for an absolute relocation) to the location,
+ * then produces the list of relocations, sorted by location with any
+ * duplicates dropped.
  *
  * @buf: Mapped ELF image
  * @rela: Section header for '.rela.dyn'
@@ -215,7 +262,16 @@ static ssize_t collect_relocs(uint8_t *buf, const Elf64_Shdr *rela,
 	Elf64_Ehdr *ehdr = (Elf64_Ehdr *)buf;
 	Elf64_Shdr *shdr = (Elf64_Shdr *)(buf + ehdr->e_shoff);
 	size_t count = rela->sh_size / sizeof(Elf64_Rela);
-	size_t i, nrel;
+	const struct machine_info *mach = NULL;
+	const Elf64_Sym *dynsym = NULL;
+	size_t i, nrel, nsym = 0;
+
+	for (i = 0; i < ARRAY_SIZE(machines); i++) {
+		if (machines[i].machine == ehdr->e_machine)
+			mach = &machines[i];
+	}
+	if (!mach)
+		return err("Unsupported machine %d", ehdr->e_machine);
 
 	for (i = 0; i < count; i++) {
 		const Elf64_Rela *ent =
@@ -223,14 +279,28 @@ static ssize_t collect_relocs(uint8_t *buf, const Elf64_Shdr *rela,
 		uint32_t type = ELF64_R_TYPE(ent->r_info);
 		uint64_t loc, value;
 
-		if ((ehdr->e_machine == EM_AARCH64 &&
-		     type != R_AARCH64_RELATIVE) ||
-		    (ehdr->e_machine == EM_RISCV &&
-		     type != R_RISCV_RELATIVE)) {
+		if (type == mach->rel_type) {
+			value = ent->r_addend;
+		} else if (mach->abs_type && type == mach->abs_type) {
+			size_t sym = ELF64_R_SYM(ent->r_info);
+
+			if (!dynsym) {
+				const Elf64_Shdr *ds = find_dynsym(buf);
+
+				if (!ds)
+					return err("No dynamic-symbol table");
+				dynsym = (Elf64_Sym *)(buf + ds->sh_offset);
+				nsym = ds->sh_size / sizeof(Elf64_Sym);
+			}
+			if (sym >= nsym) {
+				return err("Invalid symbol %zu at index %zu",
+					   sym, i);
+			}
+			value = dynsym[sym].st_value + ent->r_addend;
+		} else {
 			return err("Unsupported relocation type %u at index %zu",
 				   type, i);
 		}
-		value = ent->r_addend;
 		if (ent->r_offset & 1) {
 			return err("Relocation offset %#lx is not even",
 				   (unsigned long)ent->r_offset);
@@ -240,7 +310,7 @@ static ssize_t collect_relocs(uint8_t *buf, const Elf64_Shdr *rela,
 				   (unsigned long)ent->r_offset);
 		}
 
-		/* ensure the location holds the addend */
+		/* ensure the location holds the linked value */
 		loc = find_file_offset(shdr, ehdr->e_shnum, ent->r_offset);
 		if (!loc) {
 			return err("Relocation offset %#lx is outside the image",
