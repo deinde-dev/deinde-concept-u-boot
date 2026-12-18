@@ -278,7 +278,7 @@ static int do_select_dt_from_module_version(struct cmd_tbl *cmdtp, int flag,
 }
 
 U_BOOT_CMD(select_dt_from_module_version, CONFIG_SYS_MAXARGS, 1, do_select_dt_from_module_version,
-	   "\n", "    - select devicetree from module version"
+	   "select the devicetree from the module version", ""
 );
 
 int board_init(void)
