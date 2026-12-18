@@ -25,16 +25,14 @@ static int do_v2x_status(struct getopt_state *gs)
 	u32 resp = 0;
 	struct v2x_get_state state;
 
-	if (is_imx91() || is_imx93()) {
-		printf("No V2X supported\n");
-		return CMD_RET_FAILURE;
-	}
+	if (is_imx91() || is_imx93())
+		return cmd_fail(0, "No V2X supported\n");
 
 	ret = ele_v2x_get_state(&state, &resp);
-	if (ret) {
-		printf("get v2x state failed, resp 0x%x, ret %d\n", resp, ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret,
+				"get v2x state failed, resp 0x%x, ret %d\n",
+				resp, ret);
 
 	printf("V2X state: 0x%x\n", state.v2x_state);
 	printf("V2X power state: 0x%x\n", state.v2x_power_state);
