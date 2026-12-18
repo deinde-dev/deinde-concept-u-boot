@@ -32,9 +32,15 @@ rom unlock
 rom lock
     set the write-protect bit again, so that it cannot
 
-Nothing else in U-Boot touches that bit, so an unlocked memory stays
-unlocked until the command locks it again or the board is reset. Lock it as
-soon as the write is done.
+No other command changes that bit, so an unlocked memory stays unlocked
+until this command locks it again. Lock it as soon as the write is done.
+
+One other piece of code writes to the same address: board/synopsys/emsdp
+gives the board's reset register and CREG_BOOT the same offset, so
+reset_cpu(), which :doc:`reset<../reset>` calls, writes 1 there. Only one
+of the two can be right, and which of them the board's own documentation
+would have to say, so treat an unlocked memory as unlocked until this
+command locks it and do not rely on a reset to do it.
 
 The command says nothing on success. Writing the memory is an ordinary
 memory copy, since the device is mapped into the address space: the board's
@@ -90,3 +96,5 @@ See also
 * :doc:`mw<../mw>` for writing a value to it
 * :doc:`dcache<../dcache>` for flushing the data cache, which the board's
   *upgrade* script does before locking the memory again
+* :doc:`reset<../reset>` which writes to the same address as the register
+  holding the write-protect bit
