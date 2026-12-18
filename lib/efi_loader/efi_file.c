@@ -380,7 +380,7 @@ out:
 	return EFI_EXIT(ret);
 }
 
-static efi_status_t file_close(struct file_handle *fh)
+static efi_status_t fh_close(struct file_handle *fh)
 {
 	fs_closedir(fh->dirs);
 	free(fh->path);
@@ -392,7 +392,7 @@ efi_status_t efi_file_close_int(struct efi_file_handle *file)
 {
 	struct file_handle *fh = to_fh(file);
 
-	return file_close(fh);
+	return fh_close(fh);
 }
 
 static efi_status_t EFIAPI efi_file_close(struct efi_file_handle *file)
@@ -422,7 +422,7 @@ static efi_status_t EFIAPI efi_file_delete(struct efi_file_handle *file)
 	if (set_blk_dev(fh) || fs_unlink(fh->path))
 		ret = EFI_WARN_DELETE_FAILURE;
 
-	file_close(fh);
+	fh_close(fh);
 	efi_loge_call(ofs, ret, 0);
 
 	return EFI_EXIT(ret);
@@ -486,8 +486,8 @@ out:
 	return ret;
 }
 
-static efi_status_t file_read(struct file_handle *fh, u64 *buffer_size,
-		void *buffer)
+static efi_status_t fh_read(struct file_handle *fh, u64 *buffer_size,
+			    void *buffer)
 {
 	loff_t actread;
 	efi_status_t ret;
@@ -529,8 +529,8 @@ static void rtc2efi(struct efi_time *time, struct rtc_time *tm)
 	time->second = tm->tm_sec;
 }
 
-static efi_status_t dir_read(struct file_handle *fh, u64 *buffer_size,
-		void *buffer)
+static efi_status_t fh_dir_read(struct file_handle *fh, u64 *buffer_size,
+				void *buffer)
 {
 	struct efi_file_info *info = buffer;
 	struct fs_dirent *dent;
@@ -612,9 +612,9 @@ efi_status_t efi_file_read_int(struct efi_file_handle *this,
 
 	bs = *buffer_size;
 	if (fh->isdir)
-		ret = dir_read(fh, &bs, buffer);
+		ret = fh_dir_read(fh, &bs, buffer);
 	else
-		ret = file_read(fh, &bs, buffer);
+		ret = fh_read(fh, &bs, buffer);
 	if (bs <= SIZE_MAX)
 		*buffer_size = bs;
 	else
