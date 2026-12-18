@@ -210,6 +210,8 @@ static int do_syno(struct cmd_tbl *cmdtp, int flag, int argc,
 		ret = do_syno_populate(argc, argv);
 	else if (!strcmp(cmd, "clk_gate"))
 		ret = do_syno_clk_gate(argc, argv);
+	else
+		goto usage;
 
 	if (ret != -1)
 		return ret;
