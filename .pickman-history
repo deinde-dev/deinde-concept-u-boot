@@ -113657,3 +113657,50 @@ This push will clear Simon's approval again, so he will need to re-approve once 
 
 ---
 
+## 2026-12-17: us/next
+
+Branch: cherry-ed716965d5eb
+
+Commits:
+- ed716965d5eb drivers: power: add SPL_ config options for TPS65219 and its regulators
+- 2084b47a2da9 arm: dts: k3-am625-beagleplay: drop bootph-all tags for regulators
+- be1316de5553 Merge patch series "Exclude TPS65219 drivers from SPL by default"
+
+### Conversation log
+Not already applied. The conflict is simple: the target drops $(PHASE_) everywhere, so I keep HEAD's lines.
+
+I'm applying split-check's conversion and amending the first commit, then I'll build.
+
+The first commit message ended up with a duplicate note line. I'll fix that with a rebase of my own unpushed branch.
+
+I garbled that rewrite with a bad awk/cherry-pick invocation. I'll recover from the known-good commits (2ce7fc5dcaea is the second pick, and its parent is the first).
+
+Both commits are restored with tidy messages and identical trees. Next I'll build, then pick the merge.
+
+As expected, the merge re-applies the series diff. Everything is already in place, so I keep ours for both Makefiles and the merge stays empty.
+
+The message kept the '# Conflicts:' lines. I'll replace them with a note.
+
+All 3 commits are on branch `cherry-ed716965d5eb` (based on `ci/master`), and the sandbox build passes with no warnings or errors after each pick and at the end.
+
+```
+6039c77cf262 Merge patch series "Exclude TPS65219 drivers from SPL by default"
+5c742b9b71e8 arm: dts: k3-am625-beagleplay: drop bootph-all tags for regulators
+cfaac8f27b8a drivers: power: add SPL_ config options for TPS65219 and its regulators
+```
+
+The series was not already in `ci/master`: neither the "cherry picked from" search nor the exact-subject search found anything.
+
+**Fix-ups:**
+- **ed716965d5eb (SPL_ options):** this conflicted in `drivers/power/regulator/Makefile`. The source changes `obj-$(CONFIG_DM_REGULATOR_TPS65219)` to use `$(PHASE_)`, but the target already uses plain `CONFIG_` names, so I kept the target's lines. `split-check` then turned the `$(PHASE_)` line in `drivers/power/pmic/Makefile` back into `obj-$(CONFIG_PMIC_TPS65219)`. That leaves only the two Kconfig additions, `SPL_PMIC_TPS65219` and `SPL_DM_REGULATOR_TPS65219`, both off by default. With a separate config per phase, those Kconfig entries alone are what keep the drivers out of SPL. I added two note lines to the commit message:
+  - `[pickman] resolve regulator Makefile conflict by keeping plain CONFIG_ names`
+  - `[pickman] convert to per-phase config macros`
+- **2084b47a2da9 (beagleplay dts):** applied cleanly, with the same 28 deleted lines as the original. `split-check` changed nothing.
+- **be1316de5553 (merge):** with `-m 1` it re-applied the whole series, which conflicted again on the same Makefile. The previous two commits already contain everything, so I kept the target's files and committed it empty with the note `[pickman] empty: the series is already applied by the previous two commits`.
+
+**Deltas:** the first commit is 16 lines across 2 files, against 20 lines across 4 in the original. The whole difference is the two Makefile lines, which the target handles through its per-phase config. The other two commits match the original.
+
+While fixing a duplicated note line in the first commit's message, I briefly broke the branch with a bad command. I rebuilt it from the known-good commits, and the files in the branch are the same as before. The history was only rewritten on this local branch, which has not been pushed.
+
+---
+
