@@ -441,7 +441,7 @@ fix_rela_dyn:
 	/* bitmap entry: fix the locations whose bits are set */
 7:
 	mv	t3, t4			/* t3 <- location for bit 1 */
-	addi	t4, t4, 63 * REGBYTES	/* advance the base */
+	addi	t4, t4, (REGBYTES * 8 - 1) * REGBYTES /* advance */
 8:
 	srli	t0, t0, 1
 	beqz	t0, 6b
