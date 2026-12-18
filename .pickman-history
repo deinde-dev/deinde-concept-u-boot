@@ -113581,3 +113581,35 @@ The local j722s_evm_r5 SPL size overflow I reported last round (0x5a bytes) is u
 
 ---
 
+### Review: 2026-12-17
+
+Branch: cherry-ecbc44106a92
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14456 failed after you approved it; r...
+
+### Conversation log
+Pipeline 14456 failed only in samus_tpl, which is another lab timeout. I'm checking the log details now.
+
+samus_tpl passed in every other recent pipeline, including pipeline 14430 for this MR, which ran the same code changes. Next I'll create the -v4 branch and build.
+
+The comment needs no code change. Pipeline 14456 failed in one job only, a flaky lab run on samus_tpl, and that board doesn't use the device trees this series changes.
+
+**Why pipeline 14456 failed**
+- The only failing job was **samus_tpl** (job 945401) in the `sjg-lab` stage. Every other job passed.
+- On the first attempt the board booted all the way to the U-Boot prompt. The serial console then dropped characters from labgrid's check command: U-Boot received `ho 'OOTB''KWMCNC'` instead of an `echo` command and replied "Unknown command 'ho'".
+- labgrid then reset the board and gave up after 2 seconds, while the board was still in its 7-second SDRAM training. It stopped with "Lab failure: Marking connection bad" and no tests ran.
+- samus_tpl is an x86 Chromebook board, so it doesn't use the K3 device trees this series changes.
+- samus_tpl passed in this MR's earlier pipeline 14430 with the same code changes, and in the six other recent pipelines on other MRs (14443 to 14474). This was a one-off lab glitch.
+
+**What I did**
+- **Branch:** I created `cherry-ecbc44106a92-v4` from `cherry-ecbc44106a92` and left it checked out. I used -v4 because -v2 and -v3 already exist. It is not pushed.
+- **Base:** the branch already contains the latest ci/master (784bc3b4923d), so it didn't need a rebase.
+- **Commits:** unchanged. The head is cb7dfed9cd49, the commit pipeline 14456 tested.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors.
+
+**Suggested reply for the MR**
+> No code changes needed. Pipeline 14456 failed only in sjg-lab/samus_tpl, which is a lab glitch: U-Boot reached its prompt, but the serial console dropped characters from labgrid's check command ("Unknown command 'ho'"), and after a reset labgrid timed out during SDRAM training ("Lab failure: Marking connection bad"), with no tests run. samus is an x86 board and doesn't use the K3 device trees this series changes, and samus_tpl passed on this MR's previous pipeline (14430) with the same code. Please re-approve to merge.
+
+---
+
