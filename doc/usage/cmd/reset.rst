@@ -102,3 +102,5 @@ See also
   system reset extension this command uses
 * :doc:`bmode<bmode>` for choosing where the boot ROM of an i.MX part looks
   for its image, and resetting into that choice
+* :doc:`cpld<cpld>` for resetting an NXP QorIQ board into another flash bank
+  through the CPLD which sequences its reset
