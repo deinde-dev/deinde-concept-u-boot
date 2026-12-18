@@ -104,3 +104,5 @@ See also
   for its image, and resetting into that choice
 * :doc:`cpld<cpld>` for resetting an NXP QorIQ board into another flash bank
   through the CPLD which sequences its reset
+* :doc:`esbc_halt<nxp/esbc_halt>` for spinning the core of an NXP QorIQ or
+  Layerscape board, which only a reset undoes
