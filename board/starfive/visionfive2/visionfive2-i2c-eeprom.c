@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <i2c.h>
 #include <init.h>
 #include <u-boot/crc.h>
@@ -457,16 +458,16 @@ const char *get_product_id_from_eeprom(void)
 	return pbuf.eeprom.atom1.data.pstr;
 }
 
-int do_mac(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_mac(struct getopt_state *gs)
 {
 	char *cmd;
 
-	if (argc == 1) {
+	if (gs->argc == 1) {
 		show_eeprom();
 		return 0;
 	}
 
-	cmd = argv[1];
+	cmd = gs->argv[1];
 
 	/* Commands with no argument */
 	if (!strcmp(cmd, "read_eeprom")) {
@@ -482,7 +483,7 @@ int do_mac(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return 0;
 	}
 
-	if (argc != 3)
+	if (gs->argc != 3)
 		return CMD_RET_USAGE;
 
 	if (is_match_magic()) {
@@ -491,25 +492,25 @@ int do_mac(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	}
 
 	if (!strcmp(cmd, "mac0_address")) {
-		set_mac_address(argv[2], 0);
+		set_mac_address(gs->argv[2], 0);
 		return 0;
 	} else if (!strcmp(cmd, "mac1_address")) {
-		set_mac_address(argv[2], 1);
+		set_mac_address(gs->argv[2], 1);
 		return 0;
 	} else if (!strcmp(cmd, "pcb_revision")) {
-		set_pcb_revision(argv[2]);
+		set_pcb_revision(gs->argv[2]);
 		return 0;
 	} else if (!strcmp(cmd, "bom_revision")) {
-		set_bom_revision(argv[2]);
+		set_bom_revision(gs->argv[2]);
 		return 0;
 	} else if (!strcmp(cmd, "onboard_module")) {
-		set_onboard_module(argv[2]);
+		set_onboard_module(gs->argv[2]);
 		return 0;
 	} else if (!strcmp(cmd, "product_id")) {
-		set_product_id(argv[2]);
+		set_product_id(gs->argv[2]);
 		return 0;
 	} else if (!strcmp(cmd, "vendor")) {
-		set_vendor(argv[2]);
+		set_vendor(gs->argv[2]);
 		return 0;
 	}
 
@@ -619,7 +620,7 @@ U_BOOT_LONGHELP(mac,
 	"mac vendor <Vendor Name>\n"
 	"    - set vendor string\n");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	mac, 3, 1,  do_mac,
 	"display and program the board revision and MAC address in EEPROM",
 	mac_help_text);
