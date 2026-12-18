@@ -114,5 +114,5 @@ See also
   the SoC boots from
 * :doc:`cpld_cmd` for the P2041RDB, whose CPLD multiplexes four SerDes lanes
   through a sub-command of one command
-* *lx2160_serdes* for inspecting the SerDes of an LX2160A, which is
+* :doc:`lx2160_serdes` for inspecting the SerDes of an LX2160A, which is
   configured by the Reset Configuration Word rather than by a CPLD
