@@ -468,10 +468,8 @@ static int do_cbsysinfo(struct getopt_state *gs)
 	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index != gs->argc)
 		return CMD_RET_USAGE;
 
-	if (!gd->arch.coreboot_table) {
-		printf("No coreboot sysinfo table found\n");
-		return CMD_RET_FAILURE;
-	}
+	if (!gd->arch.coreboot_table)
+		return cmd_fail(0, "No coreboot sysinfo table found\n");
 	show_table(&lib_sysinfo, verbose);
 
 	return 0;
