@@ -98,20 +98,15 @@ when they do not, which is what the PG-WCOM boards' *bootcmd* tests before
 it writes the boot commands into the environment.
 
 It is also 1 if *IVM_BoardId* or *IVM_HWKey* is missing, which happens when
-the inventory could not be read at start-up.
-
-Two error paths give something else. Where the inventory reports zero for
-either value the command prints::
+the inventory could not be read at start-up, and 1 where the inventory
+reports zero for either value, in which case the command prints::
 
     Error: IVM_BoardId and/or IVM_HWKey not set!
 
-and returns the result of the last conversion it did, which is 0 (true)
-unless that conversion failed. Where *boardid* or *hwkey* is set to
-something which is not a hexadecimal number it prints::
+It is 1 as well where *boardid* or *hwkey* is set to something which is not
+a hexadecimal number, in which case the command prints::
 
     strict_strtoul returns error: -22
-
-and returns that -22 rather than 1.
 
 See also
 --------
