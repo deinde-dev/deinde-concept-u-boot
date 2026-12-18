@@ -132,6 +132,12 @@ as a usage error, which is also 1 (false).
 See also
 --------
 
+* :doc:`osdw<gdsys/osdw>` for the legacy Guntermann & Drunck form of 'osd
+  write', which writes every OSD device
+* :doc:`osdp<gdsys/osdp>` for the legacy Guntermann & Drunck form of 'osd
+  print', which writes every OSD device
+* :doc:`osdsize<gdsys/osdsize>` for the legacy Guntermann & Drunck form of
+  'osd size', which sizes every OSD device
 * :doc:`video<video>` for the display the OSD is drawn on top of
 * :doc:`font<font>` for choosing the font used by the video console
 * :doc:`cls<cls>` for clearing the video console, which leaves the OSD alone
