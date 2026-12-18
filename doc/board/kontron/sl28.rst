@@ -92,7 +92,8 @@ Non-volatile Board Configuration Bits
 -------------------------------------
 
 The board has 16 configuration bits which are stored in the CPLD and are
-non-volatile. These can be changed by the `sl28 nvm` command.
+non-volatile. These can be changed by the :doc:`sl28
+nvm<../../usage/cmd/kontron/sl28>` command.
 
 ===  ===============================================================
 Bit  Description

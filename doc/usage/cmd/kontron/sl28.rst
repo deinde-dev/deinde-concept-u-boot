@@ -1,0 +1,90 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+.. index::
+   single: sl28 (command)
+
+sl28 command
+============
+
+Synopsis
+--------
+
+::
+
+    sl28 nvm [<value>]
+
+Description
+-----------
+
+The sl28 command reaches the non-volatile configuration bits of the Kontron
+SMARC-sAL28 board. The board has sixteen of them, held in the user flash
+memory of its CPLD, and they decide how it starts: whether it powers up on
+its own, which boot source the reset configuration word comes from, how the
+built-in watchdog behaves, and which clocks and devices are held off.
+:doc:`The board page<../../../board/kontron/sl28>` describes each bit.
+
+The bits are stored inverted, a zero in hardware meaning the feature is on.
+The command hides that, so the value it shows and the value it takes both
+have a 1 for each feature which is enabled.
+
+sl28 nvm
+~~~~~~~~
+
+With no argument this shows the bits as four hexadecimal digits. With a value
+it writes them, which erases and reprograms the flash. The board reads them
+only as it powers up, so a new value takes effect at the next power cycle and
+not at the next reset.
+
+Note the bits read as the factory defaults, all off, while the board is in
+failsafe mode.
+
+value
+    the sixteen bits as a hexadecimal number, with a 1 for each feature to
+    enable
+
+Example
+-------
+
+The output is derived from the code rather than captured, since this board
+cannot be run in a test lab. These bits have the watchdog enabled by default
+and nothing else::
+
+    => sl28 nvm
+    0004
+
+This enables eMMC boot as well, which the board picks up when it is next
+powered up::
+
+    => sl28 nvm 0006
+    New settings will be activated after the next power cycle!
+
+A value which is not a hexadecimal number is refused::
+
+    => sl28 nvm xyz
+    ERROR: argument is not a valid number
+    command failed (-22)
+
+Configuration
+-------------
+
+The command is built for the Kontron SMARC-sAL28 board, whose board code
+builds it unconditionally in the main U-Boot build. There is no option for
+it. The CPLD is reached as an I2C chip on bus 0, so the command needs
+CONFIG_DM_I2C=y, which the board has.
+
+Return value
+------------
+
+The return value $? is 0 (true) when the bits are shown or written. It is 1
+(false) when the value is not a hexadecimal number, or when reading or
+writing the flash fails, both of which the command says as *command failed
+(<err>)*. It is also 1, with nothing reported, when the CPLD does not answer
+on the I2C bus. A sub-command other than *nvm* shows the usage message.
+
+See also
+--------
+
+* :doc:`wdt<../wdt>` for the built-in watchdog, whose default these bits set
+* :doc:`i2c<../i2c>` for reaching the CPLD directly
+* :doc:`The SMARC-sAL28 board<../../../board/kontron/sl28>` for what each bit
+  does
