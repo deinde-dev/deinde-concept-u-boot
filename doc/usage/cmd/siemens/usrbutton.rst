@@ -81,6 +81,8 @@ success, so a script tests for the button with::
 See also
 --------
 
+* :doc:`dfubutton<dfubutton>` for the draco boards' equivalent, which reads
+  two pins and never prints the state
 * :doc:`switch_rst<switch_rst>` for the other command the Capricorn board
   code provides
 * :doc:`button<../button>` for the generic button command, which reads the
