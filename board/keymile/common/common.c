@@ -288,7 +288,7 @@ static int do_checkboardidhwk(struct cmd_tbl *cmdtp, int flag, int argc,
 		rc = strict_strtoul(p, 16, &envhwkey);
 	if (rc != 0) {
 		printf("strict_strtoul returns error: %d\n", rc);
-		return rc;
+		return CMD_RET_FAILURE;
 	}
 
 	if (!envbid || !envhwkey) {

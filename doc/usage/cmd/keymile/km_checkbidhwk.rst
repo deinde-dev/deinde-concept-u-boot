@@ -103,12 +103,10 @@ reports zero for either value, in which case the command prints::
 
     Error: IVM_BoardId and/or IVM_HWKey not set!
 
-One error path gives something else. Where *boardid* or *hwkey* is set to
-something which is not a hexadecimal number the command prints::
+It is 1 as well where *boardid* or *hwkey* is set to something which is not
+a hexadecimal number, in which case the command prints::
 
     strict_strtoul returns error: -22
-
-and returns that -22 rather than 1.
 
 See also
 --------
