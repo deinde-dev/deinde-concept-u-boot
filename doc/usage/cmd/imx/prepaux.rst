@@ -99,4 +99,4 @@ See also
 --------
 
 * :doc:`bootaux<../bootaux>` for starting the core once it has been prepared
-* *stopaux* for stopping it again
+* :doc:`stopaux<stopaux>` for stopping it again

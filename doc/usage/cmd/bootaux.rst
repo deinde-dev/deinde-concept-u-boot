@@ -145,6 +145,7 @@ See also
 
 * :doc:`prepaux<imx/prepaux>` for powering an i.MX9 auxiliary core up, which
   this command needs before it will start one
+* :doc:`stopaux<imx/stopaux>` for stopping an i.MX9 auxiliary core again
 * :doc:`bootelf<bootelf>` for starting an ELF image on the main core, which
   uses U-Boot's own ELF loader rather than the cut-down one here
 * :doc:`go<go>` for jumping to a raw image on the main core
