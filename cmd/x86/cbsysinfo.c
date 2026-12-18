@@ -7,6 +7,7 @@
 #include <asm/cb_sysinfo.h>
 #include <command.h>
 #include <console.h>
+#include <getopt.h>
 #include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -224,7 +225,7 @@ static void show_option_table(const struct cb_cmos_option_table *tab)
 	const void *ptr, *end;
 
 	print_ptr("option_table", tab);
-	if (!tab->size)
+	if (!tab || !tab->size)
 		return;
 
 	printf(" Bit  Len  Cfg  ID  Name\n");
@@ -445,28 +446,36 @@ static void show_table(struct sysinfo_t *info, bool verbose)
 	}
 }
 
-static int do_cbsysinfo(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_cbsysinfo(struct getopt_state *gs)
 {
 	bool verbose = false;
+	int opt;
 
-	if (argc > 1) {
-		if (!strcmp("-v", argv[1]))
+	while ((opt = getopt(gs, "+v")) > 0) {
+		switch (opt) {
+		case 'v':
 			verbose = true;
-		else
+			break;
+		default:
 			return CMD_RET_USAGE;
+		}
 	}
 
-	if (!gd->arch.coreboot_table) {
-		printf("No coreboot sysinfo table found\n");
-		return CMD_RET_FAILURE;
-	}
+	/*
+	 * The command takes no arguments of its own, so a stray one is
+	 * otherwise ignored
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->index != gs->argc)
+		return CMD_RET_USAGE;
+
+	if (!gd->arch.coreboot_table)
+		return cmd_fail(0, "No coreboot sysinfo table found\n");
 	show_table(&lib_sysinfo, verbose);
 
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	cbsysinfo,	2,	1,	do_cbsysinfo,
 	"Show coreboot sysinfo table",
 	"[-v]         Dumps out the contents of the sysinfo table. This only\n"

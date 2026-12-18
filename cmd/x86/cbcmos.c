@@ -10,6 +10,7 @@
 #include <command.h>
 #include <dm.h>
 #include <errno.h>
+#include <getopt.h>
 #include <rtc.h>
 #include <asm/cb_sysinfo.h>
 #include <asm/global_data.h>
@@ -19,7 +20,7 @@ DECLARE_GLOBAL_DATA_PTR;
 static const struct sysinfo_t *get_table(void)
 {
 	if (!gd->arch.coreboot_table) {
-		printf("No coreboot sysinfo table found\n");
+		cmd_err("No coreboot sysinfo table found\n");
 		return NULL;
 	}
 
@@ -52,7 +53,7 @@ static int calc_sum(struct udevice *dev, uint start_bit, uint bit_count)
  * @devname: RTC device name to use, or NULL for the first one
  * @devp: Returns RTC device on success
  * Return: calculated checksum for CMOS RAM, -ENOENT if there is no coreboot
- *	table, or another -ve error code
+ *	table or it has no CMOS checksum range, or another -ve error code
  */
 static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 		       struct udevice **devp)
@@ -67,14 +68,19 @@ static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 	else
 		ret = uclass_first_device_err(UCLASS_RTC, &dev);
 	if (ret) {
-		printf("Failed to get RTC device: %dE\n", ret);
+		cmd_err("Failed to get RTC device: %dE\n", ret);
 		return ret;
+	}
+
+	if (!tab->cmos_range_start) {
+		cmd_err("No CMOS checksum range in sysinfo table\n");
+		return -ENOENT;
 	}
 
 	ret = calc_sum(dev, tab->cmos_range_start,
 		       tab->cmos_range_end + 1 - tab->cmos_range_start);
 	if (ret < 0) {
-		printf("Failed to read RTC device: %dE\n", ret);
+		cmd_err("Failed to read RTC device: %dE\n", ret);
 		return ret;
 	}
 	*devp = dev;
@@ -82,24 +88,21 @@ static int prep_cbcmos(const struct sysinfo_t *tab, const char *devname,
 	return ret;
 }
 
-static int do_cbcmos_check(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_cbcmos_check(struct getopt_state *gs)
 {
 	const struct sysinfo_t *tab = get_table();
 	struct udevice *dev;
 	u16 cur, sum;
 	int ret;
 
-	ret = prep_cbcmos(tab, argv[1], &dev);
+	ret = prep_cbcmos(tab, gs->argv[1], &dev);
 	if (ret < 0)
 		return CMD_RET_FAILURE;
 	sum = ret;
 
 	ret = rtc_read16(dev, tab->cmos_checksum_location / 8, &cur);
-	if (ret < 0) {
-		printf("Failed to read RTC device: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "Failed to read RTC device: %dE\n", ret);
 	if (sum != cur) {
 		printf("Checksum %04x error: calculated %04x\n", cur, sum);
 		return CMD_RET_FAILURE;
@@ -108,24 +111,21 @@ static int do_cbcmos_check(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_cbcmos_update(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_cbcmos_update(struct getopt_state *gs)
 {
 	const struct sysinfo_t *tab = get_table();
 	struct udevice *dev;
 	u16 sum;
 	int ret;
 
-	ret = prep_cbcmos(tab, argv[1], &dev);
+	ret = prep_cbcmos(tab, gs->argv[1], &dev);
 	if (ret < 0)
 		return CMD_RET_FAILURE;
 	sum = ret;
 
 	ret = rtc_write16(dev, tab->cmos_checksum_location / 8, sum);
-	if (ret < 0) {
-		printf("Failed to write RTC device: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret < 0)
+		return cmd_fail(ret, "Failed to write RTC device: %dE\n", ret);
 	printf("Checksum %04x written\n", sum);
 
 	return 0;
@@ -136,5 +136,5 @@ U_BOOT_LONGHELP(cbcmos,
 	"cbcmos update    - Update CMOS-RAM checksum");
 
 U_BOOT_CMD_WITH_SUBCMDS(cbcmos, "coreboot CMOS RAM", cbcmos_help_text,
-	U_BOOT_SUBCMD_MKENT(check, 2, 1, do_cbcmos_check),
-	U_BOOT_SUBCMD_MKENT(update, 2, 1, do_cbcmos_update));
+	U_BOOT_CMD_MKENT_NOOPTS(check, 2, 1, do_cbcmos_check, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(update, 2, 1, do_cbcmos_update, "", ""));

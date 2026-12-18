@@ -3595,6 +3595,7 @@ config CMD_CBSYSINFO
 	bool "cbsysinfo"
 	depends on X86
 	default y if SYS_COREBOOT
+	select GETOPT
 	help
 	  This provides information about the coreboot sysinfo table stored in
 	  memory by coreboot before jumping to U-Boot. It can be useful for
@@ -3604,6 +3605,7 @@ config CMD_CBCMOS
 	bool "cbcmos"
 	depends on X86
 	default y if SYS_COREBOOT
+	select GETOPT
 	help
 	  This provides options to check the CMOS RAM checksum, if present, as
 	  well as to update it.

@@ -22,6 +22,10 @@ find the checksum and what part of the CMOS RAM it covers.
 If `<dev>` is provided then the named real-time clock (RTC) device is used.
 Otherwise the default RTC is used.
 
+Coreboot does not always provide a CMOS checksum range, in which case neither
+sub-command can do anything and both report that the range is missing. Use
+:doc:`cbsysinfo<cbsysinfo>` to see whether the range is present.
+
 Example
 -------
 
@@ -45,9 +49,9 @@ Return value
 ------------
 
 The return value $? is 0 (true) if the checksum matches, or is written, and 1
-(false) if it does not match, if the RTC device cannot be found or read, or if
-U-Boot was not booted from coreboot, in which case the command reports that no
-sysinfo table is found.
+(false) if it does not match, if the RTC device cannot be found or read, if
+coreboot provides no CMOS checksum range, or if U-Boot was not booted from
+coreboot, in which case the command reports that no sysinfo table is found.
 
 See also
 --------
