@@ -96,3 +96,5 @@ See also
 * :doc:`bootm<bootm>` for booting an operating system, which does not return
 * :doc:`bootaux<bootaux>` for starting code on the auxiliary core of an i.MX
   part, which leaves U-Boot running on the main one
+* :doc:`go_uboot<marvell/go_uboot>` for starting a second U-Boot on an
+  OcteonTX2 board, which needs the devicetree address in a register
