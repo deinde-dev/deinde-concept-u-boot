@@ -1305,11 +1305,12 @@ static void *fdt_find_separate(void)
 	/*
 	 * With a packed relocation table, the image is truncated after the
 	 * table, so the devicetree sits before the '_end' symbol. The first
-	 * word of the table holds the size of everything which follows it.
+	 * word of the table, at the image's word size, holds the size of
+	 * everything which follows it.
 	 */
 	if (IS_ENABLED(CONFIG_RELA_PACK))
-		end = (ulong)__rel_dyn_start + sizeof(u64) +
-			*(u64 *)__rel_dyn_start;
+		end = (ulong)__rel_dyn_start + sizeof(ulong) +
+			*(ulong *)__rel_dyn_start;
 
 	/* FDT is at end of image, possibly 8-byte aligned by SPL */
 	fdt_blob = (ulong *)end;
