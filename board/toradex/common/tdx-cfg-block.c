@@ -991,6 +991,6 @@ U_BOOT_CMD(
 	cfgblock, 5, 0, do_cfgblock,
 	"Toradex config block handling commands",
 	"create [-y] [barcode] - (Re-)create Toradex config block\n"
-	"create carrier [-y] [barcode] - (Re-)create Toradex Carrier config block\n"
+	"cfgblock create carrier [-y] [barcode] - (Re-)create Toradex Carrier config block\n"
 	"cfgblock reload - Reload Toradex config block from flash"
 );
