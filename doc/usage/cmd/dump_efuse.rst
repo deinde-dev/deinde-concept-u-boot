@@ -31,6 +31,10 @@ says how large the driver believes the block to be: 32 bytes on the RK3036,
 RK3066A, RK3188, RK3228, RK3288 and RK3328, 64 on the RK3128 and 128 on the
 RK3399. Nothing can be written, since the driver offers no write method.
 
+The driver refuses a read past the end of the block with -EINVAL, which is how
+the command knows it has shown everything. Any other failure stops the dump
+where it happened and the command reports it.
+
 The command takes no arguments. It reads four bytes at a time, and each line
 of the dump gives the offset within the block, the four bytes in hex and
 their printable form.
@@ -52,13 +56,23 @@ rather than captured, since the command needs Rockchip hardware::
     00000018: 00 00 00 00  ....
     0000001c: 00 00 00 00  ....
 
-Where the devicetree describes no e-fuse block, the command says so::
+Where the devicetree describes no e-fuse block, the command says so and
+fails::
 
     => dump_efuse
     dump_efuse: no misc-device found
 
-That message is left out when CONFIG_CMD_ERR_MSG=n, in which case the command
-prints nothing at all there.
+Where a read fails before the end of the block, the dump stops there and the
+command gives the offset it could not read::
+
+    => dump_efuse
+    00000000: 00 00 00 00  ....
+    dump_efuse: cannot read offset 0x4 (err=-110: Connection timed out)
+
+The error name follows the number only with CONFIG_ERRNO_STR=y, which every
+board carrying the command sets. Both messages are left out when
+CONFIG_CMD_ERR_MSG=n, in which case the command prints
+'dump_efuse: failed, err <n>' in their place, with the same error number.
 
 Configuration
 -------------
@@ -71,8 +85,9 @@ tested on real hardware.
 Return value
 ------------
 
-The return value $? is always 0 (true), including where no e-fuse block is
-found and where a read fails part-way through the block.
+The return value $? is 0 (true) where the whole block was dumped, and 1
+(false) where no e-fuse block was found or a read failed before the end of
+the block. The dump shows as much as could be read either way.
 
 See also
 --------

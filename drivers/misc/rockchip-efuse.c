@@ -65,15 +65,19 @@ static int dump_efuse(struct getopt_state *gs)
 
 	ret = uclass_get_device_by_driver(UCLASS_MISC,
 					  DM_DRIVER_GET(rockchip_efuse), &dev);
-	if (ret) {
-		cmd_err("%s: no misc-device found\n", __func__);
-		return 0;
-	}
+	if (ret)
+		return cmd_fail(ret, "%s: no misc-device found\n", __func__);
 
 	for (i = 0; true; i += sizeof(data)) {
 		ret = misc_read(dev, i, &data, sizeof(data));
+
+		/* the driver refuses a read past the end of the block */
+		if (ret == -EINVAL)
+			break;
 		if (ret <= 0)
-			return 0;
+			return cmd_fail(ret,
+					"%s: cannot read offset %#x (err=%dE)\n",
+					__func__, i, ret);
 
 		print_buffer(i, data, 1, sizeof(data), sizeof(data));
 	}
