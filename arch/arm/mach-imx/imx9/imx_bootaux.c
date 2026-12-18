@@ -427,8 +427,8 @@ static int do_prepaux(struct cmd_tbl *cmdtp, int flag, int argc,
 U_BOOT_CMD(
 	prepaux, CONFIG_SYS_MAXARGS, 1,	do_prepaux,
 	"prepare auxiliary core",
-	"[<core>]\n"
-	"   - prep auxiliary core [<core>] (default 0),\n"
+	"<core>\n"
+	"   - prepare auxiliary core <core>\n"
 	"     <core>:\n"
 	"         0 - CM33\n"
 	"         1 - CM70\n"
