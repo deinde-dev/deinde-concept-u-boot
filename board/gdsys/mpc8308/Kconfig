@@ -63,8 +63,11 @@ config SYS_FPGA_FLAVOR_GAZERBEAM
 endchoice
 
 config CMD_IOLOOP
-	bool "Enable 'ioloop' and 'ioreflect' commands"
+	bool "Enable the 'iodev', 'ioloop' and 'ioreflect' commands"
 	help
-	  These commands provide FPGA tests.
+	  These commands test the packet path through an FPGA io-endpoint.
+	  'iodev' lists the endpoints and selects one, 'ioloop' sends packets
+	  to it and counts what comes back, and 'ioreflect' sends back what
+	  the endpoint receives, so that another card can run the loop test.
 
 endif
