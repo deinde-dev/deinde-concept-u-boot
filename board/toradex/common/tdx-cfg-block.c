@@ -8,6 +8,7 @@
 #include "tdx-eeprom.h"
 
 #include <command.h>
+#include <getopt.h>
 #include <asm/cache.h>
 
 #include <cli.h>
@@ -760,8 +761,7 @@ static int get_cfgblock_carrier_interactive(void)
 	return 0;
 }
 
-static int do_cfgblock_carrier_create(struct cmd_tbl *cmdtp, int flag, int argc,
-				      char * const argv[])
+static int do_cfgblock_carrier_create(int argc, char * const argv[])
 {
 	u8 *config_block;
 	size_t size = TDX_CFG_BLOCK_EXTRA_MAX_SIZE;
@@ -844,8 +844,7 @@ out:
 
 #endif /* CONFIG_TDX_CFG_BLOCK_EXTRA */
 
-static int do_cfgblock_create(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char * const argv[])
+static int do_cfgblock_create(int argc, char * const argv[])
 {
 	u8 *config_block;
 	size_t size = TDX_CFG_BLOCK_MAX_SIZE;
@@ -857,8 +856,7 @@ static int do_cfgblock_create(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc >= 3) {
 #ifdef CONFIG_TDX_CFG_BLOCK_EXTRA
 		if (!strcmp(argv[2], "carrier"))
-			return do_cfgblock_carrier_create(cmdtp, flag,
-							  --argc, ++argv);
+			return do_cfgblock_carrier_create(--argc, ++argv);
 #endif /* CONFIG_TDX_CFG_BLOCK_EXTRA */
 		if (argv[2][0] == '-' && argv[2][1] == 'y')
 			force_overwrite = 1;
@@ -964,16 +962,17 @@ out:
 	return ret;
 }
 
-static int do_cfgblock(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_cfgblock(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int ret;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 
 	if (!strcmp(argv[1], "create")) {
-		return do_cfgblock_create(cmdtp, flag, argc, argv);
+		return do_cfgblock_create(argc, argv);
 	} else if (!strcmp(argv[1], "reload")) {
 		ret = read_tdx_cfg_block();
 		if (ret) {
@@ -987,7 +986,7 @@ static int do_cfgblock(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_USAGE;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_GETOPT(
 	cfgblock, 5, 0, do_cfgblock,
 	"Toradex config block handling commands",
 	"create [-y] [barcode] - (Re-)create Toradex config block\n"
