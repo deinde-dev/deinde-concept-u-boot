@@ -86,10 +86,9 @@ attempt has been counted and when the limit has not yet been passed. Where
 the limit is passed and the swap is made, the board resets and nothing reads
 a return value.
 
-Where the swap is refused, because the environment has no
-*partitionset_active*, the command returns -1. That is not one of U-Boot's
-CMD_RET_SUCCESS and CMD_RET_FAILURE values, so what the shell makes of it is
-not well defined; the commands which follow in the same line may not be run.
+It is 1 (false) where the swap is refused, because the environment has no
+*partitionset_active*, so the commands which follow in the same line are not
+run.
 
 See also
 --------
