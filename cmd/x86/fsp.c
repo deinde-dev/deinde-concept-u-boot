@@ -4,12 +4,13 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <asm/fsp/fsp_support.h>
 #include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
-static int do_hdr(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_hdr(struct getopt_state *gs)
 {
 	struct fsp_header *hdr;
 	u32 img_addr;
@@ -23,12 +24,19 @@ static int do_hdr(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	 * around, and we didn't keep a pointer to it.
 	 */
 	hdr = gd->arch.fsp_s_hdr;
+#else
+	hdr = fsp_find_header();
+#endif
+	if (!hdr || hdr->sign != EFI_FSPH_SIGNATURE) {
+		printf("No FSP header at 0x%lx\n", (ulong)hdr);
+		return CMD_RET_FAILURE;
+	}
+
 	img_addr = hdr->img_base;
+#ifdef CONFIG_FSP_VERSION2
 	addr = img_addr;
 #else
 	addr = CONFIG_FSP_ADDR;
-	hdr = fsp_find_header();
-	img_addr = hdr->img_base;
 #endif
 	sign = (char *)&hdr->sign;
 
@@ -81,28 +89,28 @@ static int do_hdr(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 
 static struct cmd_tbl fsp_commands[] = {
-	U_BOOT_CMD_MKENT(hdr, 0, 1, do_hdr, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(hdr, 0, 1, do_hdr, "", ""),
 };
 
-static int do_fsp(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_fsp(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct cmd_tbl *fsp_cmd;
 	int ret;
 
 	if (argc < 2)
 		return CMD_RET_USAGE;
 	fsp_cmd = find_cmd_tbl(argv[1], fsp_commands, ARRAY_SIZE(fsp_commands));
-	argc -= 2;
-	argv += 2;
-	if (!fsp_cmd || argc > fsp_cmd->maxargs)
+	if (!fsp_cmd || argc - 2 > fsp_cmd->maxargs)
 		return CMD_RET_USAGE;
 
-	ret = fsp_cmd->cmd(fsp_cmd, flag, argc, argv);
+	ret = cmd_invoke(fsp_cmd, gs->cmd_flag, argc - 1, argv + 1);
 
 	return cmd_process_error(fsp_cmd, ret);
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fsp,	2,	1,	do_fsp,
 	"Show Intel Firmware Support Package (FSP) related information",
 	"hdr - Print FSP header information"

@@ -32,6 +32,13 @@ starts with: where it was built to run, how big it is, which revision it is and
 the offset of each function U-Boot may call. The command reads it out of the
 blob in place, so the addresses shown are the ones U-Boot used.
 
+The header must still be where U-Boot left it. On FSP 2.x the blob is copied
+from flash to its image base in RAM so that silicon init can run from there,
+and nothing keeps U-Boot from using that memory afterwards, so on some boards
+the header is gone by the time the command runs. The command checks the
+signature and reports the address it looked at rather than showing whatever
+is there now.
+
 The lines are:
 
 FSP
@@ -102,8 +109,16 @@ Return value
 
 The return value $? is 0 (true) if the header is shown.
 
+It is 1 (false) if there is no FSP header at the address U-Boot has for it,
+in which case the command prints that address::
+
+    => fsp hdr
+    No FSP header at 0x200094
+    Command 'hdr' failed: Error 1
+
 The usage message is shown if no sub-command is given, or if it is not *hdr*,
-or if anything follows it.
+or if anything follows it, or if an option is given, since the command takes
+none.
 
 See also
 --------

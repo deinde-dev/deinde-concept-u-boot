@@ -131,11 +131,12 @@ either of those has the command.
 Return value
 ------------
 
-The return value $? is always 0 (true): the command reports what it finds and
-has no failure of its own. A record number which no record has prints the
-heading and nothing under it.
+The return value $? is 0 (true) whenever the listing is shown: the command
+reports what it finds and has no failure of its own. A record number which no
+record has prints the heading and nothing under it.
 
-More than two arguments shows the usage message.
+An option other than *-v*, or more than two arguments, shows the usage message
+and returns 1 (false).
 
 See also
 --------
