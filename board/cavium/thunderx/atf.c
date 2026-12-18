@@ -200,7 +200,7 @@ static void atf_print_part_table(void)
 		ret = atf_get_part(part, i);
 
 		if (ret < 0) {
-			printf("Uknown error while reading partition: %d\n",
+			printf("Unknown error while reading partition: %d\n",
 			       ret);
 			return;
 		}
