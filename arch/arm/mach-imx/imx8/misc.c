@@ -70,7 +70,7 @@ int do_boottype(struct getopt_state *gs)
 {
 	sc_misc_bt_t boot_type;
 
-	if (gs->argc > 2)
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc > 2)
 		return CMD_RET_USAGE;
 
 	if (sc_misc_get_boot_type(-1, &boot_type) != 0)
