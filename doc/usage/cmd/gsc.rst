@@ -132,3 +132,5 @@ See also
   boot watchdog in the controller
 * :doc:`temperature<temperature>` for temperature sensors which have a
   driver-model driver
+* :doc:`econfig<gateworks/econfig>` for the peripheral-configuration bits in
+  the board EEPROM of a Ventana board
