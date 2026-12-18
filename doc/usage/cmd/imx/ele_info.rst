@@ -21,7 +21,10 @@ is and what state it is in, and prints the reply. The ELE is the security
 subsystem of the SoC: it holds the keys, measures the firmware and tracks the
 part's lifecycle, and U-Boot talks to it over a messaging unit.
 
-The command takes no arguments. Anything given is ignored.
+The command takes no arguments. An extra argument is accepted and ignored,
+but the command is declared as one which takes no options, so where
+CONFIG_CMD_ARG_CHECK is enabled an option such as 'ele_info -x' shows the
+usage message.
 
 The reply is a 256-byte structure which the ELE writes itself, so the command
 has to give it somewhere to write. That place is fixed rather than allocated:
@@ -122,8 +125,13 @@ Return value
 ------------
 
 The return value $? is 0 (true) when the ELE has answered, and 1 (false) when
-the message fails. Nothing else can go wrong: the command does not check its
-arguments and does not interpret what it prints.
+the message fails. Nothing else can go wrong: the command does not interpret
+what it prints.
+
+Where CONFIG_CMD_ERR_MSG is disabled the command's own message is left out
+and the command framework reports 'ele_info: failed, err -19' in its place,
+with the error number the ELE API gave. That API's own line is a plain
+printf() and appears either way.
 
 See also
 --------
