@@ -87,7 +87,7 @@ config LINKER_LIST_ALIGN
 
 config RELA_PACK
 	bool "Pack the relocation table"
-	depends on (ARM || RISCV || X86_64) && !EFI_APP
+	depends on (ARM || RISCV || X86) && !EFI_APP
 	default y
 	help
 	  Store the relocation table in a packed format, saving around 90%
