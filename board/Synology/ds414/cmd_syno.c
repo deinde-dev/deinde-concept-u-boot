@@ -223,5 +223,5 @@ U_BOOT_CMD(
 	syno, 5, 1, do_syno,
 	"Synology specific commands",
 	"populate_env                 - Read vendor data from SPI flash into environment\n"
-	"clk_gate (get|set name 1|0)  - Manage clock gating\n"
+	"clk_gate (get|set name 1|0)  - Manage clock gating"
 );
