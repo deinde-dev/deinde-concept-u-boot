@@ -11,6 +11,7 @@
 #ifndef NBX_FBXSERIAL_H
 #define NBX_FBXSERIAL_H
 
+#include <asm/byteorder.h>
 #include <linux/types.h>
 
 /*
@@ -50,9 +51,6 @@ struct nbx_serial_extinfo {
 
 #define NBX_MAC_ADDR_SIZE		6
 #define NBX_RANDOM_DATA_SIZE		32
-
-/* Maximum size for CRC validation */
-#define NBX_FBXSERIAL_MAX_SIZE		8192
 
 struct nbx_fbx_serial {
 	u32 crc32;
@@ -99,10 +97,10 @@ static inline void nbx_fbxserial_set_default(struct nbx_fbx_serial *serial)
 {
 	static const struct nbx_fbx_serial def = {
 		.crc32		= 0,
-		.magic		= NBX_FBXSERIAL_MAGIC,
-		.struct_version	= NBX_FBXSERIAL_VERSION,
-		.len		= sizeof(struct nbx_fbx_serial),
-		.type		= 9018,
+		.magic		= cpu_to_be32(NBX_FBXSERIAL_MAGIC),
+		.struct_version	= cpu_to_be32(NBX_FBXSERIAL_VERSION),
+		.len		= cpu_to_be32(sizeof(struct nbx_fbx_serial)),
+		.type		= cpu_to_be16(9018),
 		.version	= 0,
 		.manufacturer	= '_',
 		.year		= 0,

@@ -55,9 +55,14 @@ static int nbx_fbx_check_serial(struct nbx_fbx_serial *fs)
 		return -EINVAL;
 	}
 
-	/* Check for silly len */
+	/*
+	 * Check for a silly len. The CRC runs over the structure from the
+	 * magic onwards, so a len below the size of the crc32 field underflows
+	 * the subtraction below, and one above the size of the structure reads
+	 * past the end of it.
+	 */
 	len = be32_to_cpu(fs->len);
-	if (len > NBX_FBXSERIAL_MAX_SIZE) {
+	if (len < sizeof(fs->crc32) || len > sizeof(*fs)) {
 		printf("Silly len for serial info (%d)\n", len);
 		return -EINVAL;
 	}
@@ -234,7 +239,10 @@ static int do_fbxserial_init(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc >= 2)
 		offset = hextoul(argv[1], NULL);
 
-	return nbx_fbx_init_ethaddr(dev, offset);
+	if (nbx_fbx_init_ethaddr(dev, offset))
+		return CMD_RET_FAILURE;
+
+	return CMD_RET_SUCCESS;
 }
 
 static struct cmd_tbl cmd_fbxserial_sub[] = {
