@@ -114255,3 +114255,45 @@ I made no code changes, because the review comment doesn't ask for any. It's a b
 
 ---
 
+## 2026-12-19: us/next
+
+Branch: cherry-508d7978422c
+
+Commits:
+- 508d7978422c board: toradex: Add linux-bsp@toradex.com to MAINTAINERS file
+- 4f8aa7db7246 bootflow: Fix error message when flags are not supported
+- 4d568e3a9d84 configs: am6254atl_evm: hide reserved-memory from U-Boot
+- 163bde38dfd0 fs/squashfs: fix out-of-bounds free() in symlink path resolution
+- b93210ed5f54 arm: npcm7xx: Enable Cortex-A9 errata 845369 and 794072
+
+### Conversation log
+Commit 1 is picked and builds. Commit 2 hit a conflict in cmd/bootflow.c, and I'm looking into it now.
+
+The target dropped this check when it moved to getopt() (83ced65a402e), so there's no message left to fix. I'll keep HEAD's version and record the commit as empty with a note.
+
+The conflict comment lines got kept in the message, so I'll remove them.
+
+Commit 3 applied cleanly. Building to cover commits 2 and 3.
+
+I ran that build alongside the cherry-pick, so it may not have included commit 4. Rebuilding to be sure.
+
+All 5 commits are on branch `cherry-508d7978422c` (based on `ci/master`), and the final sandbox build passes with no warnings or errors. Nothing has been pushed or merged.
+
+| Commit | Result |
+|---|---|
+| 508d7978422c toradex MAINTAINERS | Applied cleanly; 21 files, +21, same as the original |
+| 4f8aa7db7246 bootflow error message | **Conflict; kept as an empty commit** |
+| 4d568e3a9d84 am6254atl_evm SYS_MEM_TOP_HIDE | Applied cleanly; 1 file, +1 |
+| 163bde38dfd0 squashfs symlink free() fix | Applied cleanly; 1 file, +12/−3 |
+| b93210ed5f54 npcm7xx Cortex-A9 errata | Applied cleanly; 1 file, +2 |
+
+**The one fix-up (4f8aa7db7246):** this commit changes the "Flags not supported: enable CONFIG_BOOTSTD_FULL" message in `cmd/bootflow.c`. When `ci/master` switched that file to getopt() in 83ced65a402e, it removed the check and the message entirely. So there is nothing left to fix and the commit doesn't apply. I resolved the conflict by keeping `ci/master`'s code. The commit is kept empty, with this note added to the end of its message:
+`[Empty: the target removes the has_args check and message in 83ced65a402e (getopt conversion)]`
+
+**Other checks:**
+- `pickman split-check` made no changes on any of the commits.
+- The Kconfig options the commits use (`SYS_MEM_TOP_HIDE`, `ARM_ERRATA_794072`, `ARM_ERRATA_845369`) all exist in this tree.
+- Apart from the empty bootflow commit, every commit changes the same files and line counts as its original.
+
+---
+
