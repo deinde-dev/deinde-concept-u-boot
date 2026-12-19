@@ -205,7 +205,8 @@ static void copy_or_generate_uuid(char *fd_ptr, const char *env_var_name)
  * Helper function to provide some sane factory-data values for testing
  * purpose, when these values are not programmed correctly
  */
-int do_fd_write(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_fd_write(struct cmd_tbl *cmdtp, int flag, int argc,
+		       char *const argv[])
 {
 	struct factory_data_values *fd;
 	struct spi_flash *sf;
@@ -297,10 +298,8 @@ err_free:
 	return ret;
 }
 
-#ifndef CONFIG_XPL_BUILD
 U_BOOT_CMD(
 	fd_write,	1,	0,	do_fd_write,
 	"Write test factory-data values to SPI NOR",
 	""
 );
-#endif
