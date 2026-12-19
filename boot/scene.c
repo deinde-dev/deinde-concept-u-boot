@@ -304,6 +304,19 @@ int scene_box_set_fill(struct scene *scn, uint id, bool fill)
 	return 0;
 }
 
+int scene_box_set_rgb(struct scene *scn, uint id, u32 rgb)
+{
+	struct scene_obj_box *box;
+
+	box = scene_obj_find(scn, id, SCENEOBJT_BOX);
+	if (!box)
+		return log_msg_ret("find", -ENOENT);
+	box->has_rgb = true;
+	box->rgb = rgb;
+
+	return 0;
+}
+
 int scene_txt_set_font(struct scene *scn, uint id, const char *font_name,
 		       uint font_size)
 {
@@ -861,9 +874,12 @@ static int scene_obj_render(struct scene_obj *obj, void *ctx, bool text_mode)
 		break;
 	case SCENEOBJT_BOX: {
 		struct scene_obj_box *box = (struct scene_obj_box *)obj;
+		u32 colour = vid_priv->colour_fg;
 
+		if (box->has_rgb)
+			colour = video_rgb_to_pixel(vid_priv, box->rgb);
 		video_draw_box(dev, obj->bbox.x0, obj->bbox.y0, obj->bbox.x1,
-			       obj->bbox.y1, box->width, vid_priv->colour_fg, box->fill);
+			       obj->bbox.y1, box->width, colour, box->fill);
 		break;
 	}
 	}

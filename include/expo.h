@@ -567,11 +567,15 @@ struct scene_obj_textline {
  * @obj: Basic object information
  * @width: Line-width in pixels
  * @fill: true to fill the box, false to draw outline only
+ * @has_rgb: true to draw in @rgb instead of the default foreground colour
+ * @rgb: Colour to draw in as 0xRRGGBB used if @has_rgb
  */
 struct scene_obj_box {
 	struct scene_obj obj;
 	uint width;
 	bool fill;
+	bool has_rgb;
+	u32 rgb;
 };
 
 /**
@@ -919,6 +923,19 @@ int scene_box(struct scene *scn, const char *name, uint id, uint width,
  * Returns: 0 if OK, -ENOENT if the object is not found or is not a box
  */
 int scene_box_set_fill(struct scene *scn, uint id, bool fill);
+
+/**
+ * scene_box_set_rgb() - Set the colour of a box
+ *
+ * A box with a bounding box no taller than its line-width is a solid line, so
+ * this can be used to draw a horizontal rule.
+ *
+ * @scn: Scene to update
+ * @id: ID of box object to update
+ * @rgb: Colour to draw the box in as 0xRRGGBB
+ * Return: 0 if OK, -ENOENT if @id is not a box
+ */
+int scene_box_set_rgb(struct scene *scn, uint id, u32 rgb);
 
 /**
  *  scene_texted() - create a text editor
