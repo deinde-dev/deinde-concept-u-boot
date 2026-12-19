@@ -601,7 +601,7 @@ int read_tdx_cfg_block_carrier(void)
 	ret = read_tdx_eeprom_data(TDX_EEPROM_ID_CARRIER, 0x0, config_block,
 				   size);
 	if (ret)
-		return ret;
+		goto out;
 
 	/* Expect a valid tag first */
 	tag = (struct toradex_tag *)config_block;
