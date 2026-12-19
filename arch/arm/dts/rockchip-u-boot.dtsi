@@ -156,7 +156,7 @@
 
 			@fdt-SEQ {
 				description = "fdt-NAME";
-				compression = "none";
+				compression = FIT_UBOOT_COMP;
 				type = "flat_dt";
 #ifdef FIT_HASH_ALGO
 				hash {
