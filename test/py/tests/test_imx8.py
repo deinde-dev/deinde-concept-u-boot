@@ -134,7 +134,10 @@ def test_snvs_sec_status_cmd(ubman):
         ubman: U-Boot console
     """
     lines = get_lines(ubman, 'snvs_sec_status')
-    assert ubman.run_command('echo $?') == '0'
+
+    # The command fails if the system controller refused any of its reads
+    failed = any(line.startswith('Failed') for line in lines)
+    assert ubman.run_command('echo $?') == ('1' if failed else '0')
 
     # Each section's heading, followed by one line per item
     headings = [idx for idx, line in enumerate(lines) if line.endswith(':')]

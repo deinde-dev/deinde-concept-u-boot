@@ -783,7 +783,7 @@ U_BOOT_LONGHELP(snvs_sec_status,
 
 static int do_snvs_sec_status(struct getopt_state *gs)
 {
-	int err;
+	int err, ret = 0;
 	u32 idx;
 
 	u32 data[5];
@@ -858,7 +858,7 @@ static int do_snvs_sec_status(struct getopt_state *gs)
 		if (!err)
 			printf("\t- Pin %d: %.8x\n", pad_id, data[0]);
 		else
-			cmd_err("Failed to read Pin %d\n", pad_id);
+			ret = cmd_fail(err, "Failed to read Pin %d\n", pad_id);
 	}
 
 	/* Fuses */
@@ -870,7 +870,7 @@ static int do_snvs_sec_status(struct getopt_state *gs)
 		if (!err)
 			printf("\t- Fuse %d: %.8x\n", fuse_id, data[0]);
 		else
-			cmd_err("Failed to read Fuse %d\n", fuse_id);
+			ret = cmd_fail(err, "Failed to read Fuse %d\n", fuse_id);
 	}
 
 	/* SNVS */
@@ -889,7 +889,7 @@ static int do_snvs_sec_status(struct getopt_state *gs)
 				printf(" %.8x", data[subidx]);
 			printf("\n");
 		} else {
-			cmd_err("Failed to read SNVS %d\n", reg->id);
+			ret = cmd_fail(err, "Failed to read SNVS %d\n", reg->id);
 		}
 	}
 
@@ -902,10 +902,10 @@ static int do_snvs_sec_status(struct getopt_state *gs)
 		if (!err)
 			printf("\t- DGO %.2x: %.8x\n", dgo_id, data[0]);
 		else
-			cmd_err("Failed to read DGO %d\n", dgo_id);
+			ret = cmd_fail(err, "Failed to read DGO %d\n", dgo_id);
 	}
 
-	return 0;
+	return ret;
 }
 
 U_BOOT_CMD_NOOPTS(snvs_sec_status,
