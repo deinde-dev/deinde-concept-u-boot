@@ -114162,3 +114162,96 @@ The branch hasn't been pushed or merged anywhere.
 
 ---
 
+## 2026-12-19: us/next
+
+Branch: cherry-4453b284fc08
+
+Commits:
+- 4453b284fc08 configs: airoha: an7583: enable position independent code
+- 1dc8a7a77bc8 configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic
+- 1a293251b725 arm: dts: an7583: fix scu node compatible
+- cc2356039853 arm: dts: an7583: pon/eth pcs nodes should be disabled in the common dtsi file
+
+### Conversation log
+Three of four picks applied cleanly and the build passes. Now doing the last one.
+
+All 4 commits are cherry-picked onto `cherry-4453b284fc08` (based on ci/master), and the sandbox build passes with no warnings or errors.
+
+| Original | Picked | Subject |
+|---|---|---|
+| 4453b284fc08 | d2b36e2f78af | configs: airoha: an7583: enable position independent code |
+| 1dc8a7a77bc8 | 03011d7e1c7b | configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic |
+| 1a293251b725 | 39f011f1fb25 | arm: dts: an7583: fix scu node compatible |
+| cc2356039853 | 0bb77274cdcb | arm: dts: an7583: pon/eth pcs nodes should be disabled in the common dtsi file |
+
+- **Conflicts:** none. Every pick applied cleanly.
+- **split-check:** changed nothing on any commit. They only touch the an7583 defconfig and dts files, so there was nothing to convert.
+- **Fix-ups:** none, so no commit messages were amended.
+- **Deltas:** each picked commit changes the same files with the same line counts as the original.
+- **Build:** the sandbox build passed after each pick and again at the end.
+
+The branch is ready to push and hasn't been merged anywhere.
+
+---
+
+### Review: 2026-12-19
+
+Branch: cherry-4453b284fc08
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14806 failed after you approved it; r...
+
+### Conversation log
+Sandbox builds cleanly at every commit. Since the pipeline failure could come from the board these commits touch, I'll build an7583_evb as well.
+
+The only failed job is a lab hardware job on genio700, which these an7583-only changes don't touch. I can't read the job log without auth (401). Next I'll create the -v2 branch.
+
+I rebased `cherry-4453b284fc08` onto ci/master and made no code changes. The review comment is a bot notice that pipeline 14806 failed, not a request to change anything. The new branch `cherry-4453b284fc08-v2` is checked out and has not been pushed.
+
+**Rebase**
+- `git rebase --keep-empty ci/master` went through with no conflicts. The branch was 14 commits behind and is now 5 commits ahead.
+- Each commit changes the same files with the same line counts as before:
+
+| New | Subject |
+|---|---|
+| 232df84a5b02 | configs: airoha: an7583: enable position independent code |
+| 2baf7f079b20 | configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic |
+| 83073a3910fc | arm: dts: an7583: fix scu node compatible |
+| 0b457395cd3a | arm: dts: an7583: pon/eth pcs nodes should be disabled in the common dtsi file |
+| aea0f506093f | pickman: Record cherry-pick of 4 commits from us/next |
+
+- **Builds:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings at each of the 5 commits. I also built `an7583_evb`, the board these commits change, and it passed cleanly.
+
+**The review comment**
+- The only failed job in pipeline 14806 is job 962289, `genio700` in the `sjg-lab` stage, with reason `script_failure`.
+- The series only touches the an7583 defconfig and dts files, which genio700 doesn't use. This looks like a lab or board problem, not something these commits caused.
+- I couldn't read the job log because the API returned 401 Unauthorized, so the actual cause is unconfirmed.
+
+**Suggested reply for the MR**
+> Rebased onto the latest ci/master with no conflicts; the commit deltas are unchanged. The sandbox build passes at each commit, and an7583_evb builds cleanly too.
+>
+> The only failure in pipeline 14806 is the genio700 lab job (962289, script_failure). This series only changes the an7583 defconfig and dts files, which genio700 doesn't use, so the failure looks unrelated: probably a lab or board problem. If the new pipeline passes, or genio700 fails again for the same unrelated reason, please re-approve so it can merge.
+
+---
+
+### Review: 2026-12-19
+
+Branch: cherry-4453b284fc08
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 19 Dec 17:39 U...
+
+### Conversation log
+The comment only says the approval was reset; it doesn't ask for any change. The branch is already based on the latest ci/master, so I'll check the build and create -v3.
+
+I made no code changes, because the review comment doesn't ask for any. It's a bot notice that GitLab reset your approval when pickman pushed to the branch at 17:39 UTC. The fix is for you to re-approve.
+
+- **Branch:** `cherry-4453b284fc08` already contains the latest ci/master (e0c8af2ff034), so I didn't need to rebase. The tip is still b812919d9395: the 4 cherry-picks plus the two pickman record commits.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors.
+- **New branch:** `cherry-4453b284fc08-v3` is checked out at the same commit and has not been pushed. A `-v2` branch was already there from the last round.
+
+**Suggested reply for the MR**
+> No code changes this round: the branch already contains the latest ci/master, and the sandbox build still passes. The approval was reset only because pickman pushed the rebased branch after you approved it. Please re-approve once the pipeline passes. If genio700 fails again, that lab job is unrelated to this an7583-only series.
+
+---
+
