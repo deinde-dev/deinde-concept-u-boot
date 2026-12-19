@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <display_options.h>
+#include <getopt.h>
 #include <mapmem.h>
 #include <asm/io.h>
 
@@ -43,8 +44,11 @@ static void fch_show_irq(bool all)
 	}
 }
 
-static int do_fch(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_fch(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
+
 	if (argc < 2)
 		return CMD_RET_USAGE;
 	if (!strcmp(argv[1], "irq")) {
@@ -66,5 +70,5 @@ U_BOOT_LONGHELP(fch,
 	"    -a  show unrouted sources too\n"
 	"fch pm        - dump the power-management registers");
 
-U_BOOT_CMD(fch, 3, 1, do_fch, "AMD FCH (southbridge) information",
-	   fch_help_text);
+U_BOOT_CMD_GETOPT(fch, 3, 1, do_fch, "AMD FCH (southbridge) information",
+		  fch_help_text);
