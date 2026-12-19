@@ -114234,3 +114234,24 @@ I rebased `cherry-4453b284fc08` onto ci/master and made no code changes. The rev
 
 ---
 
+### Review: 2026-12-19
+
+Branch: cherry-4453b284fc08
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 19 Dec 17:39 U...
+
+### Conversation log
+The comment only says the approval was reset; it doesn't ask for any change. The branch is already based on the latest ci/master, so I'll check the build and create -v3.
+
+I made no code changes, because the review comment doesn't ask for any. It's a bot notice that GitLab reset your approval when pickman pushed to the branch at 17:39 UTC. The fix is for you to re-approve.
+
+- **Branch:** `cherry-4453b284fc08` already contains the latest ci/master (e0c8af2ff034), so I didn't need to rebase. The tip is still b812919d9395: the 4 cherry-picks plus the two pickman record commits.
+- **Build:** `buildman -L --board sandbox -w -o /tmp/pickman` passed with no warnings or errors.
+- **New branch:** `cherry-4453b284fc08-v3` is checked out at the same commit and has not been pushed. A `-v2` branch was already there from the last round.
+
+**Suggested reply for the MR**
+> No code changes this round: the branch already contains the latest ci/master, and the sandbox build still passes. The approval was reset only because pickman pushed the rebased branch after you approved it. Please re-approve once the pipeline passes. If genio700 fails again, that lab job is unrelated to this an7583-only series.
+
+---
+
