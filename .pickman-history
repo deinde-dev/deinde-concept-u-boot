@@ -114297,3 +114297,36 @@ All 5 commits are on branch `cherry-508d7978422c` (based on `ci/master`), and th
 
 ---
 
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14821 failed after you approved it; r...
+
+### Conversation log
+Pipeline 14821 failed because of a problem in the lab, not because of these commits, so I made no code changes.
+
+**Why it failed:** only one job failed, `genio700` (stage sjg-lab). The board never got as far as running U-Boot. Each attempt to load the boot firmware over USB on lab host kea failed with:
+```
+ERROR:aiot:[Errno 13] Permission denied: '/dev/gpiochip9'
+```
+After five retries the test harness marked the connection bad and stopped. No test ran ("1 deselected"). All the other jobs in the pipeline passed.
+
+**Why it's not this series:**
+- The same `gpiochip9` failure appears on every recent failed genio700 job: MR !2156 (pipelines 14806 and 14836), MR !2158 (pipeline 14832) and both attempts on this MR (jobs 962407 and 963058).
+- None of the 5 commits touches MediaTek or genio700 code. They change Toradex MAINTAINERS files, one empty bootflow commit, an am6254atl_evm defconfig, a squashfs fix and npcm7xx Kconfig errata.
+
+**Done:**
+- The buildman sandbox build passes with no warnings.
+- Branch `cherry-508d7978422c-v2` is created at `d8e81f87a726` with no changes, and is checked out. Nothing is pushed.
+- Pipeline 14821 ran on `a6d25902f2d5` (the npcm7xx commit), so it didn't include the local "pickman: Record cherry-pick" commit on top. That commit will go in with the next push.
+
+**For the lab:** the user that genio-ctl runs as on kea seems to have lost access to `/dev/gpiochip9`, perhaps after a reboot reset the device permissions or a udev rule went missing. genio700 jobs will keep failing until that's fixed. Separately, labgrid-client's error handler crashes with `AttributeError: 'NoneType' object has no attribute 'splitlines'` because `exc.output` is None.
+
+**Suggested reply for the MR:**
+
+> Pipeline 14821 failed only in the genio700 lab job, which couldn't bootstrap the board: `genio-ctl bootstrap` on kea fails with `Permission denied: '/dev/gpiochip9'`, so no test ran. The same failure hits genio700 on !2156 and !2158 too, so it's a lab problem and not caused by this series, which doesn't touch MediaTek/genio700 code. All other jobs passed and the sandbox build is clean. No code changes, so I'm re-pushing unchanged to re-run CI. Please re-approve to merge if genio700 is still down.
+
+---
+
