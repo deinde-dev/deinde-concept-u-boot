@@ -4,6 +4,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <log.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -412,17 +413,17 @@ static int zynq_verify_image(u32 src_ptr)
 	return 0;
 }
 
-static int do_zynq_rsa(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_zynq_rsa(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	u32 src_ptr;
 	char *endp;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	src_ptr = hextoul(argv[2], &endp);
-	if (*argv[2] == 0 || *endp != 0)
+	src_ptr = hextoul(argv[1], &endp);
+	if (*argv[1] == 0 || *endp != 0)
 		return CMD_RET_USAGE;
 
 	if (zynq_verify_image(src_ptr))
@@ -433,46 +434,47 @@ static int do_zynq_rsa(struct cmd_tbl *cmdtp, int flag, int argc,
 #endif
 
 #ifdef CONFIG_CMD_ZYNQ_AES
-static int zynq_decrypt_image(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int zynq_decrypt_image(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *endp;
 	u32 srcaddr, srclen, dstaddr, dstlen;
 	int status;
 	u8 imgtype = BIT_NONE;
 
-	if (argc < 5 || argc > cmdtp->maxargs)
+	if (argc < 4 || argc > 5)
 		return CMD_RET_USAGE;
 
-	if (argc == 5) {
-		if (!strcmp("load", argv[2]))
+	if (argc == 4) {
+		if (!strcmp("load", argv[1]))
 			imgtype = BIT_FULL;
-		else if (!strcmp("loadp", argv[2]))
+		else if (!strcmp("loadp", argv[1]))
 			imgtype = BIT_PARTIAL;
 		else
 			return CMD_RET_USAGE;
 
-		srcaddr = hextoul(argv[3], &endp);
-		if (*argv[3] == 0 || *endp != 0)
-			return CMD_RET_USAGE;
-		srclen = hextoul(argv[4], &endp);
-		if (*argv[4] == 0 || *endp != 0)
-			return CMD_RET_USAGE;
-
-		dstaddr = 0xFFFFFFFF;
-		dstlen = srclen;
-	} else {
 		srcaddr = hextoul(argv[2], &endp);
 		if (*argv[2] == 0 || *endp != 0)
 			return CMD_RET_USAGE;
 		srclen = hextoul(argv[3], &endp);
 		if (*argv[3] == 0 || *endp != 0)
 			return CMD_RET_USAGE;
-		dstaddr = hextoul(argv[4], &endp);
-		if (*argv[4] == 0 || *endp != 0)
+
+		dstaddr = 0xFFFFFFFF;
+		dstlen = srclen;
+	} else {
+		srcaddr = hextoul(argv[1], &endp);
+		if (*argv[1] == 0 || *endp != 0)
 			return CMD_RET_USAGE;
-		dstlen = hextoul(argv[5], &endp);
-		if (*argv[5] == 0 || *endp != 0)
+		srclen = hextoul(argv[2], &endp);
+		if (*argv[2] == 0 || *endp != 0)
+			return CMD_RET_USAGE;
+		dstaddr = hextoul(argv[3], &endp);
+		if (*argv[3] == 0 || *endp != 0)
+			return CMD_RET_USAGE;
+		dstlen = hextoul(argv[4], &endp);
+		if (*argv[4] == 0 || *endp != 0)
 			return CMD_RET_USAGE;
 	}
 
@@ -496,15 +498,14 @@ static int zynq_decrypt_image(struct cmd_tbl *cmdtp, int flag, int argc,
 
 static struct cmd_tbl zynq_commands[] = {
 #ifdef CONFIG_CMD_ZYNQ_RSA
-	U_BOOT_CMD_MKENT(rsa, 3, 1, do_zynq_rsa, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(rsa, 1, 1, do_zynq_rsa, "", ""),
 #endif
 #ifdef CONFIG_CMD_ZYNQ_AES
-	U_BOOT_CMD_MKENT(aes, 6, 1, zynq_decrypt_image, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(aes, 4, 1, zynq_decrypt_image, "", ""),
 #endif
 };
 
-static int do_zynq(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_zynq(struct getopt_state *gs)
 {
 	struct cmd_tbl *zynq_cmd;
 	int ret;
@@ -514,14 +515,14 @@ static int do_zynq(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_USAGE;
 	}
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
-	zynq_cmd = find_cmd_tbl(argv[1], zynq_commands,
+	zynq_cmd = find_cmd_tbl(gs->argv[1], zynq_commands,
 				ARRAY_SIZE(zynq_commands));
 	if (!zynq_cmd)
 		return CMD_RET_USAGE;
 
-	ret = zynq_cmd->cmd(zynq_cmd, flag, argc, argv);
+	ret = cmd_invoke(zynq_cmd, gs->cmd_flag, gs->argc - 1, gs->argv + 1);
 
 	return cmd_process_error(zynq_cmd, ret);
 }
@@ -545,6 +546,6 @@ U_BOOT_LONGHELP(zynq,
 #endif
 	);
 
-U_BOOT_CMD(zynq,	6,	0,	do_zynq,
-	   "Zynq specific commands", zynq_help_text
+U_BOOT_CMD_NOOPTS(zynq,	6,	0,	do_zynq,
+		  "Zynq specific commands", zynq_help_text
 );
