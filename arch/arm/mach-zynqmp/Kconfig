@@ -201,6 +201,7 @@ config CMD_ZYNQMP
 	bool "Enable ZynqMP specific commands"
 	depends on ZYNQMP_FIRMWARE
 	default y
+	select GETOPT
 	help
 	  Enable ZynqMP specific commands like "zynqmp secure"
 	  which is used for zynqmp secure image verification.
