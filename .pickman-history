@@ -114255,3 +114255,196 @@ I made no code changes, because the review comment doesn't ask for any. It's a b
 
 ---
 
+## 2026-12-19: us/next
+
+Branch: cherry-508d7978422c
+
+Commits:
+- 508d7978422c board: toradex: Add linux-bsp@toradex.com to MAINTAINERS file
+- 4f8aa7db7246 bootflow: Fix error message when flags are not supported
+- 4d568e3a9d84 configs: am6254atl_evm: hide reserved-memory from U-Boot
+- 163bde38dfd0 fs/squashfs: fix out-of-bounds free() in symlink path resolution
+- b93210ed5f54 arm: npcm7xx: Enable Cortex-A9 errata 845369 and 794072
+
+### Conversation log
+Commit 1 is picked and builds. Commit 2 hit a conflict in cmd/bootflow.c, and I'm looking into it now.
+
+The target dropped this check when it moved to getopt() (83ced65a402e), so there's no message left to fix. I'll keep HEAD's version and record the commit as empty with a note.
+
+The conflict comment lines got kept in the message, so I'll remove them.
+
+Commit 3 applied cleanly. Building to cover commits 2 and 3.
+
+I ran that build alongside the cherry-pick, so it may not have included commit 4. Rebuilding to be sure.
+
+All 5 commits are on branch `cherry-508d7978422c` (based on `ci/master`), and the final sandbox build passes with no warnings or errors. Nothing has been pushed or merged.
+
+| Commit | Result |
+|---|---|
+| 508d7978422c toradex MAINTAINERS | Applied cleanly; 21 files, +21, same as the original |
+| 4f8aa7db7246 bootflow error message | **Conflict; kept as an empty commit** |
+| 4d568e3a9d84 am6254atl_evm SYS_MEM_TOP_HIDE | Applied cleanly; 1 file, +1 |
+| 163bde38dfd0 squashfs symlink free() fix | Applied cleanly; 1 file, +12/−3 |
+| b93210ed5f54 npcm7xx Cortex-A9 errata | Applied cleanly; 1 file, +2 |
+
+**The one fix-up (4f8aa7db7246):** this commit changes the "Flags not supported: enable CONFIG_BOOTSTD_FULL" message in `cmd/bootflow.c`. When `ci/master` switched that file to getopt() in 83ced65a402e, it removed the check and the message entirely. So there is nothing left to fix and the commit doesn't apply. I resolved the conflict by keeping `ci/master`'s code. The commit is kept empty, with this note added to the end of its message:
+`[Empty: the target removes the has_args check and message in 83ced65a402e (getopt conversion)]`
+
+**Other checks:**
+- `pickman split-check` made no changes on any of the commits.
+- The Kconfig options the commits use (`SYS_MEM_TOP_HIDE`, `ARM_ERRATA_794072`, `ARM_ERRATA_845369`) all exist in this tree.
+- Apart from the empty bootflow commit, every commit changes the same files and line counts as its original.
+
+---
+
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14821 failed after you approved it; r...
+
+### Conversation log
+Pipeline 14821 failed because of a problem in the lab, not because of these commits, so I made no code changes.
+
+**Why it failed:** only one job failed, `genio700` (stage sjg-lab). The board never got as far as running U-Boot. Each attempt to load the boot firmware over USB on lab host kea failed with:
+```
+ERROR:aiot:[Errno 13] Permission denied: '/dev/gpiochip9'
+```
+After five retries the test harness marked the connection bad and stopped. No test ran ("1 deselected"). All the other jobs in the pipeline passed.
+
+**Why it's not this series:**
+- The same `gpiochip9` failure appears on every recent failed genio700 job: MR !2156 (pipelines 14806 and 14836), MR !2158 (pipeline 14832) and both attempts on this MR (jobs 962407 and 963058).
+- None of the 5 commits touches MediaTek or genio700 code. They change Toradex MAINTAINERS files, one empty bootflow commit, an am6254atl_evm defconfig, a squashfs fix and npcm7xx Kconfig errata.
+
+**Done:**
+- The buildman sandbox build passes with no warnings.
+- Branch `cherry-508d7978422c-v2` is created at `d8e81f87a726` with no changes, and is checked out. Nothing is pushed.
+- Pipeline 14821 ran on `a6d25902f2d5` (the npcm7xx commit), so it didn't include the local "pickman: Record cherry-pick" commit on top. That commit will go in with the next push.
+
+**For the lab:** the user that genio-ctl runs as on kea seems to have lost access to `/dev/gpiochip9`, perhaps after a reboot reset the device permissions or a udev rule went missing. genio700 jobs will keep failing until that's fixed. Separately, labgrid-client's error handler crashes with `AttributeError: 'NoneType' object has no attribute 'splitlines'` because `exc.output` is None.
+
+**Suggested reply for the MR:**
+
+> Pipeline 14821 failed only in the genio700 lab job, which couldn't bootstrap the board: `genio-ctl bootstrap` on kea fails with `Permission denied: '/dev/gpiochip9'`, so no test ran. The same failure hits genio700 on !2156 and !2158 too, so it's a lab problem and not caused by this series, which doesn't touch MediaTek/genio700 code. All other jobs passed and the sandbox build is clean. No code changes, so I'm re-pushing unchanged to re-run CI. Please re-approve to merge if genio700 is still down.
+
+---
+
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 19 Dec 18:34 U...
+
+### Conversation log
+Deltas match for every commit. Now the build:
+
+Tip builds cleanly. Now building each rebased commit as well, as the instructions ask:
+
+All 7 commits build with no errors or warnings. The review comment only asks for re-approval, so there is no code to change. `-v2` already exists, so I'm creating `-v3`:
+
+I rebased the branch onto the latest `ci/master` with no conflicts. The review comment needed no code changes: it only says your approval was reset because pickman pushed after you approved. I created `cherry-508d7978422c-v3` at `923d0a5f6404` and left it checked out. Nothing is pushed.
+
+**Rebase**
+- I ran `git rebase --keep-empty ci/master` onto `f3f75872f207`. All 7 commits applied cleanly: the 5 cherry-picks and the 2 pickman record commits.
+- Each commit changes the same files and line counts as before the rebase. The empty bootflow commit (4f8aa7db7246) is still empty and keeps its note.
+- The rebase also moved the local `cherry-508d7978422c` branch to the rebased commits.
+
+**Build**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at the tip with no warnings.
+- A separate buildman run that builds every commit also passed: all 7 built with no errors or warnings.
+
+**Review comment**
+- `cherry-508d7978422c-v2` already existed, pointing at the old pre-rebase tip, so I used `-v3`.
+- Once pickman pushes this rebased branch, GitLab will reset the approval again. You'll need to re-approve after that push for `merge_approved.py` to merge it.
+- The last report found that genio700 lab jobs fail because the board can't be bootstrapped on kea (`Permission denied: '/dev/gpiochip9'`). If that's still unfixed, the new pipeline will probably fail that job again. In that case you'll need to re-approve with the pipeline failed to merge anyway.
+
+**Suggested reply for the MR:**
+
+> Rebased onto the latest master with no conflicts. Every commit changes the same files and lines as before, and all 7 commits build for sandbox with no warnings. No code changes: the approval was only reset by pickman's push. Please re-approve after this push so it can merge. If the genio700 lab job fails again with the `/dev/gpiochip9` permission error on kea, that's the existing lab problem and not caused by this series.
+
+---
+
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14854 failed after you approved it; r...
+
+### Conversation log
+Rebase hit a conflict in the append-only `.pickman-history` log; resolving by keeping both entries.
+
+Same +42 as before. Continuing.
+
+Deltas match for all 8 commits. Now building every commit, and meanwhile checking why pipeline 14854 failed.
+
+This time the failure is `link64` (sjg-lab), not genio700. Fetching its log.
+
+A lab failure: the em100 SPI emulator on kea couldn't be claimed over USB. Checking whether other pipelines hit the same thing.
+
+All builds pass. Creating `-v4` (v2 and v3 already exist).
+
+I rebased the branch onto the latest `ci/master` and made no code changes. Pipeline 14854 failed because of a lab hardware problem, not because of these commits. `cherry-508d7978422c-v4` is checked out at `55b9a95b48c4`, and nothing is pushed.
+
+**Rebase**
+- I ran `git rebase --keep-empty ci/master` onto `a9acaeb0e831`, which is 8 commits newer than the old base.
+- The five cherry-picks and the second and third pickman record commits applied cleanly.
+- The first pickman record commit (`pickman: Record cherry-pick of 5 commits from us/next`) conflicted in `.pickman-history`. The new master had added the cherry-4453b284fc08 entry at the same spot. I kept both entries, with master's first and this MR's after it.
+- All 8 commits change the same files and line counts as before the rebase. The empty bootflow commit is still empty.
+- The rebase also moved the local `cherry-508d7978422c` branch to the rebased commits.
+
+**Build**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at the tip with no warnings.
+- A separate run building each of the 8 commits also passed with no errors.
+
+**Why pipeline 14854 failed**
+- The only failed job was `link64` (job 964073, stage sjg-lab). No test ran. It failed while writing U-Boot to the board's em100 flash emulator on kea:
+  ```
+  Could not claim interface.   (x5)
+  Could not find EM100pro with serial number EM022781.
+  Lab failure: Marking connection bad - no other tests will run
+  ```
+- It's not this series: `link64` passed in pipelines 14850 and 14856, which ran around the same time. None of the 5 commits touches x86 or Chromebook code. "Could not claim interface" usually means something else had the em100's USB interface open, so this looks like a one-off.
+- `genio700` passed in this pipeline, so the `/dev/gpiochip9` problem from earlier rounds seems to be fixed.
+- Every other job passed or was manual/skipped.
+
+**Suggested reply for the MR:**
+
+> Pipeline 14854 failed only in the link64 lab job, which couldn't write the board's flash: em100 on kea reported "Could not claim interface" and then couldn't find EM100pro EM022781, so no test ran. link64 passed in pipelines 14850 and 14856 at about the same time, and this series doesn't touch x86/Chromebook code, so it's a one-off lab problem. I rebased onto the latest master. The only conflict was in `.pickman-history`, where I kept both entries. Each commit changes the same files and lines as before, and all 8 commits build for sandbox with no warnings. No code changes. Please re-approve after this push so it can merge, or re-approve with the pipeline failed if link64 fails the same way again.
+
+---
+
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 19 Dec 19:47 U...
+
+### Conversation log
+Tip build passes; now building each commit separately.
+
+I rebased the branch onto the latest `ci/master` with no conflicts and made no code changes. The review comment only says your approval was reset by pickman's push, so there was nothing to change. `cherry-508d7978422c-v5` is checked out at `c701d4626e80`, and nothing is pushed.
+
+**Rebase**
+- I ran `git rebase --keep-empty ci/master` onto `77c764affc58`. Master had only 3 new commits, all docs (the mac VisionFive 2 example and its merge).
+- All 9 commits applied cleanly: the 5 cherry-picks and the 4 pickman record commits.
+- Each commit changes exactly the same files and line counts as before the rebase. The empty bootflow commit is still empty.
+- The rebase also moved the local `cherry-508d7978422c` branch to the rebased commits.
+
+**Build**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at the tip with no warnings.
+- A separate buildman run that built each of the 9 commits for sandbox reported no errors or warnings.
+
+**Branch**
+- `-v2`, `-v3` and `-v4` already existed, so this one is `-v5`.
+- When pickman pushes this branch, GitLab will reset your approval again, so you'll need to re-approve after that push for `merge_approved.py` to merge it.
+
+**Suggested reply for the MR:**
+
+> Rebased onto the latest master (3 new doc-only commits) with no conflicts. Each commit changes the same files and lines as before, and all 9 commits build for sandbox with no warnings. No code changes: the approval was only reset by pickman's push. Please re-approve after this push so it can merge.
+
+---
+
