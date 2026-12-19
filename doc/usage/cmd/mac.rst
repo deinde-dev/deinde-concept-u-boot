@@ -132,6 +132,9 @@ if it is missing.
 Example
 -------
 
+Only the VisionFive 2 is in the lab, so the examples for the other two
+boards are worked out from the code rather than captured.
+
 On an NXP Layerscape board the bare command shows the memory copy, ending
 with the CRC the EEPROM carries::
 
@@ -161,6 +164,41 @@ On the HiFive Unmatched the same command shows that board's fields::
     Serial number: SF105SZ212500174
     Ethernet MAC address: 70:b3:d5:92:f0:01
     CRC: 8d0a4c04
+
+On the VisionFive 2 the listing has a banner above and below it, with a blank
+line outside each. This is captured from the vf2 board in the lab, where
+test/py/tests/test_starfive_mac.py runs the command; the serial number, the
+revisions and the two MAC addresses are this board's own::
+
+    => mac
+
+    --------EEPROM INFO--------
+    Vendor : StarFive Technology Co., Ltd.
+    Product full SN: VF7110B1-2317-D008E000-17007766
+    data version: 0x2
+    PCB revision: 0xb2
+    BOM revision: A
+    Ethernet MAC0 address: 6c:cf:39:00:81:fa
+    Ethernet MAC1 address: 6c:cf:39:00:81:fb
+    --------EEPROM INFO--------
+
+The data version is the version of the custom atom and says which fields
+follow it. Versions 2 and 3 are understood, version 3 adding the on-board
+module flag; any other version is reported and the copy shown as a hex dump.
+
+The *raw* sub-command shows that copy whatever the version is, all 136 bytes
+of it, starting with the 'SFVF' signature which marks the header::
+
+    => mac raw
+    00: 53 46 56 46 02 00 02 00 88 00 00 00 01 00 01 00
+    10: 58 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    20: 00 00 00 00 00 00 00 00 20 20 53 74 61 72 46 69
+    30: 76 65 20 54 65 63 68 6E 6F 6C 6F 67 79 20 43 6F
+    40: 2E 2C 20 4C 74 64 2E 00 00 00 56 46 37 31 31 30
+    50: 42 31 2D 32 33 31 37 2D 44 30 30 38 45 30 30 30
+    60: 2D 31 37 30 30 37 37 36 36 00 7C 54 04 00 02 00
+    70: 14 00 00 00 02 00 B2 41 6C CF 39 00 81 FA 6C CF
+    80: 39 00 81 FB 00 00 B0 94
 
 Configuration
 -------------
