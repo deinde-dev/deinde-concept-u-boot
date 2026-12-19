@@ -9,6 +9,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <fdtdec.h>
 #include <fwu.h>
 #include <image.h>
 #include <init.h>
@@ -420,7 +421,7 @@ int board_fdt_blob_setup(void **fdtp)
 			fdt_blob = (ulong *)__bss_end;
 	} else {
 		/* FDT is at end of image */
-		fdt_blob = (ulong *)_end;
+		fdt_blob = fdt_appended();
 	}
 
 	if (fdt_magic(fdt_blob) == FDT_MAGIC) {

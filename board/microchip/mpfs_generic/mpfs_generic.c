@@ -10,6 +10,7 @@
 #include <dm.h>
 #include <dm/devres.h>
 #include <env.h>
+#include <fdtdec.h>
 #include <linux/compat.h>
 #include <mpfs-mailbox.h>
 
@@ -77,7 +78,7 @@ int board_fit_config_name_match(const char *name)
 
 int board_fdt_blob_setup(void **fdtp)
 {
-	*fdtp = (void *)_end;
+	*fdtp = fdt_appended();
 
 	/*
 	 * The devicetree provided by the previous stage is very minimal due to

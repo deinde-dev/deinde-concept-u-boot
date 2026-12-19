@@ -1187,6 +1187,19 @@ int fdtdec_set_carveout(void *blob, const char *node, const char *prop_name,
 void fdtdec_setup_embed(void);
 
 /**
+ * fdt_appended() - Find a devicetree appended to the image
+ *
+ * Returns the address at which a devicetree appended to U-Boot proper
+ * sits: after the packed relocation table with CONFIG_RELA_PACK, since
+ * the image is truncated there, and otherwise at the '_end' symbol,
+ * allowing for eight-byte alignment in both cases. Use this rather than
+ * reading '_end' directly, which names the end of the unpacked table.
+ *
+ * Return: address of the appended devicetree, assuming there is one
+ */
+void *fdt_appended(void);
+
+/**
  * Set up the device tree ready for use
  */
 int fdtdec_setup(void);

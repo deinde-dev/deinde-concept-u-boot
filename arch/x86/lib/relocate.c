@@ -145,12 +145,15 @@ static void do_elf_reloc_fixups32(unsigned int text_base, uintptr_t size,
  * Checks that the location lies within the image and that the value it
  * holds looks like a link-time address, as the fixup functions above do,
  * then stores the addend plus the relocation offset, resetting any value
- * which was changed before relocation.
+ * which was changed before relocation. The 32-bit REL table carries no
+ * addends, so there the offset is added to the value in place, as the
+ * unpacked loop does.
  *
  * @text_base: Link address of the image
  * @size: Size of the region which runs out of RAM
  * @offset: Link address of the location to fix up
- * @delta: Difference between the addend and the location
+ * @delta: Difference between the addend and the location; unused on
+ *	32-bit
  */
 static void reloc_one(unsigned int text_base, uintptr_t size, ulong offset,
 		      long delta)
@@ -162,11 +165,15 @@ static void reloc_one(unsigned int text_base, uintptr_t size, ulong offset,
 		return;
 	}
 	ptr = (ulong *)(offset + gd->reloc_off);
-	if (*ptr >= text_base && *ptr <= text_base + size)
-		*ptr = offset + delta + gd->reloc_off;
-	else
+	if (*ptr >= text_base && *ptr <= text_base + size) {
+		if (IS_ENABLED(CONFIG_X86_64))
+			*ptr = offset + delta + gd->reloc_off;
+		else
+			*ptr += gd->reloc_off;
+	} else {
 		debug("   packed reloc %lx: value %lx, limit %lX\n", offset,
 		      *ptr, text_base + size);
+	}
 }
 
 /**
@@ -181,61 +188,54 @@ static long next_step(const u8 **stepp)
 {
 	const u8 *p = *stepp;
 	uint shift = 0;
-	ulong val = 0;
+	u64 val = 0;
 	u8 byte;
 
 	do {
 		byte = *p++;
-		val |= (ulong)(byte & 0x7f) << shift;
+		val |= (u64)(byte & 0x7f) << shift;
 		shift += 7;
 	} while (byte & 0x80);
 	*stepp = p;
 
-	return (long)(val >> 1) ^ -(long)(val & 1);
+	/*
+	 * Accumulate at 64 bits, since on 32-bit the first gap is an
+	 * absolute address whose zigzag encoding needs 33 bits; the
+	 * truncation on return wraps correctly.
+	 */
+	return (long)((val >> 1) ^ -(s64)(val & 1));
 }
 
 /**
  * do_packed_reloc_fixups() - Decode a packed relocation table
  *
- * The table is packed (see tools/packrela.c): two size words, then
- * location words, which are address entries (bit 0 clear), each naming
- * a location to fix and setting the base for bitmap entries (bit 0
- * set), in which bit n covers the (n - 1)th word after the base. One
- * zigzag-encoded ULEB128 delta step per location follows the location
- * words, in decode order; the running sum of the steps is the delta for
- * a location, and the location plus its delta is the addend to store.
+ * The table is packed (see tools/packrela.c): two size words, then the
+ * location data, then on 64-bit one zigzag-encoded ULEB128 delta step
+ * per location, in decode order. On x86 a relocation can sit at any
+ * byte offset, such as inside an instruction, so the location data is a
+ * zigzag-encoded ULEB128 gap from each location to the next, rather
+ * than the DT_RELR words other architectures use. On 64-bit the running
+ * sum of the delta steps gives each location's delta, and the location
+ * plus its delta is the addend to store; the 32-bit REL table has no
+ * addends, so there are no steps and the offset is added in place.
  *
  * @text_base: Link address of the image
  * @size: Size of the region which runs out of RAM
  */
 static void do_packed_reloc_fixups(unsigned int text_base, uintptr_t size)
 {
-	u64 *ptr = (u64 *)__rel_dyn_start;
-	u64 *relr = ptr + 2;
-	u64 *end = (u64 *)((u8 *)relr + ptr[1]);
-	const u8 *step = (u8 *)end;
+	ulong *ptr = (ulong *)__rel_dyn_start;
+	const u8 *step = (u8 *)(ptr + 2) + ptr[1];
+	const u8 *gap = (u8 *)(ptr + 2);
+	const u8 *end = gap + ptr[1];
 	long delta = 0;
-	u64 base = 0;
+	ulong base = 0;
 
-	while (relr < end) {
-		u64 word = *relr++;
-		uint i;
-
-		if (!(word & 1)) {
+	while (gap < end) {
+		base += next_step(&gap);
+		if (IS_ENABLED(CONFIG_X86_64))
 			delta += next_step(&step);
-			reloc_one(text_base, size, word, delta);
-			base = word + sizeof(u64);
-		} else {
-			for (i = 1; word >>= 1; i++) {
-				if (word & 1) {
-					delta += next_step(&step);
-					reloc_one(text_base, size,
-						  base + (i - 1) * sizeof(u64),
-						  delta);
-				}
-			}
-			base += 63 * sizeof(u64);
-		}
+		reloc_one(text_base, size, base, delta);
 	}
 }
 

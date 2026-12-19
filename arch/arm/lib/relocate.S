@@ -108,6 +108,64 @@ copy_loop:
 	add	r2, r1, r3		/* r2 <- Run &__rel_dyn_start */
 	ldr	r1, _rel_dyn_end_ofs
 	add	r3, r1, r3		/* r3 <- Run &__rel_dyn_end */
+#ifdef CONFIG_RELA_PACK
+	/*
+	 * The table is packed (see tools/packrela.c): two size words,
+	 * then location words, which are address entries (bit 0 clear),
+	 * each naming a location to fix and setting the base for bitmap
+	 * entries (bit 0 set), in which bit n covers the (n - 1)th word
+	 * after the base. REL entries carry no addends, so there are no
+	 * delta steps: each location's value gains the offset in place,
+	 * just as the unpacked loop does.
+	 *
+	 * rel_fix adds the offset at the location in \loc, clobbering
+	 * r8 and r10.
+	 */
+	.macro rel_fix loc
+	add	r8, \loc, r4		/* r8 <- location to fix up */
+	ldr	r10, [r8]
+#ifdef CONFIG_SKIP_RELOCATE_CODE
+	/* Test whether this is data, if not, do not relocate. */
+	cmp	r10, r5
+	blt	8008f
+	cmp	r10, r6
+	bgt	8008f
+#endif
+	add	r10, r10, r4
+	str	r10, [r8]
+8008 :
+	.endm
+
+	ldr	r0, [r2, #4]		/* r0 <- size of the location words */
+	add	r2, r2, #8		/* r2 <- the first location word */
+	add	r3, r2, r0		/* r3 <- end of the location words */
+	mov	r7, #0			/* r7 <- bitmap base location */
+8000 :
+	cmp	r2, r3
+	bhs	relocate_done
+	ldr	r0, [r2], #4		/* r0 <- next word */
+	tst	r0, #1
+	bne	8001f
+
+	/* address entry: fix the location it names */
+	add	r7, r0, #4		/* bitmaps cover the words after it */
+	rel_fix	r0
+	b	8000b
+
+	/* bitmap entry: fix the locations whose bits are set */
+8001 :
+	mov	r1, r7			/* r1 <- location for bit 1 */
+	add	r7, r7, #31 * 4		/* advance the base */
+8002 :
+	lsrs	r0, r0, #1
+	beq	8000b
+	tst	r0, #1
+	beq	8004f
+	rel_fix	r1
+8004 :
+	add	r1, r1, #4
+	b	8002b
+#else
 fixloop:
 	ldmia	r2!, {r0-r1}		/* (r0,r1) <- (SRC location,fixup) */
 	and	r1, r1, #0xff
@@ -131,6 +189,7 @@ fixloop:
 fixnext:
 	cmp	r2, r3
 	blo	fixloop
+#endif
 
 relocate_done:
 	ret	lr
