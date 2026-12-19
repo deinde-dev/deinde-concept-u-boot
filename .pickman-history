@@ -114330,3 +114330,39 @@ After five retries the test harness marked the connection bad and stopped. No te
 
 ---
 
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 19 Dec 18:34 U...
+
+### Conversation log
+Deltas match for every commit. Now the build:
+
+Tip builds cleanly. Now building each rebased commit as well, as the instructions ask:
+
+All 7 commits build with no errors or warnings. The review comment only asks for re-approval, so there is no code to change. `-v2` already exists, so I'm creating `-v3`:
+
+I rebased the branch onto the latest `ci/master` with no conflicts. The review comment needed no code changes: it only says your approval was reset because pickman pushed after you approved. I created `cherry-508d7978422c-v3` at `923d0a5f6404` and left it checked out. Nothing is pushed.
+
+**Rebase**
+- I ran `git rebase --keep-empty ci/master` onto `f3f75872f207`. All 7 commits applied cleanly: the 5 cherry-picks and the 2 pickman record commits.
+- Each commit changes the same files and line counts as before the rebase. The empty bootflow commit (4f8aa7db7246) is still empty and keeps its note.
+- The rebase also moved the local `cherry-508d7978422c` branch to the rebased commits.
+
+**Build**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at the tip with no warnings.
+- A separate buildman run that builds every commit also passed: all 7 built with no errors or warnings.
+
+**Review comment**
+- `cherry-508d7978422c-v2` already existed, pointing at the old pre-rebase tip, so I used `-v3`.
+- Once pickman pushes this rebased branch, GitLab will reset the approval again. You'll need to re-approve after that push for `merge_approved.py` to merge it.
+- The last report found that genio700 lab jobs fail because the board can't be bootstrapped on kea (`Permission denied: '/dev/gpiochip9'`). If that's still unfixed, the new pipeline will probably fail that job again. In that case you'll need to re-approve with the pipeline failed to merge anyway.
+
+**Suggested reply for the MR:**
+
+> Rebased onto the latest master with no conflicts. Every commit changes the same files and lines as before, and all 7 commits build for sandbox with no warnings. No code changes: the approval was only reset by pickman's push. Please re-approve after this push so it can merge. If the genio700 lab job fails again with the `/dev/gpiochip9` permission error on kea, that's the existing lab problem and not caused by this series.
+
+---
+
