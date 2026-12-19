@@ -32,6 +32,27 @@ RE_RECORD = r'^([0-9a-f]{2,}) \| [0-9a-f]{8} \| .{9} \| [0-9a-f]{4} \| +\S'
 RE_DETAIL = (r'^ +base = [0-9a-f]{8,16}, len = [0-9a-f]{8,16}, '
              r'end = [0-9a-f]{8,16}, type = \d+ \(.+\)$')
 
+# 'Header : sign FSPH, size 40, rev 1'
+RE_HDR_LEN = r'^Header : sign FSPH, size ([0-9a-f]+), rev \d+$'
+
+# '	TempRamInit : ffff74c5'
+RE_ENTRY = r'^\s+(\S+)\s+: ([0-9a-f]{8})$'
+
+# Size of each offset field in the information header
+ENTRY_SIZE = 4
+
+# Offset within the information header of each entry point the command can
+# show. The header has grown with each revision of the FSP specification, so
+# an offset is there only where the header's own length reaches the end of it
+ENTRY_OFFSET = {
+    'TempRamInit': 0x30,
+    'FspInit': 0x34,
+    'FspNotify': 0x38,
+    'MemoryInit': 0x3c,
+    'TempRamExit': 0x40,
+    'SiliconInit': 0x44,
+}
+
 def get_lines(ubman, cmd):
     """Run a command and return its output as a list of non-empty lines
 
@@ -168,6 +189,38 @@ def test_fsp_hdr(ubman):
                     r'size [0-9a-f]+$', lines[2])
     assert [line for line in lines if re.match(r'^VPD    : addr [0-9a-f]{8}, '
                                                r'size [0-9a-f]+$', line)]
+    assert ubman.run_command('echo $?') == '0'
+
+@pytest.mark.buildconfigspec('have_fsp')
+def test_fsp_hdr_entries(ubman):
+    """Check each entry point against the length of the header
+
+    A blob built for an older revision of the specification has a shorter
+    header, whose last fields are missing: the Bay Trail blob declares 0x40
+    bytes, so the offsets for TempRamExit and SiliconInit, at 0x40 and 0x44,
+    are not part of it. The command must leave such a field out rather than
+    show whatever follows the header in the blob.
+
+    The length differs from blob to blob, so take it from the command's own
+    output.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    lines = get_lines(ubman, 'fsp hdr')
+    if re.match(r'^No FSP header at 0x[0-9a-f]+$', lines[0]):
+        pytest.skip('this board has no FSP header left to show')
+
+    match = re.match(RE_HDR_LEN, lines[1])
+    assert match, lines[1]
+    hdr_len = int(match.group(1), 16)
+    for line in lines:
+        entry = re.match(RE_ENTRY, line)
+        if not entry:
+            continue
+        name = entry.group(1)
+        assert name in ENTRY_OFFSET, line
+        assert hdr_len >= ENTRY_OFFSET[name] + ENTRY_SIZE, line
     assert ubman.run_command('echo $?') == '0'
 
 @pytest.mark.buildconfigspec('have_fsp')
