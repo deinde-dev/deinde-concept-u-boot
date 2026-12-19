@@ -211,18 +211,19 @@ static void show_eeprom(void)
  * (i.e."XX:XX:XX:XX:XX:XX", where "XX" is a two-digit hex number),
  * stores it in the MAC address field of the EEPROM local copy, and
  * updates the local copy of the CRC.
+ *
+ * Return: 0 if OK, CMD_RET_FAILURE if the address is not a StarFive one
  */
-static void set_mac_address(char *string, int index)
+static int set_mac_address(char *string, int index)
 {
 	u8 i;
 	u8 *mac;
 
 	if (strncasecmp(STARFIVE_OUI_PREFIX, string,
-			strlen(STARFIVE_OUI_PREFIX))) {
-		cmd_err("The MAC address doesn't match StarFive OUI %s\n",
-			STARFIVE_OUI_PREFIX);
-		return;
-	}
+			strlen(STARFIVE_OUI_PREFIX)))
+		return cmd_fail(0,
+				"The MAC address doesn't match StarFive OUI %s\n",
+				STARFIVE_OUI_PREFIX);
 	mac = (index == 0) ? pbuf.eeprom.atom4.data.mac0_addr :
 			pbuf.eeprom.atom4.data.mac1_addr;
 
@@ -234,6 +235,8 @@ static void set_mac_address(char *string, int index)
 	}
 
 	update_crc();
+
+	return 0;
 }
 
 /**
@@ -357,21 +360,23 @@ static int read_eeprom(void)
  * Takes a pointer to a string representing the numeric PCB revision in
  * decimal ("0" - "255"), stores it in the pcb_revision field of the
  * EEPROM local copy, and updates the CRC of the local copy.
+ *
+ * Return: 0 if OK, CMD_RET_FAILURE if the revision is out of range
  */
-static void set_pcb_revision(char *string)
+static int set_pcb_revision(char *string)
 {
 	u32 p;
 
 	p = simple_strtoul(string, &string, 16);
-	if (p > U8_MAX) {
-		cmd_err("%s must not be greater than %d\n", "PCB revision",
-			U8_MAX);
-		return;
-	}
+	if (p > U8_MAX)
+		return cmd_fail(0, "%s must not be greater than %d\n",
+				"PCB revision", U8_MAX);
 
 	pbuf.eeprom.atom4.data.pcb_revision = p;
 
 	update_crc();
+
+	return 0;
 }
 
 /**
@@ -380,17 +385,20 @@ static void set_pcb_revision(char *string)
  * Takes a pointer to a uppercase ASCII character representing the BOM
  * revision ("A" - "Z"), stores it in the bom_revision field of the
  * EEPROM local copy, and updates the CRC of the local copy.
+ *
+ * Return: 0 if OK, CMD_RET_FAILURE if the revision is not such a letter
  */
-static void set_bom_revision(char *string)
+static int set_bom_revision(char *string)
 {
-	if (string[0] < 'A' || string[0] > 'Z') {
-		cmd_err("BOM revision must be an uppercase letter between A and Z\n");
-		return;
-	}
+	if (string[0] < 'A' || string[0] > 'Z')
+		return cmd_fail(0,
+				"BOM revision must be an uppercase letter between A and Z\n");
 
 	pbuf.eeprom.atom4.data.bom_revision = string[0];
 
 	update_crc();
+
+	return 0;
 }
 
 /**
@@ -502,17 +510,13 @@ static int do_mac(struct getopt_state *gs)
 	}
 
 	if (!strcmp(cmd, "mac0_address")) {
-		set_mac_address(gs->argv[2], 0);
-		return 0;
+		return set_mac_address(gs->argv[2], 0);
 	} else if (!strcmp(cmd, "mac1_address")) {
-		set_mac_address(gs->argv[2], 1);
-		return 0;
+		return set_mac_address(gs->argv[2], 1);
 	} else if (!strcmp(cmd, "pcb_revision")) {
-		set_pcb_revision(gs->argv[2]);
-		return 0;
+		return set_pcb_revision(gs->argv[2]);
 	} else if (!strcmp(cmd, "bom_revision")) {
-		set_bom_revision(gs->argv[2]);
-		return 0;
+		return set_bom_revision(gs->argv[2]);
 	} else if (!strcmp(cmd, "onboard_module")) {
 		set_onboard_module(gs->argv[2]);
 		return 0;
