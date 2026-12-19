@@ -47,20 +47,20 @@ and fails, without asking the ELE anything.
 Example
 -------
 
-The output is derived from the code rather than captured, since this session
-cannot run U-Boot on an i.MX9 board. The values are made up.
+This is an i.MX93 FRDM board, captured from the mx93 board in the lab, where
+test/py/tests/test_ele.py runs the command. That part has no V2X block, so
+there is nothing to report and $? is 1::
 
-This is a part which has the block::
+    => v2x_status
+    No V2X supported
+
+A part which has the block prints the three values instead. This example is
+derived from the code, since no i.MX9 part with a V2X block is in the lab::
 
     => v2x_status
     V2X state: 0x2
     V2X power state: 0x1
     V2X err code: 0x0
-
-On i.MX91 and i.MX93 there is nothing to report::
-
-    => v2x_status
-    No V2X supported
 
 Where the message to the ELE fails, the API below the command reports it and
 the command reports it again::
