@@ -114128,3 +114128,37 @@ Fixing commits 80–82 meant rebasing the new branch locally; nothing had been p
 
 ---
 
+## 2026-12-19: us/next
+
+Branch: cherry-b007167e344a
+
+Commits:
+- b007167e344a mmc: snps_sdhci: Add missing sentinel
+- f013ce9c66f4 mmc: snps_sdhci: support Synopsys DWCMSHC
+- 4d6d1d44e3aa power: regulator: axp: Fix AXP318W ELDO voltage mask
+- 16ae61fbb80e power: pmic: axp: Fix AXP318W sysreset shutdown register
+- 496cb67596cf Merge tag 'mmc-for-2027-01-rc4' of https://git.u-boot-project.org/u-boot/custodians/u-boot-mmc
+
+### Conversation log
+Two of five commits picked and building cleanly; continuing with the AXP fixes.
+
+Empty as expected (all changes already picked); commit it to preserve the merge message.
+
+All 5 commits are on branch `cherry-b007167e344a`, based on `ci/master`. The sandbox build passed after each pick and again at the end, with no warnings or errors.
+
+| Original | Picked | Subject |
+|---|---|---|
+| b007167e344a | 0db82e2cb270 | mmc: snps_sdhci: Add missing sentinel |
+| f013ce9c66f4 | 128ed2e5fdde | mmc: snps_sdhci: support Synopsys DWCMSHC |
+| 4d6d1d44e3aa | ce9f0dbab419 | power: regulator: axp: Fix AXP318W ELDO voltage mask |
+| 16ae61fbb80e | fcb29326d4d9 | power: pmic: axp: Fix AXP318W sysreset shutdown register |
+| 496cb67596cf | f7ab52dea497 | Merge tag 'mmc-for-2027-01-rc4' (empty commit, as expected) |
+
+- **Fix-ups:** none. Every pick applied cleanly with no conflicts.
+- **Split-check:** it found nothing to convert in the four regular commits. It didn't run on the merge, but that commit is empty so there is nothing to check.
+- **Deltas:** each regular commit changes exactly the same files and line counts as its original. The merge is empty because the four commits before it already contain all its changes, and it keeps the merge message.
+
+The branch hasn't been pushed or merged anywhere.
+
+---
+
