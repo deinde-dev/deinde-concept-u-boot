@@ -318,6 +318,19 @@ int scene_txt_set_font(struct scene *scn, uint id, const char *font_name,
 	return 0;
 }
 
+int scene_txt_set_colour(struct scene *scn, uint id, enum colour_idx colour)
+{
+	struct scene_obj_txt *txt;
+
+	txt = scene_obj_find(scn, id, SCENEOBJT_TEXT);
+	if (!txt)
+		return log_msg_ret("find", -ENOENT);
+	txt->gen.colour_type = SCENECOL_INDEX;
+	txt->gen.colour = colour;
+
+	return 0;
+}
+
 int scene_obj_set_pos(struct scene *scn, uint id, int x, int y)
 {
 	struct scene_obj *obj;
@@ -671,6 +684,7 @@ static int scene_txt_render(struct expo *exp, struct udevice *dev,
 	enum colour_idx fore, back;
 	struct scene_obj_dims dims;
 	struct vid_bbox bbox;
+	bool tinted = false;
 	const char *str;
 	int ret;
 
@@ -706,6 +720,11 @@ static int scene_txt_render(struct expo *exp, struct udevice *dev,
 		video_fill_part(dev, x - inset, y,
 				obj->bbox.x1 + inset, obj->bbox.y1,
 				vid_priv->colour_bg);
+	} else if (gen->colour_type != SCENECOL_NONE) {
+		tinted = true;
+		vidconsole_push_colour(cons, gen->colour, back, &old);
+		/* only the foreground is changed */
+		vid_priv->colour_bg = old.colour_bg;
 	}
 
 	mline = alist_get(&gen->lines, 0, typeof(*mline));
@@ -739,7 +758,7 @@ static int scene_txt_render(struct expo *exp, struct udevice *dev,
 		draw_string(cons, ctx, str + mline->start, mline->len,
 			    obj->flags & SCENEOF_PASSWORD);
 	}
-	if (obj->flags & SCENEOF_POINT)
+	if ((obj->flags & SCENEOF_POINT) || tinted)
 		vidconsole_pop_colour(cons, &old);
 
 	return 0;
