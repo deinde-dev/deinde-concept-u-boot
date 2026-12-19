@@ -132,6 +132,9 @@ if it is missing.
 Example
 -------
 
+Only the VisionFive 2 is in the lab, so the examples for the other two
+boards are worked out from the code rather than captured.
+
 On an NXP Layerscape board the bare command shows the memory copy, ending
 with the CRC the EEPROM carries::
 
