@@ -455,9 +455,10 @@ const char *get_product_id_from_eeprom(void)
 	return pbuf.eeprom.atom1.data.pstr;
 }
 
-int do_mac(struct getopt_state *gs)
+static int do_mac(struct getopt_state *gs)
 {
 	char *cmd;
+	int ret;
 
 	if (gs->argc == 1) {
 		show_eeprom();
@@ -468,14 +469,26 @@ int do_mac(struct getopt_state *gs)
 
 	/* Commands with no argument */
 	if (!strcmp(cmd, "read_eeprom")) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 2)
+			return CMD_RET_USAGE;
 		has_been_read = 0;
-		return read_eeprom();
+		ret = read_eeprom();
+		if (ret)
+			return cmd_fail(ret, "Reading the EEPROM failed.\n");
+
+		return 0;
 	} else if (!strcmp(cmd, "initialize")) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 2)
+			return CMD_RET_USAGE;
 		init_local_copy();
 		return 0;
 	} else if (!strcmp(cmd, "write_eeprom")) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 2)
+			return CMD_RET_USAGE;
 		return prog_eeprom(STARFIVE_EEPROM_HATS_SIZE_MAX);
 	} else if (!strcmp(cmd, "raw")) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && gs->argc != 2)
+			return CMD_RET_USAGE;
 		dump_raw_eeprom();
 		return 0;
 	}

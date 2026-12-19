@@ -415,7 +415,8 @@ static void init_local_copy(void)
 	update_crc();
 }
 
-int do_mac(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_mac(struct cmd_tbl *cmdtp, int flag, int argc,
+		  char *const argv[])
 {
 	char *cmd;
 
