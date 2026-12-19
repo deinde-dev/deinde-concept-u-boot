@@ -127,6 +127,31 @@ The columns of this form are not aligned with each other: each line carries its
 own padding, so a longer name pushes its rate further to the right. The i.MX9
 form is the one which prints both in a column.
 
+This is the i.MX9 form, captured from an i.MX93 FRDM board in the lab, where
+test/py/tests/test_clocks.py runs the command. The rates are this board's own:
+another i.MX93 design, or the same board after a different boot path has
+programmed the PLLs, reports its own::
+
+    => clocks
+    ARM_PLL                1692 MHz
+    DRAM_PLL                933 MHz
+    SYS_PLL_PFD0           1000 MHz
+    SYS_PLL_PFD0_DIV2       500 MHz
+    SYS_PLL_PFD1            800 MHz
+    SYS_PLL_PFD1_DIV2       400 MHz
+    SYS_PLL_PFD2            625 MHz
+    SYS_PLL_PFD2_DIV2       312 MHz
+    ARM CORE               1692 MHz
+    IPG                     133 MHz
+    UART3                    24 MHz
+    USDHC1                  200 MHz
+    FLEXSPI                 200 MHz
+
+The system PLL dividers are fixed by the design, so SYS_PLL_PFD0 and its
+halved output are the same on every i.MX93. The rate shown for a divider is
+truncated to whole MHz, which is why SYS_PLL_PFD2_DIV2 reads as 312 rather
+than as half of 625.
+
 Configuration
 -------------
 
