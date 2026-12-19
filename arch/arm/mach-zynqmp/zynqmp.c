@@ -7,6 +7,7 @@
 #include <command.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <memalign.h>
 #include <vsprintf.h>
@@ -17,9 +18,16 @@
 #include <asm/io.h>
 #include <mach/zynqmp_aes.h>
 
-static int do_zynqmp_verify_secure(struct cmd_tbl *cmdtp, int flag, int argc,
-				   char *const argv[])
+/* reported where the PMU firmware is too old for the security operations */
+#define PMUFW_TOO_OLD \
+	"ERR: PMUFW v1.0 or less is detected\n" \
+	"ERR: Encrypt/Decrypt feature is not supported\n" \
+	"ERR: Please upgrade PMUFW\n"
+
+static int do_zynqmp_verify_secure(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u64 src_addr, addr;
 	u32 len, src_lo, src_hi;
 	u8 *key_ptr = NULL;
@@ -28,20 +36,20 @@ static int do_zynqmp_verify_secure(struct cmd_tbl *cmdtp, int flag, int argc,
 	u32 key_hi = 0;
 	u32 ret_payload[PAYLOAD_ARG_CNT];
 
-	if (argc < 4)
+	if (argc < 3)
 		return CMD_RET_USAGE;
 
-	src_addr = simple_strtoull(argv[2], NULL, 16);
-	len = hextoul(argv[3], NULL);
+	src_addr = simple_strtoull(argv[1], NULL, 16);
+	len = hextoul(argv[2], NULL);
 
-	if (argc == 5)
-		key_ptr = (uint8_t *)(uintptr_t)simple_strtoull(argv[4],
+	if (argc == 4)
+		key_ptr = (uint8_t *)(uintptr_t)simple_strtoull(argv[3],
 								NULL, 16);
 
 	if ((ulong)src_addr != ALIGN((ulong)src_addr,
 				     CONFIG_SYS_CACHELINE_SIZE)) {
-		printf("Failed: source address not aligned:%lx\n",
-		       (ulong)src_addr);
+		cmd_err("Failed: source address not aligned:%lx\n",
+			(ulong)src_addr);
 		return -EINVAL;
 	}
 
@@ -59,7 +67,7 @@ static int do_zynqmp_verify_secure(struct cmd_tbl *cmdtp, int flag, int argc,
 	ret = xilinx_pm_request(PM_SECURE_IMAGE, src_lo, src_hi,
 				key_lo, key_hi, 0, 0, ret_payload);
 	if (ret) {
-		printf("Failed: secure op status:0x%x\n", ret);
+		cmd_err("Failed: secure op status:0x%x\n", ret);
 	} else {
 		addr = (u64)ret_payload[1] << 32 | ret_payload[2];
 		printf("Verified image at 0x%llx\n", addr);
@@ -69,95 +77,90 @@ static int do_zynqmp_verify_secure(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret;
 }
 
-static int do_zynqmp_mmio_read(struct cmd_tbl *cmdtp, int flag, int argc,
-			       char *const argv[])
+static int do_zynqmp_mmio_read(struct getopt_state *gs)
 {
 	u32 read_val, addr;
 	int ret;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	addr = hextoul(argv[2], NULL);
+	addr = hextoul(gs->argv[1], NULL);
 
 	ret = zynqmp_mmio_read(addr, &read_val);
 	if (!ret)
 		printf("mmio read value at 0x%x = 0x%x\n",
 		       addr, read_val);
 	else
-		printf("Failed: mmio read\n");
+		cmd_err("Failed: mmio read\n");
 
 	return ret;
 }
 
-static int do_zynqmp_mmio_write(struct cmd_tbl *cmdtp, int flag, int argc,
-				char *const argv[])
+static int do_zynqmp_mmio_write(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	u32 addr, mask, val;
 	int ret;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 4)
 		return CMD_RET_USAGE;
 
-	addr = hextoul(argv[2], NULL);
-	mask = hextoul(argv[3], NULL);
-	val = hextoul(argv[4], NULL);
+	addr = hextoul(argv[1], NULL);
+	mask = hextoul(argv[2], NULL);
+	val = hextoul(argv[3], NULL);
 
 	ret = zynqmp_mmio_write(addr, mask, val);
 	if (ret != 0)
-		printf("Failed: mmio write\n");
+		cmd_err("Failed: mmio write\n");
 
 	return ret;
 }
 
-static int do_zynqmp_aes(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char * const argv[])
+static int do_zynqmp_aes(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ALLOC_CACHE_ALIGN_BUFFER(struct zynqmp_aes, aes, 1);
 
-	if (zynqmp_firmware_version() <= PMUFW_V1_0) {
-		puts("ERR: PMUFW v1.0 or less is detected\n");
-		puts("ERR: Encrypt/Decrypt feature is not supported\n");
-		puts("ERR: Please upgrade PMUFW\n");
-		return CMD_RET_FAILURE;
-	}
+	if (zynqmp_firmware_version() <= PMUFW_V1_0)
+		return cmd_fail(0, PMUFW_TOO_OLD);
 
-	if (argc < cmdtp->maxargs - 1)
+	if (argc < 7)
 		return CMD_RET_USAGE;
 
-	aes->srcaddr = hextoul(argv[2], NULL);
-	aes->ivaddr = hextoul(argv[3], NULL);
-	aes->len = hextoul(argv[4], NULL);
-	aes->op = hextoul(argv[5], NULL);
-	aes->keysrc = hextoul(argv[6], NULL);
-	aes->dstaddr = hextoul(argv[7], NULL);
+	aes->srcaddr = hextoul(argv[1], NULL);
+	aes->ivaddr = hextoul(argv[2], NULL);
+	aes->len = hextoul(argv[3], NULL);
+	aes->op = hextoul(argv[4], NULL);
+	aes->keysrc = hextoul(argv[5], NULL);
+	aes->dstaddr = hextoul(argv[6], NULL);
 
 	if (aes->keysrc == 0) {
-		if (argc < cmdtp->maxargs)
+		if (argc < 8)
 			return CMD_RET_USAGE;
 
-		aes->keyaddr = hextoul(argv[8], NULL);
+		aes->keyaddr = hextoul(argv[7], NULL);
 	}
 
 	return zynqmp_aes_operation(aes);
 }
 
 #ifdef CONFIG_DEFINE_TCM_OCM_MMAP
-static int do_zynqmp_tcm_init(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_zynqmp_tcm_init(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	enum tcm_mode mode;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	if (!strcmp(argv[2], "lockstep") || !strcmp(argv[2], "0")) {
+	if (!strcmp(argv[1], "lockstep") || !strcmp(argv[1], "0")) {
 		mode = TCM_LOCK;
-	} else if (!strcmp(argv[2], "split") || !strcmp(argv[2], "1")) {
+	} else if (!strcmp(argv[1], "split") || !strcmp(argv[1], "1")) {
 		mode = TCM_SPLIT;
 	} else {
-		printf("Mode should be either lockstep/split\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Mode should be either lockstep/split\n");
 	}
 
 	dcache_disable();
@@ -168,24 +171,24 @@ static int do_zynqmp_tcm_init(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 #endif
 
-static int do_zynqmp_pmufw(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char * const argv[])
+static int do_zynqmp_pmufw(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	u32 addr, size;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 3)
 		return CMD_RET_USAGE;
 
-	if (!strncmp(argv[2], "node", 4)) {
+	if (!strncmp(argv[1], "node", 4)) {
 		u32 id;
 		int ret;
 
-		if (!strncmp(argv[3], "close", 5))
+		if (!strncmp(argv[2], "close", 5))
 			return zynqmp_pmufw_config_close();
 
-		id = dectoul(argv[3], NULL);
+		id = dectoul(argv[2], NULL);
 		if (!id) {
-			printf("Incorrect ID passed\n");
+			cmd_err("Incorrect ID passed\n");
 			return CMD_RET_USAGE;
 		}
 
@@ -198,8 +201,8 @@ static int do_zynqmp_pmufw(struct cmd_tbl *cmdtp, int flag, int argc,
 		return ret;
 	}
 
-	addr = hextoul(argv[2], NULL);
-	size = hextoul(argv[3], NULL);
+	addr = hextoul(argv[1], NULL);
+	size = hextoul(argv[2], NULL);
 
 	zynqmp_pmufw_load_config_object((const void *)(uintptr_t)addr,
 					(size_t)size);
@@ -207,35 +210,31 @@ static int do_zynqmp_pmufw(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_zynqmp_rsa(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char * const argv[])
+static int do_zynqmp_rsa(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	u64 srcaddr, mod, exp;
 	u32 srclen, rsaop, size, ret_payload[PAYLOAD_ARG_CNT];
 	int ret;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 6)
 		return CMD_RET_USAGE;
 
-	if (zynqmp_firmware_version() <= PMUFW_V1_0) {
-		puts("ERR: PMUFW v1.0 or less is detected\n");
-		puts("ERR: Encrypt/Decrypt feature is not supported\n");
-		puts("ERR: Please upgrade PMUFW\n");
-		return CMD_RET_FAILURE;
-	}
+	if (zynqmp_firmware_version() <= PMUFW_V1_0)
+		return cmd_fail(0, PMUFW_TOO_OLD);
 
-	srcaddr = hextoul(argv[2], NULL);
-	srclen = hextoul(argv[3], NULL);
+	srcaddr = hextoul(argv[1], NULL);
+	srclen = hextoul(argv[2], NULL);
 	if (srclen != RSA_KEY_SIZE) {
-		puts("ERR: srclen should be equal to 0x200(512 bytes)\n");
+		cmd_err("ERR: srclen should be equal to 0x200(512 bytes)\n");
 		return CMD_RET_USAGE;
 	}
 
-	mod = hextoul(argv[4], NULL);
-	exp = hextoul(argv[5], NULL);
-	rsaop = hextoul(argv[6], NULL);
+	mod = hextoul(argv[3], NULL);
+	exp = hextoul(argv[4], NULL);
+	rsaop = hextoul(argv[5], NULL);
 	if (!(rsaop == 0 || rsaop == 1)) {
-		puts("ERR: rsaop should be either 0 or 1\n");
+		cmd_err("ERR: rsaop should be either 0 or 1\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -262,36 +261,32 @@ static int do_zynqmp_rsa(struct cmd_tbl *cmdtp, int flag, int argc,
 				lower_32_bits((ulong)srcaddr), srclen, rsaop,
 				0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: RSA status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret, "Failed: RSA status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	return CMD_RET_SUCCESS;
 }
 
-static int do_zynqmp_sha3(struct cmd_tbl *cmdtp, int flag,
-			  int argc, char * const argv[])
+static int do_zynqmp_sha3(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u64 srcaddr, hashaddr;
 	u32 srclen, ret_payload[PAYLOAD_ARG_CNT];
 	int ret;
 
-	if (argc > cmdtp->maxargs || argc < (cmdtp->maxargs - 1))
+	if (argc > 4 || argc < 3)
 		return CMD_RET_USAGE;
 
-	if (zynqmp_firmware_version() <= PMUFW_V1_0) {
-		puts("ERR: PMUFW v1.0 or less is detected\n");
-		puts("ERR: Encrypt/Decrypt feature is not supported\n");
-		puts("ERR: Please upgrade PMUFW\n");
-		return CMD_RET_FAILURE;
-	}
+	if (zynqmp_firmware_version() <= PMUFW_V1_0)
+		return cmd_fail(0, PMUFW_TOO_OLD);
 
-	srcaddr = hextoul(argv[2], NULL);
-	srclen = hextoul(argv[3], NULL);
+	srcaddr = hextoul(argv[1], NULL);
+	srclen = hextoul(argv[2], NULL);
 
-	if (argc == 5) {
-		hashaddr = hextoul(argv[4], NULL);
+	if (argc == 4) {
+		hashaddr = hextoul(argv[3], NULL);
 		flush_dcache_range(hashaddr,
 				   hashaddr + roundup(ZYNQMP_SHA3_SIZE,
 						      ARCH_DMA_MINALIGN));
@@ -301,7 +296,7 @@ static int do_zynqmp_sha3(struct cmd_tbl *cmdtp, int flag,
 
 	/* Check srcaddr or srclen != 0 */
 	if (!srcaddr || !srclen) {
-		puts("ERR: srcaddr & srclen should not be 0\n");
+		cmd_err("ERR: srcaddr & srclen should not be 0\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -311,18 +306,18 @@ static int do_zynqmp_sha3(struct cmd_tbl *cmdtp, int flag,
 	ret = xilinx_pm_request(PM_SECURE_SHA, 0, 0, 0,
 				ZYNQMP_SHA3_INIT, 0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: SHA INIT status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret,
+				"Failed: SHA INIT status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	ret = xilinx_pm_request(PM_SECURE_SHA, upper_32_bits((ulong)srcaddr),
 				lower_32_bits((ulong)srcaddr),
 				srclen, ZYNQMP_SHA3_UPDATE, 0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: SHA UPDATE status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret,
+				"Failed: SHA UPDATE status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	ret = xilinx_pm_request(PM_SECURE_SHA, upper_32_bits((ulong)hashaddr),
@@ -330,28 +325,27 @@ static int do_zynqmp_sha3(struct cmd_tbl *cmdtp, int flag,
 				ZYNQMP_SHA3_SIZE, ZYNQMP_SHA3_FINAL,
 				0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: SHA FINAL status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret,
+				"Failed: SHA FINAL status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	return CMD_RET_SUCCESS;
 }
 
-static int do_zynqmp_reboot(struct cmd_tbl *cmdtp, int flag,
-			    int argc, char * const argv[])
+static int do_zynqmp_reboot(struct getopt_state *gs)
 {
 	u32 multiboot;
 	int ret;
 
-	if (argc != cmdtp->maxargs)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	multiboot = hextoul(argv[2], NULL);
+	multiboot = hextoul(gs->argv[1], NULL);
 
 	ret = zynqmp_mmio_write((ulong)&csu_base->multi_boot, 0xfff, multiboot);
 	if (ret != 0) {
-		printf("Failed: mmio write\n");
+		cmd_err("Failed: mmio write\n");
 		return ret;
 	}
 
@@ -362,17 +356,14 @@ static int do_zynqmp_reboot(struct cmd_tbl *cmdtp, int flag,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_zynqmp_verify_auth(struct cmd_tbl *cmdtp, int flag,
-				 int argc, char * const argv[])
+static int do_zynqmp_verify_auth(struct getopt_state *gs)
 {
 	u32 status;
 	int ret;
 
 	ret = zynqmp_mmio_read((ulong)&csu_base->status, &status);
-	if (ret) {
-		printf("Can't obtain boot auth state\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Can't obtain boot auth state\n");
 
 	if (status & ZYNQMP_CSU_STATUS_AUTHENTICATED) {
 		debug("Boot is authenticated\n");
@@ -392,44 +383,46 @@ static int do_zynqmp_verify_auth(struct cmd_tbl *cmdtp, int flag,
 }
 
 static struct cmd_tbl cmd_zynqmp_sub[] = {
-	U_BOOT_CMD_MKENT(secure, 5, 0, do_zynqmp_verify_secure, "", ""),
-	U_BOOT_CMD_MKENT(pmufw, 4, 0, do_zynqmp_pmufw, "", ""),
-	U_BOOT_CMD_MKENT(mmio_read, 3, 0, do_zynqmp_mmio_read, "", ""),
-	U_BOOT_CMD_MKENT(mmio_write, 5, 0, do_zynqmp_mmio_write, "", ""),
-	U_BOOT_CMD_MKENT(aes, 9, 0, do_zynqmp_aes, "", ""),
-	U_BOOT_CMD_MKENT(rsa, 7, 0, do_zynqmp_rsa, "", ""),
-	U_BOOT_CMD_MKENT(sha3, 5, 0, do_zynqmp_sha3, "", ""),
-	U_BOOT_CMD_MKENT(reboot, 3, 0, do_zynqmp_reboot, "", ""),
-	U_BOOT_CMD_MKENT(verify_auth, 2, 0, do_zynqmp_verify_auth, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(secure, 3, 0, do_zynqmp_verify_secure, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pmufw, 2, 0, do_zynqmp_pmufw, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mmio_read, 1, 0, do_zynqmp_mmio_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mmio_write, 3, 0, do_zynqmp_mmio_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(aes, 7, 0, do_zynqmp_aes, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(rsa, 5, 0, do_zynqmp_rsa, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(sha3, 3, 0, do_zynqmp_sha3, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(reboot, 1, 0, do_zynqmp_reboot, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(verify_auth, 0, 0, do_zynqmp_verify_auth,
+				"", ""),
 #ifdef CONFIG_DEFINE_TCM_OCM_MMAP
-	U_BOOT_CMD_MKENT(tcminit, 3, 0, do_zynqmp_tcm_init, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(tcminit, 1, 0, do_zynqmp_tcm_init, "", ""),
 #endif
 };
 
 /**
  * do_zynqmp - Handle the "zynqmp" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state, whose argv[1] names the sub-command
  *
  * Processes the zynqmp specific commands
  *
  * Return: return 0 on success and CMD_RET_USAGE incase of misuse and error
  */
-static int do_zynqmp(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_zynqmp(struct getopt_state *gs)
 {
 	struct cmd_tbl *c;
 	int ret = CMD_RET_USAGE;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
-	c = find_cmd_tbl(argv[1], &cmd_zynqmp_sub[0],
+	c = find_cmd_tbl(gs->argv[1], &cmd_zynqmp_sub[0],
 			 ARRAY_SIZE(cmd_zynqmp_sub));
-	if (c)
-		ret = c->cmd(c, flag, argc, argv);
+	if (c) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) &&
+		    gs->argc - 2 > c->maxargs)
+			return CMD_RET_USAGE;
+
+		ret = cmd_invoke(c, gs->cmd_flag, gs->argc - 1, gs->argv + 1);
+	}
 
 	return cmd_process_error(c, ret);
 }
@@ -480,7 +473,7 @@ U_BOOT_LONGHELP(zynqmp,
 	"	Create boot_auth var : 0 not authenticated, 1 authenticated\n"
 	);
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	zynqmp, 9, 1, do_zynqmp,
 	"ZynqMP sub-system",
 	zynqmp_help_text

@@ -151,6 +151,12 @@ refused with 'Mode should be either lockstep/split'. The command warns that
 it overwrites whatever the memory held, and does nothing if the unit is
 already in the mode asked for.
 
+Going from split back to lockstep needs the real-time cores reset or
+disabled first. Where they are running, the command leaves the memory and
+the mode alone and reports::
+
+    ERROR: Split to lockstep mode required reset/disable cpu
+
 Example
 -------
 
@@ -192,8 +198,13 @@ Return value
 
 The return value $? is 0 (true) if the operation succeeds and 1 (false) on a
 malformed command line, or when the firmware refuses the operation or
-reports an error doing it. Where a sub-command returns an errno, the failure
-is reported as ``Command '<sub-command>' failed: Error <errno>``.
+reports an error doing it. A sub-command given more arguments than it takes
+is a malformed command line as well, where CONFIG_CMD_ARG_CHECK=y. Where a
+sub-command returns an errno, the failure is reported as
+``Command '<sub-command>' failed: Error <errno>``.
+
+The *tcminit* sub-command is the exception: it reports success even where
+the cores have to be reset first and nothing is done.
 
 See also
 --------

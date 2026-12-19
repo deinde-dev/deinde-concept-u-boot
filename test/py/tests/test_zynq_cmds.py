@@ -90,6 +90,84 @@ def test_zynqmp_cmd_mmio_read(ubman):
     assert ubman.run_command('echo $?') == '0'
 
 @pytest.mark.buildconfigspec('cmd_zynqmp')
+def test_zynqmp_cmd_subcmd_args(ubman):
+    """Check that each sub-command refuses a bad argument count
+
+    Each of these counts its arguments before it asks the
+    platform-management unit for anything, so none of them reaches the
+    hardware. The dispatcher turns the usage error into the whole command's
+    usage message, as it does for a sub-command it does not know.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    for cmd in ('zynqmp secure 100', 'zynqmp mmio_write 100 200',
+                'zynqmp pmufw 100', 'zynqmp rsa 100 200', 'zynqmp sha3 100',
+                'zynqmp reboot'):
+        output = ubman.run_command(cmd)
+        assert 'zynqmp - ZynqMP sub-system' in output, cmd
+        assert ubman.run_command('echo $?') == '1', cmd
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+def test_zynqmp_cmd_aes_args(ubman):
+    """Check that 'zynqmp aes' with too few arguments is refused
+
+    This sub-command asks for the firmware version before it looks at its
+    arguments, so on PMU firmware v1.0 or older it reports that the feature
+    needs a newer firmware rather than showing the usage message. Either way
+    it refuses the command, so accept both.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp aes 100')
+    assert ('zynqmp - ZynqMP sub-system' in output or
+            'ERR: PMUFW v1.0 or less is detected' in output)
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+@pytest.mark.buildconfigspec('define_tcm_ocm_mmap')
+def test_zynqmp_cmd_tcminit_args(ubman):
+    """Check that 'zynqmp tcminit' refuses a mode it does not know
+
+    The sub-command compares the mode against the names and numbers it
+    accepts before it disables the cache, so a mode it rejects leaves the
+    tightly-coupled memory alone.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp tcminit nosuchmode')
+    assert 'Mode should be either lockstep/split' in output
+    assert ubman.run_command('echo $?') == '1'
+
+    output = ubman.run_command('zynqmp tcminit')
+    assert 'zynqmp - ZynqMP sub-system' in output
+    assert ubman.run_command('echo $?') == '1'
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+def test_zynqmp_cmd_mmio_read_status(ubman):
+    """Read the CSU status register and check it against verify_auth
+
+    Bit 0 of that register says whether the boot image was authenticated,
+    which is what the verify_auth sub-command records in boot_auth, so the
+    two sub-commands can be checked against each other. print_secure_boot()
+    reads the same register on every boot, through the same firmware call,
+    so the PMU firmware is known to allow it.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp mmio_read ffca0000')
+    match = re.match('^mmio read value at 0xffca0000 = 0x([0-9a-f]+)$', output)
+    assert match
+    assert ubman.run_command('echo $?') == '0'
+
+    ubman.run_command('zynqmp verify_auth')
+    assert ubman.run_command('echo $boot_auth') == \
+        str(int(match.group(1), 16) & 1)
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
 def test_zynqmp_cmd_verify_auth(ubman):
     """Check that 'zynqmp verify_auth' reports the boot authentication state
 
@@ -103,3 +181,19 @@ def test_zynqmp_cmd_verify_auth(ubman):
     ubman.run_command('zynqmp verify_auth')
     assert ubman.run_command('echo $?') == '0'
     assert ubman.run_command('echo $boot_auth') in ('0', '1')
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_zynqmp_cmd_stray_arg(ubman):
+    """Check that a sub-command refuses an argument it would ignore
+
+    The verify_auth sub-command takes no arguments of its own and the
+    dispatcher compares the count against the sub-command's table entry, so
+    an extra word is refused rather than ignored.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp verify_auth 1')
+    assert 'zynqmp - ZynqMP sub-system' in output
+    assert ubman.run_command('echo $?') == '1'
