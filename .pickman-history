@@ -114416,3 +114416,35 @@ I rebased the branch onto the latest `ci/master` and made no code changes. Pipel
 
 ---
 
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 19 Dec 19:47 U...
+
+### Conversation log
+Tip build passes; now building each commit separately.
+
+I rebased the branch onto the latest `ci/master` with no conflicts and made no code changes. The review comment only says your approval was reset by pickman's push, so there was nothing to change. `cherry-508d7978422c-v5` is checked out at `c701d4626e80`, and nothing is pushed.
+
+**Rebase**
+- I ran `git rebase --keep-empty ci/master` onto `77c764affc58`. Master had only 3 new commits, all docs (the mac VisionFive 2 example and its merge).
+- All 9 commits applied cleanly: the 5 cherry-picks and the 4 pickman record commits.
+- Each commit changes exactly the same files and line counts as before the rebase. The empty bootflow commit is still empty.
+- The rebase also moved the local `cherry-508d7978422c` branch to the rebased commits.
+
+**Build**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at the tip with no warnings.
+- A separate buildman run that built each of the 9 commits for sandbox reported no errors or warnings.
+
+**Branch**
+- `-v2`, `-v3` and `-v4` already existed, so this one is `-v5`.
+- When pickman pushes this branch, GitLab will reset your approval again, so you'll need to re-approve after that push for `merge_approved.py` to merge it.
+
+**Suggested reply for the MR:**
+
+> Rebased onto the latest master (3 new doc-only commits) with no conflicts. Each commit changes the same files and lines as before, and all 9 commits build for sandbox with no warnings. No code changes: the approval was only reset by pickman's push. Please re-approve after this push so it can merge.
+
+---
+
