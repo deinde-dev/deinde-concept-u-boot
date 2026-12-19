@@ -504,10 +504,9 @@ static int do_mac(struct getopt_state *gs)
 	if (gs->argc != 3)
 		return CMD_RET_USAGE;
 
-	if (is_match_magic()) {
-		cmd_err("Please read the EEPROM ('read_eeprom') and/or initialize the EEPROM ('initialize') first.\n");
-		return 0;
-	}
+	if (is_match_magic())
+		return cmd_fail(0,
+				"Please read the EEPROM ('read_eeprom') and/or initialize the EEPROM ('initialize') first.\n");
 
 	if (!strcmp(cmd, "mac0_address")) {
 		return set_mac_address(gs->argv[2], 0);
