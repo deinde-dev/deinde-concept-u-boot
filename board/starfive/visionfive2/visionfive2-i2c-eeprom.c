@@ -145,7 +145,7 @@ static inline u32 calculate_crc16(struct eeprom_atom_header *head)
 }
 
 /* This function should be called after each update to the EEPROM structure */
-static inline void update_crc(void)
+static void update_crc(void)
 {
 	pbuf.eeprom.atom1.crc = calculate_crc16(&pbuf.eeprom.atom1.header);
 	pbuf.eeprom.atom4.crc = calculate_crc16(&pbuf.eeprom.atom4.header);
