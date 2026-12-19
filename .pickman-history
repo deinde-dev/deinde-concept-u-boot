@@ -114366,3 +114366,53 @@ I rebased the branch onto the latest `ci/master` with no conflicts. The review c
 
 ---
 
+### Review: 2026-12-19
+
+Branch: cherry-508d7978422c
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pipeline 14854 failed after you approved it; r...
+
+### Conversation log
+Rebase hit a conflict in the append-only `.pickman-history` log; resolving by keeping both entries.
+
+Same +42 as before. Continuing.
+
+Deltas match for all 8 commits. Now building every commit, and meanwhile checking why pipeline 14854 failed.
+
+This time the failure is `link64` (sjg-lab), not genio700. Fetching its log.
+
+A lab failure: the em100 SPI emulator on kea couldn't be claimed over USB. Checking whether other pipelines hit the same thing.
+
+All builds pass. Creating `-v4` (v2 and v3 already exist).
+
+I rebased the branch onto the latest `ci/master` and made no code changes. Pipeline 14854 failed because of a lab hardware problem, not because of these commits. `cherry-508d7978422c-v4` is checked out at `55b9a95b48c4`, and nothing is pushed.
+
+**Rebase**
+- I ran `git rebase --keep-empty ci/master` onto `a9acaeb0e831`, which is 8 commits newer than the old base.
+- The five cherry-picks and the second and third pickman record commits applied cleanly.
+- The first pickman record commit (`pickman: Record cherry-pick of 5 commits from us/next`) conflicted in `.pickman-history`. The new master had added the cherry-4453b284fc08 entry at the same spot. I kept both entries, with master's first and this MR's after it.
+- All 8 commits change the same files and line counts as before the rebase. The empty bootflow commit is still empty.
+- The rebase also moved the local `cherry-508d7978422c` branch to the rebased commits.
+
+**Build**
+- `buildman -L --board sandbox -w -o /tmp/pickman` passes at the tip with no warnings.
+- A separate run building each of the 8 commits also passed with no errors.
+
+**Why pipeline 14854 failed**
+- The only failed job was `link64` (job 964073, stage sjg-lab). No test ran. It failed while writing U-Boot to the board's em100 flash emulator on kea:
+  ```
+  Could not claim interface.   (x5)
+  Could not find EM100pro with serial number EM022781.
+  Lab failure: Marking connection bad - no other tests will run
+  ```
+- It's not this series: `link64` passed in pipelines 14850 and 14856, which ran around the same time. None of the 5 commits touches x86 or Chromebook code. "Could not claim interface" usually means something else had the em100's USB interface open, so this looks like a one-off.
+- `genio700` passed in this pipeline, so the `/dev/gpiochip9` problem from earlier rounds seems to be fixed.
+- Every other job passed or was manual/skipped.
+
+**Suggested reply for the MR:**
+
+> Pipeline 14854 failed only in the link64 lab job, which couldn't write the board's flash: em100 on kea reported "Could not claim interface" and then couldn't find EM100pro EM022781, so no test ran. link64 passed in pipelines 14850 and 14856 at about the same time, and this series doesn't touch x86/Chromebook code, so it's a one-off lab problem. I rebased onto the latest master. The only conflict was in `.pickman-history`, where I kept both entries. Each commit changes the same files and lines as before, and all 8 commits build for sandbox with no warnings. No code changes. Please re-approve after this push so it can merge, or re-approve with the pipeline failed if link64 fails the same way again.
+
+---
+
