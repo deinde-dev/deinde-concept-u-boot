@@ -43,7 +43,8 @@ ULIB_EXAMPLES += rust-demo
 endif
 
 quiet_cmd_u-boot-example = LD      $@
-      cmd_u-boot-example = $(call u-boot-link,$(example-objs),$@.map)
+      cmd_u-boot-example = $(call u-boot-link,$(example-objs),$@.map)$(if \
+	$(CONFIG_RELA_PACK),; tools/packrela $@)
 
 quiet_cmd_rustc_obj = RUSTC   $@
       cmd_rustc_obj = \
