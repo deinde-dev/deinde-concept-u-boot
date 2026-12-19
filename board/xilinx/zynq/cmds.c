@@ -419,7 +419,7 @@ static int do_zynq_rsa(struct getopt_state *gs)
 	u32 src_ptr;
 	char *endp;
 
-	if (gs->argc != 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
 	src_ptr = hextoul(argv[1], &endp);
@@ -520,6 +520,10 @@ static int do_zynq(struct getopt_state *gs)
 	zynq_cmd = find_cmd_tbl(gs->argv[1], zynq_commands,
 				ARRAY_SIZE(zynq_commands));
 	if (!zynq_cmd)
+		return CMD_RET_USAGE;
+
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) &&
+	    gs->argc - 2 > zynq_cmd->maxargs)
 		return CMD_RET_USAGE;
 
 	ret = cmd_invoke(zynq_cmd, gs->cmd_flag, gs->argc - 1, gs->argv + 1);
