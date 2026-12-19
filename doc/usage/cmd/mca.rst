@@ -60,10 +60,11 @@ The return value $? is 0 (true) once the banks are shown, whether or not any
 of them holds an error. The command reports what the registers say rather
 than judging it, so there is no failure to report.
 
-An argument other than all or clear is ignored, and the command then behaves
-as if none were given. It is 1 (false), with the usage message, if more than
-one argument is given, or if the argument starts with a '-', since the
-command takes no options.
+It is 1 (false), with the usage message, if more than one argument is given,
+if the argument starts with a '-', since the command takes no options, or if
+it is neither all nor clear. The last check is built only with
+CONFIG_CMD_ARG_CHECK, which a board short of space can turn off; the argument
+is then ignored and the command behaves as if none were given.
 
 See also
 --------

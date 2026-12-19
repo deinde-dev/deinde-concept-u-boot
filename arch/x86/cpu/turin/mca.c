@@ -43,6 +43,9 @@ static int do_mca(struct getopt_state *gs)
 	int count, bank;
 	u64 cap;
 
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 1 && !all && !clear)
+		return CMD_RET_USAGE;
+
 	rdmsrl(MSR_MCG_CAP, cap);
 	count = cap & 0xff;
 	printf("%d banks\n", count);

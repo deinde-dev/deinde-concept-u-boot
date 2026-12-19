@@ -158,6 +158,27 @@ def test_turin_mca(ubman):
 
 
 @pytest.mark.buildconfigspec('arch_amd_turin')
+def test_turin_mca_usage(ubman):
+    """Check that mca shows its usage message for too many arguments"""
+    out = ubman.run_command('mca all clear')
+    assert 'Usage:' in out
+    assert 'show banks with a valid error' in out
+
+
+@pytest.mark.buildconfigspec('arch_amd_turin')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_turin_mca_stray(ubman):
+    """Check that mca refuses an argument it would otherwise ignore
+
+    Only CONFIG_CMD_ARG_CHECK builds this check, which is what the second
+    buildconfigspec asks for.
+    """
+    out = ubman.run_command('mca bad')
+    assert 'Usage:' in out
+    assert 'show banks with a valid error' in out
+
+
+@pytest.mark.buildconfigspec('arch_amd_turin')
 def test_turin_smn(ubman):
     """Check that 'smn md' reads the SMN registers U-Boot has set up"""
     ecam = int(ubman.config.buildconfig.get('config_pcie_ecam_base'), 16)
