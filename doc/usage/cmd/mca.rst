@@ -62,7 +62,8 @@ than judging it, so there is no failure to report.
 
 An argument other than all or clear is ignored, and the command then behaves
 as if none were given. It is 1 (false), with the usage message, if more than
-one argument is given.
+one argument is given, or if the argument starts with a '-', since the
+command takes no options.
 
 See also
 --------

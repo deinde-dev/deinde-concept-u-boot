@@ -8,6 +8,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <string.h>
 #include <vsprintf.h>
 #include <asm/msr.h>
@@ -33,9 +34,10 @@ static u64 mca_msr(int bank, int reg)
 	return val;
 }
 
-static int do_mca(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_mca(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	bool all = argc > 1 && !strcmp(argv[1], "all");
 	bool clear = argc > 1 && !strcmp(argv[1], "clear");
 	int count, bank;
@@ -67,4 +69,5 @@ U_BOOT_LONGHELP(mca,
 	"[all|clear] - show banks with a valid error\n"
 	"    all: every bank; clear: clear them");
 
-U_BOOT_CMD(mca, 2, 1, do_mca, "show machine-check banks", mca_help_text);
+U_BOOT_CMD_NOOPTS(mca, 2, 1, do_mca, "show machine-check banks",
+		  mca_help_text);
