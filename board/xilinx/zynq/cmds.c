@@ -158,14 +158,14 @@ static int zynq_rsa_verify_key(const struct zynq_rsa_public_key *key,
 		return -1;
 
 	if (sig_len != (key->len * sizeof(u32))) {
-		printf("Signature is of incorrect length %d\n", sig_len);
+		cmd_err("Signature is of incorrect length %d\n", sig_len);
 		return -1;
 	}
 
 	/* Sanity check for stack size */
 	if (sig_len > ZYNQ_RSA_SPK_SIGNATURE_SIZE) {
-		printf("Signature length %u exceeds maximum %d\n", sig_len,
-		       ZYNQ_RSA_SPK_SIGNATURE_SIZE);
+		cmd_err("Signature length %u exceeds maximum %d\n", sig_len,
+			ZYNQ_RSA_SPK_SIGNATURE_SIZE);
 		return -1;
 	}
 
@@ -352,7 +352,7 @@ static int zynq_verify_image(u32 src_ptr)
 		    ((part_load_addr + part_data_len) >
 		    (gd->dram[0].start +
 		     gd->dram[0].size))) {
-			printf("INVALID_LOAD_ADDRESS_FAIL\n");
+			cmd_err("INVALID_LOAD_ADDRESS_FAIL\n");
 			return -1;
 		}
 
@@ -371,7 +371,7 @@ static int zynq_verify_image(u32 src_ptr)
 							  WORD_LENGTH_SHIFT),
 							 part_chksum_offset);
 			if (status != 0) {
-				printf("PART_CHKSUM_FAIL\n");
+				cmd_err("PART_CHKSUM_FAIL\n");
 				return -1;
 			}
 			debug("Partition Validation Done\n");
@@ -381,7 +381,7 @@ static int zynq_verify_image(u32 src_ptr)
 			status = zynq_authenticate_part((u8 *)part_load_addr,
 							size);
 			if (status != 0) {
-				printf("AUTHENTICATION_FAIL\n");
+				cmd_err("AUTHENTICATION_FAIL\n");
 				return -1;
 			}
 			debug("Authentication Done\n");
@@ -403,7 +403,7 @@ static int zynq_verify_image(u32 src_ptr)
 						   part_data_len,
 						   BIT_NONE);
 			if (status != 0) {
-				printf("DECRYPTION_FAIL\n");
+				cmd_err("DECRYPTION_FAIL\n");
 				return -1;
 			}
 		}
