@@ -114162,3 +114162,35 @@ The branch hasn't been pushed or merged anywhere.
 
 ---
 
+## 2026-12-19: us/next
+
+Branch: cherry-4453b284fc08
+
+Commits:
+- 4453b284fc08 configs: airoha: an7583: enable position independent code
+- 1dc8a7a77bc8 configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic
+- 1a293251b725 arm: dts: an7583: fix scu node compatible
+- cc2356039853 arm: dts: an7583: pon/eth pcs nodes should be disabled in the common dtsi file
+
+### Conversation log
+Three of four picks applied cleanly and the build passes. Now doing the last one.
+
+All 4 commits are cherry-picked onto `cherry-4453b284fc08` (based on ci/master), and the sandbox build passes with no warnings or errors.
+
+| Original | Picked | Subject |
+|---|---|---|
+| 4453b284fc08 | d2b36e2f78af | configs: airoha: an7583: enable position independent code |
+| 1dc8a7a77bc8 | 03011d7e1c7b | configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic |
+| 1a293251b725 | 39f011f1fb25 | arm: dts: an7583: fix scu node compatible |
+| cc2356039853 | 0bb77274cdcb | arm: dts: an7583: pon/eth pcs nodes should be disabled in the common dtsi file |
+
+- **Conflicts:** none. Every pick applied cleanly.
+- **split-check:** changed nothing on any commit. They only touch the an7583 defconfig and dts files, so there was nothing to convert.
+- **Fix-ups:** none, so no commit messages were amended.
+- **Deltas:** each picked commit changes the same files with the same line counts as the original.
+- **Build:** the sandbox build passed after each pick and again at the end.
+
+The branch is ready to push and hasn't been merged anywhere.
+
+---
+
