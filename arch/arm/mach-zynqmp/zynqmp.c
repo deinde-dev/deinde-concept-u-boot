@@ -18,6 +18,12 @@
 #include <asm/io.h>
 #include <mach/zynqmp_aes.h>
 
+/* reported where the PMU firmware is too old for the security operations */
+#define PMUFW_TOO_OLD \
+	"ERR: PMUFW v1.0 or less is detected\n" \
+	"ERR: Encrypt/Decrypt feature is not supported\n" \
+	"ERR: Please upgrade PMUFW\n"
+
 static int do_zynqmp_verify_secure(struct getopt_state *gs)
 {
 	int argc = gs->argc;
@@ -42,8 +48,8 @@ static int do_zynqmp_verify_secure(struct getopt_state *gs)
 
 	if ((ulong)src_addr != ALIGN((ulong)src_addr,
 				     CONFIG_SYS_CACHELINE_SIZE)) {
-		printf("Failed: source address not aligned:%lx\n",
-		       (ulong)src_addr);
+		cmd_err("Failed: source address not aligned:%lx\n",
+			(ulong)src_addr);
 		return -EINVAL;
 	}
 
@@ -61,7 +67,7 @@ static int do_zynqmp_verify_secure(struct getopt_state *gs)
 	ret = xilinx_pm_request(PM_SECURE_IMAGE, src_lo, src_hi,
 				key_lo, key_hi, 0, 0, ret_payload);
 	if (ret) {
-		printf("Failed: secure op status:0x%x\n", ret);
+		cmd_err("Failed: secure op status:0x%x\n", ret);
 	} else {
 		addr = (u64)ret_payload[1] << 32 | ret_payload[2];
 		printf("Verified image at 0x%llx\n", addr);
@@ -86,7 +92,7 @@ static int do_zynqmp_mmio_read(struct getopt_state *gs)
 		printf("mmio read value at 0x%x = 0x%x\n",
 		       addr, read_val);
 	else
-		printf("Failed: mmio read\n");
+		cmd_err("Failed: mmio read\n");
 
 	return ret;
 }
@@ -106,7 +112,7 @@ static int do_zynqmp_mmio_write(struct getopt_state *gs)
 
 	ret = zynqmp_mmio_write(addr, mask, val);
 	if (ret != 0)
-		printf("Failed: mmio write\n");
+		cmd_err("Failed: mmio write\n");
 
 	return ret;
 }
@@ -117,12 +123,8 @@ static int do_zynqmp_aes(struct getopt_state *gs)
 	char *const *argv = gs->argv;
 	ALLOC_CACHE_ALIGN_BUFFER(struct zynqmp_aes, aes, 1);
 
-	if (zynqmp_firmware_version() <= PMUFW_V1_0) {
-		puts("ERR: PMUFW v1.0 or less is detected\n");
-		puts("ERR: Encrypt/Decrypt feature is not supported\n");
-		puts("ERR: Please upgrade PMUFW\n");
-		return CMD_RET_FAILURE;
-	}
+	if (zynqmp_firmware_version() <= PMUFW_V1_0)
+		return cmd_fail(0, PMUFW_TOO_OLD);
 
 	if (argc < 7)
 		return CMD_RET_USAGE;
@@ -158,8 +160,7 @@ static int do_zynqmp_tcm_init(struct getopt_state *gs)
 	} else if (!strcmp(argv[1], "split") || !strcmp(argv[1], "1")) {
 		mode = TCM_SPLIT;
 	} else {
-		printf("Mode should be either lockstep/split\n");
-		return CMD_RET_FAILURE;
+		return cmd_fail(0, "Mode should be either lockstep/split\n");
 	}
 
 	dcache_disable();
@@ -187,7 +188,7 @@ static int do_zynqmp_pmufw(struct getopt_state *gs)
 
 		id = dectoul(argv[2], NULL);
 		if (!id) {
-			printf("Incorrect ID passed\n");
+			cmd_err("Incorrect ID passed\n");
 			return CMD_RET_USAGE;
 		}
 
@@ -219,17 +220,13 @@ static int do_zynqmp_rsa(struct getopt_state *gs)
 	if (gs->argc != 6)
 		return CMD_RET_USAGE;
 
-	if (zynqmp_firmware_version() <= PMUFW_V1_0) {
-		puts("ERR: PMUFW v1.0 or less is detected\n");
-		puts("ERR: Encrypt/Decrypt feature is not supported\n");
-		puts("ERR: Please upgrade PMUFW\n");
-		return CMD_RET_FAILURE;
-	}
+	if (zynqmp_firmware_version() <= PMUFW_V1_0)
+		return cmd_fail(0, PMUFW_TOO_OLD);
 
 	srcaddr = hextoul(argv[1], NULL);
 	srclen = hextoul(argv[2], NULL);
 	if (srclen != RSA_KEY_SIZE) {
-		puts("ERR: srclen should be equal to 0x200(512 bytes)\n");
+		cmd_err("ERR: srclen should be equal to 0x200(512 bytes)\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -237,7 +234,7 @@ static int do_zynqmp_rsa(struct getopt_state *gs)
 	exp = hextoul(argv[4], NULL);
 	rsaop = hextoul(argv[5], NULL);
 	if (!(rsaop == 0 || rsaop == 1)) {
-		puts("ERR: rsaop should be either 0 or 1\n");
+		cmd_err("ERR: rsaop should be either 0 or 1\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -264,9 +261,8 @@ static int do_zynqmp_rsa(struct getopt_state *gs)
 				lower_32_bits((ulong)srcaddr), srclen, rsaop,
 				0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: RSA status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret, "Failed: RSA status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	return CMD_RET_SUCCESS;
@@ -283,12 +279,8 @@ static int do_zynqmp_sha3(struct getopt_state *gs)
 	if (argc > 4 || argc < 3)
 		return CMD_RET_USAGE;
 
-	if (zynqmp_firmware_version() <= PMUFW_V1_0) {
-		puts("ERR: PMUFW v1.0 or less is detected\n");
-		puts("ERR: Encrypt/Decrypt feature is not supported\n");
-		puts("ERR: Please upgrade PMUFW\n");
-		return CMD_RET_FAILURE;
-	}
+	if (zynqmp_firmware_version() <= PMUFW_V1_0)
+		return cmd_fail(0, PMUFW_TOO_OLD);
 
 	srcaddr = hextoul(argv[1], NULL);
 	srclen = hextoul(argv[2], NULL);
@@ -304,7 +296,7 @@ static int do_zynqmp_sha3(struct getopt_state *gs)
 
 	/* Check srcaddr or srclen != 0 */
 	if (!srcaddr || !srclen) {
-		puts("ERR: srcaddr & srclen should not be 0\n");
+		cmd_err("ERR: srcaddr & srclen should not be 0\n");
 		return CMD_RET_USAGE;
 	}
 
@@ -314,18 +306,18 @@ static int do_zynqmp_sha3(struct getopt_state *gs)
 	ret = xilinx_pm_request(PM_SECURE_SHA, 0, 0, 0,
 				ZYNQMP_SHA3_INIT, 0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: SHA INIT status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret,
+				"Failed: SHA INIT status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	ret = xilinx_pm_request(PM_SECURE_SHA, upper_32_bits((ulong)srcaddr),
 				lower_32_bits((ulong)srcaddr),
 				srclen, ZYNQMP_SHA3_UPDATE, 0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: SHA UPDATE status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret,
+				"Failed: SHA UPDATE status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	ret = xilinx_pm_request(PM_SECURE_SHA, upper_32_bits((ulong)hashaddr),
@@ -333,9 +325,9 @@ static int do_zynqmp_sha3(struct getopt_state *gs)
 				ZYNQMP_SHA3_SIZE, ZYNQMP_SHA3_FINAL,
 				0, 0, ret_payload);
 	if (ret || ret_payload[1]) {
-		printf("Failed: SHA FINAL status:0x%x, errcode:0x%x\n",
-		       ret, ret_payload[1]);
-		return CMD_RET_FAILURE;
+		return cmd_fail(ret,
+				"Failed: SHA FINAL status:0x%x, errcode:0x%x\n",
+				ret, ret_payload[1]);
 	}
 
 	return CMD_RET_SUCCESS;
@@ -353,7 +345,7 @@ static int do_zynqmp_reboot(struct getopt_state *gs)
 
 	ret = zynqmp_mmio_write((ulong)&csu_base->multi_boot, 0xfff, multiboot);
 	if (ret != 0) {
-		printf("Failed: mmio write\n");
+		cmd_err("Failed: mmio write\n");
 		return ret;
 	}
 
@@ -370,10 +362,8 @@ static int do_zynqmp_verify_auth(struct getopt_state *gs)
 	int ret;
 
 	ret = zynqmp_mmio_read((ulong)&csu_base->status, &status);
-	if (ret) {
-		printf("Can't obtain boot auth state\n");
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Can't obtain boot auth state\n");
 
 	if (status & ZYNQMP_CSU_STATUS_AUTHENTICATED) {
 		debug("Boot is authenticated\n");
