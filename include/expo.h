@@ -144,6 +144,9 @@ struct expo_theme {
  * @mouse_size: Size of mouse pointer (width and height in pixels)
  * @mouse_pos: Current mouse position
  * @damage: Bounding box of the area that needs to be redrawn
+ * @has_hl_rgb: true to use @hl_bg_rgb and @hl_fg_rgb for the highlight bar
+ * @hl_bg_rgb: Colour of the highlight bar as 0xRRGGBB
+ * @hl_fg_rgb: Colour of the text on the highlight bar as 0xRRGGBB
  * @priv: Private data for the controller
  * @done: Indicates that a cedit session is complete and the user has quit
  * @save: Indicates that cedit data should be saved, rather than discarded
@@ -172,6 +175,9 @@ struct expo {
 	struct vid_size mouse_size;
 	struct vid_pos mouse_pos;
 	struct vid_bbox damage;
+	bool has_hl_rgb;
+	u32 hl_bg_rgb;
+	u32 hl_fg_rgb;
 	void *priv;
 	bool done;
 	bool save;
@@ -760,6 +766,18 @@ void expo_set_text_mode(struct expo *exp, bool text_mode);
  * Returns: 0 if OK, or -ve error if no mouse found
  */
 int expo_set_mouse_enable(struct expo *exp, bool enable);
+
+/**
+ * expo_set_highlight_rgb() - Set the colours of the highlight bar
+ *
+ * By default the selected menu item is shown in reverse video. This selects
+ * the colours to use instead, while a menu item is selected.
+ *
+ * @exp: Expo to update
+ * @bg_rgb: Colour of the bar as 0xRRGGBB
+ * @fg_rgb: Colour of the text on the bar as 0xRRGGBB
+ */
+void expo_set_highlight_rgb(struct expo *exp, u32 bg_rgb, u32 fg_rgb);
 
 /**
  * scene_new() - create a new scene in a expo
