@@ -67,8 +67,10 @@ command makes nothing of what it reads, so there is no failure to report: a
 source which no interrupt controller can deliver is listed like any other.
 
 It is 1 (false), with the usage message, if no sub-command is given, or the
-sub-command is neither irq nor pm, or more than two arguments are given. An
-argument after irq which is not -a is ignored.
+sub-command is neither irq nor pm, or more than two arguments are given, or
+an argument after irq is not -a, or any argument is given after pm. The last
+two checks are built only with CONFIG_CMD_ARG_CHECK, which a board short of
+space can turn off; the arguments are then ignored.
 
 See also
 --------

@@ -113,7 +113,21 @@ def test_turin_fch_pm(ubman):
 @pytest.mark.buildconfigspec('arch_amd_turin')
 def test_turin_fch_usage(ubman):
     """Check that fch shows its usage message for a bad sub-command"""
-    for cmd in ['fch', 'fch bad']:
+    for cmd in ['fch', 'fch bad', 'fch irq -a bad']:
+        out = ubman.run_command(cmd)
+        assert 'Usage:' in out
+        assert 'show the interrupt routing' in out
+
+
+@pytest.mark.buildconfigspec('arch_amd_turin')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_turin_fch_stray(ubman):
+    """Check that fch refuses an argument it would otherwise ignore
+
+    Only CONFIG_CMD_ARG_CHECK builds these checks, which is what the second
+    buildconfigspec asks for.
+    """
+    for cmd in ['fch irq bad', 'fch pm bad']:
         out = ubman.run_command(cmd)
         assert 'Usage:' in out
         assert 'show the interrupt routing' in out

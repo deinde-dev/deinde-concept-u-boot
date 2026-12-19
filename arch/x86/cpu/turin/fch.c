@@ -52,9 +52,17 @@ static int do_fch(struct getopt_state *gs)
 	if (argc < 2)
 		return CMD_RET_USAGE;
 	if (!strcmp(argv[1], "irq")) {
-		fch_show_irq(argc > 2 && !strcmp(argv[2], "-a"));
+		bool all = argc > 2 && !strcmp(argv[2], "-a");
+
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 2 && !all)
+			return CMD_RET_USAGE;
+		fch_show_irq(all);
 	} else if (!strcmp(argv[1], "pm")) {
-		void *pmio = map_sysmem(ACPIMMIO_PMIO, PMIO_SIZE);
+		void *pmio;
+
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) && argc > 2)
+			return CMD_RET_USAGE;
+		pmio = map_sysmem(ACPIMMIO_PMIO, PMIO_SIZE);
 
 		print_buffer(ACPIMMIO_PMIO, pmio, 4, PMIO_SIZE / 4, 0);
 		unmap_sysmem(pmio);
