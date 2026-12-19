@@ -211,16 +211,13 @@ static long next_step(const u8 **stepp)
  *
  * The table is packed (see tools/packrela.c): two size words, then the
  * location data, then on 64-bit one zigzag-encoded ULEB128 delta step
- * per location, in decode order; the running sum of the steps is the
- * delta for a location, and the location plus its delta is the addend
- * to store. On 64-bit the location data is DT_RELR words: address
- * entries (bit 0 clear), each naming a location to fix and setting the
- * base for bitmap entries (bit 0 set), in which bit n covers the
- * (n - 1)th word after the base. On 32-bit, where relocations can sit
- * at any byte offset inside an instruction, the location data is
- * instead a zigzag-encoded ULEB128 gap from each location to the next,
- * and there are no delta steps, since REL entries keep their addends
- * only in the image.
+ * per location, in decode order. On x86 a relocation can sit at any
+ * byte offset, such as inside an instruction, so the location data is a
+ * zigzag-encoded ULEB128 gap from each location to the next, rather
+ * than the DT_RELR words other architectures use. On 64-bit the running
+ * sum of the delta steps gives each location's delta, and the location
+ * plus its delta is the addend to store; the 32-bit REL table has no
+ * addends, so there are no steps and the offset is added in place.
  *
  * @text_base: Link address of the image
  * @size: Size of the region which runs out of RAM
@@ -229,42 +226,16 @@ static void do_packed_reloc_fixups(unsigned int text_base, uintptr_t size)
 {
 	ulong *ptr = (ulong *)__rel_dyn_start;
 	const u8 *step = (u8 *)(ptr + 2) + ptr[1];
+	const u8 *gap = (u8 *)(ptr + 2);
+	const u8 *end = gap + ptr[1];
+	long delta = 0;
 	ulong base = 0;
 
-	if (IS_ENABLED(CONFIG_X86_64)) {
-		ulong *relr = ptr + 2;
-		ulong *end = (ulong *)((u8 *)relr + ptr[1]);
-		long delta = 0;
-
-		while (relr < end) {
-			ulong word = *relr++;
-			uint i;
-
-			if (!(word & 1)) {
-				delta += next_step(&step);
-				reloc_one(text_base, size, word, delta);
-				base = word + sizeof(ulong);
-			} else {
-				for (i = 1; word >>= 1; i++) {
-					if (word & 1) {
-						delta += next_step(&step);
-						reloc_one(text_base, size,
-							  base + (i - 1) *
-							  sizeof(ulong),
-							  delta);
-					}
-				}
-				base += (BITS_PER_LONG - 1) * sizeof(ulong);
-			}
-		}
-	} else {
-		const u8 *gap = (u8 *)(ptr + 2);
-		const u8 *end = gap + ptr[1];
-
-		while (gap < end) {
-			base += next_step(&gap);
-			reloc_one(text_base, size, base, 0);
-		}
+	while (gap < end) {
+		base += next_step(&gap);
+		if (IS_ENABLED(CONFIG_X86_64))
+			delta += next_step(&step);
+		reloc_one(text_base, size, base, delta);
 	}
 }
 

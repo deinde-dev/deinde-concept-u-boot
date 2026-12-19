@@ -120,7 +120,8 @@ struct reloc {
  * @is64: true for the 64-bit form of the machine
  * @gaps: encode the locations as variable-length gaps rather than in
  *	the DT_RELR format, for machines whose relocations can sit at
- *	any byte offset, such as inside an x86 instruction
+ *	any byte offset, such as inside an x86 instruction; linked-in
+ *	libraries like openSIL produce these on x86_64 too
  * @rel_type: type number of a relative relocation
  * @abs_type: type number of an absolute (symbol) relocation, or 0 if
  *	these are not allowed
@@ -138,7 +139,7 @@ static const struct machine_info machines[] = {
 	{ EM_ARM, false, false, R_ARM_RELATIVE, 0 },
 	{ EM_RISCV, true, false, R_RISCV_RELATIVE, R_RISCV_64 },
 	{ EM_RISCV, false, false, R_RISCV_RELATIVE, R_RISCV_32 },
-	{ EM_X86_64, true, false, R_X86_64_RELATIVE, 0 },
+	{ EM_X86_64, true, true, R_X86_64_RELATIVE, 0 },
 	{ EM_386, false, true, R_386_RELATIVE, 0 },
 };
 

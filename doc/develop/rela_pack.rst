@@ -61,13 +61,14 @@ that this does not reset a word which was changed before relocation;
 that has always been so with REL relocations, since there is nothing to
 reset it from.
 
-On x86, a relocation can name any byte offset, such as an address inside
-an instruction, which the DT_RELR format cannot hold. There the location
-data is instead one zigzag-encoded ULEB128 gap from each location to the
-next, in the same encoding as the delta steps, at a little over one byte
-per relocation. Relocations against the 16-bit start code, which is
-linked at a low address and never relocated, are dropped when packing,
-as the runtime code has always ignored them.
+On x86, at either word size, a relocation can name any byte offset, such
+as an address inside an instruction, which the DT_RELR format cannot
+hold. There the location data is instead one zigzag-encoded ULEB128 gap
+from each location to the next, in the same encoding as the delta steps,
+at a little over one byte per relocation; on 64-bit the delta steps
+still follow, since the table is RELA format. Relocations against the
+16-bit start code, which is linked at a low address and never relocated,
+are dropped when packing, as the runtime code has always ignored them.
 
 The addends cannot be left out, even though the linker writes each one
 into the image. Code which runs before relocation may change a word
