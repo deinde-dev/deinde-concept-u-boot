@@ -9,6 +9,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <pci.h>
 #include <string.h>
 #include <vsprintf.h>
@@ -33,9 +34,10 @@ static void smn_write(int bus, u32 addr, u32 val)
 	pci_x86_write_config(PCI_BDF(bus, 0, 0), SMN_DATA, val, PCI_SIZE_32);
 }
 
-static int do_smn(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_smn(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	int bus = 0;
 	u32 addr;
 
@@ -72,5 +74,5 @@ U_BOOT_LONGHELP(smn,
 	"smn mw <addr> <value> [<bus>]   - write a word to SMN address\n"
 	"<bus> is the root bus whose index/data pair to use (default 0)");
 
-U_BOOT_CMD(smn, 5, 1, do_smn, "AMD System Management Network access",
-	   smn_help_text);
+U_BOOT_CMD_NOOPTS(smn, 5, 1, do_smn, "AMD System Management Network access",
+		  smn_help_text);

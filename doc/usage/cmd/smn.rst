@@ -64,8 +64,9 @@ written. Neither the read nor the write is checked, so an address which no
 block answers reads as 0xffffffff or 0 rather than failing.
 
 It is 1 (false), with the usage message, if no sub-command or no address is
-given, if the sub-command is neither md nor mw, if mw is given no value, or
-if more than four arguments are given.
+given, if the sub-command is neither md nor mw, if mw is given no value, if
+more than four arguments are given, or if an argument starts with a '-',
+since the command takes no options.
 
 See also
 --------

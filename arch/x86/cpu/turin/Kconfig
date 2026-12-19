@@ -13,6 +13,7 @@ config ARCH_AMD_TURIN
 	select PHYS_64BIT
 	select SYS_PCI_64BIT
 	select DDR5_SPD
+	select GETOPT
 	imply SYSINFO
 	imply SYSINFO_SMBIOS
 	imply SMBIOS_MEMORY_SYSINFO
