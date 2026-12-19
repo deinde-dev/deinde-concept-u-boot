@@ -1145,6 +1145,12 @@ mx93:
     ROLE: mx93
     ADJUST: BOOTDELAY=5
 
+# MediaTek Genio 700 EVK; MediaTek's BL2/BL31/OP-TEE with U-Boot as BL33
+genio700:
+  <<: *sjg_lab_dfn
+  variables:
+    ROLE: genio700
+
 rockpro64:
   <<: *sjg_lab_dfn
   variables:
