@@ -181,3 +181,19 @@ def test_zynqmp_cmd_verify_auth(ubman):
     ubman.run_command('zynqmp verify_auth')
     assert ubman.run_command('echo $?') == '0'
     assert ubman.run_command('echo $boot_auth') in ('0', '1')
+
+@pytest.mark.buildconfigspec('cmd_zynqmp')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_zynqmp_cmd_stray_arg(ubman):
+    """Check that a sub-command refuses an argument it would ignore
+
+    The verify_auth sub-command takes no arguments of its own and the
+    dispatcher compares the count against the sub-command's table entry, so
+    an extra word is refused rather than ignored.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynqmp verify_auth 1')
+    assert 'zynqmp - ZynqMP sub-system' in output
+    assert ubman.run_command('echo $?') == '1'

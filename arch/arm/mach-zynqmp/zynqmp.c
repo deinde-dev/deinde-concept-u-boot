@@ -416,8 +416,13 @@ static int do_zynqmp(struct getopt_state *gs)
 
 	c = find_cmd_tbl(gs->argv[1], &cmd_zynqmp_sub[0],
 			 ARRAY_SIZE(cmd_zynqmp_sub));
-	if (c)
+	if (c) {
+		if (IS_ENABLED(CONFIG_CMD_ARG_CHECK) &&
+		    gs->argc - 2 > c->maxargs)
+			return CMD_RET_USAGE;
+
 		ret = cmd_invoke(c, gs->cmd_flag, gs->argc - 1, gs->argv + 1);
+	}
 
 	return cmd_process_error(c, ret);
 }
