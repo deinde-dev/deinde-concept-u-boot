@@ -53,6 +53,58 @@ def test_zynq_cmd_aes_args(ubman):
     assert 'aes <srcaddr> <srclen> <dstaddr> <dstlen>' in output
     assert ubman.run_command('echo $?') == '1'
 
+@pytest.mark.buildconfigspec('cmd_zynq_rsa')
+def test_zynq_cmd_rsa_bad_args(ubman):
+    """Check the argument checks of the rsa sub-command
+
+    The sub-command refuses an address which is not a hex number before it
+    looks at the image, so neither form reaches the boot image or the
+    eFUSE.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    for cmd in ('zynq rsa xyz', 'zynq rsa 100x'):
+        output = ubman.run_command(cmd)
+        assert 'zynq - Zynq specific commands' in output, cmd
+        assert ubman.run_command('echo $?') == '1', cmd
+
+@pytest.mark.buildconfigspec('cmd_zynq_aes')
+def test_zynq_cmd_aes_bad_args(ubman):
+    """Check the argument checks of the aes sub-command
+
+    The sub-command takes either an operation and two arguments or four
+    addresses, and reads each one as a hex number. Every case here stops at
+    one of those checks, so none of them starts the AES engine.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    for cmd in ('zynq aes 100 200', 'zynq aes load 100',
+                'zynq aes 100 200 300', 'zynq aes 100 200 300 400 500',
+                'zynq aes load xyz 200', 'zynq aes loadp 100 xyz',
+                'zynq aes xyz 200 300 400', 'zynq aes 100 200 300 xyz'):
+        output = ubman.run_command(cmd)
+        assert 'zynq - Zynq specific commands' in output, cmd
+        assert ubman.run_command('echo $?') == '1', cmd
+
+@pytest.mark.buildconfigspec('cmd_zynq_rsa')
+@pytest.mark.buildconfigspec('cmd_arg_check')
+def test_zynq_cmd_stray_arg(ubman):
+    """Check that the rsa sub-command refuses an argument it would ignore
+
+    It reads one address and nothing else, and the dispatcher compares the
+    count against the sub-command's table entry, so a second word is
+    refused rather than ignored. The refusal comes before the image is
+    looked at, so this reaches no hardware either.
+
+    Args:
+        ubman -- U-Boot console
+    """
+    output = ubman.run_command('zynq rsa 100 200')
+    assert 'zynq - Zynq specific commands' in output
+    assert ubman.run_command('echo $?') == '1'
+
 @pytest.mark.buildconfigspec('cmd_zynqmp')
 def test_zynqmp_cmd_usage(ubman):
     """Check that the zynqmp command shows its usage message
