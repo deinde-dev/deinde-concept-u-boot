@@ -121,6 +121,14 @@ EEPROM has been read. The four sub-commands which take no value show the
 usage message if an argument is given after them, unless
 CONFIG_CMD_ARG_CHECK is disabled, in which case it is ignored.
 
+*mac0_address*, *mac1_address*, *pcb_revision* and *bom_revision* check the
+value they are given. One they refuse leaves the memory copy as it is and
+the command reports a failure.
+
+Every sub-command which takes a value needs the magic number in the memory
+copy, which *read_eeprom* and *initialize* put there, and reports a failure
+if it is missing.
+
 Example
 -------
 
@@ -167,11 +175,23 @@ Return value
 The return value $? is set to 0 (true) in nearly every case, including the
 ones where the command reports that it cannot do what was asked. It is set
 to 1 (false) where a sub-command is not recognised, where a value is missing,
-and, on the VisionFive 2, where reading or writing the EEPROM fails.
+and, on the VisionFive 2, where reading or writing the EEPROM fails, where
+a value is refused and where the memory copy holds no magic number.
 
 On the VisionFive 2 a failed read reports::
 
     Reading the EEPROM failed.
+
+A sub-command taking a value reports this where the memory copy has not
+been read, since it has nothing to change::
+
+    Please read the EEPROM ('read_eeprom') and/or initialize the EEPROM ('initialize') first.
+
+A refused value is reported by the sub-command which checks it::
+
+    The MAC address doesn't match StarFive OUI 6C:CF:39:
+    PCB revision must not be greater than 255
+    BOM revision must be an uppercase letter between A and Z
 
 See also
 --------

@@ -9,8 +9,9 @@ neither sandbox nor any QEMU board which CI runs has, so the tests run on the
 VisionFive 2 board in the lab. Only the read-only forms are used: the bare
 command and 'mac raw' show the copy of the EEPROM which U-Boot reads at
 start-up and 'mac read_eeprom' reads the device again. The sub-commands which
-change that copy are left alone, as is 'mac write_eeprom', since between them
-they would rewrite the board's identity.
+change that copy are used only with a value they refuse, which stores
+nothing, and 'mac write_eeprom' is left alone, since between them they would
+rewrite the board's identity.
 """
 
 import re
@@ -31,6 +32,23 @@ USAGE = 'mac - display and program the board revision and MAC address in EEPROM'
 
 # A MAC address as the listing prints it
 MAC_RE = r'[0-9a-f]{2}(?::[0-9a-f]{2}){5}'
+
+# StarFive's OUI, which both MAC addresses must start with
+OUI = '6C:CF:39:'
+
+# Values which the sub-commands that check them refuse, with what each
+# reports. None of these stores anything, so the board's identity is safe:
+# the MAC address is outside the OUI, the PCB revision is read as hex and so
+# is 256, and the BOM revision is not an uppercase letter
+REFUSED = [
+    ('mac0_address 00:11:22:33:44:55',
+     f"The MAC address doesn't match StarFive OUI {OUI}"),
+    ('mac1_address 00:11:22:33:44:55',
+     f"The MAC address doesn't match StarFive OUI {OUI}"),
+    ('pcb_revision 100', 'PCB revision must not be greater than 255'),
+    ('bom_revision a',
+     'BOM revision must be an uppercase letter between A and Z'),
+]
 
 def get_lines(ubman, cmd):
     """Run a command and return its output as a list of non-empty lines
@@ -144,6 +162,29 @@ def test_mac_read_eeprom_cmd(ubman):
 
     assert get_lines(ubman, 'mac read_eeprom') == []
     assert ubman.run_command('echo $?') == '0'
+
+    assert check_dump(get_lines(ubman, 'mac raw')) == before
+
+@pytest.mark.buildconfigspec('target_starfive_visionfive2')
+@pytest.mark.buildconfigspec('id_eeprom')
+@pytest.mark.buildconfigspec('cmd_err_msg')
+def test_mac_refused_cmd(ubman):
+    """Check that a value a sub-command refuses is reported as a failure
+
+    Each of these sub-commands stores nothing when it refuses the value, so
+    the memory copy is the same afterwards and the board's identity is left
+    alone. The EEPROM itself is only written by 'mac write_eeprom', which
+    these tests never run.
+
+    Args:
+        ubman: U-Boot console
+    """
+    before = check_dump(get_lines(ubman, 'mac raw'))
+
+    for sub, msg in REFUSED:
+        lines = get_lines(ubman, f'mac {sub}')
+        assert lines == [msg], f"'mac {sub}' shows {lines}"
+        assert ubman.run_command('echo $?') == '1'
 
     assert check_dump(get_lines(ubman, 'mac raw')) == before
 
