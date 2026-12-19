@@ -49,7 +49,9 @@ FSP
 
 Header
     Signature, which is always *FSPH*, with the length and revision of the
-    header itself. The revision decides which of the fields below exist.
+    header itself. Between them these decide which of the fields below exist:
+    the header has grown with each revision of the specification, so a field
+    is there only where the length reaches the end of it.
 
 Image
     Revision of the blob, its eight-character image id, which names the
@@ -68,10 +70,9 @@ VPD
 Number of APIs Supported
     How many functions the blob provides, followed by the address of each one
     U-Boot knows about and which this blob has. Shown only up to header
-    revision 2; a later header does not carry the count. The lines after the
-    count are not checked against the header's own length, so a header too
-    short to hold one of the later offsets still gets a line for it; see the
-    example below.
+    revision 2; a later header does not carry the count. A function is left
+    out where its offset is zero, and where the header is too short to hold
+    that offset at all; see the example below.
 
 Example
 -------
@@ -93,17 +94,13 @@ of the blob, so they differ between boards and between FSP releases::
     	TempRamInit : ffff74c5
     	FspInit     : ffff75cc
     	FspNotify   : ffff765b
-    	TempRamExit : 504c5346
-    	SiliconInit : fffd0020
     =>
 
-A function whose offset in the header is zero is left out, so this blob has no
-MemoryInit. The count says three, which is the three functions of the original
-API, and the last two lines do not belong to it: this header is 0x40 bytes
-long and the offsets the command reads for TempRamExit and SiliconInit are at
-0x40 and 0x44, past the end of it, so those two addresses are whatever follows
-the header in the blob rather than entry points. Take the count rather than
-the number of lines as the number of functions.
+The three lines are the three functions of the original API, which is what the
+count says. MemoryInit is left out because its offset in this header is zero,
+and TempRamExit and SiliconInit because the header does not reach them: it is
+0x40 bytes long and their offsets sit at 0x40 and 0x44, so whatever is there
+belongs to the blob rather than to the header.
 
 Configuration
 -------------
