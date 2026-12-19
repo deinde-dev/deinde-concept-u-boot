@@ -66,60 +66,64 @@ from the last read it was refused.
 Example
 -------
 
-The output is derived from the code rather than captured from a board.
-
-This shows a part which has just been given the default configuration built
-into U-Boot, so the lock registers read 1f0703ff and 1f0003ff, the low-power
-security-violation control 00000036 and the tamper detectors 00000076. The
-pin, fuse and sensor values depend on the board and on what has happened to
-the part, so those shown here are only of the right shape::
+This is a Colibri iMX8X, captured from the colibrimx8 board in the lab, where
+test/py/tests/test_imx8.py runs the command. Nothing has configured the SNVS
+on this part, so the lock registers and the tamper detectors read as their
+reset values; the pin, fuse and sensor values are this module's own and
+depend on what has happened to the part::
 
     => snvs_sec_status
     Pins:
-    	- Pin 136: 00000060
-    	- Pin 137: 00000060
-    	- Pin 138: 00000060
-    	- Pin 139: 00000060
-    	- Pin 140: 00000060
-    	- Pin 141: 00000060
-    	- Pin 142: 00000060
-    	- Pin 143: 00000060
-    	- Pin 144: 00000060
-    	- Pin 145: 00000060
+    	- Pin 136: 00000061
+    	- Pin 137: 00000061
+    	- Pin 138: 00000061
+    	- Pin 139: 00000061
+    	- Pin 140: 00000040
+    	- Pin 141: 00000040
+    	- Pin 142: 00000061
+    	- Pin 143: 00000061
+    	- Pin 144: 00000040
+    	- Pin 145: 00000040
     Fuses:
-    	- Fuse 14: 00000000
-    	- Fuse 30: 00000000
-    	- Fuse 31: 00000000
+    	- Fuse 14: 0000421f
+    	- Fuse 30: f050f3a2
+    	- Fuse 31: 0163c021
     	- Fuse 260: 00000000
     	- Fuse 261: 00000000
     	- Fuse 262: 00000000
     	- Fuse 263: 00000000
     	- Fuse 768: 00000000
     SNVS:
-    	- SNVS 00(1): 1f0703ff
-    	- SNVS 34(1): 1f0003ff
+    	- SNVS 00(1): 00000000
+    	- SNVS 34(1): 00000000
     	- SNVS 0c(1): 00000000
-    	- SNVS 10(1): 3000007f
+    	- SNVS 10(1): 00000000
     	- SNVS 18(1): 00000000
-    	- SNVS 40(1): 00000036
-    	- SNVS 48(2): 00000076 00000000
-    	- SNVS 4c(1): 00000000
+    	- SNVS 40(1): 00000008
+    	- SNVS 48(2): 00000000 00000000
+    	- SNVS 4c(1): 80000000
     	- SNVS a4(1): 00000000
-    	- SNVS 44(3): 00000000 00000076 00000000
+    	- SNVS 44(3): 00000000 00000000 00000000
     	- SNVS e0(1): 00000000
     	- SNVS e4(1): 00000000
     	- SNVS e8(2): 00000000 00000000
     	- SNVS 3c(1): 00000000
     	- SNVS 5c(2): 00000000 00000000
-    	- SNVS 64(1): 00000000
-    	- SNVS f8(2): 00000000 00000000
+    	- SNVS 64(1): 41736166
+    	- SNVS f8(2): 003e0103 06000400
     DGO:
     	- DGO 00: 00000000
     	- DGO 10: 00000000
     	- DGO 20: 00000000
     	- DGO 30: 00000000
-    	- DGO 40: 80000000
+    	- DGO 40: 00000000
     	- DGO 50: 00000000
+
+The system controller answered every read on this module, so no 'Failed to
+read' line appears and $? is 0. The pair at f8, which is past the end of the
+register structure U-Boot declares for the block, reads as 003e0103 06000400
+here: the command passes on whatever the system controller returns for an
+offset, which is why nothing in the listing is decoded.
 
 Configuration
 -------------

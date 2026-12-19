@@ -47,7 +47,10 @@ LC
     provisioned, 0x10 OEM open, 0x20 OEM secure world closed, 0x40 OEM
     closed, 0x80 OEM locked, 0x100 field return OEM, 0x200 field return NXP
     and 0x400 bricked. The :doc:`ahab_status<../ahab_status>` command prints
-    the same value in words
+    the same value in words. The reply carries a full word here and a part may
+    set bits above the lifecycle itself: the i.MX93 FRDM in the lab reports
+    0x3040010, so a script which compares the whole word against one of the
+    values above finds no match
 
 UID
     the part's unique identifier, 16 bytes
@@ -78,27 +81,26 @@ offset from the start of that block, so every block begins again at
 Example
 -------
 
-The output is derived from the code rather than captured, since this session
-cannot run U-Boot on an i.MX9 board. The values are made up, bar the
-all-zero OEM key hash, which is what an unfused board gives.
-
-This is an i.MX93 whose ELE firmware is older than the post-quantum reply, so
-there is no OEM PQC SRKH block::
+This is an i.MX93 FRDM board, captured from the mx93 board in the lab, where
+test/py/tests/test_ele.py runs the command. Its ELE firmware is older than
+the post-quantum reply, so there is no OEM PQC SRKH block. The identifier
+and the two hashes are this part's own, while the all-zero OEM key hash is
+what any unfused board gives::
 
     => ele_info
     SOC: 0xa1009300
-    LC: 0x8
+    LC: 0x3040010
 
     UID:
-    00000000: 670b0f62 747f1fa9 bec51b15 10715b74  b..g...t....t[q.
+    00000000: 830825bb 2043050e 77fb2cbe 884df7bd  .%....C .,.w..M.
 
     SHA256 ROM PATCH:
-    00000000: c3cb1d9f 600d355c e08bf927 3bb4c8f5  ....\5.`'......;
-    00000010: b752ca42 c0594460 aae32bc4 473d9188  B.R.`DY..+....=G
+    00000000: 8e33b0e9 920a4a5f 4c765f02 d2e2ea5e  ..3._J..._vL^...
+    00000010: 1c21e16b e451ee77 6ae39e9a 87d58571  k.!.w.Q....jq...
 
     SHA FW:
-    00000000: 3110ccf3 573a4236 90505797 361dbc7e  ...16B:W.WP.~..6
-    00000010: ac85297e 6d973863 9f435a4d 4a3f3250  ~)..c8.mMZC.P2?J
+    00000000: 0e1bc311 f5bd2942 2c07fa23 476b5302  ....B)..#..,.SkG
+    00000010: f0e5f54c b991b5c2 2489440b ec1467f6  L........D.$.g..
 
     OEM SRKH:
     00000000: 00000000 00000000 00000000 00000000  ................
@@ -106,7 +108,7 @@ there is no OEM PQC SRKH block::
     00000020: 00000000 00000000 00000000 00000000  ................
     00000030: 00000000 00000000 00000000 00000000  ................
 
-    STATE: 0x0
+    STATE: 0xca0203
 
 A board with no ELE device bound reports that from the API below the
 command, and then the command reports it as well::

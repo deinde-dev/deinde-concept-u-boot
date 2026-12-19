@@ -84,8 +84,10 @@ the usage message where CONFIG_CMD_ARG_CHECK is enabled.
 Example
 -------
 
-The output is derived from the code rather than captured: every example but
-the first writes the module's identity, which no test may do.
+The first example and the last are captured from the colibrimx8 board in the
+lab, where test/py/tests/test_cfgblock.py runs the command on a Colibri
+iMX8X. The rest are derived from the code, since each of those writes the
+module's identity, which no test may do.
 
 Reloading a block which is there says nothing at all::
 

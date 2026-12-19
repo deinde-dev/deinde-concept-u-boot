@@ -79,46 +79,86 @@ seq
 Example
 -------
 
-This shows the list on an Intel Minnowboard MAX, whose Bay Trail FSP produces
-it. The records, their order and their lengths come from the FSP, so they
-differ between boards and between FSP releases::
+This is the list on an Intel Minnowboard MAX, whose Bay Trail FSP produces it,
+captured from the minnowmax board in the lab, where test/py/tests/test_fsp.py
+runs the command. The records, their order and their lengths come from the
+FSP, so they differ between boards and between FSP releases::
 
     => hob
-    HOB list address: 0x79f1e000
+    HOB list address: 0x7bb20000
 
     #  | Address  | Type      | Len  |                                 GUID
     ---|----------|-----------|------|-------------------------------------
-    00 | 79f1e000 | Hand-off  | 0038 |                        Not Available
-    01 | 79f1e038 | Res Desc  | 0030 |                            zero-guid
-    02 | 79f1e068 | Res Desc  | 0030 |                            zero-guid
-    03 | 79f1e098 | Res Desc  | 0030 |                                 TSEG
-    04 | 79f1e0c8 | Res Desc  | 0030 |                                  FSP
-    05 | 79f1e0f8 | Mem Alloc | 0030 |                          Alloc stack
-    06 | 79f1e128 | GUID Ext  | 2318 |                                  NVS
-    07 | 79f20440 | GUID Ext  | 0048 |                        Graphics info
-    08 | 79f20488 | FV        | 0018 |                        Not Available
-    09 | 79f204a0 | CPU       | 0010 |                        Not Available
+    00 | 7bb20000 | Hand-off  | 0038 |                        Not Available
+    01 | 7bb20038 | GUID Ext  | 00b8 |                      PCD database ea
+    02 | 7bb200f0 | GUID Ext  | 00f8 |                      PCD database 9b
+    03 | 7bb201e8 | GUID Ext  | 1678 | 80dbd530-b74c-4f11-8c03-418665532831
+    04 | 7bb21860 | Res Desc  | 0030 | 5aa55aa5-5aa5-5aa5-a55a-a55aa55aa55a
+    05 | 7bb21890 | Res Desc  | 0030 | 5aa55aa5-5aa5-5aa5-a55a-a55aa55aa55a
+    06 | 7bb218c0 | Res Desc  | 0030 | 5aa55aa5-5aa5-5aa5-a55a-a55aa55aa55a
+    07 | 7bb218f0 | Res Desc  | 0030 |                                  FSP
+    08 | 7bb21920 | Res Desc  | 0030 |                                 TSEG
+    09 | 7bb21950 | Res Desc  | 0030 | 9c7c3aa7-5332-4917-82b9-56a5f3e62a07
+    0a | 7bb21980 | GUID Ext  | 1678 |                                  NVS
+    0b | 7bb22ff8 | Mem Alloc | 0030 |                          Alloc stack
+    0c | 7bb23028 | Mem Alloc | 0030 |                            zero-guid
+    0d | 7bb23058 | Mem Alloc | 0030 |                            zero-guid
+    0e | 7bb23088 | GUID Ext  | 4018 | bbcff46c-c8d3-4113-8985-b9d4f3b3f64e
+    0f | 7bb270a0 | Mem Pool  | 0038 |                        Not Available
+    10 | 7bb270d8 | Mem Alloc | 0030 |                            zero-guid
+    11 | 7bb27108 | GUID Ext  | 01b0 |                        PEIM Init DXE
+    12 | 7bb272b8 | Mem Alloc | 0030 |                            zero-guid
+    ...
+    33 | 7bb27848 | Mem Pool  | 0208 |                        Not Available
+    34 | 7bb27a50 | Mem Alloc | 0030 |                            zero-guid
+    35 | 7bb27a80 | Mem Pool  | 0120 |                        Not Available
     =>
 
-The GUID Ext record named NVS holds the memory-reference-code data, which is
-why it is so much longer than the rest.
+This board's list has 54 records; the thirty-two left out above are more of
+the same Mem Alloc and Mem Pool records, which is most of any list. The GUID
+Ext records named NVS and PCD database hold the memory-reference-code data
+and the firmware's own settings, which is why they are so much longer than
+the rest. A GUID the command does not know is shown as a UUID string, so a
+list is mostly named records on a board whose GUIDs U-Boot has heard of and
+mostly UUIDs on one it has not.
 
-A single record can be picked out by its number, and *-v* then shows what the
-resource descriptor covers::
+A single record can be picked out by its number::
 
-    => hob -v 1
-    HOB list address: 0x79f1e000
+    => hob 0
+    HOB list address: 0x7bb20000
 
     #  | Address  | Type      | Len  |                                 GUID
     ---|----------|-----------|------|-------------------------------------
-    01 | 79f1e038 | Res Desc  | 0030 |                            zero-guid
-         base = 00000000, len = 7a000000, end = 7a000000, type = 0 (System)
-
+    00 | 7bb20000 | Hand-off  | 0038 |                        Not Available
     =>
+
+*-v* adds a line under each resource descriptor saying what it covers. These
+are records 04 to 09 of the same board's *hob -v* listing, which is where
+U-Boot learns that the board has 2GB of DRAM and which parts of it the
+earlier firmware has kept for itself::
+
+    04 | 7bb21860 | Res Desc  | 0030 | 5aa55aa5-5aa5-5aa5-a55a-a55aa55aa55a
+         base = 00000000, len = 000a0000, end = 000a0000, type = 0 (System)
+    05 | 7bb21890 | Res Desc  | 0030 | 5aa55aa5-5aa5-5aa5-a55a-a55aa55aa55a
+         base = 000a0000, len = 00060000, end = 00100000, type = 5 (Reserved)
+    06 | 7bb218c0 | Res Desc  | 0030 | 5aa55aa5-5aa5-5aa5-a55a-a55aa55aa55a
+         base = 00100000, len = 7ba00000, end = 7bb00000, type = 0 (System)
+    07 | 7bb218f0 | Res Desc  | 0030 |                                  FSP
+         base = 7bb00000, len = 00200000, end = 7bd00000, type = 5 (Reserved)
+    08 | 7bb21920 | Res Desc  | 0030 |                                 TSEG
+         base = 7bd00000, len = 00100000, end = 7be00000, type = 5 (Reserved)
+    09 | 7bb21950 | Res Desc  | 0030 | 9c7c3aa7-5332-4917-82b9-56a5f3e62a07
+         base = 7be00000, len = 04200000, end = 80000000, type = 5 (Reserved)
 
 The resource types are System, Memory-mapped I/O, I/O, Firmware device,
 Memory-mapped I/O port, Reserved and I/O reserved, in that order; anything
 else is shown as *unknown*.
+
+A board with a newer FSP produces a longer list. The Chromebook Coral, whose
+Apollo Lake FSP follows the 2.x specification, has 111 records and shows
+types this one does not, among them Variable NVS, SMBIOS memory and SMM PEI
+SMRAM; the record number is printed with *%02x*, so a board with more than
+255 records uses a wider field for the rest of its listing.
 
 Configuration
 -------------

@@ -68,32 +68,42 @@ VPD
 Number of APIs Supported
     How many functions the blob provides, followed by the address of each one
     U-Boot knows about and which this blob has. Shown only up to header
-    revision 2; a later header does not carry the count.
+    revision 2; a later header does not carry the count. The lines after the
+    count are not checked against the header's own length, so a header too
+    short to hold one of the later offsets still gets a line for it; see the
+    example below.
 
 Example
 -------
 
-This shows the header of the Bay Trail FSP on an Intel Minnowboard MAX, where
-the blob is at the default address of 0xfffc0000 in the 8MB ROM. The
-revisions, the image id, the sizes and the function addresses all come out of
-the blob, so they differ between boards and between FSP releases::
+This is the header of the Bay Trail FSP on an Intel Minnowboard MAX, where the
+blob is at the default address of 0xfffc0000 in the 8MB ROM, captured from the
+minnowmax board in the lab, where test/py/tests/test_fsp.py runs the command.
+The revisions, the image id, the sizes and the function addresses all come out
+of the blob, so they differ between boards and between FSP releases::
 
     => fsp hdr
     FSP    : binary fffc0000, header fffc0094
-    Header : sign FSPH, size 50, rev 1
-    Image  : rev 1.1, id VLYVIEW1, addr fffc0000, size 38000
-    GFX    : supported
-    VPD    : addr fffc0120, size 20
+    Header : sign FSPH, size 40, rev 1
+    Image  : rev 3.3, id VLYVIEW0, addr fffc0000, size 38000
+    GFX    : unsupported
+    VPD    : addr fffc9dac, size 36
 
     Number of APIs Supported : 3
-    	TempRamInit : fffc0234
-    	FspInit     : fffc0250
-    	FspNotify   : fffc026c
+    	TempRamInit : ffff74c5
+    	FspInit     : ffff75cc
+    	FspNotify   : ffff765b
+    	TempRamExit : 504c5346
+    	SiliconInit : fffd0020
     =>
 
-A function whose offset in the header is zero is left out, so this blob
-provides the three functions of the original API and none of those added with
-FSP 1.1.
+A function whose offset in the header is zero is left out, so this blob has no
+MemoryInit. The count says three, which is the three functions of the original
+API, and the last two lines do not belong to it: this header is 0x40 bytes
+long and the offsets the command reads for TempRamExit and SiliconInit are at
+0x40 and 0x44, past the end of it, so those two addresses are whatever follows
+the header in the blob rather than entry points. Take the count rather than
+the number of lines as the number of functions.
 
 Configuration
 -------------
@@ -110,7 +120,9 @@ Return value
 The return value $? is 0 (true) if the header is shown.
 
 It is 1 (false) if there is no FSP header at the address U-Boot has for it,
-in which case the command prints that address::
+in which case the command prints that address. This is the Chromebook Coral,
+whose Apollo Lake FSP-S was copied to 0x200000 for silicon init and whose
+memory U-Boot has used for something else since::
 
     => fsp hdr
     No FSP header at 0x200094

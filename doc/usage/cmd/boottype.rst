@@ -59,21 +59,35 @@ wants to act on the boot type compares the variable against these numbers.
 Example
 -------
 
-The output is derived from the code rather than captured from a board.
-
-This shows a part which booted its primary container, on a Colibri iMX8X::
+This is a Colibri iMX8X, captured from the colibrimx8 board in the lab, where
+test/py/tests/test_imx8.py runs the command. The board is loaded over USB for
+each test run, so the system controller reports serial download::
 
     => boottype
-    => printenv boottype
-    boottype=0
+    => echo $boottype
+    4
 
 The same with the value printed as well::
 
     => boottype print
-    Boottype: 0
+    Boottype: 4
+
+The usage message lists the values, which is the only place the names appear::
+
+    => boottype print again
+    boottype - save current boot-container in env variable 'boottype'
+    Usage:
+    boottype possible values for boottype:
+    0: SC_MISC_BT_PRIMARY
+    1: SC_MISC_BT_SECONDARY
+    2: SC_MISC_BT_RECOVERY
+    3: SC_MISC_BT_MANUFACTURE
+    4: SC_MISC_BT_SERIAL
+    [print] - print current boottype
 
 A board which fell back to the secondary container reports 1, which a boot
-script can use to warn that the primary image needs rewriting::
+script can use to warn that the primary image needs rewriting. This one is
+derived from the code, since a board in the lab boots the image it is given::
 
     => boottype
     => if test $boottype = 1; then echo running the backup image; fi

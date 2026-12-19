@@ -42,19 +42,25 @@ their printable form.
 Example
 -------
 
-This is a 32-byte block on an RK3288, where the chip identifier sits at
-offset 7 and the rest is unprogrammed. The output is derived from the code
-rather than captured, since the command needs Rockchip hardware::
+This is the 32-byte block of the RK3288 on a Radxa Rock 2, captured from the
+rock2 board in the lab, where test/py/tests/test_rockchip_fuse.py runs the
+command. The fuses are this part's own, so another board reports a dump of
+its own; the printable column shows that the block starts with the characters
+'RK'::
 
     => dump_efuse
-    00000000: 00 00 00 00  ....
-    00000004: 00 00 00 b4  ....
-    00000008: 2e 41 62 9c  .Ab.
-    0000000c: 0f 1e 7d 51  ..}Q
-    00000010: 6b 3f 24 18  k?$.
-    00000014: 59 8c 2b 00  Y.+.
-    00000018: 00 00 00 00  ....
+    00000000: 52 4b 23 88  RK#.
+    00000004: 71 f0 12 de  q...
+    00000008: 07 0a 16 03  ....
+    0000000c: 15 14 39 01  ..9.
+    00000010: ea dc 24 17  ..$.
+    00000014: 00 00 ea 17  ....
+    00000018: 13 00 00 00  ....
     0000001c: 00 00 00 00  ....
+
+The sixteen bytes from offset 7 to offset 0x16 are the chip identifier, which
+is what U-Boot turns into 'cpuid#' and 'serial#'. The last seven bytes of the
+block read as zero on this part.
 
 Where the devicetree describes no e-fuse block, the command says so and
 fails::
