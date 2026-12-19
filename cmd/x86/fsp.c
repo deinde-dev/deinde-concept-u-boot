@@ -10,6 +10,22 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+/**
+ * fsp_hdr_has() - Check that the header is long enough to hold a field
+ *
+ * The information header grows with each FSP specification revision, so the
+ * fields at its end are present only where its own hdr_len reaches the end of
+ * them. Reading one which the header does not declare gives whatever follows
+ * the header in the blob.
+ *
+ * @_hdr: FSP information header
+ * @_field: Field to look for
+ * Return: true if the header holds @_field
+ */
+#define fsp_hdr_has(_hdr, _field) \
+	((_hdr)->hdr_len >= offsetof(struct fsp_header, _field) + \
+	 sizeof((_hdr)->_field))
+
 static int do_hdr(struct getopt_state *gs)
 {
 	struct fsp_header *hdr;
@@ -66,21 +82,21 @@ static int do_hdr(struct getopt_state *gs)
 	       hdr->cfg_region_off + img_addr, hdr->cfg_region_size);
 	if (hdr->hdr_rev <= FSP_HEADER_REVISION_2)
 		printf("\nNumber of APIs Supported : %d\n", hdr->api_num);
-	if (hdr->fsp_tempram_init)
+	if (fsp_hdr_has(hdr, fsp_tempram_init) && hdr->fsp_tempram_init)
 		printf("\tTempRamInit : %08x\n",
 		       hdr->fsp_tempram_init + img_addr);
-	if (hdr->fsp_init)
+	if (fsp_hdr_has(hdr, fsp_init) && hdr->fsp_init)
 		printf("\tFspInit     : %08x\n", hdr->fsp_init + img_addr);
-	if (hdr->fsp_notify)
+	if (fsp_hdr_has(hdr, fsp_notify) && hdr->fsp_notify)
 		printf("\tFspNotify   : %08x\n", hdr->fsp_notify + img_addr);
 	if (hdr->hdr_rev >= FSP_HEADER_REVISION_1) {
-		if (hdr->fsp_mem_init)
+		if (fsp_hdr_has(hdr, fsp_mem_init) && hdr->fsp_mem_init)
 			printf("\tMemoryInit  : %08x\n",
 			       hdr->fsp_mem_init + img_addr);
-		if (hdr->fsp_tempram_exit)
+		if (fsp_hdr_has(hdr, fsp_tempram_exit) && hdr->fsp_tempram_exit)
 			printf("\tTempRamExit : %08x\n",
 			       hdr->fsp_tempram_exit + img_addr);
-		if (hdr->fsp_silicon_init)
+		if (fsp_hdr_has(hdr, fsp_silicon_init) && hdr->fsp_silicon_init)
 			printf("\tSiliconInit : %08x\n",
 			       hdr->fsp_silicon_init + img_addr);
 	}
