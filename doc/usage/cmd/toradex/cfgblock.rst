@@ -44,7 +44,7 @@ cfgblock create
 
 This writes a new block for the module itself. The current block is read
 first, and what happens when a valid one is found depends on the storage: on
-NAND and NOR the command refuses, naming the erase block or the sector which
+NAND and NOR the command fails, naming the erase block or the sector which
 has to be erased by hand first, while on eMMC and EEPROM it asks before
 overwriting unless *-y* is given.
 
@@ -69,6 +69,12 @@ CONFIG_TDX_CFG_BLOCK_EXTRA. The block has the same shape, with a serial tag
 in place of the MAC tag, since the carrier has no Ethernet address of its
 own. Asked interactively, the command lists the carrier boards it knows and
 the ID of each.
+
+The carrier block always lives in an EEPROM, so a valid one is never refused
+as it is on NAND and NOR: the command asks before overwriting it, unless *-y*
+is given, and *-y* then comes before the barcode as it does above. A write
+which the EEPROM refuses is reported as *Failed to write Toradex Extra config
+block* with the error number, the module's own block being untouched.
 
 cfgblock reload
 ~~~~~~~~~~~~~~~
@@ -151,23 +157,23 @@ CONFIG_TDX_CFG_BLOCK_PART for the eMMC case.
 CONFIG_CMD_ARG_CHECK, on by default, builds the check which refuses an
 argument after *reload*; without it that argument is ignored.
 CONFIG_CMD_ERR_MSG, also on by default, builds the error messages below.
-Without it the command prints its name and the error number in their place,
-except on the paths which report what stands in the way and return 0, whose
-messages are always built.
+Without it the command prints its name and the error number in their place.
 
 Return value
 ------------
 
 The return value $? is 0 (true) when a block is written or reloaded. It is
 also 0 when a valid block is present and the question is answered with
-anything but *y*, and when NAND or NOR holds one, both of which only report
-what stands in the way.
+anything but *y*, since nothing was then asked for.
 
-It is 1 (false) when the barcode is too short, when the module version cannot
-be parsed, when there is not enough memory for the 32-byte buffer, and when
-the storage refuses the write, which the command reports as *Failed to write
-Toradex config block* with the error number. A reload which finds no valid
-block reports *Failed to reload Toradex config block: -22* and is 1 as well.
+It is 1 (false) when NAND or NOR already holds a valid block, which the
+command refuses to replace, when the barcode is too short, when the module
+version cannot be parsed, when there is not enough memory for the 32-byte
+buffer, and when the storage refuses the write, which the command reports as
+*Failed to write Toradex config block*, or *Failed to write Toradex Extra
+config block* for the carrier, with the error number. A reload which finds no
+valid block reports *Failed to reload Toradex config block: -22* and is 1 as
+well.
 
 A sub-command other than *create* or *reload* shows the usage message, and so
 is 1, as do the command on its own and an argument after *reload*.

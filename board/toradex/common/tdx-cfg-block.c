@@ -874,17 +874,19 @@ static int do_cfgblock_create(int argc, char * const argv[])
 		 * On NAND devices, recreation is only allowed if the page is
 		 * empty (config block invalid...)
 		 */
-		printf("NAND erase block %d need to be erased before creating a Toradex config block\n",
-		       CONFIG_TDX_CFG_BLOCK_OFFSET /
-		       get_nand_dev_by_index(0)->erasesize);
+		ret = cmd_fail(0,
+			       "NAND erase block %d need to be erased before creating a Toradex config block\n",
+			       CONFIG_TDX_CFG_BLOCK_OFFSET /
+			       get_nand_dev_by_index(0)->erasesize);
 		goto out;
 #elif defined(CONFIG_TDX_CFG_BLOCK_IS_IN_NOR)
 		/*
 		 * On NOR devices, recreation is only allowed if the sector is
 		 * empty and write protection is off (config block invalid...)
 		 */
-		printf("NOR sector at offset 0x%02x need to be erased and unprotected before creating a Toradex config block\n",
-		       CONFIG_TDX_CFG_BLOCK_OFFSET);
+		ret = cmd_fail(0,
+			       "NOR sector at offset 0x%02x need to be erased and unprotected before creating a Toradex config block\n",
+			       CONFIG_TDX_CFG_BLOCK_OFFSET);
 		goto out;
 #else
 		if (!force_overwrite) {
