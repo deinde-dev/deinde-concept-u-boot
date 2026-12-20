@@ -18,9 +18,10 @@ Everything here is read-only: 'cbcmos update', which writes the CMOS-RAM
 checksum, is never run.
 
 The assertions check the form of the output rather than the values, since
-every field comes from the board's own firmware. 'cbsysinfo -v' is left out:
-it dumps the whole coreboot console buffer, tens of kilobytes of firmware log
-whose contents nothing here controls.
+every field comes from the board's own firmware. The exception is the
+timestamp which U-Boot records itself, which the timestamp test looks for.
+'cbsysinfo -v' is left out: it dumps the whole coreboot console buffer, tens
+of kilobytes of firmware log whose contents nothing here controls.
 """
 
 import re
@@ -46,12 +47,21 @@ RE_GPIO = re.compile(r'^ *(\d+): +(\S+) +(active-low|active-high) +(\d+)')
 # A MAC-address line: the index and the six bytes
 RE_MAC = re.compile(r'^ *(\d+): ((?:[0-9a-f]{2}:){5}[0-9a-f]{2})$')
 
+# The base-time line, which has no colon since the value is grouped in threes
+RE_BASE_TIME = re.compile(r'^Base_time +([\d,]+)$')
+
+# A timestamp line: the grouped value and the name of the event it marks
+RE_TSTAMP = re.compile(r'^ +([\d,]+)  (.*\S) *$')
+
 # 'cbcmos check' says nothing when the checksum matches and this when it does
 # not, the first value being the stored checksum and the second the calculated
 RE_CSUM = re.compile(r'^Checksum ([0-9a-f]{4}) error: calculated ([0-9a-f]{4})$')
 
 # What it says instead where coreboot provides no CMOS checksum range
 NO_RANGE = 'No CMOS checksum range in sysinfo table'
+
+# The name the command gives the timestamp which U-Boot records itself
+UBOOT_TSTAMP = 'U-Boot start'
 
 # The name the command gives each memory-range type
 MEM_NAMES = {
@@ -105,6 +115,36 @@ def get_dec(value):
         int: the number
     """
     return int(value[2:] if value.startswith('0d') else value)
+
+
+def get_field(line):
+    """Return the field name which a listing line gives
+
+    Args:
+        line (str): Line of output
+
+    Returns:
+        str: Name before the colon, or None if the line is not a field
+    """
+    match = RE_FIELD.match(line)
+    return match.group(1) if match else None
+
+
+def mask_cursor(lines):
+    """Replace the cbmem-console cursor line with its name alone
+
+    The cursor says how much of the coreboot console buffer is in use, so it
+    moves as U-Boot prints where the board sends its own output there. Two
+    listings from the same boot agree on every other line.
+
+    Args:
+        lines (list of str): Lines of output
+
+    Returns:
+        list of str: The lines, with the cursor's value dropped
+    """
+    return ['Cursor' if get_field(line) == 'Cursor' else line
+            for line in lines]
 
 
 def check_usage(ubman, cmd, name, usage):
@@ -179,9 +219,68 @@ def test_cbsysinfo_base(ubman):
 
 @pytest.mark.buildconfigspec('cmd_cbsysinfo')
 @pytest.mark.buildconfigspec('sys_coreboot')
+def test_cbsysinfo_tstamp(ubman):
+    """Check that 'cbsysinfo -t' adds the timestamps and nothing else
+
+    The timestamps are coreboot's own, bar the one U-Boot records in
+    arch_cpu_init(), so there is nothing here to check their values against.
+    The listing is another matter: it must be the plain listing with the
+    timestamp block inserted after the pointer to the table and nothing else,
+    which is what shows that the console buffer is left out.
+    """
+    plain = get_lines(ubman, 'cbsysinfo')
+    lines = get_lines(ubman, 'cbsysinfo -t')
+    assert get_lines(ubman, 'echo $?') == ['0']
+
+    pos = [get_field(line) for line in plain].index('Tstamp table')
+    extra = len(lines) - len(plain)
+    assert extra >= 0
+
+    # the listing is the same up to the pointer to the timestamp table
+    assert lines[:pos + 1] == plain[:pos + 1]
+
+    # and the same again after the block which the option adds
+    assert mask_cursor(lines[pos + 1 + extra:]) == mask_cursor(plain[pos + 1:])
+
+    if not int(RE_FIELD.match(plain[pos]).group(2), 16):
+        # coreboot provides no timestamp table on this board
+        assert not extra
+        return
+
+    # the block gives the base time, the tick frequency, then the entries
+    block = lines[pos + 1:pos + 1 + extra]
+    assert len(block) > 2
+    assert RE_BASE_TIME.match(block[0]), f'bad base-time line {block[0]!r}'
+    assert get_field(block[1]) == 'Tick MHz'
+    assert get_dec(RE_FIELD.match(block[1]).group(2)) >= 0
+
+    stamps = []
+    names = []
+    for line in block[2:]:
+        match = RE_TSTAMP.match(line)
+        assert match, f'bad timestamp line {line!r}'
+        stamp = int(match.group(1).replace(',', ''))
+
+        # the table holds each offset from the base time as an unsigned value,
+        # and coreboot times a few entries on some boards from before that,
+        # so read such an entry back as the negative offset it is
+        if stamp >= 1 << 63:
+            stamp -= 1 << 64
+        stamps.append(stamp)
+        names.append(match.group(2))
+
+    # U-Boot adds this entry itself when it starts, after everything coreboot
+    # times, so the table it reads back ends with it and nothing is later. The
+    # entries before it are coreboot's and need not be in order.
+    assert names[-1] == UBOOT_TSTAMP
+    assert stamps[-1] == max(stamps)
+
+
+@pytest.mark.buildconfigspec('cmd_cbsysinfo')
+@pytest.mark.buildconfigspec('sys_coreboot')
 def test_cbsysinfo_usage(ubman):
     """Check that cbsysinfo refuses an unknown option and a stray argument"""
-    for cmd in ['cbsysinfo -x', 'cbsysinfo extra']:
+    for cmd in ['cbsysinfo -x', 'cbsysinfo extra', 'cbsysinfo -t extra']:
         check_usage(ubman, cmd, 'cbsysinfo', 'Show coreboot sysinfo table')
 
 
