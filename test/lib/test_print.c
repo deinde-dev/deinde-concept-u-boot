@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <display_options.h>
+#include <vsprintf.h>
 #include <test/lib.h>
 #include <test/test.h>
 #include <test/ut.h>
@@ -79,3 +80,38 @@ static int lib_test_format_size(struct unit_test_state *uts)
 	return 0;
 }
 LIB_TEST(lib_test_format_size, 0);
+
+static int test_print_grouped(struct unit_test_state *uts,
+			      unsigned long long val, int digits,
+			      const char *expected)
+{
+	print_grouped_ull(val, digits);
+	printf("\n");
+	console_record_readline(uts->actual_str, sizeof(uts->actual_str));
+	ut_asserteq_str(expected, uts->actual_str);
+	ut_assert_console_end();
+
+	return 0;
+}
+
+static int lib_test_print_grouped_ull(struct unit_test_state *uts)
+{
+	/* a value which fits is right-aligned in the field */
+	ut_assertok(test_print_grouped(uts, 0, 12, "              0"));
+	ut_assertok(test_print_grouped(uts, 1234, 12, "          1,234"));
+	ut_assertok(test_print_grouped(uts, 1234, 6, "  1,234"));
+
+	/* a value which fills the field exactly */
+	ut_assertok(test_print_grouped(uts, 123687390424ULL, 12,
+				       "123,687,390,424"));
+
+	/* a value too wide for the field is still grouped from the end */
+	ut_assertok(test_print_grouped(uts, 1234567, 6, "1,234,567"));
+	ut_assertok(test_print_grouped(uts, 1234567890123ULL, 12,
+				       "1,234,567,890,123"));
+	ut_assertok(test_print_grouped(uts, 18446744073709551615ULL, 12,
+				       "18,446,744,073,709,551,615"));
+
+	return 0;
+}
+LIB_TEST(lib_test_print_grouped_ull, UTF_CONSOLE);
