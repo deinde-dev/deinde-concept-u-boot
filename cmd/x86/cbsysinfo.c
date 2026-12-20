@@ -256,7 +256,7 @@ static void show_option_table(const struct cb_cmos_option_table *tab)
 	}
 }
 
-static void show_table(struct sysinfo_t *info, bool verbose)
+static void show_table(struct sysinfo_t *info, bool tstamp, bool verbose)
 {
 	struct cb_serial *ser = info->serial;
 	int i;
@@ -373,7 +373,7 @@ static void show_table(struct sysinfo_t *info, bool verbose)
 	print_hex("ROM MTRR", info->x86_rom_var_mtrr_index);
 
 	print_ptr("Tstamp table", info->tstamp_table);
-	if (verbose && info->tstamp_table) {
+	if (tstamp && info->tstamp_table) {
 		struct timestamp_table *ts = info->tstamp_table;
 
 		printf("%-12s", "Base_time");
@@ -448,12 +448,17 @@ static void show_table(struct sysinfo_t *info, bool verbose)
 
 static int do_cbsysinfo(struct getopt_state *gs)
 {
+	bool tstamp = false;
 	bool verbose = false;
 	int opt;
 
-	while ((opt = getopt(gs, "+v")) > 0) {
+	while ((opt = getopt(gs, "+tv")) > 0) {
 		switch (opt) {
+		case 't':
+			tstamp = true;
+			break;
 		case 'v':
+			tstamp = true;
 			verbose = true;
 			break;
 		default:
@@ -470,7 +475,7 @@ static int do_cbsysinfo(struct getopt_state *gs)
 
 	if (!gd->arch.coreboot_table)
 		return cmd_fail(0, "No coreboot sysinfo table found\n");
-	show_table(&lib_sysinfo, verbose);
+	show_table(&lib_sysinfo, tstamp, verbose);
 
 	return 0;
 }
@@ -478,6 +483,7 @@ static int do_cbsysinfo(struct getopt_state *gs)
 U_BOOT_CMD_GETOPT(
 	cbsysinfo,	2,	1,	do_cbsysinfo,
 	"Show coreboot sysinfo table",
-	"[-v]         Dumps out the contents of the sysinfo table. This only\n"
-	"works if U-Boot is booted from coreboot"
+	"[-t | -v]    Dumps out the contents of the sysinfo table. This only\n"
+	"works if U-Boot is booted from coreboot. -t adds the timestamps and\n"
+	"-v adds those and the console buffer"
 );

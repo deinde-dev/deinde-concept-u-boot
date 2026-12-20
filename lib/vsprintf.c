@@ -927,15 +927,22 @@ char *simple_xtoa(ulong num)
 void print_grouped_ull(unsigned long long int_val, int digits)
 {
 	char str[21], *s;
-	int grab = 3;
+	int grab, len;
 
 	digits = (digits + 2) / 3;
-	sprintf(str, "%*llu", digits * 3, int_val);
-	for (s = str; *s; s += grab) {
+	len = sprintf(str, "%*llu", digits * 3, int_val);
+
+	/*
+	 * Group from the end, so that a value too wide for the field is still
+	 * grouped correctly and the walk below stops on the terminator
+	 */
+	grab = len % 3;
+	if (!grab)
+		grab = 3;
+	for (s = str; *s; s += grab, grab = 3) {
 		if (s != str)
 			putc(s[-1] != ' ' ? ',' : ' ');
 		printf("%.*s", grab, s);
-		grab = 3;
 	}
 }
 

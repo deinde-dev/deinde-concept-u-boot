@@ -8,7 +8,7 @@ Synopsis
 
 ::
 
-    cbsysinfo [-v]
+    cbsysinfo [-t | -v]
 
 
 Description
@@ -17,10 +17,25 @@ Description
 This displays information obtained from the coreboot sysinfo table. It is only
 useful when booting U-Boot from coreboot.
 
-The -v option shows two things which are too long for the normal listing: the
-timestamps which coreboot records as it boots, each with the name of the event
-it marks, and the contents of the coreboot console buffer. Press Ctrl-C to stop
-the console output part-way through.
+Two things are too long for the normal listing: the timestamps which coreboot
+records as it boots, each with the name of the event it marks, and the contents
+of the coreboot console buffer, which holds tens of kilobytes of firmware log
+on a real board.
+
+The -t option adds the timestamps, after the `Tstamp table` pointer. They are
+shown as the base time, the tick frequency in MHz, then one line for each entry
+giving its timestamp and the name of the event it marks. Each timestamp is an
+offset from the base time, which the table holds as an unsigned value, so an
+entry which the firmware timed from before the base time reads as a 20-digit
+number rather than as the negative offset it is. The console buffer is not
+shown.
+
+The -v option adds both the timestamps and the console buffer, so it implies
+-t. Press Ctrl-C to stop the console output part-way through.
+
+No timestamps are shown where coreboot provides no timestamp table, since the
+listing then gives `Tstamp table` as a zero pointer and there is nothing to
+show.
 
 The command takes no arguments. With CONFIG_CMD_ARG_CHECK enabled one shows
 the usage message; without it a stray argument is ignored and the table is
@@ -140,7 +155,7 @@ Return value
 
 The return value $? is 0 (true) if the table is shown, 1 (false) if U-Boot was
 not booted from coreboot, in which case the command reports that no sysinfo
-table is found. Any option other than -v shows the usage message.
+table is found. Any option other than -t or -v shows the usage message.
 
 See also
 --------
