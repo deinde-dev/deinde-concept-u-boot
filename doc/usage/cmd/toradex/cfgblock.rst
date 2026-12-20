@@ -70,6 +70,12 @@ in place of the MAC tag, since the carrier has no Ethernet address of its
 own. Asked interactively, the command lists the carrier boards it knows and
 the ID of each.
 
+The carrier block always lives in an EEPROM, so a valid one is never refused
+as it is on NAND and NOR: the command asks before overwriting it, unless *-y*
+is given, and *-y* then comes before the barcode as it does above. A write
+which the EEPROM refuses is reported as *Failed to write Toradex Extra config
+block* with the error number, the module's own block being untouched.
+
 cfgblock reload
 ~~~~~~~~~~~~~~~
 
@@ -164,9 +170,10 @@ It is 1 (false) when NAND or NOR already holds a valid block, which the
 command refuses to replace, when the barcode is too short, when the module
 version cannot be parsed, when there is not enough memory for the 32-byte
 buffer, and when the storage refuses the write, which the command reports as
-*Failed to write Toradex config block* with the error number. A reload which
-finds no valid block reports *Failed to reload Toradex config block: -22* and
-is 1 as well.
+*Failed to write Toradex config block*, or *Failed to write Toradex Extra
+config block* for the carrier, with the error number. A reload which finds no
+valid block reports *Failed to reload Toradex config block: -22* and is 1 as
+well.
 
 A sub-command other than *create* or *reload* shows the usage message, and so
 is 1, as do the command on its own and an argument after *reload*.
