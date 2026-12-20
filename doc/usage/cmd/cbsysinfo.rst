@@ -1,7 +1,10 @@
 .. SPDX-License-Identifier: GPL-2.0+
 
-cbsysinfo
-=========
+.. index::
+   single: cbsysinfo (command)
+
+cbsysinfo command
+=================
 
 Synopsis
 --------
