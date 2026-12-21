@@ -751,10 +751,10 @@ static int get_cfgblock_carrier_interactive(void)
 		return ret;
 	}
 
-	while (len < 8) {
+	do {
 		snprintf(message, sizeof(message), "Enter carrier board serial number: ");
 		len = cli_readline(message);
-	}
+	} while (len < 8);
 
 	tdx_car_serial = dectoul(console_buffer, NULL);
 
