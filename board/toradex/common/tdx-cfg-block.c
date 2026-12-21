@@ -522,10 +522,10 @@ static int get_cfgblock_interactive(void)
 		return ret;
 	}
 
-	while (len < 8) {
+	do {
 		snprintf(message, sizeof(message), "Enter module serial number: ");
 		len = cli_readline(message);
-	}
+	} while (len < 8);
 
 	tdx_serial = dectoul(console_buffer, NULL);
 
