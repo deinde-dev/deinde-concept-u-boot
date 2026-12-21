@@ -114448,3 +114448,36 @@ I rebased the branch onto the latest `ci/master` with no conflicts and made no c
 
 ---
 
+## 2026-12-21: us/next
+
+Branch: cherry-8ea19c05da52
+
+Commits:
+- 8ea19c05da52 nvme: pci: shut the controller down before the OS starts
+- 9c85c6789db3 nvme: Wait for commands in seconds, not tenths of seconds
+- c9131ca8678c nvme: Consume completion queue entries in one place
+- 4f1f69d239f3 Merge tag 'u-boot-nvme-next-20261221' of https://git.u-boot-project.org/u-boot/custodians/neil.armstrong/u-boot-nvme into next
+
+### Conversation log
+First two picks applied cleanly; building and continuing with the remaining two.
+
+Empty as expected (the merge's changes are the three picks); committing it as empty.
+
+All four commits are cherry-picked onto the new branch `cherry-8ea19c05da52` (based on `ci/master`), and the final sandbox build passes with no warnings or errors.
+
+```
+90d004533450 Merge tag 'u-boot-nvme-next-20261221' ... into next   (empty)
+86d8909a4013 nvme: Consume completion queue entries in one place
+a96b6fac056a nvme: Wait for commands in seconds, not tenths of seconds
+96cf93e2ccb1 nvme: pci: shut the controller down before the OS starts
+```
+
+- **Fix-ups:** none were needed. Every pick applied without conflicts, and `pickman split-check` made no changes to any commit.
+- **Deltas:** the three regular commits match their originals exactly (same file, same line counts: +12, +4/−3 and +16/−20).
+- **Merge commit:** it came out empty, as expected, because its changes are the three commits already picked. I kept it with `--allow-empty` so its message is preserved.
+- **Builds:** sandbox built cleanly after each pick and again at the end.
+
+The branch is ready to push; I haven't merged it anywhere.
+
+---
+
