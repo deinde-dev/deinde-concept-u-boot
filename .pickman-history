@@ -114481,3 +114481,34 @@ The branch is ready to push; I haven't merged it anywhere.
 
 ---
 
+### Pipeline fix: 2026-12-21 (attempt 1)
+
+Branch: cherry-8ea19c05da52
+
+Failed jobs:
+- build all platforms 1/6 (world_build)
+
+### Conversation log
+Sandbox failure is from a stale /tmp/b/sandbox shared with another worktree (rust linker script path /tmp/wt-tftpfix), unrelated to this change. Rebuilding cleanly via buildman.
+
+Errors are only in sandbox_wasm (host wasm toolchain) and the usual sandbox64 dtc warnings, nothing nvme-related. Checking that a remove-enabled NVMe board also builds:
+
+Sandbox builds NVME_PCI with DM_DEVICE_REMOVE enabled and turris_1x_nor builds without it, so both paths are covered. Creating the fix branch:
+
+I fixed the build failure by amending the commit that caused it. The fix is on local branch `cherry-8ea19c05da52-fix1`, which I haven't pushed.
+
+**Root cause:** the failing board was `turris_1x_nor` (powerpc). Commit 96cf93e2ccb1, "nvme: pci: shut the controller down before the OS starts", adds `.remove = nvme_remove` to the `nvme` driver in `drivers/nvme/nvme_pci.c`. This tree drops the `remove` member from `struct driver` when CONFIG_DM_DEVICE_REMOVE is off, and replaces it with an empty `struct dm_absent`. `turris_1x_nor` has that option off, so setting the member directly breaks the build ("excess elements in struct initializer"). Drivers here are supposed to set it through `dm_remove_ptr()`, which handles both cases.
+
+**Fix:** in that commit, `.remove = nvme_remove` is now `.remove = dm_remove_ptr(nvme_remove)`. I added a `[pickman]` note to the end of its commit message. The other three commits rebased on top without changes. It's a one-line diff from the old branch head.
+
+**Builds:**
+- **`turris_1x_nor`:** builds cleanly. It's the only defconfig that enables NVMe with CONFIG_DM_DEVICE_REMOVE off.
+- **sandbox and sandbox_flattree:** build cleanly with buildman. Sandbox has NVME_PCI with remove enabled, so both cases are covered.
+- **`um build sandbox`:** failed in the Rust example while linking. The build directory `/tmp/b/sandbox` is left over from another worktree and points at a linker script under `/tmp/wt-tftpfix`. This has nothing to do with the change.
+- **`sandbox_wasm`:** failed to link a ulib example (an object file in the wrong format for the host linker). I didn't confirm whether it also fails on `ci/master`, but the error is outside the NVMe code.
+- **Full shard:** I didn't run the whole 1/6 shard of about 261 boards, only the boards above.
+
+The rebase also rewrote the original `cherry-8ea19c05da52` branch, so it now matches `cherry-8ea19c05da52-fix1`.
+
+---
+
