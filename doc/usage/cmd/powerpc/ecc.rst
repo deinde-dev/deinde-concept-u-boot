@@ -190,8 +190,8 @@ arguments, shows the usage message and $? is 1 (false).
 See also
 --------
 
-* :doc:`reginfo<reginfo>` for the memory map and bus registers of a PowerPC
+* :doc:`reginfo<../reginfo>` for the memory map and bus registers of a PowerPC
   SoC
-* :doc:`bdinfo<bdinfo>` for the size of memory the controller was set up for
-* :doc:`md<md>` for reading one of these registers by address
-* :doc:`mtest<mtest>` for testing memory without touching the ECC logic
+* :doc:`bdinfo<../bdinfo>` for the size of memory the controller was set up for
+* :doc:`md<../md>` for reading one of these registers by address
+* :doc:`mtest<../mtest>` for testing memory without touching the ECC logic

@@ -117,6 +117,6 @@ See also
 * :doc:`memcinfo<memcinfo>` for the memory controller registers
 * :doc:`carinfo<carinfo>` for the clocks and reset registers
 * :doc:`brginfo<brginfo>` for the baud rate generators
-* :doc:`gpio<gpio>` for the pins a driver-model GPIO driver owns, which on
+* :doc:`gpio<../gpio>` for the pins a driver-model GPIO driver owns, which on
   these boards are the same port A to D pins
-* :doc:`md<md>` for reading one of these registers by address
+* :doc:`md<../md>` for reading one of these registers by address

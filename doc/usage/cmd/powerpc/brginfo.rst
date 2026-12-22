@@ -105,4 +105,4 @@ See also
 * :doc:`memcinfo<memcinfo>` for the memory controller registers
 * :doc:`iopinfo<iopinfo>` for the I/O port registers, which say whether a pin
   is wired to a serial controller
-* :doc:`md<md>` for reading one of these registers by address
+* :doc:`md<../md>` for reading one of these registers by address

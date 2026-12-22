@@ -102,10 +102,10 @@ the command shows its usage message and $? is 1 (false).
 See also
 --------
 
-* :doc:`reginfo<reginfo>` for these registers along with the System Interface
-  Unit and the system integration timers, in one listing
+* :doc:`reginfo<../reginfo>` for these registers along with the System
+  Interface Unit and the system integration timers, in one listing
 * :doc:`siuinfo<siuinfo>` for the System Interface Unit registers on their own
 * :doc:`carinfo<carinfo>` for the clocks and reset registers
 * :doc:`iopinfo<iopinfo>` for the I/O port registers
 * :doc:`brginfo<brginfo>` for the baud rate generators
-* :doc:`md<md>` for reading one of these registers by address
+* :doc:`md<../md>` for reading one of these registers by address

@@ -85,8 +85,8 @@ the command finds missing is reported in its line and does not change $?.
 See also
 --------
 
-* :doc:`reginfo<reginfo>` for the memory map and bus registers of the same
+* :doc:`reginfo<../reginfo>` for the memory map and bus registers of the same
   SoCs
-* :doc:`bdinfo<bdinfo>` for the board's own addresses and clock rates
-* :doc:`cpu<cpu>` for the CPU cores, whose revision decides some of these
+* :doc:`bdinfo<../bdinfo>` for the board's own addresses and clock rates
+* :doc:`cpu<../cpu>` for the CPU cores, whose revision decides some of these
   lines

@@ -124,10 +124,10 @@ See also
 --------
 
 * :doc:`iopinfo<iopinfo>` for reading the registers this command writes
-* :doc:`gpio<gpio>` for the same pins through driver model, which keeps track
-  of which pin belongs to what
+* :doc:`gpio<../gpio>` for the same pins through driver model, which keeps
+  track of which pin belongs to what
 * :doc:`siuinfo<siuinfo>` for the System Interface Unit registers
 * :doc:`memcinfo<memcinfo>` for the memory controller registers
 * :doc:`carinfo<carinfo>` for the clocks and reset registers
 * :doc:`brginfo<brginfo>` for the baud rate generators
-* :doc:`mw<mw>` for writing a whole register at once
+* :doc:`mw<../mw>` for writing a whole register at once

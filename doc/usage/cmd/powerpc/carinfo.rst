@@ -82,8 +82,8 @@ See also
 * :doc:`iopinfo<iopinfo>` for the I/O port registers
 * :doc:`brginfo<brginfo>` for the baud rate generators, whose input clock
   SCCR divides
-* :doc:`reginfo<reginfo>` for the System Interface Unit, the memory
+* :doc:`reginfo<../reginfo>` for the System Interface Unit, the memory
   controller and the system integration timers in one listing
-* :doc:`bdinfo<bdinfo>` for the clock rates U-Boot works out from these
+* :doc:`bdinfo<../bdinfo>` for the clock rates U-Boot works out from these
   registers, rather than the registers themselves
-* :doc:`md<md>` for reading one of these registers by address
+* :doc:`md<../md>` for reading one of these registers by address
