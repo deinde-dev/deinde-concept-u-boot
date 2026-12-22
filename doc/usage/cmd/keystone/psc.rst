@@ -21,7 +21,7 @@ Description
 The psc command drives the Power Sleep Controller of a TI Keystone 2 SoC
 directly, so that a module can be clocked, or a whole power domain put to
 sleep, from the command line. It is the counterpart for Keystone 2 of what
-:doc:`pd<pd>` does for a K3 device, and like that command it writes the
+:doc:`pd<../pd>` does for a K3 device, and like that command it writes the
 controller's registers itself rather than asking any firmware.
 
 The index means different things in the three forms, and the command cannot
@@ -95,7 +95,7 @@ usage message and touches no register.
 See also
 --------
 
-* :doc:`pd<pd>` for the same job on a TI K3 SoC, whose listing names the
+* :doc:`pd<../pd>` for the same job on a TI K3 SoC, whose listing names the
   controllers, domains and modules this command takes by number
 * :doc:`pllset<pllset>` for the PLLs feeding the modules this command powers
 * :doc:`getclk<getclk>` for the rates those PLLs end up at

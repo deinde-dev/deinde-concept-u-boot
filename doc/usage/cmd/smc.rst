@@ -88,7 +88,7 @@ See also
   more registers
 * :doc:`hvc<hvc>` for the same call made to a hypervisor rather than to
   secure firmware
-* :doc:`mon_power<mon_power>` for the two calls a TI Keystone 2 board makes
-  to its own boot monitor, which predates the calling convention
+* :doc:`mon_power<keystone/mon_power>` for the two calls a TI Keystone 2 board
+  makes to its own boot monitor, which predates the calling convention
 * :doc:`atf<cavium/atf>` for the ThunderX OEM calls, which this command can
   make by function ID

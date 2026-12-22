@@ -73,5 +73,5 @@ See also
 
 * :doc:`mon_install<mon_install>` for installing the monitor this command
   calls, without which the call goes nowhere
-* :doc:`smc<smc>` for issuing a secure monitor call by hand on an Arm board
+* :doc:`smc<../smc>` for issuing a secure monitor call by hand on an Arm board
   whose firmware follows the SMC calling convention
