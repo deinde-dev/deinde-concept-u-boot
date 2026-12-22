@@ -247,5 +247,5 @@ See also
   the buses these addresses are in
 * :doc:`clocks<clocks>` for the SoC's own report of the clock rates behind the
   frequencies shown here, and :doc:`clock<clock>` for the same on an RK3288
-* :doc:`pinmon<pinmon>` for the boot mode pins of a UniPhier SoC, which say
-  where the image U-Boot is running from came from
+* :doc:`pinmon<uniphier/pinmon>` for the boot mode pins of a UniPhier SoC,
+  which say where the image U-Boot is running from came from

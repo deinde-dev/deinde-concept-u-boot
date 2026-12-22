@@ -204,6 +204,6 @@ See also
   of it there is
 * :doc:`pd<pd>` for the other command the TI SoC code provides, which switches
   the power domains of a K3 device
-* :doc:`ddrm<ddrm>` for UniPhier's DDR PHY dump commands, one of which is an
-  unrelated command also called ddr: it reports the delays the PHY trained to
-  rather than exercising the DRAM
+* :doc:`ddrm<uniphier/ddrm>` for UniPhier's DDR PHY dump commands, one of
+  which is an unrelated command also called ddr: it reports the delays the
+  PHY trained to rather than exercising the DRAM

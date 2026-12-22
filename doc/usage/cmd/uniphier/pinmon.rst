@@ -124,4 +124,4 @@ See also
 * :doc:`sdsetn<sdsetn>` for the same with an SD card
 * :doc:`ddrm<ddrm>` for the other UniPhier command which reports what the
   board worked out before U-Boot started, in that case the DDR PHY delays
-* :doc:`bdinfo<bdinfo>` for what U-Boot itself worked out about the board
+* :doc:`bdinfo<../bdinfo>` for what U-Boot itself worked out about the board

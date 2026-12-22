@@ -63,7 +63,7 @@ See also
 
 * :doc:`sdsetn<sdsetn>` for the same search over SD cards rather than eMMC
   devices
-* :doc:`mmc<mmc>` for working with the device once its number is known
-* :doc:`env<env>` for reading and saving the variable the command sets
+* :doc:`mmc<../mmc>` for working with the device once its number is known
+* :doc:`env<../env>` for reading and saving the variable the command sets
 * :doc:`pinmon<pinmon>` for which device the board was strapped to boot from,
   which need not be the one this command finds
