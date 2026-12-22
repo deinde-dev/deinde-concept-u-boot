@@ -93,7 +93,7 @@ See also
 * :doc:`ubifsls<ubifsls>` for listing a directory of the mounted volume
 * :doc:`ubifsload<ubifsload>` for reading a file from it
 * :doc:`ubifsumount<ubifsumount>` for unmounting the filesystem again
-* *ubi* for attaching UBI to the MTD partition the volume lives on
+* :doc:`ubi<ubi>` for attaching UBI to the MTD partition the volume lives on
 * :doc:`mtdparts<mtdparts>` for defining that partition
 * :doc:`nand<nand>` for raw access to the same flash chip
 * :doc:`ls<ls>` and :doc:`load<load>` for reading a mounted volume through
