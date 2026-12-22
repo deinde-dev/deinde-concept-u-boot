@@ -23,7 +23,7 @@ Updating U-Boot from within U-Boot is complex, or even impossible, on a
 production device, since the boot ROM accepts only a BCT and a bootloader
 signed with the device's own key, and encrypted with it where the device is
 in secure mode. The re-crypt tool prepares both images on a host for the
-first installation — see :doc:`../../board/htc/endeavoru` for an example —
+first installation — see :doc:`../../../board/htc/endeavoru` for an example —
 and this command does the same work on the device, using its AES engine, so
 that a later update needs no host tool.
 
@@ -94,10 +94,10 @@ arguments the command shows its usage message and $? is set to 1.
 See also
 --------
 
-* :doc:`mmc<mmc>` for reading the BCT out of the boot partitions and writing
+* :doc:`mmc<../mmc>` for reading the BCT out of the boot partitions and writing
   it and the bootloader back
-* :doc:`load<load>` for reading the new bootloader into RAM
-* :doc:`size<size>` for the size of the bootloader file, which this command
+* :doc:`load<../load>` for reading the new bootloader into RAM
+* :doc:`size<../size>` for the size of the bootloader file, which this command
   takes as its third argument
 * :doc:`enterrcm<enterrcm>` for handing a Tegra device to the boot ROM
   instead, so that the bootloader can be written over USB

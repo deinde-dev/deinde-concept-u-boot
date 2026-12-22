@@ -60,8 +60,9 @@ it shows its usage message instead and the return value $? is set to 1
 See also
 --------
 
-* :doc:`reset<reset>` for resetting the board without asking for recovery mode
+* :doc:`reset<../reset>` for resetting the board without asking for recovery
+  mode
 * :doc:`ebtupdate<ebtupdate>` for updating the bootloader from U-Boot itself,
   on a device which has been re-crypted
-* :doc:`../../board/htc/endeavoru` for an example of loading U-Boot into a
+* :doc:`../../../board/htc/endeavoru` for an example of loading U-Boot into a
   device which is in RCM
