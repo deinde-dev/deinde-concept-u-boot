@@ -115,9 +115,9 @@ other than three arguments shows the usage message, which also gives 1.
 See also
 --------
 
-* :doc:`blob<blob>` for the generic CAAM blob commands, which encapsulate and
-  decapsulate arbitrary data rather than a boot DEK
-* :doc:`fuse<fuse>` for the fuses holding the key this blob is tied to
+* :doc:`blob<../blob>` for the generic CAAM blob commands, which encapsulate
+  and decapsulate arbitrary data rather than a boot DEK
+* :doc:`fuse<../fuse>` for the fuses holding the key this blob is tied to
 * :doc:`mfgprot<mfgprot>` for the other CAAM command used in the factory,
   which proves a board's identity rather than wrapping a key
 * :doc:`set_priblob_bitfield<set_priblob_bitfield>` for stopping CAAM making

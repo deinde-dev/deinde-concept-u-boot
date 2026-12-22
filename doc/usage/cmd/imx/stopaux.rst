@@ -17,7 +17,7 @@ Description
 -----------
 
 The stopaux command stops one of the auxiliary Cortex-M cores of an i.MX9
-part, undoing what :doc:`bootaux<../bootaux>` does. U-Boot asks the firmware
+part, undoing what :doc:`bootaux<bootaux>` does. U-Boot asks the firmware
 below it to stop the core, with an SMC call.
 
 address
@@ -91,7 +91,7 @@ Giving no arguments shows the usage message, which gives 1 (false).
 See also
 --------
 
-* :doc:`bootaux<../bootaux>` for starting the core this command stops
+* :doc:`bootaux<bootaux>` for starting the core this command stops
 * :doc:`prepaux<prepaux>` for powering the core up before it is started
 * :doc:`bootaux_cntr<bootaux_cntr>` for the form bootaux takes on a board
   built for AHAB

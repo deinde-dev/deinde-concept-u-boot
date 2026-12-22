@@ -130,8 +130,8 @@ See also
   committing a key revocation
 * :doc:`ahab_return_lifecycle<ahab_return_lifecycle>` for the move in the other
   direction, out of OEM closed, on i.MX8ULP and i.MX9
-* :doc:`fuse<fuse>` for programming the OEM SRK hash this command commits the
-  part to
+* :doc:`fuse<../fuse>` for programming the OEM SRK hash this command commits
+  the part to
 * *hab_status* for the equivalent state on the i.MX5, i.MX6, i.MX7 and i.MX8M
   SoCs, which are closed by blowing the SEC_CONFIG fuse rather than with a
   command of their own

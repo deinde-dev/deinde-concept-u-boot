@@ -138,11 +138,11 @@ See also
   this command reports on to OEM field return, on i.MX8ULP and i.MX9
 * :doc:`ahab_derive<ahab_derive>` for deriving a key from the hardware unique
   key of the same enclave, on i.MX8ULP and i.MX9
-* :doc:`fuse<fuse>` for programming the SRK hash fuses whose state decides
+* :doc:`fuse<../fuse>` for programming the SRK hash fuses whose state decides
   whether the engine trusts an image, and for reading them back
 * *hab_status* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M SoCs,
   whose boot ROM implements HABv4 rather than AHAB
-* :doc:`esbc_validate<nxp/esbc_validate>` for validating an image on an NXP
+* :doc:`esbc_validate<../nxp/esbc_validate>` for validating an image on an NXP
   QorIQ or Layerscape board, which has no enclave to report a state like this
 
 doc/imx/ahab/ holds the guides for signing an image and closing a device.

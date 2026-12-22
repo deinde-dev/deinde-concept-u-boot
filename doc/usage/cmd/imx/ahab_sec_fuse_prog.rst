@@ -85,7 +85,7 @@ no address is given.
 See also
 --------
 
-* :doc:`fuse<fuse>` for the fuses the SoC can program itself, the SRK hash
+* :doc:`fuse<../fuse>` for the fuses the SoC can program itself, the SRK hash
   among them, which need no signed message block
 * :doc:`ahab_status<ahab_status>` for the lifecycle and the events of the
   enclave whose fuses this command writes

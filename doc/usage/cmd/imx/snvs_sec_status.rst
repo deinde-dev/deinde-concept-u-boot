@@ -145,7 +145,7 @@ See also
 * :doc:`snvs_cfg<snvs_cfg>` for setting the SNVS registers shown here
 * :doc:`snvs_dgo_cfg<snvs_dgo_cfg>` for setting the DGO registers
 * :doc:`tamper_pin_cfg<tamper_pin_cfg>` for setting the pins
-* :doc:`fuse<fuse>` for reading and writing the fuses by bank and word, which
-  is how the eight shown here are changed
+* :doc:`fuse<../fuse>` for reading and writing the fuses by bank and word,
+  which is how the eight shown here are changed
 * :doc:`snvs_clear_status<snvs_clear_status>` for clearing the status
   registers this command reads

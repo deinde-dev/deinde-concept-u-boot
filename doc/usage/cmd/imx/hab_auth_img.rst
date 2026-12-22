@@ -90,12 +90,12 @@ See also
 * :doc:`hab_auth_img_or_fail<hab_auth_img_or_fail>` for authenticating an
   image and handing a closed device back to the boot ROM if it is refused
 * :doc:`hab_status<hab_status>` for the status and events this command reports
-* :doc:`fuse<fuse>` for the SEC_CONFIG fuse which decides whether an image
+* :doc:`fuse<../fuse>` for the SEC_CONFIG fuse which decides whether an image
   really has to authenticate
-* :doc:`vab<vab>` for the same job on an Altera SoCFPGA board, where the
+* :doc:`vab<../vab>` for the same job on an Altera SoCFPGA board, where the
   Secure Device Manager checks the image
-* :doc:`esbc_validate<nxp/esbc_validate>` for the same job on an NXP QorIQ or
-  Layerscape board, where the SEC block checks the signature
+* :doc:`esbc_validate<../nxp/esbc_validate>` for the same job on an NXP QorIQ
+  or Layerscape board, where the SEC block checks the signature
 
 doc/imx/habv4/ holds the guides for signing an image and for attaching a CSF
 to an additional image.

@@ -57,7 +57,7 @@ See also
   enters this routine by itself where an image is refused
 * :doc:`hab_status<hab_status>` for the events which say why an image was
   refused, which is worth reading before entering failsafe mode
-* :doc:`esbc_halt<nxp/esbc_halt>` for stopping an NXP QorIQ or Layerscape
+* :doc:`esbc_halt<../nxp/esbc_halt>` for stopping an NXP QorIQ or Layerscape
   board which fails secure boot, which spins the core instead
 
 doc/imx/habv4/ holds the guides for signing an image and closing a device.

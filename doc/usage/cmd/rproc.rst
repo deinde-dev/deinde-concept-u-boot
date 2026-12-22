@@ -131,5 +131,5 @@ See also
 * :doc:`fatload<fatload>` for reading an image into memory, which *rproc load*
   then hands to a processor
 * :doc:`../../board/nxp/rproc` for the remote processors of the i.MX boards
-* :doc:`bootaux<bootaux>` for starting the auxiliary core of an i.MX part
+* :doc:`bootaux<imx/bootaux>` for starting the auxiliary core of an i.MX part
   without driver model, which is what most i.MX boards use

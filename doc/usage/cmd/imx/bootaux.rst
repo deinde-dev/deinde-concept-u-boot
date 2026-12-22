@@ -86,11 +86,11 @@ Here an SMC call to the firmware below U-Boot starts the core, and the
 command checks the address first. It must lie in DRAM, in the TCM of the core
 being started, or in FlexSPI, and it is interpreted as the M core sees it; an
 address outside all three is refused. The core must also have been prepared
-beforehand with :doc:`prepaux<imx/prepaux>`, which powers it up, and the
+beforehand with :doc:`prepaux<prepaux>`, which powers it up, and the
 command says so rather than starting a core which is not ready.
 
 Where an i.MX9 part boots with AHAB, this command is replaced by
-:doc:`bootaux_cntr<imx/bootaux_cntr>`, which takes a signed container rather
+:doc:`bootaux_cntr<bootaux_cntr>`, which takes a signed container rather
 than a bare image.
 
 Example
@@ -130,7 +130,7 @@ arch/arm/mach-imx/imx9/imx_bootaux.c for i.MX9. The first two want
 CONFIG_IMX_BOOTAUX=y; the i.MX9 one is built on every board of that SoC,
 since arch/arm/mach-imx/imx9/Makefile adds it to U-Boot proper without a
 CONFIG of its own. On i.MX9 with CONFIG_AHAB_BOOT=y the command is not
-registered at all and :doc:`bootaux_cntr<imx/bootaux_cntr>` takes its place.
+registered at all and :doc:`bootaux_cntr<bootaux_cntr>` takes its place.
 
 Return value
 ------------
@@ -146,13 +146,13 @@ Giving no address at all shows the usage message, which also gives 1.
 See also
 --------
 
-* :doc:`prepaux<imx/prepaux>` for powering an i.MX9 auxiliary core up, which
+* :doc:`prepaux<prepaux>` for powering an i.MX9 auxiliary core up, which
   this command needs before it will start one
-* :doc:`stopaux<imx/stopaux>` for stopping an i.MX9 auxiliary core again
-* :doc:`bootaux_cntr<imx/bootaux_cntr>` for the signed-container form this
+* :doc:`stopaux<stopaux>` for stopping an i.MX9 auxiliary core again
+* :doc:`bootaux_cntr<bootaux_cntr>` for the signed-container form this
   command gives way to on an i.MX9 board built for AHAB
-* :doc:`bootelf<bootelf>` for starting an ELF image on the main core, which
+* :doc:`bootelf<../bootelf>` for starting an ELF image on the main core, which
   uses U-Boot's own ELF loader rather than the cut-down one here
-* :doc:`go<go>` for jumping to a raw image on the main core
-* :doc:`rproc<rproc>` for the generic way of loading and starting a remote
+* :doc:`go<../go>` for jumping to a raw image on the main core
+* :doc:`rproc<../rproc>` for the generic way of loading and starting a remote
   processor, which covers the same hardware through driver model

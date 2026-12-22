@@ -198,24 +198,24 @@ See also
   Rockchip SoC, which this command does not reach
 * :doc:`dump_otp<dump_otp>` for the same on the Rockchip SoCs which have an
   OTP controller
-* :doc:`hab_status<hab_status>` for the i.MX secure-boot state which the
+* :doc:`hab_status<imx/hab_status>` for the i.MX secure-boot state which the
   SEC_CONFIG and field-return fuses control
 * :doc:`mfgr_fuse<toradex/mfgr_fuse>` for programming the boot configuration
   of a Toradex iMX6 module, which writes some of these same words, and
   :doc:`updt_fuse<toradex/updt_fuse>` for the fast-boot bit within it
-* :doc:`ahab_status<ahab_status>` for the i.MX secure-boot state which the SRK
-  hash fuses programmed here decide
-* :doc:`ahab_close<ahab_close>` for committing an i.MX8, i.MX8ULP or i.MX9 part
-  to the SRK hash programmed here
-* :doc:`ahab_sec_fuse_prog<ahab_sec_fuse_prog>` for the i.MX8ULP and i.MX9
+* :doc:`ahab_status<imx/ahab_status>` for the i.MX secure-boot state which the
+  SRK hash fuses programmed here decide
+* :doc:`ahab_close<imx/ahab_close>` for committing an i.MX8, i.MX8ULP or i.MX9
+  part to the SRK hash programmed here
+* :doc:`ahab_sec_fuse_prog<imx/ahab_sec_fuse_prog>` for the i.MX8ULP and i.MX9
   fuses which only a signed message block can program
-* :doc:`dek_blob<dek_blob>` for wrapping a key under the i.MX fuses this
+* :doc:`dek_blob<imx/dek_blob>` for wrapping a key under the i.MX fuses this
   command programs, which is what ties an encrypted boot image to one part
-* :doc:`mfgprot<mfgprot>` for the manufacturing-protection key an i.MX part
+* :doc:`mfgprot<imx/mfgprot>` for the manufacturing-protection key an i.MX part
   derives from those same fuses
-* :doc:`set_priblob_bitfield<set_priblob_bitfield>` for the part of locking an
-  i.MX part down which lives in a register rather than in fuses
-* :doc:`boottype<boottype>` for which container an i.MX8 part booted, the
+* :doc:`set_priblob_bitfield<imx/set_priblob_bitfield>` for the part of locking
+  an i.MX part down which lives in a register rather than in fuses
+* :doc:`boottype<imx/boottype>` for which container an i.MX8 part booted, the
   choice these fuses direct
-* :doc:`snvs_sec_status<snvs_sec_status>` for the eight i.MX8 security fuses
-  shown beside the SNVS registers they apply to
+* :doc:`snvs_sec_status<imx/snvs_sec_status>` for the eight i.MX8 security
+  fuses shown beside the SNVS registers they apply to

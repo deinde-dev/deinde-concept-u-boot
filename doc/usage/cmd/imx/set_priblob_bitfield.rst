@@ -68,7 +68,7 @@ See also
 
 * :doc:`dek_blob<dek_blob>` for making the blob which this command then stops
   anyone else from making
-* :doc:`blob<blob>` for the generic CAAM blob commands, which this setting
+* :doc:`blob<../blob>` for the generic CAAM blob commands, which this setting
   also affects
-* :doc:`fuse<fuse>` for the rest of locking an i.MX part down, which is held
+* :doc:`fuse<../fuse>` for the rest of locking an i.MX part down, which is held
   in fuses rather than in a register

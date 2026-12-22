@@ -170,5 +170,5 @@ See also
   environment subcommands
 * :doc:`setenv<setenv>` for setting a variable
 * :doc:`grepenv<grepenv>` for finding variables by name or value
-* :doc:`boottype<boottype>` for an i.MX8 command whose whole result is a
+* :doc:`boottype<imx/boottype>` for an i.MX8 command whose whole result is a
   variable this command then shows

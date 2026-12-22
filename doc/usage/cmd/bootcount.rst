@@ -84,5 +84,5 @@ See also
   counter in
 * :doc:`tlv_eeprom<tlv_eeprom>` for the board information in the EEPROM which
   on some boards also holds the counter
-* :doc:`bmode<bmode>` for reading and setting the primary/secondary image
+* :doc:`bmode<imx/bmode>` for reading and setting the primary/secondary image
   choice which an i.MX boot ROM makes

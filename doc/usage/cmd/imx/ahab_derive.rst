@@ -40,7 +40,7 @@ key derivation function with a caller-chosen context, and two boards running it
 cannot agree on a key.
 
 Nothing is printed when the derivation succeeds. Read the key back with
-:doc:`md<md>` to see it, remembering that it is then in plain memory where
+:doc:`md<../md>` to see it, remembering that it is then in plain memory where
 anything can read it, and that U-Boot does not clear it.
 
 Example
@@ -88,12 +88,12 @@ The usage message is shown unless exactly two arguments are given.
 See also
 --------
 
-* :doc:`md<md>` for reading the derived key back out of memory
+* :doc:`md<../md>` for reading the derived key back out of memory
 * :doc:`ahab_status<ahab_status>` for the lifecycle of the enclave which
   derives the key
 * :doc:`ahab_dump<ahab_dump>` for the enclave's own log, which a refused
   derivation leaves a trace in
-* :doc:`blob<blob>` for the other way of sealing data to a part, which wraps it
-  with the CAAM rather than deriving a key from the HUK
+* :doc:`blob<../blob>` for the other way of sealing data to a part, which
+  wraps it with the CAAM rather than deriving a key from the HUK
 
 doc/imx/ahab/ holds the guides for the engine this command talks to.

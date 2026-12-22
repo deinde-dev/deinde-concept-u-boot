@@ -109,7 +109,7 @@ See also
 
 * :doc:`dek_blob<dek_blob>` for the other CAAM command used in the factory,
   which wraps the key an encrypted boot image is built with
-* :doc:`fuse<fuse>` for the fuses this key is derived from, and for closing
+* :doc:`fuse<../fuse>` for the fuses this key is derived from, and for closing
   the part
-* :doc:`hash<hash>` for computing a SHA-256 digest in software, which is what
-  CAAM does here in hardware
+* :doc:`hash<../hash>` for computing a SHA-256 digest in software, which is
+  what CAAM does here in hardware

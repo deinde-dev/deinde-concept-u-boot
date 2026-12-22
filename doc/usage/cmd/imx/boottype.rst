@@ -114,9 +114,9 @@ gives 1.
 See also
 --------
 
-* :doc:`printenv<printenv>` for reading the variable the command sets
-* :doc:`fuse<fuse>` for the fuses which decide where the boot ROM looks for a
-  container in the first place
+* :doc:`printenv<../printenv>` for reading the variable the command sets
+* :doc:`fuse<../fuse>` for the fuses which decide where the boot ROM looks for
+  a container in the first place
 * *bmode* for choosing the device the next boot comes from, on the i.MX parts
   which have it
 * :doc:`snvs_cfg<snvs_cfg>` for the other i.MX8 commands which ask the system

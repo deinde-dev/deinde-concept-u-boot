@@ -214,5 +214,5 @@ See also
 * :doc:`scsiboot<scsiboot>` for the same command on a SCSI drive
 * :doc:`seama<seama>` for loading a SEAMA image from the same chips, which
   needs its own command since it is not a U-Boot image
-* :doc:`nandbcb<nandbcb>` for the boot control blocks an i.MX or Vybrid boot
-  ROM reads from such a chip, before U-Boot itself runs
+* :doc:`nandbcb<imx/nandbcb>` for the boot control blocks an i.MX or Vybrid
+  boot ROM reads from such a chip, before U-Boot itself runs

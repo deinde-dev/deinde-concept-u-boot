@@ -157,7 +157,7 @@ See also
   passed to the kernel
 * :doc:`kaslrseed<kaslrseed>` for replacing the random seed which this command
   adds to the device tree
-* :doc:`auth_cntr<auth_cntr>` for authenticating and unpacking a signed i.MX
-  container before the kernel inside it is started
+* :doc:`auth_cntr<imx/auth_cntr>` for authenticating and unpacking a signed
+  i.MX container before the kernel inside it is started
 * :doc:`go_uboot<marvell/go_uboot>` for starting a second U-Boot on an
   OcteonTX2 board, which is handed its devicetree the same way

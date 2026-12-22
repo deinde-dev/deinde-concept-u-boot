@@ -121,8 +121,8 @@ two arguments the usage message is shown.
 See also
 --------
 
-* :doc:`hab_auth_img<hab_auth_img>` for the same job on an i.MX board, where
-  the boot ROM checks the image instead
+* :doc:`hab_auth_img<imx/hab_auth_img>` for the same job on an i.MX board,
+  where the boot ROM checks the image instead
 * :doc:`iminfo<iminfo>` for the header of the image this command
   authenticates
 * :doc:`bootm<bootm>` for booting a FIT, which authenticates each image it

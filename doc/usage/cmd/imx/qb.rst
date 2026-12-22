@@ -134,6 +134,6 @@ See also
 
 * :doc:`bmode<bmode>` for choosing where the boot ROM of an i.MX part looks
   for its image, which decides which device this command writes to
-* :doc:`mmc<mmc>` for reaching the same device by hand, including its boot
+* :doc:`mmc<../mmc>` for reaching the same device by hand, including its boot
   hardware partitions
-* :doc:`sf<sf>` for reaching the SPI flash by hand
+* :doc:`sf<../sf>` for reaching the SPI flash by hand

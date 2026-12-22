@@ -179,10 +179,10 @@ name which is none of the three shows the usage message as well.
 See also
 --------
 
-* :doc:`nand<nand>` for reading, writing and erasing the same device, which
+* :doc:`nand<../nand>` for reading, writing and erasing the same device, which
   this command's structures sit at the start of
-* :doc:`mtdparts<mtdparts>` for naming the partition this command takes its
+* :doc:`mtdparts<../mtdparts>` for naming the partition this command takes its
   area from
-* :doc:`mtd<mtd>` for erasing the boot control blocks before *nandbcb bcbonly*
-  rewrites them
-* :doc:`nboot<nboot>` for booting an image which the boot ROM found this way
+* :doc:`mtd<../mtd>` for erasing the boot control blocks before *nandbcb
+  bcbonly* rewrites them
+* :doc:`nboot<../nboot>` for booting an image which the boot ROM found this way

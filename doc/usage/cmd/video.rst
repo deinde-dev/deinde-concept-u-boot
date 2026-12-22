@@ -146,5 +146,5 @@ See also
   size of the display
 * :doc:`read_edid<read_edid>` for what the attached monitor says about itself,
   including the video modes it accepts
-* :doc:`hdmidet<hdmidet>` for whether anything is attached to the HDMI
+* :doc:`hdmidet<imx/hdmidet>` for whether anything is attached to the HDMI
   connector of an i.MX6 board at all

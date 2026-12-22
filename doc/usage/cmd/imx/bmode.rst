@@ -128,13 +128,13 @@ Where the command resets the board it does not return at all.
 See also
 --------
 
-* :doc:`reset<reset>` for the reset this command performs, and for restarting
-  the board without changing the boot source
-* :doc:`bootcount<bootcount>` for the counter which decides between the
+* :doc:`reset<../reset>` for the reset this command performs, and for
+  restarting the board without changing the boot source
+* :doc:`bootcount<../bootcount>` for the counter which decides between the
   primary and secondary images on some boards
 * :doc:`qb<qb>` for the i.MX DDR Quick Boot data, which is held on the device
   the ROM boots from
-* :doc:`cpld<cpld>` for the same choice on an NXP QorIQ board, where a CPLD
+* :doc:`cpld<../cpld>` for the same choice on an NXP QorIQ board, where a CPLD
   rather than the boot ROM selects the device
-* :doc:`qixis_reset<nxp/qixis_reset>` for the same idea on an NXP QorIQ or
+* :doc:`qixis_reset<../nxp/qixis_reset>` for the same idea on an NXP QorIQ or
   Layerscape development board, where an FPGA sequencer picks the device

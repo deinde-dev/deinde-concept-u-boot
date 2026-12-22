@@ -74,8 +74,8 @@ error path, so there is no return value which means 'could not tell'.
 See also
 --------
 
-* :doc:`read_edid<read_edid>` for reading what the connected monitor says
+* :doc:`read_edid<../read_edid>` for reading what the connected monitor says
   about itself, once this command has found one
-* :doc:`video<video>` for writing to the display
-* :doc:`i2c<i2c>` for reaching the monitor's EDID over the display's I2C bus
+* :doc:`video<../video>` for writing to the display
+* :doc:`i2c<../i2c>` for reaching the monitor's EDID over the display's I2C bus
   directly

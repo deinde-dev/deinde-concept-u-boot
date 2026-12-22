@@ -108,7 +108,7 @@ See also
   container authenticated here carries
 * :doc:`ahab_dump<ahab_dump>` for the enclave's own log of why a container was
   refused, on i.MX8ULP and i.MX9
-* :doc:`booti<booti>` for starting the kernel image this command has
+* :doc:`booti<../booti>` for starting the kernel image this command has
   authenticated and copied into place
 * *hab_auth_img* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M
   SoCs, whose boot ROM implements HABv4 rather than AHAB

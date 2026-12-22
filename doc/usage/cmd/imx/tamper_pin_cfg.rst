@@ -94,7 +94,7 @@ See also
 
 * :doc:`snvs_cfg<snvs_cfg>` for the detectors which watch these pins
 * :doc:`snvs_dgo_cfg<snvs_dgo_cfg>` for their analogue configuration
-* :doc:`pinmux<pinmux>` for the generic way of showing a pad's function,
+* :doc:`pinmux<../pinmux>` for the generic way of showing a pad's function,
   which says nothing about these pads: the i.MX8 pinctrl driver implements
   set_state() alone, so it has no per-pin operations for that command to use
 * :doc:`snvs_sec_status<snvs_sec_status>` for reading back the pads this

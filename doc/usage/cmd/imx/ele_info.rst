@@ -46,7 +46,7 @@ LC
     i.MX95 and i.MX952 use 0x1 blank, 0x2 FAB default, 0x4 FAB, 0x8 NXP
     provisioned, 0x10 OEM open, 0x20 OEM secure world closed, 0x40 OEM
     closed, 0x80 OEM locked, 0x100 field return OEM, 0x200 field return NXP
-    and 0x400 bricked. The :doc:`ahab_status<../ahab_status>` command prints
+    and 0x400 bricked. The :doc:`ahab_status<ahab_status>` command prints
     the same value in words. The reply carries a full word here and a part may
     set bits above the lifecycle itself: the i.MX93 FRDM in the lab reports
     0x3040010, so a script which compares the whole word against one of the
@@ -138,7 +138,7 @@ printf() and appears either way.
 See also
 --------
 
-* :doc:`ahab_status<../ahab_status>` for the AHAB subsystem the same ELE
+* :doc:`ahab_status<ahab_status>` for the AHAB subsystem the same ELE
   implements, and the lifecycle in words rather than as a bit
 * :doc:`fuse<../fuse>` for reading and writing the fuses which hold the key
   hashes this command reports

@@ -116,7 +116,7 @@ See also
   deliberately
 * :doc:`hab_version<hab_version>` for the version of the engine whose state
   this command reports
-* :doc:`fuse<fuse>` for reading the SEC_CONFIG fuse this command reports, and
-  for blowing it to close the device
+* :doc:`fuse<../fuse>` for reading the SEC_CONFIG fuse this command reports,
+  and for blowing it to close the device
 
 doc/imx/habv4/ holds the guides for signing an image and closing a device.

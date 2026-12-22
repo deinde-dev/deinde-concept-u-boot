@@ -118,6 +118,6 @@ See also
   several destinations, a different kind of mux from the pin muxing here
 * :doc:`gpio<gpio>` for reading and setting the pins which a pin-controller
   has muxed as GPIOs
-* :doc:`tamper_pin_cfg<tamper_pin_cfg>` for muxing a pad as an i.MX8 tamper
-  pin, which goes through the system controller rather than a pin-controller
-  device
+* :doc:`tamper_pin_cfg<imx/tamper_pin_cfg>` for muxing a pad as an i.MX8
+  tamper pin, which goes through the system controller rather than a
+  pin-controller device
