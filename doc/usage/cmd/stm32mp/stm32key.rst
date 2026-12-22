@@ -146,11 +146,11 @@ the read of the closed state to succeed.
 See also
 --------
 
-* :doc:`fuse<fuse>` for reading and writing the same OTP words by number,
+* :doc:`fuse<../fuse>` for reading and writing the same OTP words by number,
   without the names and the locking this command applies
-* :doc:`stboard<st/stboard>` for the board reference in the same OTP area,
+* :doc:`stboard<../st/stboard>` for the board reference in the same OTP area,
   which is programmed and locked the same way
 * :doc:`stm32prog<stm32prog>` for the update session, whose virtual OTP
   partition lets the host program the same fuses
-* :doc:`../../board/st/stm32mp1` for the boards these keys authenticate the
+* :doc:`../../../board/st/stm32mp1` for the boards these keys authenticate the
   firmware of

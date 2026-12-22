@@ -297,5 +297,5 @@ See also
   written
 * :doc:`nandbcb<imx/nandbcb>` for the i.MX boot control blocks, whose area has
   to be erased with this command before *nandbcb bcbonly* rewrites it
-* :doc:`stm32prog<stm32prog>` for an STM32MP update, which erases the NAND
-  and NOR partitions of its layout by running this command
+* :doc:`stm32prog<stm32mp/stm32prog>` for an STM32MP update, which erases the
+  NAND and NOR partitions of its layout by running this command

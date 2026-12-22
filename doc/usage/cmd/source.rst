@@ -235,5 +235,5 @@ See also
 * :doc:`load<load>` for reading a script image into memory
 * :doc:`mount<mount>` for making a filesystem visible in the virtual
   filesystem, so that a script in it can be named by path
-* :doc:`stm32prog<stm32prog>` for an STM32MP update, which runs a script the
-  host has sent by calling this command's own code
+* :doc:`stm32prog<stm32mp/stm32prog>` for an STM32MP update, which runs a
+  script the host has sent by calling this command's own code

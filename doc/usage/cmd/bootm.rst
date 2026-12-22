@@ -451,8 +451,8 @@ See also
   passed to the Operating System
 * :doc:`kaslrseed<kaslrseed>` for replacing the random seed which this command
   adds to the device tree
-* :doc:`stm32prog<stm32prog>` for an STM32MP update, which boots a kernel
-  this way once the host has loaded one into RAM
+* :doc:`stm32prog<stm32mp/stm32prog>` for an STM32MP update, which boots a
+  kernel this way once the host has loaded one into RAM
 * :doc:`bootefi<bootefi>` for booting a UEFI binary which is not packed in a
   FIT image
 * :doc:`spl<spl>` for doing everything this command does except entering the

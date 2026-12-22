@@ -25,7 +25,7 @@ framework to do the transfers.
 It is the command the STM32MP boot ROM's recovery mode ends up in: the ROM
 loads TF-A and U-Boot over UART or USB into memory, and U-Boot then runs
 this command to update the on-board devices. See
-:doc:`../../board/st/stm32mp1` for the boot pins which select that mode on
+:doc:`../../../board/st/stm32mp1` for the boot pins which select that mode on
 each board.
 
 link
@@ -87,8 +87,9 @@ Lines beginning with *#* are comments.
 
 When the host has finished it asks for a reset, and the command resets the
 board. Where the layout instead loads a kernel into RAM, the command boots
-it with :doc:`bootm<bootm>`, or with :doc:`bootz<bootz>` for a zImage; where
-it loads a U-Boot script, the command runs it with :doc:`source<source>`.
+it with :doc:`bootm<../bootm>`, or with :doc:`bootz<../bootz>` for a zImage;
+where it loads a U-Boot script, the command runs it with
+:doc:`source<../source>`.
 
 Example
 -------
@@ -152,14 +153,14 @@ reported to the host, which decides whether to carry on.
 See also
 --------
 
-* :doc:`dfu<dfu>` for the framework this command transfers with, and for
+* :doc:`dfu<../dfu>` for the framework this command transfers with, and for
   driving a plain DFU session from the host instead
-* :doc:`gpt<gpt>` for the partition table the command writes on a full MMC
+* :doc:`gpt<../gpt>` for the partition table the command writes on a full MMC
   update
-* :doc:`bootm<bootm>` and :doc:`bootz<bootz>` for booting a kernel the host
-  has loaded into RAM
-* :doc:`source<source>` for running a U-Boot script the host has loaded
-* :doc:`mtd<mtd>` for the NAND and NOR partitions the layout can name
+* :doc:`bootm<../bootm>` and :doc:`bootz<../bootz>` for booting a kernel the
+  host has loaded into RAM
+* :doc:`source<../source>` for running a U-Boot script the host has loaded
+* :doc:`mtd<../mtd>` for the NAND and NOR partitions the layout can name
 * :doc:`stm32key<stm32key>` for programming the same SoC's keys from the
   command line, which this command's virtual OTP partition does from the
   host

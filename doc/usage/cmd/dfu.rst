@@ -102,6 +102,6 @@ See also
   host write raw blocks of a medium
 * :doc:`sf<sf>` and :doc:`mtd<mtd>` for reading and writing the same flash
   from U-Boot itself
-* :doc:`stm32prog<stm32prog>` for the STM32MP update session, which builds
-  its alt settings from a layout the host sends rather than from
+* :doc:`stm32prog<stm32mp/stm32prog>` for the STM32MP update session, which
+  builds its alt settings from a layout the host sends rather than from
   *dfu_alt_info*
