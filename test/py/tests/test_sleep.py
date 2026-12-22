@@ -34,14 +34,31 @@ def test_sleep(ubman):
     # 3s isn't too long, but is enough to cross a few second boundaries.
     sleep_time = ubman.config.env.get('env__sleep_time', 3)
     sleep_margin = ubman.config.env.get('env__sleep_margin', 0.25)
+
+    # The sleep is timed with the host clock, so the result includes the
+    # console round trip as well as the board's own timing. Measure the
+    # round trip with an empty command, which takes no time on the board,
+    # and use the smaller of two samples so that one delayed reply does
+    # not inflate it
+    tstart = time.time()
+    ubman.run_command('')
+    tmid = time.time()
+    ubman.run_command('')
+    baseline = min(tmid - tstart, time.time() - tmid)
+
     tstart = time.time()
     ubman.run_command('sleep %d' % sleep_time)
     tend = time.time()
     elapsed = tend - tstart
+
+    # Check the lower bound on the raw time, so that a fast board timer
+    # cannot hide behind a large baseline
     assert elapsed >= (sleep_time - 0.01)
     if not ubman.config.gdbserver:
-        # margin is hopefully enough to account for any system overhead.
-        assert elapsed < (sleep_time + sleep_margin)
+        # margin is hopefully enough to account for any board-side
+        # overhead; the baseline accounts for the console round trip
+        assert elapsed - baseline < (sleep_time + sleep_margin), \
+            f'sleep took {elapsed:.3f}s, console round trip {baseline:.3f}s'
 
 @pytest.mark.buildconfigspec("cmd_time")
 @pytest.mark.slow
