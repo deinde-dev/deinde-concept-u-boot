@@ -83,5 +83,5 @@ See also
 --------
 
 * :doc:`interrupts<interrupts>` for enabling and disabling interrupts
-* :doc:`ioapic<ioapic>` for the routing of each interrupt pin on x86
+* :doc:`ioapic<x86/ioapic>` for the routing of each interrupt pin on x86
 * :doc:`exception<exception>` for causing a CPU exception on purpose

@@ -64,6 +64,6 @@ See also
 
 * :doc:`esbc_validate<esbc_validate>` for the validation whose failure this
   command is meant to follow
-* :doc:`hab_failsafe<../hab_failsafe>` for the i.MX way of stopping a board
+* :doc:`hab_failsafe<../imx/hab_failsafe>` for the i.MX way of stopping a board
   which fails secure boot, which puts the SoC in serial-download mode
 * :doc:`reset<../reset>` for the reset needed to get the core running again

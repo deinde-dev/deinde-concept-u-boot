@@ -147,7 +147,7 @@ See also
 --------
 
 * :doc:`bootz<bootz>` for booting a Linux kernel in the older zImage format
-* :doc:`zboot<zboot>` for booting a Linux kernel in the x86 bzImage format
+* :doc:`zboot<x86/zboot>` for booting a Linux kernel in the x86 bzImage format
 * :doc:`bootm<bootm>` for booting a kernel wrapped in a FIT or legacy image,
   which carries its own load address and compression type
 * :doc:`bootefi<bootefi>` for booting a kernel through the UEFI sub-system
@@ -157,7 +157,7 @@ See also
   passed to the kernel
 * :doc:`kaslrseed<kaslrseed>` for replacing the random seed which this command
   adds to the device tree
-* :doc:`auth_cntr<auth_cntr>` for authenticating and unpacking a signed i.MX
-  container before the kernel inside it is started
+* :doc:`auth_cntr<imx/auth_cntr>` for authenticating and unpacking a signed
+  i.MX container before the kernel inside it is started
 * :doc:`go_uboot<marvell/go_uboot>` for starting a second U-Boot on an
   OcteonTX2 board, which is handed its devicetree the same way

@@ -136,5 +136,5 @@ See also
 * :doc:`md5sum<md5sum>` for MD5 as a command of its own, and
   :doc:`sha1sum<sha1sum>` for SHA1
 * :doc:`md<md>` for looking at the memory being hashed
-* :doc:`mfgprot<mfgprot>` for having the CAAM block of an i.MX part hash and
-  sign a message with a key it will not reveal
+* :doc:`mfgprot<imx/mfgprot>` for having the CAAM block of an i.MX part hash
+  and sign a message with a key it will not reveal

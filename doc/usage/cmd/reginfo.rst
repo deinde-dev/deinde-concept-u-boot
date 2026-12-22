@@ -98,8 +98,8 @@ See also
 * :doc:`bdinfo<bdinfo>` for the addresses U-Boot itself keeps, rather than the
   registers which map them
 * :doc:`md<md>` for reading a register whose address is known
-* :doc:`siuinfo<siuinfo>`, :doc:`memcinfo<memcinfo>`,
-  :doc:`carinfo<carinfo>` and :doc:`iopinfo<iopinfo>` for the MPC8xx
-  registers one group at a time
+* :doc:`siuinfo<powerpc/siuinfo>`, :doc:`memcinfo<powerpc/memcinfo>`,
+  :doc:`carinfo<powerpc/carinfo>` and :doc:`iopinfo<powerpc/iopinfo>` for the
+  MPC8xx registers one group at a time
 * :doc:`kgdb<kgdb>` for the CPU's own registers, which a debugger reads
   rather than this command

@@ -146,5 +146,5 @@ See also
   shows
 * :doc:`flinfo<flinfo>` for the addresses of the NOR flash sectors md can
   show
-* :doc:`ahab_derive<ahab_derive>` for deriving a key from an i.MX part's
+* :doc:`ahab_derive<imx/ahab_derive>` for deriving a key from an i.MX part's
   hardware unique key into memory, which md then shows

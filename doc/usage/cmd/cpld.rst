@@ -256,5 +256,5 @@ See also
   which on the Renesas boards writes the same CPLD register
 * *qixis_reset* for the same idea on a board whose sequencer is a QIXIS FPGA
   rather than a CPLD
-* :doc:`bmode<bmode>` for choosing where the boot ROM of an i.MX part looks
+* :doc:`bmode<imx/bmode>` for choosing where the boot ROM of an i.MX part looks
   for its image, and resetting into that choice

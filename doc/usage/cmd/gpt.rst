@@ -379,5 +379,5 @@ See also
   a partition holds
 * :doc:`uuid<uuid>` for generating an identifier to give an entry of the table
 * :doc:`guid<guid>` for generating one in the order this table stores it in
-* :doc:`stm32prog<stm32prog>` for an STM32MP update, which writes a table of
-  its own from the layout the host sends
+* :doc:`stm32prog<stm32mp/stm32prog>` for an STM32MP update, which writes a
+  table of its own from the layout the host sends

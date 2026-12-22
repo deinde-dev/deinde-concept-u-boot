@@ -94,5 +94,5 @@ See also
 
 * :doc:`ele_info<ele_info>` for the ELE which answers this command, and the
   part's lifecycle
-* :doc:`ahab_status<../ahab_status>` for the state of AHAB secure boot, which
+* :doc:`ahab_status<ahab_status>` for the state of AHAB secure boot, which
   the same ELE implements

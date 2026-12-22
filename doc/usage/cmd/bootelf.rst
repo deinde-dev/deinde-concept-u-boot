@@ -146,8 +146,8 @@ See also
 * :doc:`go<go>` for calling code at an address which is already known
 * :doc:`icache<icache>` for invalidating the instruction cache by hand, which
   this command does over the image it loads
-* :doc:`bootaux<bootaux>` for starting an ELF image on the auxiliary core of
-  an i.MX part, which has a cut-down loader of its own
+* :doc:`bootaux<imx/bootaux>` for starting an ELF image on the auxiliary core
+  of an i.MX part, which has a cut-down loader of its own
 * :doc:`bootoctlinux<bootoctlinux>` for starting an ELF Linux kernel on the
   cores of an Octeon part, which needs a boot descriptor as well
 * :doc:`go_uboot<marvell/go_uboot>` for starting a second U-Boot on an

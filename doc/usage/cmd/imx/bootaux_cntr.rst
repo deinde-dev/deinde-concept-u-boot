@@ -18,7 +18,7 @@ Description
 
 The bootaux_cntr command starts one of the auxiliary Cortex-M cores of an
 i.MX9 part from a *signed container*, rather than from a bare image as
-:doc:`bootaux<../bootaux>` does. It takes the place of that command where the
+:doc:`bootaux<bootaux>` does. It takes the place of that command where the
 board is built for AHAB secure boot, so a part which boots with AHAB has
 bootaux_cntr and no bootaux at all.
 
@@ -93,7 +93,7 @@ Configuration
 -------------
 
 The command is built on an i.MX9 board with CONFIG_AHAB_BOOT=y; without that
-option the same file registers :doc:`bootaux<../bootaux>` instead. Neither is
+option the same file registers :doc:`bootaux<bootaux>` instead. Neither is
 gated by a CONFIG of its own, since arch/arm/mach-imx/imx9/Makefile adds
 imx_bootaux.o to U-Boot proper unconditionally.
 
@@ -115,11 +115,11 @@ Giving no address shows the usage message, which gives 1 as well.
 See also
 --------
 
-* :doc:`bootaux<../bootaux>` for starting a core from an unsigned image,
+* :doc:`bootaux<bootaux>` for starting a core from an unsigned image,
   which is what this command replaces under AHAB
 * :doc:`prepaux<prepaux>` for powering the core up beforehand
 * :doc:`stopaux<stopaux>` for stopping it again
-* :doc:`auth_cntr<../auth_cntr>` for authenticating a container without
+* :doc:`auth_cntr<auth_cntr>` for authenticating a container without
   starting anything with it
-* :doc:`ahab_status<../ahab_status>` for the state of the AHAB subsystem
+* :doc:`ahab_status<ahab_status>` for the state of the AHAB subsystem
   which does the authentication

@@ -81,7 +81,7 @@ See also
 --------
 
 * :doc:`booti<booti>` for booting a Linux kernel in the newer Image format
-* :doc:`zboot<zboot>` for booting the x86 bzImage, a different format with a
+* :doc:`zboot<x86/zboot>` for booting the x86 bzImage, a different format with a
   similar name
 * :doc:`bootm<bootm>` for booting a kernel wrapped in a FIT or legacy image,
   which carries its own load address and compression type
@@ -90,7 +90,7 @@ See also
   RAM disk into memory in the first place
 * :doc:`fdt<fdt>` for examining and changing the device tree before it is
   passed to the kernel
-* :doc:`mon_install<mon_install>` for the boot monitor a TI Keystone 2 board
-  needs in place before this command starts an SMP kernel
+* :doc:`mon_install<keystone/mon_install>` for the boot monitor a TI Keystone 2
+  board needs in place before this command starts an SMP kernel
 * :doc:`zimageboot<zimageboot>` for booting a zImage on an SH board, which
   takes a zero page in place of a device tree

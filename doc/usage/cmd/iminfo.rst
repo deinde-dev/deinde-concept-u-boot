@@ -133,5 +133,5 @@ See also
 * *imls* for listing the images stored in flash
 * :doc:`fpga<fpga>` for loading an FPGA bitstream held in an image of this
   kind
-* :doc:`vab<vab>` for authenticating an image on an Altera SoCFPGA board
-  before it is booted
+* :doc:`vab<socfpga/vab>` for authenticating an image on an Altera SoCFPGA
+  board before it is booted

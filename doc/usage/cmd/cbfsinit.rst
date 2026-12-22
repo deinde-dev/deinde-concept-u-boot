@@ -143,6 +143,6 @@ See also
 * :doc:`cbfsinfo<cbfsinfo>` for showing the header this command reads
 * :doc:`cbfsls<cbfsls>` for listing the files this command finds
 * :doc:`cbfsload<cbfsload>` for reading one of those files into memory
-* :doc:`cbsysinfo<cbsysinfo>` for the coreboot sysinfo table, which gives the
-  offset and size of the CBFS on a board which really has one
+* :doc:`cbsysinfo<x86/cbsysinfo>` for the coreboot sysinfo table, which gives
+  the offset and size of the CBFS on a board which really has one
 * :doc:`sf<sf>` for reading the SPI flash a CBFS normally lives in

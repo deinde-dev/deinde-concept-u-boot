@@ -212,7 +212,7 @@ See also
 
 * :doc:`bootm<bootm>` for launching UEFI binaries packed in FIT images
 * :doc:`booti<booti>`, :doc:`bootm<bootm>`, :doc:`bootz<bootz>`,
-  :doc:`zboot<zboot>` for launching a Linux kernel without using the UEFI
+  :doc:`zboot<x86/zboot>` for launching a Linux kernel without using the UEFI
   sub-system
 * :doc:`efidebug<efidebug>` for setting UEFI boot variables and boot options
 * :doc:`shim<shim>` for the settings which Shim reads when it starts

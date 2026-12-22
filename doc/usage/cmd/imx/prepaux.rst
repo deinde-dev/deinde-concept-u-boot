@@ -17,7 +17,7 @@ Description
 -----------
 
 The prepaux command prepares one of the auxiliary Cortex-M cores of an i.MX9
-part, so that :doc:`bootaux<../bootaux>` can start it. Preparing a core means
+part, so that :doc:`bootaux<bootaux>` can start it. Preparing a core means
 powering its domain up and releasing the memory it boots from, which the
 firmware below U-Boot does; U-Boot only asks for it, with an SMC call.
 
@@ -44,7 +44,7 @@ there needs no preparation.
 The image is copied into the core's TCM after the core has been prepared,
 since that memory sits in the core's own power domain and is only reachable
 once the domain is on. The sequence is therefore prepaux, then the copy, then
-:doc:`bootaux<../bootaux>`.
+:doc:`bootaux<bootaux>`.
 
 Example
 -------
@@ -98,7 +98,7 @@ to the firmware, which is what refuses it.
 See also
 --------
 
-* :doc:`bootaux<../bootaux>` for starting the core once it has been prepared
+* :doc:`bootaux<bootaux>` for starting the core once it has been prepared
 * :doc:`stopaux<stopaux>` for stopping it again
 * :doc:`bootaux_cntr<bootaux_cntr>` for starting it from a signed container on
   a board built for AHAB

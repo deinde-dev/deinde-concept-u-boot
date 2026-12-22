@@ -440,7 +440,7 @@ See also
   say where it should go or how it is compressed
 * :doc:`bootz<bootz>` for booting the older zImage, whose header the
   architecture decodes for itself
-* :doc:`zboot<zboot>` for booting the x86 bzImage, whose setup block this
+* :doc:`zboot<x86/zboot>` for booting the x86 bzImage, whose setup block this
   command cannot fill in
 * :doc:`go<go>` for starting an application which returns to U-Boot
 * :doc:`bootvx<bootvx>` for booting VxWorks, which takes its load address
@@ -451,8 +451,8 @@ See also
   passed to the Operating System
 * :doc:`kaslrseed<kaslrseed>` for replacing the random seed which this command
   adds to the device tree
-* :doc:`stm32prog<stm32prog>` for an STM32MP update, which boots a kernel
-  this way once the host has loaded one into RAM
+* :doc:`stm32prog<stm32mp/stm32prog>` for an STM32MP update, which boots a
+  kernel this way once the host has loaded one into RAM
 * :doc:`bootefi<bootefi>` for booting a UEFI binary which is not packed in a
   FIT image
 * :doc:`spl<spl>` for doing everything this command does except entering the

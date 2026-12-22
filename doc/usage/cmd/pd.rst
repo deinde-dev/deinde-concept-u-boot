@@ -158,5 +158,5 @@ See also
 * :doc:`regulator<regulator>` for the supplies the board feeds the SoC from,
   which sit outside these domains
 * :doc:`ddr<ddr>` for the other command the TI SoC code provides
-* :doc:`psc<psc>` for the same job on a TI Keystone 2 SoC, which has one
-  controller and takes its domain and module numbers directly
+* :doc:`psc<keystone/psc>` for the same job on a TI Keystone 2 SoC, which has
+  one controller and takes its domain and module numbers directly

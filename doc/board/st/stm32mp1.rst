@@ -448,8 +448,9 @@ The communication between HOST and board is based on
   - for UARTs : the uart protocol used with all MCU STM32
   - for USB : based on USB DFU 1.1 (without the ST extensions used on MCU STM32)
 
-The U-Boot side of that exchange is the :doc:`stm32prog<../../usage/cmd/stm32prog>`
-command, which also runs from the command line.
+The U-Boot side of that exchange is the
+:doc:`stm32prog<../../usage/cmd/stm32mp/stm32prog>` command, which also runs
+from the command line.
 
 Prepare an SD card
 ------------------

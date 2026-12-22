@@ -162,10 +162,10 @@ The variable *$?* takes the following values
 See also
 --------
 
-* :doc:`stm32key<../stm32key>` for the keys in the same OTP area, which are
-  programmed and locked the same way
-* :doc:`stm32prog<../stm32prog>` for the update session, whose virtual OTP
-  partition lets a host read and write these words
+* :doc:`stm32key<../stm32mp/stm32key>` for the keys in the same OTP area,
+  which are programmed and locked the same way
+* :doc:`stm32prog<../stm32mp/stm32prog>` for the update session, whose virtual
+  OTP partition lets a host read and write these words
 * :doc:`fuse<../fuse>` for reading and writing an OTP word by number,
   without the names and the locking this command applies
 * :doc:`../../../board/st/stm32mp1` for the boards this reference identifies

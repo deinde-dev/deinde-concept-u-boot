@@ -133,5 +133,5 @@ See also
 * :doc:`lx2160_serdes` for reading the SerDes configuration of an LX2160A,
   which has no multiplexer to drive
 * :doc:`reset<../reset>` for resetting the SoC without choosing a flash bank
-* :doc:`bmode<../bmode>` for choosing where the boot ROM of an i.MX part looks
-  for its image, and resetting into that choice
+* :doc:`bmode<../imx/bmode>` for choosing where the boot ROM of an i.MX part
+  looks for its image, and resetting into that choice

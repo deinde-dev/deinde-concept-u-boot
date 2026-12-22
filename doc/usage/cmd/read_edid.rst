@@ -80,5 +80,5 @@ See also
 * :doc:`i2c<i2c>` for reading the EDID of a monitor over an I2C bus, where the
   display has no driver of its own
 * :doc:`video<video>` for writing to the display once it is running
-* :doc:`hdmidet<hdmidet>` for finding out whether anything is plugged into the
-  HDMI connector of an i.MX6 board, before asking it for its EDID
+* :doc:`hdmidet<imx/hdmidet>` for finding out whether anything is plugged into
+  the HDMI connector of an i.MX6 board, before asking it for its EDID

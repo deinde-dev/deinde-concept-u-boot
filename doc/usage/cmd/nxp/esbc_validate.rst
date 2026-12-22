@@ -84,12 +84,12 @@ See also
 
 * :doc:`esbc_halt<esbc_halt>` for stopping the core where this command
   refuses an image and the board is not fused to reset itself
-* :doc:`hab_auth_img<../hab_auth_img>` for the same job on an i.MX board,
+* :doc:`hab_auth_img<../imx/hab_auth_img>` for the same job on an i.MX board,
   where the boot ROM implements HABv4
-* :doc:`ahab_status<../ahab_status>` for the secure-boot state on i.MX8 and
+* :doc:`ahab_status<../imx/ahab_status>` for the secure-boot state on i.MX8 and
   later, whose enclave checks images in place of a command like this one
-* :doc:`vab<../vab>` for the same job on an Altera SoCFPGA board, where the
-  Secure Device Manager checks the image
+* :doc:`vab<../socfpga/vab>` for the same job on an Altera SoCFPGA board,
+  where the Secure Device Manager checks the image
 
 doc/README.esbc_validate describes the header format and the key-revocation
 and key-extension features, and doc/SPL/README.spl-secure-boot describes the

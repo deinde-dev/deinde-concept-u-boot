@@ -159,5 +159,5 @@ See also
 * :doc:`ubi<ubi>` for attaching the volume layer to a partition defined
   here
 * :doc:`erase<erase>` for erasing a NOR partition defined here
-* :doc:`nandbcb<nandbcb>` for writing the i.MX boot control blocks into a NAND
-  partition defined here, whose size it divides between two images
+* :doc:`nandbcb<imx/nandbcb>` for writing the i.MX boot control blocks into a
+  NAND partition defined here, whose size it divides between two images
