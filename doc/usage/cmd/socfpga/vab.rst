@@ -54,7 +54,7 @@ image usable on a development board.
 
 With CONFIG_SOCFPGA_SECURE_VAB_AUTH every image loaded from a FIT goes
 through the same function as part of
-:doc:`bootm<bootm>`, through board_fit_image_post_process(), and a board
+:doc:`bootm<../bootm>`, through board_fit_image_post_process(), and a board
 whose image fails to authenticate hangs rather than carrying on. This command
 is the way to check an image by hand, on a board where that is set up and the
 image has not been booted yet.
@@ -121,11 +121,11 @@ two arguments the usage message is shown.
 See also
 --------
 
-* :doc:`hab_auth_img<imx/hab_auth_img>` for the same job on an i.MX board,
+* :doc:`hab_auth_img<../imx/hab_auth_img>` for the same job on an i.MX board,
   where the boot ROM checks the image instead
-* :doc:`iminfo<iminfo>` for the header of the image this command
+* :doc:`iminfo<../iminfo>` for the header of the image this command
   authenticates
-* :doc:`bootm<bootm>` for booting a FIT, which authenticates each image it
+* :doc:`bootm<../bootm>` for booting a FIT, which authenticates each image it
   loads on a board with VAB enabled
-* :doc:`esbc_validate<nxp/esbc_validate>` for the same job on an NXP QorIQ or
-  Layerscape board, where the SEC block checks the signature
+* :doc:`esbc_validate<../nxp/esbc_validate>` for the same job on an NXP QorIQ
+  or Layerscape board, where the SEC block checks the signature

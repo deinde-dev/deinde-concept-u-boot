@@ -127,9 +127,9 @@ more than two arguments are given.
 See also
 --------
 
-* :doc:`fpga<fpga>` for programming the fabric the bridges reach, which shuts
-  them down first
-* :doc:`dmareset<dmareset>` for releasing the DMA channels which fabric logic
-  drives on a Cyclone V
-* :doc:`md<md>` for reading the registers of that logic once the lightweight
+* :doc:`fpga<../fpga>` for programming the fabric the bridges reach, which
+  shuts them down first
+* :doc:`dmareset<../dmareset>` for releasing the DMA channels which fabric
+  logic drives on a Cyclone V
+* :doc:`md<../md>` for reading the registers of that logic once the lightweight
   bridge is open

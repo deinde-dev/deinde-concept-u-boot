@@ -73,5 +73,5 @@ See also
 * :doc:`md<md>` for reading the reset manager registers, which show the state
   of the other resets as well
 * :doc:`mw<mw>` for changing a reset bit the command does not cover
-* :doc:`bridge<bridge>` for the other reset the fabric needs released, on the
-  bridges which join it to the processor
+* :doc:`bridge<socfpga/bridge>` for the other reset the fabric needs released,
+  on the bridges which join it to the processor

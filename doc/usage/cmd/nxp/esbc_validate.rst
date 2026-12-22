@@ -88,8 +88,8 @@ See also
   where the boot ROM implements HABv4
 * :doc:`ahab_status<../imx/ahab_status>` for the secure-boot state on i.MX8 and
   later, whose enclave checks images in place of a command like this one
-* :doc:`vab<../vab>` for the same job on an Altera SoCFPGA board, where the
-  Secure Device Manager checks the image
+* :doc:`vab<../socfpga/vab>` for the same job on an Altera SoCFPGA board,
+  where the Secure Device Manager checks the image
 
 doc/README.esbc_validate describes the header format and the key-revocation
 and key-extension features, and doc/SPL/README.spl-secure-boot describes the
