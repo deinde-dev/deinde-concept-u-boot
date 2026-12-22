@@ -1,7 +1,10 @@
 .. SPDX-License-Identifier: GPL-2.0+
 
-cbsysinfo
-=========
+.. index::
+   single: cbsysinfo (command)
+
+cbsysinfo command
+=================
 
 Synopsis
 --------
@@ -24,11 +27,12 @@ on a real board.
 
 The -t option adds the timestamps, after the `Tstamp table` pointer. They are
 shown as the base time, the tick frequency in MHz, then one line for each entry
-giving its timestamp and the name of the event it marks. Each timestamp is an
-offset from the base time, which the table holds as an unsigned value, so an
-entry which the firmware timed from before the base time reads as a 20-digit
-number rather than as the negative offset it is. The console buffer is not
-shown.
+giving its timestamp and the name of the event it marks. An entry whose marker
+the command does not list shows as `<unknown>`, coreboot defining more of them
+than the command knows about. Each timestamp is an offset from the base time,
+which the table holds as an unsigned value, so an entry which the firmware
+timed from before the base time reads as a 20-digit number rather than as the
+negative offset it is. The console buffer is not shown.
 
 The -v option adds both the timestamps and the console buffer, so it implies
 -t. Press Ctrl-C to stop the console output part-way through.
@@ -149,6 +153,43 @@ Example
     =>
 
 Note that "Unimpl." shows tags which U-Boot does not currently implement.
+
+With -t the timestamp block follows the `Tstamp table` pointer. This listing is
+from a Google Felwinter (chromebook_brya_cb) running coreboot 24.12, with most
+of the entries left out::
+
+    => cbsysinfo -t
+    ...
+    Tstamp table: 0000000076abc000
+    Base_time       248,250,544
+    Tick MHz    : 0d2496
+            28,611,509  start of bootblock
+           273,234,308  end of bootblock
+           273,288,650  starting to load romstage
+           370,071,577  finished loading romstage
+           393,566,282  start of romstage
+           737,511,299  <unknown>
+       18,446,744,070,661,499,577  <unknown>
+    ...
+           833,002,718  before ram initialization
+         1,007,708,247  calling FspMemoryInit
+        99,701,474,285  returning from FspMemoryInit
+       100,016,824,031  after ram initialization
+       100,211,716,125  end of romstage
+       100,281,223,160  starting to load ramstage
+    ...
+       119,530,139,684  load payload
+       120,279,278,713  selfboot jump
+    ...
+       120,315,506,626  U-Boot start
+    ...
+    =>
+
+The times are the board's own boot, so they differ from one board, and one
+boot, to the next. The last entry is the one U-Boot records as it starts;
+everything before it comes from coreboot. The 20-digit entry is one which the
+firmware timed from before the base time, as described above, and the values
+are wide enough there to run past the column the rest line up in.
 
 Return value
 ------------
