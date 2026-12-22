@@ -74,7 +74,7 @@ See also
 * :doc:`fch<fch>` for the southbridge of the same processor, whose interrupt
   routing is reached through I/O ports rather than through SMN
 * :doc:`mca<mca>` for the machine-check banks of the same processor
-* :doc:`pci<pci>` for the configuration space which holds the index/data pair
-  this command drives
-* :doc:`md<md>` and :doc:`mw<mw>` for reading and writing memory, which these
-  sub-commands are named after
+* :doc:`pci<../pci>` for the configuration space which holds the index/data
+  pair this command drives
+* :doc:`md<../md>` and :doc:`mw<../mw>` for reading and writing memory, which
+  these sub-commands are named after

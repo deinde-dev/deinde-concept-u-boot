@@ -2141,10 +2141,10 @@ T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-x86.git
 F:	arch/x86/
 F:	cmd/x86/
 F:	configs/coreboot64-no-spl_defconfig
-F:	doc/usage/cmd/fsp.rst
-F:	doc/usage/cmd/hob.rst
-F:	doc/usage/cmd/ioapic.rst
-F:	doc/usage/cmd/zboot.rst
+F:	doc/usage/cmd/x86/fsp.rst
+F:	doc/usage/cmd/x86/hob.rst
+F:	doc/usage/cmd/x86/ioapic.rst
+F:	doc/usage/cmd/x86/zboot.rst
 F:	test/cmd/ioapic.c
 F:	test/cmd/mtrr.c
 F:	test/cmd/zboot.c

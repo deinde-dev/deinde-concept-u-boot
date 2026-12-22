@@ -88,7 +88,7 @@ Example
 -------
 
 This boots a kernel at 0x1000000 and an initial RAM disk at 0x4000000, both
-read from a disk beforehand with the :doc:`load<load>` command::
+read from a disk beforehand with the :doc:`load<../load>` command::
 
     => setenv bootargs root=/dev/vda1 ro
     => zboot 1000000 - 4000000 2480000
@@ -158,14 +158,14 @@ since a kernel does not come back.
 See also
 --------
 
-* :doc:`bootm<bootm>` for booting a kernel wrapped in a FIT or legacy image,
+* :doc:`bootm<../bootm>` for booting a kernel wrapped in a FIT or legacy image,
   which carries its own load address and compression type
-* :doc:`booti<booti>` for booting a bare Linux Image on other architectures
-* :doc:`bootz<bootz>` for booting the Arm zImage, a different format with a
+* :doc:`booti<../booti>` for booting a bare Linux Image on other architectures
+* :doc:`bootz<../bootz>` for booting the Arm zImage, a different format with a
   similar name
-* :doc:`bootefi<bootefi>` for booting a kernel through the UEFI sub-system,
+* :doc:`bootefi<../bootefi>` for booting a kernel through the UEFI sub-system,
   which is the modern way to boot x86
-* :doc:`qfw<qfw>` for loading a kernel and an initial RAM disk which QEMU was
-  given on its own command line, ready for this command
-* :doc:`load<load>` for reading the bzImage and the initial RAM disk into
+* :doc:`qfw<../qfw>` for loading a kernel and an initial RAM disk which QEMU
+  was given on its own command line, ready for this command
+* :doc:`load<../load>` for reading the bzImage and the initial RAM disk into
   memory in the first place

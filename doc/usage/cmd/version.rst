@@ -71,5 +71,5 @@ See also
 * :doc:`ufetch<ufetch>` for the version alongside a summary of the board
 * :doc:`bdinfo<bdinfo>` for what this build is running on, rather than how it
   was made
-* :doc:`cbsysinfo<cbsysinfo>` for the rest of the coreboot sysinfo table which
-  the coreboot line comes from
+* :doc:`cbsysinfo<x86/cbsysinfo>` for the rest of the coreboot sysinfo table
+  which the coreboot line comes from

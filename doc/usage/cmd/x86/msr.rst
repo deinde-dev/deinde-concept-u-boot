@@ -72,5 +72,5 @@ See also
   registers it implements
 * :doc:`mtrr<mtrr>` for the memory type range registers, which are MSRs 0x200
   upwards and are easier to read with that command
-* :doc:`pmc<pmc>` for the power settings held by the Intel power-management
+* :doc:`pmc<../pmc>` for the power settings held by the Intel power-management
   controller rather than by the CPU

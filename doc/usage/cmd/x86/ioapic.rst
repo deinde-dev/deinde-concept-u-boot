@@ -65,8 +65,8 @@ or more than the option and an address are.
 See also
 --------
 
-* :doc:`irqinfo<irqinfo>` for the handlers installed for the interrupts which
-  these pins deliver
-* :doc:`interrupts<interrupts>` for enabling and disabling interrupts
+* :doc:`irqinfo<../irqinfo>` for the handlers installed for the interrupts
+  which these pins deliver
+* :doc:`interrupts<../interrupts>` for enabling and disabling interrupts
 * :doc:`fch<fch>` for the routing which an AMD EPYC southbridge applies before
   an interrupt reaches these pins

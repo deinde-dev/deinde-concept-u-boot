@@ -147,7 +147,7 @@ See also
 --------
 
 * :doc:`bootz<bootz>` for booting a Linux kernel in the older zImage format
-* :doc:`zboot<zboot>` for booting a Linux kernel in the x86 bzImage format
+* :doc:`zboot<x86/zboot>` for booting a Linux kernel in the x86 bzImage format
 * :doc:`bootm<bootm>` for booting a kernel wrapped in a FIT or legacy image,
   which carries its own load address and compression type
 * :doc:`bootefi<bootefi>` for booting a kernel through the UEFI sub-system

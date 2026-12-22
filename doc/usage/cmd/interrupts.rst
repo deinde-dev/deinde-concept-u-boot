@@ -91,5 +91,5 @@ See also
 --------
 
 * :doc:`irqinfo<irqinfo>` for the interrupt handlers which are installed
-* :doc:`ioapic<ioapic>` for the routing of each interrupt pin on x86
+* :doc:`ioapic<x86/ioapic>` for the routing of each interrupt pin on x86
 * :doc:`exception<exception>` for causing a CPU exception on purpose

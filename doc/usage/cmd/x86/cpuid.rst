@@ -76,4 +76,4 @@ See also
   that cpuid reports the CPU's support for
 * :doc:`mtrr<mtrr>` for the memory type range registers, whose availability
   cpuid operation 1 reports in bit 12 of edx
-* :doc:`cpu<cpu>` for a summary of the CPU which is not specific to x86
+* :doc:`cpu<../cpu>` for a summary of the CPU which is not specific to x86

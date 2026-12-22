@@ -80,4 +80,4 @@ See also
   is where the rest of the FCH's settings live
 * :doc:`ioapic<ioapic>` for the I/O APIC which the routing shown here
   delivers to in APIC mode
-* :doc:`irqinfo<irqinfo>` for the handlers installed for those interrupts
+* :doc:`irqinfo<../irqinfo>` for the handlers installed for those interrupts

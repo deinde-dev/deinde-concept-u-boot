@@ -440,7 +440,7 @@ See also
   say where it should go or how it is compressed
 * :doc:`bootz<bootz>` for booting the older zImage, whose header the
   architecture decodes for itself
-* :doc:`zboot<zboot>` for booting the x86 bzImage, whose setup block this
+* :doc:`zboot<x86/zboot>` for booting the x86 bzImage, whose setup block this
   command cannot fill in
 * :doc:`go<go>` for starting an application which returns to U-Boot
 * :doc:`bootvx<bootvx>` for booting VxWorks, which takes its load address

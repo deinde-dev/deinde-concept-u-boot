@@ -203,11 +203,11 @@ See also
 
 * :doc:`cbcmos<cbcmos>` for checking the CMOS-RAM checksum which this command
   locates
-* :doc:`cbfsinit<cbfsinit>` for reading the CBFS whose offset and size this
+* :doc:`cbfsinit<../cbfsinit>` for reading the CBFS whose offset and size this
   command reports
 * :doc:`fsp<fsp>` for the Firmware Support Package which sets the hardware up
   where coreboot has not already done so
 * :doc:`hob<hob>` for the hand-off list which an Intel FSP leaves instead,
   where U-Boot sets up the memory itself rather than being started by coreboot
-* :doc:`version<version>` which shows the coreboot version and build string
+* :doc:`version<../version>` which shows the coreboot version and build string
   from the same table

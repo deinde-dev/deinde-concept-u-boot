@@ -116,7 +116,7 @@ See also
 
 * :doc:`dhry<dhry>` for measuring what a CPU actually achieves, rather than
   what it claims for itself
-* :doc:`cpuid<cpuid>` for the raw CPUID registers on x86
+* :doc:`cpuid<x86/cpuid>` for the raw CPUID registers on x86
 * :doc:`bdinfo<bdinfo>` for the rest of the board information
 * :doc:`ufetch<ufetch>` for the core count alongside the other board details
 * :doc:`rproc<rproc>` for the remote processors beside the ones U-Boot runs on

@@ -59,4 +59,4 @@ See also
 * :doc:`cbsysinfo<cbsysinfo>` which shows the CMOS-RAM range and the checksum
   location this command uses
 * :ref:`cedit_cb_load` for an example which includes the configuration editor
-* :doc:`rtc<rtc>` for reading and writing CMOS RAM directly
+* :doc:`rtc<../rtc>` for reading and writing CMOS RAM directly
