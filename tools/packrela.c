@@ -417,16 +417,13 @@ static const struct machine_info *find_machine(const struct image *img)
 }
 
 /**
- * seg_bounds() - Find the load segment which holds an address
+ * in_load_seg() - Check whether an address lies in any load segment
  *
  * @img: Image to search
  * @addr: Virtual address to look for
- * @startp: Returns the start address of the segment
- * @endp: Returns the end address of the segment
- * Return: 0 on success, -1 if no load segment holds the address
+ * Return: true if a PT_LOAD segment holds @addr, else false
  */
-static int seg_bounds(struct image *img, uint64_t addr, uint64_t *startp,
-		      uint64_t *endp)
+static bool in_load_seg(struct image *img, uint64_t addr)
 {
 	size_t i;
 
@@ -437,11 +434,8 @@ static int seg_bounds(struct image *img, uint64_t addr, uint64_t *startp,
 		for (i = 0; i < ehdr->e_phnum; i++) {
 			if (phdr[i].p_type == PT_LOAD &&
 			    addr >= phdr[i].p_vaddr &&
-			    addr < phdr[i].p_vaddr + phdr[i].p_memsz) {
-				*startp = phdr[i].p_vaddr;
-				*endp = phdr[i].p_vaddr + phdr[i].p_memsz;
-				return 0;
-			}
+			    addr < phdr[i].p_vaddr + phdr[i].p_memsz)
+				return true;
 		}
 	} else {
 		Elf32_Ehdr *ehdr = (Elf32_Ehdr *)img->buf;
@@ -450,16 +444,12 @@ static int seg_bounds(struct image *img, uint64_t addr, uint64_t *startp,
 		for (i = 0; i < ehdr->e_phnum; i++) {
 			if (phdr[i].p_type == PT_LOAD &&
 			    addr >= phdr[i].p_vaddr &&
-			    addr < phdr[i].p_vaddr + phdr[i].p_memsz) {
-				*startp = phdr[i].p_vaddr;
-				*endp = phdr[i].p_vaddr + phdr[i].p_memsz;
-				return 0;
-			}
+			    addr < phdr[i].p_vaddr + phdr[i].p_memsz)
+				return true;
 		}
 	}
 
-	return err("No load segment holds address %#lx",
-		   (unsigned long)addr);
+	return false;
 }
 
 static int cmp_reloc(const void *a, const void *b)
@@ -482,10 +472,13 @@ static int cmp_reloc(const void *a, const void *b)
  * duplicates dropped. For a REL section there are no addends: the
  * in-image values are used as they are.
  *
- * Relocations whose location lies outside the load segment holding the
- * table are dropped: on x86 the 16-bit start code is linked at a low
- * address and has relocation entries, which the runtime code has always
- * ignored, since they fall outside the image which is copied.
+ * Relocations whose location lies outside every load segment are
+ * dropped: on x86 the 16-bit start code is linked at a low address and
+ * has relocation entries, which the runtime code has always ignored,
+ * since they fall outside the image which is copied. The linker
+ * sometimes splits the image into separate text and data segments, so
+ * each load segment must be checked, not just the one holding the
+ * table.
  *
  * @img: Mapped ELF image
  * @rel: Relocation section
@@ -502,11 +495,8 @@ static ssize_t collect_relocs(struct image *img, const struct sec *rel,
 	const struct sec *dynsym = NULL;
 	int wordsize = img->is64 ? 8 : 4;
 	bool rela = rel->type == SHT_RELA;
-	uint64_t seg_start = 0, seg_end = 0;
 	size_t i, nrel, n = 0;
 
-	if (seg_bounds(img, rel->addr, &seg_start, &seg_end))
-		return -1;
 	mach = find_machine(img);
 	if (!mach)
 		return err("Unsupported machine %d", img->machine);
@@ -537,7 +527,7 @@ static ssize_t collect_relocs(struct image *img, const struct sec *rel,
 		}
 
 		/* drop entries the runtime code would never look at */
-		if (off < seg_start || off >= seg_end)
+		if (!in_load_seg(img, off))
 			continue;
 		if (!mach->gaps && (off & 1)) {
 			return err("Relocation offset %#lx is not even",
