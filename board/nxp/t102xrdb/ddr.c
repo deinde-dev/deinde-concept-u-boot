@@ -163,9 +163,7 @@ int dram_init(void)
 	phys_size_t dram_size;
 
 #if defined(CONFIG_XPL_BUILD) || !defined(CONFIG_RAMBOOT_PBL)
-#ifndef CONFIG_SYS_DDR_RAW_TIMING
 	puts("Initializing....using SPD\n");
-#endif
 	dram_size = fsl_ddr_sdram();
 #else
 	/* DDR has been initialised by first stage boot loader */
