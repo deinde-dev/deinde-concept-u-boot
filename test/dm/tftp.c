@@ -416,8 +416,13 @@ static int tftp_test_probe_arp(struct unit_test_state *uts,
 			ut_asserteq(sizeof(tftp_test_data), net_boot_file_size);
 			ut_asserteq_mem(tftp_test_data, buffer, sizeof(tftp_test_data));
 		} else if (i == 2) {
-			/* ARP retries must not consume the server's response budget. */
-			ut_assert(elapsed >= 100);
+			/*
+			 * ARP retries must not consume the server's response
+			 * budget. The request timeout is armed before the tx
+			 * handler stamps request_start, so allow a margin on
+			 * the lower bound
+			 */
+			ut_assert(elapsed >= 90);
 			ut_assert(elapsed < 900);
 		}
 	}
@@ -462,7 +467,12 @@ static int tftp_test_probe_timeout(struct unit_test_state *uts,
 		ut_asserteq(i == 1 ? 3 : i == 3 ? 2 : 1, ctx->requests);
 		ut_asserteq(IS_ENABLED(CONFIG_NET_TFTP_VARS) ? 1 : 5, ctx->advertised_timeout);
 		if (i < 2) {
-			ut_assert(elapsed >= (i ? 300 : 100));
+			/*
+			 * The first timeout is armed before the tx handler
+			 * stamps request_start, so allow a margin on the
+			 * lower bound
+			 */
+			ut_assert(elapsed >= (i ? 270 : 90));
 			ut_assert(elapsed < 900);
 		} else {
 			ut_asserteq(3, ctx->probe_acks);
@@ -481,7 +491,14 @@ static int tftp_test_probe_timeout(struct unit_test_state *uts,
 	memset(ctx, 0, sizeof(*ctx));
 	ctx->probe = TFTP_PROBE_OACK;
 	ut_assertok(tftpb_run(TFTP_TEST_ADDR, "update.bin"));
-	ut_assert(get_timer(ctx->request_start) >= 2000);
+	/*
+	 * Two 1000ms timeouts pass during this transfer, but the first is
+	 * armed before the tx handler stamps request_start, so the total can
+	 * measure a little under 2000ms on a busy host. A margin still
+	 * proves that the client waited out both timeouts rather than
+	 * resending at once
+	 */
+	ut_assert(get_timer(ctx->request_start) >= 1800);
 	ut_asserteq(2, ctx->requests);
 	ut_asserteq(3, ctx->probe_acks);
 	ut_asserteq_str("1000", env_get("tftptimeout"));
