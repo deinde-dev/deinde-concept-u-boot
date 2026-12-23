@@ -114760,3 +114760,49 @@ Both are already in ci/master; the patches differ only in line offsets and the c
 
 ---
 
+### Review: 2026-12-23
+
+Branch: cherry-901903cd4124
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: it conflicts with master....
+
+### Conversation log
+The rebase got to the first pickman history commit and stopped on a conflict in `.pickman-history`, an append-only log. I'm resolving it by keeping both sides.
+
+The rebase is done; the only conflict was the history log. Now I'll compare per-commit deltas.
+
+Deltas match exactly, and the tree differs from the old branch only by the new ci/master changes. Next I'll build every rebased commit for sandbox.
+
+buildman skipped 17 commits as "unaffected", so most commits weren't really compiled. I'll rebuild without that skip.
+
+Commits 2–14 change code that sandbox compiles but show no size change, while a history-only commit shows +184 bytes. That looks misattributed, so I'll rebuild with every commit compiled.
+
+With every commit compiled, all 22 build and the size changes land on the right commits. Now the required tip build and a quick run of the EFI lib tests.
+
+All 209 `ut lib` tests pass. Creating the `-v2` branch:
+
+I rebased `cherry-901903cd4124` onto ci/master and left the result on local branch `cherry-901903cd4124-v2`, which is checked out and not pushed. Every commit builds for sandbox and all `ut lib` tests pass.
+
+**Review comment:** the only comment was the bot saying the MR conflicts with master, so the rebase is the whole fix. No code changes were needed.
+
+**Rebase:** I used `git rebase --keep-empty ci/master`. All 22 commits came across, including the empty merge-tag commit.
+- **The one conflict** was in `.pickman-history`. ci/master's new entry for cherry-d255ba4e7789 and this branch's first history entry were both added after the same "## 2026-12-23: us/next" heading. Because the file is an append-only log, I kept both entries: master's first, then this branch's under its own heading. The other commits applied cleanly.
+- **Deltas:** every commit's `git show --stat` is the same before and after the rebase. The new tip differs from the old one only by what ci/master brought in.
+
+**Build and tests:**
+- **Every commit:** I built all 22 with buildman for sandbox, using `--no-skip-unaffected`, and all of them build without errors.
+- **Tip:** `buildman -L --board sandbox -w -o /tmp/pickman` passes.
+- **Tests:** `ut lib` on sandbox gives 209 run, 0 failures and 1 skipped, which includes the new PE image tests.
+
+**Possible buildman bug:** in my first per-commit run, buildman reported "17 skipped as unaffected" for this branch. Yet commits 2–14 change `lib/efi_loader/efi_image_loader.c`, which sandbox compiles. The sizes were misattributed in that run:
+- Commits 2–14 showed no change, and their growth was all counted on commit 15.
+- Commit 18's +184 bytes appeared on commit 20, which only touches `.pickman-history`.
+
+With `--no-skip-unaffected`, each commit shows its own size change, and the totals match. Since per-commit checks rely on this, the skip logic on the bmv branch may be worth a look.
+
+**Suggested reply for the MR:**
+> Rebased onto the latest master. The only conflict was in .pickman-history, where master and this branch each add an entry under the same 2026-12-23 heading, so I kept both. No code changes were needed. Every commit's diffstat matches the previous version, all 22 commits build on sandbox, and the ut lib tests pass.
+
+---
+
