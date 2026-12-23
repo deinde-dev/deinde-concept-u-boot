@@ -114806,3 +114806,27 @@ With `--no-skip-unaffected`, each commit shows its own size change, and the tota
 
 ---
 
+### Review: 2026-12-23
+
+Branch: cherry-901903cd4124
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 23 Dec 23:05 U...
+
+### Conversation log
+There was nothing to change in the code. The comment asks Simon to re-approve the MR, and nothing on the branch can do that for him.
+
+**Why the approval was reset:** pickman pushed the rebased branch (the `-v2` work, tip a33b4ce87e5c) at 23 Dec 23:05 UTC, after Simon had approved. GitLab clears an approval whenever new commits are pushed, so `merge_approved.py` won't merge until he approves again.
+
+**What I did:**
+- I checked that the branch on the `ci` remote is a33b4ce87e5c. The local `cherry-901903cd4124` and `cherry-901903cd4124-v2` are at the same commit, so the pushed branch is the rebased one already reviewed.
+- I created `cherry-901903cd4124-v3` at that same commit, with no new commits, and left it checked out. It is not pushed. Because it is identical, pickman's push should leave the branch where it is and should not reset the approval again. Adding any commit, even a tidy-up, would reset it again.
+- I ran `buildman -L --board sandbox -w -o /tmp/pickman`, and the build passes with no errors or warnings.
+
+If pickman's push of `-v3` adds anything, such as a new history-record commit, the approval will be reset again. In that case Simon should re-approve after pickman pushes.
+
+**Suggested reply for the MR:**
+> No code changes are needed. The approval was reset because the rebase onto master (fixing the earlier conflict) was pushed after the approval. The branch is unchanged since that push (a33b4ce87e5c), and it builds on sandbox. Please re-approve so it can be merged.
+
+---
+
