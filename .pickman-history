@@ -114512,3 +114512,49 @@ The rebase also rewrote the original `cherry-8ea19c05da52` branch, so it now mat
 
 ---
 
+## 2026-12-23: us/next
+
+Branch: cherry-d255ba4e7789
+
+Commits:
+- d255ba4e7789 MAINTAINERS: .mailmap: Add entry for Guodong Xu
+- 7633fcc17c95 clk: spacemit: k1: Add QSPI clock in SPL phase
+- 93f4383c9a3f Merge tag 'spacemit-main-20261218' of https://git.u-boot-project.org/u-boot/custodians/u-boot-spacemit
+
+### Conversation log
+The second commit conflicts in the SpacemiT K1 clock driver because this tree's SPL clock layout is different. I'm checking how it is laid out so I can resolve it.
+
+The target lacks upstream's "prune SPL clock tree" rework, so I'll adapt: move the QSPI clock definitions out of the non-SPL block and add them to the SPL APMU list.
+
+This tree's SPL already registers pll1_d6/d8/d10/d5 and has no 'clock-dummy' in k1, so I'll keep the existing full qspi_parents list and just make the definitions visible in SPL.
+
+Commit the resolution with a note, then run split-check and build sandbox plus a K1 board to exercise SPL.
+
+The K1 failure is only the missing OpenSBI blob at the binman step. Checking that both phases of the clock driver compiled:
+
+SPL builds with the QSPI clocks now. On to the merge commit.
+
+The merge brings in only the two commits already picked, so I'll resolve it by keeping the current tree, which leaves an empty commit.
+
+Removing the leftover '# Conflicts' lines from the message, then running the final checks.
+
+All 3 commits are on the `cherry-d255ba4e7789` branch (based on `ci/master`) and the final sandbox build passes with no warnings or errors. The branch is ready to push and has not been merged anywhere.
+
+| Commit | Original | Notes |
+|---|---|---|
+| `f269a09f259a` MAINTAINERS: .mailmap: Add entry for Guodong Xu | `d255ba4e7789` | Clean pick, same delta (1 line) |
+| `2de2e0e12d84` clk: spacemit: k1: Add QSPI clock in SPL phase | `7633fcc17c95` | Conflict, resolved by hand (note added) |
+| `e9af9f862d79` Merge tag 'spacemit-main-20261218' | `93f4383c9a3f` | Empty merge commit (note added) |
+
+`pickman split-check` changed nothing on any of the three.
+
+**Fix-up and concerning delta, commit 2 (`clk-k1.c`):**
+- **Why it conflicted:** upstream's change sits on top of its "prune SPL clock tree" rework (`853fdea1fe2b` and related commits), which this tree doesn't have. Upstream adds separate SPL-only copies of the QSPI clocks that use 'clock-dummy' parents. This tree's K1 driver never registers 'clock-dummy', so I didn't copy that approach.
+- **What I did instead:** I moved the existing `qspi_parents`, `qspi_clk` and `qspi_bus_clk` definitions out of the `#if !IS_ENABLED(CONFIG_SPL_BUILD)` block. I also added `qspi_clk` and `qspi_bus_clk` to the SPL `k1_ccu_apmu_clks[]` list. The full parent list is fine here because this tree's SPL already registers pll1_d6, d8, d10 and d5.
+- **Delta:** the result is 21 insertions and 18 deletions, against 16 insertions upstream. That's the move, not extra code.
+- **Checked on the K1 board:** I also built `spacemit_k1`. Both U-Boot proper and SPL compile, and the SPL object contains `qspi_clk`, `qspi_bus_clk` and `qspi_parents`. The build stops only at the binman step because the OpenSBI blob is missing, which is expected without it. I couldn't test it on hardware.
+
+**Merge commit:** it only contains the two commits already picked. I resolved its `clk-k1.c` conflict by keeping the adapted version, so it's empty, and I added a note saying so.
+
+---
+
