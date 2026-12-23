@@ -114558,3 +114558,80 @@ All 3 commits are on the `cherry-d255ba4e7789` branch (based on `ci/master`) and
 
 ---
 
+## 2026-12-23: us/next
+
+Branch: cherry-901903cd4124
+
+Commits:
+- 901903cd4124 MAINTAINERS: Update Stefan Roese's email address
+- ad662a6d367d configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic
+- a9dafe22bb2f arm: dts: an7583: fix scu node compatible
+- c729778ad8bb efi_loader: check the NT header size in efi_check_pe()
+- d791f725da93 efi_loader: do not start an image that cannot be measured
+- aed6657995f6 efi_loader: simplify efi_image_parse() for 32/64bit images
+- 9429af23643f efi_loader: check the PE headers in efi_image_parse()
+- 74b35d5721c5 efi_loader: require a power of two PE file alignment
+- d67531579e3c efi_loader: check the PE certificate table without wrapping around
+- 3ee758a5e746 efi_loader: check the hashed PE regions against the image size
+- c05197b62ca0 efi_loader: reject a PE section whose end wraps around
+- 3d1db99b00f8 efi_loader: check PE section raw data against the image size
+- e35741b7a06c efi_loader: copy only the PE headers to the loaded image
+- 9f1bcb98ec7c efi_loader: check the relocation table against the image size
+- 405d85096e24 efi_loader: check certificate lengths in efi_image_authenticate()
+- b67748683f9f efi_loader: refuse a PE image of an unknown subsystem
+- b50a10d4c597 test: lib: add tests for the PE image checks
+- a263efe0909b test: py: test invalid certificate lengths in signed images
+- a14f07e14d9b efi_loader: prevent divide-by-zero in SetVirtualAddressMap()
+- f2037998e9cf efi_selftest: reproduce divide-by-zero condition in SetVirtualAddressMap()
+- a800567da854 Merge tag 'efi-2027-01-rc6' of https://git.u-boot-project.org/u-boot/custodians/u-boot-efi
+
+### Conversation log
+Both are already applied; skipping them. Now cherry-picking the rest.
+
+Simple conflict: add the new object to the existing per-line list.
+
+Now add the fix-up note and continue with the remaining picks.
+
+The merge's changes are all from the commits just picked; check that nothing else is in it, then keep our side.
+
+The merge adds nothing beyond the 17 EFI commits already picked, so I keep our side and commit it as empty.
+
+The commit message picked up the conflict comment lines; tidy those up.
+
+The new test uses efi_root, which this tree has moved. Let me find its replacement.
+
+Builds now. Check line widths with tabs expanded, then run the new tests.
+
+Line 186 is over-long upstream too; I'll rewrap only the two lines I changed.
+
+The fix belongs in the test commit (HEAD~4), so I'll amend it there.
+
+Now the final build, and run the new lib tests.
+
+All 31 tests pass. I skipped the per-commit builds during the loop, so I'll build each commit on the branch now.
+
+Every commit builds. There's a warning on sandbox64 at commit 1 that goes away at commit 15. Let me see what it is.
+
+All 21 commits are on branch `cherry-901903cd4124`, which is based on ci/master and ready to push. The final sandbox build passes, and all 31 `ut lib lib_test_efi_*` tests pass, including the 11 new PE image tests.
+
+**Already applied (skipped):**
+- ad662a6d367d (an7583 `ENV_IS_IN_MTD`) is the same change as cb85eaf0a475.
+- a9dafe22bb2f (an7583 scu compatible) is the same change as 97887d5f8aa1.
+
+Both are already in ci/master; the patches differ only in line offsets and the cherry-pick tag. The log shows 19 new commits plus those two.
+
+**Fix-ups (each has a note at the end of its commit message):**
+- **test: lib: add tests for the PE image checks:**
+  - There was a conflict in `test/lib/Makefile`, where this tree lists one object per line. I added `efi_image_loader.o` as its own line.
+  - The new test used `efi_root`, which this tree doesn't have, so the build failed. I changed it to `efis->bs.root` and rewrapped the two lines that went over 80 columns.
+- **efi_loader: prevent divide-by-zero in SetVirtualAddressMap():** there was a conflict because this tree keeps the runtime state in `efis->rt`. The fix is the same as upstream: move the division after the parameter checks.
+- **Merge tag 'efi-2027-01-rc6':** this is an empty commit. Its diff is identical to the 17 EFI commits already picked, so I resolved its conflicts by keeping our side, and added a note saying so.
+
+`pickman split-check` changed nothing on any commit.
+
+**Deltas:** every commit's files and line counts match the original.
+
+**Build:** I also built each commit on the sandbox boards, and every one builds. sandbox64 shows some device-tree warnings about `sandbox.dtsi` from commit 1 onwards. They are already there on ci/master and not caused by these commits. The report says they go away at the test commit, but that is probably just because the device tree wasn't rebuilt at that commit.
+
+---
+
