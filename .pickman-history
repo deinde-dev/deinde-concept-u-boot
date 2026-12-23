@@ -114635,3 +114635,51 @@ Both are already in ci/master; the patches differ only in line offsets and the c
 
 ---
 
+### Pipeline fix: 2026-12-23 (attempt 1)
+
+Branch: cherry-901903cd4124
+
+Failed jobs:
+- qemu-x86_64 test.py (test.py)
+
+### Conversation log
+Reproduced. Now check whether it fails on its own and on ci/master.
+
+Fails whenever any test inits EFI in the global state first. I'll add temporary debugging to find which init step returns EFI_NOT_FOUND.
+
+Root cause is efi_init_variables(). Let me look at it.
+
+efi_init_early_state() installs the root handle in the fresh state, so UTF_EFI will work. Before rebasing I'll check whether the merge commit on the branch has two parents.
+
+It has a single parent and is already empty, so a rebase keeps it. I'll create the fix branch and amend the test commit (HEAD~5).
+
+Now I'll build and test on qemu-x86_64 and sandbox before amending.
+
+Both pass. I'll amend the commit, then finish the rebase.
+
+The history looks right. Now the buildman build, plus the full qemu-x86_64 test_ut run to match the CI job.
+
+Builds pass; the sandbox64 dtc warnings are already on ci/master, as the MR notes say. Now the full qemu-x86_64 ut run:
+
+All ut tests pass. I'll also run the full qemu-x86_64 suite, as the CI job does.
+
+These TPM failures didn't happen in CI. I'll check whether they're caused by the local environment.
+
+I fixed the qemu-x86_64 failure by amending the commit that caused it, and left the result on local branch `cherry-901903cd4124-fix1`. It is not pushed.
+
+**Root cause:** commit 27454e2a913c "test: lib: add tests for the PE image checks" (was db77c13da29b, upstream b50a10d4c597). Seven of its new tests call efi_init_obj_list() with flags 0, so they set up EFI in the global state. On qemu-x86_64, `CONFIG_EFI_VAR_BUF_ADDR` is fixed at 0x40000. efi_var_mem_init() allocates that address with `EFI_ALLOCATE_ADDRESS`, and the allocation comes from LMB, which all EFI states share.
+
+These tests sort before lib_test_efi_state_start. When that test runs efi_init_obj_list() in a fresh UTF_EFI state, it can't claim 0x40000 again. efi_init_variables() then returns `EFI_NOT_FOUND`, which is the 0xe in the log. Sandbox doesn't fix the buffer address, so it never showed the problem.
+
+**How I confirmed it:** I reproduced it locally under QEMU. lib_test_efi_state_start passes on its own but fails when run after any one of the new tests. Temporary debug output showed efi_init_variables() as the step that fails.
+
+**Fix:** the seven tests that call efi_init_obj_list() now use UTF_EFI instead of 0: image_valid, load_pe_section_wrap, load_pe_section_raw, load_pe_headers, load_pe_reloc_table, load_pe_subsystem and load_pe_measure. Each one now runs in its own EFI state, with LMB saved and restored around it, so the global state is left untouched. The change is 7 lines in `test/lib/efi_image_loader.c`, and I added a `[pickman]` note to the end of the commit message. The commits after it rebased cleanly, and the empty merge-tag commit is still there.
+
+**Verification:**
+- `um build sandbox` and `buildman -o /tmp/pickman qemu-x86_64 sandbox` both build. The only warnings are the sandbox64 dtc ones the MR description already notes.
+- qemu-x86_64: all of `test_ut` passes (484 passed, 52 skipped), including lib_test_efi_state_start.
+- sandbox: all 31 lib_test_efi_* tests pass (1 skipped).
+- The full qemu-x86_64 test.py run here has 8 failures, all TPM tests: test_tpm2_* and test_efi_selftest_tcg2. QEMU on this machine has no TPM attached ("tpm_tis_init: no device found"), and none of these failed in the CI job, so they come from my local setup rather than this branch.
+
+---
+
