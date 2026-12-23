@@ -189,5 +189,5 @@ See also
 * :doc:`nand<nand>` for raw NAND operations on the same chip
 * :doc:`onenand<onenand>` for the same operations where the chip is a
   OneNAND one
-* *ubifsmount* and *ubifsload* for reading a UBIFS filesystem held in a
-  UBI volume
+* :doc:`ubifsmount<ubifsmount>` and :doc:`ubifsload<ubifsload>` for reading
+  a UBIFS filesystem held in a UBI volume

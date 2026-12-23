@@ -69,4 +69,5 @@ See also
 
 * :doc:`config<config>` for the .config used to build this image, which is
   embedded in the same way
-* *version* for the U-Boot version, compiler and linker used for the build
+* :doc:`version<version>` for the U-Boot version, compiler and linker used for
+  the build

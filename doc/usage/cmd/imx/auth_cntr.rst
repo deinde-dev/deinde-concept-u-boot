@@ -110,7 +110,7 @@ See also
   refused, on i.MX8ULP and i.MX9
 * :doc:`booti<../booti>` for starting the kernel image this command has
   authenticated and copied into place
-* *hab_auth_img* for the equivalent on the i.MX5, i.MX6, i.MX7 and i.MX8M
-  SoCs, whose boot ROM implements HABv4 rather than AHAB
+* :doc:`hab_auth_img<hab_auth_img>` for the equivalent on the i.MX5, i.MX6,
+  i.MX7 and i.MX8M SoCs, whose boot ROM implements HABv4 rather than AHAB
 
 doc/imx/ahab/ holds the guides for signing a container and closing a device.
