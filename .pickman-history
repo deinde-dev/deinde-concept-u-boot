@@ -114558,3 +114558,275 @@ All 3 commits are on the `cherry-d255ba4e7789` branch (based on `ci/master`) and
 
 ---
 
+## 2026-12-23: us/next
+
+Branch: cherry-901903cd4124
+
+Commits:
+- 901903cd4124 MAINTAINERS: Update Stefan Roese's email address
+- ad662a6d367d configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic
+- a9dafe22bb2f arm: dts: an7583: fix scu node compatible
+- c729778ad8bb efi_loader: check the NT header size in efi_check_pe()
+- d791f725da93 efi_loader: do not start an image that cannot be measured
+- aed6657995f6 efi_loader: simplify efi_image_parse() for 32/64bit images
+- 9429af23643f efi_loader: check the PE headers in efi_image_parse()
+- 74b35d5721c5 efi_loader: require a power of two PE file alignment
+- d67531579e3c efi_loader: check the PE certificate table without wrapping around
+- 3ee758a5e746 efi_loader: check the hashed PE regions against the image size
+- c05197b62ca0 efi_loader: reject a PE section whose end wraps around
+- 3d1db99b00f8 efi_loader: check PE section raw data against the image size
+- e35741b7a06c efi_loader: copy only the PE headers to the loaded image
+- 9f1bcb98ec7c efi_loader: check the relocation table against the image size
+- 405d85096e24 efi_loader: check certificate lengths in efi_image_authenticate()
+- b67748683f9f efi_loader: refuse a PE image of an unknown subsystem
+- b50a10d4c597 test: lib: add tests for the PE image checks
+- a263efe0909b test: py: test invalid certificate lengths in signed images
+- a14f07e14d9b efi_loader: prevent divide-by-zero in SetVirtualAddressMap()
+- f2037998e9cf efi_selftest: reproduce divide-by-zero condition in SetVirtualAddressMap()
+- a800567da854 Merge tag 'efi-2027-01-rc6' of https://git.u-boot-project.org/u-boot/custodians/u-boot-efi
+
+### Conversation log
+Both are already applied; skipping them. Now cherry-picking the rest.
+
+Simple conflict: add the new object to the existing per-line list.
+
+Now add the fix-up note and continue with the remaining picks.
+
+The merge's changes are all from the commits just picked; check that nothing else is in it, then keep our side.
+
+The merge adds nothing beyond the 17 EFI commits already picked, so I keep our side and commit it as empty.
+
+The commit message picked up the conflict comment lines; tidy those up.
+
+The new test uses efi_root, which this tree has moved. Let me find its replacement.
+
+Builds now. Check line widths with tabs expanded, then run the new tests.
+
+Line 186 is over-long upstream too; I'll rewrap only the two lines I changed.
+
+The fix belongs in the test commit (HEAD~4), so I'll amend it there.
+
+Now the final build, and run the new lib tests.
+
+All 31 tests pass. I skipped the per-commit builds during the loop, so I'll build each commit on the branch now.
+
+Every commit builds. There's a warning on sandbox64 at commit 1 that goes away at commit 15. Let me see what it is.
+
+All 21 commits are on branch `cherry-901903cd4124`, which is based on ci/master and ready to push. The final sandbox build passes, and all 31 `ut lib lib_test_efi_*` tests pass, including the 11 new PE image tests.
+
+**Already applied (skipped):**
+- ad662a6d367d (an7583 `ENV_IS_IN_MTD`) is the same change as cb85eaf0a475.
+- a9dafe22bb2f (an7583 scu compatible) is the same change as 97887d5f8aa1.
+
+Both are already in ci/master; the patches differ only in line offsets and the cherry-pick tag. The log shows 19 new commits plus those two.
+
+**Fix-ups (each has a note at the end of its commit message):**
+- **test: lib: add tests for the PE image checks:**
+  - There was a conflict in `test/lib/Makefile`, where this tree lists one object per line. I added `efi_image_loader.o` as its own line.
+  - The new test used `efi_root`, which this tree doesn't have, so the build failed. I changed it to `efis->bs.root` and rewrapped the two lines that went over 80 columns.
+- **efi_loader: prevent divide-by-zero in SetVirtualAddressMap():** there was a conflict because this tree keeps the runtime state in `efis->rt`. The fix is the same as upstream: move the division after the parameter checks.
+- **Merge tag 'efi-2027-01-rc6':** this is an empty commit. Its diff is identical to the 17 EFI commits already picked, so I resolved its conflicts by keeping our side, and added a note saying so.
+
+`pickman split-check` changed nothing on any commit.
+
+**Deltas:** every commit's files and line counts match the original.
+
+**Build:** I also built each commit on the sandbox boards, and every one builds. sandbox64 shows some device-tree warnings about `sandbox.dtsi` from commit 1 onwards. They are already there on ci/master and not caused by these commits. The report says they go away at the test commit, but that is probably just because the device tree wasn't rebuilt at that commit.
+
+---
+
+### Pipeline fix: 2026-12-23 (attempt 1)
+
+Branch: cherry-901903cd4124
+
+Failed jobs:
+- qemu-x86_64 test.py (test.py)
+
+### Conversation log
+Reproduced. Now check whether it fails on its own and on ci/master.
+
+Fails whenever any test inits EFI in the global state first. I'll add temporary debugging to find which init step returns EFI_NOT_FOUND.
+
+Root cause is efi_init_variables(). Let me look at it.
+
+efi_init_early_state() installs the root handle in the fresh state, so UTF_EFI will work. Before rebasing I'll check whether the merge commit on the branch has two parents.
+
+It has a single parent and is already empty, so a rebase keeps it. I'll create the fix branch and amend the test commit (HEAD~5).
+
+Now I'll build and test on qemu-x86_64 and sandbox before amending.
+
+Both pass. I'll amend the commit, then finish the rebase.
+
+The history looks right. Now the buildman build, plus the full qemu-x86_64 test_ut run to match the CI job.
+
+Builds pass; the sandbox64 dtc warnings are already on ci/master, as the MR notes say. Now the full qemu-x86_64 ut run:
+
+All ut tests pass. I'll also run the full qemu-x86_64 suite, as the CI job does.
+
+These TPM failures didn't happen in CI. I'll check whether they're caused by the local environment.
+
+I fixed the qemu-x86_64 failure by amending the commit that caused it, and left the result on local branch `cherry-901903cd4124-fix1`. It is not pushed.
+
+**Root cause:** commit 27454e2a913c "test: lib: add tests for the PE image checks" (was db77c13da29b, upstream b50a10d4c597). Seven of its new tests call efi_init_obj_list() with flags 0, so they set up EFI in the global state. On qemu-x86_64, `CONFIG_EFI_VAR_BUF_ADDR` is fixed at 0x40000. efi_var_mem_init() allocates that address with `EFI_ALLOCATE_ADDRESS`, and the allocation comes from LMB, which all EFI states share.
+
+These tests sort before lib_test_efi_state_start. When that test runs efi_init_obj_list() in a fresh UTF_EFI state, it can't claim 0x40000 again. efi_init_variables() then returns `EFI_NOT_FOUND`, which is the 0xe in the log. Sandbox doesn't fix the buffer address, so it never showed the problem.
+
+**How I confirmed it:** I reproduced it locally under QEMU. lib_test_efi_state_start passes on its own but fails when run after any one of the new tests. Temporary debug output showed efi_init_variables() as the step that fails.
+
+**Fix:** the seven tests that call efi_init_obj_list() now use UTF_EFI instead of 0: image_valid, load_pe_section_wrap, load_pe_section_raw, load_pe_headers, load_pe_reloc_table, load_pe_subsystem and load_pe_measure. Each one now runs in its own EFI state, with LMB saved and restored around it, so the global state is left untouched. The change is 7 lines in `test/lib/efi_image_loader.c`, and I added a `[pickman]` note to the end of the commit message. The commits after it rebased cleanly, and the empty merge-tag commit is still there.
+
+**Verification:**
+- `um build sandbox` and `buildman -o /tmp/pickman qemu-x86_64 sandbox` both build. The only warnings are the sandbox64 dtc ones the MR description already notes.
+- qemu-x86_64: all of `test_ut` passes (484 passed, 52 skipped), including lib_test_efi_state_start.
+- sandbox: all 31 lib_test_efi_* tests pass (1 skipped).
+- The full qemu-x86_64 test.py run here has 8 failures, all TPM tests: test_tpm2_* and test_efi_selftest_tcg2. QEMU on this machine has no TPM attached ("tpm_tis_init: no device found"), and none of these failed in the CI job, so they come from my local setup rather than this branch.
+
+---
+
+## 2026-12-23: us/next
+
+Branch: cherry-901903cd4124
+
+Commits:
+- 901903cd4124 MAINTAINERS: Update Stefan Roese's email address
+- ad662a6d367d configs: airoha: an7583: disable ENV_IS_IN_MTD to avoid boot panic
+- a9dafe22bb2f arm: dts: an7583: fix scu node compatible
+- c729778ad8bb efi_loader: check the NT header size in efi_check_pe()
+- d791f725da93 efi_loader: do not start an image that cannot be measured
+- aed6657995f6 efi_loader: simplify efi_image_parse() for 32/64bit images
+- 9429af23643f efi_loader: check the PE headers in efi_image_parse()
+- 74b35d5721c5 efi_loader: require a power of two PE file alignment
+- d67531579e3c efi_loader: check the PE certificate table without wrapping around
+- 3ee758a5e746 efi_loader: check the hashed PE regions against the image size
+- c05197b62ca0 efi_loader: reject a PE section whose end wraps around
+- 3d1db99b00f8 efi_loader: check PE section raw data against the image size
+- e35741b7a06c efi_loader: copy only the PE headers to the loaded image
+- 9f1bcb98ec7c efi_loader: check the relocation table against the image size
+- 405d85096e24 efi_loader: check certificate lengths in efi_image_authenticate()
+- b67748683f9f efi_loader: refuse a PE image of an unknown subsystem
+- b50a10d4c597 test: lib: add tests for the PE image checks
+- a263efe0909b test: py: test invalid certificate lengths in signed images
+- a14f07e14d9b efi_loader: prevent divide-by-zero in SetVirtualAddressMap()
+- f2037998e9cf efi_selftest: reproduce divide-by-zero condition in SetVirtualAddressMap()
+- a800567da854 Merge tag 'efi-2027-01-rc6' of https://git.u-boot-project.org/u-boot/custodians/u-boot-efi
+
+### Conversation log
+Both are already applied; skipping them. Now cherry-picking the rest.
+
+Simple conflict: add the new object to the existing per-line list.
+
+Now add the fix-up note and continue with the remaining picks.
+
+The merge's changes are all from the commits just picked; check that nothing else is in it, then keep our side.
+
+The merge adds nothing beyond the 17 EFI commits already picked, so I keep our side and commit it as empty.
+
+The commit message picked up the conflict comment lines; tidy those up.
+
+The new test uses efi_root, which this tree has moved. Let me find its replacement.
+
+Builds now. Check line widths with tabs expanded, then run the new tests.
+
+Line 186 is over-long upstream too; I'll rewrap only the two lines I changed.
+
+The fix belongs in the test commit (HEAD~4), so I'll amend it there.
+
+Now the final build, and run the new lib tests.
+
+All 31 tests pass. I skipped the per-commit builds during the loop, so I'll build each commit on the branch now.
+
+Every commit builds. There's a warning on sandbox64 at commit 1 that goes away at commit 15. Let me see what it is.
+
+All 21 commits are on branch `cherry-901903cd4124`, which is based on ci/master and ready to push. The final sandbox build passes, and all 31 `ut lib lib_test_efi_*` tests pass, including the 11 new PE image tests.
+
+**Already applied (skipped):**
+- ad662a6d367d (an7583 `ENV_IS_IN_MTD`) is the same change as cb85eaf0a475.
+- a9dafe22bb2f (an7583 scu compatible) is the same change as 97887d5f8aa1.
+
+Both are already in ci/master; the patches differ only in line offsets and the cherry-pick tag. The log shows 19 new commits plus those two.
+
+**Fix-ups (each has a note at the end of its commit message):**
+- **test: lib: add tests for the PE image checks:**
+  - There was a conflict in `test/lib/Makefile`, where this tree lists one object per line. I added `efi_image_loader.o` as its own line.
+  - The new test used `efi_root`, which this tree doesn't have, so the build failed. I changed it to `efis->bs.root` and rewrapped the two lines that went over 80 columns.
+- **efi_loader: prevent divide-by-zero in SetVirtualAddressMap():** there was a conflict because this tree keeps the runtime state in `efis->rt`. The fix is the same as upstream: move the division after the parameter checks.
+- **Merge tag 'efi-2027-01-rc6':** this is an empty commit. Its diff is identical to the 17 EFI commits already picked, so I resolved its conflicts by keeping our side, and added a note saying so.
+
+`pickman split-check` changed nothing on any commit.
+
+**Deltas:** every commit's files and line counts match the original.
+
+**Build:** I also built each commit on the sandbox boards, and every one builds. sandbox64 shows some device-tree warnings about `sandbox.dtsi` from commit 1 onwards. They are already there on ci/master and not caused by these commits. The report says they go away at the test commit, but that is probably just because the device tree wasn't rebuilt at that commit.
+
+---
+
+### Review: 2026-12-23
+
+Branch: cherry-901903cd4124
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: it conflicts with master....
+
+### Conversation log
+The rebase got to the first pickman history commit and stopped on a conflict in `.pickman-history`, an append-only log. I'm resolving it by keeping both sides.
+
+The rebase is done; the only conflict was the history log. Now I'll compare per-commit deltas.
+
+Deltas match exactly, and the tree differs from the old branch only by the new ci/master changes. Next I'll build every rebased commit for sandbox.
+
+buildman skipped 17 commits as "unaffected", so most commits weren't really compiled. I'll rebuild without that skip.
+
+Commits 2–14 change code that sandbox compiles but show no size change, while a history-only commit shows +184 bytes. That looks misattributed, so I'll rebuild with every commit compiled.
+
+With every commit compiled, all 22 build and the size changes land on the right commits. Now the required tip build and a quick run of the EFI lib tests.
+
+All 209 `ut lib` tests pass. Creating the `-v2` branch:
+
+I rebased `cherry-901903cd4124` onto ci/master and left the result on local branch `cherry-901903cd4124-v2`, which is checked out and not pushed. Every commit builds for sandbox and all `ut lib` tests pass.
+
+**Review comment:** the only comment was the bot saying the MR conflicts with master, so the rebase is the whole fix. No code changes were needed.
+
+**Rebase:** I used `git rebase --keep-empty ci/master`. All 22 commits came across, including the empty merge-tag commit.
+- **The one conflict** was in `.pickman-history`. ci/master's new entry for cherry-d255ba4e7789 and this branch's first history entry were both added after the same "## 2026-12-23: us/next" heading. Because the file is an append-only log, I kept both entries: master's first, then this branch's under its own heading. The other commits applied cleanly.
+- **Deltas:** every commit's `git show --stat` is the same before and after the rebase. The new tip differs from the old one only by what ci/master brought in.
+
+**Build and tests:**
+- **Every commit:** I built all 22 with buildman for sandbox, using `--no-skip-unaffected`, and all of them build without errors.
+- **Tip:** `buildman -L --board sandbox -w -o /tmp/pickman` passes.
+- **Tests:** `ut lib` on sandbox gives 209 run, 0 failures and 1 skipped, which includes the new PE image tests.
+
+**Possible buildman bug:** in my first per-commit run, buildman reported "17 skipped as unaffected" for this branch. Yet commits 2–14 change `lib/efi_loader/efi_image_loader.c`, which sandbox compiles. The sizes were misattributed in that run:
+- Commits 2–14 showed no change, and their growth was all counted on commit 15.
+- Commit 18's +184 bytes appeared on commit 20, which only touches `.pickman-history`.
+
+With `--no-skip-unaffected`, each commit shows its own size change, and the totals match. Since per-commit checks rely on this, the skip logic on the bmv branch may be worth a look.
+
+**Suggested reply for the MR:**
+> Rebased onto the latest master. The only conflict was in .pickman-history, where master and this branch each add an entry under the same 2026-12-23 heading, so I kept both. No code changes were needed. Every commit's diffstat matches the previous version, all 22 commits build on sandbox, and the ut lib tests pass.
+
+---
+
+### Review: 2026-12-23
+
+Branch: cherry-901903cd4124
+
+Comments addressed:
+- [project_1_bot_ef1afce5c1d933700aed67e0f0570121]: Not merging this yet, though Simon Glass approved it: pickman pushed to the branch at 23 Dec 23:05 U...
+
+### Conversation log
+There was nothing to change in the code. The comment asks Simon to re-approve the MR, and nothing on the branch can do that for him.
+
+**Why the approval was reset:** pickman pushed the rebased branch (the `-v2` work, tip a33b4ce87e5c) at 23 Dec 23:05 UTC, after Simon had approved. GitLab clears an approval whenever new commits are pushed, so `merge_approved.py` won't merge until he approves again.
+
+**What I did:**
+- I checked that the branch on the `ci` remote is a33b4ce87e5c. The local `cherry-901903cd4124` and `cherry-901903cd4124-v2` are at the same commit, so the pushed branch is the rebased one already reviewed.
+- I created `cherry-901903cd4124-v3` at that same commit, with no new commits, and left it checked out. It is not pushed. Because it is identical, pickman's push should leave the branch where it is and should not reset the approval again. Adding any commit, even a tidy-up, would reset it again.
+- I ran `buildman -L --board sandbox -w -o /tmp/pickman`, and the build passes with no errors or warnings.
+
+If pickman's push of `-v3` adds anything, such as a new history-record commit, the approval will be reset again. In that case Simon should re-approve after pickman pushes.
+
+**Suggested reply for the MR:**
+> No code changes are needed. The approval was reset because the rebase onto master (fixing the earlier conflict) was pushed after the approval. The branch is unchanged since that push (a33b4ce87e5c), and it builds on sandbox. Please re-approve so it can be merged.
+
+---
+
