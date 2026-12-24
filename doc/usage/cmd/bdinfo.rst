@@ -246,6 +246,7 @@ See also
 * :doc:`reginfo<reginfo>` for the PowerPC registers which map the memory and
   the buses these addresses are in
 * :doc:`clocks<clocks>` for the SoC's own report of the clock rates behind the
-  frequencies shown here, and :doc:`clock<clock>` for the same on an RK3288
+  frequencies shown here, and :doc:`clock<rockchip/clock>` for the same on an
+  RK3288
 * :doc:`pinmon<uniphier/pinmon>` for the boot mode pins of a UniPhier SoC,
   which say where the image U-Boot is running from came from

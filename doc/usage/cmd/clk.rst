@@ -125,7 +125,7 @@ See also
   SoC
 * :doc:`clocks<clocks>` for the rates an i.MX, SoCFPGA, Atheros or MPC83xx SoC
   reports from its own registers, which needs no clock driver
-* :doc:`clock<clock>` for the PLL rates of an RK3288, which this command's
-  tree is derived from
+* :doc:`clock<rockchip/clock>` for the PLL rates of an RK3288, which this
+  command's tree is derived from
 * :doc:`syno<synology/syno>` for the clock gating of an Armada XP board,
   which is read and written as a register rather than through a driver
