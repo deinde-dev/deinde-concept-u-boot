@@ -97,5 +97,5 @@ See also
   it
 * :doc:`spi_nitro_images_addr<spi_nitro_images_addr>` for the unsigned path,
   which the same boot flow checks with this command
-* :doc:`pci<pci>` for enumerating the bus the controller sits on, which the
+* :doc:`pci<../pci>` for enumerating the bus the controller sits on, which the
   bcm_ns3 environment does once this command succeeds
