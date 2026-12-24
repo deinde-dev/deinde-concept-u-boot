@@ -330,7 +330,7 @@ static int do_ddr_si_test(struct cmd_tbl *cmdtp, int flag, int argc, char *const
 	return CMD_RET_SUCCESS;
 }
 
-static char ddr_si_help_text[] =
+U_BOOT_LONGHELP(ddr_si,
 	"- DDR signal integrity test\n\n"
 	"ddr_si setptn <pattern> [<pattern>] : set [1,2,4] 32-bit patterns\n"
 	"ddr_si showptn : show patterns\n"
@@ -340,7 +340,7 @@ static char ddr_si_help_text[] =
 	"\t<pattern>: 32-bit pattern in hex format\n"
 	"\t<start>: test start address in hex format\n"
 	"\t<end>: test end address in hex format\n"
-	"\t<iterations>: number of iterations\n";
+	"\t<iterations>: number of iterations\n");
 
 U_BOOT_CMD_WITH_SUBCMDS(ddr_si, "DDR si test", ddr_si_help_text,
 			U_BOOT_SUBCMD_MKENT(setptn, 5, 0, do_ddr_set_ptn),

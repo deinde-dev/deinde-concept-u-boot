@@ -60,8 +60,8 @@ static int do_mouse_dump(struct getopt_state *gs)
 	return 0;
 }
 
-static char mouse_help_text[] =
-	"dump - Dump input from a mouse";
+U_BOOT_LONGHELP(mouse,
+	"dump - Dump input from a mouse");
 
 U_BOOT_CMD_WITH_SUBCMDS(mouse, "Mouse input", mouse_help_text,
 	U_BOOT_CMD_MKENT_NOOPTS(dump, 1, 1, do_mouse_dump, "", ""));
