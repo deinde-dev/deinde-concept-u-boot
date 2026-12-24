@@ -114978,3 +114978,81 @@ Three boards still fail in my local buildman run, all for local setup reasons ra
 
 ---
 
+## 2026-12-24: us/next
+
+Branch: cherry-81cc028cd38e
+
+Commits:
+- 81cc028cd38e net: fastboot: separate the UDP protocol from the network stack
+- 837264a24637 net: fastboot: pass complete UDP packets to transport
+- 771a7808fea1 net: fastboot: preserve UDP reply cache across Query
+- 43d0b69c9751 fastboot: refuse boot and flash without a complete image
+- 677cdfb7afeb net: fastboot: negotiate the UDP packet size on Init
+- 20843a56d70c net: fastboot: reply once per sequenced UDP request
+- 1c6864e726f8 test: dm: exercise Fastboot UDP sequencing and retries
+- a1b5bd7e209b net: lwip: let UDP senders avoid neighbor queues
+- d951593b750f net: lwip: add UDP Fastboot server
+- f8ec5a435553 net: lwip: add TCP Fastboot server
+- ef408939d780 test: dm: exercise Fastboot TCP framing and lwIP listener startup
+- ac2c532a91c4 net: pcap: make capture available with lwIP
+- c157c45d2e97 cmd: wget: honor httpdstp for legacy arguments with lwIP
+- 1c2147ae7218 net: lwip: wget: fix 0-byte summary and rate math
+- 21b5d06e2bc8 net: lwip: dns: guard dns_cb() against NULL ipaddr
+- 1840554a4747 net: lwip: wget: preserve non-HTTP URL schemes
+- f5648a20f00f phy: davicom: add DM9161B/C PHY ID
+- 78ccb5d7fb6b phy: davicom: dm9161: select RMII mode from phy interface
+- 8750e3c7189d net: lwip: wget: keep the download size in 64 bits
+- f90a4853c145 lib: stream_sink: write to memory
+- c067e7406090 lib: stream_sink: decompress gzip
+- 3640ded3fefd lib: stream_sink: decompress zstd
+- 43e8ecf4c12f cmd: lwip: wget: decompress while downloading
+- 9942f5e471bb cmd: add zstdwrite
+- 76e22b74997a Merge tag 'net-next-20261224' of https://git.u-boot-project.org/u-boot/custodians/u-boot-net into next
+
+### Conversation log
+Not already applied. Resolve: keep HEAD style, add common object.
+
+Resolving the fb_command.c conflict for the "refuse boot and flash" pick; continuing now.
+
+Resolving the TCP Fastboot conflicts (same pattern as UDP), then continuing.
+
+Now resolving the pcap commit's conflicts in cmd/Kconfig and net/Makefile.
+
+Pcap pick done; now resolving the wget.rst conflict for the httpdstp commit.
+
+Small Kconfig conflict in the stream_sink pick; resolving and continuing.
+
+Final build and a check that sandbox has the new options.
+
+All 25 commits are on branch `cherry-81cc028cd38e`, ready to push. The sandbox build passes with no warnings or errors, and `git log -n 27` shows all 25 commits. The first pick conflicted, but none of the commits were already in ci/master, so I carried on.
+
+**Merge commit.** `git cherry-pick -m 1` on the merge (76e22b74997a) conflicted in 18 files. Its diff against the first parent is the same set of commits I had just picked. I aborted that pick and made an empty commit with the original merge message and the `(cherry picked from commit …)` line. I added one line to the message saying it is an empty commit.
+
+**Fix-ups.** Each of these commits has a one-line note at the end of its message.
+- **Per-phase config conversions (`split-check`):** these changed the commits below, and each has a `[pickman] convert to per-phase config macros` note.
+  - net: fastboot: reply once per sequenced UDP request
+  - test: dm: exercise Fastboot UDP sequencing and retries (also adds `phases ppl` to SANDBOX)
+  - net: lwip: add UDP Fastboot server
+  - test: dm: exercise Fastboot TCP framing and lwIP listener startup
+  - cmd: wget: honor httpdstp for legacy arguments with lwIP
+  - lib: stream_sink: write to memory
+  - lib: stream_sink: decompress gzip (also adds `phases ppl` to STREAM_SINK_GZIP)
+  - lib: stream_sink: decompress zstd (also adds `phases ppl` to STREAM_SINK_ZSTD)
+- **Conflict resolutions:** these commits needed hand fixes.
+  - net: fastboot: separate the UDP protocol from the network stack: `net/Makefile`
+  - fastboot: refuse boot and flash without a complete image: `fb_command.c`, keeping the `board_fastboot_flash()` hook
+  - net: lwip: add UDP Fastboot server: `cmd/fastboot.c`, `drivers/fastboot/Kconfig`, `net/Makefile`
+  - net: lwip: add TCP Fastboot server: `cmd/fastboot.c`, `drivers/fastboot/Kconfig`, `net/lwip/Makefile`
+  - test: dm: exercise Fastboot TCP framing and lwIP listener startup: `test/dm/lwip_ipv6.c`
+  - net: pcap: make capture available with lwIP: I moved `CMD_PCAP` out of the `NET_LEGACY` block in `cmd/Kconfig` and moved `pcap.o` into the common section of `net/Makefile`
+  - cmd: wget: honor httpdstp for legacy arguments with lwIP: `doc/usage/cmd/wget.rst`
+  - lib: stream_sink: write to memory: `lib/Kconfig`
+  - cmd: lwip: wget: decompress while downloading: `cmd/Kconfig`, `cmd/lwip/wget.c`
+  - cmd: add zstdwrite: `configs/sandbox_defconfig`, `test/cmd/Makefile`
+
+**Deltas.** Every pick matches the original's file count. The line counts differ only by small amounts where I resolved conflicts. The largest gap is net: lwip: wget: decompress while downloading, at 119 insertions and 18 deletions against 120 and 19 in the original.
+
+**Check:** sandbox builds, but I did not confirm that `CONFIG_CMD_ZSTDWRITE` ends up enabled in the built config. The `.config` path I grepped doesn't exist, and a later search found `.config` files only under `/tmp/pickman`.
+
+---
+
