@@ -210,5 +210,5 @@ See also
   design an FPGA holds
 * :doc:`bridge<socfpga/bridge>` for reaching the design on a SoCFPGA board,
   whose bridges this command shuts down before it configures the fabric
-* :doc:`zynq<zynq>` for loading a bitstream which is encrypted, on a
+* :doc:`zynq<xilinx/zynq>` for loading a bitstream which is encrypted, on a
   Zynq-7000

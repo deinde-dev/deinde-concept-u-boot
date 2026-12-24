@@ -209,7 +209,7 @@ the cores have to be reset first and nothing is done.
 See also
 --------
 
-* :doc:`zynq<zynq>` for the same sort of facilities on the Zynq-7000
+* :doc:`zynq<xilinx/zynq>` for the same sort of facilities on the Zynq-7000
 * :doc:`aes<aes>` for encrypting and decrypting memory with a key held in a
   slot of an AES device, rather than in the SoC's security block
 * :doc:`sha1sum<sha1sum>` for a digest computed by the CPU
