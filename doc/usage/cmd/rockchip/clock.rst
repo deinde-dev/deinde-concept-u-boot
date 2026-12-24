@@ -87,9 +87,9 @@ framework reports the command's name and the error number in its place.
 See also
 --------
 
-* :doc:`clocks<clocks>` for the same job on an i.MX, SoCFPGA, Atheros or
+* :doc:`clocks<../clocks>` for the same job on an i.MX, SoCFPGA, Atheros or
   MPC83xx SoC, which reads the clock registers itself rather than asking a
   driver
-* :doc:`clk<clk>` for the whole driver-model clock tree, which lists these
+* :doc:`clk<../clk>` for the whole driver-model clock tree, which lists these
   PLLs along with everything derived from them
-* :doc:`bdinfo<bdinfo>` for the clock rates the global data records
+* :doc:`bdinfo<../bdinfo>` for the clock rates the global data records

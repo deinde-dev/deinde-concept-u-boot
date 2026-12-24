@@ -343,9 +343,9 @@ See also
   blocks this command exposes
 * :doc:`spl<spl>` for preparing the device tree which Falcon mode reads from
   these chips
-* :doc:`bubt<bubt>` for burning a new boot image onto the first blocks of
-  such a chip on a Marvell Armada board
+* :doc:`bubt<mvebu/bubt>` for burning a new boot image onto the first blocks
+  of such a chip on a Marvell Armada board
 * :doc:`nandbcb<imx/nandbcb>` for the boot control blocks an i.MX or Vybrid
   boot ROM reads from the first blocks of such a chip
-* :doc:`nandecc<nandecc>` for choosing the error-correction scheme this
+* :doc:`nandecc<omap2/nandecc>` for choosing the error-correction scheme this
   command reads and writes with, on an OMAP3 board

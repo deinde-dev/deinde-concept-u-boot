@@ -55,7 +55,7 @@ hw bch8, hw bch16
     are accepted because the same driver serves the later parts which do
     have one.
 
-The command acts on the device which :doc:`nand<nand>` calls current. It
+The command acts on the device which :doc:`nand<../nand>` calls current. It
 re-runs the NAND scan afterwards, so ``nand info`` reports the new ECC
 strength and step size, and it also turns sub-page reads off, since none of
 these schemes supports them.
@@ -115,9 +115,9 @@ usage message and also sets $? to 1.
 See also
 --------
 
-* :doc:`nand<nand>` for reading, writing and erasing these chips, which use
+* :doc:`nand<../nand>` for reading, writing and erasing these chips, which use
   the scheme this command selects
-* :doc:`nboot<nboot>` for booting an image held in raw NAND, which is read
+* :doc:`nboot<../nboot>` for booting an image held in raw NAND, which is read
   with the scheme in force
-* :doc:`mtd<mtd>` for the generic command, which reaches the same chip but
+* :doc:`mtd<../mtd>` for the generic command, which reaches the same chip but
   has no way to change the scheme

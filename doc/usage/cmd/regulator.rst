@@ -210,7 +210,7 @@ See also
   is a PMBus chip
 * :doc:`adc<adc>` for an analogue-to-digital converter which takes its
   reference voltage from a supply
-* :doc:`pd<pd>` for the power domains inside a TI K3 SoC, which these supplies
-  feed
+* :doc:`pd<ti/pd>` for the power domains inside a TI K3 SoC, which these
+  supplies feed
 * :doc:`vdd_override<nxp/vdd_override>` for the core supply of an NXP QorIQ or
   Layerscape SoC, which board code rather than driver model sets

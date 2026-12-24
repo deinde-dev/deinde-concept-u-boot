@@ -25,7 +25,7 @@ encryption or both. Each sub-command has a Kconfig option of its own, so a
 board may carry one, both or neither of them.
 
 The image has to be in memory already; the command reads nothing from a
-device. Use :doc:`load<load>` or :doc:`fatload<fatload>` for that.
+device. Use :doc:`load<../load>` or :doc:`fatload<../fatload>` for that.
 
 zynq rsa
 ~~~~~~~~
@@ -122,8 +122,9 @@ support, an unblown eFUSE or a disabled AES engine. A failure also prints
 See also
 --------
 
-* :doc:`fpga<fpga>` for loading a bitstream which is not encrypted
-* :doc:`aes<aes>` for encrypting and decrypting memory with a key held in a
+* :doc:`fpga<../fpga>` for loading a bitstream which is not encrypted
+* :doc:`aes<../aes>` for encrypting and decrypting memory with a key held in a
   slot of an AES device
-* :doc:`zynqmp<zynqmp>` for the same facilities on the Zynq UltraScale+
-* :doc:`../../board/xilinx/zynq` for the boards which carry this command
+* :doc:`zynqmp<../zynqmp/zynqmp>` for the same facilities on the Zynq
+  UltraScale+
+* :doc:`../../../board/xilinx/zynq` for the boards which carry this command

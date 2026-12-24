@@ -119,7 +119,7 @@ arguments, and also if either of them is zero.
 See also
 --------
 
-* :doc:`sf<sf>` for reading the header this command parses, and for reading
+* :doc:`sf<../sf>` for reading the header this command parses, and for reading
   the images it finds
 * :doc:`chimp_ld_secure<chimp_ld_secure>` for the signed path, where the
   secure world finds the firmware itself and this command is not used

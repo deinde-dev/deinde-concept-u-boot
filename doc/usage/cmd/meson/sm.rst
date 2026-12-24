@@ -124,10 +124,10 @@ in that case.
 See also
 --------
 
-* :doc:`fuse<fuse>` for the OTP interface used on SoCs which have no secure
+* :doc:`fuse<../fuse>` for the OTP interface used on SoCs which have no secure
   monitor in the way
-* :doc:`smc<smc>` for making a secure-monitor call by hand, rather than
+* :doc:`smc<../smc>` for making a secure-monitor call by hand, rather than
   through one of the services here
-* :doc:`md<md>` for showing the serial number once it is in memory
-* :doc:`printenv<printenv>` for reading back a reboot reason stored in the
+* :doc:`md<../md>` for showing the serial number once it is in memory
+* :doc:`printenv<../printenv>` for reading back a reboot reason stored in the
   environment

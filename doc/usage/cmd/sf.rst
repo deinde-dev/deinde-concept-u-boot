@@ -287,8 +287,8 @@ See also
   device which the chipset maps into memory
 * :doc:`dfu<dfu>` for letting a USB host write the areas of the flash which
   dfu_alt_info names
-* :doc:`bubt<bubt>` for burning a new boot image onto the flash of a Marvell
-  Armada board, which it erases and writes with these same operations
+* :doc:`bubt<mvebu/bubt>` for burning a new boot image onto the flash of a
+  Marvell Armada board, which it erases and writes with these same operations
 * :doc:`qb<imx/qb>` for writing the i.MX DDR Quick Boot data into a reserved
   region of such a flash
 * :doc:`atf<cavium/atf>` for reaching the NOR flash of a ThunderX board,

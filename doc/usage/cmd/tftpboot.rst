@@ -159,5 +159,5 @@ See also
   booting what it names
 * :doc:`net<net>` for listing the Ethernet devices a download may go over
 * :doc:`bootm<bootm>` for booting the image once it is in memory
-* :doc:`bubt<bubt>` for downloading a boot image this way and burning it onto
-  the flash of a Marvell Armada board
+* :doc:`bubt<mvebu/bubt>` for downloading a boot image this way and burning it
+  onto the flash of a Marvell Armada board

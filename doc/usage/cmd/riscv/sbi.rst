@@ -97,10 +97,10 @@ To use the sbi command you must specify CONFIG_CMD_SBI=y.
 See also
 --------
 
-* :doc:`cpu<cpu>` for the CPUs themselves rather than the interface below
+* :doc:`cpu<../cpu>` for the CPUs themselves rather than the interface below
   U-Boot
-* :doc:`bdinfo<bdinfo>` for the rest of the board information
-* :doc:`reset<reset>` for restarting the board, which on RISC-V goes through
-  the system reset extension listed here
-* :doc:`mpxy<mpxy>` for the channels of the message proxy extension, where
+* :doc:`bdinfo<../bdinfo>` for the rest of the board information
+* :doc:`reset<../reset>` for restarting the board, which on RISC-V goes
+  through the system reset extension listed here
+* :doc:`mpxy<../mpxy>` for the channels of the message proxy extension, where
   that is one of the extensions listed here

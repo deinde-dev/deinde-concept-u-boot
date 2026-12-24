@@ -167,7 +167,7 @@ See also
 * :doc:`bootcount<bootcount>` for another user of a board EEPROM, which on
   some boards shares the chip
 * :doc:`eeprom<eeprom>` for reading and writing an EEPROM as plain bytes
-* :doc:`fru<fru>` for the same sort of board information in the IPMI FRU
-  format, which AMD and Xilinx boards use
+* :doc:`fru<xilinx/fru>` for the same sort of board information in the IPMI
+  FRU format, which AMD and Xilinx boards use
 * :doc:`mac<mac>` for the same sort of board information in the older
   Freescale format

@@ -152,7 +152,7 @@ See also
   partition of its EEPROM
 * :doc:`tlv_eeprom<tlv_eeprom>` for reading and writing the same sort of chip
   in the ONIE TlvInfo format
-* :doc:`fru<fru>` for decoding a read which has brought in an IPMI FRU
+* :doc:`fru<xilinx/fru>` for decoding a read which has brought in an IPMI FRU
   information table
 * :doc:`mac<mac>` for the board-identity EEPROM of an NXP, SiFive or StarFive
   board, which holds the MAC addresses U-Boot boots with

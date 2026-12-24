@@ -177,8 +177,8 @@ See also
 * :doc:`clk<clk>` for the clocks the driver model knows about, which is a
   different set: this command reads the SoC's registers directly and needs no
   clock driver
-* :doc:`clock<clock>` for the same job on an RK3288, which asks the clock
-  driver for the rate of each PLL
+* :doc:`clock<rockchip/clock>` for the same job on an RK3288, which asks the
+  clock driver for the rate of each PLL
 * :doc:`bdinfo<bdinfo>` for the board's clock rates as the global data records
   them, which is where the AR934x form of this command puts what it reads
 * :doc:`cpu<cpu>` for the CPU's own view of its frequency

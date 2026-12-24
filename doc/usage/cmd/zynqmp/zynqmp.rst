@@ -209,9 +209,10 @@ the cores have to be reset first and nothing is done.
 See also
 --------
 
-* :doc:`zynq<zynq>` for the same sort of facilities on the Zynq-7000
-* :doc:`aes<aes>` for encrypting and decrypting memory with a key held in a
+* :doc:`zynq<../xilinx/zynq>` for the same sort of facilities on the
+  Zynq-7000
+* :doc:`aes<../aes>` for encrypting and decrypting memory with a key held in a
   slot of an AES device, rather than in the SoC's security block
-* :doc:`sha1sum<sha1sum>` for a digest computed by the CPU
-* :doc:`reset<reset>` for a reset which leaves the image offset alone
-* :doc:`../../board/xilinx/zynqmp` for the boards which carry this command
+* :doc:`sha1sum<../sha1sum>` for a digest computed by the CPU
+* :doc:`reset<../reset>` for a reset which leaves the image offset alone
+* :doc:`../../../board/xilinx/zynqmp` for the boards which carry this command

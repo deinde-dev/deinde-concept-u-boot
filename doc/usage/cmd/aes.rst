@@ -121,5 +121,5 @@ See also
 * :doc:`blob<blob>` for encrypting a region of memory under a key which the
   SoC's security block holds, rather than one in memory
 * :doc:`hash<hash>` for producing a digest of a region of memory
-* :doc:`zynq<zynq>` for decrypting a boot image with the AES engine in a
-  Zynq-7000's programmable logic
+* :doc:`zynq<xilinx/zynq>` for decrypting a boot image with the AES engine in
+  a Zynq-7000's programmable logic

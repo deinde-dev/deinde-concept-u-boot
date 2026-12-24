@@ -24,7 +24,7 @@ out of memory and shows what it says about the board: who made it, what it
 is called, its serial and part numbers and its revision. AMD and Xilinx
 boards keep such a table in an I2C EEPROM, so the table normally reaches
 memory either from the board code, which reads the EEPROM while the board
-is being identified, or from an :doc:`eeprom<eeprom>` read done by hand.
+is being identified, or from an :doc:`eeprom<../eeprom>` read done by hand.
 
 Only version 1.0 of the format is handled, and only the common header, the
 board-information area and an OEM MultiRecord holding MAC addresses are
@@ -160,7 +160,7 @@ A sub-command given too few arguments shows the usage message instead.
 See also
 --------
 
-* :doc:`eeprom<eeprom>` for reading the table off the chip which holds it,
+* :doc:`eeprom<../eeprom>` for reading the table off the chip which holds it,
   and for writing a generated one back
-* :doc:`tlv_eeprom<tlv_eeprom>` for the same sort of board information in
+* :doc:`tlv_eeprom<../tlv_eeprom>` for the same sort of board information in
   the ONIE TlvInfo format, which other boards use

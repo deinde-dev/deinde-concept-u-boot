@@ -197,13 +197,14 @@ round.
 See also
 --------
 
-* :doc:`mtest<mtest>` for the generic memory test, which works on any board
-  and reports every word it finds wrong rather than stopping at the first
-* :doc:`cmp<cmp>` for comparing two regions without the DRAM range checks
-* :doc:`meminfo<meminfo>` for where the DRAM of this board starts and how much
-  of it there is
+* :doc:`mtest<../mtest>` for the generic memory test, which works on any
+  board and reports every word it finds wrong rather than stopping at the
+  first
+* :doc:`cmp<../cmp>` for comparing two regions without the DRAM range checks
+* :doc:`meminfo<../meminfo>` for where the DRAM of this board starts and how
+  much of it there is
 * :doc:`pd<pd>` for the other command the TI SoC code provides, which switches
   the power domains of a K3 device
-* :doc:`ddrm<uniphier/ddrm>` for UniPhier's DDR PHY dump commands, one of
+* :doc:`ddrm<../uniphier/ddrm>` for UniPhier's DDR PHY dump commands, one of
   which is an unrelated command also called ddr: it reports the delays the
   PHY trained to rather than exercising the DRAM

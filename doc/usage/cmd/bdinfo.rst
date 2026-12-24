@@ -242,10 +242,11 @@ See also
   flashsize shown here
 * :doc:`efi<efi>` for the tables and the memory map of the EFI firmware which
   started U-Boot, where the efi_table shown here comes from
-* :doc:`sbi<sbi>` for the firmware which started U-Boot on RISC-V
+* :doc:`sbi<riscv/sbi>` for the firmware which started U-Boot on RISC-V
 * :doc:`reginfo<reginfo>` for the PowerPC registers which map the memory and
   the buses these addresses are in
 * :doc:`clocks<clocks>` for the SoC's own report of the clock rates behind the
-  frequencies shown here, and :doc:`clock<clock>` for the same on an RK3288
+  frequencies shown here, and :doc:`clock<rockchip/clock>` for the same on an
+  RK3288
 * :doc:`pinmon<uniphier/pinmon>` for the boot mode pins of a UniPhier SoC,
   which say where the image U-Boot is running from came from

@@ -73,7 +73,7 @@ looked at, so they stay off in that case.
 See also
 --------
 
-* :doc:`bootz<bootz>` for booting a zImage on an Arm board, which takes the
+* :doc:`bootz<../bootz>` for booting a zImage on an Arm board, which takes the
   devicetree in place of a zero page
-* :doc:`bootm<bootm>` for booting a kernel held in a U-Boot image, which
+* :doc:`bootm<../bootm>` for booting a kernel held in a U-Boot image, which
   carries its own load address and entry point

@@ -98,4 +98,4 @@ See also
   loads has finished starting
 * :doc:`spi_nitro_images_addr<spi_nitro_images_addr>` for the unsigned path,
   where U-Boot points the loader at images it has found in SPI flash itself
-* :doc:`sf<sf>` for reading the flash those images live in
+* :doc:`sf<../sf>` for reading the flash those images live in

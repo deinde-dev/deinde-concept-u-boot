@@ -116,7 +116,7 @@ core to boot, which the command reports as having nothing to do.
 See also
 --------
 
-* :doc:`bootelf<bootelf>` for starting an ELF image on the main core alone,
-  with no boot descriptor and no secondary cores
-* :doc:`bootm<bootm>` for booting a kernel held in a U-Boot image, which
+* :doc:`bootelf<../bootelf>` for starting an ELF image on the main core
+  alone, with no boot descriptor and no secondary cores
+* :doc:`bootm<../bootm>` for booting a kernel held in a U-Boot image, which
   carries its own load address and entry point

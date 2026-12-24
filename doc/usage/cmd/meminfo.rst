@@ -184,4 +184,4 @@ See also
 * :doc:`bdinfo<bdinfo>` for the addresses of the regions this command sizes
 * :doc:`bloblist<bloblist>` for what the bloblist region listed here holds
 * :doc:`malloc<malloc>` for what is in the malloc heap
-* :doc:`ddr<ddr>` for testing the DRAM listed here, on a TI SoC
+* :doc:`ddr<ti/ddr>` for testing the DRAM listed here, on a TI SoC

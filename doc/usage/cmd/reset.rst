@@ -98,8 +98,8 @@ See also
   left unserviced
 * :doc:`crosec<crosec>` for restarting the embedded controller of a Chromebook
   rather than the board
-* :doc:`sbi<sbi>` for whether the RISC-V firmware below U-Boot offers the
-  system reset extension this command uses
+* :doc:`sbi<riscv/sbi>` for whether the RISC-V firmware below U-Boot offers
+  the system reset extension this command uses
 * :doc:`bmode<imx/bmode>` for choosing where the boot ROM of an i.MX part looks
   for its image, and resetting into that choice
 * :doc:`cpld<cpld>` for resetting an NXP QorIQ board into another flash bank
