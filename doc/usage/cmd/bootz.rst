@@ -92,5 +92,5 @@ See also
   passed to the kernel
 * :doc:`mon_install<keystone/mon_install>` for the boot monitor a TI Keystone 2
   board needs in place before this command starts an SMP kernel
-* :doc:`zimageboot<zimageboot>` for booting a zImage on an SH board, which
+* :doc:`zimageboot<sh/zimageboot>` for booting a zImage on an SH board, which
   takes a zero page in place of a device tree
