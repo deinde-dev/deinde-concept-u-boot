@@ -347,5 +347,5 @@ See also
   of such a chip on a Marvell Armada board
 * :doc:`nandbcb<imx/nandbcb>` for the boot control blocks an i.MX or Vybrid
   boot ROM reads from the first blocks of such a chip
-* :doc:`nandecc<nandecc>` for choosing the error-correction scheme this
+* :doc:`nandecc<omap2/nandecc>` for choosing the error-correction scheme this
   command reads and writes with, on an OMAP3 board
