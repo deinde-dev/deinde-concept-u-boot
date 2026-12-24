@@ -90,5 +90,5 @@ See also
 * :doc:`diag<diag>` for the board's own hardware tests, where it has any
 * :doc:`md<md>` for looking at memory rather than testing it
 * :doc:`meminfo<meminfo>` for what memory the board has
-* :doc:`ddr<ddr>` for the same sort of test on the DRAM controller of a TI
+* :doc:`ddr<ti/ddr>` for the same sort of test on the DRAM controller of a TI
   SoC, which can also inject an ECC error

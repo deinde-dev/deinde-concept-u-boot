@@ -153,10 +153,10 @@ within that limit are ignored.
 See also
 --------
 
-* :doc:`clk<clk>` for the clocks of the same SoC, which the LPSCs listed here
-  gate
-* :doc:`regulator<regulator>` for the supplies the board feeds the SoC from,
-  which sit outside these domains
+* :doc:`clk<../clk>` for the clocks of the same SoC, which the LPSCs listed
+  here gate
+* :doc:`regulator<../regulator>` for the supplies the board feeds the SoC
+  from, which sit outside these domains
 * :doc:`ddr<ddr>` for the other command the TI SoC code provides
-* :doc:`psc<keystone/psc>` for the same job on a TI Keystone 2 SoC, which has
-  one controller and takes its domain and module numbers directly
+* :doc:`psc<../keystone/psc>` for the same job on a TI Keystone 2 SoC, which
+  has one controller and takes its domain and module numbers directly

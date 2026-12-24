@@ -147,5 +147,5 @@ See also
   two
 * :doc:`aes<aes>` for producing a region to compare, by decrypting another one
 * :doc:`base<base>` for the offset cmp adds to both addresses
-* :doc:`ddr<ddr>` for comparing two regions of the DRAM of a TI SoC, which
+* :doc:`ddr<ti/ddr>` for comparing two regions of the DRAM of a TI SoC, which
   checks that both lie within it first

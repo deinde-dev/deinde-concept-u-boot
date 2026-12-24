@@ -84,9 +84,9 @@ delay line, which reports one strobe delay there rather than one per edge,
 and for how many PHYs and lanes each SoC has: an LD11 has one PHY of four
 byte lanes, and an LD4, Pro4 or sLD8 two PHYs of two.
 
-Note this is not the ddr command documented at :doc:`ddr<../ddr>`, which is a
-different command of the same name on Texas Instruments SoCs. A board has one
-or the other, never both.
+Note this is not the ddr command documented at :doc:`ddr<../ti/ddr>`, which is
+a different command of the same name on Texas Instruments SoCs. A board has
+one or the other, never both.
 
 Example
 -------
@@ -126,7 +126,7 @@ See also
 
 * :doc:`pinmon<pinmon>` for the other UniPhier command which reports what the
   board worked out before U-Boot started
-* :doc:`ddr<../ddr>` for the unrelated Texas Instruments command of the same
-  name, which exercises the DRAM rather than reporting the PHY
+* :doc:`ddr<../ti/ddr>` for the unrelated Texas Instruments command of the
+  same name, which exercises the DRAM rather than reporting the PHY
 * :doc:`meminfo<../meminfo>` for where the DRAM this PHY drives starts and how
   much of it there is
