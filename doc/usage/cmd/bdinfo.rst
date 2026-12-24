@@ -242,7 +242,7 @@ See also
   flashsize shown here
 * :doc:`efi<efi>` for the tables and the memory map of the EFI firmware which
   started U-Boot, where the efi_table shown here comes from
-* :doc:`sbi<sbi>` for the firmware which started U-Boot on RISC-V
+* :doc:`sbi<riscv/sbi>` for the firmware which started U-Boot on RISC-V
 * :doc:`reginfo<reginfo>` for the PowerPC registers which map the memory and
   the buses these addresses are in
 * :doc:`clocks<clocks>` for the SoC's own report of the clock rates behind the

@@ -160,5 +160,5 @@ those listed, shows the usage message and returns 1 as well.
 See also
 --------
 
-* :doc:`sbi<sbi>` for the extensions the firmware implements, of which the
-  message proxy is one
+* :doc:`sbi<riscv/sbi>` for the extensions the firmware implements, of which
+  the message proxy is one
