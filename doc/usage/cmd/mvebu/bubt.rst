@@ -46,8 +46,8 @@ the destination, nor the destination without naming the file.
 The image is read to the address in $loadaddr, or to CONFIG_SYS_LOAD_ADDR
 where that variable is not set. A tftp source takes the server and the
 board's own address from the environment, exactly as
-:doc:`tftpboot<tftpboot>` does; a usb, mmc or sata source reads the file from
-device 0 of that interface, through any filesystem U-Boot can read.
+:doc:`tftpboot<../tftpboot>` does; a usb, mmc or sata source reads the file
+from device 0 of that interface, through any filesystem U-Boot can read.
 
 Where the image lands depends on the destination, since each boot ROM looks
 for it in its own place:
@@ -103,7 +103,7 @@ This burns a new boot image onto the SPI flash of an Armada 8040 DB, reading
 it from a TFTP server whose address is already in the environment. The
 command needs a Marvell board, so the output is derived from the code rather
 than captured, and the lines of the transfer itself are left out, being the
-ones :doc:`tftpboot<tftpboot>` shows::
+ones :doc:`tftpboot<../tftpboot>` shows::
 
     => bubt
     Burning U-Boot image "flash-image.bin" from "tftp" to "spi"
@@ -153,12 +153,12 @@ The usage message is shown if more than three arguments are given.
 See also
 --------
 
-* :doc:`tftpboot<tftpboot>` for fetching a file over TFTP, which is how this
-  command reads an image by default
-* :doc:`sf<sf>` for erasing and writing SPI flash by hand, which is what this
-  command does for a spi destination
-* :doc:`nand<nand>` for the same on raw NAND
-* :doc:`mmc<mmc>` for choosing the hardware partition an eMMC device boots
+* :doc:`tftpboot<../tftpboot>` for fetching a file over TFTP, which is how
+  this command reads an image by default
+* :doc:`sf<../sf>` for erasing and writing SPI flash by hand, which is what
+  this command does for a spi destination
+* :doc:`nand<../nand>` for the same on raw NAND
+* :doc:`mmc<../mmc>` for choosing the hardware partition an eMMC device boots
   from, which decides where this command writes
 * :doc:`mvebu_comphy_rx_training<mvebu_comphy_rx_training>` for the other
   command these boards carry, which tunes a SerDes lane

@@ -420,8 +420,8 @@ See also
   same report
 * :doc:`spl<spl>` for preparing the device tree which Falcon mode reads from
   one of these devices
-* :doc:`bubt<bubt>` for burning a new boot image onto the boot partition of
-  an eMMC device on a Marvell Armada board
+* :doc:`bubt<mvebu/bubt>` for burning a new boot image onto the boot partition
+  of an eMMC device on a Marvell Armada board
 * :doc:`qb<imx/qb>` for writing the i.MX DDR Quick Boot data into the boot
   hardware partition of such a device
 * :doc:`mmcsetn<uniphier/mmcsetn>` for finding which of these devices is the
