@@ -2184,7 +2184,8 @@ define u-boot-link
 		$(CC) -nostdlib -nostartfiles -static				\
 		$(LTO_FINAL_LDFLAGS) $(c_flags)					\
 		$(KBUILD_LDFLAGS:%=-Wl,%) $(LDFLAGS_u-boot:%=-Wl,%) -o $@	\
-		-T u-boot.lds $(u-boot-init) $(1)				\
+		$(u-boot-help-lds) -T u-boot.lds $(u-boot-init) $(1)	\
+		$(u-boot-help-obj)						\
 		-Wl,--whole-archive						\
 			$(u-boot-main)						\
 			$(u-boot-keep-syms-lto)					\
@@ -2198,7 +2199,8 @@ quiet_cmd_u-boot__ ?= LD      $@
 define u-boot-link
 		touch $(u-boot-main) ;						\
 		$(LD) $(KBUILD_LDFLAGS) $(LDFLAGS_u-boot) -o $@		\
-		-T u-boot.lds $(u-boot-init) $(1)				\
+		$(u-boot-help-lds) -T u-boot.lds $(u-boot-init) $(1)	\
+		$(u-boot-help-obj)						\
 		--whole-archive							\
 			$(u-boot-main)						\
 		--no-whole-archive						\
@@ -2208,6 +2210,39 @@ endef
 endif
       cmd_u-boot__ ?= $(call u-boot-link,,u-boot.map)
 
+# Link u-boot with its long help compressed
+#
+# The help strings are in a section which is not part of the image. The first
+# link collects them, with an empty object in place of the compressed help. The
+# second link adds the real object. The strings must be the same in both, since
+# U-Boot finds each by its offset, so check that.
+ifeq ($(CONFIG_SYS_LONGHELP_GZIP),y)
+# This has INSERT, so must come before the main linker script
+u-boot-help-lds := -T $(srctree)/common/cmd_help.lds
+u-boot-help-obj := common/cmd_help_gz.o
+
+#   $(1) - file to write the help strings to
+cmd_help_extract = $(OBJCOPY) --dump-section .cmd_help=$(1) $@ /dev/null
+
+cmd_help_gz_o = $(CC) $(KBUILD_AFLAGS) $(cpp_flags) -c				\
+	$(srctree)/common/cmd_help_gz.S -o common/cmd_help_gz.o
+
+quiet_cmd_u-boot-gzhelp = $(quiet_cmd_u-boot__)
+define cmd_u-boot-gzhelp
+		mkdir -p common; : > common/cmd_help.gz; $(cmd_help_gz_o);	\
+		$(cmd_u-boot__);						\
+		$(call cmd_help_extract,common/cmd_help.txt);			\
+		$(KGZIP) -n -9 -c common/cmd_help.txt > common/cmd_help.gz;	\
+		$(cmd_help_gz_o);						\
+		$(cmd_u-boot__);						\
+		$(call cmd_help_extract,common/cmd_help.chk);			\
+		cmp common/cmd_help.txt common/cmd_help.chk
+endef
+u-boot-link-cmd := u-boot-gzhelp
+else
+u-boot-link-cmd := u-boot__
+endif
+
 quiet_cmd_smap = GEN     common/system_map.o
 cmd_smap = \
 	smap=`$(call SYSTEM_MAP,u-boot) | \
@@ -2216,7 +2251,7 @@ cmd_smap = \
 		-c $(srctree)/common/system_map.c -o common/system_map.o
 
 u-boot:	$(u-boot-init) $(u-boot-main) $(u-boot-keep-syms-lto) u-boot.lds FORCE
-	+$(call if_changed,u-boot__)
+	+$(call if_changed,$(u-boot-link-cmd))
 ifeq ($(CONFIG_KALLSYMS),y)
 	$(call cmd,smap)
 	$(call cmd,u-boot__) common/system_map.o
@@ -2787,7 +2822,8 @@ CLEAN_FILES += include/autoconf.mk* include/bmp_logo.h include/bmp_logo_data.h \
 	       test/ulib/ulib_test test/ulib/ulib_test_static \
 	       libu-boot.so.tmp libu-boot.so.objlist \
 	       libu-boot.a.tmp libu-boot.a.objlist \
-	       include/u-boot-api.h \
+	       include/u-boot-api.h common/cmd_help.gz \
+	       common/cmd_help.txt common/cmd_help.chk \
 	       imx9image* m33-oei-ddrfw* tifalcon.bin \
 	       arch/x86/cpu/turin/opensil
 

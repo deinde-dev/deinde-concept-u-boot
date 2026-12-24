@@ -14,11 +14,14 @@
 #include <console.h>
 #include <env.h>
 #include <getopt.h>
+#include <gzip.h>
 #include <image.h>
 #include <log.h>
+#include <malloc.h>
 #include <mapmem.h>
 #include <time.h>
 #include <asm/global_data.h>
+#include <asm/sections.h>
 #include <linux/ctype.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -135,6 +138,36 @@ struct cmd_tbl *find_cmd(const char *cmd)
 	return find_cmd_tbl(cmd, start, len);
 }
 
+#ifdef CONFIG_SYS_LONGHELP
+/**
+ * show_long_help() - Show the long help for a command
+ *
+ * With CONFIG_SYS_LONGHELP_GZIP, help within the help section is decompressed
+ * first. Any other help, such as that of a sub-command, is in the image.
+ *
+ * @help: Help to show
+ */
+static void show_long_help(const char *help)
+{
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP_GZIP) && help >= __cmd_help_start &&
+	    help < __cmd_help_end) {
+		ulong len = __cmd_help_gz_end - __cmd_help_gz_start;
+		ulong size = __cmd_help_end - __cmd_help_start;
+		char *buf = malloc(size);
+
+		if (!buf || gunzip(buf, size, (uchar *)__cmd_help_gz_start,
+				   &len))
+			puts("- cannot decompress help");
+		else
+			puts(buf + (help - __cmd_help_start));
+		free(buf);
+		return;
+	}
+
+	puts(help);
+}
+#endif
+
 int cmd_usage(const struct cmd_tbl *cmdtp)
 {
 	printf("%s - %s\n\n", cmdtp->name, cmdtp->usage);
@@ -147,7 +180,7 @@ int cmd_usage(const struct cmd_tbl *cmdtp)
 		return 1;
 	}
 
-	puts(cmdtp->help);
+	show_long_help(cmdtp->help);
 	putc('\n');
 #endif	/* CONFIG_SYS_LONGHELP */
 	return 1;
