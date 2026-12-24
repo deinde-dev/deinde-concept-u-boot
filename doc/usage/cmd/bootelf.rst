@@ -148,7 +148,7 @@ See also
   this command does over the image it loads
 * :doc:`bootaux<imx/bootaux>` for starting an ELF image on the auxiliary core
   of an i.MX part, which has a cut-down loader of its own
-* :doc:`bootoctlinux<bootoctlinux>` for starting an ELF Linux kernel on the
-  cores of an Octeon part, which needs a boot descriptor as well
+* :doc:`bootoctlinux<mips/bootoctlinux>` for starting an ELF Linux kernel on
+  the cores of an Octeon part, which needs a boot descriptor as well
 * :doc:`go_uboot<marvell/go_uboot>` for starting a second U-Boot on an
   OcteonTX2 board, which is a plain binary rather than an ELF file
