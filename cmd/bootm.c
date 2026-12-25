@@ -31,8 +31,7 @@ static int image_info(unsigned long addr);
 #endif
 
 #if defined(CONFIG_CMD_IMLS) || defined(CONFIG_CMD_IMLS_NAND)
-static int do_imls(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[]);
+static int do_imls(struct getopt_state *gs);
 #endif
 
 /* we overload the cmd field with our state machine info instead of a
@@ -563,8 +562,7 @@ static int do_imls_nand(void)
 #endif
 
 #if defined(CONFIG_CMD_IMLS) || defined(CONFIG_CMD_IMLS_NAND)
-static int do_imls(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_imls(struct getopt_state *gs)
 {
 	int ret_nor = 0, ret_nand = 0;
 
@@ -585,7 +583,7 @@ static int do_imls(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	imls,	1,		1,	do_imls,
 	"list all images found in flash",
 	"\n"

@@ -777,6 +777,7 @@ config CMD_IMI
 config CMD_IMLS
 	bool "imls"
 	depends on MTD_NOR_FLASH || FLASH_CFI_DRIVER
+	select GETOPT
 	help
 	  List all images found in flash
 
