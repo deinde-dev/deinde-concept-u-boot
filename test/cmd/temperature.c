@@ -7,11 +7,13 @@
 
 #include <command.h>
 #include <dm.h>
-#include <dm/test.h>
-#include <test/test.h>
+#include <test/cmd.h>
 #include <test/ut.h>
 
-static int dm_test_cmd_temperature(struct unit_test_state *uts)
+/* the thermal device comes from the devicetree, as DM_TEST assumed */
+#define TEMPERATURE_TEST_FLAGS	(UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT)
+
+static int cmd_test_temperature_base(struct unit_test_state *uts)
 {
 	struct udevice *dev;
 
@@ -36,4 +38,4 @@ static int dm_test_cmd_temperature(struct unit_test_state *uts)
 
 	return 0;
 }
-DM_TEST(dm_test_cmd_temperature, UTF_SCAN_FDT | UTF_CONSOLE);
+CMD_TEST(cmd_test_temperature_base, TEMPERATURE_TEST_FLAGS);
