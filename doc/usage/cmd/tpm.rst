@@ -34,6 +34,13 @@ Synopsis
     tpm nv_read <type_string> <index> <var>...
     tpm nv_write <type_string> <index> <value>...
     tpm raw_transfer <byte_string>
+    tpm oiap
+    tpm end_oiap
+    tpm load_key2_oiap <parent_handle> <key_addr> <key_len> <usage_auth>
+    tpm load_key_by_sha1 <parent_hash> <key_addr> <key_len> <usage_auth>
+    tpm get_pub_key_oiap <key_handle> <usage_auth>
+    tpm flush <resource_type> <id>
+    tpm list <resource_type>
 
 Description
 -----------
@@ -56,6 +63,10 @@ the help text differs.
 
 Most of the sub-commands are a thin wrapper around a single TPM ordinal, so
 the TPM specification is the reference for what each one means.
+
+The sub-commands from 'oiap' onwards are built only where the option which
+provides them is enabled, so a board may have none of them; the Configuration
+section below says which option each one needs.
 
 Every numeric argument, the memory addresses included, is read in the base its
 prefix gives: 0x for hexadecimal, a leading 0 for octal, otherwise decimal.
@@ -164,6 +175,45 @@ tpm raw_transfer
 Send a command to the TPM as raw bytes and show the response, for anything the
 sub-commands above do not cover.
 
+tpm oiap, tpm end_oiap
+~~~~~~~~~~~~~~~~~~~~~~
+
+Open an Object Independent Authorisation Protocol session, or close the one
+which is open. U-Boot remembers the session itself, so the sub-commands below
+use it without being given its handle, and open one of their own if none is
+there.
+
+tpm load_key2_oiap
+~~~~~~~~~~~~~~~~~~
+
+Load a key blob held in memory into the TPM, under the parent key named by its
+handle, and show the handle the TPM gives the new key.
+
+tpm load_key_by_sha1
+~~~~~~~~~~~~~~~~~~~~
+
+The same, but find the parent key among those already loaded by the SHA1 hash
+of its public half, rather than by its handle. The parent handle which matches
+is shown, and the handle of the loaded key is left in the key_handle
+environment variable as well as being shown.
+
+tpm get_pub_key_oiap
+~~~~~~~~~~~~~~~~~~~~
+
+Show the public half of a loaded key as hex bytes, as the TPM reports it.
+
+tpm flush
+~~~~~~~~~
+
+Drop a resource which the TPM holds, by its handle, or every resource of the
+type given when the handle is 'all'.
+
+tpm list
+~~~~~~~~
+
+Show the handles of the resources of one type which the TPM holds, or 'None'
+where it holds none of them.
+
 num
     number of the TPM to use, decimal, counting from 0 in the order the
     devices are bound
@@ -200,6 +250,25 @@ var
 
 value
     value to write, hexadecimal with a 0x prefix, or decimal
+
+parent_handle, key_handle
+    handle of a key already loaded in the TPM
+
+parent_hash
+    SHA1 hash of the public half of a loaded key, 20 bytes as 40 hex digits
+
+key_addr, key_len
+    address and length of a key blob in memory
+
+usage_auth
+    authorisation secret of a key, 20 bytes as 40 hex digits
+
+resource_type
+    one of key, auth, hash, trans, context, counter, delegate, daa_tpm,
+    daa_v0 and daa_v1
+
+id
+    handle of the resource to drop, or 'all' for every one of its type
 
 Example
 -------
