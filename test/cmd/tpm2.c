@@ -392,6 +392,20 @@ static int cmd_test_tpm2_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("tpm2 dam_reset pw extra", 0));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * No sub-command takes an option, so the framework refuses one before
+	 * the sub-command runs; without the check it reaches the sub-command,
+	 * which makes of it what it can
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("tpm2 self_test -x", 0));
+		ut_assertok(check_usage(uts));
+
+		ut_asserteq(1, run_commandf("tpm2 pcr_read -1 %#lx",
+					    (ulong)TPM2_ADDR));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_tpm2_usage, TPM2_TEST_FLAGS);

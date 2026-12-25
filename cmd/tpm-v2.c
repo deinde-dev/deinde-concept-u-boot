@@ -6,15 +6,17 @@
 
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <log.h>
 #include <mapmem.h>
 #include <tpm-common.h>
 #include <tpm-v2.h>
 #include "tpm-user-utils.h"
 
-static int do_tpm2_startup(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_tpm2_startup(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	enum tpm2_startup_types mode;
 	struct udevice *dev;
 	int ret;
@@ -44,9 +46,10 @@ static int do_tpm2_startup(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm2_startup(dev, bon, mode));
 }
 
-static int do_tpm2_self_test(struct cmd_tbl *cmdtp, int flag, int argc,
-			     char *const argv[])
+static int do_tpm2_self_test(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	enum tpm2_yes_no full_test;
 	struct udevice *dev;
 	int ret;
@@ -69,9 +72,10 @@ static int do_tpm2_self_test(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm2_self_test(dev, full_test));
 }
 
-static int do_tpm2_clear(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_tpm2_clear(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 handle = 0;
 	const char *pw = (argc < 3) ? NULL : argv[2];
 	const ssize_t pw_sz = pw ? strlen(pw) : 0;
@@ -98,9 +102,10 @@ static int do_tpm2_clear(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm2_clear(dev, handle, pw, pw_sz));
 }
 
-static int do_tpm2_pcr_extend(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_tpm2_pcr_extend(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	struct tpm_chip_priv *priv;
 	u32 index;
@@ -145,9 +150,10 @@ static int do_tpm2_pcr_extend(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_pcr_read(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_tpm_pcr_read(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	enum tpm2_algorithms algo = TPM2_ALG_SHA256;
 	struct udevice *dev;
 	struct tpm_chip_priv *priv;
@@ -193,9 +199,10 @@ static int do_tpm_pcr_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_get_capability(struct cmd_tbl *cmdtp, int flag, int argc,
-				 char *const argv[])
+static int do_tpm_get_capability(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 capability, property, rc;
 	u8 *data;
 	size_t count;
@@ -268,9 +275,10 @@ is_algo_in_pcrs(enum tpm2_algorithms algo, struct tpml_pcr_selection *pcrs)
 	return false;
 }
 
-static int do_tpm2_pcrallocate(struct cmd_tbl *cmdtp, int flag, int argc,
-			       char *const argv[])
+static int do_tpm2_pcrallocate(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	int ret;
 	enum tpm2_algorithms algo;
@@ -336,9 +344,10 @@ static int do_tpm2_pcrallocate(struct cmd_tbl *cmdtp, int flag, int argc,
 							 pcr_len));
 }
 
-static int do_tpm_dam_reset(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_tpm_dam_reset(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	const char *pw = (argc < 2) ? NULL : argv[1];
 	const ssize_t pw_sz = pw ? strlen(pw) : 0;
 	struct udevice *dev;
@@ -357,9 +366,10 @@ static int do_tpm_dam_reset(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm2_dam_reset(dev, pw, pw_sz));
 }
 
-static int do_tpm_dam_parameters(struct cmd_tbl *cmdtp, int flag, int argc,
-				 char *const argv[])
+static int do_tpm_dam_parameters(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	const char *pw = (argc < 5) ? NULL : argv[4];
 	const ssize_t pw_sz = pw ? strlen(pw) : 0;
 	/*
@@ -401,9 +411,10 @@ static int do_tpm_dam_parameters(struct cmd_tbl *cmdtp, int flag, int argc,
 						      lockout_recovery));
 }
 
-static int do_tpm_change_auth(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_tpm_change_auth(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 handle;
 	const char *newpw, *oldpw;
 	ssize_t newpw_sz, oldpw_sz;
@@ -440,9 +451,10 @@ static int do_tpm_change_auth(struct cmd_tbl *cmdtp, int flag, int argc,
 						   oldpw, oldpw_sz));
 }
 
-static int do_tpm_pcr_setauthpolicy(struct cmd_tbl *cmdtp, int flag, int argc,
-				    char *const argv[])
+static int do_tpm_pcr_setauthpolicy(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index;
 	char *key;
 	const char *pw;
@@ -469,9 +481,10 @@ static int do_tpm_pcr_setauthpolicy(struct cmd_tbl *cmdtp, int flag, int argc,
 							 key));
 }
 
-static int do_tpm_pcr_setauthvalue(struct cmd_tbl *cmdtp, int flag,
-				   int argc, char *const argv[])
+static int do_tpm_pcr_setauthvalue(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index;
 	char *key;
 	ssize_t key_sz;
@@ -505,21 +518,24 @@ static struct cmd_tbl tpm2_commands[] = {
 	U_BOOT_CMD_MKENT(info, 0, 1, do_tpm_info, "", ""),
 	U_BOOT_CMD_MKENT(state, 0, 1, do_tpm_report_state, "", ""),
 	U_BOOT_CMD_MKENT(init, 0, 1, do_tpm_init, "", ""),
-	U_BOOT_CMD_MKENT(startup, 0, 1, do_tpm2_startup, "", ""),
-	U_BOOT_CMD_MKENT(self_test, 0, 1, do_tpm2_self_test, "", ""),
-	U_BOOT_CMD_MKENT(clear, 0, 1, do_tpm2_clear, "", ""),
-	U_BOOT_CMD_MKENT(pcr_extend, 0, 1, do_tpm2_pcr_extend, "", ""),
-	U_BOOT_CMD_MKENT(pcr_read, 0, 1, do_tpm_pcr_read, "", ""),
-	U_BOOT_CMD_MKENT(get_capability, 0, 1, do_tpm_get_capability, "", ""),
-	U_BOOT_CMD_MKENT(dam_reset, 0, 1, do_tpm_dam_reset, "", ""),
-	U_BOOT_CMD_MKENT(dam_parameters, 0, 1, do_tpm_dam_parameters, "", ""),
-	U_BOOT_CMD_MKENT(change_auth, 0, 1, do_tpm_change_auth, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(startup, 0, 1, do_tpm2_startup, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(self_test, 0, 1, do_tpm2_self_test, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(clear, 0, 1, do_tpm2_clear, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pcr_extend, 0, 1, do_tpm2_pcr_extend, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pcr_read, 0, 1, do_tpm_pcr_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(get_capability, 0, 1,
+				do_tpm_get_capability, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dam_reset, 0, 1, do_tpm_dam_reset, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dam_parameters, 0, 1,
+				do_tpm_dam_parameters, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(change_auth, 0, 1, do_tpm_change_auth, "", ""),
 	U_BOOT_CMD_MKENT(autostart, 0, 1, do_tpm_autostart, "", ""),
-	U_BOOT_CMD_MKENT(pcr_setauthpolicy, 0, 1,
-			 do_tpm_pcr_setauthpolicy, "", ""),
-	U_BOOT_CMD_MKENT(pcr_setauthvalue, 0, 1,
-			 do_tpm_pcr_setauthvalue, "", ""),
-	U_BOOT_CMD_MKENT(pcr_allocate, 0, 1, do_tpm2_pcrallocate, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pcr_setauthpolicy, 0, 1,
+				do_tpm_pcr_setauthpolicy, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pcr_setauthvalue, 0, 1,
+				do_tpm_pcr_setauthvalue, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pcr_allocate, 0, 1,
+				do_tpm2_pcrallocate, "", ""),
 };
 
 struct cmd_tbl *get_tpm2_commands(unsigned int *size)
