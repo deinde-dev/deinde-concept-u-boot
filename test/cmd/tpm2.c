@@ -42,6 +42,12 @@
  */
 #define DAM_FUNC	"do_tpm_dam_parameters"
 
+/* and of the one which logs the bank selection, which is exactly the padding */
+#define ALLOC_FUNC	"tpm2_pcr_config_algo"
+
+/* a key exactly as long as a digest, which is what the two setauth want */
+#define TPM2_KEY	"0123456789012345678901234567890a"
+
 /* the last line of the help text, which ends the usage message */
 #define TPM2_USAGE_LAST	"    <password>: optional password"
 
@@ -79,14 +85,35 @@ static int select_tpm2(struct unit_test_state *uts)
  * so the expected line differs between them.
  *
  * @uts: Test state
+ * @func: Name of the function which logs it
  * @msg: Message which is logged
  */
-static int check_log(struct unit_test_state *uts, const char *msg)
+static int check_log(struct unit_test_state *uts, const char *func,
+		     const char *msg)
 {
 	if (IS_ENABLED(CONFIG_LOGF_FUNC))
-		ut_assert_nextline("%s() %s", DAM_FUNC, msg);
+		ut_assert_nextline("%s() %s", func, msg);
 	else
 		ut_assert_nextline("%s", msg);
+
+	return 0;
+}
+
+/**
+ * check_usage() - Check that the usage message has been shown and nothing else
+ *
+ * The last line of the help text is not unique, so this skips to the line
+ * before the two which end it.
+ *
+ * @uts: Test state
+ */
+static int check_usage(struct unit_test_state *uts)
+{
+	ut_assert_skip_to_line(TPM2_USAGE_OFF);
+	ut_assert_nextline("                algorithm (bank)");
+	ut_assert_nextline(TPM2_USAGE_LAST);
+	ut_assert_nextline_empty();
+	ut_assert_console_end();
 
 	return 0;
 }
@@ -214,10 +241,11 @@ static int cmd_test_tpm2_capability(struct unit_test_state *uts)
 	ut_assert_console_end();
 
 	ut_assertok(run_command("tpm2 dam_parameters 3 10 0", 0));
-	ut_assertok(check_log(uts, "Changing dictionary attack parameters:"));
-	ut_assertok(check_log(uts, "- maxTries: 3"));
-	ut_assertok(check_log(uts, "- recoveryTime: 10"));
-	ut_assertok(check_log(uts, "- lockoutRecovery: 0"));
+	ut_assertok(check_log(uts, DAM_FUNC,
+			      "Changing dictionary attack parameters:"));
+	ut_assertok(check_log(uts, DAM_FUNC, "- maxTries: 3"));
+	ut_assertok(check_log(uts, DAM_FUNC, "- recoveryTime: 10"));
+	ut_assertok(check_log(uts, DAM_FUNC, "- lockoutRecovery: 0"));
 	ut_assert_console_end();
 
 	/* the three parameters read back as they were set */
@@ -262,6 +290,112 @@ static int cmd_test_tpm2_auth(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_tpm2_auth, TPM2_TEST_FLAGS);
 
+/* Test allocating a PCR bank and guarding a PCR */
+static int cmd_test_tpm2_alloc(struct unit_test_state *uts)
+{
+	ut_assertok(select_tpm2(uts));
+
+	/*
+	 * The first allocation in a boot reads the banks the device has and
+	 * lists them, holding them in a static afterwards, so get that out of
+	 * the way before checking what the sub-command prints
+	 */
+	ut_asserteq(1, run_command("tpm2 pcr_allocate sha256 on", 0));
+	ut_assert_skip_to_line("Error: 323");
+	ut_assert_console_end();
+
+	/*
+	 * Sandbox has no TPM2_PCR_Allocate, so what this shows is that the
+	 * sub-command works the mask out, reports the bank it is changing and
+	 * reaches the device
+	 */
+	ut_asserteq(1, run_command("tpm2 pcr_allocate sha256 off", 0));
+	ut_assertok(check_log(uts, ALLOC_FUNC, "set bank[0] sha256 off"));
+	ut_assert_nextline("Command code not recognized: 0x12b");
+	ut_assert_nextline("Error: 323");
+	ut_assert_console_end();
+
+	/* a bank which the device does not have is refused before it is sent */
+	ut_asserteq(1, run_command("tpm2 pcr_allocate sha1 on", 0));
+	ut_assert_nextline("sha1 is not supported by the tpm device");
+	ut_assertok(check_usage(uts));
+
+	/* the key is checked here, not by the device */
+	ut_asserteq(1, run_commandf("tpm2 pcr_setauthvalue %d short",
+				    TPM2_PCR));
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_commandf("tpm2 pcr_setauthvalue %d %s", TPM2_PCR,
+				    TPM2_KEY));
+	ut_assert_nextline("Command code not recognized: 0x183");
+	ut_assert_nextline("Error: 323");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_commandf("tpm2 pcr_setauthpolicy %d %s", TPM2_PCR,
+				    TPM2_KEY));
+	ut_assert_nextline("Command code not recognized: 0x12c");
+	ut_assert_nextline("Error: 323");
+	ut_assert_console_end();
+
+	/* this one gets past the session check, so it fails further in */
+	ut_asserteq(1, run_command("tpm2 dam_reset", 0));
+	ut_assert_nextline("TPM2 command 139 unknown in Sandbox");
+	ut_assert_nextline("Error: 323");
+	ut_assert_console_end();
+
+	/* a password longer than a digest is refused without being sent */
+	ut_asserteq(1, run_command("tpm2 dam_reset " TPM2_LONG_PW, 0));
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_tpm2_alloc, TPM2_TEST_FLAGS);
+
+/* Test that each sub-command checks the number of arguments it is given */
+static int cmd_test_tpm2_usage(struct unit_test_state *uts)
+{
+	ut_assertok(select_tpm2(uts));
+
+	/* each of these is one argument short */
+	ut_asserteq(1, run_command("tpm2 startup", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 self_test", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 clear", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm2 pcr_read %d", TPM2_PCR));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm2 get_capability 0x6 0x20e %#lx",
+				    (ulong)TPM2_ADDR));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 dam_parameters 3 10", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 change_auth TPM2_RH_LOCKOUT", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm2 pcr_setauthvalue %d", TPM2_PCR));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 pcr_allocate sha256", 0));
+	ut_assertok(check_usage(uts));
+
+	/* and each of these one too many */
+	ut_asserteq(1, run_command("tpm2 init 1", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 dam_reset pw extra", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_tpm2_usage, TPM2_TEST_FLAGS);
+
 /* Test the error paths */
 static int cmd_test_tpm2_missing(struct unit_test_state *uts)
 {
@@ -292,11 +426,7 @@ static int cmd_test_tpm2_missing(struct unit_test_state *uts)
 
 	/* a sub-command missing an argument shows the usage message */
 	ut_asserteq(1, run_commandf("tpm2 pcr_extend %d", TPM2_PCR));
-	ut_assert_skip_to_line(TPM2_USAGE_OFF);
-	ut_assert_nextline("                algorithm (bank)");
-	ut_assert_nextline(TPM2_USAGE_LAST);
-	ut_assert_nextline_empty();
-	ut_assert_console_end();
+	ut_assertok(check_usage(uts));
 
 	return 0;
 }
