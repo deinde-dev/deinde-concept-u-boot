@@ -20,8 +20,10 @@ static int failure(int ret)
 	return cmd_fail(ret, "Error: %d (%s)\n", ret, errno_str(ret));
 }
 
-static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_dev(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	char *name;
 	int ret = -ENODEV;
 
@@ -46,8 +48,7 @@ static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret, err = 0;
@@ -75,8 +76,7 @@ static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_dump(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_dump(struct getopt_state *gs)
 {
 	struct uc_pmic_priv *priv;
 	struct udevice *dev;
@@ -121,8 +121,7 @@ static int do_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_read(struct getopt_state *gs)
 {
 	struct uc_pmic_priv *priv;
 	struct udevice *dev;
@@ -138,10 +137,10 @@ static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	dev = currdev;
 	priv = dev_get_uclass_priv(dev);
 
-	if (argc != 2)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	reg = simple_strtoul(argv[1], NULL, 0);
+	reg = simple_strtoul(gs->argv[1], NULL, 0);
 	regs = pmic_reg_count(dev);
 	if (reg >= regs) {
 		cmd_err("PMIC max reg: %d\n", regs);
@@ -161,9 +160,9 @@ static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_write(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	uint reg, value;
 	int regs, ret;
@@ -175,7 +174,7 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 
 	dev = currdev;
 
-	if (argc != 3)
+	if (gs->argc != 3)
 		return CMD_RET_USAGE;
 
 	reg = simple_strtoul(argv[1], NULL, 0);
@@ -197,27 +196,16 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl subcmd[] = {
-	U_BOOT_CMD_MKENT(dev, 2, 1, do_dev, "", ""),
-	U_BOOT_CMD_MKENT(list, 1, 1, do_list, "", ""),
-	U_BOOT_CMD_MKENT(dump, 1, 1, do_dump, "", ""),
-	U_BOOT_CMD_MKENT(read, 2, 1, do_read, "", ""),
-	U_BOOT_CMD_MKENT(write, 3, 1, do_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev, 2, 1, do_dev, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 1, 1, do_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, 1, 1, do_dump, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read, 2, 1, do_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write, 3, 1, do_write, "", ""),
 };
 
 static int do_pmic(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *cmd;
-
-	argc--;
-	argv++;
-
-	cmd = find_cmd_tbl(argv[0], subcmd, ARRAY_SIZE(subcmd));
-	if (cmd == NULL || argc > cmd->maxargs)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cmd, gs->cmd_flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, subcmd, ARRAY_SIZE(subcmd));
 }
 
 U_BOOT_CMD_NOOPTS(pmic, CONFIG_SYS_MAXARGS, 1, do_pmic,
