@@ -503,7 +503,7 @@ static int test_write_limit(struct udevice *dev)
 	}
 
 #define VOIDENT(XNAME) \
-	U_BOOT_CMD_MKENT_NOOPTS(XNAME, 0, 1, do_test_##XNAME, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(XNAME, 1, 1, do_test_##XNAME, "", ""),
 
 VOIDTEST(early_extend)
 VOIDTEST(early_nvram)
@@ -541,7 +541,6 @@ static int do_tpmtest(struct getopt_state *gs)
 {
 	int argc = gs->argc;
 	char *const *argv = gs->argv;
-	struct cmd_tbl *c;
 	int i;
 
 	printf("argc = %d, argv = ", argc);
@@ -551,11 +550,8 @@ static int do_tpmtest(struct getopt_state *gs)
 
 	printf("\n------\n");
 
-	argc--;
-	argv++;
-	c = find_cmd_tbl(argv[0], cmd_cros_tpm_sub,
-			 ARRAY_SIZE(cmd_cros_tpm_sub));
-	return c ? cmd_invoke(c, gs->cmd_flag, argc, argv) : CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_cros_tpm_sub,
+				   ARRAY_SIZE(cmd_cros_tpm_sub));
 }
 
 U_BOOT_CMD_NOOPTS(tpmtest, 2, 1, do_tpmtest, "TPM tests",
