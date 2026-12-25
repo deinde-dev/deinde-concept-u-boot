@@ -90,6 +90,10 @@ extern char __image_copy_start[], __image_copy_end[];
 /* This marks the rcode region used for SPL relocation */
 extern char _rcode_start[], _rcode_end[];
 
+/* Command help, which is not in the image, and its gzip data, which is */
+extern char __cmd_help_start[], __cmd_help_end[];
+extern char __cmd_help_gz_start[], __cmd_help_gz_end[];
+
 extern char __bss_end[];
 extern char __rel_dyn_start[], __rel_dyn_end[];
 extern char _image_binary_end[];

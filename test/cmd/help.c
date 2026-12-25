@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <console.h>
+#include <malloc.h>
 #include <test/cmd.h>
 #include <test/ut.h>
 
@@ -218,3 +219,28 @@ static int cmd_test_help_opt(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_help_opt, UTF_CONSOLE);
+
+/* Test showing compressed help when there is no memory to decompress it */
+static int cmd_test_help_nomem(struct unit_test_state *uts)
+{
+	struct cmd_tbl *cmdtp;
+
+	if (!IS_ENABLED(CONFIG_SYS_LONGHELP_GZIP))
+		return -EAGAIN;
+
+	cmdtp = find_cmd("help");
+	ut_assertnonnull(cmdtp);
+
+	malloc_enable_testing(0);
+	cmd_usage(cmdtp);
+	malloc_disable_testing();
+
+	ut_assert_nextline("help - print command description/usage");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextline("help - cannot decompress help");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_help_nomem, UTF_CONSOLE);

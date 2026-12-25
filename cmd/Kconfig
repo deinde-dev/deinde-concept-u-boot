@@ -141,6 +141,25 @@ config SYS_LONGHELP
 	  Defined when you want long help messages included
 	  Do not set this option when short of memory.
 
+config SYS_LONGHELP_GZIP
+	bool "Compress the long help messages"
+	phases ppl
+	depends on SYS_LONGHELP && CMDLINE && GZIP
+	depends on !ULIB && !EFI_APP && !SANDBOX_WASM
+	depends on ARM || RISCV || SANDBOX || X86
+	help
+	  Store the long help as gzip data, which U-Boot decompresses each time
+	  it shows the help for a command. This makes U-Boot smaller, by about
+	  15KB on a board with 90 commands, since the help compresses to about
+	  a third of its size.
+
+	  Showing help then needs enough space in the malloc() pool for the
+	  uncompressed text of every command, typically about 25KB. The build
+	  links U-Boot twice, so takes a little longer, particularly with LTO.
+
+	  This is only available with GZIP, since adding that just for the help
+	  uses up most of the saving.
+
 config CMD_ARG_CHECK
 	bool "Check command arguments strictly"
 	default y

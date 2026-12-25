@@ -471,8 +471,36 @@ int cmd_source_script(ulong addr, const char *fit_uname, const char *confname);
 # define _CMD_HELP(x)
 #endif
 
+/*
+ * With CONFIG_SYS_LONGHELP_GZIP the long help goes in a section of its own,
+ * which the build compresses and leaves out of the image. The address of a
+ * help string is then only good for finding its offset in that section.
+ *
+ * Help can be a string literal, the name of a U_BOOT_LONGHELP() array or NULL.
+ * A literal has no section, so _CMD_HELP_DECL() copies it into an array, which
+ * _CMD_HELP_PTR() picks. A literal has type char[], where a U_BOOT_LONGHELP()
+ * array is const, which is how _CMD_HELP_IS_LITERAL() tells them apart.
+ */
+#ifdef CONFIG_SYS_LONGHELP_GZIP
+#define _CMD_HELP_SECTION	__section(".cmd_help") __aligned(1)
+#define _CMD_HELP_IS_LITERAL(_help)					\
+	__builtin_types_compatible_p(typeof(1 ? (_help) : (_help)), char *)
+#define _CMD_HELP_DECL(_name, _help)					\
+	static __maybe_unused _CMD_HELP_SECTION				\
+		const char _cmd_help_##_name[] =			\
+		__builtin_choose_expr(_CMD_HELP_IS_LITERAL(_help), _help, "");
+#define _CMD_HELP_PTR(_name, _help)					\
+	__builtin_choose_expr(_CMD_HELP_IS_LITERAL(_help),		\
+			      _cmd_help_##_name, _help)
+#else
+#define _CMD_HELP_SECTION
+#define _CMD_HELP_DECL(_name, _help)
+#define _CMD_HELP_PTR(_name, _help)	_help
+#endif
+
 #define U_BOOT_LONGHELP(_cmdname, text)					\
-	static __maybe_unused const char _cmdname##_help_text[] = text
+	static __maybe_unused _CMD_HELP_SECTION				\
+		const char _cmdname##_help_text[] = text
 
 #define U_BOOT_SUBCMDS_DO_CMD(_cmdname)					\
 	static int do_##_cmdname(struct getopt_state *gs)		\
@@ -556,9 +584,12 @@ int cmd_source_script(ulong addr, const char *fit_uname, const char *confname);
 					 _usage, _help, NULL)
 
 #define U_BOOT_CMD_COMPLETE(_name, _maxargs, _rep, _cmd, _usage, _help, _comp) \
+	_CMD_HELP_DECL(_name, _help)					\
 	ll_entry_declare(struct cmd_tbl, _name, cmd) =			\
 		U_BOOT_CMD_MKENT_COMPLETE(_name, _maxargs, _rep, _cmd,	\
-						_usage, _help, _comp)
+						_usage,			\
+						_CMD_HELP_PTR(_name, _help), \
+						_comp)
 
 #define U_BOOT_CMD_GETOPT(_name, _maxargs, _rep, _cmd, _usage, _help)	\
 	U_BOOT_CMD_GETOPT_COMPLETE(_name, _maxargs, _rep, _cmd,		\
@@ -566,15 +597,21 @@ int cmd_source_script(ulong addr, const char *fit_uname, const char *confname);
 
 #define U_BOOT_CMD_GETOPT_COMPLETE(_name, _maxargs, _rep, _cmd, _usage,	\
 				   _help, _comp)			\
+	_CMD_HELP_DECL(_name, _help)					\
 	ll_entry_declare(struct cmd_tbl, _name, cmd) =			\
 		U_BOOT_CMD_MKENT_GETOPT_COMPLETE(_name, _maxargs, _rep,	\
-						 _cmd, _usage, _help, _comp)
+						 _cmd, _usage,		\
+						 _CMD_HELP_PTR(_name, _help), \
+						 _comp)
 
 #define U_BOOT_CMD_NOOPTS_COMPLETE(_name, _maxargs, _rep, _cmd, _usage,	\
 				   _help, _comp)			\
+	_CMD_HELP_DECL(_name, _help)					\
 	ll_entry_declare(struct cmd_tbl, _name, cmd) =			\
 		U_BOOT_CMD_MKENT_NOOPTS_COMPLETE(_name, _maxargs, _rep,	\
-						 _cmd, _usage, _help, _comp)
+						 _cmd, _usage,		\
+						 _CMD_HELP_PTR(_name, _help), \
+						 _comp)
 
 /*
  * Declare a top-level command whose ->cmd is a sub-command dispatcher. It uses
@@ -582,11 +619,13 @@ int cmd_source_script(ulong addr, const char *fit_uname, const char *confname);
  * it is tagged like any other getopt command.
  */
 #define U_BOOT_SUBCMD_DECL(_name, _maxargs, _do_cmd, _usage, _help, _comp) \
+	_CMD_HELP_DECL(_name, _help)					\
 	ll_entry_declare(struct cmd_tbl, _name, cmd) = {		\
 		#_name, _maxargs, CMDF_GETOPT | CMDF_REPEATABLE,	\
 		(int (*)(struct cmd_tbl *, int, int,			\
 			 char *const []))(_do_cmd),			\
-		_usage, _CMD_HELP(_help) _CMD_COMPLETE(_comp) }
+		_usage, _CMD_HELP(_CMD_HELP_PTR(_name, _help))		\
+		_CMD_COMPLETE(_comp) }
 
 #else
 #define U_BOOT_SUBCMD_START(name)	static struct cmd_tbl name[] = {};

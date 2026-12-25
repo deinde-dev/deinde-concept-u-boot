@@ -61,6 +61,28 @@ comp
     entering the command arguments to complete the entry. Command
     completion is only available if CONFIG_AUTO_COMPLETE is defined.
 
+Compressed help
+---------------
+
+The long help for all commands together often takes up more than 20KB. With
+CONFIG_SYS_LONGHELP_GZIP the build collects it in a section called .cmd_help
+and compresses that into the image, which is typically about 15KB smaller as a
+result. The help command decompresses the text each time it is needed.
+
+This has a few effects on how help is written:
+
+- Use U_BOOT_LONGHELP() if the help is not a string literal within the command
+  declaration itself. A plain char array does not work, since the macros take
+  its name for a string literal
+- Pass the help to cmd_usage() rather than printing it directly, since the text
+  is not in memory: its address only gives its position in the section
+- Help for sub-commands, declared with U_BOOT_CMD_MKENT() and similar, is
+  compressed if it uses U_BOOT_LONGHELP(). A string literal is not compressed
+
+The Makefile links U-Boot twice, since the help must be collected before it can
+be compressed. The first link has no compressed help. See common/cmd_help.lds
+for how the section is placed.
+
 Sub-command definition
 ----------------------
 

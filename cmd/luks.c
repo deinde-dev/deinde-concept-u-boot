@@ -225,12 +225,12 @@ cleanup:
 	return ret;
 }
 
-static char luks_help_text[] =
+U_BOOT_LONGHELP(luks,
 	"detect <interface> <dev[:part]> - detect if partition is LUKS encrypted\n"
 	"luks info <interface> <dev[:part]> - show LUKS header information\n"
 	"luks unlock [-t | -p] <interface> <dev[:part]> <passphrase> - unlock LUKS partition\n"
 	"  -t: Use TKey hardware security token with passphrase as USS\n"
-	"  -p: Treat passphrase as hex-encoded pre-derived master key (skip KDF)\n";
+	"  -p: Treat passphrase as hex-encoded pre-derived master key (skip KDF)\n");
 
 U_BOOT_CMD_WITH_SUBCMDS(luks, "LUKS (Linux Unified Key Setup) operations",
 			luks_help_text,
