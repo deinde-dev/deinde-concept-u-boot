@@ -306,8 +306,23 @@ are reported only by the return value, so watch $? where those are possible::
     1
 
 Note that sandbox implements only the commands its tests need, so 'tpm2
-dam_reset' and 'tpm2 pcr_allocate' report error 323 (TPM2_RC_COMMAND_CODE)
-there however they are called.
+dam_reset', 'tpm2 pcr_allocate', 'tpm2 pcr_setauthpolicy' and 'tpm2
+pcr_setauthvalue' report error 323 (TPM2_RC_COMMAND_CODE) there however they
+are called. The emulation names the command code it has refused, so these do
+show which TPM command each sub-command sends, and the bank selection is
+worked out and logged before the command goes anywhere::
+
+    => tpm2 pcr_allocate sha256 on
+    Active bank[0]: sha256
+    tpm2_pcr_config_algo() set bank[0] sha256 on
+    Command code not recognized: 0x12b
+    Error: 323
+    => tpm2 dam_reset
+    TPM2 command 139 unknown in Sandbox
+    Error: 323
+
+The list of active banks comes out once per boot, since the sub-command holds
+what it reads.
 
 Configuration
 -------------
