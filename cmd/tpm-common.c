@@ -376,15 +376,13 @@ int do_tpm_autostart(struct getopt_state *gs)
 
 int do_tpm(struct getopt_state *gs)
 {
-	struct cmd_tbl *tpm_commands, *cmd;
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
+	struct cmd_tbl *tpm_commands;
 	struct tpm_chip_priv *priv;
 	struct udevice *dev;
 	unsigned int size;
 	int ret;
 
-	if (argc < 2)
+	if (gs->argc < 2)
 		return CMD_RET_USAGE;
 
 	ret = get_tpm(&dev);
@@ -408,9 +406,5 @@ int do_tpm(struct getopt_state *gs)
 	if (!tpm_commands)
 		return CMD_RET_USAGE;
 
-	cmd = find_cmd_tbl(argv[1], tpm_commands, size);
-	if (!cmd)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cmd, gs->cmd_flag, argc - 1, argv + 1);
+	return cmd_dispatch_subcmd(gs, tpm_commands, size);
 }

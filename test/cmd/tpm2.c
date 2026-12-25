@@ -410,6 +410,16 @@ static int cmd_test_tpm2_usage(struct unit_test_state *uts)
 		ut_assertok(check_usage(uts));
 	}
 
+	/*
+	 * The dispatcher checks each sub-command's maxargs, so a stray
+	 * argument is refused even where the sub-command ignores it
+	 */
+	ut_asserteq(1, run_command("tpm2 info extra", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm2 state extra", 0));
+	ut_assertok(check_usage(uts));
+
 	return 0;
 }
 CMD_TEST(cmd_test_tpm2_usage, TPM2_TEST_FLAGS);
