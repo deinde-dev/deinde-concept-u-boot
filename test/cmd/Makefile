@@ -147,6 +147,10 @@ ifdef CONFIG_LEGACY_IMAGE_FORMAT
 obj-$(CONFIG_CMD_IMI) += iminfo.o
 endif
 ifdef CONFIG_CONSOLE_RECORD
+ifdef CONFIG_CMD_IMLS
+# the test programs an image into the flash, so keep it to the emulated bank
+obj-$(CONFIG_NOR_FLASH_SANDBOX) += imls.o
+endif
 obj-$(CONFIG_CMD_XIMG) += imxtract.o
 obj-$(CONFIG_CMD_KASLRSEED) += kaslrseed.o
 endif

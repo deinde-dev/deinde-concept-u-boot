@@ -130,7 +130,7 @@ See also
 * :doc:`go<go>` for calling the entry point which this command prints
 * :doc:`nboot<nboot>` for loading an image from raw NAND, which prints the
   same header as this command
-* *imls* for listing the images stored in flash
+* :doc:`imls<imls>` for listing the images stored in flash
 * :doc:`fpga<fpga>` for loading an FPGA bitstream held in an image of this
   kind
 * :doc:`vab<socfpga/vab>` for authenticating an image on an Altera SoCFPGA

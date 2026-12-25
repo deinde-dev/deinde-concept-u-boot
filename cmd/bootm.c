@@ -31,8 +31,7 @@ static int image_info(unsigned long addr);
 #endif
 
 #if defined(CONFIG_CMD_IMLS) || defined(CONFIG_CMD_IMLS_NAND)
-static int do_imls(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[]);
+static int do_imls(struct getopt_state *gs);
 #endif
 
 /* we overload the cmd field with our state machine info instead of a
@@ -384,10 +383,11 @@ static int do_imls_nor(void)
 		if (info->flash_id == FLASH_UNKNOWN)
 			goto next_bank;
 		for (j = 0; j < info->sector_count; ++j) {
+			ulong addr = info->start[j];
 
-			hdr = (void *)info->start[j];
-			if (!hdr)
-				goto next_sector;
+			if (!addr)
+				continue;
+			hdr = map_sysmem(addr, 0);
 
 			switch (genimg_get_format(hdr)) {
 #if defined(CONFIG_LEGACY_IMAGE_FORMAT)
@@ -395,7 +395,7 @@ static int do_imls_nor(void)
 				if (!image_check_hcrc(hdr))
 					goto next_sector;
 
-				printf("Legacy Image at %08lX:\n", (ulong)hdr);
+				printf("Legacy Image at %08lX:\n", addr);
 				image_print_contents(hdr);
 
 				puts("   Verifying Checksum ... ");
@@ -411,7 +411,7 @@ static int do_imls_nor(void)
 				if (fit_check_format(hdr, IMAGE_SIZE_INVAL))
 					goto next_sector;
 
-				printf("FIT Image at %08lX:\n", (ulong)hdr);
+				printf("FIT Image at %08lX:\n", addr);
 				fit_print_contents(hdr);
 				break;
 #endif
@@ -419,7 +419,8 @@ static int do_imls_nor(void)
 				goto next_sector;
 			}
 
-next_sector:		;
+next_sector:
+			unmap_sysmem(hdr);
 		}
 next_bank:	;
 	}
@@ -561,8 +562,7 @@ static int do_imls_nand(void)
 #endif
 
 #if defined(CONFIG_CMD_IMLS) || defined(CONFIG_CMD_IMLS_NAND)
-static int do_imls(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_imls(struct getopt_state *gs)
 {
 	int ret_nor = 0, ret_nand = 0;
 
@@ -583,7 +583,7 @@ static int do_imls(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	imls,	1,		1,	do_imls,
 	"list all images found in flash",
 	"\n"
