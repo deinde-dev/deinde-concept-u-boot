@@ -284,6 +284,43 @@ static int dm_test_pmbus_scan(struct unit_test_state *uts)
 
 DM_TEST(dm_test_pmbus_scan, UTF_SCAN_FDT | UTF_CONSOLE);
 
+/* pmbus scan with no bus walks every I2C bus which has a sequence number */
+static int dm_test_pmbus_scan_all(struct unit_test_state *uts)
+{
+	ut_assertok(run_command("pmbus scan", 0));
+	ut_assert_skip_to_line("pmbus scan i2c0:");
+	ut_assert_skip_to_line("  i2c0:0x70  MFR_ID=\"SANDBOX\"");
+	console_record_reset();
+
+	return 0;
+}
+DM_TEST(dm_test_pmbus_scan_all, UTF_SCAN_FDT | UTF_CONSOLE);
+
+/* The sub-commands whose last argument may be left out take a default */
+static int dm_test_pmbus_defaults(struct unit_test_state *uts)
+{
+	ut_assertok(pmbus_select(uts));
+
+	/* clear with no argument clears the faults, as 'clear faults' does */
+	ut_assertok(run_command("pmbus clear", 0));
+	ut_assert_nextline("pmbus: CLEAR_FAULTS (03h) issued (RAM sticky STATUS_* cleared)");
+	ut_assert_console_end();
+
+	/* write with no format writes a byte */
+	ut_assertok(run_command("pmbus write VOUT_COMMAND 44", 0));
+	ut_assert_nextline("pmbus: wrote 0x44 to 21h (VOUT_COMMAND)");
+	ut_assertok(run_command("pmbus read VOUT_COMMAND", 0));
+	ut_assert_nextline("  21h  VOUT_COMMAND    b=0x44");
+
+	/* put the chip back as it was */
+	ut_assertok(run_command("pmbus write VOUT_COMMAND 200 w", 0));
+	ut_assert_nextline("pmbus: wrote 0x200 to 21h (VOUT_COMMAND)");
+	ut_assert_console_end();
+
+	return 0;
+}
+DM_TEST(dm_test_pmbus_defaults, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* pmbus help lists vendor extensions; none are registered here */
 static int dm_test_pmbus_help(struct unit_test_state *uts)
 {
