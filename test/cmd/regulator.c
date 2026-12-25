@@ -278,6 +278,15 @@ static int cmd_test_regulator_usage(struct unit_test_state *uts)
 	ut_assert_nextline_empty();
 	ut_assert_console_end();
 
+	/* dev takes a name, not an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("regulator dev -x", 0));
+		ut_assert_nextline("regulator - uclass operations");
+		ut_assert_skip_to_linen("regulator disable");
+		ut_assert_nextline_empty();
+		ut_assert_console_end();
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_regulator_usage, REG_TEST_FLAGS);
