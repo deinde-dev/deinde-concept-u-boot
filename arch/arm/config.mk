@@ -13,6 +13,11 @@ CFLAGS_NON_EFI := -fno-pic $(FIXED_REG) -ffunction-sections -fdata-sections \
 		  -fstack-protector-strong
 CFLAGS_EFI := -fpic -fshort-wchar
 
+ifeq ($(CONFIG_ARM64_CMODEL_TINY),y)
+PLATFORM_RELFLAGS += -mcmodel=tiny
+CFLAGS_NON_EFI += -mcmodel=tiny
+endif
+
 LDFLAGS_FINAL += --gc-sections
 
 ifneq ($(LTO_ENABLE).$(CONFIG_ARM64)$(CONFIG_SKIP_RELOCATE_CODE),y.)

@@ -48,6 +48,23 @@ Notes
 6. CONFIG_ARM64 instead of CONFIG_ARMV8 is used to distinguish aarch64 and
    aarch32 specific codes.
 
+Code model
+----------
+
+By default the compiler uses the 'small' code model, where getting the address
+of a symbol takes two instructions, ``adrp`` and ``add``, which reach 4GB in
+either direction. CONFIG_ARM64_CMODEL_TINY selects the 'tiny' model for U-Boot
+proper. This needs only an ``adr`` instruction, so the code is smaller, but the
+symbol must be within 1MB.
+
+So this option is only suitable where the code, data and BSS of U-Boot proper
+fit within 1MB in total. The linker reports a 'relocation truncated to fit'
+error if they do not. The devicetree does not count towards this limit, since
+the code does not refer to it by symbol.
+
+Other phases, such as SPL, always use the small model, since many boards put the
+SPL BSS in DRAM while the code runs from SRAM.
+
 MMU
 ---
 
