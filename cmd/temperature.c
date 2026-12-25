@@ -7,22 +7,22 @@
 
 #include <command.h>
 #include <dm.h>
+#include <getopt.h>
 #include <thermal.h>
 
 #define LIMIT_DEVNAME	30
 
-static int do_get(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_get(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret, temp;
 
-	if (argc < 2) {
+	if (gs->argc < 2) {
 		printf("thermal device not selected\n");
 		return CMD_RET_FAILURE;
 	}
 
-	ret = uclass_get_device_by_name(UCLASS_THERMAL, argv[1], &dev);
+	ret = uclass_get_device_by_name(UCLASS_THERMAL, gs->argv[1], &dev);
 	if (ret) {
 		printf("thermal device not found\n");
 		return CMD_RET_FAILURE;
@@ -37,8 +37,7 @@ static int do_get(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 
@@ -58,27 +57,18 @@ static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl temperature_subcmd[] = {
-	U_BOOT_CMD_MKENT(list, 1, 1, do_list, "", ""),
-	U_BOOT_CMD_MKENT(get, 2, 1, do_get, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 1, 1, do_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(get, 2, 1, do_get, "", ""),
 };
 
-static int do_temperature(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_temperature(struct getopt_state *gs)
 {
-	struct cmd_tbl *cmd;
-
-	argc--;
-	argv++;
-
-	cmd = find_cmd_tbl(argv[0], temperature_subcmd, ARRAY_SIZE(temperature_subcmd));
-	if (!cmd || argc > cmd->maxargs)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cmd, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, temperature_subcmd,
+				   ARRAY_SIZE(temperature_subcmd));
 }
 
-U_BOOT_CMD(temperature, CONFIG_SYS_MAXARGS, 1, do_temperature,
-	   "thermal sensor temperature",
-	   "list\t\tshow list of temperature sensors\n"
-	   "get [thermal device name]\tprint temperature in degrees C"
+U_BOOT_CMD_NOOPTS(temperature, CONFIG_SYS_MAXARGS, 1, do_temperature,
+		  "thermal sensor temperature",
+		  "list\t\tshow list of temperature sensors\n"
+		  "get [thermal device name]\tprint temperature in degrees C"
 );

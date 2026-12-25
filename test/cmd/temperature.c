@@ -80,6 +80,12 @@ static int cmd_test_temperature_usage(struct unit_test_state *uts)
 	ut_assert_nextline("thermal device not found");
 	ut_assert_console_end();
 
+	/* no sub-command takes an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("temperature get -x", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_temperature_usage, TEMPERATURE_TEST_FLAGS);

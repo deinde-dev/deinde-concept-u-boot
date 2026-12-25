@@ -2119,6 +2119,7 @@ config DEFAULT_SPI_MODE
 config CMD_TEMPERATURE
 	bool "temperature - display the temperature from thermal sensors"
 	depends on DM_THERMAL
+	select GETOPT
 	help
 	  Provides a way to list thermal sensors and to get their readings.
 
