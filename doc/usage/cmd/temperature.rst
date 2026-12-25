@@ -51,7 +51,7 @@ See also
 
 * :doc:`adc<adc>` for reading a raw value from an analogue sensor which
   reports no units of its own
-* :doc:`gsc<gsc>` for the board temperature on Gateworks boards, which the
-  system controller measures
+* :doc:`gsc<gateworks/gsc>` for the board temperature on Gateworks boards,
+  which the system controller measures
 * :doc:`vdd_read<nxp/vdd_read>` for the core voltage of an NXP QorIQ or
   Layerscape SoC, which its die temperature follows

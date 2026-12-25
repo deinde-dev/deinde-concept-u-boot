@@ -174,7 +174,7 @@ See also
 
 * :doc:`econfig<econfig>` for the configuration bits in the board EEPROM of a
   Ventana board
-* :doc:`gsc<../gsc>` for the Gateworks System Controller, which holds the
+* :doc:`gsc<gsc>` for the Gateworks System Controller, which holds the
   EEPROMs of the board itself
 * :doc:`gpio<../gpio>` for driving the signals these descriptors name
 * :doc:`i2c<../i2c>` for reaching the adapter's EEPROMs directly

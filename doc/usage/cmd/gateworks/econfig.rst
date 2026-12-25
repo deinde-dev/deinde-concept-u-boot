@@ -113,7 +113,7 @@ The usage message is shown when no sub-command is given.
 See also
 --------
 
-* :doc:`gsc<../gsc>` for the Gateworks System Controller, which holds the
+* :doc:`gsc<gsc>` for the Gateworks System Controller, which holds the
   board EEPROMs this command reads
 * :doc:`fsa<fsa>` for the EEPROMs of a Flexible Socket Adapter, which carry a
   configuration of their own

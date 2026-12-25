@@ -3,8 +3,8 @@
 Gateworks commands
 ==================
 
-These commands are available on the Gateworks boards, whose board code lives
-in board/gateworks/.
+These commands are available on the Gateworks boards, whose board and driver
+code lives in board/gateworks/ and drivers/.
 
 .. toctree::
    :maxdepth: 1

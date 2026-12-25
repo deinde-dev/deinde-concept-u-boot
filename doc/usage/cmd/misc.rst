@@ -129,8 +129,8 @@ See also
   through their own command rather than this one
 * :doc:`sysid<socfpga/sysid>` for the Altera system-identity peripheral, which
   is a misc device with a command of its own
-* :doc:`gsc<gsc>` for the Gateworks System Controller, another misc device
-  with a command of its own
+* :doc:`gsc<gateworks/gsc>` for the Gateworks System Controller, another misc
+  device with a command of its own
 * :doc:`dump_efuse<rockchip/dump_efuse>` for a hex dump of the whole e-fuse
   block of a Rockchip SoC, which is a misc device too
 * :doc:`dump_otp<rockchip/dump_otp>` for the same on the Rockchip SoCs which
