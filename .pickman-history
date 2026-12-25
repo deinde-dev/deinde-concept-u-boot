@@ -115326,3 +115326,39 @@ All 25 commits are on branch `cherry-81cc028cd38e`, ready to push. The sandbox b
 
 ---
 
+### Pipeline fix: 2026-12-24 (attempt 3)
+
+Branch: cherry-81cc028cd38e
+
+Failed jobs:
+- Build allyesconfig, tools-only and envtools (test_suites)
+
+### Conversation log
+The `fastboot_udp` test refers to `CONFIG_UDP_FUNCTION_FASTBOOT_PORT`, which doesn't exist when UDP Fastboot is disabled. I'll use `IF_ENABLED_INT()` in commit 74e1622f1077 (24 commits back).
+
+The clangd diagnostics come from it having no build config, so I'm ignoring them. Building now:
+
+buildman doesn't recognise that board spec, so I'll check how the CI job builds allyesconfig.
+
+I'll reproduce the CI job's allyesconfig build out of tree, then build tools-only and envtools.
+
+`IF_ENABLED_INT()` gives a long when the option is off, so `%d` triggers -Wformat. I'll assign it to a local int instead.
+
+The allyesconfig build is clean now. Next I'll check the link, run tools-only, envtools and sandbox, and rerun the tests.
+
+I fixed the allyesconfig build failure. The fix is on local branch `cherry-81cc028cd38e-fix3` and has not been pushed.
+
+**Responsible commit:** "net: lwip: add UDP Fastboot server", now 23 commits below the branch tip. My attempt‑2 fix added the expected lwIP output to the `fastboot_udp` test, and that is where the error came from.
+
+**Root cause:** in the lwIP case, `cmd_test_fastboot_udp()` in `test/cmd/fastboot.c` uses `CONFIG_UDP_FUNCTION_FASTBOOT_PORT` directly. That symbol only exists when `UDP_FUNCTION_FASTBOOT` is enabled, and the allyesconfig build leaves it off. The test does return early through `IS_ENABLED()` when UDP Fastboot is off, but the rest of the function still has to compile, so the build failed with "'CONFIG_UDP_FUNCTION_FASTBOOT_PORT' undeclared".
+
+**Fix:** the test now reads the port through `IF_ENABLED_INT(CONFIG_UDP_FUNCTION_FASTBOOT, CONFIG_UDP_FUNCTION_FASTBOOT_PORT)` and stores it in a local `int`. The local variable is needed because `IF_ENABLED_INT()` gives a `long` when the option is off, and passing that straight to `%d` failed the build with a format warning treated as an error. This only changes how the test is compiled; what it checks is the same. I amended the commit and added this note at the end of its message: `[pickman] Use IF_ENABLED_INT() for the UDP port so the test builds without UDP_FUNCTION_FASTBOOT`. The other 23 commits rebased on top without conflicts.
+
+**Verification:**
+- I ran the CI job's three steps by hand (`yes 0 | make allyesconfig oldconfig all`, then tools-only, then envtools), each in its own out-of-tree directory. All three build with no errors, and the allyesconfig `u-boot` binary links.
+- `um build sandbox` and `um build sandbox64_lwip` show only the existing dtc warnings.
+- `ut cmd fastboot*` passes all 5 tests on both sandbox and sandbox64_lwip.
+- The buildman command from the instructions (`allyesconfig,,and,envtools,sandbox,tools-only`) returned "No matching boards found", because allyesconfig, tools-only and envtools are make targets, not boards. The manual builds above replace that step.
+
+---
+
