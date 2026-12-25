@@ -204,8 +204,7 @@ struct tpm_ops {
 	U_BOOT_CMD_MKENT(cmd, 0, 1, do_tpm_ ## cmd, "", "")
 
 #define TPM_COMMAND_NO_ARG(cmd)				\
-int do_##cmd(struct cmd_tbl *cmdtp, int flag,		\
-	     int argc, char *const argv[])		\
+int do_##cmd(struct getopt_state *gs)			\
 {							\
 	struct udevice *dev;				\
 	int rc;						\
@@ -213,7 +212,7 @@ int do_##cmd(struct cmd_tbl *cmdtp, int flag,		\
 	rc = get_tpm(&dev);				\
 	if (rc)						\
 		return rc;				\
-	if (argc != 1)					\
+	if (gs->argc != 1)				\
 		return CMD_RET_USAGE;			\
 	return report_return_code(cmd(dev));		\
 }

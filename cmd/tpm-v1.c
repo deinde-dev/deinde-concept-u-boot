@@ -5,6 +5,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <getopt.h>
 #include <malloc.h>
 #include <mapmem.h>
 #include <vsprintf.h>
@@ -14,9 +15,10 @@
 #include "tpm-user-utils.h"
 #include <tpm_api.h>
 
-static int do_tpm_startup(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_tpm_startup(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	enum tpm_startup_type mode;
 	struct udevice *dev;
 	int rc;
@@ -40,9 +42,10 @@ static int do_tpm_startup(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm_startup(dev, mode));
 }
 
-static int do_tpm_nv_define_space(struct cmd_tbl *cmdtp, int flag, int argc,
-				  char *const argv[])
+static int do_tpm_nv_define_space(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index, perm, size;
 	struct udevice *dev;
 	int rc;
@@ -60,9 +63,10 @@ static int do_tpm_nv_define_space(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm1_nv_define_space(dev, index, perm, size));
 }
 
-static int do_tpm_nv_read_value(struct cmd_tbl *cmdtp, int flag, int argc,
-				char *const argv[])
+static int do_tpm_nv_read_value(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index, count, rc;
 	struct udevice *dev;
 	void *data;
@@ -87,9 +91,10 @@ static int do_tpm_nv_read_value(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_nv_write_value(struct cmd_tbl *cmdtp, int flag, int argc,
-				 char *const argv[])
+static int do_tpm_nv_write_value(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	u32 index, rc;
 	size_t count;
@@ -112,9 +117,10 @@ static int do_tpm_nv_write_value(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_extend(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_tpm_extend(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u8 in_digest[20], out_digest[20];
 	struct udevice *dev;
 	u32 index, rc;
@@ -139,9 +145,10 @@ static int do_tpm_extend(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_pcr_read(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_tpm_pcr_read(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index, count, rc;
 	struct udevice *dev;
 	void *data;
@@ -166,9 +173,10 @@ static int do_tpm_pcr_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_tsc_physical_presence(struct cmd_tbl *cmdtp, int flag,
-					int argc, char *const argv[])
+static int do_tpm_tsc_physical_presence(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	u16 presence;
 	int rc;
@@ -184,9 +192,10 @@ static int do_tpm_tsc_physical_presence(struct cmd_tbl *cmdtp, int flag,
 	return report_return_code(tpm_tsc_physical_presence(dev, presence));
 }
 
-static int do_tpm_read_pubek(struct cmd_tbl *cmdtp, int flag, int argc,
-			     char *const argv[])
+static int do_tpm_read_pubek(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	u32 count, rc;
 	void *data;
@@ -210,9 +219,10 @@ static int do_tpm_read_pubek(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_physical_set_deactivated(struct cmd_tbl *cmdtp, int flag,
-					   int argc, char *const argv[])
+static int do_tpm_physical_set_deactivated(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	u8 state;
 	int rc;
@@ -228,9 +238,10 @@ static int do_tpm_physical_set_deactivated(struct cmd_tbl *cmdtp, int flag,
 	return report_return_code(tpm_physical_set_deactivated(dev, state));
 }
 
-static int do_tpm_get_capability(struct cmd_tbl *cmdtp, int flag, int argc,
-				 char *const argv[])
+static int do_tpm_get_capability(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 cap_area, sub_cap, rc;
 	void *cap;
 	size_t count;
@@ -257,9 +268,9 @@ static int do_tpm_get_capability(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_raw_transfer(struct cmd_tbl *cmdtp, int flag, int argc,
-			       char *const argv[])
+static int do_tpm_raw_transfer(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	void *command;
 	u8 response[1024];
@@ -284,9 +295,10 @@ static int do_tpm_raw_transfer(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(rc);
 }
 
-static int do_tpm_nv_define(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_tpm_nv_define(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index, perm, size;
 	struct udevice *dev;
 	int rc;
@@ -308,9 +320,10 @@ static int do_tpm_nv_define(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(tpm1_nv_define_space(dev, index, perm, size));
 }
 
-static int do_tpm_nv_read(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_tpm_nv_read(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index, count, err;
 	struct udevice *dev;
 	void *data;
@@ -343,9 +356,10 @@ static int do_tpm_nv_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(err);
 }
 
-static int do_tpm_nv_write(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_tpm_nv_write(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 index, count, err;
 	struct udevice *dev;
 	void *data;
@@ -379,8 +393,7 @@ static int do_tpm_nv_write(struct cmd_tbl *cmdtp, int flag, int argc,
 
 #ifdef CONFIG_TPM_AUTH_SESSIONS
 
-static int do_tpm_oiap(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_tpm_oiap(struct getopt_state *gs)
 {
 	u32 auth_handle, err;
 	struct udevice *dev;
@@ -396,9 +409,10 @@ static int do_tpm_oiap(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 #ifdef CONFIG_TPM_LOAD_KEY_BY_SHA1
-static int do_tpm_load_key_by_sha1(struct cmd_tbl *cmdtp, int flag, int argc,
-				   char *const argv[])
+static int do_tpm_load_key_by_sha1(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 parent_handle = 0;
 	u32 key_len, key_handle, err;
 	u8 usage_auth[DIGEST_LENGTH];
@@ -443,9 +457,10 @@ static int do_tpm_load_key_by_sha1(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 #endif /* CONFIG_TPM_LOAD_KEY_BY_SHA1 */
 
-static int do_tpm_load_key2_oiap(struct cmd_tbl *cmdtp, int flag, int argc,
-				 char *const argv[])
+static int do_tpm_load_key2_oiap(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 parent_handle, key_len, key_handle, err;
 	u8 usage_auth[DIGEST_LENGTH];
 	void *key;
@@ -477,9 +492,10 @@ static int do_tpm_load_key2_oiap(struct cmd_tbl *cmdtp, int flag, int argc,
 	return report_return_code(err);
 }
 
-static int do_tpm_get_pub_key_oiap(struct cmd_tbl *cmdtp, int flag, int argc,
-				   char *const argv[])
+static int do_tpm_get_pub_key_oiap(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	u32 key_handle, err;
 	u8 usage_auth[DIGEST_LENGTH];
 	u8 pub_key_buffer[TPM_PUBKEY_MAX_LENGTH];
@@ -513,9 +529,10 @@ TPM_COMMAND_NO_ARG(tpm1_end_oiap)
 #endif /* CONFIG_TPM_AUTH_SESSIONS */
 
 #ifdef CONFIG_TPM_FLUSH_RESOURCES
-static int do_tpm_flush(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_tpm_flush(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	int type = 0;
 	int rc;
@@ -586,9 +603,10 @@ static int do_tpm_flush(struct cmd_tbl *cmdtp, int flag, int argc,
 #endif /* CONFIG_TPM_FLUSH_RESOURCES */
 
 #ifdef CONFIG_TPM_LIST_RESOURCES
-static int do_tpm_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_tpm_list(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	int type = 0;
 	u16 res_count;
@@ -663,65 +681,65 @@ static struct cmd_tbl tpm1_commands[] = {
 	U_BOOT_CMD_MKENT(info, 0, 1, do_tpm_info, "", ""),
 	U_BOOT_CMD_MKENT(autostart, 0, 1, do_tpm_autostart, "", ""),
 	U_BOOT_CMD_MKENT(init, 0, 1, do_tpm_init, "", ""),
-	U_BOOT_CMD_MKENT(startup, 0, 1,
-			 do_tpm_startup, "", ""),
-	U_BOOT_CMD_MKENT(self_test_full, 0, 1,
-			 do_tpm_self_test_full, "", ""),
-	U_BOOT_CMD_MKENT(continue_self_test, 0, 1,
-			 do_tpm_continue_self_test, "", ""),
-	U_BOOT_CMD_MKENT(force_clear, 0, 1,
-			 do_tpm_force_clear, "", ""),
-	U_BOOT_CMD_MKENT(physical_enable, 0, 1,
-			 do_tpm_physical_enable, "", ""),
-	U_BOOT_CMD_MKENT(physical_disable, 0, 1,
-			 do_tpm_physical_disable, "", ""),
-	U_BOOT_CMD_MKENT(nv_define_space, 0, 1,
-			 do_tpm_nv_define_space, "", ""),
-	U_BOOT_CMD_MKENT(nv_read_value, 0, 1,
-			 do_tpm_nv_read_value, "", ""),
-	U_BOOT_CMD_MKENT(nv_write_value, 0, 1,
-			 do_tpm_nv_write_value, "", ""),
-	U_BOOT_CMD_MKENT(extend, 0, 1,
-			 do_tpm_extend, "", ""),
-	U_BOOT_CMD_MKENT(pcr_read, 0, 1,
-			 do_tpm_pcr_read, "", ""),
-	U_BOOT_CMD_MKENT(tsc_physical_presence, 0, 1,
-			 do_tpm_tsc_physical_presence, "", ""),
-	U_BOOT_CMD_MKENT(read_pubek, 0, 1,
-			 do_tpm_read_pubek, "", ""),
-	U_BOOT_CMD_MKENT(physical_set_deactivated, 0, 1,
-			 do_tpm_physical_set_deactivated, "", ""),
-	U_BOOT_CMD_MKENT(get_capability, 0, 1,
-			 do_tpm_get_capability, "", ""),
-	U_BOOT_CMD_MKENT(raw_transfer, 0, 1,
-			 do_tpm_raw_transfer, "", ""),
-	U_BOOT_CMD_MKENT(nv_define, 0, 1,
-			 do_tpm_nv_define, "", ""),
-	U_BOOT_CMD_MKENT(nv_read, 0, 1,
-			 do_tpm_nv_read, "", ""),
-	U_BOOT_CMD_MKENT(nv_write, 0, 1,
-			 do_tpm_nv_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(startup, 0, 1,
+				do_tpm_startup, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(self_test_full, 0, 1,
+				do_tpm_self_test_full, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(continue_self_test, 0, 1,
+				do_tpm_continue_self_test, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(force_clear, 0, 1,
+				do_tpm_force_clear, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(physical_enable, 0, 1,
+				do_tpm_physical_enable, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(physical_disable, 0, 1,
+				do_tpm_physical_disable, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nv_define_space, 0, 1,
+				do_tpm_nv_define_space, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nv_read_value, 0, 1,
+				do_tpm_nv_read_value, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nv_write_value, 0, 1,
+				do_tpm_nv_write_value, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(extend, 0, 1,
+				do_tpm_extend, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(pcr_read, 0, 1,
+				do_tpm_pcr_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(tsc_physical_presence, 0, 1,
+				do_tpm_tsc_physical_presence, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read_pubek, 0, 1,
+				do_tpm_read_pubek, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(physical_set_deactivated, 0, 1,
+				do_tpm_physical_set_deactivated, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(get_capability, 0, 1,
+				do_tpm_get_capability, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(raw_transfer, 0, 1,
+				do_tpm_raw_transfer, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nv_define, 0, 1,
+				do_tpm_nv_define, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nv_read, 0, 1,
+				do_tpm_nv_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nv_write, 0, 1,
+				do_tpm_nv_write, "", ""),
 #ifdef CONFIG_TPM_AUTH_SESSIONS
-	U_BOOT_CMD_MKENT(oiap, 0, 1,
-			 do_tpm_oiap, "", ""),
-	U_BOOT_CMD_MKENT(end_oiap, 0, 1,
-			 do_tpm1_end_oiap, "", ""),
-	U_BOOT_CMD_MKENT(load_key2_oiap, 0, 1,
-			 do_tpm_load_key2_oiap, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(oiap, 0, 1,
+				do_tpm_oiap, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(end_oiap, 0, 1,
+				do_tpm1_end_oiap, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(load_key2_oiap, 0, 1,
+				do_tpm_load_key2_oiap, "", ""),
 #ifdef CONFIG_TPM_LOAD_KEY_BY_SHA1
-	U_BOOT_CMD_MKENT(load_key_by_sha1, 0, 1,
-			 do_tpm_load_key_by_sha1, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(load_key_by_sha1, 0, 1,
+				do_tpm_load_key_by_sha1, "", ""),
 #endif /* CONFIG_TPM_LOAD_KEY_BY_SHA1 */
-	U_BOOT_CMD_MKENT(get_pub_key_oiap, 0, 1,
-			 do_tpm_get_pub_key_oiap, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(get_pub_key_oiap, 0, 1,
+				do_tpm_get_pub_key_oiap, "", ""),
 #endif /* CONFIG_TPM_AUTH_SESSIONS */
 #ifdef CONFIG_TPM_FLUSH_RESOURCES
-	U_BOOT_CMD_MKENT(flush, 0, 1,
-			 do_tpm_flush, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(flush, 0, 1,
+				do_tpm_flush, "", ""),
 #endif /* CONFIG_TPM_FLUSH_RESOURCES */
 #ifdef CONFIG_TPM_LIST_RESOURCES
-	U_BOOT_CMD_MKENT(list, 0, 1,
-			 do_tpm_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 0, 1,
+				do_tpm_list, "", ""),
 #endif /* CONFIG_TPM_LIST_RESOURCES */
 };
 
