@@ -124,6 +124,6 @@ not booted or its firmware is too old the return value $? is set to 1 (false).
 See also
 --------
 
-* :doc:`net<net>` for the Ethernet devices the Management Complex provides
-* :doc:`bootm<bootm>` for the hand-over at which a layout applied with
+* :doc:`net<../net>` for the Ethernet devices the Management Complex provides
+* :doc:`bootm<../bootm>` for the hand-over at which a layout applied with
   *lazyapply* is deployed

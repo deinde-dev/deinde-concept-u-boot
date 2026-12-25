@@ -3,8 +3,8 @@
 NXP commands
 ============
 
-These commands are available on the NXP QorIQ and Layerscape boards, whose
-board code lives in board/nxp/.
+These commands are available on the NXP QorIQ and Layerscape parts, whose
+board and driver code lives in board/nxp/ and drivers/.
 
 .. toctree::
    :maxdepth: 1

@@ -445,7 +445,7 @@ See also
 * :doc:`go<go>` for starting an application which returns to U-Boot
 * :doc:`bootvx<bootvx>` for booting VxWorks, which takes its load address
   from the command line rather than from an image header
-* :doc:`fsl_mc<fsl_mc>` for the DPAA2 data path layout, which this command
+* :doc:`fsl_mc<nxp/fsl_mc>` for the DPAA2 data path layout, which this command
   deploys as it hands over where 'fsl_mc lazyapply' has been used
 * :doc:`fdt<fdt>` for examining and changing the device tree before it is
   passed to the Operating System

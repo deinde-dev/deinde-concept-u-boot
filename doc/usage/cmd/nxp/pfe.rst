@@ -147,5 +147,5 @@ success.
 See also
 --------
 
-* :doc:`net<net>` for the Ethernet devices the PFE provides
-* :doc:`mdio<mdio>` for the PHYs attached to those devices
+* :doc:`net<../net>` for the Ethernet devices the PFE provides
+* :doc:`mdio<../mdio>` for the PHYs attached to those devices

@@ -144,6 +144,6 @@ See also
   PHY to read
 * :doc:`b53_reg<b53_reg>` for the paged registers of a Broadcom switch on the
   same bus, which are not PHY registers
-* :doc:`pfe<pfe>` for the engine behind the Ethernet devices of an LS1012A,
-  whose PHYs are read with this command
+* :doc:`pfe<nxp/pfe>` for the engine behind the Ethernet devices of an
+  LS1012A, whose PHYs are read with this command
 * :doc:`dm<dm>` for checking which MDIO buses are bound and which have probed
