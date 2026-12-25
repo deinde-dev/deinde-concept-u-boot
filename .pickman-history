@@ -114908,3 +114908,73 @@ All 25 commits are on branch `cherry-81cc028cd38e`, ready to push. The sandbox b
 
 ---
 
+### Pipeline fix: 2026-12-24 (attempt 1)
+
+Branch: cherry-81cc028cd38e
+
+Failed jobs:
+- sandbox test.py (test.py)
+- sandbox with clang test.py (test.py)
+- sandbox64 with clang test.py (test.py)
+- sandbox_flattree test.py (test.py)
+- sandbox64 test.py (test.py)
+- sandbox ut all (test.py)
+- sandbox_vpl test.py (test.py)
+- xilinx_versal_virt test.py (test.py)
+- sandbox_spl test.py (test.py)
+- qemu_arm64_lwip test.py (test.py)
+- sandbox_noinst_test.py (test.py)
+- sandbox_noinst with LOAD_FIT_FULL test.py (test.py)
+- sandbox64_lwip test.py (test.py)
+- build all platforms 6/6 (world_build)
+- build all platforms 5/6 (world_build)
+- build all platforms 4/6 (world_build)
+- build all platforms 3/6 (world_build)
+- build all platforms 2/6 (world_build)
+- build all platforms 1/6 (world_build)
+- ultra96 (sjg-lab)
+- rpi5 (sjg-lab)
+- vf2 (sjg-lab)
+- Check make qcheck (test.py)
+- Check make check (test.py)
+
+### Conversation log
+The main error is in cmd/lwip/wget.c (bootm_maybe_autostart signature); there's also a fastboot_base test failure and some SPL of_match errors to investigate. Looking at wget.c now.
+
+Let me fix the wget build first, then reproduce the fastboot test locally.
+
+Found it: the UDP test commit adds 'phases ppl' to SANDBOX, which breaks xPL sandbox builds. Checking why it was added.
+
+Three root causes so far. Checking the 'make check' log for anything else before fixing.
+
+Fixing three commits via rebase on a new fix branch.
+
+Reflowing the long test lines, then amending the TCP commit.
+
+Rebase done. Building sandbox and running the fastboot tests.
+
+Sandbox tests pass. Now collecting the failing boards from the world-build logs for buildman.
+
+I fixed all three build and test regressions by amending the commits that caused them. The result is on local branch `cherry-81cc028cd38e-fix1`, not pushed. Each amended commit has a `[pickman]` note at the end of its message.
+
+| # | Commit | Root cause | Jobs it broke | Fix |
+|---|---|---|---|---|
+| 1 | f6b934c665ff test: dm: exercise Fastboot UDP sequencing and retries | During the pick, `phases ppl` was added to `config SANDBOX` in `arch/Kconfig`. That turns SANDBOX off in SPL, TPL and VPL, so sandbox xPL builds broke: `.of_match` type errors in the sandbox drivers, and undefined `malloc_dump_to_file`, `__bss_end` and `sandbox_dev_prop_*` at link. | sandbox_noinst (both jobs), sandbox_vpl, sandbox_spl and 'Check make check / qcheck' | Removed the `phases ppl` line, which restores ci/master behaviour. The test only uses `IS_ENABLED(CONFIG_SANDBOX)`, so it doesn't need the line. I also took the "add 'phases ppl' to SANDBOX" wording out of the earlier note. |
+| 2 | 8221f7b38de7 net: lwip: add TCP Fastboot server | This commit changes the `fastboot` help text to "USB, UDP or TCP device" and `... \| udp \| tcp`. `check_usage()` in `test/cmd/fastboot.c` still expected the old text, so `ut_cmd_cmd_test_fastboot_base` failed. | All sandbox test.py jobs and 'sandbox ut all' | Updated the expected strings and wrapped them to fit in 80 columns. |
+| 3 | 996f2b017ebe cmd: lwip: wget: decompress while downloading | The conflict resolution kept upstream's `bootm_maybe_autostart(cmdtp, cmdtp->name)`. In this tree the function takes no arguments and `cmdtp` doesn't exist in the getopt-based `do_wget()`. | Every lwIP board: world builds 1–6, qemu_arm64_lwip, sandbox64_lwip, xilinx_versal_virt, ultra96, rpi5, vf2 | Changed it to `bootm_maybe_autostart()` and removed the stale "argv[0]" comment. |
+
+The ultra96, rpi5 and vf2 lab jobs failed only because the board build hit error 3 ("Lab failure: Marking connection bad"). There was no separate hardware or lab problem.
+
+**Verification:**
+- `um build sandbox` is clean.
+- `ut cmd` gives 1135 tests with 0 failures, including `fastboot_base`.
+- `ut dm fastboot*` passes all 8 tests.
+- I ran buildman on 47 boards: the sandbox variants, qemu_arm64_lwip, the Xilinx, rpi_arm64 and visionfive2 boards, and every board that failed in the world builds. The three fixed errors are gone. Only dtc and missing-blob warnings remain, which I didn't compare against ci/master.
+
+Three boards still fail in my local buildman run, all for local setup reasons rather than anything on this branch:
+- **imx93_var_som:** the signing key file `SRK_1_2_3_4_table.bin` is missing.
+- **gigabyte_mz33_ar1_opensil:** there is no openSIL tree.
+- **sandbox:** buildman's `libu-boot.a` step calls `riscv64-linux-ar`, which isn't installed here. `um build sandbox` builds fine, and none of my changes touch the Makefiles.
+
+---
+
