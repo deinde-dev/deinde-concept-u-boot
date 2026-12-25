@@ -197,6 +197,95 @@ static int cmd_test_tpm_raw(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_tpm_raw, TPM_TEST_FLAGS);
 
+/* Test the administration sub-commands */
+static int cmd_test_tpm_admin(struct unit_test_state *uts)
+{
+	ut_assertok(select_tpm(uts));
+	ut_assertok(run_command("tpm autostart", 0));
+
+	/*
+	 * The emulation answers each of these with an empty reply, so what is
+	 * checked here is that the sub-command reaches the device, with the
+	 * argument it takes accepted, and reports success
+	 */
+	ut_assertok(run_command("tpm force_clear", 0));
+	ut_assertok(run_command("tpm physical_enable", 0));
+	ut_assertok(run_command("tpm physical_set_deactivated 0", 0));
+	ut_assertok(run_command("tpm physical_set_deactivated 1", 0));
+	ut_assertok(run_command("tpm tsc_physical_presence 0x20", 0));
+	ut_assert_console_end();
+
+	/*
+	 * Two ordinals the emulation does not implement. It reports the number
+	 * it is sent, so these show which ordinal the sub-command asks for, as
+	 * well as covering the path which reports a failure from the device
+	 */
+	ut_asserteq(1, run_command("tpm physical_disable", 0));
+	ut_assert_nextline("Unknown tpm command 70");
+	ut_assert_nextline("Error: -38");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_commandf("tpm read_pubek %#lx 20", (ulong)TPM_ADDR));
+	ut_assert_nextline("Unknown tpm command 7c");
+	ut_assert_nextline("Error: -38");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_tpm_admin, TPM_TEST_FLAGS);
+
+/* Check that the usage message has been shown and nothing else */
+static int check_usage(struct unit_test_state *uts)
+{
+	ut_assert_skip_to_line(TPM_USAGE_LAST);
+	ut_assert_nextline_empty();
+	ut_assert_console_end();
+
+	return 0;
+}
+
+/* Test that each sub-command checks the number of arguments it is given */
+static int cmd_test_tpm_usage(struct unit_test_state *uts)
+{
+	ut_assertok(select_tpm(uts));
+
+	/* each of these is one argument short */
+	ut_asserteq(1, run_command("tpm startup", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm physical_set_deactivated", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_command("tpm tsc_physical_presence", 0));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm extend 0"));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm pcr_read 0 %#lx", (ulong)TPM_ADDR));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm read_pubek %#lx", (ulong)TPM_ADDR));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm get_capability 4 0x108 %#lx",
+				    (ulong)TPM_ADDR));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm nv_define_space %#x 0", TPM_INDEX));
+	ut_assertok(check_usage(uts));
+
+	ut_asserteq(1, run_commandf("tpm nv_write_value %#x", TPM_INDEX));
+	ut_assertok(check_usage(uts));
+
+	/* and this one argument too many */
+	ut_asserteq(1, run_command("tpm init 1", 0));
+	ut_assertok(check_usage(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_tpm_usage, TPM_TEST_FLAGS);
+
 /* Test the error paths */
 static int cmd_test_tpm_missing(struct unit_test_state *uts)
 {
