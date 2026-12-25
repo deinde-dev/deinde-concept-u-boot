@@ -152,9 +152,10 @@ static void print_active(const struct pmbus_active_dev *act)
 	       act->info ? "" : "  [no driver_info]");
 }
 
-static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_dev(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const struct pmbus_active_dev *act;
 	int bus_seq, ret;
 	u8 addr;
@@ -186,8 +187,7 @@ static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	struct uclass *uc;
@@ -233,8 +233,7 @@ static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_info(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_info(struct getopt_state *gs)
 {
 	static const char * const cls_names[PSC_NUM_CLASSES] = {
 		"VOLTAGE_IN", "VOLTAGE_OUT", "CURRENT_IN", "CURRENT_OUT",
@@ -310,8 +309,7 @@ static int do_info(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_telemetry(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_telemetry(struct getopt_state *gs)
 {
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
@@ -326,8 +324,7 @@ static int do_telemetry(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_status(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_status(struct getopt_state *gs)
 {
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
@@ -386,8 +383,7 @@ static int do_status(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_dump(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_dump(struct getopt_state *gs)
 {
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
@@ -444,9 +440,10 @@ static int do_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_read(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
 	const char *fmt = "b";
@@ -496,9 +493,10 @@ static int do_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_write(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
 	const char *fmt = "b";
@@ -549,9 +547,10 @@ static int do_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_clear(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_clear(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
 	int rc, ret;
@@ -572,9 +571,10 @@ static int do_clear(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_vout(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_vout(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const struct pmbus_active_dev *act;
 	struct udevice *chip;
 	u8 vout_mode = 0;
@@ -678,9 +678,10 @@ static int pmbus_scan_one_bus(struct udevice *bus, int bus_seq)
 	return hits;
 }
 
-static int do_scan(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_scan(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int total = 0;
 
 	if (argc >= 2) {
@@ -719,8 +720,7 @@ static int do_scan(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_help(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_help(struct getopt_state *gs)
 {
 	unsigned int i, n = pmbus_vendor_count();
 
@@ -747,18 +747,18 @@ static int do_help(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl pmbus_subcmd[] = {
-	U_BOOT_CMD_MKENT(dev,       2, 1, do_dev,       "", ""),
-	U_BOOT_CMD_MKENT(list,      1, 1, do_list,      "", ""),
-	U_BOOT_CMD_MKENT(info,      1, 1, do_info,      "", ""),
-	U_BOOT_CMD_MKENT(telemetry, 1, 1, do_telemetry, "", ""),
-	U_BOOT_CMD_MKENT(status,    1, 1, do_status,    "", ""),
-	U_BOOT_CMD_MKENT(dump,      1, 1, do_dump,      "", ""),
-	U_BOOT_CMD_MKENT(read,      3, 1, do_read,      "", ""),
-	U_BOOT_CMD_MKENT(write,     4, 1, do_write,     "", ""),
-	U_BOOT_CMD_MKENT(clear,     2, 1, do_clear,     "", ""),
-	U_BOOT_CMD_MKENT(vout,      2, 1, do_vout,      "", ""),
-	U_BOOT_CMD_MKENT(scan,      2, 1, do_scan,      "", ""),
-	U_BOOT_CMD_MKENT(help,      1, 1, do_help,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev,       2, 1, do_dev,       "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list,      1, 1, do_list,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info,      1, 1, do_info,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(telemetry, 1, 1, do_telemetry, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(status,    1, 1, do_status,    "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump,      1, 1, do_dump,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read,      3, 1, do_read,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write,     4, 1, do_write,     "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(clear,     2, 1, do_clear,     "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(vout,      2, 1, do_vout,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(scan,      2, 1, do_scan,      "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(help,      1, 1, do_help,      "", ""),
 };
 
 static int do_pmbus(struct getopt_state *gs)

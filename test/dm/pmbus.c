@@ -530,6 +530,14 @@ static int dm_test_pmbus_usage(struct unit_test_state *uts)
 	ut_assert_nextline("pmbus: invalid bus seq 'zz'");
 	ut_assertok(pmbus_check_usage(uts));
 
+	/* no sub-command takes an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("pmbus read -x", 0));
+		ut_assertok(pmbus_check_usage(uts));
+		ut_asserteq(1, run_command("pmbus scan -1", 0));
+		ut_assertok(pmbus_check_usage(uts));
+	}
+
 	ut_assert_console_end();
 
 	return 0;
