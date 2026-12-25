@@ -491,8 +491,7 @@ static int test_write_limit(struct udevice *dev)
 }
 
 #define VOIDTEST(XFUNC) \
-	int do_test_##XFUNC(struct cmd_tbl *cmd_tbl, int flag, int argc, \
-	char *const argv[]) \
+	int do_test_##XFUNC(struct getopt_state *gs) \
 	{ \
 		struct udevice *dev; \
 		int ret; \
@@ -504,7 +503,7 @@ static int test_write_limit(struct udevice *dev)
 	}
 
 #define VOIDENT(XNAME) \
-	U_BOOT_CMD_MKENT(XNAME, 0, 1, do_test_##XNAME, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(XNAME, 0, 1, do_test_##XNAME, "", ""),
 
 VOIDTEST(early_extend)
 VOIDTEST(early_nvram)
