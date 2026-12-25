@@ -1,5 +1,21 @@
 if ARM64
 
+config ARM64_CMODEL_TINY
+	bool "Use the tiny code model for U-Boot proper"
+	phases ppl
+	help
+	  Build U-Boot proper with -mcmodel=tiny, so that the compiler gets the
+	  address of a symbol with a single 'adr' instruction rather than an
+	  'adrp' and an 'add'. This makes U-Boot smaller, by about 22KB on
+	  firefly-rk3399.
+
+	  The 'adr' instruction can only reach 1MB in either direction, so the
+	  code, data and BSS must fit within 1MB. If U-Boot is too large, the
+	  link fails with a 'relocation truncated to fit' error.
+
+	  This does not affect other phases, such as SPL, since these often put
+	  BSS in DRAM, a long way from the code.
+
 config CMO_BY_VA_ONLY
 	bool "Force cache maintenance to be exclusively by VA"
 	depends on !SYS_DISABLE_DCACHE_OPS
