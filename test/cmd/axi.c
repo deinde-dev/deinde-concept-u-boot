@@ -147,6 +147,18 @@ static int cmd_test_axi_usage(struct unit_test_state *uts)
 	ut_assert_nextline("Unknown write size '64'");
 	ut_assertok(check_usage(uts));
 
+	/* a sub-command takes no more arguments than its help text shows */
+	ut_asserteq(1, run_command("axi bus 0 extra", 0));
+	ut_assert_nextline("axi - AXI sub-system");
+	ut_assertok(check_usage(uts));
+
+	/* no sub-command takes an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("axi dev -x", 0));
+		ut_assert_nextline("axi - AXI sub-system");
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_axi_usage, AXI_TEST_FLAGS);
