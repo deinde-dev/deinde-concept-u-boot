@@ -3,8 +3,8 @@
 RISC-V commands
 ===============
 
-These commands are available on RISC-V boards, whose command code lives in
-cmd/riscv/.
+These commands are available on RISC-V boards, whose command and driver
+code lives in cmd/riscv/ and drivers/.
 
 .. toctree::
    :maxdepth: 1

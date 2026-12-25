@@ -102,5 +102,5 @@ See also
 * :doc:`bdinfo<../bdinfo>` for the rest of the board information
 * :doc:`reset<../reset>` for restarting the board, which on RISC-V goes
   through the system reset extension listed here
-* :doc:`mpxy<../mpxy>` for the channels of the message proxy extension, where
+* :doc:`mpxy<mpxy>` for the channels of the message proxy extension, where
   that is one of the extensions listed here
