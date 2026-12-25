@@ -115,6 +115,28 @@ This will result in a print like the following:
 For more information, please refer to the additional function documentation in
 ``arch/arm/include/asm/armv8/mmu.h``.
 
+Frame pointer
+-------------
+
+U-Boot is built without a frame pointer, since nothing in U-Boot uses it and
+setting it up in each function increases the code size. GDB can still show a
+backtrace, since it reads the start of each function to see how the stack is
+laid out. This works about as well as with a frame pointer, but in either case
+the backtrace often stops short when U-Boot is in the middle of a function. The
+same should apply over JTAG, since GDB works in the same way there.
+
+For reliable backtraces, build with unwind tables. These go in the .debug_frame
+section of the ELF file, so do not affect the size of the image::
+
+    make KCFLAGS="-fno-asynchronous-unwind-tables -fno-unwind-tables"
+
+Despite their names, these options just move the tables out of the .eh_frame
+section, which is not kept in the final ELF file.
+
+To walk the stack without the ELF file, enable CONFIG_FRAMEPOINTER (or
+CONFIG_SPL_FRAMEPOINTER for SPL). This makes each function store a frame record
+which points to that of its caller, with the address of the current one in x29.
+
 Contributors
 ------------
    * Tom Rini            <trini@ti.com>
