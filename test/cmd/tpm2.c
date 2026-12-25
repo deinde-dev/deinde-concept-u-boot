@@ -404,6 +404,10 @@ static int cmd_test_tpm2_usage(struct unit_test_state *uts)
 		ut_asserteq(1, run_commandf("tpm2 pcr_read -1 %#lx",
 					    (ulong)TPM2_ADDR));
 		ut_assertok(check_usage(uts));
+
+		/* 'tpm2 info' took no notice of its arguments at all */
+		ut_asserteq(1, run_command("tpm2 info -x", 0));
+		ut_assertok(check_usage(uts));
 	}
 
 	return 0;

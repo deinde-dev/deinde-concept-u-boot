@@ -514,10 +514,10 @@ static int do_tpm_pcr_setauthvalue(struct getopt_state *gs)
 }
 
 static struct cmd_tbl tpm2_commands[] = {
-	U_BOOT_CMD_MKENT(device, 0, 1, do_tpm_device, "", ""),
-	U_BOOT_CMD_MKENT(info, 0, 1, do_tpm_info, "", ""),
-	U_BOOT_CMD_MKENT(state, 0, 1, do_tpm_report_state, "", ""),
-	U_BOOT_CMD_MKENT(init, 0, 1, do_tpm_init, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(device, 0, 1, do_tpm_device, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 0, 1, do_tpm_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(state, 0, 1, do_tpm_report_state, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(init, 0, 1, do_tpm_init, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(startup, 0, 1, do_tpm2_startup, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(self_test, 0, 1, do_tpm2_self_test, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(clear, 0, 1, do_tpm2_clear, "", ""),
@@ -529,7 +529,7 @@ static struct cmd_tbl tpm2_commands[] = {
 	U_BOOT_CMD_MKENT_NOOPTS(dam_parameters, 0, 1,
 				do_tpm_dam_parameters, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(change_auth, 0, 1, do_tpm_change_auth, "", ""),
-	U_BOOT_CMD_MKENT(autostart, 0, 1, do_tpm_autostart, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(autostart, 0, 1, do_tpm_autostart, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(pcr_setauthpolicy, 0, 1,
 				do_tpm_pcr_setauthpolicy, "", ""),
 	U_BOOT_CMD_MKENT_NOOPTS(pcr_setauthvalue, 0, 1,

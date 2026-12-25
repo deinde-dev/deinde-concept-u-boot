@@ -294,13 +294,13 @@ int get_tpm(struct udevice **devp)
 	return 0;
 }
 
-int do_tpm_device(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_tpm_device(struct getopt_state *gs)
 {
 	unsigned long num;
 	int rc;
 
-	if (argc == 2) {
-		num = dectoul(argv[1], NULL);
+	if (gs->argc == 2) {
+		num = dectoul(gs->argv[1], NULL);
 
 		rc = tpm_set_device(num);
 		if (rc)
@@ -312,7 +312,7 @@ int do_tpm_device(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return rc;
 }
 
-int do_tpm_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_tpm_info(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	char buf[80];
@@ -329,8 +329,7 @@ int do_tpm_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-int do_tpm_report_state(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+int do_tpm_report_state(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	char buf[80];
@@ -347,12 +346,12 @@ int do_tpm_report_state(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-int do_tpm_init(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_tpm_init(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int rc;
 
-	if (argc != 1)
+	if (gs->argc != 1)
 		return CMD_RET_USAGE;
 	rc = get_tpm(&dev);
 	if (rc)
@@ -361,13 +360,12 @@ int do_tpm_init(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return report_return_code(tpm_init(dev));
 }
 
-int do_tpm_autostart(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+int do_tpm_autostart(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int rc;
 
-	if (argc != 1)
+	if (gs->argc != 1)
 		return CMD_RET_USAGE;
 	rc = get_tpm(&dev);
 	if (rc)

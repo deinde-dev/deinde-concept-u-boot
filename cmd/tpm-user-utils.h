@@ -17,13 +17,11 @@ int type_string_pack(const char *type_str, char * const values[], u8 *data);
 int type_string_write_vars(const char *type_str, u8 *data, char * const vars[]);
 int get_tpm(struct udevice **devp);
 
-int do_tpm_device(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[]);
-int do_tpm_init(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[]);
-int do_tpm_autostart(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[]);
-int do_tpm_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[]);
-int do_tpm_report_state(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[]);
+int do_tpm_device(struct getopt_state *gs);
+int do_tpm_init(struct getopt_state *gs);
+int do_tpm_autostart(struct getopt_state *gs);
+int do_tpm_info(struct getopt_state *gs);
+int do_tpm_report_state(struct getopt_state *gs);
 int do_tpm(struct getopt_state *gs);
 
 #endif /* __TPM_USER_UTILS_H */
