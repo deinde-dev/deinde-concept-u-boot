@@ -745,8 +745,8 @@ U_BOOT_CMD_NOOPTS(tpm, CONFIG_SYS_MAXARGS, 1, do_tpm,
 "      sequence\n"
 "  init\n"
 "    - Put TPM into a state where it waits for 'startup' command.\n"
-"      startup mode\n"
-"    - Issue TPM_Starup command.  <mode> is one of TPM_ST_CLEAR,\n"
+"  startup mode\n"
+"    - Issue TPM_Startup command.  <mode> is one of TPM_ST_CLEAR,\n"
 "      TPM_ST_STATE, and TPM_ST_DEACTIVATED.\n"
 "Admin Testing Commands:\n"
 "  self_test_full\n"
@@ -789,7 +789,7 @@ U_BOOT_CMD_NOOPTS(tpm, CONFIG_SYS_MAXARGS, 1, do_tpm,
 #endif /* CONFIG_TPM_LIST_RESOURCES */
 #ifdef CONFIG_TPM_AUTH_SESSIONS
 "Storage functions\n"
-"  loadkey2_oiap parent_handle key_addr key_len usage_auth\n"
+"  load_key2_oiap parent_handle key_addr key_len usage_auth\n"
 "    - loads a key data from memory address <key_addr>, <key_len> bytes\n"
 "      into TPM using the parent key <parent_handle> with authorization\n"
 "      <usage_auth> (20 bytes hex string).\n"
