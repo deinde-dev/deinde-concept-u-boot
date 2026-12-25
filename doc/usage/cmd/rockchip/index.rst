@@ -3,8 +3,8 @@
 Rockchip commands
 =================
 
-These commands are available on Rockchip parts, whose SoC code lives in
-arch/arm/mach-rockchip/.
+These commands are available on Rockchip parts, whose SoC and driver code
+lives in arch/arm/mach-rockchip/ and drivers/.
 
 .. toctree::
    :maxdepth: 1
