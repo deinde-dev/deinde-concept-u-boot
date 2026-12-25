@@ -238,7 +238,7 @@ See also
   knowing what is in it
 * :doc:`tlv_eeprom<tlv_eeprom>` for the ONIE TLV format, which other boards
   use for the same purpose
-* :doc:`sysid<sysid>` for board identity held in an FPGA register rather than
-  an EEPROM
+* :doc:`sysid<socfpga/sysid>` for board identity held in an FPGA register
+  rather than an EEPROM
 * :doc:`net<net>` for the Ethernet interfaces whose addresses this command
   programs

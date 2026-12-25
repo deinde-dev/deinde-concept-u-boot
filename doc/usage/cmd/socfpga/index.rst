@@ -3,8 +3,8 @@
 SoCFPGA commands
 ================
 
-These commands are available on Altera's SoCFPGA parts, whose SoC code
-lives in arch/arm/mach-socfpga/.
+These commands are available on Altera's SoCFPGA and Nios-II parts, whose
+SoC and driver code lives in arch/arm/mach-socfpga/ and drivers/.
 
 .. toctree::
    :maxdepth: 1
