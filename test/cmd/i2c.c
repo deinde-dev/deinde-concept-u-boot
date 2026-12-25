@@ -248,6 +248,43 @@ static int cmd_test_i2c_rw(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_i2c_rw, UTF_CONSOLE);
 
+/* Test that a repeat only reaches a sub-command which can repeat */
+static int cmd_test_i2c_repeat(struct unit_test_state *uts)
+{
+	char addr[20];
+	char *const args[] = {"i2c", "write", addr, EEPROM, "4", "2"};
+	int repeatable;
+	u8 *buf;
+
+	ut_assertok(select_bus(uts));
+	ut_assertok(clear_chip(uts));
+
+	snprintf(addr, sizeof(addr), "%lx", (ulong)MEM_ADDR);
+
+	buf = map_sysmem(MEM_ADDR, MEM_SIZE);
+	buf[0] = 0x9a;
+	buf[1] = 0xbc;
+
+	/* the table says 'write' cannot repeat, so a repeat does nothing */
+	ut_assertok(cmd_process(CMD_FLAG_REPEAT, ARRAY_SIZE(args), args,
+				&repeatable, NULL));
+	ut_assertok(run_command(MD_SCRATCH, 0));
+	ut_assert_nextline(MD_EMPTY);
+	ut_assert_console_end();
+
+	/* the same command without the flag writes the bytes */
+	ut_assertok(cmd_process(0, ARRAY_SIZE(args), args, &repeatable, NULL));
+	ut_assertok(run_command(MD_SCRATCH, 0));
+	ut_assert_nextline("0000: 00 00 00 00 9a bc 00 00    ........");
+	ut_assert_console_end();
+
+	unmap_sysmem(buf);
+	ut_assertok(clear_chip(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_i2c_repeat, UTF_CONSOLE);
+
 /* Test the checksum of a region of the chip */
 static int cmd_test_i2c_crc(struct unit_test_state *uts)
 {
@@ -428,6 +465,18 @@ static int cmd_test_i2c_usage(struct unit_test_state *uts)
 
 	/* 'loop' needs a chip and an address */
 	ut_asserteq(1, run_commandf("i2c loop %s", EEPROM));
+	ut_assert_nextline("i2c - I2C sub-system");
+	ut_assert_skip_to_linen("i2c bus [n]");
+	console_record_reset();
+
+	/* 'reset' takes no argument at all */
+	ut_asserteq(1, run_command("i2c reset 0", 0));
+	ut_assert_nextline("i2c - I2C sub-system");
+	ut_assert_skip_to_linen("i2c bus [n]");
+	console_record_reset();
+
+	/* and 'olen' takes one too many here */
+	ut_asserteq(1, run_commandf("i2c olen %s 1 2", EEPROM));
 	ut_assert_nextline("i2c - I2C sub-system");
 	ut_assert_skip_to_linen("i2c bus [n]");
 	console_record_reset();

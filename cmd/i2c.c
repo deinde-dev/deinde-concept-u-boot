@@ -230,10 +230,7 @@ static int i2c_report_err(int ret, enum i2c_err_op op)
 
 /**
  * do_i2c_read() - Handle the "i2c read" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
@@ -241,9 +238,10 @@ static int i2c_report_err(int ret, enum i2c_err_op op)
  * Syntax:
  *	i2c read {i2c_chip} {devaddr}{.0, .1, .2} {len} {memaddr}
  */
-static int do_i2c_read(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_i2c_read(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	uint	devaddr, length;
 	int alen;
@@ -298,9 +296,10 @@ static int do_i2c_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_i2c_write(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_i2c_write(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	uint	devaddr;
 	int length;
@@ -401,9 +400,10 @@ static int do_i2c_write(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 #if IS_ENABLED(CONFIG_DM_I2C)
-static int do_i2c_flags(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_i2c_flags(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	uint flags;
 	int chip;
@@ -431,9 +431,10 @@ static int do_i2c_flags(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_i2c_olen(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_i2c_olen(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *dev;
 	uint olen;
 	int chip;
@@ -466,10 +467,7 @@ static int do_i2c_olen(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_md() - Handle the "i2c md" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
@@ -477,9 +475,10 @@ static int do_i2c_olen(struct cmd_tbl *cmdtp, int flag, int argc,
  * Syntax:
  *	i2c md {i2c_chip} {addr}{.0, .1, .2} {len}
  */
-static int do_i2c_md(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_i2c_md(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	uint	addr, length;
 	int alen;
@@ -501,7 +500,7 @@ static int do_i2c_md(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (argc < 3)
 		return CMD_RET_USAGE;
 
-	if ((flag & CMD_FLAG_REPEAT) == 0) {
+	if ((gs->cmd_flag & CMD_FLAG_REPEAT) == 0) {
 		/*
 		 * New command specified.
 		 */
@@ -587,10 +586,7 @@ static int do_i2c_md(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_mw() - Handle the "i2c mw" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
@@ -598,9 +594,10 @@ static int do_i2c_md(struct cmd_tbl *cmdtp, int flag, int argc,
  * Syntax:
  *	i2c mw {i2c_chip} {addr}{.0, .1, .2} {data} [{count}]
  */
-static int do_i2c_mw(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_i2c_mw(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	ulong	addr;
 	int	alen;
@@ -672,10 +669,7 @@ static int do_i2c_mw(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_crc() - Handle the "i2c crc32" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Calculate a CRC on memory
  *
@@ -685,9 +679,10 @@ static int do_i2c_mw(struct cmd_tbl *cmdtp, int flag, int argc,
  * Syntax:
  *	i2c crc32 {i2c_chip} {addr}{.0, .1, .2} {count}
  */
-static int do_i2c_crc(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_i2c_crc(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	ulong	addr;
 	int	alen;
@@ -756,10 +751,8 @@ static int do_i2c_crc(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * mod_i2c_mem() - Handle the "i2c mm" and "i2c nm" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @incrflag:	true to step to the next location after each write
+ * @gs:		getopt state
  *
  * Modify memory.
  *
@@ -770,8 +763,10 @@ static int do_i2c_crc(struct cmd_tbl *cmdtp, int flag, int argc,
  *	i2c mm{.b, .w, .l} {i2c_chip} {addr}{.0, .1, .2}
  *	i2c nm{.b, .w, .l} {i2c_chip} {addr}{.0, .1, .2}
  */
-static int mod_i2c_mem(int incrflag, int flag, int argc, char *const argv[])
+static int mod_i2c_mem(int incrflag, struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	ulong	addr;
 	int	alen;
@@ -795,7 +790,7 @@ static int mod_i2c_mem(int incrflag, int flag, int argc, char *const argv[])
 	addr = i2c_mm_last_addr;
 	alen = i2c_mm_last_alen;
 
-	if ((flag & CMD_FLAG_REPEAT) == 0) {
+	if ((gs->cmd_flag & CMD_FLAG_REPEAT) == 0) {
 		/*
 		 * New command specified.  Check for a size specification.
 		 * Defaults to byte if no or incorrect specification.
@@ -905,10 +900,7 @@ static int mod_i2c_mem(int incrflag, int flag, int argc, char *const argv[])
 
 /**
  * do_i2c_probe() - Handle the "i2c probe" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
@@ -918,9 +910,10 @@ static int mod_i2c_mem(int incrflag, int flag, int argc, char *const argv[])
  *
  * Returns zero (success) if one or more I2C devices was found
  */
-static int do_i2c_probe(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_i2c_probe(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	int j;
 	int addr = -1;
 	int found = 0;
@@ -981,10 +974,7 @@ static int do_i2c_probe(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_loop() - Handle the "i2c loop" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
@@ -994,9 +984,10 @@ static int do_i2c_probe(struct cmd_tbl *cmdtp, int flag, int argc,
  *	{length} - Number of bytes to read
  *	{delay}  - A DECIMAL number and defaults to 1000 uSec
  */
-static int do_i2c_loop(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_i2c_loop(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint	chip;
 	int alen;
 	uint	addr;
@@ -1122,9 +1113,10 @@ static void decode_bits (u_char const b, char const *str[], int const do_once)
  * Syntax:
  *	i2c sdram {i2c_chip}
  */
-static int do_sdram(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_sdram(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	enum { unknown, EDO, SDRAM, DDR, DDR2, DDR3, DDR4 } type;
 
 	uint	chip;
@@ -1625,8 +1617,10 @@ static int do_sdram(struct cmd_tbl *cmdtp, int flag, int argc,
  *	i2c edid {i2c_chip}
  */
 #if defined(CONFIG_I2C_EDID)
-int do_edid(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_edid(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	uint chip;
 	struct edid1_info edid;
 	int ret;
@@ -1680,17 +1674,16 @@ static void show_bus(struct udevice *bus)
 
 /**
  * do_i2c_show_bus() - Handle the "i2c bus" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero always.
  */
 #if IS_ENABLED(CONFIG_SYS_I2C_LEGACY) || IS_ENABLED(CONFIG_DM_I2C)
-static int do_i2c_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_i2c_show_bus(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
+
 	if (argc == 1) {
 		/* show all busses */
 #if IS_ENABLED(CONFIG_DM_I2C)
@@ -1740,18 +1733,16 @@ static int do_i2c_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_bus_num() - Handle the "i2c dev" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
  */
 #if IS_ENABLED(CONFIG_SYS_I2C_LEGACY) || IS_ENABLED(CONFIG_DM_I2C)
-static int do_i2c_bus_num(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_i2c_bus_num(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	int		ret = 0;
 	int	bus_no;
 
@@ -1792,17 +1783,15 @@ static int do_i2c_bus_num(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_bus_speed() - Handle the "i2c speed" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
  */
-static int do_i2c_bus_speed(struct cmd_tbl *cmdtp, int flag, int argc,
-			    char *const argv[])
+static int do_i2c_bus_speed(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	int speed, ret=0;
 
 #if IS_ENABLED(CONFIG_DM_I2C)
@@ -1836,47 +1825,35 @@ static int do_i2c_bus_speed(struct cmd_tbl *cmdtp, int flag, int argc,
 
 /**
  * do_i2c_mm() - Handle the "i2c mm" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
  */
-static int do_i2c_mm(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_i2c_mm(struct getopt_state *gs)
 {
-	return mod_i2c_mem(1, flag, argc, argv);
+	return mod_i2c_mem(1, gs);
 }
 
 /**
  * do_i2c_nm() - Handle the "i2c nm" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero on success, CMD_RET_USAGE in case of misuse and negative
  * on error.
  */
-static int do_i2c_nm(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_i2c_nm(struct getopt_state *gs)
 {
-	return mod_i2c_mem(0, flag, argc, argv);
+	return mod_i2c_mem(0, gs);
 }
 
 /**
  * do_i2c_reset() - Handle the "i2c reset" command-line command
- * @cmdtp:	Command data struct pointer
- * @flag:	Command flag
- * @argc:	Command-line argument count
- * @argv:	Array of command-line arguments
+ * @gs:		getopt state
  *
  * Returns zero always.
  */
-static int do_i2c_reset(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_i2c_reset(struct getopt_state *gs)
 {
 #if IS_ENABLED(CONFIG_DM_I2C)
 	struct udevice *bus;
@@ -1895,32 +1872,32 @@ static int do_i2c_reset(struct cmd_tbl *cmdtp, int flag, int argc,
 
 static struct cmd_tbl cmd_i2c_sub[] = {
 #if IS_ENABLED(CONFIG_SYS_I2C_LEGACY) || IS_ENABLED(CONFIG_DM_I2C)
-	U_BOOT_CMD_MKENT(bus, 1, 1, do_i2c_show_bus, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(bus, 2, 1, do_i2c_show_bus, "", ""),
 #endif
-	U_BOOT_CMD_MKENT(crc32, 3, 1, do_i2c_crc, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(crc32, 4, 1, do_i2c_crc, "", ""),
 #if IS_ENABLED(CONFIG_SYS_I2C_LEGACY) || IS_ENABLED(CONFIG_DM_I2C)
-	U_BOOT_CMD_MKENT(dev, 1, 1, do_i2c_bus_num, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev, 2, 1, do_i2c_bus_num, "", ""),
 #endif
 #if defined(CONFIG_I2C_EDID)
-	U_BOOT_CMD_MKENT(edid, 1, 1, do_edid, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(edid, 2, 1, do_edid, "", ""),
 #endif  /* CONFIG_I2C_EDID */
-	U_BOOT_CMD_MKENT(loop, 3, 1, do_i2c_loop, "", ""),
-	U_BOOT_CMD_MKENT(md, 3, 1, do_i2c_md, "", ""),
-	U_BOOT_CMD_MKENT(mm, 2, 1, do_i2c_mm, "", ""),
-	U_BOOT_CMD_MKENT(mw, 3, 1, do_i2c_mw, "", ""),
-	U_BOOT_CMD_MKENT(nm, 2, 1, do_i2c_nm, "", ""),
-	U_BOOT_CMD_MKENT(probe, 0, 1, do_i2c_probe, "", ""),
-	U_BOOT_CMD_MKENT(read, 5, 1, do_i2c_read, "", ""),
-	U_BOOT_CMD_MKENT(write, 6, 0, do_i2c_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(loop, 5, 1, do_i2c_loop, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(md, 4, 1, do_i2c_md, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mm, 3, 1, do_i2c_mm, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mw, 5, 1, do_i2c_mw, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(nm, 3, 1, do_i2c_nm, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(probe, 2, 1, do_i2c_probe, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read, 5, 1, do_i2c_read, "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(write, 6, 0, do_i2c_write, "", ""),
 #if IS_ENABLED(CONFIG_DM_I2C)
-	U_BOOT_CMD_MKENT(flags, 2, 1, do_i2c_flags, "", ""),
-	U_BOOT_CMD_MKENT(olen, 2, 1, do_i2c_olen, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(flags, 3, 1, do_i2c_flags, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(olen, 3, 1, do_i2c_olen, "", ""),
 #endif
-	U_BOOT_CMD_MKENT(reset, 0, 1, do_i2c_reset, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(reset, 1, 1, do_i2c_reset, "", ""),
 #if defined(CONFIG_CMD_SDRAM)
-	U_BOOT_CMD_MKENT(sdram, 1, 1, do_sdram, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(sdram, 2, 1, do_sdram, "", ""),
 #endif
-	U_BOOT_CMD_MKENT(speed, 1, 1, do_i2c_bus_speed, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(speed, 2, 1, do_i2c_bus_speed, "", ""),
 };
 
 /**
@@ -1932,23 +1909,7 @@ static struct cmd_tbl cmd_i2c_sub[] = {
  */
 static int do_i2c(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *c;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	/* Strip off leading 'i2c' command argument */
-	argc--;
-	argv++;
-
-	c = find_cmd_tbl(argv[0], &cmd_i2c_sub[0], ARRAY_SIZE(cmd_i2c_sub));
-
-	if (c)
-		return cmd_invoke(c, gs->cmd_flag, argc, argv);
-	else
-		return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_i2c_sub, ARRAY_SIZE(cmd_i2c_sub));
 }
 
 /***************************************************/
@@ -1964,7 +1925,7 @@ U_BOOT_LONGHELP(i2c,
 #if defined(CONFIG_I2C_EDID)
 	"i2c edid chip - print EDID configuration information\n"
 #endif  /* CONFIG_I2C_EDID */
-	"i2c loop chip address[.0, .1, .2] [# of objects] - looping read of device\n"
+	"i2c loop chip address[.0, .1, .2] [# of objects] [delay] - looping read\n"
 	"i2c md chip address[.0, .1, .2] [# of objects] - read from I2C device\n"
 	"i2c mm chip address[.0, .1, .2] - write to I2C device (auto-incrementing)\n"
 	"i2c mw chip address[.0, .1, .2] value [count] - write to I2C device (fill)\n"
