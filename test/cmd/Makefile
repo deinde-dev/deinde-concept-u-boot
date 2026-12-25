@@ -307,6 +307,7 @@ ifdef CONFIG_VIRTIO_SANDBOX_EMUL
 obj-$(CONFIG_CMD_VIRTIO) += virtio.o
 endif
 obj-$(CONFIG_CMD_WDT) += wdt.o
+obj-$(CONFIG_CMD_ZSTDWRITE) += zstdwrite.o
 ifdef CONFIG_NET_LEGACY
 obj-$(CONFIG_CMD_BOOTP) += bootp.o
 obj-$(CONFIG_CMD_CDP) += cdp.o

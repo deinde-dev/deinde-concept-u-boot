@@ -63,10 +63,12 @@ static int check_log(struct unit_test_state *uts, const char *func,
  */
 static int check_usage(struct unit_test_state *uts)
 {
-	ut_assert_nextline("fastboot - run as a fastboot usb or udp device");
+	ut_assert_nextline("fastboot - %s",
+			   "run as a fastboot USB, UDP or TCP device");
 	ut_assert_nextline_empty();
 	ut_assert_nextline("Usage:");
-	ut_assert_nextline("fastboot [-l addr] [-s size] usb <controller> | udp");
+	ut_assert_nextline("fastboot %s",
+			   "[-l addr] [-s size] usb <controller> | udp | tcp");
 	ut_assert_skip_to_linen("\tsize - size of buffer");
 	ut_assert_console_end();
 
@@ -188,12 +190,21 @@ static int cmd_test_fastboot_udp(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("fastboot udp", 0));
 	disable_ctrlc(prev);
 
-	ut_assert_nextline("Using " FB_ETHACT " device");
-	ut_assert_nextline("Listening for fastboot command on " FB_IPADDR);
-	ut_assert_nextline_empty();
-	ut_assert_nextline("Abort");
+	if (IS_ENABLED(CONFIG_NET_LWIP)) {
+		int port = IF_ENABLED_INT(CONFIG_UDP_FUNCTION_FASTBOOT,
+					  CONFIG_UDP_FUNCTION_FASTBOOT_PORT);
 
-	/* net_loop() gives -EINTR, which the command reports as it stands */
+		ut_assert_nextline("Listening for fastboot on UDP port %d",
+				   port);
+	} else {
+		ut_assert_nextline("Using " FB_ETHACT " device");
+		ut_assert_nextline("Listening for fastboot command on "
+				   FB_IPADDR);
+		ut_assert_nextline_empty();
+		ut_assert_nextline("Abort");
+	}
+
+	/* the transport gives -EINTR, which the command reports as it stands */
 	ut_assert_nextline("fastboot udp error: %d", -EINTR);
 	ut_assert_console_end();
 	ut_assertok(env_set("ethact", NULL));

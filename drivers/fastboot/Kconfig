@@ -56,7 +56,8 @@ config USB_FUNCTION_FASTBOOT
 
 config UDP_FUNCTION_FASTBOOT
 	depends on CMDLINE
-	depends on NET_LEGACY
+	depends on NET
+	select PROT_UDP_LWIP if NET_LWIP
 	select FASTBOOT
 	bool "Enable fastboot protocol over UDP"
 	phases ppl
@@ -72,7 +73,9 @@ config UDP_FUNCTION_FASTBOOT_PORT
 
 config TCP_FUNCTION_FASTBOOT
 	depends on CMDLINE
-	depends on NET_LEGACY
+	depends on NET
+	select PROT_TCP if NET_LEGACY
+	select PROT_TCP_LWIP if NET_LWIP
 	select FASTBOOT
 	bool "Enable fastboot protocol over TCP"
 	phases ppl
