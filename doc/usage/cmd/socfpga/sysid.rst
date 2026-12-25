@@ -62,8 +62,8 @@ succeeds.
 See also
 --------
 
-* :doc:`misc<misc>` for reading the same registers through the misc uclass
-* :doc:`fpga<fpga>` for programming an FPGA image, which decides what the
+* :doc:`misc<../misc>` for reading the same registers through the misc uclass
+* :doc:`fpga<../fpga>` for programming an FPGA image, which decides what the
   system ID reports
-* :doc:`mac<mac>` for board identity held in an EEPROM, which can be written
+* :doc:`mac<../mac>` for board identity held in an EEPROM, which can be written
   as well as read

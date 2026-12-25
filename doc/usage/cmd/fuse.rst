@@ -194,10 +194,10 @@ See also
   is how some boards reach their one-time-programmable memory
 * :doc:`md<md>` for showing the memory which readm has filled
 * :doc:`mw<mw>` for building the buffer which writebuff reads
-* :doc:`dump_efuse<dump_efuse>` for showing the whole e-fuse block of a
-  Rockchip SoC, which this command does not reach
-* :doc:`dump_otp<dump_otp>` for the same on the Rockchip SoCs which have an
-  OTP controller
+* :doc:`dump_efuse<rockchip/dump_efuse>` for showing the whole e-fuse block of
+  a Rockchip SoC, which this command does not reach
+* :doc:`dump_otp<rockchip/dump_otp>` for the same on the Rockchip SoCs which
+  have an OTP controller
 * :doc:`hab_status<imx/hab_status>` for the i.MX secure-boot state which the
   SEC_CONFIG and field-return fuses control
 * :doc:`mfgr_fuse<toradex/mfgr_fuse>` for programming the boot configuration

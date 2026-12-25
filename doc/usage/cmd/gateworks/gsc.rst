@@ -127,12 +127,12 @@ a failure of any kind.
 See also
 --------
 
-* :doc:`misc<misc>` for reaching the controller's registers directly
-* :doc:`wdt<wdt>` for watchdogs which U-Boot drives itself, rather than the
+* :doc:`misc<../misc>` for reaching the controller's registers directly
+* :doc:`wdt<../wdt>` for watchdogs which U-Boot drives itself, rather than the
   boot watchdog in the controller
-* :doc:`temperature<temperature>` for temperature sensors which have a
+* :doc:`temperature<../temperature>` for temperature sensors which have a
   driver-model driver
-* :doc:`econfig<gateworks/econfig>` for the peripheral-configuration bits in
-  the board EEPROM of a Ventana board
-* :doc:`fsa<gateworks/fsa>` for the EEPROMs of a Flexible Socket Adapter
-  plugged into a Venice board
+* :doc:`econfig<econfig>` for the peripheral-configuration bits in the board
+  EEPROM of a Ventana board
+* :doc:`fsa<fsa>` for the EEPROMs of a Flexible Socket Adapter plugged into a
+  Venice board
