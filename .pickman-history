@@ -115056,3 +115056,47 @@ All 25 commits are on branch `cherry-81cc028cd38e`, ready to push. The sandbox b
 
 ---
 
+### Pipeline fix: 2026-12-24 (attempt 2)
+
+Branch: cherry-81cc028cd38e
+
+Failed jobs:
+- sandbox64_lwip test.py (test.py)
+- pine64 (sjg-lab)
+
+### Conversation log
+The pine64 job hit a transient git fetch TLS failure. Now for the sandbox64_lwip fastboot_udp failure.
+
+The test expects the legacy net_loop() output, but a9466b0794e6 enables UDP Fastboot on lwIP, which prints different output. Let me reproduce it.
+
+Reproduced. Now I'll amend a9466b0794e6, which is 8 commits back from the top four (rf 22 lands on f33373a2; I need the 9th from the bottom).
+
+fastboot_udp passes now. The other failures are expected at this point in the series: the usage text and TCP tests only line up once the later TCP commit is applied. Amending and continuing:
+
+Both sandbox and sandbox64_lwip pass all five fastboot command tests. Now the buildman run:
+
+buildman built 23 boards with no errors; the "sandbox" term matched every sandbox variant, and pine64 was included. The only warnings are the existing dtc ones from sandbox64.dtb.
+
+I fixed the sandbox64_lwip test failure by amending the commit that caused it. The pine64 failure was a network problem in the lab, so I made no change for it. The result is on local branch `cherry-81cc028cd38e-fix2`, not pushed.
+
+**pine64 (sjg-lab):** the runner failed while fetching the source, before any build started (`gnutls_handshake() failed: The TLS connection was non-properly terminated`). Re-running the job should be enough.
+
+**sandbox64_lwip test.py (`ut_cmd_cmd_test_fastboot_udp`):**
+- **Responsible commit:** a9466b0794e6 "net: lwip: add UDP Fastboot server", now 74e1622f1077 after the rebase.
+- **Root cause:** before this commit, UDP Fastboot only worked with the old network stack, so the test was skipped on lwIP boards. The commit turns it on for lwIP, which takes a different code path and prints different output:
+  ```
+  Listening for fastboot on UDP port 5554
+  fastboot udp error: -4
+  ```
+  The test in `test/cmd/fastboot.c` still expected the old stack's output ("Using eth@10002000 device", "Listening for fastboot command on 192.0.2.1", a blank line, then "Abort"), so it failed at its first check.
+- **Fix:** if `CONFIG_NET_LWIP` is enabled, the test now expects the lwIP listener line, built from `CONFIG_UDP_FUNCTION_FASTBOOT_PORT`. Otherwise it expects the old output as before. The final `-EINTR` error check is the same for both, and I made its comment fit both cases. The commit message ends with `[pickman] Expect the lwIP UDP listener output in the fastboot_udp test`.
+
+**Verification:**
+- At the branch tip, `ut cmd fastboot*` passes all 5 tests on both sandbox64_lwip and sandbox.
+- `buildman -o /tmp/pickman pine64 sandbox sandbox64_lwip` built 23 boards (the "sandbox" term picks up every sandbox variant) with no errors. The only warnings were dtc warnings from sandbox64.dtb.
+- I did not run the full test.py suite locally, only the fastboot command tests.
+
+At the commit I amended, the other fastboot tests still fail because of the usage text and TCP checks, which only line up once the later TCP commit is applied. That isn't something this fix introduces, but it means that one commit on its own doesn't pass the whole fastboot test file.
+
+---
+
