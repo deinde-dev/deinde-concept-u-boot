@@ -62,7 +62,7 @@ ENTRY(__asm_flush_l3_dcache)
 	 *    success 0
 	 *    timeout 1 for setting SFONLY, 2 for FAM, 3 for both
 	 */
-	mov	x29, lr
+	mov	x15, lr
 	mov	x8, #0
 
 	dsb	sy
@@ -84,7 +84,7 @@ ENTRY(__asm_flush_l3_dcache)
 	add	x8, x8, #0x2
 1:
 	mov	x0, x8
-	mov	lr, x29
+	mov	lr, x15
 	ret
 ENDPROC(__asm_flush_l3_dcache)
 
