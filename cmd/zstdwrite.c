@@ -67,11 +67,10 @@ static int do_zstdwrite(struct getopt_state *gs)
 	 * lies there, such as one in flash.
 	 */
 	if (lmb_read_check(addr, len) && addr < gd->ram_top &&
-	    addr + len > gd->ram_base) {
-		printf("zstdwrite: cannot reserve the input at %#llx in LMB\n",
-		       addr);
-		return CMD_RET_FAILURE;
-	}
+	    addr + len > gd->ram_base)
+		return cmd_fail(0,
+				"zstdwrite: cannot reserve the input at %#llx in LMB\n",
+				addr);
 
 	s = sink_to_blk(dev, start, count, wbuf);
 	if (!s)
