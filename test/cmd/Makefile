@@ -118,6 +118,11 @@ obj-$(CONFIG_NOR_FLASH_SANDBOX) += flash.o
 obj-$(CONFIG_CMD_FPGA) += fpga.o
 ifdef CONFIG_SANDBOX
 obj-$(CONFIG_CMD_FS_LEGACY) += fs_legacy.o
+ifdef CONFIG_CMD_FS_LEGACY
+# fsinfo lives in cmd/fs_legacy.c, so it needs that file as well as the
+# option; the JFFS2 command of the same name has its tests in jffs2.o
+obj-$(CONFIG_CMD_FSINFO) += fsinfo.o
+endif
 ifdef CONFIG_CMD_VFS
 obj-y += fstype.o
 else
