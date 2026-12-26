@@ -681,7 +681,7 @@ static int do_vfs_rm(struct getopt_state *gs)
 		if (err == -ENOENT && force)
 			continue;
 		if (err) {
-			printf("Cannot remove '%s': %dE\n", path, err);
+			cmd_err("Cannot remove '%s': %dE\n", path, err);
 			ret = CMD_RET_FAILURE;
 		}
 	}
@@ -708,10 +708,8 @@ static int do_vfs_mv(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	ret = vfs_rename(argv[1], argv[2]);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -752,7 +750,7 @@ static int do_vfs_mkdir(struct getopt_state *gs)
 		else
 			err = vfs_mkdir(path);
 		if (err) {
-			printf("Cannot create '%s': %dE\n", path, err);
+			cmd_err("Cannot create '%s': %dE\n", path, err);
 			ret = CMD_RET_FAILURE;
 		}
 	}
@@ -783,7 +781,7 @@ static int do_rmdir(struct getopt_state *gs)
 		int err = vfs_rmdir(path);
 
 		if (err) {
-			printf("Cannot remove '%s': %dE\n", path, err);
+			cmd_err("Cannot remove '%s': %dE\n", path, err);
 			ret = CMD_RET_FAILURE;
 		}
 	}
@@ -808,10 +806,8 @@ static int do_vfs_ln(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	ret = vfs_ln(argv[2], argv[1]);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
@@ -837,10 +833,8 @@ static int do_vfs_size(struct getopt_state *gs)
 		return CMD_RET_USAGE;
 
 	ret = vfs_stat(argv[1], &dent);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	env_set_hex("filesize", dent.size);
 
@@ -878,10 +872,8 @@ static int do_vfs_load(int argc, char *const argv[])
 		pos = hextoull(argv[4], NULL);
 
 	ret = vfs_open_file(argv[2], DIR_O_RDONLY, &fil);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	uc_priv = dev_get_uclass_priv(fil);
 	if (!bytes)
@@ -892,10 +884,8 @@ static int do_vfs_load(int argc, char *const argv[])
 	unmap_sysmem(buf);
 	file_close(fil);
 
-	if (len_read < 0) {
-		printf("Read failed: %ldE\n", len_read);
-		return CMD_RET_FAILURE;
-	}
+	if (len_read < 0)
+		return cmd_fail(len_read, "Read failed: %ldE\n", len_read);
 
 	env_set_hex("fileaddr", addr);
 	env_set_hex("filesize", len_read);
@@ -979,20 +969,16 @@ static int do_vfs_save(struct getopt_state *gs)
 		pos = hextoul(argv[4], NULL);
 
 	ret = vfs_open_file(argv[2], DIR_O_WRONLY, &fil);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	buf = map_sysmem(addr, bytes);
 	written = file_write_at(fil, buf, pos, bytes);
 	unmap_sysmem(buf);
 	file_close(fil);
 
-	if (written < 0) {
-		printf("Error: %ldE\n", written);
-		return CMD_RET_FAILURE;
-	}
+	if (written < 0)
+		return cmd_fail(written, "Error: %ldE\n", written);
 
 	printf("%ld bytes written\n", written);
 
