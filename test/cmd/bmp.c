@@ -33,6 +33,10 @@
 #define BMP_X		8
 #define BMP_Y		12
 
+/* The last line of the usage message */
+#define BMP_USAGE_LAST \
+	"bmp display <imageAddr> [x y] - display image at x,y"
+
 /**
  * setup_bmp() - Write a small BMP image to memory
  *
@@ -370,6 +374,52 @@ static int cmd_test_bmp_usage(struct unit_test_state *uts)
 	ut_assert_skip_to_line("bmp display <imageAddr> [x y] - display image at x,y");
 	ut_assert_console_end();
 
+	/*
+	 * Neither sub-command takes an option, so one in the place of the
+	 * address is refused before the handler runs rather than being read
+	 * as a hex number, which gives address 0
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("bmp info -x", 0));
+		ut_assert_skip_to_line(BMP_USAGE_LAST);
+		ut_assert_console_end();
+
+		ut_asserteq(1, run_command("bmp display -x", 0));
+		ut_assert_skip_to_line(BMP_USAGE_LAST);
+		ut_assert_console_end();
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_bmp_usage, UTF_CONSOLE);
+
+/* Test that a repeat does nothing, since neither sub-command may repeat */
+static int cmd_test_bmp_repeat(struct unit_test_state *uts)
+{
+	char *const args[] = { "bmp", "info", NULL };
+	struct bmp_image *bmp;
+	int repeatable;
+	ulong old;
+
+	bmp = setup_bmp();
+
+	old = image_load_addr;
+	image_load_addr = BMP_ADDR;
+
+	/* the command itself is marked repeatable, its sub-commands are not */
+	repeatable = -1;
+	ut_assertok(cmd_process(0, 2, args, &repeatable, NULL));
+	ut_asserteq(0, repeatable);
+	ut_assert_skip_to_line("Compression   : 0");
+	ut_assert_console_end();
+
+	/* so pressing Enter after it prints nothing at all */
+	ut_assertok(cmd_process(CMD_FLAG_REPEAT, 2, args, &repeatable, NULL));
+	ut_assert_console_end();
+
+	image_load_addr = old;
+	unmap_sysmem(bmp);
+
+	return 0;
+}
+CMD_TEST(cmd_test_bmp_repeat, UTF_CONSOLE);
