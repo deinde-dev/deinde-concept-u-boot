@@ -107,14 +107,8 @@ U_BOOT_CMD_NOOPTS(
 	"      device type 'interface' instance 'dev'."
 );
 
-static int do_fstype_wrapper(struct cmd_tbl *cmdtp, int flag, int argc,
-			     char *const argv[])
-{
-	return do_fs_type(cmdtp, flag, argc, argv);
-}
-
-U_BOOT_CMD(
-	fstype, 4, 1, do_fstype_wrapper,
+U_BOOT_CMD_NOOPTS(
+	fstype, 4, 1, do_fs_type,
 	"Look up a filesystem type",
 	"<interface> <dev>:<part>\n"
 	"- print filesystem type\n"

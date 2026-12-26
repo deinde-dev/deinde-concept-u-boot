@@ -933,7 +933,7 @@ U_BOOT_CMD_NOOPTS(
 	"List supported filesystem types", ""
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fstype, 4, 1, do_fs_type,
 	"Look up a filesystem type",
 	"<interface> <dev>:<part>\n"

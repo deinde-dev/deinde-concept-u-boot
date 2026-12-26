@@ -9,6 +9,7 @@
 #include <fs_common.h>
 
 struct cmd_tbl;
+struct getopt_state;
 
 /*
  * Common implementation for various filesystem commands, optionally limited
@@ -35,7 +36,7 @@ int do_fs_uuid(int argc, char *const argv[], int fstype);
  * Determine the type of the specified filesystem and print it. Optionally it is
  * possible to store the type directly in env.
  */
-int do_fs_type(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[]);
+int do_fs_type(struct getopt_state *gs);
 
 /**
  * do_fs_types - List supported filesystems.
