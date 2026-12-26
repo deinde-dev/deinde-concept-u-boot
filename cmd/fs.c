@@ -799,12 +799,12 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_ln(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_vfs_ln(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	int ret;
 
-	if (argc < 3)
+	if (gs->argc < 3)
 		return CMD_RET_USAGE;
 
 	ret = vfs_ln(argv[2], argv[1]);
@@ -816,7 +816,7 @@ static int do_vfs_ln(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	ln,	3,	0,	do_vfs_ln,
 	"create a symbolic link",
 	"<target> <linkname>\n"
