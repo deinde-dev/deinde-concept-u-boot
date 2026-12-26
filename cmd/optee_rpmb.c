@@ -6,6 +6,7 @@
 #include <command.h>
 #include <env.h>
 #include <errno.h>
+#include <getopt.h>
 #include <image.h>
 #include <linux/ctype.h>
 #include <malloc.h>
@@ -207,9 +208,10 @@ close_session:
 	return rc;
 }
 
-int do_optee_rpmb_read(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char * const argv[])
+int do_optee_rpmb_read(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *name;
 	size_t bytes_read;
 	char *buffer = NULL;
@@ -255,9 +257,10 @@ int do_optee_rpmb_read(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_FAILURE;
 }
 
-int do_optee_rpmb_write(struct cmd_tbl *cmdtp, int flag, int argc,
-			char * const argv[])
+int do_optee_rpmb_write(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	const char *name;
 	const char *value;
 
@@ -279,30 +282,18 @@ int do_optee_rpmb_write(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_optee_rpmb[] = {
-	U_BOOT_CMD_MKENT(read_pvalue, 3, 0, do_optee_rpmb_read, "", ""),
-	U_BOOT_CMD_MKENT(write_pvalue, 3, 0, do_optee_rpmb_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(read_pvalue, 3, 0, do_optee_rpmb_read, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write_pvalue, 3, 0, do_optee_rpmb_write, "",
+				""),
 };
 
-static int do_optee_rpmb(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char * const argv[])
+static int do_optee_rpmb(struct getopt_state *gs)
 {
-	struct cmd_tbl *cp;
-
-	cp = find_cmd_tbl(argv[1], cmd_optee_rpmb, ARRAY_SIZE(cmd_optee_rpmb));
-
-	argc--;
-	argv++;
-
-	if (!cp || argc > cp->maxargs)
-		return CMD_RET_USAGE;
-
-	if (flag == CMD_FLAG_REPEAT)
-		return CMD_RET_FAILURE;
-
-	return cmd_invoke(cp, flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_optee_rpmb,
+				   ARRAY_SIZE(cmd_optee_rpmb));
 }
 
-U_BOOT_CMD (
+U_BOOT_CMD_NOOPTS(
 	optee_rpmb, 29, 0, do_optee_rpmb,
 	"Provides commands for accessing secure storage on RPMB on OPTEE",
 	"read_pvalue <name> [<varname>] - read a persistent value <name> [store it to env var <varname>]\n"

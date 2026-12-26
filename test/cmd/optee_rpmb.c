@@ -162,6 +162,19 @@ static int cmd_test_optee_rpmb_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("optee_rpmb write_pvalue " RPMB_NAME, 0));
 	ut_assertok(check_usage(uts));
 
+	/*
+	 * Neither sub-command takes an option, so one in the place of the
+	 * name is refused before the handler runs, rather than being taken
+	 * for the name of a value
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("optee_rpmb read_pvalue -x", 0));
+		ut_assertok(check_usage(uts));
+
+		ut_asserteq(1, run_command("optee_rpmb write_pvalue -x y", 0));
+		ut_assertok(check_usage(uts));
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_optee_rpmb_usage, UTF_CONSOLE);
