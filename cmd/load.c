@@ -266,9 +266,10 @@ static int read_record(char *buf, ulong len)
 
 #if defined(CONFIG_CMD_SAVES)
 
-int do_save_serial(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_save_serial(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong offset = 0;
 	ulong size   = 0;
 	int rcode = 0;
@@ -1141,7 +1142,7 @@ U_BOOT_CMD_NOOPTS(
 
 #if defined(CONFIG_CMD_SAVES)
 #ifdef	CONFIG_SYS_LOADS_BAUD_CHANGE
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	saves, 4, 0,	do_save_serial,
 	"save S-Record file over serial line",
 	"[ off ] [size] [ baud ]\n"
@@ -1149,7 +1150,7 @@ U_BOOT_CMD(
 	" with offset 'off', size 'size' and baudrate 'baud'"
 );
 #else	/* ! CONFIG_SYS_LOADS_BAUD_CHANGE */
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	saves, 3, 0,	do_save_serial,
 	"save S-Record file over serial line",
 	"[ off ] [size]\n"

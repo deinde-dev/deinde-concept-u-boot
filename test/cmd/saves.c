@@ -123,6 +123,24 @@ static int cmd_test_saves_empty(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_saves_empty, UTF_CONSOLE);
 
+/* Test that an option is refused rather than taken as an offset */
+static int cmd_test_saves_usage(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("saves -x", 0));
+	ut_assert_nextline("saves - save S-Record file over serial line");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	if (IS_ENABLED(CONFIG_SYS_LOADS_BAUD_CHANGE))
+		ut_assert_nextline("saves [ off ] [size] [ baud ]");
+	else
+		ut_assert_nextline("saves [ off ] [size]");
+	ut_assert_nextlinen("    - save S-Record file over serial line");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_saves_usage, UTF_CONSOLE);
+
 /* Test that Ctrl-C stops the upload and is reported as a failure */
 static int cmd_test_saves_abort(struct unit_test_state *uts)
 {
