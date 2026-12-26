@@ -12,6 +12,7 @@
 #include <display_options.h>
 #include <errno.h>
 #include <env.h>
+#include <getopt.h>
 #include <lmb.h>
 #include <log.h>
 #include <malloc.h>
@@ -1200,9 +1201,11 @@ int do_fs_uuid(int argc, char *const argv[], int fstype)
 	return CMD_RET_SUCCESS;
 }
 
-int do_fs_type(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_fs_type(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct fstype_info *info;
+	int argc = gs->argc;
 
 	if (argc < 3 || argc > 4)
 		return CMD_RET_USAGE;
@@ -1222,13 +1225,14 @@ int do_fs_type(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return CMD_RET_SUCCESS;
 }
 
-int do_fs_statfs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_fs_statfs(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct fs_statfs st;
 	u64 used;
 	int ret;
 
-	if (argc != 3)
+	if (gs->argc != 3)
 		return CMD_RET_USAGE;
 
 	if (fs_set_blk_dev(argv[1], argv[2], FS_TYPE_ANY))

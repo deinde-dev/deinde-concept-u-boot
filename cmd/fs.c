@@ -681,7 +681,7 @@ static int do_vfs_rm(struct getopt_state *gs)
 		if (err == -ENOENT && force)
 			continue;
 		if (err) {
-			printf("Cannot remove '%s': %dE\n", path, err);
+			cmd_err("Cannot remove '%s': %dE\n", path, err);
 			ret = CMD_RET_FAILURE;
 		}
 	}
@@ -699,24 +699,22 @@ U_BOOT_CMD_GETOPT_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_mv(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_vfs_mv(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	int ret;
 
-	if (argc < 3)
+	if (gs->argc < 3)
 		return CMD_RET_USAGE;
 
 	ret = vfs_rename(argv[1], argv[2]);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	mv,	3,	0,	do_vfs_mv,
 	"rename/move a file or directory",
 	"<old_path> <new_path>\n"
@@ -752,7 +750,7 @@ static int do_vfs_mkdir(struct getopt_state *gs)
 		else
 			err = vfs_mkdir(path);
 		if (err) {
-			printf("Cannot create '%s': %dE\n", path, err);
+			cmd_err("Cannot create '%s': %dE\n", path, err);
 			ret = CMD_RET_FAILURE;
 		}
 	}
@@ -783,7 +781,7 @@ static int do_rmdir(struct getopt_state *gs)
 		int err = vfs_rmdir(path);
 
 		if (err) {
-			printf("Cannot remove '%s': %dE\n", path, err);
+			cmd_err("Cannot remove '%s': %dE\n", path, err);
 			ret = CMD_RET_FAILURE;
 		}
 	}
@@ -799,24 +797,22 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_ln(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_vfs_ln(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	int ret;
 
-	if (argc < 3)
+	if (gs->argc < 3)
 		return CMD_RET_USAGE;
 
 	ret = vfs_ln(argv[2], argv[1]);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	ln,	3,	0,	do_vfs_ln,
 	"create a symbolic link",
 	"<target> <linkname>\n"
@@ -824,10 +820,11 @@ U_BOOT_CMD_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_vfs_size(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct fs_dirent dent;
+	int argc = gs->argc;
 	int ret;
 
 	if (is_legacy_form(argc, argv))
@@ -836,17 +833,15 @@ static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
 		return CMD_RET_USAGE;
 
 	ret = vfs_stat(argv[1], &dent);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	env_set_hex("filesize", dent.size);
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	size,	4,	0,	do_vfs_size,
 	"determine a file's size",
 	"<path>\n"
@@ -857,8 +852,7 @@ U_BOOT_CMD_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_vfs_load(int argc, char *const argv[])
 {
 	struct file_uc_priv *uc_priv;
 	ulong addr, bytes = 0;
@@ -878,10 +872,8 @@ static int do_vfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
 		pos = hextoull(argv[4], NULL);
 
 	ret = vfs_open_file(argv[2], DIR_O_RDONLY, &fil);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	uc_priv = dev_get_uclass_priv(fil);
 	if (!bytes)
@@ -892,10 +884,8 @@ static int do_vfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
 	unmap_sysmem(buf);
 	file_close(fil);
 
-	if (len_read < 0) {
-		printf("Read failed: %ldE\n", len_read);
-		return CMD_RET_FAILURE;
-	}
+	if (len_read < 0)
+		return cmd_fail(len_read, "Read failed: %ldE\n", len_read);
 
 	env_set_hex("fileaddr", addr);
 	env_set_hex("filesize", len_read);
@@ -905,9 +895,10 @@ static int do_vfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_load_vfs(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_load_vfs(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	char *endp;
 
 	/*
@@ -920,7 +911,7 @@ static int do_load_vfs(struct cmd_tbl *cmdtp, int flag, int argc,
 			return do_load(argc, argv, FS_TYPE_ANY);
 	}
 
-	return do_vfs_load(cmdtp, flag, argc, argv);
+	return do_vfs_load(argc, argv);
 }
 
 static int do_fstypes(struct getopt_state *gs)
@@ -933,16 +924,16 @@ U_BOOT_CMD_NOOPTS(
 	"List supported filesystem types", ""
 );
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fstype, 4, 1, do_fs_type,
 	"Look up a filesystem type",
 	"<interface> <dev>:<part>\n"
 	"- print filesystem type\n"
 	"fstype <interface> <dev>:<part> <varname>\n"
-	"- set environment variable to filesystem type\n"
+	"- set environment variable to filesystem type"
 );
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	load,	7,	0,	do_load_vfs,
 	"load binary file from a filesystem",
 	"<addr> <path> [bytes [pos]]\n"
@@ -956,9 +947,10 @@ U_BOOT_CMD_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_vfs_save(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *fil;
 	long bytes, written;
 	unsigned long addr;
@@ -977,27 +969,23 @@ static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
 		pos = hextoul(argv[4], NULL);
 
 	ret = vfs_open_file(argv[2], DIR_O_WRONLY, &fil);
-	if (ret) {
-		printf("Error: %dE\n", ret);
-		return CMD_RET_FAILURE;
-	}
+	if (ret)
+		return cmd_fail(ret, "Error: %dE\n", ret);
 
 	buf = map_sysmem(addr, bytes);
 	written = file_write_at(fil, buf, pos, bytes);
 	unmap_sysmem(buf);
 	file_close(fil);
 
-	if (written < 0) {
-		printf("Error: %ldE\n", written);
-		return CMD_RET_FAILURE;
-	}
+	if (written < 0)
+		return cmd_fail(written, "Error: %ldE\n", written);
 
 	printf("%ld bytes written\n", written);
 
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	save,	7,	0,	do_vfs_save,
 	"save memory to a file",
 	"<addr> <path> <bytes> [pos]\n"

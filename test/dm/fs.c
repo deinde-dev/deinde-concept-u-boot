@@ -2998,6 +2998,57 @@ static int dm_test_vfs_save(struct unit_test_state *uts)
 }
 DM_TEST(dm_test_vfs_save, UTF_SCAN_FDT);
 
+/* Test that the size command reports the size of a file in the VFS */
+static int dm_test_vfs_size(struct unit_test_state *uts)
+{
+	const char *val;
+	char *old = NULL;
+
+	/* the command sets 'filesize', so keep what the tests before it saw */
+	val = env_get("filesize");
+	if (val) {
+		old = strdup(val);
+		ut_assertnonnull(old);
+	}
+
+	ut_assertok(vfs_init());
+	ut_assertok(run_command("mount hostfs /host", 0));
+	ut_assert_console_end();
+
+	/* write a file of a known length, then ask for its size */
+	memcpy(map_sysmem(0x1000, 11), "hello world", 11);
+	ut_assertok(run_command("save 1000 /host/.vfs_size_test 0xb", 0));
+	ut_assert_nextline("11 bytes written");
+	ut_assert_console_end();
+
+	ut_assertok(run_command("size /host/.vfs_size_test", 0));
+	ut_assert_console_end();
+	ut_asserteq(11, env_get_hex("filesize", 0));
+
+	/* the legacy form reaches the same file and must agree */
+	ut_assertok(env_set("filesize", NULL));
+	ut_assertok(run_command("size sandbox - .vfs_size_test", 0));
+	ut_assert_console_end();
+	ut_asserteq(11, env_get_hex("filesize", 0));
+
+	/* a file which is not there leaves the variable alone */
+	ut_asserteq(1, run_command("size /host/.vfs_size_missing", 0));
+	ut_assert_nextline("Error: -2: No such file or directory");
+	ut_assert_console_end();
+	ut_asserteq(11, env_get_hex("filesize", 0));
+
+	os_unlink(".vfs_size_test");
+
+	ut_assertok(run_command("umount /host", 0));
+	ut_assert_console_end();
+
+	ut_assertok(env_set("filesize", old));
+	free(old);
+
+	return 0;
+}
+DM_TEST(dm_test_vfs_size, UTF_SCAN_FDT | UTF_CONSOLE);
+
 /* Test the legacy forms of the commands, which take an interface and device */
 static int dm_test_vfs_legacy(struct unit_test_state *uts)
 {

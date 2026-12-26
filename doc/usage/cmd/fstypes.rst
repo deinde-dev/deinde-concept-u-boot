@@ -18,8 +18,8 @@ Description
 
 The fstypes command lists the filesystem types which this build of U-Boot
 can read, as a single comma-separated line. These are the names which the
-*fstype* command reports for a partition, and the filesystems which the
-generic :doc:`ls<ls>`, :doc:`load<load>`, :doc:`save<save>` and
+:doc:`fstype<fstype>` command reports for a partition, and the filesystems
+which the generic :doc:`ls<ls>`, :doc:`load<load>`, :doc:`save<save>` and
 :doc:`size<size>` commands can work with.
 
 The command takes no arguments. The list comes from the drivers which are
@@ -52,7 +52,8 @@ CONFIG_CMD_FS_LEGACY=y on a build without the virtual filesystem layer.
 See also
 --------
 
-* *fstype* for the type of one partition rather than the whole list
+* :doc:`fstype<fstype>` for the type of one partition rather than the whole
+  list
 * :doc:`fsinfo<fsinfo>` for the block counts of one filesystem
 * :doc:`ls<ls>` for listing a directory on any of the types shown
 * :doc:`load<load>` for reading a file from any of the types shown

@@ -125,6 +125,7 @@ set up, and shows the usage message if given an argument, since it has none.
 See also
 --------
 
+* :doc:`fstype<fstype>` for the type of the filesystem these counts describe
 * :doc:`fstypes<fstypes>` for the filesystem types this build can read
 * :doc:`fsls<fsls>` for listing a directory of the image the JFFS2 form
   reports on

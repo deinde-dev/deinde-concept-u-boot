@@ -107,19 +107,13 @@ U_BOOT_CMD_NOOPTS(
 	"      device type 'interface' instance 'dev'."
 );
 
-static int do_fstype_wrapper(struct cmd_tbl *cmdtp, int flag, int argc,
-			     char *const argv[])
-{
-	return do_fs_type(cmdtp, flag, argc, argv);
-}
-
-U_BOOT_CMD(
-	fstype, 4, 1, do_fstype_wrapper,
+U_BOOT_CMD_NOOPTS(
+	fstype, 4, 1, do_fs_type,
 	"Look up a filesystem type",
 	"<interface> <dev>:<part>\n"
 	"- print filesystem type\n"
 	"fstype <interface> <dev>:<part> <varname>\n"
-	"- set environment variable to filesystem type\n"
+	"- set environment variable to filesystem type"
 );
 
 static int do_fstypes_wrapper(struct getopt_state *gs)
@@ -146,15 +140,9 @@ U_BOOT_CMD_NOOPTS(
 );
 
 #ifdef CONFIG_CMD_FSINFO
-static int do_fsinfo_wrapper(struct cmd_tbl *cmdtp, int flag, int argc,
-			     char *const argv[])
-{
-	return do_fs_statfs(cmdtp, flag, argc, argv);
-}
-
-U_BOOT_CMD(fsinfo, 3, 1, do_fsinfo_wrapper,
-	   "Print filesystem information",
-	   "<interface> <dev[:part]>\n"
-	   "    - Print filesystem statistics (block size, total/used/free blocks)"
+U_BOOT_CMD_NOOPTS(fsinfo, 3, 1, do_fs_statfs,
+		  "Print filesystem information",
+		  "<interface> <dev[:part]>\n"
+		  "    - Print filesystem statistics (block size, total/used/free blocks)"
 );
 #endif

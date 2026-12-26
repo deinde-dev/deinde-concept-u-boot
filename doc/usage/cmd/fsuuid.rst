@@ -98,5 +98,5 @@ See also
   which share the one UUID reported here
 * :doc:`cramfsls<cramfsls>` for a CRAMFS image, which is held in memory
   rather than on a block device and has no UUID to look up
-* *fstype* for asking which filesystem is on a partition
+* :doc:`fstype<fstype>` for asking which filesystem is on a partition
 * :doc:`uuid<uuid>` for generating an identifier of this shape
