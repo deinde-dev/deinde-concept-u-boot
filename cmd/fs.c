@@ -824,10 +824,11 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_vfs_size(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct fs_dirent dent;
+	int argc = gs->argc;
 	int ret;
 
 	if (is_legacy_form(argc, argv))
@@ -846,7 +847,7 @@ static int do_vfs_size(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	size,	4,	0,	do_vfs_size,
 	"determine a file's size",
 	"<path>\n"
