@@ -205,6 +205,10 @@ static bool log_passes_filters(struct log_device *ldev, struct log_rec *rec)
 	return false;
 }
 
+/* Function to format a message, with the same arguments as vsnprintf() */
+typedef int (*log_fmt_func)(char *buf, size_t size, const char *fmt,
+			    va_list args);
+
 /**
  * log_dispatch() - Send a log record to all log devices for processing
  *
@@ -214,9 +218,13 @@ static bool log_passes_filters(struct log_device *ldev, struct log_rec *rec)
  * All log messages created while processing log record @rec are ignored.
  *
  * @rec:	log record to dispatch
+ * @fmt_func:	function to use to format the message, if a device needs it
+ * @fmt:	format string, as needed by @fmt_func
+ * @args:	arguments for the format string
  * Return:	0 msg sent, 1 msg not sent while already dispatching another msg
  */
-static int log_dispatch(struct log_rec *rec, const char *fmt, va_list args)
+static int log_dispatch(struct log_rec *rec, log_fmt_func fmt_func,
+			const char *fmt, va_list args)
 {
 	struct log_device *ldev;
 	char buf[CONFIG_SYS_CBSIZE];
@@ -237,7 +245,7 @@ static int log_dispatch(struct log_rec *rec, const char *fmt, va_list args)
 			if (!rec->msg) {
 				int len;
 
-				len = vsnprintf(buf, sizeof(buf), fmt, args);
+				len = fmt_func(buf, sizeof(buf), fmt, args);
 				rec->msg = buf;
 				gd->log_cont = len && buf[len - 1] != '\n';
 			}
@@ -248,11 +256,26 @@ static int log_dispatch(struct log_rec *rec, const char *fmt, va_list args)
 	return 0;
 }
 
-int _log(enum log_category_t cat, enum log_level_t level, const char *file,
-	 int line, const char *func, const char *fmt, ...)
+/**
+ * log_emit() - Emit a new log record
+ *
+ * This is the implementation of _log()
+ *
+ * @cat: Category of log record
+ * @level: Level of log record
+ * @file: File name of file where log record was generated
+ * @line: Line number in file where log record was generated
+ * @func: Function where log record was generated, NULL if not known
+ * @fmt_func: Function to use to format the message, if it is needed
+ * @fmt: Format string, as needed by @fmt_func
+ * @args: Arguments for the format string
+ * Return: 0 if log record was emitted, -ve on error
+ */
+static int log_emit(enum log_category_t cat, enum log_level_t level,
+		    const char *file, int line, const char *func,
+		    log_fmt_func fmt_func, const char *fmt, va_list args)
 {
 	struct log_rec rec;
-	va_list args;
 
 	if (!gd)
 		return -ENOSYS;
@@ -283,22 +306,31 @@ int _log(enum log_category_t cat, enum log_level_t level, const char *file,
 		    rec.flags & LOGRECF_FORCE_DEBUG) {
 			char buf[CONFIG_SYS_CBSIZE];
 
-			va_start(args, fmt);
-			vsnprintf(buf, sizeof(buf), fmt, args);
+			fmt_func(buf, sizeof(buf), fmt, args);
 			puts(buf);
-			va_end(args);
 		}
 
 		return -ENOSYS;
 	}
-	va_start(args, fmt);
-	if (!log_dispatch(&rec, fmt, args)) {
+	if (!log_dispatch(&rec, fmt_func, fmt, args)) {
 		gd->logc_prev = cat;
 		gd->logl_prev = level;
 	}
-	va_end(args);
 
 	return 0;
+}
+
+int _log(enum log_category_t cat, enum log_level_t level, const char *file,
+	 int line, const char *func, const char *fmt, ...)
+{
+	va_list args;
+	int ret;
+
+	va_start(args, fmt);
+	ret = log_emit(cat, level, file, line, func, vsnprintf, fmt, args);
+	va_end(args);
+
+	return ret;
 }
 
 #define MAX_LINE_LENGTH_BYTES		64
