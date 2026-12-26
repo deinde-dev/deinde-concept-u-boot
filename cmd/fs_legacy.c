@@ -140,15 +140,9 @@ U_BOOT_CMD_NOOPTS(
 );
 
 #ifdef CONFIG_CMD_FSINFO
-static int do_fsinfo_wrapper(struct cmd_tbl *cmdtp, int flag, int argc,
-			     char *const argv[])
-{
-	return do_fs_statfs(cmdtp, flag, argc, argv);
-}
-
-U_BOOT_CMD(fsinfo, 3, 1, do_fsinfo_wrapper,
-	   "Print filesystem information",
-	   "<interface> <dev[:part]>\n"
-	   "    - Print filesystem statistics (block size, total/used/free blocks)"
+U_BOOT_CMD_NOOPTS(fsinfo, 3, 1, do_fs_statfs,
+		  "Print filesystem information",
+		  "<interface> <dev[:part]>\n"
+		  "    - Print filesystem statistics (block size, total/used/free blocks)"
 );
 #endif

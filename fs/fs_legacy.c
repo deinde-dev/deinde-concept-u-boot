@@ -1225,13 +1225,14 @@ int do_fs_type(struct getopt_state *gs)
 	return CMD_RET_SUCCESS;
 }
 
-int do_fs_statfs(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+int do_fs_statfs(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	struct fs_statfs st;
 	u64 used;
 	int ret;
 
-	if (argc != 3)
+	if (gs->argc != 3)
 		return CMD_RET_USAGE;
 
 	if (fs_set_blk_dev(argv[1], argv[2], FS_TYPE_ANY))
