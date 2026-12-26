@@ -26,7 +26,9 @@ Block-device filesystems
 
 With CONFIG_CMD_FSINFO=y the command displays filesystem statistics for a
 partition including block size, total blocks, used blocks, and free blocks.
-Both raw byte counts and human-readable sizes are shown.
+Both raw byte counts and human-readable sizes are shown. The used count is
+what is left once the free blocks are taken off the total, so the two always
+add up to it.
 
 interface
     interface for accessing the block device (mmc, sata, scsi, usb, ....)
@@ -36,6 +38,11 @@ dev
 
 part
     partition number, defaults to 1
+
+Few filesystems keep these counts, since a reader does not need them: the
+ext4l driver does, and so does the sandbox filesystem, which reports on the
+host filesystem holding the current directory. Anything else makes the
+command say that the information is not supported.
 
 JFFS2 filesystems
 ~~~~~~~~~~~~~~~~~
@@ -99,13 +106,19 @@ The file holds 14 bytes and was written uncompressed, so NONE has the one
 fragment and the two sums are both its length. A ZLIB line appears for every
 build; an LZO one only where CONFIG_JFFS2_LZO=y.
 
-With CONFIG_CMD_FSINFO=y instead, the command takes a block device::
+With CONFIG_CMD_FSINFO=y instead, the command takes a filesystem. This is
+the sandbox filesystem, whose figures are those of the host, so a run on
+another machine shows different ones::
 
-    => fsinfo mmc 0:1
+    => fsinfo sandbox 0
     Block size: 4096 bytes
-    Total blocks: 16384 (67108864 bytes, 64 MiB)
-    Used blocks: 2065 (8458240 bytes, 8.1 MiB)
-    Free blocks: 14319 (58650624 bytes, 55.9 MiB)
+    Total blocks: 902817670 (3697941176320 bytes, 3.4 TiB)
+    Used blocks: 729319995 (2987294699520 bytes, 2.7 TiB)
+    Free blocks: 173497675 (710646476800 bytes, 661.8 GiB)
+
+The sandbox filesystem ignores the device, so the 0 above could be anything.
+On a real board the interface and device pick out the partition to report
+on, as in 'fsinfo mmc 0:1'.
 
 Configuration
 -------------
@@ -125,6 +138,8 @@ set up, and shows the usage message if given an argument, since it has none.
 See also
 --------
 
+* :doc:`df<df>` for the same counts of a filesystem mounted by the virtual
+  filesystem, which is the form a build with CONFIG_VFS=y has
 * :doc:`fstype<fstype>` for the type of the filesystem these counts describe
 * :doc:`fstypes<fstypes>` for the filesystem types this build can read
 * :doc:`fsls<fsls>` for listing a directory of the image the JFFS2 form

@@ -79,3 +79,5 @@ See also
 * :doc:`umount<umount>` for detaching one
 * :doc:`size<size>` for the size of a single file
 * :doc:`ls<ls>` for the sizes of the files in a directory
+* :doc:`fsinfo<fsinfo>` for the same counts of a filesystem reached by the
+  legacy commands, which is the form a build with CONFIG_VFS=n has
