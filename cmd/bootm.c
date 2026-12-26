@@ -553,6 +553,8 @@ static int do_imls_nand(void)
 				nand_imls_fitimage(mtd, nand_dev, off, len);
 				break;
 #endif
+			default:
+				break;
 			}
 		}
 	}
