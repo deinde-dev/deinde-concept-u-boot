@@ -3,6 +3,7 @@
 #include <command.h>
 #include <env.h>
 #include <errno.h>
+#include <getopt.h>
 #include <hexdump.h>
 #include <malloc.h>
 #include <mapmem.h>
@@ -103,9 +104,10 @@ static int read_src(char *arg, u8 *result, ulong len)
 	return read_from_env_var(arg, result, len);
 }
 
-static int do_binop(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_binop(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	ulong len;
 	u8 *result, *src1, *src2;
 	char *oparg, *lenarg, *src1arg, *src2arg, *destarg;
@@ -178,7 +180,7 @@ exit:
 	return ret ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	binop,	6,	1,	do_binop,
 	"compute binary operation",
 	"op count [*]src1 [*]src2 [[*]dest]\n"
