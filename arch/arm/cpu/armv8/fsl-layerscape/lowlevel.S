@@ -62,10 +62,10 @@ ENDPROC(get_gic_offset)
 ENTRY(smp_kick_all_cpus)
 	/* Kick secondary cpus up by SGI 0 interrupt */
 #if defined(CONFIG_GICV2) || defined(CONFIG_GICV3)
-	mov	x29, lr			/* Save LR */
+	mov	x15, lr			/* Save LR */
 	bl	get_gic_offset
 	bl	gic_kick_secondary_cpus
-	mov	lr, x29			/* Restore LR */
+	mov	lr, x15			/* Restore LR */
 #endif
 	ret
 ENDPROC(smp_kick_all_cpus)
@@ -398,7 +398,7 @@ ENTRY(__asm_flush_l3_dcache)
 	 * Return status in x0
 	 *    success 0
 	 */
-	mov	x29, lr
+	mov	x15, lr
 
 	dsb	sy
 	mov	x0, #0x1		/* HNFPSTAT_SFONLY */
@@ -415,7 +415,7 @@ ENTRY(__asm_flush_l3_dcache)
 	bl	hnf_pstate_poll
 
 	mov	x0, #0
-	mov	lr, x29
+	mov	lr, x15
 	ret
 ENDPROC(__asm_flush_l3_dcache)
 #endif /* CONFIG_SYS_FSL_HAS_CCN504 */

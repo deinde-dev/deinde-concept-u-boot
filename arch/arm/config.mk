@@ -30,6 +30,13 @@ PLATFORM_RELFLAGS += $(call cc-option, -msoft-float) \
 
 ifeq ($(CONFIG_ARM64),y)
 PLATFORM_RELFLAGS += $(call cc-option,-mgeneral-regs-only)
+
+# The compiler sets up a frame pointer by default, but U-Boot does not use it
+ifeq ($(CONFIG_FRAMEPOINTER),y)
+PLATFORM_RELFLAGS += -fno-omit-frame-pointer
+else
+PLATFORM_RELFLAGS += -fomit-frame-pointer
+endif
 endif
 
 # LLVM support
