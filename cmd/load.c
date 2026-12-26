@@ -271,6 +271,7 @@ int do_save_serial(struct cmd_tbl *cmdtp, int flag, int argc,
 {
 	ulong offset = 0;
 	ulong size   = 0;
+	int rcode = 0;
 #ifdef	CONFIG_SYS_LOADS_BAUD_CHANGE
 	int save_baudrate, current_baudrate;
 
@@ -314,11 +315,8 @@ int do_save_serial(struct cmd_tbl *cmdtp, int flag, int argc,
 		if (getchar() == '\r')
 			break;
 	}
-	if (save_serial(offset, size)) {
-		printf("## S-Record upload aborted\n");
-	} else {
-		printf("## S-Record upload complete\n");
-	}
+	rcode = save_serial(offset, size) ? 1 : 0;
+	printf("## S-Record upload %s\n", rcode ? "aborted" : "complete");
 #ifdef	CONFIG_SYS_LOADS_BAUD_CHANGE
 	if (save_baudrate != current_baudrate) {
 		printf("## Switch baudrate to %d bps and press ESC ...\n",
@@ -334,7 +332,7 @@ int do_save_serial(struct cmd_tbl *cmdtp, int flag, int argc,
 		}
 	}
 #endif
-	return 0;
+	return rcode;
 }
 
 #define SREC3_START				"S0030000FC\n"
