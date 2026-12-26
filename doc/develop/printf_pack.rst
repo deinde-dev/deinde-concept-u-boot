@@ -14,8 +14,11 @@ What is compressed
 
 The option affects U-Boot proper only. It covers each printf() call where the
 format is a string literal of up to 255 characters. This includes macros which
-use printf(), such as debug(), as well as log_err() and similar when CONFIG_LOG
-is not enabled.
+use printf(), such as debug().
+
+Log messages are covered too, i.e. log(), log_err(), dev_err(), pr_err() and
+similar. Without CONFIG_LOG these use printf(). With CONFIG_LOG, the log() macro
+compresses its format string in the same way.
 
 These are left as they are:
 
@@ -50,6 +53,10 @@ distance from the start of the section always gives the position of the string.
 The Makefile links U-Boot twice. The first link collects the strings.
 tools/packstr then compresses them and the second link includes the result. The
 strings must be the same in both links, so the Makefile checks this.
+
+The log() macro does the same, but calls zlog(). The string is only expanded if a
+log device needs the message, so there is no extra work for a message which is
+filtered out.
 
 The linker drops duplicate strings. It also drops strings which are only used by
 functions which are themselves dropped. For this to work, each string must have
@@ -90,7 +97,7 @@ __printf_fmt_data
 To find a string, zprintf() starts at the beginning of the block it is in, then
 expands and drops characters until it gets there. A pair never crosses the start
 of a block, nor the end of a string. The string is expanded into a buffer on the
-stack, then passed to vprintf().
+stack, then passed to vprintf(), or to vsnprintf() for a log message.
 
 This does not need malloc() or any set-up, so it works before relocation.
 

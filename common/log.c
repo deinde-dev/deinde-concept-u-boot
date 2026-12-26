@@ -205,7 +205,7 @@ static bool log_passes_filters(struct log_device *ldev, struct log_rec *rec)
 	return false;
 }
 
-/* Function to format a message, with the same arguments as vsnprintf() */
+/* Function to format a message: vsnprintf() or zvsnprintf() */
 typedef int (*log_fmt_func)(char *buf, size_t size, const char *fmt,
 			    va_list args);
 
@@ -259,7 +259,7 @@ static int log_dispatch(struct log_rec *rec, log_fmt_func fmt_func,
 /**
  * log_emit() - Emit a new log record
  *
- * This is the implementation of _log()
+ * This is the implementation of _log() and zlog()
  *
  * @cat: Category of log record
  * @level: Level of log record
@@ -332,6 +332,21 @@ int _log(enum log_category_t cat, enum log_level_t level, const char *file,
 
 	return ret;
 }
+
+#ifdef CONFIG_PRINTF_PACK
+int zlog(enum log_category_t cat, enum log_level_t level, const char *file,
+	 int line, const char *func, const char *fmt, ...)
+{
+	va_list args;
+	int ret;
+
+	va_start(args, fmt);
+	ret = log_emit(cat, level, file, line, func, zvsnprintf, fmt, args);
+	va_end(args);
+
+	return ret;
+}
+#endif
 
 #define MAX_LINE_LENGTH_BYTES		64
 #define DEFAULT_LINE_LENGTH_BYTES	16

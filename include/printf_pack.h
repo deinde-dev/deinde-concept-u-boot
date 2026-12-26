@@ -33,8 +33,10 @@
 
 #ifndef USE_HOSTCC
 
+#include <stdarg.h>
 #include <linux/compiler.h>
 #include <linux/stringify.h>
+#include <linux/types.h>
 
 /*
  * Ask the linker to merge strings which are the same, to save space. There is no
@@ -74,6 +76,20 @@
 	 __builtin_types_compatible_p(typeof(_fmt), char[sizeof(_fmt)]) && \
 	 sizeof(_fmt) <= PRINTF_PACK_MAX_LEN)
 
+/*
+ * Put a format string in the .printf_fmt section, as a variable called _zfmt
+ * followed by _num, which must be a number, not a macro. The string is empty if
+ * it cannot be compressed.
+ *
+ * The variable name includes the number since one of the arguments may have a
+ * printf() of its own. GCC ignores the section of a variable if it differs from
+ * that of a variable with the same name in an outer block
+ */
+#define _PRINTF_PACK_DECLARE(_num, _fmt)				\
+	static const char __maybe_unused __aligned(1)			\
+		_PRINTF_PACK_SECTION(_num) _zfmt##_num[] =		\
+		__builtin_choose_expr(_PRINTF_PACK_OK(_fmt), _fmt, "")
+
 /**
  * zprintf() - Print formatted output, using a compressed format string
  *
@@ -87,15 +103,22 @@
  */
 int zprintf(const char *fmt, ...);
 
-/*
- * The variable name includes the number as well, since one of the arguments may
- * have a printf() of its own. GCC ignores the section of a variable if it differs
- * from that of a variable with the same name in an outer block
+/**
+ * zvsnprintf() - Format a string into a buffer, using a compressed format string
+ *
+ * This is the same as vsnprintf() except for @fmt
+ *
+ * @buf: Buffer to put the result in
+ * @size: Size of the buffer, including space for the terminator
+ * @fmt: Address of the format string in the .printf_fmt section, as for
+ *	zprintf()
+ * @args: Arguments for the format string
+ * Return: Number of characters written to @buf, excluding the terminator
  */
+int zvsnprintf(char *buf, size_t size, const char *fmt, va_list args);
+
 #define __PRINTF_PACK(_num, _fmt, _args...) ({				\
-	static const char __maybe_unused __aligned(1)			\
-		_PRINTF_PACK_SECTION(_num) _zfmt##_num[] =		\
-		__builtin_choose_expr(_PRINTF_PACK_OK(_fmt), _fmt, "");	\
+	_PRINTF_PACK_DECLARE(_num, _fmt);				\
 	__builtin_choose_expr(_PRINTF_PACK_OK(_fmt),			\
 			      zprintf(_zfmt##_num, ##_args),		\
 			      (printf)(_fmt, ##_args));			\
