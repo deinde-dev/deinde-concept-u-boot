@@ -858,8 +858,7 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_vfs_load(int argc, char *const argv[])
 {
 	struct file_uc_priv *uc_priv;
 	ulong addr, bytes = 0;
@@ -906,9 +905,10 @@ static int do_vfs_load(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_load_vfs(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_load_vfs(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	char *endp;
 
 	/*
@@ -921,7 +921,7 @@ static int do_load_vfs(struct cmd_tbl *cmdtp, int flag, int argc,
 			return do_load(argc, argv, FS_TYPE_ANY);
 	}
 
-	return do_vfs_load(cmdtp, flag, argc, argv);
+	return do_vfs_load(argc, argv);
 }
 
 static int do_fstypes(struct getopt_state *gs)
@@ -943,7 +943,7 @@ U_BOOT_CMD_NOOPTS(
 	"- set environment variable to filesystem type"
 );
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	load,	7,	0,	do_load_vfs,
 	"load binary file from a filesystem",
 	"<addr> <path> [bytes [pos]]\n"
