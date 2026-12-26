@@ -33,6 +33,7 @@
 #include <blk.h>
 #include <dm.h>
 #include <efi_driver.h>
+#include <event.h>
 #include <malloc.h>
 #include <dm/device-internal.h>
 #include <dm/lists.h>
@@ -205,24 +206,13 @@ static efi_status_t efi_bl_bind(
 static efi_status_t
 efi_bl_init(struct efi_driver_binding_extended_protocol *this)
 {
-	int ret;
-
-	ret = event_register("efi_disk add", EVT_DM_POST_PROBE,
-			     efi_disk_probe, this);
-	if (ret) {
-		log_err("Event registration for efi_disk add failed\n");
-		return EFI_OUT_OF_RESOURCES;
-	}
-
-	ret = event_register("efi_disk del", EVT_DM_PRE_REMOVE,
-			     efi_disk_remove, this);
-	if (ret) {
-		log_err("Event registration for efi_disk del failed\n");
-		return EFI_OUT_OF_RESOURCES;
-	}
+	/* from now on, efi_disk_probe() handles each block device */
+	efis->blk_agent = this->bp.driver_binding_handle;
 
 	return EFI_SUCCESS;
 }
+EVENT_SPY_FULL(EVT_DM_POST_PROBE, efi_disk_probe);
+EVENT_SPY_FULL(EVT_DM_PRE_REMOVE, efi_disk_remove);
 
 /**
  * efi_block_device_create() - create parent for EFI block devices

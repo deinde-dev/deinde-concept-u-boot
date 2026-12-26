@@ -628,6 +628,10 @@ config EVENT_DYNAMIC
 	  but provides more flexibility for boards and subsystems that need it.
 
 config EVENT_DYNAMIC
+	phases ppl
+	default y if SANDBOX
+
+config EVENT_DYNAMIC
 	phases spl
 	depends on PPL_EVENT_DYNAMIC
 

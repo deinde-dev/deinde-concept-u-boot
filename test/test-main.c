@@ -601,6 +601,16 @@ static int test_pre_run(struct unit_test_state *uts, struct unit_test *test)
 	 */
 	usb_kbd_remove_for_test();
 
+	/*
+	 * Pause the EFI block driver, so that it does not read from the block
+	 * devices which the test probes, or add them to the EFI state used by
+	 * the rest of U-Boot
+	 */
+	if (IS_ENABLED(CONFIG_EFI_LOADER)) {
+		uts->saved_blk_agent = efis->blk_agent;
+		efis->blk_agent = NULL;
+	}
+
 	if (test->flags & UTF_DM)
 		ut_assertok(dm_test_pre_run(uts));
 
@@ -704,8 +714,10 @@ static int test_post_run(struct unit_test_state *uts, struct unit_test *test)
 	 * Drop the EFI state once the devices are gone, since removing a
 	 * device deletes its EFI handle, which is in that state
 	 */
-	if (IS_ENABLED(CONFIG_EFI_LOADER))
+	if (IS_ENABLED(CONFIG_EFI_LOADER)) {
 		efi_test_post_run(uts);
+		efis->blk_agent = uts->saved_blk_agent;
+	}
 
 	/*
 	 * Drop any reference to the currently selected bootflow. The bootflow

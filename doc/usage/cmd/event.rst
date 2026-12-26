@@ -52,22 +52,28 @@ type and so run one after another::
 
     => event list
     Seq  Type                              Function  ID
-      0  f   ft_fixup                  56a7e7dcfbf1  bootmeth_vbe_ft_fixup
-      1  f   ft_fixup                  56a7e7dd0b4e  bootmeth_vbe_simple_ft_fixup
-      2  c   last_stage_init           56a7e7f68d77  alloc_write_acpi_tables
-      3  c   last_stage_init           56a7e7eb3033  debug_announce
-      4  c   last_stage_init           56a7e7f13b80  efi_block_device_create
-      5  c   last_stage_init           56a7e7f31fa4  install_smbios_table
-      6  c   last_stage_init           56a7e7d9ed1f  last_stage_init
-      7  c   last_stage_init           56a7e7ebfc9a  vfs_init
-      8  8   misc_init_f               56a7e7d9e9a2  sandbox_early_getopt_check
-      9  16  rng_seed                  56a7e800f192  h_rng_seed
-      a  b   settings_r                56a7e7da411a  sandbox_settings
-      b  1   test                      56a7e81ab368  h_adder_simple
+      0  14  boot_os_prep              619d995a8c61  vbe_req_os_prep
+      1  5   dm_post_probe             619d9975e5be  efi_disk_probe
+      2  6   dm_pre_remove             619d998175b1  dm_mdio_mux_parent_pre_remove
+      3  6   dm_pre_remove             619d9975e812  efi_disk_remove
+      4  f   ft_fixup                  619d995ac47f  abrec_ft_fixup
+      5  f   ft_fixup                  619d995a8cf5  bootmeth_vbe_ft_fixup
+      6  f   ft_fixup                  619d995a9cd8  bootmeth_vbe_simple_ft_fixup
+      7  c   last_stage_init           619d99799c7a  alloc_write_acpi_tables
+      8  c   last_stage_init           619d996bbd8c  debug_announce
+      9  c   last_stage_init           619d99743085  efi_block_device_create
+      a  c   last_stage_init           619d997420a5  efi_sandbox_init
+      b  c   last_stage_init           619d99761d48  install_smbios_table
+      c  c   last_stage_init           619d99575d5f  last_stage_init
+      d  c   last_stage_init           619d9979284f  tpm_evt_autostart
+      e  c   last_stage_init           619d996d29d2  vfs_init
+      f  8   misc_init_f               619d995759e2  sandbox_early_getopt_check
+     10  17  rng_seed                  619d9988c268  h_rng_seed
+     11  b   settings_r                619d9957b499  sandbox_settings
+     12  1   test                      619d99b3f68b  h_adder_simple
 
 Both the sequence number and the type are shown in hex, so the last two spies
-above are numbers 10 and 11 in the list, and the rng_seed type is 22, the last
-of the event types.
+above are numbers 17 and 18 in the list, and the rng_seed type is 23.
 
 Return value
 ------------

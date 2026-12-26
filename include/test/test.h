@@ -107,6 +107,7 @@ struct ut_arg {
  * @old_bootstage_count: bootstage record count saved before each test
  * @old_bloblist: stores the old gd->bloblist pointer
  * @efi_state: EFI state allocated for a UTF_EFI test, or NULL
+ * @saved_blk_agent: Agent of the EFI block driver, from before the test
  * @saved_efi_state: EFI state swapped out while a UTF_EFI test runs
  * @saved_lmb: Copy of the LMB state made before a UTF_EFI test runs, so that
  *	the memory which the test allocates can be given back, or NULL
@@ -153,6 +154,7 @@ struct unit_test_state {
 	uint old_bootstage_count;
 	void *old_bloblist;
 	struct efi_state *efi_state;
+	void *saved_blk_agent;
 	struct efi_state *saved_efi_state;
 	struct lmb *saved_lmb;
 	bool soft_fail;

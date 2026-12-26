@@ -21,6 +21,9 @@
 #include <log.h>
 #include <part.h>
 #include <malloc.h>
+#include <asm/global_data.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 const efi_guid_t efi_block_io_guid = EFI_BLOCK_IO_PROTOCOL_GUID;
 const efi_guid_t efi_system_partition_guid = PARTITION_SYSTEM_GUID;
@@ -708,13 +711,14 @@ static int efi_disk_create_part(struct udevice *dev, efi_handle_t agent_handle)
 /**
  * efi_disk_probe() - create efi_disk objects for a block device
  *
- * @ctx:	event context - driver binding protocol
+ * @ctx:	not used
  * @event:	EV_PM_POST_PROBE event
  *
  * Create efi_disk objects for partitions as well as a raw disk
  * which is associated with @dev.
  * The type of @dev must be UCLASS_BLK.
- * This function is expected to be called at EV_PM_POST_PROBE.
+ * This function is expected to be called at EV_PM_POST_PROBE. It does nothing
+ * until the EFI block driver is running.
  *
  * Return:	0 on success, -1 otherwise
  */
@@ -724,8 +728,7 @@ int efi_disk_probe(void *ctx, struct event *event)
 	enum uclass_id id;
 	struct blk_desc *desc;
 	struct udevice *child;
-	struct efi_driver_binding_extended_protocol *db_prot = ctx;
-	efi_handle_t agent_handle = db_prot->bp.driver_binding_handle;
+	efi_handle_t agent_handle;
 	int ret;
 
 	dev = event->data->dm.dev;
@@ -734,6 +737,11 @@ int efi_disk_probe(void *ctx, struct event *event)
 	/* We won't support partitions in a partition */
 	if (id != UCLASS_BLK)
 		return 0;
+
+	/* the EFI state is not accessible before relocation */
+	if (!(gd->flags & GD_FLG_RELOC) || !efis->blk_agent)
+		return 0;
+	agent_handle = efis->blk_agent;
 
 	/*
 	 * Avoid creating duplicated objects now that efi_driver
@@ -765,7 +773,7 @@ int efi_disk_probe(void *ctx, struct event *event)
 /**
  * efi_disk_remove - delete an efi_disk object for a block device or partition
  *
- * @ctx:	event context: driver binding protocol
+ * @ctx:	not used
  * @event:	EV_PM_PRE_REMOVE event
  *
  * Delete an efi_disk object which is associated with the UCLASS_BLK or

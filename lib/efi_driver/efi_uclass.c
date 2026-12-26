@@ -391,4 +391,5 @@ void efi_driver_uninit(void)
 		free(bp);
 		handler->protocol_interface = NULL;
 	}
+	efis->blk_agent = NULL;
 }
