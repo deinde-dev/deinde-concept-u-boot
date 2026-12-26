@@ -519,7 +519,7 @@ static int do_imls_nand(void)
 
 	for (nand_dev = 0; nand_dev < CONFIG_SYS_MAX_NAND_DEVICE; nand_dev++) {
 		mtd = get_nand_dev_by_index(nand_dev);
-		if (!mtd->name || !mtd->size)
+		if (!mtd || !mtd->size)
 			continue;
 
 		for (off = 0; off < mtd->size; off += mtd->erasesize) {
