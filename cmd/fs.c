@@ -699,12 +699,12 @@ U_BOOT_CMD_GETOPT_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_mv(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_vfs_mv(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	int ret;
 
-	if (argc < 3)
+	if (gs->argc < 3)
 		return CMD_RET_USAGE;
 
 	ret = vfs_rename(argv[1], argv[2]);
@@ -716,7 +716,7 @@ static int do_vfs_mv(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	mv,	3,	0,	do_vfs_mv,
 	"rename/move a file or directory",
 	"<old_path> <new_path>\n"
