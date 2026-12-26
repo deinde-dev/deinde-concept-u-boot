@@ -4,6 +4,7 @@
 #include <console.h>
 #include <dm/device.h>
 #include <env.h>
+#include <getopt.h>
 #include <net.h>
 #include <lwip/autoip.h>
 #include <lwip/prot/autoip.h>
@@ -20,8 +21,7 @@ static int set_addr_env(const char *name, int seq, const ip4_addr_t *addr)
 	return env_set(name, ip4addr_ntoa(addr));
 }
 
-static int do_linklocal(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_linklocal(struct getopt_state *gs)
 {
 	struct net_lwip_ctx net = {};
 	struct autoip client;
@@ -67,5 +67,6 @@ out:
 	return ret;
 }
 
-U_BOOT_CMD(linklocal, 1, 1, do_linklocal,
-	   "acquire a network IP address using the link-local protocol", "");
+U_BOOT_CMD_NOOPTS(linklocal, 1, 1, do_linklocal,
+		  "acquire a network IP address using the link-local protocol",
+		  "");
