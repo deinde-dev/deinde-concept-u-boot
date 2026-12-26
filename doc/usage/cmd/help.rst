@@ -65,6 +65,41 @@ An unknown or ambiguous name produces::
 The remaining names are still looked up, so one bad name does not hide the
 help for the good ones.
 
+.. _help_cannot_decompress:
+
+If the help cannot be decompressed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With CONFIG_SYS_LONGHELP_GZIP the long help is compressed. U-Boot decompresses
+all of it the first time that any is needed. If this fails, the long help is
+replaced by a message, with the reason shown above it::
+
+    => help echo
+    echo - echo args to console
+
+    Error: inflateInit2() returned -4
+    Usage:
+    echo - cannot decompress help
+
+Only the long help is affected: the command itself still works. U-Boot tries
+again the next time that long help is needed. What to do depends on the reason:
+
+inflateInit2() returned -4
+    There is not enough malloc() space. Decompression needs a single block of
+    about 10KB, although only until it finishes. Increase CONFIG_SYS_MALLOC_LEN.
+    If the space runs out only after U-Boot has been in use for a while, look
+    for a memory leak: see :doc:`malloc<malloc>`
+
+Bad gzipped data, or any error from inflate()
+    The compressed help in memory is damaged, so other parts of U-Boot may be
+    too. Reset the board and try again. If the help then works, something wrote
+    over U-Boot, such as an image loaded at an address which U-Boot is using:
+    see :doc:`meminfo<meminfo>` for the memory in use. If it still fails, write
+    U-Boot to the boot device again
+
+To avoid decompression altogether, disable CONFIG_SYS_LONGHELP_GZIP. This makes
+U-Boot larger, typically by about 15KB.
+
 Example
 -------
 
@@ -117,7 +152,8 @@ The command is present when CONFIG_CMD_HELP=y, which is the default. The
 
 CONFIG_SYS_LONGHELP=y, also the default, is what gives each command its long
 help text; without it there is nothing for help to show beyond the short
-description. CFG_SYS_HELP_CMD_WIDTH sets the column the descriptions line up
+description. CONFIG_SYS_LONGHELP_GZIP compresses that text to make U-Boot
+smaller. CFG_SYS_HELP_CMD_WIDTH sets the column the descriptions line up
 in, 10 unless a board overrides it.
 
 See also

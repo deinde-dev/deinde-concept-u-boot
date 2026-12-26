@@ -384,6 +384,12 @@ struct global_data {
 	 */
 	struct bootstage_data *bootstage;
 #endif
+#ifdef CONFIG_SYS_LONGHELP_GZIP
+	/**
+	 * @help_buf: space reserved for the long help of all commands
+	 */
+	char *help_buf;
+#endif
 #ifdef CONFIG_LOG
 	/**
 	 * @log_head: list of logging devices
@@ -669,6 +675,14 @@ static_assert(sizeof(struct global_data) == GD_SIZE);
 #define gd_inc_glyph_count()
 #endif
 
+#ifdef CONFIG_SYS_LONGHELP_GZIP
+#define gd_help_buf()		gd->help_buf
+#define gd_set_help_buf(_val)	gd->help_buf = (_val)
+#else
+#define gd_help_buf()		NULL
+#define gd_set_help_buf(_val)
+#endif
+
 /**
  * enum gd_flags - global data flags
  *
@@ -802,6 +816,12 @@ enum gd_flags {
 	 * Detected from SMBIOS or other platform information
 	 */
 	GD_FLG_EMUL = 0x20000000,
+	/**
+	 * @GD_FLG_HELP_READY: long help is decompressed into gd->help_buf
+	 *
+	 * This is only used with CONFIG_SYS_LONGHELP_GZIP
+	 */
+	GD_FLG_HELP_READY = 0x40000000,
 };
 
 #if IS_ENABLED(CONFIG_ULIB)

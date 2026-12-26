@@ -596,6 +596,21 @@ static int reserve_malloc(void)
 	return 0;
 }
 
+/* reserve memory for the long help, which is decompressed when first needed */
+static int reserve_help(void)
+{
+	if (IS_ENABLED(CONFIG_SYS_LONGHELP_GZIP)) {
+		ulong size = __cmd_help_end - __cmd_help_start;
+
+		gd->start_addr_sp = reserve_stack_aligned(size);
+		gd_set_help_buf(map_sysmem(gd->start_addr_sp, size));
+		debug("Reserving %#lx Bytes for long help at: %08lx\n", size,
+		      gd->start_addr_sp);
+	}
+
+	return 0;
+}
+
 /* (permanently) allocate a Board Info struct */
 static int reserve_board(void)
 {
@@ -1079,6 +1094,7 @@ static void initcall_run_f(void)
 	INITCALL(reserve_trace);
 	INITCALL(reserve_uboot);
 	INITCALL(reserve_malloc);
+	INITCALL(reserve_help);
 	INITCALL(reserve_board);
 	INITCALL(reserve_global_data);
 	INITCALL(reserve_fdt);
