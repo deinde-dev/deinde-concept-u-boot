@@ -520,7 +520,21 @@ int event_notify(enum event_t type, void *data);
  * @return 0 if OK, -ve on error
  */
 int event_notify_null(enum event_t type);
+
+/**
+ * event_notify_init() - notify spies about an event during init
+ *
+ * This is for INITCALL_EVT(). The event has no data and init cannot continue
+ * if a spy fails, so in that case this shows a message and hangs.
+ *
+ * @type: Event type
+ */
+void event_notify_init(enum event_t type);
 #else
+static inline void event_notify_init(enum event_t type)
+{
+}
+
 static inline int event_notify_null(enum event_t type)
 {
 	return 0;

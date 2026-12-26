@@ -11,6 +11,7 @@
 
 #include <event.h>
 #include <event_internal.h>
+#include <hang.h>
 #include <log.h>
 #include <linker_lists.h>
 #include <malloc.h>
@@ -170,6 +171,14 @@ int event_notify(enum event_t type, void *data)
 int event_notify_null(enum event_t type)
 {
 	return event_notify(type, NULL);
+}
+
+void event_notify_init(enum event_t type)
+{
+	if (event_notify_null(type)) {
+		printf("event %d/%s failed\n", type, event_type_name(type));
+		hang();
+	}
 }
 
 void event_show_spy_list(void)

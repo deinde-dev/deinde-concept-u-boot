@@ -25,14 +25,7 @@ _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
 		} \
 	} while (0)
 
-#define INITCALL_EVT(_evt) \
-	do { \
-		if (event_notify_null(_evt)) { \
-			(printf)("%s(): event %d/%s failed\n", __func__, \
-				 _evt, event_type_name(_evt)); \
-			hang(); \
-		} \
-	} while (0)
+#define INITCALL_EVT(_evt)	event_notify_init(_evt)
 
 #if defined(CONFIG_WATCHDOG) || defined(CONFIG_HW_WATCHDOG)
 #define WATCHDOG_INIT() INITCALL(init_func_watchdog_init)
