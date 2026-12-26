@@ -65,3 +65,5 @@ See also
   another way of bringing U-Boot down
 * :doc:`poweroff<poweroff>` for switching the board off, which is what a
   panic does with CONFIG_PANIC_POWEROFF=y
+* :doc:`stackprot_test<stackprot_test>` for a panic raised by the stack
+  protector rather than by the command line

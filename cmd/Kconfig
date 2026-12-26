@@ -1012,6 +1012,7 @@ menu "Memory commands"
 
 config CMD_BINOP
 	bool "binop"
+	select GETOPT
 	help
 	  Compute binary operations (xor, or, and) of byte arrays of arbitrary
 	  size from memory and store the result in memory or the environment.
@@ -3792,6 +3793,7 @@ config CMD_AVB
 config CMD_STACKPROTECTOR_TEST
 	bool "Test command for stack protector"
 	depends on STACKPROTECTOR && !SYS_MALLOC_LEGACY
+	select GETOPT
 	help
 	  Enable stackprot_test command
 	  The stackprot_test command will force a stack overrun to test

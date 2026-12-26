@@ -44,6 +44,19 @@ netmask
 gatewayip
     0.0.0.0, since a link-local network has no router
 
+With the lwIP network stack
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Each stack has its own implementation of the command and they differ in a few
+places. With CONFIG_NET_LWIP=y:
+
+* an address in *llipaddr* which is outside 169.254.0.0/16 is ignored and one
+  is picked instead, rather than the command refusing to run
+* nothing is printed, so the address has to be read back from *ipaddr*
+* on an interface other than the first the variables carry the sequence number
+  of the interface, as *ipaddr2*, *netmask2* and *gatewayip2* for *eth2*;
+  *llipaddr* is shared by all of them
+
 Example
 -------
 
@@ -57,7 +70,8 @@ This picks an address and shows what is left in the environment::
     gatewayip=0.0.0.0
     llipaddr=169.254.195.225
 
-An address outside the link-local range cannot be claimed::
+An address outside the link-local range cannot be claimed by the legacy
+stack::
 
     => setenv llipaddr 192.0.2.7
     => linklocal
@@ -66,15 +80,19 @@ An address outside the link-local range cannot be claimed::
 Return value
 ------------
 
-The return value $? is set to 0 (true) if an address was assigned and to 1
-(false) if it was not, either because *llipaddr* is outside the link-local
-range or because no free address could be found.
+The return value $? is set to 0 (true) if an address is assigned and to 1
+(false) if it is not, because *llipaddr* is outside the link-local range (the
+legacy stack only), because no free address can be found, or because the
+interface cannot be brought up. Passing an argument or an option shows the
+usage message instead, also with a return value of 1 (false).
 
 Configuration
 -------------
 
-The command is only available if CONFIG_CMD_LINK_LOCAL=y, which needs the
-legacy network stack and a source of random numbers.
+The command is only available if CONFIG_CMD_LINK_LOCAL=y, which needs a source
+of random numbers, either CONFIG_LIB_RAND=y or CONFIG_LIB_HW_RAND=y. Both
+network stacks provide it, the legacy one from net/link_local.c and lwIP from
+its own autoip module.
 
 See also
 --------
