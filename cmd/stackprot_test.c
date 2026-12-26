@@ -4,11 +4,11 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <linux/string.h>
 #include <malloc.h>
 
-static int do_test_stackprot_fail(struct cmd_tbl *cmdtp, int flag, int argc,
-				  char *const argv[])
+static int do_test_stackprot_fail(struct getopt_state *gs)
 {
 	/*
 	 * In order to avoid having the compiler optimize away the stack smashing
@@ -30,5 +30,5 @@ static int do_test_stackprot_fail(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-U_BOOT_CMD(stackprot_test, 1, 1, do_test_stackprot_fail,
-	   "test stack protector fail", "");
+U_BOOT_CMD_NOOPTS(stackprot_test, 1, 1, do_test_stackprot_fail,
+		  "test stack protector fail", "");
