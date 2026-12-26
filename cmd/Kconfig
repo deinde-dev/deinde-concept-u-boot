@@ -1338,6 +1338,7 @@ config CMD_UNZIP
 config CMD_ZSTDWRITE
 	bool "zstdwrite"
 	depends on BLK && PARTITIONS && LMB
+	select GETOPT
 	select STREAM_SINK
 	select STREAM_SINK_ZSTD
 	help

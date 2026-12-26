@@ -5,6 +5,7 @@
 
 #include <command.h>
 #include <console.h>
+#include <getopt.h>
 #include <limits.h>
 #include <lmb.h>
 #include <mapmem.h>
@@ -39,9 +40,10 @@ static int zstdwrite_hex(const char *str, u64 *val)
 	return 0;
 }
 
-static int do_zstdwrite(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_zstdwrite(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u64 addr, len, wbuf = SZ_1M, offs = 0, done, n, outlen;
 	struct stream_sink *s;
 	lbaint_t start, count;
@@ -102,7 +104,7 @@ static int do_zstdwrite(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	zstdwrite, 7, 0, do_zstdwrite,
 	"decompress zstd from memory and write it to a block device",
 	"<interface> <dev>[.<hwpart>][:<part>|#<name>] <addr> <length>\n"
