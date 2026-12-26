@@ -1010,7 +1010,8 @@ static void initcall_run_f(void)
 #if IS_ENABLED(CONFIG_CONSOLE_RECORD_INIT_F)
 	INITCALL(console_record_init);
 #endif
-	INITCALL_EVT(EVT_FSP_INIT_F);
+	if (IS_ENABLED(CONFIG_HAVE_FSP))
+		INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL(arch_cpu_init);	/* basic arch cpu dependent setup */
 	INITCALL(mach_cpu_init);	/* SoC/machine dependent CPU setup */
 	INITCALL(initf_dm);
