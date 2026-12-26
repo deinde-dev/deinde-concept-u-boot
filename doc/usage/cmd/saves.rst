@@ -19,11 +19,21 @@ Description
 The *saves* command is used to transfer a file from the device via the serial
 line using the Motorola S-record file format.
 
+The command prints a prompt and waits for the ENTER key before it sends
+anything, so that the terminal program has time to start logging the output to
+a file. It then writes a start record, the region in data records of up to 16
+bytes each, and an end record. A data record carries a 32-bit address, so a
+region above 4GB cannot be expressed in this format.
+
+Pressing Ctrl-C stops the upload once the record being written has gone out,
+which leaves the output without its end record.
+
 offset
     start address of memory area to save, defaults to 0x0
 
 size
-    size of memory area to save, defaults to 0x0
+    size of memory area to save, defaults to 0x0, which sends a start and an
+    end record and nothing in between
 
 baud
     baud rate to use for upload. This parameter is only available if
@@ -84,3 +94,17 @@ Configuration
 
 The command is only available if CONFIG_CMD_SAVES=y. The parameter to set the
 baud rate is only available if CONFIG_SYS_LOADS_BAUD_CHANGE=y
+
+Return value
+------------
+
+The return value $? is 0 (true) if the whole region is sent. It is 1 (false)
+if the upload is aborted with Ctrl-C.
+
+See also
+--------
+
+* :doc:`loads<loads>` for reading an S-record file back into memory
+* :doc:`md<md>` for showing a region on the console in hex instead of sending
+  it
+* :doc:`crc32<crc32>` for checking that what arrived at the other end matches

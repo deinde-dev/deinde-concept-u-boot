@@ -53,7 +53,7 @@ static void fill(u8 *buf, size_t len, unsigned int seed)
 	}
 }
 
-static int cmd_test_zstdwrite(struct unit_test_state *uts)
+static int cmd_test_zstdwrite_base(struct unit_test_state *uts)
 {
 	ulong addr = env_get_ulong("loadaddr", 16, 0);
 	u8 back[4608], head[VEC_FILLED];
@@ -101,4 +101,21 @@ static int cmd_test_zstdwrite(struct unit_test_state *uts)
 
 	return 0;
 }
-CMD_TEST(cmd_test_zstdwrite, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);
+CMD_TEST(cmd_test_zstdwrite_base, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);
+
+/* Test that an option is refused rather than taken as an interface name */
+static int cmd_test_zstdwrite_usage(struct unit_test_state *uts)
+{
+	ut_asserteq(1, run_command("zstdwrite -x 2 1000 10", 0));
+	ut_assert_nextline(
+		"zstdwrite - decompress zstd from memory and write it to a block device");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextlinen("zstdwrite <interface> <dev>");
+	ut_assert_skip_to_line(
+		"\t\tdevice or partition, a multiple of the block size");
+	ut_assert_console_end();
+
+	return 0;
+}
+CMD_TEST(cmd_test_zstdwrite_usage, UTF_CONSOLE);

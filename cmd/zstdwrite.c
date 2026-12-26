@@ -5,6 +5,7 @@
 
 #include <command.h>
 #include <console.h>
+#include <getopt.h>
 #include <limits.h>
 #include <lmb.h>
 #include <mapmem.h>
@@ -39,9 +40,10 @@ static int zstdwrite_hex(const char *str, u64 *val)
 	return 0;
 }
 
-static int do_zstdwrite(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_zstdwrite(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u64 addr, len, wbuf = SZ_1M, offs = 0, done, n, outlen;
 	struct stream_sink *s;
 	lbaint_t start, count;
@@ -65,11 +67,10 @@ static int do_zstdwrite(struct cmd_tbl *cmdtp, int flag, int argc,
 	 * lies there, such as one in flash.
 	 */
 	if (lmb_read_check(addr, len) && addr < gd->ram_top &&
-	    addr + len > gd->ram_base) {
-		printf("zstdwrite: cannot reserve the input at %#llx in LMB\n",
-		       addr);
-		return CMD_RET_FAILURE;
-	}
+	    addr + len > gd->ram_base)
+		return cmd_fail(0,
+				"zstdwrite: cannot reserve the input at %#llx in LMB\n",
+				addr);
 
 	s = sink_to_blk(dev, start, count, wbuf);
 	if (!s)
@@ -102,7 +103,7 @@ static int do_zstdwrite(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	zstdwrite, 7, 0, do_zstdwrite,
 	"decompress zstd from memory and write it to a block device",
 	"<interface> <dev>[.<hwpart>][:<part>|#<name>] <addr> <length>\n"
