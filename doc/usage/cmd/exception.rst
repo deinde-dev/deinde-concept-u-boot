@@ -145,3 +145,5 @@ See also
 * :doc:`interrupts<interrupts>` for enabling and disabling interrupts
 * :doc:`kgdb<kgdb>` for handing the board to a debugger, which then sees any
   exception this command raises
+* :doc:`stackprot_test<stackprot_test>` for damaging the stack instead, which
+  the compiler's own check catches
