@@ -22,8 +22,10 @@ static int failure(int ret)
 	return cmd_fail(ret, "Error: %d (%s)\n", ret, errno_str(ret));
 }
 
-static int do_dev(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_dev(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct dm_regulator_uclass_plat *uc_pdata;
 	const char *name;
 	int ret = -ENXIO;
@@ -80,8 +82,7 @@ static int curr_dev_and_plat(struct udevice **devp,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_list(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_list(struct getopt_state *gs)
 {
 	struct dm_regulator_uclass_plat *uc_pdata;
 	struct udevice *dev;
@@ -136,8 +137,7 @@ static const char *get_mode_name(struct dm_regulator_mode *mode,
 	return NULL;
 }
 
-static int do_info(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_info(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	struct dm_regulator_uclass_plat *uc_pdata;
@@ -267,9 +267,10 @@ static int do_status(struct getopt_state *gs)
 	return CMD_RET_SUCCESS;
 }
 
-static int do_value(struct cmd_tbl *cmdtp, int flag, int argc,
-		    char *const argv[])
+static int do_value(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	struct dm_regulator_uclass_plat *uc_pdata;
 	int value;
@@ -317,9 +318,10 @@ static int do_value(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_current(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_current(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	struct dm_regulator_uclass_plat *uc_pdata;
 	int current;
@@ -356,9 +358,10 @@ static int do_current(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_mode(struct cmd_tbl *cmdtp, int flag, int argc,
-		   char *const argv[])
+static int do_mode(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct udevice *dev;
 	struct dm_regulator_uclass_plat *uc_pdata;
 	int mode;
@@ -392,8 +395,7 @@ static int do_mode(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_enable(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_enable(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	struct dm_regulator_uclass_plat *uc_pdata;
@@ -412,8 +414,7 @@ static int do_enable(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_disable(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_disable(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	struct dm_regulator_uclass_plat *uc_pdata;
@@ -433,31 +434,20 @@ static int do_disable(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl subcmd[] = {
-	U_BOOT_CMD_MKENT(dev, 2, 1, do_dev, "", ""),
-	U_BOOT_CMD_MKENT(list, 1, 1, do_list, "", ""),
-	U_BOOT_CMD_MKENT(info, 2, 1, do_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev, 2, 1, do_dev, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 1, 1, do_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 2, 1, do_info, "", ""),
 	U_BOOT_CMD_MKENT_GETOPT(status, 2, 1, do_status, "", ""),
-	U_BOOT_CMD_MKENT(value, 3, 1, do_value, "", ""),
-	U_BOOT_CMD_MKENT(current, 3, 1, do_current, "", ""),
-	U_BOOT_CMD_MKENT(mode, 2, 1, do_mode, "", ""),
-	U_BOOT_CMD_MKENT(enable, 1, 1, do_enable, "", ""),
-	U_BOOT_CMD_MKENT(disable, 1, 1, do_disable, "", ""),
+	U_BOOT_CMD_MKENT_GETOPT(value, 3, 1, do_value, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(current, 3, 1, do_current, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mode, 2, 1, do_mode, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(enable, 1, 1, do_enable, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(disable, 1, 1, do_disable, "", ""),
 };
 
 static int do_regulator(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *cmd;
-
-	argc--;
-	argv++;
-
-	cmd = find_cmd_tbl(argv[0], subcmd, ARRAY_SIZE(subcmd));
-	if (cmd == NULL || argc > cmd->maxargs)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cmd, gs->cmd_flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, subcmd, ARRAY_SIZE(subcmd));
 }
 
 U_BOOT_CMD_NOOPTS(regulator, CONFIG_SYS_MAXARGS, 1, do_regulator,

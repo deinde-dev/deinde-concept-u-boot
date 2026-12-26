@@ -173,6 +173,15 @@ static int cmd_test_pmic_usage(struct unit_test_state *uts)
 	ut_assert_nextline_empty();
 	ut_assert_console_end();
 
+	/* no sub-command takes an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("pmic dev -x", 0));
+		ut_assert_nextline("pmic - PMIC sub-system");
+		ut_assert_skip_to_linen("pmic write <reg> <byte>");
+		ut_assert_nextline_empty();
+		ut_assert_console_end();
+	}
+
 	return 0;
 }
 CMD_TEST(cmd_test_pmic_usage, PMIC_TEST_FLAGS);
