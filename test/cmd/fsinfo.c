@@ -8,22 +8,49 @@
  * depends on CMD_JFFS2 being off.
  *
  * The tests use sandbox's own 'sandbox' filesystem, which reads the files of
- * the host U-Boot is running on, so they need no filesystem image.
+ * the host U-Boot is running on, so they need no filesystem image. Its counts
+ * are those of the host filesystem holding the current directory.
  *
  * Copyright 2026 Simon Glass <sjg@chromium.org>
  */
 
 #include <command.h>
+#include <os.h>
 #include <test/cmd.h>
 #include <test/test.h>
 #include <test/ut.h>
 
-/* the message fsinfo shows for a filesystem which keeps no block counts */
-#define FSINFO_UNSUP	"** Filesystem info not supported **"
-
 /* the last line of the usage message, too long to write inline */
 #define USAGE_STATS \
 	"    - Print filesystem statistics (block size, total/used/free blocks)"
+
+/**
+ * check_counts() - Check the counts the command prints for the host
+ *
+ * The sandbox filesystem reports on the host filesystem holding the current
+ * directory, so the block size and the total count are read back from the
+ * host and checked exactly. The used and free counts change as the host
+ * writes files, even between this check and the command's own look at them,
+ * so only their form is checked.
+ *
+ * @uts: Test state
+ * Return: 0 if OK, 1 on failure
+ */
+static int check_counts(struct unit_test_state *uts)
+{
+	unsigned long long blocks, bfree;
+	ulong bsize;
+
+	ut_assertok(os_statfs(".", &bsize, &blocks, &bfree));
+	ut_assert_nextline("Block size: %lu bytes", bsize);
+	ut_assert_nextlinen("Total blocks: %llu (%llu bytes, ", blocks,
+			    blocks * bsize);
+	ut_assert_nextlinen("Used blocks: ");
+	ut_assert_nextlinen("Free blocks: ");
+	ut_assert_console_end();
+
+	return 0;
+}
 
 /**
  * check_usage() - Check the console holds the usage message
@@ -43,23 +70,15 @@ static int check_usage(struct unit_test_state *uts)
 	return 0;
 }
 
-/* Test that fsinfo reports a filesystem which keeps no block counts */
+/* Test that fsinfo reports the counts of the sandbox filesystem */
 static int cmd_test_fsinfo_base(struct unit_test_state *uts)
 {
-	/*
-	 * Only the FS_EXT4L driver implements statfs, and that cannot be built
-	 * without the virtual filesystem, which takes this command away. So
-	 * every build carrying fsinfo reports that the filesystem it is given
-	 * keeps no counts.
-	 */
-	ut_asserteq(1, run_command("fsinfo sandbox -", 0));
-	ut_assert_nextline(FSINFO_UNSUP);
-	ut_assert_console_end();
+	ut_assertok(run_command("fsinfo sandbox -", 0));
+	ut_assertok(check_counts(uts));
 
-	/* such a filesystem may take something other than '-' */
-	ut_asserteq(1, run_command("fsinfo sandbox x", 0));
-	ut_assert_nextline(FSINFO_UNSUP);
-	ut_assert_console_end();
+	/* the sandbox filesystem takes something other than '-' as well */
+	ut_assertok(run_command("fsinfo sandbox x", 0));
+	ut_assertok(check_counts(uts));
 
 	return 0;
 }
@@ -103,9 +122,8 @@ static int cmd_test_fsinfo_badopt(struct unit_test_state *uts)
 	ut_assertok(check_usage(uts));
 
 	/* a device which looks like an option is still a device */
-	ut_asserteq(1, run_command("fsinfo sandbox -b", 0));
-	ut_assert_nextline(FSINFO_UNSUP);
-	ut_assert_console_end();
+	ut_assertok(run_command("fsinfo sandbox -b", 0));
+	ut_assertok(check_counts(uts));
 
 	return 0;
 }

@@ -3529,13 +3529,15 @@ config CMD_FS_UUID
 
 config CMD_FSINFO
 	bool "fsinfo command"
+	depends on CMD_FS_LEGACY
 	depends on !CMD_JFFS2
 	default y if SANDBOX
 	help
 	  Enables the fsinfo command which prints filesystem statistics
 	  such as block size, total blocks, used blocks and free blocks.
-	  This command conflicts with the JFFS2 fsinfo command, so it
-	  cannot be enabled when JFFS2 support is enabled.
+	  The command lives in cmd/fs_legacy.c, so it needs the legacy
+	  filesystem commands. It also conflicts with the JFFS2 fsinfo
+	  command, so it cannot be enabled when JFFS2 support is enabled.
 
 config CMD_LUKS
 	bool "luks command"

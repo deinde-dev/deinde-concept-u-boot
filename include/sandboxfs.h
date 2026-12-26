@@ -20,6 +20,7 @@
 
 struct blk_desc;
 struct disk_partition;
+struct fs_statfs;
 
 int sandbox_fs_set_blk_dev(struct blk_desc *rbdd, struct disk_partition *info);
 
@@ -32,6 +33,19 @@ void sandbox_fs_close(void);
 int sandbox_fs_ls(const char *dirname);
 int sandbox_fs_exists(const char *filename);
 int sandbox_fs_size(const char *filename, loff_t *size);
+
+/**
+ * sandbox_fs_statfs_legacy() - Report the usage of the host filesystem
+ *
+ * This is the legacy-filesystem form of the statfs method, used by the fsinfo
+ * command. It reports on the filesystem holding the current directory, which
+ * is where sandbox looks up a relative path.
+ *
+ * @stats: Returns the block size and the total and free block counts
+ * Return: 0 if OK, -ve on error
+ */
+int sandbox_fs_statfs_legacy(struct fs_statfs *stats);
+
 int fs_read_sandbox(const char *filename, void *buf, loff_t offset, loff_t len,
 		    loff_t *actread);
 int fs_write_sandbox(const char *filename, void *buf, loff_t offset,
