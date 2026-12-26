@@ -78,8 +78,7 @@ static int soc_clk_dump(void)
 	return 0;
 }
 
-static int do_clk_dump(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_clk_dump(struct getopt_state *gs)
 {
 	int ret;
 
@@ -90,9 +89,10 @@ static int do_clk_dump(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret;
 }
 
-static int do_clk_setfreq(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_clk_setfreq(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct clk *clk = NULL;
 	s32 freq;
 	struct udevice *dev;
@@ -117,29 +117,13 @@ static int do_clk_setfreq(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_clk_sub[] = {
-	U_BOOT_CMD_MKENT(dump, 1, 1, do_clk_dump, "", ""),
-	U_BOOT_CMD_MKENT(setfreq, 3, 1, do_clk_setfreq, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dump, 1, 1, do_clk_dump, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(setfreq, 3, 1, do_clk_setfreq, "", ""),
 };
 
 static int do_clk(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *c;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	/* Strip off leading 'clk' command argument */
-	argc--;
-	argv++;
-
-	c = find_cmd_tbl(argv[0], &cmd_clk_sub[0], ARRAY_SIZE(cmd_clk_sub));
-
-	if (c)
-		return cmd_invoke(c, gs->cmd_flag, argc, argv);
-	else
-		return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_clk_sub, ARRAY_SIZE(cmd_clk_sub));
 }
 
 U_BOOT_LONGHELP(clk,

@@ -22,6 +22,9 @@
 /* the last RPMI clock, which the RPMI driver dumps after the tree */
 #define CLK_RPMI_LAST	"          50000000    ON    3 CLK3"
 
+/* the last line of the usage message */
+#define CLK_USAGE_LAST	"clk setfreq [clk] [freq] - Set clock frequency"
+
 /* Test 'clk dump' listing the clock tree */
 static int cmd_test_clk_base(struct unit_test_state *uts)
 {
@@ -115,6 +118,24 @@ static int cmd_test_clk_usage(struct unit_test_state *uts)
 	ut_assert_nextline("clk - CLK sub-system");
 	ut_assert_skip_to_line("clk setfreq [clk] [freq] - Set clock frequency");
 	ut_assert_console_end();
+
+	/* dump takes nothing after it */
+	ut_asserteq(1, run_command("clk dump extra", 0));
+	ut_assert_nextline("clk - CLK sub-system");
+	ut_assert_skip_to_line("clk setfreq [clk] [freq] - Set clock frequency");
+	ut_assert_console_end();
+
+	/*
+	 * setfreq takes no option, so one in the place of the clock name is
+	 * refused before the handler runs rather than being looked up as a
+	 * clock
+	 */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("clk setfreq -x 500", 0));
+		ut_assert_nextline("clk - CLK sub-system");
+		ut_assert_skip_to_line(CLK_USAGE_LAST);
+		ut_assert_console_end();
+	}
 
 	return 0;
 }
