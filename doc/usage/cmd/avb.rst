@@ -172,3 +172,5 @@ See also
 * :doc:`part<part>` for listing the partitions of a device
 * :doc:`scp03<scp03>` for the secure channel to a secure element, which is
   another Trusted Application
+* :doc:`optee_rpmb<optee_rpmb>` for reading and writing the persistent values
+  which the same Trusted Application keeps in the RPMB partition
