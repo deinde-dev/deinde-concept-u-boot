@@ -174,12 +174,31 @@ static int imls_reset(struct unit_test_state *uts)
 	return 0;
 }
 
+/**
+ * check_nand_start() - Account for the line which starts the NAND search
+ *
+ * The NAND half of the command prints a blank line before whatever it finds,
+ * separating it from the NOR listing, so with CONFIG_CMD_IMLS_NAND on there
+ * is one more line to read.
+ *
+ * @uts: Test state
+ * Return: 0 if OK, 1 on failure
+ */
+static int check_nand_start(struct unit_test_state *uts)
+{
+	if (IS_ENABLED(CONFIG_CMD_IMLS_NAND))
+		ut_assert_nextline_empty();
+
+	return 0;
+}
+
 /* Test that an erased bank holds nothing the command reports */
 static int cmd_test_imls_base(struct unit_test_state *uts)
 {
 	ut_assertok(imls_reset(uts));
 
 	ut_assertok(run_command("imls", 0));
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	return 0;
@@ -201,6 +220,7 @@ static int cmd_test_imls_legacy(struct unit_test_state *uts)
 	ut_assert_nextline("Legacy Image at %08lX:", info->start[0]);
 	ut_assertok(check_contents(uts));
 	ut_assert_nextline("   Verifying Checksum ... OK");
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -225,6 +245,7 @@ static int cmd_test_imls_dcrc(struct unit_test_state *uts)
 	ut_assert_nextline("Legacy Image at %08lX:", info->start[0]);
 	ut_assertok(check_contents(uts));
 	ut_assert_nextline("   Verifying Checksum ... Bad Data CRC");
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -254,6 +275,7 @@ static int cmd_test_imls_hcrc(struct unit_test_state *uts)
 	unmap_sysmem(hdr);
 
 	ut_assertok(run_command("imls", 0));
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -281,6 +303,7 @@ static int cmd_test_imls_sectors(struct unit_test_state *uts)
 	ut_assert_nextline("Legacy Image at %08lX:", info->start[2]);
 	ut_assertok(check_contents(uts));
 	ut_assert_nextline("   Verifying Checksum ... OK");
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -328,6 +351,7 @@ static int cmd_test_imls_fit(struct unit_test_state *uts)
 	ut_assert_nextline("     OS:            Linux");
 	ut_assert_nextline("     Load Address:  0x%08x", IMLS_LOAD);
 	ut_assert_nextline("     Entry Point:   0x%08x", IMLS_ENTRY);
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
