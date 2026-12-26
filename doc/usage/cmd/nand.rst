@@ -335,6 +335,8 @@ See also
 * :doc:`sf<sf>` for SPI flash, which this command does not reach
 * :doc:`onenand<onenand>` for OneNAND chips, which carry their own
   controller and which this command does not reach either
+* :doc:`imls<imls>` for finding the images already written to the blocks of
+  these chips
 * :doc:`nboot<nboot>` for booting an image held in raw NAND
 * :doc:`seama<seama>` for loading a SEAMA image held in raw NAND
 * :doc:`rkmtd<rkmtd>` for the Rockchip boot blocks, which sit in a layout
