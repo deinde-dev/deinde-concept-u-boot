@@ -269,7 +269,7 @@ static void add_optee_node(struct device_node *root)
 
 static int qcom_of_fixup_nodes(void * __maybe_unused ctx, struct event *event)
 {
-	struct device_node *root = event->data.of_live_built.root;
+	struct device_node *root = event->data->of_live_built.root;
 
 	time_call(fixup_usb_nodes, root);
 

@@ -51,7 +51,7 @@ void bootm_final(int flag)
 	dm_remove_devices_active();
 
 	final.flag = flag;
-	ret = event_notify(EVT_BOOTM_FINAL, &final, sizeof(final));
+	ret = event_notify(EVT_BOOTM_FINAL, &final);
 	if (ret) {
 		printf("Event handler failed to finalise (err %dE\n",
 		       ret);

@@ -1245,7 +1245,7 @@ static void fixup_atsha_node(void *blob)
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 static int turris_omnia_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	if (omnia_mcu_has_feature(FEAT_PERIPH_MCU)) {
 		fixup_mcu_gpio_in_pcie_nodes(blob);

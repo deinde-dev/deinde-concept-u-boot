@@ -76,7 +76,7 @@ int board_early_init_f(void)
 #ifdef CONFIG_OF_BOARD_FIXUP
 static int freescale_fix_fdt(void *ctx, struct event *event)
 {
-	void *fdt = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *fdt = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	char *reg_names, *reg_name;
 	int names_len, old_name_len, new_name_len, remaining_names_len;
 	struct str_map {

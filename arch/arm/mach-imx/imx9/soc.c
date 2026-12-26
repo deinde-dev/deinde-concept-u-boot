@@ -668,7 +668,7 @@ int low_drive_freq_update(void *blob)
 #ifndef CONFIG_XPL_BUILD
 static int mx9_fix_fdt(void *ctx, struct event *event)
 {
-	void *fdt = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *fdt = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	/* Update dtb clocks for low drive mode */
 	if (is_voltage_mode(VOLT_LOW_DRIVE))

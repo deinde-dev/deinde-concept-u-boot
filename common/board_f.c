@@ -628,7 +628,7 @@ static int reserve_board(void)
 
 	/* Allow board/app code to reserve additional memory */
 	reserve.start_addr_sp = gd->start_addr_sp;
-	ret = event_notify_resp(EVT_RESERVE_BOARD, &reserve, sizeof(reserve));
+	ret = event_notify(EVT_RESERVE_BOARD, &reserve);
 	if (ret)
 		return log_msg_ret("res", ret);
 	gd->start_addr_sp = reserve.start_addr_sp;
@@ -758,8 +758,7 @@ static int reloc_and_fix_fdt(void)
 			int ret;
 
 			fixup.tree = oftree_from_fdt((void *)gd->fdt_blob);
-			ret = event_notify(EVT_FT_FIXUP_F, &fixup,
-					   sizeof(fixup));
+			ret = event_notify(EVT_FT_FIXUP_F, &fixup);
 			if (ret)
 				return ret;
 		}

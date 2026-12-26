@@ -248,7 +248,7 @@ int board_fixup_os(void *ctx, struct event *evt)
 	efi_status_t status;
 	struct efi_priv *priv = efi_get_priv();
 	struct efi_boot_services *boot = priv->boot;
-	struct event_os_load *os_load = &evt->data.os_load;
+	struct event_os_load *os_load = &evt->data->os_load;
 
 	addr = os_load->addr;
 
@@ -380,7 +380,7 @@ U_BOOT_DRIVER(efi_sysreset) = {
  */
 static int efi_reserve_priv(void *ctx, struct event *event)
 {
-	struct event_reserve_board *reserve = &event->data.reserve_board;
+	struct event_reserve_board *reserve = &event->data->reserve_board;
 	struct efi_priv *priv;
 	ulong addr;
 

@@ -728,7 +728,7 @@ int efi_disk_probe(void *ctx, struct event *event)
 	efi_handle_t agent_handle = db_prot->bp.driver_binding_handle;
 	int ret;
 
-	dev = event->data.dm.dev;
+	dev = event->data->dm.dev;
 	id = device_get_uclass_id(dev);
 
 	/* We won't support partitions in a partition */
@@ -776,7 +776,7 @@ int efi_disk_probe(void *ctx, struct event *event)
 int efi_disk_remove(void *ctx, struct event *event)
 {
 	enum uclass_id id;
-	struct udevice *dev = event->data.dm.dev;
+	struct udevice *dev = event->data->dm.dev;
 	efi_handle_t handle;
 	struct blk_desc *desc;
 	struct efi_device_path *dp = NULL;

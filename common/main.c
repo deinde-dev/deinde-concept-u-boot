@@ -52,8 +52,7 @@ static const char *get_autoboot_cmd(char *buf, int size)
 		event_bootcmd.size = size;
 		buf[0] = '\0';
 
-		ret = event_notify(EVT_BOOTCMD, &event_bootcmd,
-				   sizeof(event_bootcmd));
+		ret = event_notify(EVT_BOOTCMD, &event_bootcmd);
 		if (ret)
 			return NULL;
 

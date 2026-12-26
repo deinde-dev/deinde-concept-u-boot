@@ -11,7 +11,7 @@
 #if IS_ENABLED(CONFIG_EVENT)
 static int qemu_get_bootcmd(void *ctx, struct event *event)
 {
-	struct event_bootcmd *bc = &event->data.bootcmd;
+	struct event_bootcmd *bc = &event->data->bootcmd;
 	enum fw_cfg_selector select;
 	struct udevice *qfw_dev;
 	ulong size;

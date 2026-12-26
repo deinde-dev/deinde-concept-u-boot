@@ -419,7 +419,7 @@ void __fixup_fdt(void *fdt)
 
 static int octeon_fix_fdt(void *ctx, struct event *event)
 {
-	void *fdt = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *fdt = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	__fixup_fdt(fdt);
 	__fixup_xcv(fdt);

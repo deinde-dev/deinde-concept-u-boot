@@ -1356,7 +1356,7 @@ static int rng_seed_len;
 
 static int h_rng_seed(void *ctx, struct event *event)
 {
-	struct abuf *buf = event->data.rng_seed.buf;
+	struct abuf *buf = event->data->rng_seed.buf;
 
 	if (!rng_seed_data)
 		return 0;

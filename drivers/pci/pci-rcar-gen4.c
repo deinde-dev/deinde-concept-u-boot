@@ -402,7 +402,7 @@ static int rcar_gen4_pcie_load_firmware(struct rcar_gen4_pcie *rcar)
 
 static int rcar_gen4_pcie_post_probe(void *ctx, struct event *event)
 {
-	struct udevice *dev, *bus = event->data.dm.dev;
+	struct udevice *dev, *bus = event->data->dm.dev;
 	int pcie_off, ret;
 	u16 devctl;
 

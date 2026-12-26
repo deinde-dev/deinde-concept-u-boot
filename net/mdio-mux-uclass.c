@@ -235,7 +235,7 @@ UCLASS_DRIVER(mdio_mux) = {
 
 static int dm_mdio_mux_parent_pre_remove(void *ctx, struct event *event)
 {
-	struct udevice *mdio_parent = event->data.dm.dev;
+	struct udevice *mdio_parent = event->data->dm.dev;
 	struct udevice *mux, *mux_next;
 	struct uclass *uc;
 	int ret;

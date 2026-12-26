@@ -69,7 +69,7 @@ int board_fit_config_name_match(const char *name)
 #if defined(CONFIG_OF_BOARD_FIXUP)
 static int turris_mox_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	enum fdt_status status_pcie, status_eth1;
 	u8 topology[MAX_MOX_MODULES];
 	int i, size, ret;

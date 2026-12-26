@@ -21,7 +21,7 @@ static bool called;
 
 static int h_adder(void *ctx, struct event *event)
 {
-	struct event_data_test *data = &event->data.test;
+	struct event_data_test *data = &event->data->test;
 	struct test_state *test_state = ctx;
 
 	test_state->val += data->signal;
@@ -48,7 +48,7 @@ static int test_event_base(struct unit_test_state *uts)
 	signal = 17;
 
 	/* Check that the handler is called */
-	ut_assertok(event_notify(EVT_TEST, &signal, sizeof(signal)));
+	ut_assertok(event_notify(EVT_TEST, &signal));
 	ut_asserteq(12 + 17, state.val);
 
 	return 0;
@@ -72,7 +72,7 @@ static int h_probe(void *ctx, struct event *event)
 {
 	struct test_state *test_state = ctx;
 
-	test_state->dev = event->data.dm.dev;
+	test_state->dev = event->data->dm.dev;
 	switch (event->type) {
 	case EVT_DM_PRE_PROBE:
 		test_state->val |= 1;

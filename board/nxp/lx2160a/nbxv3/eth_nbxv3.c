@@ -50,7 +50,7 @@ void reset_phy(void)
  */
 static int nbxv3_eth_apply_nickname(void *ctx, struct event *event)
 {
-	struct udevice *dev = event->data.dm.dev;
+	struct udevice *dev = event->data->dm.dev;
 	const char *nick;
 
 	if (device_get_uclass_id(dev) != UCLASS_ETH)

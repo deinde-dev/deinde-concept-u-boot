@@ -11,9 +11,10 @@ block device is probed.
 Rather than using weak functions and direct calls across subsystemss, it is
 often easier to use an event.
 
-An event consists of a type (e.g. EVT_DM_POST_INIT_F) and some optional data,
-in `union event_data`. An event spy can be created to watch for events of a
-particular type. When the event is created, it is sent to each spy in turn.
+An event consists of a type (e.g. EVT_DM_POST_INIT_F) and a pointer to some
+optional data, in `union event_data`. An event spy can be created to watch for
+events of a particular type. When the event is created, it is sent to each spy
+in turn.
 
 
 Declaring a spy
@@ -35,10 +36,15 @@ If you need access to the event data, use `EVENT_SPY_FULL`, like this::
 
     static int snow_setup_cpus(void *ctx, struct event *event)
     {
-        /* do something that uses event->data*/
+        /* do something that uses event->data */
         return 0;
     }
     EVENT_SPY_FULL(EVT_DM_POST_INIT_F, snow_setup_cpus);
+
+Here `event->data` points to the data which the sender passed to
+`event_notify()`, or is NULL if the event has none. Nothing copies the data, so
+a spy can change it to send a response back to the sender. For example, a spy for
+EVT_BOOT_OS_ADDR can set `event->data->os_load.addr` to move the OS.
 
 Note that the context is always NULL for a static spy. See below for information
 about how to use a dynamic spy.

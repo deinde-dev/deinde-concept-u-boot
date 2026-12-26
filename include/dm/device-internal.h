@@ -340,7 +340,7 @@ static inline void devres_release_all(struct udevice *dev)
 static inline int device_notify(const struct udevice *dev, enum event_t type)
 {
 #if IS_ENABLED(CONFIG_DM_EVENT)
-	return event_notify(type, &dev, sizeof(dev));
+	return event_notify(type, &dev);
 #else
 	return 0;
 #endif
