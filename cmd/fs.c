@@ -957,9 +957,10 @@ U_BOOT_CMD_NOOPTS_COMPLETE(
 	vfs_cmd_complete
 );
 
-static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_vfs_save(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
+	int argc = gs->argc;
 	struct udevice *fil;
 	long bytes, written;
 	unsigned long addr;
@@ -998,7 +999,7 @@ static int do_vfs_save(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD_COMPLETE(
+U_BOOT_CMD_NOOPTS_COMPLETE(
 	save,	7,	0,	do_vfs_save,
 	"save memory to a file",
 	"<addr> <path> <bytes> [pos]\n"
