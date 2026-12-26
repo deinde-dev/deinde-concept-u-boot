@@ -7,10 +7,15 @@
 
 #include <command.h>
 #include <display_options.h>
+#include <membuf.h>
 #include <vsprintf.h>
+#include <asm/global_data.h>
+#include <linux/string.h>
 #include <test/lib.h>
 #include <test/test.h>
 #include <test/ut.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 static int test_print_freq(struct unit_test_state *uts,
 			   uint64_t freq, char *expected)
@@ -115,3 +120,89 @@ static int lib_test_print_grouped_ull(struct unit_test_state *uts)
 	return 0;
 }
 LIB_TEST(lib_test_print_grouped_ull, UTF_CONSOLE);
+
+/* 64 characters, for building long format strings */
+#define STR64	"The quick brown fox jumps over the lazy dog, then goes to sleep."
+
+/*
+ * Print several strings from the same line of code. The first is used elsewhere
+ * too, so the linker removes one copy, which moves the strings after it
+ */
+#define PRINT_SAME_LINE()	do {	\
+		printf("plain\n");	\
+		printf("same %d\n", 1);	\
+		printf("line %d\n", 2);	\
+	} while (0)
+
+/*
+ * Test the different types of format string which printf() can have, since with
+ * CONFIG_PRINTF_PACK a literal is compressed
+ */
+static int lib_test_printf_fmt(struct unit_test_state *uts)
+{
+	static const char const_fmt[] = "const %d\n";
+	const char *ptr = "pointer %d\n";
+	char fmt[20], buf[20];
+	int i;
+
+	/* literals, including two which are the same */
+	ut_asserteq(6, printf("plain\n"));
+	ut_assert_nextline("plain");
+	ut_asserteq(16, printf("dec %d hex %x\n", 123, 0xabc));
+	ut_assert_nextline("dec 123 hex abc");
+	printf("%s", "just a string\n");
+	ut_assert_nextline("just a string");
+	printf("dec %d hex %x\n", -1, 1);
+	ut_assert_nextline("dec -1 hex 1");
+	printf("%#018llx %-5s|%5s|%c%%\n", 0x123456789abcdefULL, "ab", "cd",
+	       'x');
+	ut_assert_nextline("0x0123456789abcdef ab   |   cd|x%%");
+
+	PRINT_SAME_LINE();
+	ut_assert_nextline("plain");
+	ut_assert_nextline("same 1");
+	ut_assert_nextline("line 2");
+
+	/*
+	 * these bytes may otherwise be used as codes; reading a line stops at
+	 * the first one, so read the bytes directly
+	 */
+	ut_asserteq(12, printf("caf\xc3\xa9 \x01\x7f\x80\xff\t\n"));
+	ut_asserteq(12, membuf_get((struct membuf *)&gd->console_out, buf,
+				   sizeof(buf)));
+	ut_asserteq_mem("caf\xc3\xa9 \x01\x7f\x80\xff\t\n", buf, 12);
+
+	/* a format within an argument */
+	printf("outer %d\n", printf("inner\n"));
+	ut_assert_nextline("inner");
+	ut_assert_nextline("outer 6");
+
+	/* not a literal */
+	printf(ptr, 1);
+	ut_assert_nextline("pointer 1");
+	printf(const_fmt, 2);
+	ut_assert_nextline("const 2");
+	strlcpy(fmt, "array %d\n", sizeof(fmt));
+	printf(fmt, 3);
+	ut_assert_nextline("array 3");
+	for (i = 0; i < 2; i++)
+		printf(i ? "one %d\n" : "zero %d\n", i);
+	ut_assert_nextline("zero 0");
+	ut_assert_nextline("one 1");
+
+	/*
+	 * the longest literal which is compressed, then one which is not; keep
+	 * the output short enough for boards with a small CONFIG_SYS_PBSIZE
+	 */
+	printf(STR64 STR64 STR64
+	       "The quick brown fox jumps over the lazy dog, then goes to %d\n",
+	       1234);
+	ut_assert_nextline("%s%s%s%s", STR64, STR64, STR64,
+			   "The quick brown fox jumps over the lazy dog, then goes to 1234");
+	printf(STR64 STR64 STR64 STR64 " %d\n", 5);
+	ut_assert_nextline("%s%s%s%s 5", STR64, STR64, STR64, STR64);
+	ut_assert_console_end();
+
+	return 0;
+}
+LIB_TEST(lib_test_printf_fmt, UTF_CONSOLE);
