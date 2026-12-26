@@ -17,7 +17,6 @@
 #include <gzip.h>
 #include <image.h>
 #include <log.h>
-#include <malloc.h>
 #include <mapmem.h>
 #include <time.h>
 #include <asm/global_data.h>
@@ -140,39 +139,43 @@ struct cmd_tbl *find_cmd(const char *cmd)
 
 #ifdef CONFIG_SYS_LONGHELP
 /**
- * show_long_help() - Show the long help for a command
+ * find_long_help() - Find the text of the long help for a command
  *
- * With CONFIG_SYS_LONGHELP_GZIP, help within the help section is decompressed
- * first. Any other help, such as that of a sub-command, is in the image.
+ * With CONFIG_SYS_LONGHELP_GZIP, help within the help section is not in memory,
+ * so decompress the whole section the first time any of it is needed. Any other
+ * help, such as that of a sub-command, is in the image.
  *
- * @help: Help to show
+ * @help: Help to find
+ * Return: Text of the help, or NULL if it cannot be decompressed
  */
-static void show_long_help(const char *help)
+static const char *find_long_help(const char *help)
 {
-	if (IS_ENABLED(CONFIG_SYS_LONGHELP_GZIP) && help >= __cmd_help_start &&
-	    help < __cmd_help_end) {
-		ulong len = __cmd_help_gz_end - __cmd_help_gz_start;
-		ulong size = __cmd_help_end - __cmd_help_start;
-		char *buf = malloc(size);
+	ulong len;
 
-		if (!buf || gunzip(buf, size, (uchar *)__cmd_help_gz_start,
-				   &len))
-			puts("- cannot decompress help");
-		else
-			puts(buf + (help - __cmd_help_start));
-		free(buf);
-		return;
+	if (!IS_ENABLED(CONFIG_SYS_LONGHELP_GZIP) || help < __cmd_help_start ||
+	    help >= __cmd_help_end)
+		return help;
+
+	if (!(gd->flags & GD_FLG_HELP_READY)) {
+		len = __cmd_help_gz_end - __cmd_help_gz_start;
+		if (gunzip(gd_help_buf(), __cmd_help_end - __cmd_help_start,
+			   (uchar *)__cmd_help_gz_start, &len))
+			return NULL;
+		gd->flags |= GD_FLG_HELP_READY;
 	}
 
-	puts(help);
+	return gd_help_buf() + (help - __cmd_help_start);
 }
 #endif
 
 int cmd_usage(const struct cmd_tbl *cmdtp)
 {
+	__maybe_unused const char *help;
+
 	printf("%s - %s\n\n", cmdtp->name, cmdtp->usage);
 
 #ifdef	CONFIG_SYS_LONGHELP
+	help = find_long_help(cmdtp->help);
 	printf("Usage:\n%s ", cmdtp->name);
 
 	if (!cmdtp->help) {
@@ -180,7 +183,7 @@ int cmd_usage(const struct cmd_tbl *cmdtp)
 		return 1;
 	}
 
-	show_long_help(cmdtp->help);
+	puts(help ? help : "- cannot decompress help");
 	putc('\n');
 #endif	/* CONFIG_SYS_LONGHELP */
 	return 1;

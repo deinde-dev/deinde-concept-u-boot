@@ -148,14 +148,16 @@ config SYS_LONGHELP_GZIP
 	depends on !ULIB && !EFI_APP && !SANDBOX_WASM
 	depends on ARM || RISCV || SANDBOX || X86
 	help
-	  Store the long help as gzip data, which U-Boot decompresses each time
-	  it shows the help for a command. This makes U-Boot smaller, by about
-	  15KB on a board with 90 commands, since the help compresses to about
-	  a third of its size.
+	  Store the long help as gzip data, which U-Boot decompresses the first
+	  time it shows the help for a command. This makes U-Boot smaller, by
+	  about 15KB on a board with 90 commands, since the help compresses to
+	  about a third of its size.
 
-	  Showing help then needs enough space in the malloc() pool for the
-	  uncompressed text of every command, typically about 25KB. The build
-	  links U-Boot twice, so takes a little longer, particularly with LTO.
+	  U-Boot reserves space for the uncompressed text of every command when
+	  it relocates, typically about 25KB. The build links U-Boot twice, so
+	  takes a little longer, particularly with LTO.
+
+	  If U-Boot shows 'cannot decompress help', see doc/usage/cmd/help.rst
 
 	  This is only available with GZIP, since adding that just for the help
 	  uses up most of the saving.

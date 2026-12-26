@@ -8,8 +8,11 @@
 #include <command.h>
 #include <console.h>
 #include <malloc.h>
+#include <asm/global_data.h>
 #include <test/cmd.h>
 #include <test/ut.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 /* message help shows for a name which does not select a command */
 #define UNKNOWN_MSG	"Unknown command '%s' - try 'help' without " \
@@ -220,8 +223,8 @@ static int cmd_test_help_opt(struct unit_test_state *uts)
 }
 CMD_TEST(cmd_test_help_opt, UTF_CONSOLE);
 
-/* Test showing compressed help when there is no memory to decompress it */
-static int cmd_test_help_nomem(struct unit_test_state *uts)
+/* Test that compressed help is only decompressed once */
+static int cmd_test_help_once(struct unit_test_state *uts)
 {
 	struct cmd_tbl *cmdtp;
 
@@ -231,16 +234,40 @@ static int cmd_test_help_nomem(struct unit_test_state *uts)
 	cmdtp = find_cmd("help");
 	ut_assertnonnull(cmdtp);
 
+	/* decompressing the help needs some memory */
+	gd->flags &= ~GD_FLG_HELP_READY;
 	malloc_enable_testing(0);
 	cmd_usage(cmdtp);
 	malloc_disable_testing();
 
 	ut_assert_nextline("help - print command description/usage");
 	ut_assert_nextline_empty();
+	ut_assert_nextlinen("Error: inflateInit2() returned");
 	ut_assert_nextline("Usage:");
 	ut_assert_nextline("help - cannot decompress help");
+	ut_assert_console_end();
+	ut_assert(!(gd->flags & GD_FLG_HELP_READY));
+
+	/* the next attempt works */
+	cmd_usage(cmdtp);
+	ut_assert_skip_to_line("\t- print detailed usage of 'command'");
+	ut_assert_console_end();
+	ut_assert(gd->flags & GD_FLG_HELP_READY);
+
+	/* once it is done, no more memory is needed, even for another command */
+	cmdtp = find_cmd("echo");
+	ut_assertnonnull(cmdtp);
+	malloc_enable_testing(0);
+	cmd_usage(cmdtp);
+	malloc_disable_testing();
+
+	ut_assert_nextline("echo - echo args to console");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_nextlinen("echo [");
+	ut_assert_skip_to_line("    - echo args to console; -n suppresses newline");
 	ut_assert_console_end();
 
 	return 0;
 }
-CMD_TEST(cmd_test_help_nomem, UTF_CONSOLE);
+CMD_TEST(cmd_test_help_once, UTF_CONSOLE);

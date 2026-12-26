@@ -67,7 +67,9 @@ Compressed help
 The long help for all commands together often takes up more than 20KB. With
 CONFIG_SYS_LONGHELP_GZIP the build collects it in a section called .cmd_help
 and compresses that into the image, which is typically about 15KB smaller as a
-result. The help command decompresses the text each time it is needed.
+result. U-Boot reserves space for the full text when it relocates, then
+decompresses it there the first time that help is needed. If U-Boot reports that
+it cannot decompress the help, see :ref:`help_cannot_decompress`.
 
 This has a few effects on how help is written:
 
@@ -75,7 +77,7 @@ This has a few effects on how help is written:
   declaration itself. A plain char array does not work, since the macros take
   its name for a string literal
 - Pass the help to cmd_usage() rather than printing it directly, since the text
-  is not in memory: its address only gives its position in the section
+  is not at the address given: that is only its position in the section
 - Help for sub-commands, declared with U_BOOT_CMD_MKENT() and similar, is
   compressed if it uses U_BOOT_LONGHELP(). A string literal is not compressed
 
