@@ -30,8 +30,7 @@ static int get_pmc_dev(struct udevice **devp)
 	return 0;
 }
 
-static int do_pmc_init(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_pmc_init(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret;
@@ -43,8 +42,7 @@ static int do_pmc_init(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_pmc_info(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_pmc_info(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int ret;
@@ -58,24 +56,13 @@ static int do_pmc_info(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_pmc_sub[] = {
-	U_BOOT_CMD_MKENT(init, 0, 1, do_pmc_init, "", ""),
-	U_BOOT_CMD_MKENT(info, 0, 1, do_pmc_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(init, 1, 1, do_pmc_init, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 1, 1, do_pmc_info, "", ""),
 };
 
 static int do_pmc(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *cp;
-
-	if (argc < 2) /* no subcommand */
-		return CMD_RET_USAGE;
-
-	cp = find_cmd_tbl(argv[1], &cmd_pmc_sub[0], ARRAY_SIZE(cmd_pmc_sub));
-	if (!cp)
-		return CMD_RET_USAGE;
-
-	return cmd_invoke(cp, gs->cmd_flag, argc, argv);
+	return cmd_dispatch_subcmd(gs, cmd_pmc_sub, ARRAY_SIZE(cmd_pmc_sub));
 }
 
 U_BOOT_CMD_NOOPTS(

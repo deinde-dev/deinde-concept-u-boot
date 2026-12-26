@@ -22,6 +22,19 @@
 #define OSD_USAGE_LAST \
 	"size [size_x] [size_y] - set OSD XY size in characters"
 
+/* Check the usage message, which every bad command line produces */
+static int check_usage(struct unit_test_state *uts)
+{
+	ut_assert_nextline("osd - OSD sub-system");
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Usage:");
+	ut_assert_skip_to_line(OSD_USAGE_LAST);
+	ut_assert_nextline_empty();
+	ut_assert_console_end();
+
+	return 0;
+}
+
 /*
  * Select the sandbox OSD. The current OSD is a static, so the driver-model
  * state restored before each test leaves it pointing into the previous test's
@@ -180,12 +193,7 @@ static int cmd_test_osd_usage(struct unit_test_state *uts)
 
 	/* the buffer must have a whole number of bytes in it */
 	ut_asserteq(1, run_command("osd write 0 0 672", 0));
-	ut_assert_nextline("osd - OSD sub-system");
-	ut_assert_nextline_empty();
-	ut_assert_nextline("Usage:");
-	ut_assert_skip_to_line(OSD_USAGE_LAST);
-	ut_assert_nextline_empty();
-	ut_assert_console_end();
+	ut_assertok(check_usage(uts));
 
 	/* and only hex digits */
 	ut_asserteq(1, run_command("osd write 0 0 zzzz", 0));
@@ -201,6 +209,16 @@ static int cmd_test_osd_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("osd print 20 0 1 hi", 0));
 	ut_assert_nextline("Could not print string to osd osd");
 	ut_assert_console_end();
+
+	/* a sub-command takes no more arguments than its help text shows */
+	ut_asserteq(1, run_command("osd show 0 extra", 0));
+	ut_assertok(check_usage(uts));
+
+	/* no sub-command takes an option, refused only with CMD_ARG_CHECK */
+	if (IS_ENABLED(CONFIG_CMD_ARG_CHECK)) {
+		ut_asserteq(1, run_command("osd dev -x", 0));
+		ut_assertok(check_usage(uts));
+	}
 
 	return 0;
 }

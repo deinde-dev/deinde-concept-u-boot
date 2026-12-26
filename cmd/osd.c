@@ -81,9 +81,10 @@ static void show_osd(struct udevice *osd)
 	printf("\n");
 }
 
-static int do_osd_write(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_osd_write(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	uint x, y;
 	uint count;
 	char *hexstr;
@@ -127,9 +128,10 @@ static int do_osd_write(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_osd_print(struct cmd_tbl *cmdtp, int flag, int argc,
-			char *const argv[])
+static int do_osd_print(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	uint x, y;
 	u8 color;
 	char *text;
@@ -154,9 +156,10 @@ static int do_osd_print(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_osd_size(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_osd_size(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	uint x, y;
 	int res;
 
@@ -177,12 +180,11 @@ static int do_osd_size(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_show_osd(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_show_osd(struct getopt_state *gs)
 {
 	struct udevice *osd;
 
-	if (argc == 1) {
+	if (gs->argc == 1) {
 		/* show all OSDs */
 		struct uclass *uc;
 		int res;
@@ -200,7 +202,7 @@ static int do_show_osd(struct cmd_tbl *cmdtp, int flag, int argc,
 		int i, res;
 
 		/* show specific OSD */
-		i = dectoul(argv[1], NULL);
+		i = dectoul(gs->argv[1], NULL);
 
 		res = uclass_get_device_by_seq(UCLASS_VIDEO_OSD, i, &osd);
 		if (res)
@@ -212,13 +214,12 @@ static int do_show_osd(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-static int do_osd_num(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_osd_num(struct getopt_state *gs)
 {
 	int osd_no;
 	int res = 0;
 
-	if (argc == 1) {
+	if (gs->argc == 1) {
 		/* querying current setting */
 		struct udevice *osd;
 
@@ -228,7 +229,7 @@ static int do_osd_num(struct cmd_tbl *cmdtp, int flag, int argc,
 			osd_no = -1;
 		printf("Current osd is %d\n", osd_no);
 	} else {
-		osd_no = dectoul(argv[1], NULL);
+		osd_no = dectoul(gs->argv[1], NULL);
 		printf("Setting osd to %d\n", osd_no);
 
 		res = cmd_osd_set_osd_num(osd_no);
@@ -241,32 +242,16 @@ static int do_osd_num(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_osd_sub[] = {
-	U_BOOT_CMD_MKENT(show, 1, 1, do_show_osd, "", ""),
-	U_BOOT_CMD_MKENT(dev, 1, 1, do_osd_num, "", ""),
-	U_BOOT_CMD_MKENT(write, 4, 1, do_osd_write, "", ""),
-	U_BOOT_CMD_MKENT(print, 4, 1, do_osd_print, "", ""),
-	U_BOOT_CMD_MKENT(size, 2, 1, do_osd_size, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(show, 2, 1, do_show_osd, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev, 2, 1, do_osd_num, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(write, 5, 1, do_osd_write, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(print, 5, 1, do_osd_print, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(size, 3, 1, do_osd_size, "", ""),
 };
 
 static int do_osd(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *c;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	/* Strip off leading 'osd' command argument */
-	argc--;
-	argv++;
-
-	c = find_cmd_tbl(argv[0], &cmd_osd_sub[0], ARRAY_SIZE(cmd_osd_sub));
-
-	if (c)
-		return cmd_invoke(c, gs->cmd_flag, argc, argv);
-	else
-		return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_osd_sub, ARRAY_SIZE(cmd_osd_sub));
 }
 
 U_BOOT_LONGHELP(osd,

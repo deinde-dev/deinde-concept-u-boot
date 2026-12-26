@@ -15,19 +15,17 @@
 
 struct udevice *demo_dev;
 
-static int do_demo_hello(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_demo_hello(struct getopt_state *gs)
 {
 	int ch = 0;
 
-	if (argc)
-		ch = *argv[0];
+	if (gs->argc)
+		ch = *gs->argv[0];
 
 	return demo_hello(demo_dev, ch);
 }
 
-static int do_demo_status(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_demo_status(struct getopt_state *gs)
 {
 	int status;
 	int ret;
@@ -41,14 +39,13 @@ static int do_demo_status(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_demo_light(struct cmd_tbl *cmdtp, int flag, int argc,
-			 char *const argv[])
+static int do_demo_light(struct getopt_state *gs)
 {
 	int light;
 	int ret;
 
-	if (argc) {
-		light = hextoul(argv[0], NULL);
+	if (gs->argc) {
+		light = hextoul(gs->argv[0], NULL);
 		ret = demo_set_light(demo_dev, light);
 	} else {
 		ret = demo_get_light(demo_dev);
@@ -61,7 +58,7 @@ static int do_demo_light(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret;
 }
 
-int do_demo_list(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+static int do_demo_list(struct getopt_state *gs)
 {
 	struct udevice *dev;
 	int i, ret, err = 0;
@@ -80,14 +77,14 @@ int do_demo_list(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			err = ret;
 	}
 
-	return cmd_process_error(cmdtp, err);
+	return err;
 }
 
 static struct cmd_tbl demo_commands[] = {
-	U_BOOT_CMD_MKENT(list, 0, 1, do_demo_list, "", ""),
-	U_BOOT_CMD_MKENT(hello, 2, 1, do_demo_hello, "", ""),
-	U_BOOT_CMD_MKENT(light, 2, 1, do_demo_light, "", ""),
-	U_BOOT_CMD_MKENT(status, 1, 1, do_demo_status, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(list, 0, 1, do_demo_list, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(hello, 2, 1, do_demo_hello, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(light, 2, 1, do_demo_light, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(status, 1, 1, do_demo_status, "", ""),
 };
 
 static int do_demo(struct getopt_state *gs)
@@ -118,7 +115,7 @@ static int do_demo(struct getopt_state *gs)
 		argv++;
 	} else {
 		demo_dev = NULL;
-		if (demo_cmd->cmd != do_demo_list)
+		if (strcmp(demo_cmd->name, "list"))
 			return CMD_RET_USAGE;
 	}
 

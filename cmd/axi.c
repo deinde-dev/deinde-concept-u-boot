@@ -98,8 +98,7 @@ static int axi_get_cur_bus(struct udevice **busp)
  * Command handlers
  */
 
-static int do_axi_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_axi_show_bus(struct getopt_state *gs)
 {
 	struct udevice *dummy;
 
@@ -109,7 +108,7 @@ static int do_axi_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
 	     uclass_next_device(&dummy))
 		;
 
-	if (argc == 1) {
+	if (gs->argc == 1) {
 		/* show all busses */
 		struct udevice *bus;
 
@@ -121,7 +120,7 @@ static int do_axi_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
 		int i;
 
 		/* show specific bus */
-		i = dectoul(argv[1], NULL);
+		i = dectoul(gs->argv[1], NULL);
 
 		struct udevice *bus;
 		int ret;
@@ -136,13 +135,12 @@ static int do_axi_show_bus(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_axi_bus_num(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_axi_bus_num(struct getopt_state *gs)
 {
 	int ret = 0;
 	int bus_no;
 
-	if (argc == 1) {
+	if (gs->argc == 1) {
 		/* querying current setting */
 		struct udevice *bus;
 
@@ -153,7 +151,7 @@ static int do_axi_bus_num(struct cmd_tbl *cmdtp, int flag, int argc,
 
 		printf("Current bus is %d\n", bus_no);
 	} else {
-		bus_no = dectoul(argv[1], NULL);
+		bus_no = dectoul(gs->argv[1], NULL);
 		printf("Setting bus to %d\n", bus_no);
 
 		ret = axi_set_cur_bus(bus_no);
@@ -164,12 +162,13 @@ static int do_axi_bus_num(struct cmd_tbl *cmdtp, int flag, int argc,
 	return ret ? CMD_RET_FAILURE : 0;
 }
 
-static int do_axi_md(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_axi_md(struct getopt_state *gs)
 {
 	/* Print that many bytes per line */
 	const uint DISP_LINE_LEN = 16;
 	u8 linebuf[DISP_LINE_LEN];
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	unsigned int k;
 	ulong addr, length, size;
 	ulong nbytes;
@@ -190,7 +189,7 @@ static int do_axi_md(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (!axi_cur_bus)
 		return cmd_fail(0, "No AXI bus selected\n");
 
-	if ((flag & CMD_FLAG_REPEAT) == 0) {
+	if ((gs->cmd_flag & CMD_FLAG_REPEAT) == 0) {
 		size = dectoul(argv[1], NULL);
 
 		/*
@@ -261,9 +260,10 @@ static int do_axi_md(struct cmd_tbl *cmdtp, int flag, int argc,
 	return 0;
 }
 
-static int do_axi_mw(struct cmd_tbl *cmdtp, int flag, int argc,
-		     char *const argv[])
+static int do_axi_mw(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	u32 writeval;
 	ulong addr, count, size;
 	enum axi_size_t axisize;
@@ -320,32 +320,15 @@ static int do_axi_mw(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_axi_sub[] = {
-	U_BOOT_CMD_MKENT(bus, 1, 1, do_axi_show_bus, "", ""),
-	U_BOOT_CMD_MKENT(dev, 1, 1, do_axi_bus_num, "", ""),
-	U_BOOT_CMD_MKENT(md, 4, 1, do_axi_md, "", ""),
-	U_BOOT_CMD_MKENT(mw, 5, 1, do_axi_mw, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(bus, 2, 1, do_axi_show_bus, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(dev, 2, 1, do_axi_bus_num, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(md, 4, 1, do_axi_md, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(mw, 5, 1, do_axi_mw, "", ""),
 };
 
 static int do_ihs_axi(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *c;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	/* Strip off leading 'axi' command argument */
-	argc--;
-	argv++;
-
-	/* Hand off rest of command line to sub-commands */
-	c = find_cmd_tbl(argv[0], &cmd_axi_sub[0], ARRAY_SIZE(cmd_axi_sub));
-
-	if (c)
-		return cmd_invoke(c, gs->cmd_flag, argc, argv);
-	else
-		return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_axi_sub, ARRAY_SIZE(cmd_axi_sub));
 }
 
 U_BOOT_LONGHELP(axi,
