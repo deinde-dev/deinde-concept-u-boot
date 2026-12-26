@@ -198,6 +198,24 @@ config PRINTF
 	phases vpl
 	select STRTO if !USE_TINY_PRINTF
 
+config PRINTF_PACK
+	bool "Compress the printf() format strings"
+	phases ppl
+	depends on PRINTF && !ULIB && !EXAMPLES && !EFI_APP && !SANDBOX_WASM
+	depends on ARM || RISCV || SANDBOX || X86
+	help
+	  Store the format strings for printf() in compressed form and expand
+	  each one when it is printed. The strings compress to a little over
+	  half their size, so this makes U-Boot smaller by about 18KB on a
+	  board with 40KB of them. There is no change in functionality.
+
+	  Each printf() takes a little longer and needs about 300 bytes more
+	  stack space. The build links U-Boot twice, so takes a little longer
+	  too, particularly with LTO.
+
+	  Only literal strings used with printf() itself are compressed. See
+	  doc/develop/printf_pack.rst for details.
+
 config SPRINTF
 	bool
 	phases all

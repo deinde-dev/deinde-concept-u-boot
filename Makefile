@@ -2222,11 +2222,17 @@ endif
 # To compress common/<item>.txt into the object common/<item>_pack.o the Makefile
 # uses cmd_pack_<item>
 u-boot-pack-$(CONFIG_SYS_LONGHELP_GZIP) += cmd_help
+u-boot-pack-$(CONFIG_PRINTF_PACK) += printf_fmt
 
 cmd_pack_cmd_help = \
 	$(KGZIP) -n -9 -c common/cmd_help.txt > common/cmd_help.gz;		\
 	$(CC) $(KBUILD_AFLAGS) $(cpp_flags) -c					\
 		$(srctree)/common/cmd_help_gz.S -o common/cmd_help_pack.o
+
+cmd_pack_printf_fmt = \
+	tools/packstr common/printf_fmt.txt common/printf_fmt.S;		\
+	$(CC) $(KBUILD_AFLAGS) $(cpp_flags) -c common/printf_fmt.S		\
+		-o common/printf_fmt_pack.o
 
 ifneq ($(u-boot-pack-y),)
 # These have INSERT, so must come before the main linker script
@@ -2837,6 +2843,7 @@ CLEAN_FILES += include/autoconf.mk* include/bmp_logo.h include/bmp_logo_data.h \
 	       libu-boot.a.tmp libu-boot.a.objlist \
 	       include/u-boot-api.h common/cmd_help.gz \
 	       common/cmd_help.txt common/cmd_help.chk \
+	       common/printf_fmt.S common/printf_fmt.txt common/printf_fmt.chk \
 	       imx9image* m33-oei-ddrfw* tifalcon.bin \
 	       arch/x86/cpu/turin/opensil
 

@@ -259,6 +259,7 @@ proftool-objs = proftool.o generated/lib/abuf.o
 
 hostprogs-always-$(CONFIG_STATIC_RELA) += relocate-rela
 hostprogs-always-$(CONFIG_RELA_PACK) += packrela
+hostprogs-always-$(CONFIG_PRINTF_PACK) += packstr
 hostprogs-always-$(CONFIG_RISCV) += prelink-riscv
 
 hostprogs-always-$(CONFIG_ARCH_OCTEON) += update_octeon_header
