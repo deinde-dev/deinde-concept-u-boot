@@ -70,19 +70,15 @@ const char *const type_name[] = {
 };
 
 _Static_assert(ARRAY_SIZE(type_name) == EVT_COUNT, "event type_name size");
-#endif
 
 const char *event_type_name(enum event_t type)
 {
-#if IS_ENABLED(CONFIG_EVENT_DEBUG)
 	if (type < ARRAY_SIZE(type_name))
 		return type_name[type];
 	else
 		return "(unknown)";
-#else
-	return "(unknown)";
-#endif
 }
+#endif
 
 static int notify_static(struct event *ev)
 {

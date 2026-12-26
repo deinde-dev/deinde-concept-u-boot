@@ -492,7 +492,14 @@ void event_show_spy_list(void);
  * @type: Type to check
  * Return: Name of event, or "(unknown)" if not known
  */
+#if IS_ENABLED(CONFIG_EVENT_DEBUG)
 const char *event_type_name(enum event_t type);
+#else
+static inline const char *event_type_name(enum event_t type)
+{
+	return "(unknown)";
+}
+#endif
 
 #if IS_ENABLED(CONFIG_EVENT)
 /**
