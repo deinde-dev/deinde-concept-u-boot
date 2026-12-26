@@ -461,6 +461,7 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 #endif
 }
 
+#if IS_ENABLED(CONFIG_EVENT)
 #define EVENT_SPY_FULL(_type, _func) \
 	ll_entry_declare(struct evspy_info, _type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC(_type, _func)
@@ -470,6 +471,19 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 	ll_entry_declare(struct evspy_info_simple, \
 		_type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC_SIMPLE(_type, _func)
+#else
+/*
+ * Nothing sends events in this phase, so avoid adding a record, since that
+ * keeps the function (and all that it calls) in the image. Refer to the
+ * function so that the compiler does not warn if it is static and unused.
+ */
+#define EVENT_SPY_FULL(_type, _func) \
+	static const event_handler_t __maybe_unused \
+		_type ## _3_ ## _func = _func
+#define EVENT_SPY_SIMPLE(_type, _func) \
+	static const event_handler_simple_t __maybe_unused \
+		_type ## _3_ ## _func = _func
+#endif
 
 /**
  * event_register - register a new spy
