@@ -262,6 +262,7 @@ obj-$(CONFIG_CMD_MMC) += mmc.o mmcinfo.o
 obj-$(CONFIG_CMD_MOUSE) += mouse.o
 obj-$(CONFIG_CMD_NET) += net.o
 obj-$(CONFIG_CMD_OPTEE) += optee.o
+obj-$(CONFIG_CMD_OPTEE_RPMB) += optee_rpmb.o
 obj-$(CONFIG_CMD_PINMUX) += pinmux.o
 obj-$(CONFIG_CMD_PMC) += pmc.o
 obj-$(CONFIG_CMD_POWEROFF) += poweroff.o

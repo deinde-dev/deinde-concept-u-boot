@@ -431,3 +431,5 @@ See also
   its firmware, which owns the boot media there
 * :doc:`cfgblock<toradex/cfgblock>` for the Toradex config block, which most
   of those modules keep in the first boot partition of such a device
+* :doc:`optee_rpmb<optee_rpmb>` for the values OP-TEE keeps in the Replay
+  Protected Memory Block partition of an eMMC device

@@ -6,6 +6,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <vidimg.h>
 
 /**
@@ -36,8 +37,7 @@ static const struct vidimg_opt vidimg_opts[] = {
 		"Blending images which have an alpha channel" },
 };
 
-static int do_vidimg_info(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_vidimg_info(struct getopt_state *gs)
 {
 	struct vidimg_decoder *start, *dec;
 	const struct vidimg_opt *opt;
@@ -66,4 +66,4 @@ U_BOOT_LONGHELP(vidimg,
 	"info - show the image formats and options which are available");
 
 U_BOOT_CMD_WITH_SUBCMDS(vidimg, "Image drawing", vidimg_help_text,
-	U_BOOT_SUBCMD_MKENT(info, 1, 1, do_vidimg_info));
+	U_BOOT_CMD_MKENT_NOOPTS(info, 1, 1, do_vidimg_info, "", ""));

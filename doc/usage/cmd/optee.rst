@@ -93,3 +93,5 @@ See also
   processor and a secure element, which is another Trusted Application
 * :doc:`avb<avb>` for Android Verified Boot, whose rollback indexes live in
   storage which a Trusted Application protects
+* :doc:`optee_rpmb<optee_rpmb>` for the persistent values which a Trusted
+  Application keeps in the RPMB partition of an eMMC device

@@ -16,9 +16,10 @@
 #include <video.h>
 #include <stdlib.h>
 
-static int do_bmp_info(struct cmd_tbl *cmdtp, int flag, int argc,
-		       char *const argv[])
+static int do_bmp_info(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr;
 
 	switch (argc) {
@@ -35,9 +36,10 @@ static int do_bmp_info(struct cmd_tbl *cmdtp, int flag, int argc,
 	return (bmp_info(addr));
 }
 
-static int do_bmp_display(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_bmp_display(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr;
 	int x = 0, y = 0;
 
@@ -69,26 +71,13 @@ static int do_bmp_display(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl cmd_bmp_sub[] = {
-	U_BOOT_CMD_MKENT(info, 3, 0, do_bmp_info, "", ""),
-	U_BOOT_CMD_MKENT(display, 5, 0, do_bmp_display, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(info, 3, 0, do_bmp_info, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(display, 5, 0, do_bmp_display, "", ""),
 };
 
 static int do_bmp(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *c;
-
-	/* Strip off leading 'bmp' command argument */
-	argc--;
-	argv++;
-
-	c = find_cmd_tbl(argv[0], &cmd_bmp_sub[0], ARRAY_SIZE(cmd_bmp_sub));
-
-	if (c)
-		return  cmd_invoke(c, gs->cmd_flag, argc, argv);
-	else
-		return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, cmd_bmp_sub, ARRAY_SIZE(cmd_bmp_sub));
 }
 
 U_BOOT_CMD_NOOPTS(
