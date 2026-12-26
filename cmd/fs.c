@@ -939,7 +939,7 @@ U_BOOT_CMD(
 	"<interface> <dev>:<part>\n"
 	"- print filesystem type\n"
 	"fstype <interface> <dev>:<part> <varname>\n"
-	"- set environment variable to filesystem type\n"
+	"- set environment variable to filesystem type"
 );
 
 U_BOOT_CMD_COMPLETE(
