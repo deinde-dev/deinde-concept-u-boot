@@ -2789,6 +2789,7 @@ config CMD_BMP
 config CMD_VIDIMG
 	bool "Enable 'vidimg' command"
 	depends on VIDIMG
+	select GETOPT
 	help
 	  This shows which image formats U-Boot can draw on a display, such
 	  as BMP and PNG, and which options affecting the drawing of images
