@@ -658,6 +658,7 @@ static int fs_test_ext4l_rename_norun(struct unit_test_state *uts)
 FS_TEST_ARGS(fs_test_ext4l_rename_norun, UTF_SCAN_FDT | UTF_CONSOLE | UTF_MANUAL,
 	     { "fs_image", UT_ARG_STR });
 
+#if IS_ENABLED(CONFIG_CMD_VFS)
 #define EXT4L_ARG_IMAGE_A	0
 #define EXT4L_ARG_IMAGE_B	1
 #define BUF_ADDR		0x10000
@@ -733,6 +734,7 @@ FS_TEST_ARGS(fs_test_ext4l_dual_mount_norun,
 	     UTF_SCAN_FDT | UTF_CONSOLE | UTF_MANUAL,
 	     { "fs_image_a", UT_ARG_STR },
 	     { "fs_image_b", UT_ARG_STR });
+#endif /* CMD_VFS */
 
 /**
  * check_start() - Get the uclasses ready, then return the heap usage
