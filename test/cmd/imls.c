@@ -22,6 +22,10 @@
 /* space the FIT is built in, which must be a multiple of four for cp.l */
 #define IMLS_FIT_SIZE	0x400
 
+/* geometry of nand0, the smallest of the emulated sandbox chips */
+#define IMLS_NAND_ERASE	0x2000
+#define IMLS_NAND_PAGE	0x200
+
 /* values recorded in the headers, so that the test can check what is printed */
 #define IMLS_LOAD	0x12345678
 #define IMLS_ENTRY	0x1234567c
@@ -174,12 +178,98 @@ static int imls_reset(struct unit_test_state *uts)
 	return 0;
 }
 
+/**
+ * check_nand_start() - Account for the line which starts the NAND search
+ *
+ * The NAND half of the command prints a blank line before whatever it finds,
+ * separating it from the NOR listing, so with CONFIG_CMD_IMLS_NAND on there
+ * is one more line to read.
+ *
+ * @uts: Test state
+ * Return: 0 if OK, 1 on failure
+ */
+static int check_nand_start(struct unit_test_state *uts)
+{
+	if (IS_ENABLED(CONFIG_CMD_IMLS_NAND))
+		ut_assert_nextline_empty();
+
+	return 0;
+}
+
+/**
+ * nand_testable() - Check whether the NAND search can be exercised
+ *
+ * The chip the tests write to is the sandbox emulator, and the image is put
+ * there with the nand command, so both are needed as well as the search
+ * itself.
+ *
+ * Return: true if the NAND tests can run, false to skip them
+ */
+static bool nand_testable(void)
+{
+	return IS_ENABLED(CONFIG_CMD_IMLS_NAND) &&
+		IS_ENABLED(CONFIG_NAND_SANDBOX) && IS_ENABLED(CONFIG_CMD_NAND);
+}
+
+/**
+ * nand_reset() - Make nand0 current and erase the block the tests use
+ *
+ * The current device is a global which the other nand tests move about, and
+ * the chip holds whatever was last written to it, so put both back to a known
+ * state at the start of each test and again at the end.
+ *
+ * @uts: Test state
+ * Return: 0 if OK, 1 on failure
+ */
+static int nand_reset(struct unit_test_state *uts)
+{
+	ut_assertok(run_command("nand device 0", 0));
+	ut_assertok(run_commandf("nand erase 0 %x", IMLS_NAND_ERASE));
+	console_record_reset();
+
+	return 0;
+}
+
+/**
+ * prog_nand_image() - Program a legacy image into the first block of nand0
+ *
+ * The image is built in ordinary memory and written with the nand command, so
+ * that the chip sees the same writes a real one would. A whole page is
+ * written, since that is the smallest unit the chip takes.
+ *
+ * @uts: Test state
+ * @dcrc: true to record the correct data CRC, false to record a wrong one
+ * Return: 0 if OK, 1 on failure
+ */
+static int prog_nand_image(struct unit_test_state *uts, bool dcrc)
+{
+	void *buf;
+	ulong src;
+
+	buf = malloc(IMLS_NAND_PAGE);
+	ut_assertnonnull(buf);
+	memset(buf, 0xff, IMLS_NAND_PAGE);
+	make_image(buf, dcrc);
+	src = map_to_sysmem(buf);
+
+	ut_assertok(run_commandf("nand write %lx 0 %x", src, IMLS_NAND_PAGE));
+	ut_assert_nextline_empty();
+	ut_assert_nextline("NAND write: device 0 offset 0x0, size 0x%x",
+			   IMLS_NAND_PAGE);
+	ut_assert_nextline(" %d bytes written: OK", IMLS_NAND_PAGE);
+	ut_assert_console_end();
+	free(buf);
+
+	return 0;
+}
+
 /* Test that an erased bank holds nothing the command reports */
 static int cmd_test_imls_base(struct unit_test_state *uts)
 {
 	ut_assertok(imls_reset(uts));
 
 	ut_assertok(run_command("imls", 0));
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	return 0;
@@ -201,6 +291,7 @@ static int cmd_test_imls_legacy(struct unit_test_state *uts)
 	ut_assert_nextline("Legacy Image at %08lX:", info->start[0]);
 	ut_assertok(check_contents(uts));
 	ut_assert_nextline("   Verifying Checksum ... OK");
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -225,6 +316,7 @@ static int cmd_test_imls_dcrc(struct unit_test_state *uts)
 	ut_assert_nextline("Legacy Image at %08lX:", info->start[0]);
 	ut_assertok(check_contents(uts));
 	ut_assert_nextline("   Verifying Checksum ... Bad Data CRC");
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -254,6 +346,7 @@ static int cmd_test_imls_hcrc(struct unit_test_state *uts)
 	unmap_sysmem(hdr);
 
 	ut_assertok(run_command("imls", 0));
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -281,6 +374,7 @@ static int cmd_test_imls_sectors(struct unit_test_state *uts)
 	ut_assert_nextline("Legacy Image at %08lX:", info->start[2]);
 	ut_assertok(check_contents(uts));
 	ut_assert_nextline("   Verifying Checksum ... OK");
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -328,6 +422,7 @@ static int cmd_test_imls_fit(struct unit_test_state *uts)
 	ut_assert_nextline("     OS:            Linux");
 	ut_assert_nextline("     Load Address:  0x%08x", IMLS_LOAD);
 	ut_assert_nextline("     Entry Point:   0x%08x", IMLS_ENTRY);
+	ut_assertok(check_nand_start(uts));
 	ut_assert_console_end();
 
 	ut_assertok(imls_reset(uts));
@@ -335,6 +430,103 @@ static int cmd_test_imls_fit(struct unit_test_state *uts)
 	return 0;
 }
 CMD_TEST(cmd_test_imls_fit, UTF_CONSOLE);
+
+/* Test that a legacy image in NAND flash is listed with its contents */
+static int cmd_test_imls_nand(struct unit_test_state *uts)
+{
+	if (!nand_testable() || !IS_ENABLED(CONFIG_LEGACY_IMAGE_FORMAT))
+		return -EAGAIN;
+
+	ut_assertok(imls_reset(uts));
+	ut_assertok(nand_reset(uts));
+	ut_assertok(prog_nand_image(uts, true));
+
+	/* the NOR bank is erased, so the blank line comes first */
+	ut_assertok(run_command("imls", 0));
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Legacy Image at NAND device 0 offset 00000000:");
+	ut_assertok(check_contents(uts));
+	ut_assert_nextline("   Verifying Checksum ... OK");
+	ut_assert_console_end();
+
+	ut_assertok(nand_reset(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_imls_nand, UTF_CONSOLE);
+
+/* Test that a NAND image whose payload is damaged is reported as such */
+static int cmd_test_imls_nand_dcrc(struct unit_test_state *uts)
+{
+	if (!nand_testable() || !IS_ENABLED(CONFIG_LEGACY_IMAGE_FORMAT))
+		return -EAGAIN;
+
+	ut_assertok(imls_reset(uts));
+	ut_assertok(nand_reset(uts));
+	ut_assertok(prog_nand_image(uts, false));
+
+	ut_assertok(run_command("imls", 0));
+	ut_assert_nextline_empty();
+	ut_assert_nextline("Legacy Image at NAND device 0 offset 00000000:");
+	ut_assertok(check_contents(uts));
+	ut_assert_nextline("   Verifying Checksum ... Bad Data CRC");
+	ut_assert_console_end();
+
+	ut_assertok(nand_reset(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_imls_nand_dcrc, UTF_CONSOLE);
+
+/* Test that a FIT in NAND flash is listed as well */
+static int cmd_test_imls_nand_fit(struct unit_test_state *uts)
+{
+	void *buf;
+	ulong src;
+
+	if (!nand_testable() || !IS_ENABLED(CONFIG_FIT))
+		return -EAGAIN;
+
+	ut_assertok(imls_reset(uts));
+	ut_assertok(nand_reset(uts));
+
+	buf = malloc(IMLS_FIT_SIZE);
+	ut_assertnonnull(buf);
+	ut_assertok(make_fit(uts, buf));
+	src = map_to_sysmem(buf);
+	ut_assertok(run_commandf("nand write %lx 0 %x", src, IMLS_FIT_SIZE));
+	ut_assert_nextline_empty();
+	ut_assert_nextline("NAND write: device 0 offset 0x0, size 0x%x",
+			   IMLS_FIT_SIZE);
+	ut_assert_nextline(" %d bytes written: OK", IMLS_FIT_SIZE);
+	ut_assert_console_end();
+	free(buf);
+
+	ut_assertok(run_command("imls", 0));
+	ut_assert_nextline_empty();
+	ut_assert_nextline("FIT Image at NAND device 0 offset 00000000:");
+	ut_assert_nextline("   FIT description: " IMLS_FIT_DESC);
+	ut_assert_nextline("   Created:         1970-01-01   0:00:00 UTC");
+	ut_assert_nextline("    Image 0 (kernel)");
+	ut_assert_nextline("     Description:   " IMLS_IMAGE_DESC);
+	ut_assert_nextline("     Created:       1970-01-01   0:00:00 UTC");
+	ut_assert_nextline("     Type:          Kernel Image");
+	ut_assert_nextline("     Compression:   uncompressed");
+
+	/* the offset of the data depends on how libfdt lays out the tree */
+	ut_assert_nextlinen("     Data Start:    0x");
+	ut_assert_nextline("     Data Size:     64 Bytes = 64 Bytes");
+	ut_assert_nextline("     Architecture:  Sandbox");
+	ut_assert_nextline("     OS:            Linux");
+	ut_assert_nextline("     Load Address:  0x%08x", IMLS_LOAD);
+	ut_assert_nextline("     Entry Point:   0x%08x", IMLS_ENTRY);
+	ut_assert_console_end();
+
+	ut_assertok(nand_reset(uts));
+
+	return 0;
+}
+CMD_TEST(cmd_test_imls_nand_fit, UTF_CONSOLE);
 
 /**
  * check_usage() - Check the usage message which the command shows

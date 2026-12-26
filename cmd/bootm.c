@@ -437,9 +437,9 @@ static int nand_imls_legacyimage(struct mtd_info *mtd, int nand_dev,
 
 	imgdata = malloc(len);
 	if (!imgdata) {
-		printf("May be a Legacy Image at NAND device %d offset %08llX:\n",
-				nand_dev, off);
-		printf("   Low memory(cannot allocate memory for image)\n");
+		cmd_err("May be a Legacy Image at NAND device %d offset %08llX:\n",
+			nand_dev, off);
+		cmd_err("   Low memory(cannot allocate memory for image)\n");
 		return -ENOMEM;
 	}
 
@@ -477,9 +477,9 @@ static int nand_imls_fitimage(struct mtd_info *mtd, int nand_dev, loff_t off,
 
 	imgdata = malloc(len);
 	if (!imgdata) {
-		printf("May be a FIT Image at NAND device %d offset %08llX:\n",
-				nand_dev, off);
-		printf("   Low memory(cannot allocate memory for image)\n");
+		cmd_err("May be a FIT Image at NAND device %d offset %08llX:\n",
+			nand_dev, off);
+		cmd_err("   Low memory(cannot allocate memory for image)\n");
 		return -ENOMEM;
 	}
 
@@ -510,16 +510,14 @@ static int do_imls_nand(void)
 	loff_t off;
 	u32 buffer[16];
 
-	if (nand_dev < 0 || nand_dev >= CONFIG_SYS_MAX_NAND_DEVICE) {
-		puts("\nNo NAND devices available\n");
-		return -ENODEV;
-	}
+	if (nand_dev < 0 || nand_dev >= CONFIG_SYS_MAX_NAND_DEVICE)
+		return cmd_fail(-ENODEV, "\nNo NAND devices available\n");
 
 	printf("\n");
 
 	for (nand_dev = 0; nand_dev < CONFIG_SYS_MAX_NAND_DEVICE; nand_dev++) {
 		mtd = get_nand_dev_by_index(nand_dev);
-		if (!mtd->name || !mtd->size)
+		if (!mtd || !mtd->size)
 			continue;
 
 		for (off = 0; off < mtd->size; off += mtd->erasesize) {
@@ -533,8 +531,8 @@ static int do_imls_nand(void)
 
 			ret = nand_read(mtd, off, &len, (u8 *)buffer);
 			if (ret < 0 && ret != -EUCLEAN) {
-				printf("NAND read error %d at offset %08llX\n",
-						ret, off);
+				cmd_err("NAND read error %d at offset %08llX\n",
+					ret, off);
 				continue;
 			}
 
@@ -553,6 +551,8 @@ static int do_imls_nand(void)
 				nand_imls_fitimage(mtd, nand_dev, off, len);
 				break;
 #endif
+			default:
+				break;
 			}
 		}
 	}
