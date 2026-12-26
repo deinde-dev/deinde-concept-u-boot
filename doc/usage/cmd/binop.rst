@@ -60,6 +60,8 @@ destinations, writable.
 Invalid counts, operators, addresses or hex strings are rejected and the
 destination is left unchanged.
 
+The command takes no options.
+
 Examples
 --------
 
@@ -101,3 +103,16 @@ Return value
 ------------
 
 The return value $? is 0 on success and 1 on failure.
+
+See also
+--------
+
+* :doc:`setexpr<setexpr>` for the same bitwise operations on single values
+  rather than on byte arrays
+* :doc:`md<md>` for looking at the bytes an operand is read from
+* :doc:`mw<mw>` for filling the memory a result is written to
+* :doc:`cmp<cmp>` for finding where two regions of memory differ, which an
+  *xor* also shows
+* :doc:`crc32<crc32>` for a checksum over a region rather than an operation
+  between two of them
+* :doc:`printenv<printenv>` for reading back a result left in the environment
