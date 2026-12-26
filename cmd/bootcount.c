@@ -4,15 +4,13 @@
 #include <bootcount.h>
 #include <getopt.h>
 
-static int do_bootcount_print(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_bootcount_print(struct getopt_state *gs)
 {
 	printf("%lu\n", bootcount_load());
 	return CMD_RET_SUCCESS;
 }
 
-static int do_bootcount_reset(struct cmd_tbl *cmdtp, int flag, int argc,
-			      char *const argv[])
+static int do_bootcount_reset(struct getopt_state *gs)
 {
 	/*
 	 * note that we're explicitly not resetting the environment
@@ -23,28 +21,14 @@ static int do_bootcount_reset(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 
 static struct cmd_tbl bootcount_sub[] = {
-	U_BOOT_CMD_MKENT(print, 1, 1, do_bootcount_print, "", ""),
-	U_BOOT_CMD_MKENT(reset, 1, 1, do_bootcount_reset, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(print, 1, 1, do_bootcount_print, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(reset, 1, 1, do_bootcount_reset, "", ""),
 };
 
 static int do_bootcount(struct getopt_state *gs)
 {
-	int argc = gs->argc;
-	char *const *argv = gs->argv;
-	struct cmd_tbl *cp;
-
-	if (argc < 2)
-		return CMD_RET_USAGE;
-
-	/* drop initial "bootcount" arg */
-	argc--;
-	argv++;
-
-	cp = find_cmd_tbl(argv[0], bootcount_sub, ARRAY_SIZE(bootcount_sub));
-	if (cp)
-		return cmd_invoke(cp, gs->cmd_flag, argc, argv);
-
-	return CMD_RET_USAGE;
+	return cmd_dispatch_subcmd(gs, bootcount_sub,
+				   ARRAY_SIZE(bootcount_sub));
 }
 
 U_BOOT_LONGHELP(bootcount,

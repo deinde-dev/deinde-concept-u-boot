@@ -94,6 +94,17 @@ static int cmd_test_bootcount_bad(struct unit_test_state *uts)
 	ut_assert_skip_to_line("reset - reset the bootcounter");
 	ut_assert_console_end();
 
+	/* neither sub-command takes anything after it */
+	ut_asserteq(1, run_command("bootcount print extra", 0));
+	ut_assert_nextline("bootcount - bootcount");
+	ut_assert_skip_to_line("reset - reset the bootcounter");
+	ut_assert_console_end();
+
+	ut_asserteq(1, run_command("bootcount reset -x", 0));
+	ut_assert_nextline("bootcount - bootcount");
+	ut_assert_skip_to_line("reset - reset the bootcounter");
+	ut_assert_console_end();
+
 	return 0;
 }
 CMD_TEST(cmd_test_bootcount_bad, UTF_CONSOLE | UTF_DM | UTF_SCAN_FDT);
