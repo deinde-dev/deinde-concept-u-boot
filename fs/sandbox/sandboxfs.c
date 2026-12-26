@@ -152,6 +152,11 @@ void sandbox_fs_close(void)
 {
 }
 
+int sandbox_fs_statfs_legacy(struct fs_statfs *stats)
+{
+	return os_statfs(".", &stats->bsize, &stats->blocks, &stats->bfree);
+}
+
 int fs_read_sandbox(const char *filename, void *buf, loff_t offset, loff_t len,
 		    loff_t *actread)
 {

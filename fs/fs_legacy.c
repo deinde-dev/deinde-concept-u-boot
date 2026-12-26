@@ -337,7 +337,7 @@ static struct fstype_info fstypes[] = {
 		.mkdir = fs_mkdir_unsupported,
 		.ln = fs_ln_unsupported,
 		.rename = fs_rename_unsupported,
-		.statfs = fs_statfs_unsupported,
+		.statfs = sandbox_fs_statfs_legacy,
 	},
 #endif
 #if IS_ENABLED(CONFIG_FS_CBFS)
