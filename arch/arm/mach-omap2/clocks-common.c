@@ -29,6 +29,7 @@
  * printing to console doesn't work unless
  * this code is executed from SPL
  */
+#undef printf
 #define printf(fmt, args...)
 #define puts(s)
 #endif

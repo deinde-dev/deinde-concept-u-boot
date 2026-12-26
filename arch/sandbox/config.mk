@@ -54,8 +54,8 @@ endif
 
 cmd_u-boot__ = \
 	touch $(u-boot-main) ; \
-	$(CC) -o $@ $(addprefix -Wl$(comma),$(u-boot-help-lds)) -Wl,-T u-boot.lds \
-		$(u-boot-init) $(u-boot-help-obj) \
+	$(CC) -o $@ $(addprefix -Wl$(comma),$(u-boot-pack-lds)) -Wl,-T u-boot.lds \
+		$(u-boot-init) $(u-boot-pack-obj) \
 	$(KBUILD_LDFLAGS:%=-Wl,%) \
 	$(SANITIZERS) \
 	$(LTO_FINAL_LDFLAGS) \

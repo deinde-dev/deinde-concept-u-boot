@@ -1,3 +1,6 @@
 /cmd_help.chk
 /cmd_help.gz
 /cmd_help.txt
+/printf_fmt.chk
+/printf_fmt.S
+/printf_fmt.txt

@@ -43,6 +43,9 @@ static inline void flush(void) {}
 #endif
 int __printf(1, 2) printf(const char *fmt, ...);
 int vprintf(const char *fmt, va_list args);
+#ifdef CONFIG_PRINTF_PACK
+#include <printf_pack.h>
+#endif
 #else
 static inline void putc(const char c)
 {

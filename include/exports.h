@@ -25,8 +25,11 @@ struct spi_slave;
  */
 int jumptable_init(void);
 
-/* These are declarations of exported functions available in C code */
-#define EXPORT_FUNC(impl, res, func, ...) res func(__VA_ARGS__);
+/*
+ * These are declarations of exported functions available in C code. The brackets
+ * are needed since a function can also be a macro, e.g. printf()
+ */
+#define EXPORT_FUNC(impl, res, func, ...) res (func)(__VA_ARGS__);
 #include <_exports.h>
 #undef EXPORT_FUNC
 

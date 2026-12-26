@@ -861,7 +861,8 @@ int sprintf(char *buf, const char *fmt, ...)
 }
 
 #if IS_ENABLED(CONFIG_PRINTF)
-int printf(const char *fmt, ...)
+/* The brackets are needed since printf() can also be a macro */
+int (printf)(const char *fmt, ...)
 {
 	va_list args;
 	uint i;

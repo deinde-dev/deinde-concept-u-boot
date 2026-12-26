@@ -12,11 +12,15 @@
 
 _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
 
+/*
+ * These use (printf)() so that all the calls can share the same code, which is
+ * not possible if CONFIG_PRINTF_PACK provides a separate string for each
+ */
 #define INITCALL(_call) \
 	do { \
 		if (_call()) { \
-			printf("%s(): initcall %s() failed\n", __func__, \
-			       #_call); \
+			(printf)("%s(): initcall %s() failed\n", __func__, \
+				 #_call); \
 			hang(); \
 		} \
 	} while (0)
@@ -24,8 +28,8 @@ _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
 #define INITCALL_EVT(_evt) \
 	do { \
 		if (event_notify_null(_evt)) { \
-			printf("%s(): event %d/%s failed\n", __func__, _evt, \
-			       event_type_name(_evt)) ; \
+			(printf)("%s(): event %d/%s failed\n", __func__, \
+				 _evt, event_type_name(_evt)); \
 			hang(); \
 		} \
 	} while (0)

@@ -169,6 +169,7 @@ obj-$(CONFIG_UFS) += charset.o
 else
 # Main U-Boot always uses the full printf support
 obj-y += vsprintf.o strto.o
+obj-$(CONFIG_PRINTF_PACK) += printf_pack.o
 obj-$(CONFIG_SSCANF) += sscanf.o
 endif
 obj-$(CONFIG_OID_REGISTRY) += oid_registry.o

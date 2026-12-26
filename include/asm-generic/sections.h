@@ -94,6 +94,9 @@ extern char _rcode_start[], _rcode_end[];
 extern char __cmd_help_start[], __cmd_help_end[];
 extern char __cmd_help_gz_start[], __cmd_help_gz_end[];
 
+/* Text of the packed printf() formats, which is not in the image */
+extern char __printf_fmt_start[];
+
 extern char __bss_end[];
 extern char __rel_dyn_start[], __rel_dyn_end[];
 extern char _image_binary_end[];

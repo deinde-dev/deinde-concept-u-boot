@@ -30,6 +30,7 @@
 /mksunxiboot
 /mxsboot
 /ncb
+/packstr
 /prelink-riscv
 /preload_check_sign
 /printinitialenv
