@@ -82,12 +82,10 @@ const char *event_type_name(enum event_t type)
 
 static int notify_static(struct event *ev)
 {
-	struct evspy_info *start =
-		ll_entry_start(struct evspy_info, evspy_info);
-	const int n_ents = ll_entry_count(struct evspy_info, evspy_info);
-	struct evspy_info *spy;
+	struct evspy_info *spy = ll_entry_start(struct evspy_info, evspy_info);
+	struct evspy_info *end = ll_entry_end(struct evspy_info, evspy_info);
 
-	for (spy = start; spy != start + n_ents; spy++) {
+	for (; spy < end; spy++) {
 		if (spy->type == ev->type) {
 			int ret;
 
