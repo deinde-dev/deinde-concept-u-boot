@@ -6,6 +6,7 @@
  *         Chris-QJ Chen <chris-qj.chen@mediatek.com>
  */
 
+#include <event.h>
 #include <asm/armv8/mmu.h>
 #include <asm/system.h>
 #include <dm/uclass.h>
@@ -30,13 +31,7 @@ static int mt8195_limit_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	mt8195_limit_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, mt8195_limit_ram_top);
 
 int mtk_soc_early_init(void)
 {

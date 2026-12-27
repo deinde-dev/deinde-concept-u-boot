@@ -118,7 +118,8 @@ U-Boot Proper Flow
       gd->dram[] and try to relocate to the highest available bank. Use this
       with caution as devices that can only DMA below 4GiB will misbehave
       since their buffers may be allocated above the 32-bit boundary.
-      Boards can override thre relocation address via board_get_usable_ram_top().
+      Boards can override the relocation address by updating gd->ram_top in a
+      spy for EVT_RAM_TOP; see :doc:`event`.
 
    #. Code Relocation
 

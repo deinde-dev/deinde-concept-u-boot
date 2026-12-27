@@ -10,6 +10,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <mmc.h>
@@ -74,13 +75,7 @@ static int sunxi_limit_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	sunxi_limit_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_RAM_TOP, EVT_RAM_TOP, sunxi_limit_ram_top);
 #endif /* CONFIG_ARM64 */
 
 #ifdef CONFIG_XPL_BUILD

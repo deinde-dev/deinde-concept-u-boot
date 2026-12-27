@@ -309,22 +309,6 @@ int misc_init_r(void);
  */
 int show_board_info(void);
 
-/**
- * board_get_usable_ram_top() - get uppermost address for U-Boot relocation
- *
- * Some systems have reserved memory areas in high memory. By implementing this
- * function boards can indicate the highest address value to be used when
- * relocating U-Boot. The returned address is exclusive (i.e. 1 byte above the
- * last usable address).
- *
- * Due to overflow on systems with 32bit phys_addr_t a value 0 is used instead
- * of 4GiB.
- *
- * @total_size:	monitor length in bytes (size of U-Boot code)
- * Return:	uppermost address for U-Boot relocation
- */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size);
-
 int board_early_init_f(void);
 int board_late_init(void);
 int board_early_init_r(void);

@@ -3,6 +3,7 @@
  * Copyright (C) 2014, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/fsp/fsp_support.h>
 #include <asm/global_data.h>
@@ -39,10 +40,4 @@ static int fsp_set_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	fsp_set_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, fsp_set_ram_top);

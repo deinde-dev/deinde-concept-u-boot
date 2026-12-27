@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <ram.h>
@@ -303,13 +304,7 @@ int rockchip_limit_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	rockchip_limit_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_RAM_TOP, EVT_RAM_TOP, rockchip_limit_ram_top);
 
 int dram_init_banksize(void)
 {

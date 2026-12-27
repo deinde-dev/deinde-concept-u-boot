@@ -5,6 +5,7 @@
  * Graeme Russ, <graeme.russ@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/e820.h>
 #include <asm/cb_sysinfo.h>
@@ -63,13 +64,7 @@ static int coreboot_set_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	coreboot_set_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, coreboot_set_ram_top);
 
 int dram_init(void)
 {

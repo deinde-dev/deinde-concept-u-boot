@@ -13,6 +13,7 @@
 #include <binman.h>
 #include <cpu_func.h>
 #include <dm/ofnode.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <mapmem.h>
@@ -678,10 +679,4 @@ static int turin_set_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	turin_set_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, turin_set_ram_top);

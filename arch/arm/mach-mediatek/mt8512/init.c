@@ -8,6 +8,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <log.h>
@@ -36,13 +37,7 @@ static int mt8512_limit_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	mt8512_limit_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, mt8512_limit_ram_top);
 
 void reset_cpu(void)
 {

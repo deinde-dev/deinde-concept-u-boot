@@ -9,6 +9,7 @@
 #include <dm.h>
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <fdt_simplefb.h>
 #include <init.h>
@@ -411,13 +412,7 @@ static int rpi_limit_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	rpi_limit_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, rpi_limit_ram_top);
 
 static void set_usbethaddr(void)
 {

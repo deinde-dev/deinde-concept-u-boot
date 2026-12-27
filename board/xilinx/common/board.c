@@ -737,13 +737,7 @@ static int xilinx_set_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	xilinx_set_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, xilinx_set_ram_top);
 #endif
 
 #if defined(CONFIG_FWU_MULTI_BANK_UPDATE)

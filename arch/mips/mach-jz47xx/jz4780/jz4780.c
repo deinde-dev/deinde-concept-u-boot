@@ -8,6 +8,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <hang.h>
 #include <image.h>
 #include <init.h>
@@ -82,13 +83,7 @@ static int jz4780_set_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	jz4780_set_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, jz4780_set_ram_top);
 
 int print_cpuinfo(void)
 {

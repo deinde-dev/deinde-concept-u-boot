@@ -4,6 +4,7 @@
  *
  */
 
+#include <event.h>
 #include <fdt_support.h>
 #include <linux/errno.h>
 #include <asm/io.h>
@@ -189,13 +190,7 @@ static int ns3_set_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	ns3_set_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, ns3_set_ram_top);
 
 void reset_cpu(void)
 {

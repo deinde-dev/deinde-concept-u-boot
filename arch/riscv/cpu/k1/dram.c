@@ -3,6 +3,7 @@
  * Copyright (c) 2024, Kongyang Liu <seashell11234455@gmail.com>
  */
 
+#include <event.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
 #include <config.h>
@@ -84,13 +85,7 @@ static int k1_limit_ram_top(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	k1_limit_ram_top();
-
-	return gd->ram_top;
-}
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, k1_limit_ram_top);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

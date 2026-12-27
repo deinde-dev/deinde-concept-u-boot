@@ -324,12 +324,6 @@ __weak int arch_cpu_init(void)
 	return 0;
 }
 
-/* Get the top of usable RAM */
-__weak phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	return gd->ram_top;
-}
-
 __weak int arch_setup_dest_addr(void)
 {
 	return 0;
@@ -374,9 +368,6 @@ static int setup_ram_config(void)
 			gd->ram_top = 0;
 #endif
 	}
-
-	/* SoCs and boards still provide this as a function */
-	gd->ram_top = board_get_usable_ram_top(gd->mon_len);
 
 	ret = event_notify_null(EVT_RAM_TOP);
 	if (ret)
