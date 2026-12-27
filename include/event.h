@@ -121,6 +121,15 @@ enum event_t {
 	EVT_BOARD_EARLY_INIT_F,
 
 	/**
+	 * @EVT_BOARD_POSTCLK_INIT:
+	 * This event is triggered before relocation, once the clocks and timer
+	 * are ready but before the environment and serial console are set up.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_BOARD_POSTCLK_INIT,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -472,6 +481,7 @@ struct evspy_info_simple {
  */
 #define event_enabled(_type) \
 	(_evt_if(_type, EVT_BOARD_EARLY_INIT_F, CONFIG_BOARD_EARLY_INIT_F) && \
+	 _evt_if(_type, EVT_BOARD_POSTCLK_INIT, CONFIG_BOARD_POSTCLK_INIT) && \
 	 _evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \

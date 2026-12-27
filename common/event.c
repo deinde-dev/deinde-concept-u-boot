@@ -39,6 +39,7 @@ const char *const type_name[] = {
 	"misc_init_f",
 	"fsp_init_r",
 	"board_early_init_f",
+	"board_postclk_init",
 	"reserve_board",
 	"settings_r",
 	"last_stage_init",

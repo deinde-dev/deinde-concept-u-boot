@@ -790,12 +790,15 @@ config BOARD_INIT
 	default y if ARM || RISCV || SANDBOX
 
 config BOARD_POSTCLK_INIT
-	bool "Call board_postclk_init"
+	bool "Call board-specific init once the clocks are ready"
 	phases ppl
 	depends on !COMPILE_TEST
+	select EVENT
 	help
 	  Some boards need this to initialize select items, after clocks /
-	  timebase and before env / serial.
+	  timebase and before env / serial. With this option, the board can
+	  provide a spy for EVT_BOARD_POSTCLK_INIT, which U-Boot sends at
+	  that point.
 
 config BOARD_LATE_INIT
 	bool "Execute Board late init"

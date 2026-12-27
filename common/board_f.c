@@ -978,6 +978,10 @@ static int initf_upl(void)
 	return 0;
 }
 
+/* Boards still provide this as a function */
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_POSTCLK_INIT, EVT_BOARD_POSTCLK_INIT,
+		    board_postclk_init);
+
 static void initcall_run_f(void)
 {
 	/*
@@ -1022,9 +1026,7 @@ static void initcall_run_f(void)
 #if !defined(CONFIG_M68K) || (defined(CONFIG_M68K) && !defined(CONFIG_MCFTMR))
 	INITCALL(timer_init);		/* initialize timer */
 #endif
-#if IS_ENABLED(CONFIG_BOARD_POSTCLK_INIT)
-	INITCALL(board_postclk_init);
-#endif
+	INITCALL_EVT(EVT_BOARD_POSTCLK_INIT);
 	INITCALL(env_init);		/* initialize environment */
 	INITCALL(init_baud_rate);	/* initialze baudrate settings */
 	INITCALL(serial_init);		/* serial communications setup */
