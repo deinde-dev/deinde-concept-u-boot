@@ -39,7 +39,12 @@ static int sram_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int maix_init_sram(void)
 {
 	return sram_init();
+}
+
+int board_early_init_f(void)
+{
+	return maix_init_sram();
 }

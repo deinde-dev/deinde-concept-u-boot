@@ -134,11 +134,16 @@ int smc_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int ae350_init_smc(void)
 {
 	smc_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ae350_init_smc();
 }
 #endif
 

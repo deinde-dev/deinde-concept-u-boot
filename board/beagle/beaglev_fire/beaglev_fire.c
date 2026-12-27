@@ -27,7 +27,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int beaglev_fire_release_resets(void)
 {
 	unsigned int val;
 
@@ -37,6 +37,11 @@ int board_early_init_f(void)
 	writel(val, MPFS_SYSREG_SOFT_RESET);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return beaglev_fire_release_resets();
 }
 
 int board_late_init(void)
