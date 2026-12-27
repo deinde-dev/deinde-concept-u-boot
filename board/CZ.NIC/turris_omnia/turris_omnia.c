@@ -1000,7 +1000,9 @@ static int omnia_setup_pins(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, omnia_setup_pins);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return omnia_setup_pins();

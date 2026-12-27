@@ -25,6 +25,7 @@
 #include <miiphy.h>
 #include <netdev.h>
 #include <errno.h>
+#include <event.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -58,11 +59,7 @@ static int mx28evk_setup_clocks_gpio(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx28evk_setup_clocks_gpio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx28evk_setup_clocks_gpio);
 
 int dram_init(void)
 {

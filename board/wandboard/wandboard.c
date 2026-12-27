@@ -25,6 +25,7 @@
 #include <asm/mach-imx/sata.h>
 #include <asm/io.h>
 #include <env.h>
+#include <event.h>
 #include <linux/delay.h>
 #include <linux/sizes.h>
 #include <miiphy.h>
@@ -355,7 +356,9 @@ static int wandboard_setup_uart_sata(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, wandboard_setup_uart_sata);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return wandboard_setup_uart_sata();

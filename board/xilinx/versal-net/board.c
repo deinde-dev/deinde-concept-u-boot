@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <env_internal.h>
@@ -58,11 +59,7 @@ static int versal_net_init_debug_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return versal_net_init_debug_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, versal_net_init_debug_uart);
 
 int board_early_init_r(void)
 {

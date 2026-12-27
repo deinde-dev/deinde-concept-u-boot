@@ -6,6 +6,7 @@
 #include <config.h>
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <asm/io.h>
 
@@ -43,8 +44,5 @@ static int maix_init_sram(void)
 {
 	return sram_init();
 }
-
-int board_early_init_f(void)
-{
-	return maix_init_sram();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
+		    maix_init_sram);

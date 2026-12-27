@@ -10,6 +10,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -158,11 +159,7 @@ static int vinco_setup_clocks_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return vinco_setup_clocks_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, vinco_setup_clocks_uart);
 
 int board_init(void)
 {

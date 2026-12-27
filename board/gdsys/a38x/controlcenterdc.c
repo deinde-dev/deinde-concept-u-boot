@@ -165,7 +165,9 @@ static int controlcenterdc_setup_pins(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, controlcenterdc_setup_pins);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return controlcenterdc_setup_pins();

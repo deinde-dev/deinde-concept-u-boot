@@ -11,6 +11,7 @@
 #include <mach/ddr.h>
 #include <mach/ath79.h>
 #include <debug_uart.h>
+#include <event.h>
 
 #define RST_RESET_RTC_RESET_LSB 27
 #define RST_RESET_RTC_RESET_MASK 0x08000000
@@ -79,8 +80,4 @@ static int ap152_init_ddr_eth(void)
 	ath79_eth_reset();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ap152_init_ddr_eth();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ap152_init_ddr_eth);

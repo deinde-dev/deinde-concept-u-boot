@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <net.h>
@@ -157,9 +158,5 @@ static int smdkv310_init_uart(void)
 	}
 	return err;
 }
-
-int board_early_init_f(void)
-{
-	return smdkv310_init_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, smdkv310_init_uart);
 #endif

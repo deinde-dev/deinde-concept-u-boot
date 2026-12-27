@@ -10,6 +10,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <mmc.h>
 #include <power/pfuze100_pmic.h>
@@ -111,7 +112,9 @@ static int tqma6_setup_baseboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, tqma6_setup_baseboard);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return tqma6_setup_baseboard();

@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <net.h>
@@ -88,11 +89,7 @@ static int ds109_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ds109_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ds109_setup_pins);
 
 int board_init(void)
 {

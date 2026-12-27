@@ -3,6 +3,7 @@
 // Copyright (C) 2017 Stefano Babic <sbabic@denx.de>
 // Copyright (C) 2024 Fabio Estevam <festevam@denx.de>
 
+#include <event.h>
 #include <asm/io.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/imx-regs.h>
@@ -101,11 +102,7 @@ static int lxr2_setup_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return lxr2_setup_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, lxr2_setup_uart);
 
 int board_init(void)
 {

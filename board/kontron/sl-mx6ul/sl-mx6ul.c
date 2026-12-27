@@ -9,6 +9,7 @@
 #include <asm/global_data.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <phy.h>
 
@@ -107,7 +108,9 @@ static int sl_mx6ul_enable_qspi_clock(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, sl_mx6ul_enable_qspi_clock);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return sl_mx6ul_enable_qspi_clock();

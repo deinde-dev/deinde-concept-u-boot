@@ -6,6 +6,7 @@
 #include <clock_legacy.h>
 #include <display_options.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <pmbus.h>
 #include <init.h>
@@ -159,11 +160,7 @@ static int ls1088a_init_soc(void)
 	fsl_lsch3_early_init_f();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ls1088a_init_soc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1088a_init_soc);
 
 #ifdef CONFIG_FSL_QIXIS
 unsigned long long get_qixis_addr(void)

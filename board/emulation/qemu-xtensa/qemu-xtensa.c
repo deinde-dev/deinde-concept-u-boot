@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <cpu.h>
+#include <event.h>
 #include <log.h>
 #include <init.h>
 #include <usb.h>
@@ -38,11 +39,7 @@ static int qemu_xtensa_set_cpu_clock(void)
 	gd->cpu_clk = cpu_plat->timebase_freq;
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return qemu_xtensa_set_cpu_clock();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, qemu_xtensa_set_cpu_clock);
 
 int board_late_init(void)
 {

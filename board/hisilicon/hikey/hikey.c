@@ -5,6 +5,7 @@
  */
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -140,11 +141,7 @@ static int hikey_init_uart(void)
 	board_uart_init();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return hikey_init_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, hikey_init_uart);
 #endif
 
 struct peri_sc_periph_regs *peri_sc =

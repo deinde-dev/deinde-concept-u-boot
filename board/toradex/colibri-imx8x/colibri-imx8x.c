@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 
 #include <asm/arch/clock.h>
@@ -88,11 +89,7 @@ static int colibri_imx8x_setup_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return colibri_imx8x_setup_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, colibri_imx8x_setup_uart);
 
 #if IS_ENABLED(CONFIG_FEC_MXC)
 #include <miiphy.h>

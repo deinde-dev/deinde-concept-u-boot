@@ -7,6 +7,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -46,11 +47,7 @@ static int work_92105_init_periphs(void)
 	/* Display must wait until after relocation and devices init */
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return work_92105_init_periphs();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, work_92105_init_periphs);
 
 #define GPO_19 115
 

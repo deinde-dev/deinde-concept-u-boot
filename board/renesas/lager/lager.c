@@ -11,6 +11,7 @@
 #include <cpu_func.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <malloc.h>
@@ -80,11 +81,7 @@ static int lager_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return lager_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, lager_setup_clocks);
 
 #define ETHERNET_PHY_RESET	185	/* GPIO 5 31 */
 

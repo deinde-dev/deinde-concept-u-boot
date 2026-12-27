@@ -4,6 +4,7 @@
  */
 
 #include <adc.h>
+#include <event.h>
 #include <log.h>
 #include <net.h>
 #include <asm/arch/stm32.h>
@@ -345,7 +346,9 @@ static int dh_stm32mp1_read_straps(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dh_stm32mp1_read_straps);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return dh_stm32mp1_read_straps();

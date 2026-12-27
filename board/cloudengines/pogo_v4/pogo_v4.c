@@ -20,6 +20,7 @@
 #include <asm/mach-types.h>
 #include <bootstage.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <linux/bitops.h>
 
@@ -89,11 +90,7 @@ static int pogo_v4_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return pogo_v4_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pogo_v4_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

@@ -10,6 +10,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -69,11 +70,7 @@ static int netspace_v2_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return netspace_v2_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, netspace_v2_setup_pins);
 
 int board_init(void)
 {

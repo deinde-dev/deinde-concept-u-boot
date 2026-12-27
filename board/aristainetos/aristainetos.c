@@ -11,6 +11,7 @@
 
 #include <bmp_layout.h>
 #include <command.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <asm/arch/clock.h>
@@ -230,11 +231,7 @@ static int aristainetos_setup_ldb(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return aristainetos_setup_ldb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, aristainetos_setup_ldb);
 
 static void setup_one_led(char *label, int state)
 {

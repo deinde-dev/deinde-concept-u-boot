@@ -8,6 +8,7 @@
 #include <display_options.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <log.h>
@@ -60,11 +61,7 @@ static int ten64_init_soc(void)
 	fsl_lsch3_early_init_f();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ten64_init_soc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ten64_init_soc);
 
 static u32 ten64_get_board_rev(void)
 {

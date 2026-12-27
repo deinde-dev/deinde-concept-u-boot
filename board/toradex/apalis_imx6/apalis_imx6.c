@@ -9,6 +9,7 @@
 #include <config.h>
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <net.h>
@@ -670,11 +671,7 @@ static int apalis_imx6_setup_uart_pmic(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return apalis_imx6_setup_uart_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, apalis_imx6_setup_uart_pmic);
 
 /*
  * Do not overwrite the console

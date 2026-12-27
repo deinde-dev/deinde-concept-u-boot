@@ -7,6 +7,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/global_data.h>
@@ -506,11 +507,7 @@ static int m53menlo_setup_pins_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return m53menlo_setup_pins_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, m53menlo_setup_pins_clocks);
 
 int board_init(void)
 {

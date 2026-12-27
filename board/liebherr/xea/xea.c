@@ -14,6 +14,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -251,11 +252,7 @@ static int xea_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return xea_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, xea_setup_clocks);
 
 int board_init(void)
 {

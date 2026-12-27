@@ -15,6 +15,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -283,11 +284,7 @@ static int taurus_setup_uart_gpio(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return taurus_setup_uart_gpio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, taurus_setup_uart_gpio);
 
 #ifdef CONFIG_USB_GADGET_AT91
 #include <linux/usb/at91_udc.h>

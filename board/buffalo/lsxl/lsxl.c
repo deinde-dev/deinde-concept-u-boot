@@ -11,6 +11,7 @@
 #include <button.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <led.h>
 #include <power/regulator.h>
@@ -118,11 +119,7 @@ static int lsxl_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return lsxl_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, lsxl_setup_pins);
 
 enum {
 	LSXL_LED_OFF,

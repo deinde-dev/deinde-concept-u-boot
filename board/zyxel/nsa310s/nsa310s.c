@@ -4,6 +4,7 @@
  * Copyright (C) 2015 Gerald Kerma <dreagle@doukki.net>
  */
 
+#include <event.h>
 #include <init.h>
 #include <netdev.h>
 #include <asm/arch/cpu.h>
@@ -97,11 +98,7 @@ static int nsa310s_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return nsa310s_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, nsa310s_setup_pins);
 
 int board_init(void)
 {

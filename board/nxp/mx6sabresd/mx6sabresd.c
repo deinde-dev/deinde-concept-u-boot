@@ -15,6 +15,7 @@
 #include <asm/mach-imx/spi.h>
 #include <asm/sections.h>
 #include <env.h>
+#include <event.h>
 #include <linux/errno.h>
 #include <asm/gpio.h>
 #include <asm/mach-imx/iomux-v3.h>
@@ -417,11 +418,7 @@ static int mx6sabresd_setup_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx6sabresd_setup_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6sabresd_setup_uart);
 
 int board_init(void)
 {

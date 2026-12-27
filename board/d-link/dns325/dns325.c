@@ -9,6 +9,7 @@
  * Written-by: Prafulla Wadaskar <prafulla@marvell.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <miiphy.h>
@@ -91,11 +92,7 @@ static int dns325_setup_pins(void)
 	kw_gpio_set_value(DNS325_GPIO_SATA1_EN , 1);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return dns325_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dns325_setup_pins);
 
 int board_init(void)
 {

@@ -8,6 +8,7 @@
 #include <cros_ec.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <hang.h>
 #include <init.h>
@@ -184,11 +185,7 @@ static int exynos_init_board_uart(void)
 
 	return exynos_early_init_f();
 }
-
-int board_early_init_f(void)
-{
-	return exynos_init_board_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, exynos_init_board_uart);
 #endif
 
 #if IS_ENABLED(CONFIG_POWER_LEGACY) || IS_ENABLED(CONFIG_DM_PMIC)

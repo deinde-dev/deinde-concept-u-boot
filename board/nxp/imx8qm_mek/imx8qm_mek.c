@@ -6,6 +6,7 @@
 #include <cpu_func.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <linux/libfdt.h>
 #include <fdt_support.h>
@@ -48,7 +49,9 @@ static int imx8qm_mek_setup_uart_power(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, imx8qm_mek_setup_uart_power);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return imx8qm_mek_setup_uart_power();

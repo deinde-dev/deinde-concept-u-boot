@@ -17,6 +17,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -147,11 +148,7 @@ static int smartweb_setup_uart_gpio(void)
 	smartweb_request_gpio();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return smartweb_setup_uart_gpio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, smartweb_setup_uart_gpio);
 
 int board_init(void)
 {

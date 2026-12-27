@@ -113,11 +113,7 @@ static int pg_wcom_setup_soc_resets(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return pg_wcom_setup_soc_resets();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pg_wcom_setup_soc_resets);
 
 static int pg_wcom_misc_init_f(void)
 {

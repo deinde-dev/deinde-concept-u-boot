@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <image.h>
 #include <init.h>
@@ -109,11 +110,7 @@ static int t102xrdb_silence_warm_boot(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return t102xrdb_silence_warm_boot();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, t102xrdb_silence_warm_boot);
 
 int board_early_init_r(void)
 {

@@ -4,6 +4,7 @@
  * Author: Parthiban Nallathambi <parthiban@linumiz.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/crm_regs.h>
@@ -95,7 +96,9 @@ static int mys_6ulx_setup_uart(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mys_6ulx_setup_uart);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return mys_6ulx_setup_uart();

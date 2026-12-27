@@ -7,6 +7,7 @@
 
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <linux/libfdt.h>
 #include <fsl_esdhc.h>
 #include <init.h>
@@ -110,7 +111,9 @@ static int cgtqmx8_setup_uart(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cgtqmx8_setup_uart);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return cgtqmx8_setup_uart();

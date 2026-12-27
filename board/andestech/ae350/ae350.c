@@ -7,6 +7,7 @@
 #include <config.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <flash.h>
 #include <image.h>
 #include <init.h>
@@ -140,11 +141,7 @@ static int ae350_init_smc(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ae350_init_smc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ae350_init_smc);
 #endif
 
 #ifdef CONFIG_SPL

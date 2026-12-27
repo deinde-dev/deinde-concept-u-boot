@@ -6,6 +6,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <net.h>
@@ -115,11 +116,7 @@ static int dh_imx6_setup_usb(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return dh_imx6_setup_usb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dh_imx6_setup_usb);
 
 int board_init(void)
 {

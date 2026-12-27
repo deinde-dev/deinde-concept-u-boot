@@ -17,6 +17,7 @@
 #include <asm/arch/crm_regs.h>
 #include <asm/setup.h>
 #include <asm/bootm.h>
+#include <event.h>
 #include <mmc.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -69,11 +70,7 @@ static int smegw01_setup_uart_fec(void)
 	setup_fec();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return smegw01_setup_uart_fec();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, smegw01_setup_uart_fec);
 
 int board_init(void)
 {

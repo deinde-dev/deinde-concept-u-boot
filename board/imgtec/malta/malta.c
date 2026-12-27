@@ -165,11 +165,7 @@ static int malta_setup_io(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return malta_setup_io();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, malta_setup_io);
 
 int misc_init_r(void)
 {

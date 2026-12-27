@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <clock_legacy.h>
+#include <event.h>
 #include <i2c.h>
 #include <fdt_support.h>
 #include <fsl_ddr_sdram.h>
@@ -340,11 +341,7 @@ static int ls1046aqds_init_soc_usb_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ls1046aqds_init_soc_usb_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1046aqds_init_soc_usb_uart);
 
 #ifdef CONFIG_FSL_DEEP_SLEEP
 /* determine if it is a warm boot */

@@ -137,11 +137,7 @@ static int kmcent2_setup_resets(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return kmcent2_setup_resets();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, kmcent2_setup_resets);
 
 int board_early_init_r(void)
 {

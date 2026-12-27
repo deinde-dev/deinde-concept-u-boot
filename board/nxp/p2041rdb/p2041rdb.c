@@ -7,6 +7,7 @@
 #include <clock_legacy.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <image.h>
 #include <init.h>
@@ -73,11 +74,7 @@ static int p2041rdb_disable_ddr_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return p2041rdb_disable_ddr_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, p2041rdb_disable_ddr_clocks);
 
 #define CPLD_LANE_A_SEL	0x1
 #define CPLD_LANE_G_SEL	0x2

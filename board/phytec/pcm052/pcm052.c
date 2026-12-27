@@ -15,6 +15,7 @@
 #include <asm/arch/crm_regs.h>
 #include <asm/arch/clock.h>
 #include <env.h>
+#include <event.h>
 #include <led.h>
 #include <miiphy.h>
 #include <linux/bitops.h>
@@ -292,11 +293,7 @@ static int pcm052_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return pcm052_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pcm052_setup_clocks);
 
 int board_init(void)
 {

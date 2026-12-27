@@ -11,6 +11,7 @@
 #include <asm/arch/imx-regs.h>
 #include <asm/arch/iomux.h>
 #include <env.h>
+#include <event.h>
 #include <malloc.h>
 #include <asm/arch/mx6-pins.h>
 #include <asm/global_data.h>
@@ -141,7 +142,9 @@ static int udoo_setup_wdog_uart(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, udoo_setup_wdog_uart);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return udoo_setup_wdog_uart();

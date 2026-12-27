@@ -6,6 +6,7 @@
 #include <command.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <init.h>
 #include <led.h>
 #include <log.h>
@@ -59,11 +60,7 @@ static int gardena_mt7688_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return gardena_mt7688_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, gardena_mt7688_setup_pins);
 
 static bool prepare_uuid_var(const char *fd_ptr, const char *env_var_name,
 			     char errorchar)

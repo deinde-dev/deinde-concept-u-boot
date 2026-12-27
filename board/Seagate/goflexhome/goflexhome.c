@@ -13,6 +13,7 @@
  */
 
 #include <bootstage.h>
+#include <event.h>
 #include <init.h>
 #include <netdev.h>
 #include <asm/global_data.h>
@@ -93,11 +94,7 @@ static int goflexhome_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return goflexhome_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, goflexhome_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

@@ -18,6 +18,7 @@
 #include <asm/mach-imx/video.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <input.h>
 #include <ipu_pixfmt.h>
@@ -324,11 +325,7 @@ static int b1x5v2_setup_ldb_clock(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return b1x5v2_setup_ldb_clock();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, b1x5v2_setup_ldb_clock);
 
 static int eeti_touch_get_model(struct udevice *dev, char *result) {
 	u8 query[68] = {0x67, 0x00, 0x42, 0x00, 0x03, 0x01, 'E', 0x00, 0x00, 0x00};

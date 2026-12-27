@@ -8,6 +8,7 @@
 #include <config.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <irq_func.h>
@@ -1228,11 +1229,7 @@ static int hsdk_setup_memory_sdio(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return hsdk_setup_memory_sdio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, hsdk_setup_memory_sdio);
 
 int board_early_init_r(void)
 {

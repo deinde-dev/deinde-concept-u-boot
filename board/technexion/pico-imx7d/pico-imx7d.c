@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -120,7 +121,9 @@ static int pico_imx7d_setup_uart(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pico_imx7d_setup_uart);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return pico_imx7d_setup_uart();

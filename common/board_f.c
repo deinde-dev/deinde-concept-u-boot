@@ -978,10 +978,6 @@ static int initf_upl(void)
 	return 0;
 }
 
-/* Boards still provide this as a function */
-EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
-		    board_early_init_f);
-
 static void initcall_run_f(void)
 {
 	/*

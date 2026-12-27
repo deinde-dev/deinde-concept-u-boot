@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <i2c.h>
 #include <fdt_support.h>
 #include <init.h>
@@ -43,11 +44,7 @@ static int ls1046ardb_init_soc(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ls1046ardb_init_soc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1046ardb_init_soc);
 
 #ifndef CONFIG_XPL_BUILD
 int checkboard(void)

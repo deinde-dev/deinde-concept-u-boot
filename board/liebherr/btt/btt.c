@@ -18,6 +18,7 @@
 #include <asm/arch/iomux-mx28.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/sys_proto.h>
+#include <event.h>
 #include <linux/delay.h>
 #include <netdev.h>
 #include <errno.h>
@@ -305,11 +306,7 @@ static int btt_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return btt_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, btt_setup_clocks);
 
 int board_init(void)
 {

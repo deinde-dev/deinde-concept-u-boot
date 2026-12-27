@@ -6,6 +6,7 @@
  *     Texas Instruments Incorporated, <www.ti.com>
  */
 
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <asm/arch/ddr3.h>
@@ -92,11 +93,7 @@ static int k2l_init_plls(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return k2l_init_plls();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, k2l_init_plls);
 #endif
 
 #if defined(CONFIG_MULTI_DTB_FIT)

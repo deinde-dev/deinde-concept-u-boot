@@ -3,6 +3,7 @@
 #include "pitx_misc.h"
 #include <efi.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <init.h>
 #include <mmc.h>
 #include <miiphy.h>
@@ -57,7 +58,9 @@ static int pitx_imx8m_setup_wdog_uart(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pitx_imx8m_setup_wdog_uart);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return pitx_imx8m_setup_wdog_uart();

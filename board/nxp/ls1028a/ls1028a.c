@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <display_options.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -145,11 +146,7 @@ static int ls1028a_init_soc_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ls1028a_init_soc_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1028a_init_soc_uart);
 
 void detail_board_ddr_info(void)
 {

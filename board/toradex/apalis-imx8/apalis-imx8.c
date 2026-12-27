@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 
 #include <asm/arch/clock.h>
@@ -196,11 +197,7 @@ static int apalis_imx8_setup_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return apalis_imx8_setup_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, apalis_imx8_setup_uart);
 
 #if IS_ENABLED(CONFIG_DM_GPIO)
 

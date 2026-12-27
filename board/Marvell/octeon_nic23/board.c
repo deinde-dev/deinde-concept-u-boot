@@ -215,11 +215,7 @@ static int octeon_nic23_setup_gpio(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return octeon_nic23_setup_gpio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, octeon_nic23_setup_gpio);
 
 void board_configure_qlms(void)
 {

@@ -5,6 +5,7 @@
  * Copyright (C) 2013 Marek Vasut <marex@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/gpio.h>
@@ -30,11 +31,7 @@ static int mx23_olinuxino_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx23_olinuxino_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx23_olinuxino_setup_clocks);
 
 #ifdef CONFIG_CMD_USB
 int board_ehci_hcd_init(int port)

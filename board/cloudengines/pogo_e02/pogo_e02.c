@@ -10,6 +10,7 @@
  * Written-by: Prafulla Wadaskar <prafulla@marvell.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <netdev.h>
@@ -68,11 +69,7 @@ static int pogo_e02_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return pogo_e02_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pogo_e02_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

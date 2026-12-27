@@ -4,6 +4,7 @@
  * Copyright (C) 2016 George McCollister <george.mccollister@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/fsp1/fsp_support.h>
 
@@ -127,8 +128,4 @@ static int som_db5800_enable_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return som_db5800_enable_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, som_db5800_enable_uart);

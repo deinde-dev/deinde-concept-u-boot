@@ -4,6 +4,7 @@
  * Copyright (C) 2016 NXP Semiconductors
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/imx-regs.h>
@@ -41,11 +42,7 @@ static int meerkat96_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return meerkat96_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, meerkat96_setup_pins);
 
 int board_init(void)
 {

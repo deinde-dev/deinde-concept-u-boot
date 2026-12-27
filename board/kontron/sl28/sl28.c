@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0+
 
 #include <dm.h>
+#include <event.h>
 #include <malloc.h>
 #include <efi.h>
 #include <efi_loader.h>
@@ -50,11 +51,7 @@ static int sl28_init_soc(void)
 	fsl_lsch3_early_init_f();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return sl28_init_soc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, sl28_init_soc);
 
 int board_eth_init(struct bd_info *bis)
 {

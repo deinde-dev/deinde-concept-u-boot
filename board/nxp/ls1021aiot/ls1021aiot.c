@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <clock_legacy.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <fdtdec.h>
 #include <init.h>
@@ -130,11 +131,7 @@ static int ls1021aiot_init_soc(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ls1021aiot_init_soc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1021aiot_init_soc);
 
 #ifdef CONFIG_XPL_BUILD
 void board_init_f(ulong dummy)

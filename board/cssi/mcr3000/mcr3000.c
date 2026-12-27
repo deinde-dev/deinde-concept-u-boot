@@ -9,6 +9,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <hwconfig.h>
 #include <init.h>
 #include <mpc8xx.h>
@@ -197,8 +198,4 @@ static int mcr3000_erase_fpga(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mcr3000_erase_fpga();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mcr3000_erase_fpga);

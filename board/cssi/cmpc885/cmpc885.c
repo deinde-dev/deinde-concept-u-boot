@@ -9,6 +9,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <mpc8xx.h>
 #include <asm/cpm_8xx.h>
 #include <asm/io.h>
@@ -891,8 +892,4 @@ static int cmpc885_setup_ports(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return cmpc885_setup_ports();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cmpc885_setup_ports);

@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <pnp_def.h>
@@ -26,11 +27,7 @@ static int conga_qeval20_enable_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return conga_qeval20_enable_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, conga_qeval20_enable_uart);
 
 int board_late_init(void)
 {

@@ -18,6 +18,7 @@
 #include <asm/arch/mpp.h>
 #include <asm-generic/gpio.h>
 #include <dm.h>
+#include <event.h>
 
 /* Note: GPIO differences between specific boards
  *
@@ -108,11 +109,7 @@ static int sbx81lifkw_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return sbx81lifkw_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, sbx81lifkw_setup_pins);
 
 int board_init(void)
 {

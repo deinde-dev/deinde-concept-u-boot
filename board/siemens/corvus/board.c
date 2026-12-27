@@ -12,6 +12,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -224,11 +225,7 @@ static int corvus_setup_uart_gpio(void)
 	corvus_request_gpio();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return corvus_setup_uart_gpio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, corvus_setup_uart_gpio);
 
 #ifdef CONFIG_USB_GADGET_ATMEL_USBA
 /* from ./arch/arm/mach-at91/armv7/sama5d3_devices.c */

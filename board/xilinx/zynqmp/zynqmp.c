@@ -12,6 +12,7 @@
 #include <env.h>
 #include <env_internal.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <mtd.h>
@@ -103,11 +104,7 @@ static int zynqmp_init_psu(void)
 #  endif
 	return ret;
 }
-
-int board_early_init_f(void)
-{
-	return zynqmp_init_psu();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, zynqmp_init_psu);
 # endif
 #endif
 

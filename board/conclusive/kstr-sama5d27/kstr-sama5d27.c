@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <debug_uart.h>
+#include <event.h>
 #include <init.h>
 #include <env.h>
 #include <fdt_support.h>
@@ -76,11 +77,7 @@ static int kstr_sama5d27_init_debug_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return kstr_sama5d27_init_debug_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, kstr_sama5d27_init_debug_uart);
 #endif
 
 int ft_board_setup(void *blob, struct bd_info *bd)

@@ -24,6 +24,7 @@
 #include <asm/mach-types.h>
 #include <bootstage.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <linux/bitops.h>
 
@@ -127,11 +128,7 @@ static int nsa325_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return nsa325_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, nsa325_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

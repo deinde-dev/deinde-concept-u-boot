@@ -7,6 +7,7 @@
  */
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <image.h>
 #include <init.h>
@@ -380,11 +381,7 @@ static int k2g_init_plls_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return k2g_init_plls_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, k2g_init_plls_pins);
 #endif
 
 #ifdef CONFIG_XPL_BUILD

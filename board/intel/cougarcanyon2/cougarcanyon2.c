@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <pci.h>
 #include <smsc_sio1007.h>
@@ -49,8 +50,4 @@ static int cougarcanyon2_setup_superio(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return cougarcanyon2_setup_superio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cougarcanyon2_setup_superio);

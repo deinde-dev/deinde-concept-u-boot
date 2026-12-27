@@ -387,11 +387,7 @@ static int bx50v3_setup_pins_ldb(void)
 #endif
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return bx50v3_setup_pins_ldb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, bx50v3_setup_pins_ldb);
 
 int board_init(void)
 {

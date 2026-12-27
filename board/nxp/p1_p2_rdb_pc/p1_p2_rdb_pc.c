@@ -7,6 +7,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <hwconfig.h>
 #include <image.h>
@@ -215,7 +216,9 @@ static int p1_p2_rdb_setup_pins_cpld(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, p1_p2_rdb_setup_pins_cpld);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return p1_p2_rdb_setup_pins_cpld();

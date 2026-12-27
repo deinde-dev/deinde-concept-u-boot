@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <asm/global_data.h>
@@ -154,7 +155,9 @@ static int ds414_setup_pins(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ds414_setup_pins);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return ds414_setup_pins();

@@ -7,6 +7,7 @@
 #include <cpu_func.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <linux/delay.h>
 #include <linux/libfdt.h>
@@ -51,7 +52,9 @@ static int rom7720_setup_uart_power(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, rom7720_setup_uart_power);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return rom7720_setup_uart_power();

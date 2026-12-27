@@ -18,6 +18,7 @@
 #include <asm/mach-imx/mxc_i2c.h>
 #include <asm/io.h>
 #include <env.h>
+#include <event.h>
 #include <fsl_esdhc_imx.h>
 #include <i2c.h>
 #include <miiphy.h>
@@ -97,11 +98,7 @@ static int visionsom_6ull_setup_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return visionsom_6ull_setup_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, visionsom_6ull_setup_uart);
 
 int board_init(void)
 {

@@ -3,6 +3,7 @@
  * Copyright (C) 2015 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -51,11 +52,7 @@ static int db_xc3_24g4xg_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return db_xc3_24g4xg_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, db_xc3_24g4xg_setup_pins);
 
 int board_init(void)
 {

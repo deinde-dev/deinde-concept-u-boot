@@ -15,6 +15,7 @@
 #include <asm/mach-imx/boot_mode.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <miiphy.h>
 #include <usb.h>
 #include <usb/ehci-ci.h>
@@ -106,11 +107,7 @@ static int kp_imx6q_tpc_setup_usb_fec(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return kp_imx6q_tpc_setup_usb_fec();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, kp_imx6q_tpc_setup_usb_fec);
 
 int board_init(void)
 {

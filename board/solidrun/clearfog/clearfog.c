@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <miiphy.h>
@@ -226,7 +227,9 @@ static int clearfog_setup_pins(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, clearfog_setup_pins);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return clearfog_setup_pins();

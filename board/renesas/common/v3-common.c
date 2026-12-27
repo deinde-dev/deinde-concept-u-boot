@@ -6,6 +6,7 @@
 #include <clock_legacy.h>
 #include <asm/arch/renesas.h>
 #include <asm/io.h>
+#include <event.h>
 
 #define CPGWPR  0xE6150900
 #define CPGWPCR	0xE6150904
@@ -39,8 +40,5 @@ static int rcar_v3_unlock_cpg(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return rcar_v3_unlock_cpg();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
+		    rcar_v3_unlock_cpg);

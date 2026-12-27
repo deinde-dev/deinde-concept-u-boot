@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/rcar-mstp.h>
@@ -305,11 +306,7 @@ static int blanche_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return blanche_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, blanche_setup_clocks);
 
 int board_init(void)
 {

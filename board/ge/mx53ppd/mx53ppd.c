@@ -18,6 +18,7 @@
 #include <asm/arch/iomux-mx53.h>
 #include <asm/arch/clock.h>
 #include <env.h>
+#include <event.h>
 #include <linux/errno.h>
 #include <linux/libfdt.h>
 #include <asm/mach-imx/mxc_i2c.h>
@@ -138,11 +139,7 @@ static int mx53ppd_setup_gpio(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx53ppd_setup_gpio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx53ppd_setup_gpio);
 
 /*
  * Do not overwrite the console

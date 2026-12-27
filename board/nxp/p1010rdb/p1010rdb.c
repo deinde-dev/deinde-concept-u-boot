@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <net.h>
@@ -94,11 +95,7 @@ static int p1010rdb_setup_ifc_pcie(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return p1010rdb_setup_ifc_pcie();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, p1010rdb_setup_ifc_pcie);
 
 int board_early_init_r(void)
 {

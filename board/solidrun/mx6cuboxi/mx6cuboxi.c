@@ -16,6 +16,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <log.h>
@@ -285,11 +286,7 @@ static int mx6cuboxi_setup_uart_sata_fec(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx6cuboxi_setup_uart_sata_fec();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6cuboxi_setup_uart_sata_fec);
 
 int board_init(void)
 {

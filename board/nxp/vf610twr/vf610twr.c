@@ -3,6 +3,7 @@
  * Copyright 2013 Freescale Semiconductor, Inc.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -358,11 +359,7 @@ static int vf610twr_setup_clocks_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return vf610twr_setup_clocks_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, vf610twr_setup_clocks_pins);
 
 int board_init(void)
 {

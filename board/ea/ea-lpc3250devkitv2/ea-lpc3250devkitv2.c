@@ -8,6 +8,7 @@
 #include <config.h>
 #include <asm/io.h>
 #include <asm/global_data.h>
+#include <event.h>
 
 #include <asm/arch/clk.h>
 #include <asm/arch/wdt.h>
@@ -24,11 +25,7 @@ static int ea_lpc3250_init_uart_i2c(void)
 	}
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ea_lpc3250_init_uart_i2c();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ea_lpc3250_init_uart_i2c);
 
 int
 board_init(void)

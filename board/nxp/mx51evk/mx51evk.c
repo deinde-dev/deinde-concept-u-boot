@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -182,11 +183,7 @@ static int mx51evk_setup_uart_lcd(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx51evk_setup_uart_lcd();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx51evk_setup_uart_lcd);
 
 int board_init(void)
 {

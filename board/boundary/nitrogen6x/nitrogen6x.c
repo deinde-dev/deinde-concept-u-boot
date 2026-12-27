@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -761,11 +762,7 @@ static int nitrogen6x_setup_pins(void)
 #endif
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return nitrogen6x_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, nitrogen6x_setup_pins);
 
 /*
  * Do not overwrite the console

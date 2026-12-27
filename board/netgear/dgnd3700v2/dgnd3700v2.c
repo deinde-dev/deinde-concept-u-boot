@@ -3,6 +3,7 @@
  * Copyright (C) 2018 Álvaro Fernández Rojas <noltari@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <linux/bitops.h>
@@ -25,9 +26,5 @@ static int dgnd3700v2_setup_led_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return dgnd3700v2_setup_led_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dgnd3700v2_setup_led_pins);
 #endif

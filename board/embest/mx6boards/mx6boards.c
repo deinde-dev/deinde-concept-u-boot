@@ -12,6 +12,7 @@
  * Copyright (C) 2013 Jon Nettleton <jon.nettleton@gmail.com>.
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -342,11 +343,7 @@ static int mx6boards_setup_uart_display(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx6boards_setup_uart_display();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6boards_setup_uart_display);
 
 int board_init(void)
 {

@@ -12,6 +12,7 @@
 #include <asm/mach-imx/iomux-v3.h>
 #include <errno.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <linux/delay.h>
 #include <micrel.h>
@@ -36,7 +37,9 @@ static int verdin_imx8mp_setup_uart(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, verdin_imx8mp_setup_uart);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return verdin_imx8mp_setup_uart();

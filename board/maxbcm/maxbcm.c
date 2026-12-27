@@ -3,6 +3,7 @@
  * Copyright (C) 2014 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <asm/global_data.h>
@@ -122,7 +123,9 @@ static int maxbcm_setup_windows(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, maxbcm_setup_windows);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return maxbcm_setup_windows();

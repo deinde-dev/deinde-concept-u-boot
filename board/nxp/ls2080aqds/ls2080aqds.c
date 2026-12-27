@@ -7,6 +7,7 @@
 #include <clock_legacy.h>
 #include <display_options.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -241,7 +242,9 @@ static int ls2080aqds_init_soc_qspi(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls2080aqds_init_soc_qspi);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return ls2080aqds_init_soc_qspi();

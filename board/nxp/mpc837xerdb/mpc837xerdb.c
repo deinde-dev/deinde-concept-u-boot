@@ -7,6 +7,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <hwconfig.h>
 #include <i2c.h>
 #include <init.h>
@@ -174,11 +175,7 @@ static int mpc837xerdb_setup_serdes_sdhc(void)
 #endif
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mpc837xerdb_setup_serdes_sdhc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mpc837xerdb_setup_serdes_sdhc);
 
 #ifdef CONFIG_FSL_ESDHC
 #if !(IS_ENABLED(CONFIG_DM_MMC) || IS_ENABLED(CONFIG_DM_USB))

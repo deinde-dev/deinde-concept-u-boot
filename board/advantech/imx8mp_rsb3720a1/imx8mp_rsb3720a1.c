@@ -9,6 +9,7 @@
 #include <efi_loader.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <miiphy.h>
 #include <netdev.h>
 #include <spl.h>
@@ -64,7 +65,9 @@ static int rsb3720_enable_uart_clock(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, rsb3720_enable_uart_clock);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return rsb3720_enable_uart_clock();

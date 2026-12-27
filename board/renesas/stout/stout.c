@@ -10,6 +10,7 @@
 
 #include <clock_legacy.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <netdev.h>
@@ -79,11 +80,7 @@ static int stout_setup_clocks(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return stout_setup_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, stout_setup_clocks);
 
 #define ETHERNET_PHY_RESET	123	/* GPIO 3 31 */
 

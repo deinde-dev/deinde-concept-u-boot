@@ -19,6 +19,7 @@
 #include <asm/io.h>
 #include <asm/mach-imx/mxc_i2c.h>
 #include <env.h>
+#include <event.h>
 #include <linux/delay.h>
 #include <linux/sizes.h>
 #include <fsl_esdhc_imx.h>
@@ -123,11 +124,7 @@ static int mx6sxsabresd_setup_uart_power(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx6sxsabresd_setup_uart_power();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6sxsabresd_setup_uart_power);
 
 int board_mmc_get_env_dev(int devno)
 {

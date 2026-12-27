@@ -4,6 +4,7 @@
  *
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <miiphy.h>
@@ -119,7 +120,9 @@ static int ds116_setup_pins(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ds116_setup_pins);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return ds116_setup_pins();

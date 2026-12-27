@@ -345,11 +345,8 @@ static int am33xx_setup_pins_clocks(void)
 #endif
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return am33xx_setup_pins_clocks();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
+		    am33xx_setup_pins_clocks);
 
 #if defined(CONFIG_SPL_AM33XX_ENABLE_RTC32K_OSC)
 static void rtc32k_enable(void)

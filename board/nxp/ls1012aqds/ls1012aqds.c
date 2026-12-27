@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <i2c.h>
 #include <fdt_support.h>
 #include <asm/cache.h>
@@ -103,11 +104,7 @@ static int ls1012aqds_init_soc(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return ls1012aqds_init_soc();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1012aqds_init_soc);
 
 #ifdef CONFIG_MISC_INIT_R
 int misc_init_r(void)

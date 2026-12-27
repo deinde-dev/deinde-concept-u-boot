@@ -9,6 +9,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <mmc.h>
 #include <net.h>
@@ -255,11 +256,7 @@ static int cl_som_imx7_setup_uart_usb(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return cl_som_imx7_setup_uart_usb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cl_som_imx7_setup_uart_usb);
 
 int board_init(void)
 {

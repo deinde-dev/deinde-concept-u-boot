@@ -10,6 +10,7 @@
 #include <config.h>
 #include <bootm.h>
 #include <command.h>
+#include <event.h>
 #include <fs_cmd.h>
 #include <fs_legacy.h>
 #include <init.h>
@@ -404,11 +405,7 @@ static int usbarmory_setup_pins_clock(void)
 	set_clock();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return usbarmory_setup_pins_clock();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, usbarmory_setup_pins_clock);
 
 int board_init(void)
 {

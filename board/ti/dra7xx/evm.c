@@ -11,6 +11,7 @@
  */
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <fastboot.h>
 #include <init.h>
@@ -1025,7 +1026,9 @@ static int dra7xx_enable_vtt(void)
 	vtt_regulator_enable();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dra7xx_enable_vtt);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return dra7xx_enable_vtt();

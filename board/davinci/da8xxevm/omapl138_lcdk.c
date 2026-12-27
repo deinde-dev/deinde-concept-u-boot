@@ -10,6 +10,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <net.h>
@@ -156,11 +157,7 @@ static int omapl138_lcdk_power_on_periphs(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return omapl138_lcdk_power_on_periphs();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, omapl138_lcdk_power_on_periphs);
 
 int board_init(void)
 {

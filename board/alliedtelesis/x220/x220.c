@@ -3,6 +3,7 @@
  * Copyright (C) 2025 Allied Telesis Labs
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -45,11 +46,7 @@ static int x220_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return x220_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, x220_setup_pins);
 
 int board_init(void)
 {

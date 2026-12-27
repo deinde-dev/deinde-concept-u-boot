@@ -5,6 +5,7 @@
 
 #include <cpu_func.h>
 #include <dwmmc.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/arcregs.h>
@@ -25,11 +26,7 @@ static int axs10x_detect_board(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return axs10x_detect_board();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, axs10x_detect_board);
 
 #ifdef CONFIG_ISA_ARCV2
 

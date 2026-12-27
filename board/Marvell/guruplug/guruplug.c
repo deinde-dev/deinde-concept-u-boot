@@ -5,6 +5,7 @@
  * Written-by: Siddarth Gore <gores@marvell.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <net.h>
@@ -85,11 +86,7 @@ static int guruplug_setup_pins(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return guruplug_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, guruplug_setup_pins);
 
 int board_init(void)
 {

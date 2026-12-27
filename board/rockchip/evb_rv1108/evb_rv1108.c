@@ -4,6 +4,7 @@
  * Authors: Andy Yan <andy.yan@rock-chips.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <syscon.h>
 #include <asm/global_data.h>
@@ -45,11 +46,7 @@ static int evb_rv1108_setup_uart(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return evb_rv1108_setup_uart();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, evb_rv1108_setup_uart);
 
 int dram_init(void)
 {

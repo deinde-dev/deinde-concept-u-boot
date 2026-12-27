@@ -72,11 +72,7 @@ static int lx2160a_init_soc_fan(void)
 	fsl_lsch3_early_init_f();
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return lx2160a_init_soc_fan();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, lx2160a_init_soc_fan);
 
 #ifdef CONFIG_OF_BOARD_FIXUP
 static int freescale_fix_fdt(void *ctx, struct event *event)

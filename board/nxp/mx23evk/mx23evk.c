@@ -11,6 +11,7 @@
  * on behalf of DENX Software Engineering GmbH
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/gpio.h>
@@ -40,11 +41,7 @@ static int mx23evk_setup_clocks_lcd(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return mx23evk_setup_clocks_lcd();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx23evk_setup_clocks_lcd);
 
 int dram_init(void)
 {

@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <gsc.h>
 #include <hwconfig.h>
@@ -453,11 +454,7 @@ static int gw_ventana_setup_display(void)
 #endif
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return gw_ventana_setup_display();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, gw_ventana_setup_display);
 
 int dram_init(void)
 {

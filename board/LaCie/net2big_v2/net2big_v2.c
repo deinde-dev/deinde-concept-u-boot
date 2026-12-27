@@ -11,6 +11,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <net.h>
@@ -74,11 +75,7 @@ static int net2big_v2_setup_pins(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return net2big_v2_setup_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, net2big_v2_setup_pins);
 
 int board_init(void)
 {

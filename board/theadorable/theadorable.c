@@ -6,6 +6,7 @@
 #include <command.h>
 #include <console.h>
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <net.h>
@@ -195,7 +196,9 @@ static int theadorable_setup_pins_pcie(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, theadorable_setup_pins_pcie);
 
+/* SPL calls this directly */
 int board_early_init_f(void)
 {
 	return theadorable_setup_pins_pcie();

@@ -11,6 +11,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <serial.h>
@@ -257,11 +258,7 @@ static int meesc_enable_usb_clock(void)
 
 	return 0;
 }
-
-int board_early_init_f(void)
-{
-	return meesc_enable_usb_clock();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, meesc_enable_usb_clock);
 
 int board_init(void)
 {
