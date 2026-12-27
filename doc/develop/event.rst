@@ -69,6 +69,20 @@ option is enabled. The code which contains the spy must select it::
 If the option is not enabled, declaring a spy for that event produces a build
 error, since the spy would never be called.
 
+Some code is shared by several boards, only some of which enable the option. In
+that case, use `EVENT_SPY_SIMPLE_IF`, which declares the spy only if the option
+is enabled::
+
+    static int my_soc_misc_init(void)
+    {
+        /* do something */
+        return 0;
+    }
+    EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, my_soc_misc_init);
+
+The function is still compiled when the option is disabled, but is dropped from
+the image unless something else calls it.
+
 To add an option for another event, put it in `common/Kconfig` and add the event
 to `event_enabled()` in `include/event.h`. The code which sends the event does
 not need to check the option, since `event_notify()` does nothing if the event
