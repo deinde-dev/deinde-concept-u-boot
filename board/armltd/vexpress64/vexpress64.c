@@ -88,11 +88,6 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
-}
-
 /* Assigned in lowlevel_init.S
  * Push the variable into the .data section so that it
  * does not get cleared later.

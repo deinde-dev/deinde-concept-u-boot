@@ -283,11 +283,6 @@ int dram_init(void)
 	return setup_mem_map();
 }
 
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
-}
-
 /*
  * Board specific reset that is system reset.
  */

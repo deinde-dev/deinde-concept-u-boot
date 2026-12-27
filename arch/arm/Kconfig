@@ -525,6 +525,7 @@ config ARCH_HISTB
 	select DM
 	select DM_SERIAL
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	select PL01X_SERIAL
 	imply CMD_DM
 	help
@@ -656,6 +657,7 @@ config ARCH_S5PC1XX
 config ARCH_HIGHBANK
 	bool "Calxeda Highbank"
 	select CPU_V7A
+	select OF_DRAM_BANKS
 	select PL01X_SERIAL
 	select DM
 	select DM_SERIAL
@@ -944,6 +946,7 @@ config ARCH_APPLE
 	select DM_SERIAL
 	select DM_SPI
 	select DM_USB
+	select OF_DRAM_BANKS
 	select VIDEO
 	select IOMMU
 	select LINUX_KERNEL_IMAGE_HEADER
@@ -986,6 +989,7 @@ config ARCH_QEMU_ARM
 	select DM
 	select DM_SERIAL
 	select OF_CONTROL
+	select OF_DRAM_BANKS if !TARGET_QEMU_ARM_SBSA
 	select PL01X_SERIAL
 	imply CMD_DM
 	imply DM_RNG
@@ -1384,6 +1388,7 @@ config TARGET_CORSTONE1000
 config TARGET_TOTAL_COMPUTE
 	bool "Support Total Compute Platform"
 	select ARM64
+	select OF_DRAM_BANKS
 	select PL01X_SERIAL
 	select DM
 	select DM_SERIAL
@@ -2158,6 +2163,7 @@ config TARGET_PRESIDIO_ASIC
 config TARGET_XENGUEST_ARM64
 	bool "Xen guest ARM64"
 	select ARM64
+	select OF_DRAM_BANKS
 	select XEN
 	select OF_CONTROL
 	select LINUX_KERNEL_IMAGE_HEADER

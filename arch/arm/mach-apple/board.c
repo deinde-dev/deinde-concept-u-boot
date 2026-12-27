@@ -37,11 +37,6 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
-}
-
 extern long fw_dtb_pointer;
 
 int board_fdt_blob_setup(void **fdtp)

@@ -246,6 +246,7 @@ config TARGET_E850_96
 	select ARM64
 	select CLK_EXYNOS
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	select PINCTRL
 	select PINCTRL_EXYNOS850
 	imply OF_UPSTREAM
