@@ -45,7 +45,7 @@ int dram_init(void)
 }
 
 #if IS_ENABLED(CONFIG_DM_PMIC)
-int power_init_board(void)
+static int pico_imx7d_setup_pmic(void)
 {
 	struct udevice *dev;
 	int reg, rev_id;
@@ -83,6 +83,11 @@ int power_init_board(void)
 	pmic_reg_write(dev, PFUZE3000_SW1BVOLT, reg);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return pico_imx7d_setup_pmic();
 }
 #endif
 

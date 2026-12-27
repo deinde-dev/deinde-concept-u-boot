@@ -220,7 +220,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int colibri_imx7_setup_pmic(void)
 {
 	struct udevice *dev;
 	int reg, ver;
@@ -254,6 +254,11 @@ int power_init_board(void)
 	pmic_clrsetbits(dev, RN5T567_LDODIS1, 0x2, 0);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return colibri_imx7_setup_pmic();
 }
 
 void reset_cpu(void)

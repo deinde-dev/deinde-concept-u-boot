@@ -264,7 +264,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int mx7dsabresd_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -288,6 +288,11 @@ int power_init_board(void)
 	pmic_clrsetbits(dev, PFUZE3000_VLD4CTL, 0xF, 0xA);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return mx7dsabresd_setup_pmic();
 }
 #endif
 

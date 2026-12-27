@@ -271,7 +271,7 @@ int board_init(void)
 
 #if IS_ENABLED(CONFIG_POWER_LEGACY)
 #define I2C_PMIC	0
-int power_init_board(void)
+static int cl_som_imx7_setup_pmic(void)
 {
 	struct pmic *p;
 	int ret;
@@ -294,6 +294,11 @@ int power_init_board(void)
 	pmic_reg_write(p, PFUZE3000_LDOGCTL, 0x1);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return cl_som_imx7_setup_pmic();
 }
 #endif /* IS_ENABLED(CONFIG_POWER_LEGACY) */
 

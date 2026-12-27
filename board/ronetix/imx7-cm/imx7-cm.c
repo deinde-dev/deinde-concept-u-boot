@@ -29,7 +29,7 @@ int dram_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int imx7_cm_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -69,6 +69,11 @@ int power_init_board(void)
 	pmic_reg_write(dev, PFUZE3000_SW1BVOLT, reg);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return imx7_cm_setup_pmic();
 }
 
 static int setup_fec(void)
