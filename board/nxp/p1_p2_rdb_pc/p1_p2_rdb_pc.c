@@ -370,11 +370,7 @@ static int p1_p2_rdb_setup_flash_vsc7385(void)
 #endif
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return p1_p2_rdb_setup_flash_vsc7385();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, p1_p2_rdb_setup_flash_vsc7385);
 
 __weak void p1_p2_rdb_pc_fix_fdt_model(void *blob) {}
 

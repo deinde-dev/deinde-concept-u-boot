@@ -126,11 +126,7 @@ static int qemu_m68k_create_virtio(void)
 {
 	return create_virtio_mmios();
 }
-
-int board_early_init_r(void)
-{
-	return qemu_m68k_create_virtio();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, qemu_m68k_create_virtio);
 
 static int qemu_m68k_show_board(void)
 {

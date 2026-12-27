@@ -79,11 +79,7 @@ static int presidio_disable_dcache(void)
 	dcache_disable();
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return presidio_disable_dcache();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, presidio_disable_dcache);
 
 int board_init(void)
 {

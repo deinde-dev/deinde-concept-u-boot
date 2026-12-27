@@ -101,11 +101,7 @@ static int t4240rdb_setup_flash_power_pci(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return t4240rdb_setup_flash_power_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, t4240rdb_setup_flash_power_pci);
 
 int misc_init_r(void)
 {

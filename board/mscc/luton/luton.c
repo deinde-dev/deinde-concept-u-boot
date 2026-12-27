@@ -34,11 +34,7 @@ static int luton_setup_spi(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return luton_setup_spi();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, luton_setup_spi);
 
 int board_phy_config(struct phy_device *phydev)
 {

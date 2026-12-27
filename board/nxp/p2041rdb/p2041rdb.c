@@ -151,11 +151,7 @@ static int p2041rdb_remap_flash(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return p2041rdb_remap_flash();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, p2041rdb_remap_flash);
 
 unsigned long get_board_sys_clk(void)
 {

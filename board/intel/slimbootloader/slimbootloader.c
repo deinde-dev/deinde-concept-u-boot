@@ -3,6 +3,7 @@
  * Copyright (C) 2019 Intel Corporation <www.intel.com>
  */
 
+#include <event.h>
 #include <init.h>
 
 static int slimbootloader_init_pci(void)
@@ -19,8 +20,4 @@ static int slimbootloader_init_pci(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return slimbootloader_init_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, slimbootloader_init_pci);

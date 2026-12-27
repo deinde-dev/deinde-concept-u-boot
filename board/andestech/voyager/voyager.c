@@ -10,6 +10,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <flash.h>
 #include <image.h>
@@ -32,7 +33,6 @@ void spl_board_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_EARLY_INIT_R
 static int voyager_enable_caches(void)
 {
 	/* enable andes-l2 cache */
@@ -41,12 +41,8 @@ static int voyager_enable_caches(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return voyager_enable_caches();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_R, EVT_BOARD_EARLY_INIT_R,
+		    voyager_enable_caches);
 
 #ifdef CONFIG_SPL
 void board_boot_order(u32 *spl_boot_list)

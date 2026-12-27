@@ -47,11 +47,7 @@ static int octeontx_init_pci(void)
 	pci_init();
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return octeontx_init_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, octeontx_init_pci);
 
 int board_init(void)
 {

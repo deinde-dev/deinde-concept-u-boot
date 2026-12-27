@@ -19,11 +19,8 @@ static int nsim_init_virtio(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return nsim_init_virtio();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_R, EVT_BOARD_EARLY_INIT_R,
+		    nsim_init_virtio);
 
 static int nsim_show_board(void)
 {

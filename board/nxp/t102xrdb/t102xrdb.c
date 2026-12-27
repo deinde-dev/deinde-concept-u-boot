@@ -148,11 +148,7 @@ static int t102xrdb_setup_flash_pci(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return t102xrdb_setup_flash_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, t102xrdb_setup_flash_pci);
 
 #ifdef CONFIG_TARGET_T1024RDB
 void board_reset(void)

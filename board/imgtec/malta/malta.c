@@ -246,8 +246,4 @@ static int malta_setup_pci(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return malta_setup_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, malta_setup_pci);

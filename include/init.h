@@ -297,7 +297,6 @@ int show_board_info(void);
 
 int board_early_init_f(void);
 int board_late_init(void);
-int board_early_init_r(void);
 
 /**
  * arch_initr_trap() - Init traps

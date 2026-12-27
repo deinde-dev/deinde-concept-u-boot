@@ -219,11 +219,8 @@ int zynqmp_setup_el3_timer(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return zynqmp_setup_el3_timer();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_R, EVT_BOARD_EARLY_INIT_R,
+		    zynqmp_setup_el3_timer);
 
 unsigned long do_go_exec(ulong (*entry)(int, char * const []), int argc,
 			 char *const argv[])

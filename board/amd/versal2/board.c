@@ -10,6 +10,7 @@
 #include <dfu.h>
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <env_internal.h>
@@ -67,11 +68,7 @@ static int versal2_setup_el3_timer(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return versal2_setup_el3_timer();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, versal2_setup_el3_timer);
 
 static u32 versal2_multi_boot(void)
 {

@@ -83,11 +83,7 @@ static int ocelot_setup_spi(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return ocelot_setup_spi();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, ocelot_setup_spi);
 
 static void do_board_detect(void)
 {

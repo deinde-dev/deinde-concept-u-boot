@@ -179,11 +179,7 @@ static int kmcent2_setup_flash_qbman(void)
 
 	return ret;
 }
-
-int board_early_init_r(void)
-{
-	return kmcent2_setup_flash_qbman();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, kmcent2_setup_flash_qbman);
 
 unsigned long get_serial_clock(unsigned long dummy)
 {

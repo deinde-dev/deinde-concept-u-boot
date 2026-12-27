@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch-rockchip/clock.h>
 
@@ -53,9 +54,5 @@ static int gru_setup_clk(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return gru_setup_clk();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, gru_setup_clk);
 #endif

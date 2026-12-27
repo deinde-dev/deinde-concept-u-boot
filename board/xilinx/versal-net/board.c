@@ -71,11 +71,7 @@ static int versal_net_setup_el3_timer(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return versal_net_setup_el3_timer();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, versal_net_setup_el3_timer);
 
 static int spi_get_bootseq(u8 bootmode, const char **modename)
 {

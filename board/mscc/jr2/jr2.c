@@ -33,11 +33,7 @@ static int jr2_setup_spi(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return jr2_setup_spi();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, jr2_setup_spi);
 
 static void vcoreiii_gpio_set_alternate(int gpio, int mode)
 {

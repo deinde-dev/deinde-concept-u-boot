@@ -324,11 +324,7 @@ static int t208xqds_setup_flash_power_mux(void)
 	esdhc_adapter_card_ident();
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return t208xqds_setup_flash_power_mux();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, t208xqds_setup_flash_power_mux);
 
 unsigned long get_board_sys_clk(void)
 {

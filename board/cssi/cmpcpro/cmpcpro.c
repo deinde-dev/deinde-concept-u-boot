@@ -293,11 +293,7 @@ static int cmpcpro_setup_fpga(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return cmpcpro_setup_fpga();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, cmpcpro_setup_fpga);
 
 int dram_init(int board_type)
 {

@@ -610,7 +610,6 @@ static void initcall_run_r(void)
 	INITCALL_IF(CONFIG_WDT, initr_watchdog);
 	WATCHDOG_RESET();
 	INITCALL(arch_initr_trap);
-	INITCALL_IF(CONFIG_BOARD_EARLY_INIT_R, board_early_init_r);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_R);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_POST)

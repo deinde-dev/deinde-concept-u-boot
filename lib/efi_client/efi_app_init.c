@@ -11,6 +11,7 @@
 #include <efi_api.h>
 #include <efi_tcg2.h>
 #include <errno.h>
+#include <event.h>
 #include <malloc.h>
 #include <asm/global_data.h>
 #include <dm/device-internal.h>
@@ -371,8 +372,4 @@ static int efi_app_setup_devices(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return efi_app_setup_devices();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, efi_app_setup_devices);

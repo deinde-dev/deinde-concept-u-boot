@@ -130,11 +130,7 @@ static int p1010rdb_remap_flash(void)
 			0, flash_esel+1, BOOKE_PAGESZ_16M, 1);
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return p1010rdb_remap_flash();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, p1010rdb_remap_flash);
 
 int config_board_mux(int ctrl_type)
 {

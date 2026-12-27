@@ -27,11 +27,7 @@ static int servalt_setup_spi(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return servalt_setup_spi();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, servalt_setup_spi);
 
 static void do_board_detect(void)
 {

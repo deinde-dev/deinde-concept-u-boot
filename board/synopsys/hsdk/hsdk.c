@@ -1253,11 +1253,7 @@ static int hsdk_flush_dcache(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return hsdk_flush_dcache();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, hsdk_flush_dcache);
 
 int board_late_init(void)
 {

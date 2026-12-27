@@ -3,6 +3,7 @@
  * Copyright (c) 2017 Intel Corporation
  */
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <mmc.h>
 #include <u-boot/md5.h>
@@ -20,11 +21,7 @@ static int edison_enable_sd(void)
 	pmu_turn_power(PMU_LSS_TANGIER_SDIO0_01, true);
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return edison_enable_sd();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, edison_enable_sd);
 
 static void assign_serial(void)
 {

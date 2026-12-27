@@ -83,11 +83,7 @@ static int gazerbeam_select_devices(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return gazerbeam_select_devices();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, gazerbeam_select_devices);
 
 int checksysinfo(void)
 {

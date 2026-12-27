@@ -64,11 +64,7 @@ static int work_92105_unprotect_nand(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return work_92105_unprotect_nand();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, work_92105_unprotect_nand);
 
 int board_init(void)
 {

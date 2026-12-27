@@ -1319,11 +1319,7 @@ static int gen5_cm33_init_dram(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return gen5_cm33_init_dram();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, gen5_cm33_init_dram);
 
 /**
  * board_debug_uart_init() - Initialize all HSCIF

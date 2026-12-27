@@ -177,11 +177,7 @@ static int km83xx_setup_ucc_fpga(void)
 
 	return 0;
 }
-
-int board_early_init_r(void)
-{
-	return km83xx_setup_ucc_fpga();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, km83xx_setup_ucc_fpga);
 
 int misc_init_r(void)
 {
