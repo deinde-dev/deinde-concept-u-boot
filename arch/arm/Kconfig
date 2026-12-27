@@ -1283,6 +1283,7 @@ config ARCH_ZYNQ
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select MTD
+	select OF_DRAM_BANKS if SYS_VENDOR != "bitmain" && SYS_VENDOR != "topic"
 	select SPI
 	select SPL_SOC_INIT if SPL
 	select SPL_CLK if SPL
@@ -1310,6 +1311,7 @@ config ARCH_ZYNQMP_R5
 	select EVENT if !XILINX_MINI
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	imply CMD_DM
 	imply DM_USB_GADGET
 

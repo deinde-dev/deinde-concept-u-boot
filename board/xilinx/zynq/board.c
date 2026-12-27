@@ -112,10 +112,6 @@ int board_late_init(void)
 }
 
 #if !defined(CFG_SYS_SDRAM_BASE) && !defined(CFG_SYS_SDRAM_SIZE)
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
-}
 
 int dram_init(void)
 {
