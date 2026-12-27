@@ -547,6 +547,7 @@ config ARCH_MVEBU
 	select DM_SPI
 	select DM_SPI_FLASH
 	select EVENT if ARM64
+	select EVENT_DRAM_BANKS if !ALLEYCAT_5
 	select EVENT_RAM_TOP if ARM64
 	select GPIO_EXTRA_HEADER
 	select MTD

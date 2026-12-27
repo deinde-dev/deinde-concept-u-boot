@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <asm/arch/cpu.h>
 #include <asm/arch/soc.h>
 #include <asm/global_data.h>
@@ -26,7 +27,7 @@ u64 a8k_dram_scan_ap_sz(void)
 	return pregs.regs[0];
 }
 
-int a8k_dram_init_banksize(void)
+static int a8k_set_dram_banks(void)
 {
 	/*
 	 * The firmware (ATF) leaves a 1G whole above the 3G mark for IO
@@ -52,3 +53,4 @@ int a8k_dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, a8k_set_dram_banks);

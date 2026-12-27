@@ -133,17 +133,6 @@ int alleycat5_dram_init(void)
 	return 0;
 }
 
-int alleycat5_dram_init_banksize(void)
-{
-	/*
-	 * Config single DRAM bank
-	 */
-	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
-	gd->dram[0].size = gd->ram_size;
-
-	return 0;
-}
-
 int timer_init(void)
 {
 	return 0;
