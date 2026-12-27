@@ -72,16 +72,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 ulong monitor_flash_len;
 
-__weak int board_flash_wp_on(void)
-{
-	/*
-	 * Most flashes can't be detected when write protection is enabled,
-	 * so provide a way to let U-Boot gracefully ignore write protected
-	 * devices.
-	 */
-	return 0;
-}
-
 __weak int cpu_secondary_init_r(void)
 {
 	return 0;
@@ -341,10 +331,7 @@ static int initr_flash(void)
 
 	puts("Flash: ");
 
-	if (board_flash_wp_on())
-		printf("Uninitialized - Write Protect On\n");
-	else
-		flash_size = flash_init();
+	flash_size = flash_init();
 
 	print_size(flash_size, "");
 #ifdef CONFIG_SYS_FLASH_CHECKSUM
