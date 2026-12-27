@@ -66,7 +66,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int qemu_set_dram_banks(void)
 {
 	u64 high_mem_size;
 
@@ -80,6 +80,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return qemu_set_dram_banks();
 }
 
 /*

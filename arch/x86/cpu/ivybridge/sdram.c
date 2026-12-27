@@ -54,11 +54,16 @@ static int ivybridge_set_ram_top(void)
 }
 EVENT_SPY_SIMPLE(EVT_RAM_TOP, ivybridge_set_ram_top);
 
-int dram_init_banksize(void)
+static int ivybridge_set_dram_banks(void)
 {
 	mrc_common_dram_init_banksize();
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return ivybridge_set_dram_banks();
 }
 
 static int read_seed_from_cmos(struct pei_data *pei_data)

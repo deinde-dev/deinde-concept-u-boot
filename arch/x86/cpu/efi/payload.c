@@ -100,9 +100,14 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int efi_payload_set_dram_banks(void)
 {
 	return dram_init_banksize_from_efi();
+}
+
+int dram_init_banksize(void)
+{
+	return efi_payload_set_dram_banks();
 }
 
 int arch_cpu_init(void)

@@ -35,11 +35,16 @@ static int broadwell_set_ram_top(void)
 }
 EVENT_SPY_SIMPLE(EVT_RAM_TOP, broadwell_set_ram_top);
 
-int dram_init_banksize(void)
+static int broadwell_set_dram_banks(void)
 {
 	mrc_common_dram_init_banksize();
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return broadwell_set_dram_banks();
 }
 
 static unsigned long get_top_of_ram(struct udevice *dev)

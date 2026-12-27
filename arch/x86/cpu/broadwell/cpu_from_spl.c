@@ -52,7 +52,7 @@ void board_debug_uart_init(void)
 {
 }
 
-int dram_init_banksize(void)
+static int broadwell_set_dram_banks(void)
 {
 	struct spl_handoff *ho;
 
@@ -62,4 +62,9 @@ int dram_init_banksize(void)
 	handoff_load_dram_banks(ho);
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return broadwell_set_dram_banks();
 }
