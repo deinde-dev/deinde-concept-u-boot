@@ -42,7 +42,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 static u32 mx53_dram_size[2];
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int m53menlo_set_ram_top(void)
 {
 	/*
 	 * WARNING: We must override get_effective_memsize() function here
@@ -55,7 +55,16 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	 * U-Boot into invalid memory area close to the end of the first
 	 * DRAM bank.
 	 */
-	return PHYS_SDRAM_2 + mx53_dram_size[1];
+	gd->ram_top = PHYS_SDRAM_2 + mx53_dram_size[1];
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	m53menlo_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int dram_init(void)

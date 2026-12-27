@@ -352,7 +352,7 @@ phys_size_t get_effective_memsize(void)
 	}
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int imx8m_limit_ram_top(void)
 {
 	ulong top_addr;
 
@@ -373,7 +373,16 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	    rom_pointer[1] && top_addr > rom_pointer[0])
 		top_addr = rom_pointer[0];
 
-	return top_addr;
+	gd->ram_top = top_addr;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	imx8m_limit_ram_top();
+
+	return gd->ram_top;
 }
 
 static u32 get_cpu_variant_type(u32 type)
