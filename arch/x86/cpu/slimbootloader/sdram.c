@@ -124,17 +124,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	if (!CONFIG_NR_DRAM_BANKS)
-		return 0;
-
-	/* simply use a single bank to have whole size for now */
-	gd->dram[0].start = 0;
-	gd->dram[0].size = gd->ram_size;
-	return 0;
-}
-
 unsigned int install_e820_map(unsigned int max_entries,
 			      struct e820_entry *entries)
 {
