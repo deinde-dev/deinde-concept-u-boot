@@ -40,10 +40,3 @@ int dram_init(void)
 	gd->ram_size = 10 << 20;
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = gd->ram_base;
-	gd->dram[0].size = gd->ram_size;
-	return 0;
-}

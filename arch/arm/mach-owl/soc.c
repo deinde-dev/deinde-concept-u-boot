@@ -47,15 +47,6 @@ int dram_init(void)
 	return 0;
 }
 
-/* This is called after dram_init() so use get_ram_size result */
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
-	gd->dram[0].size = gd->ram_size;
-
-	return 0;
-}
-
 static void show_psci_version(void)
 {
 	struct arm_smccc_res res;

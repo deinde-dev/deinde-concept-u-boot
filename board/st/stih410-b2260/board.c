@@ -16,14 +16,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = PHYS_SDRAM_1;
-	gd->dram[0].size = PHYS_SDRAM_1_SIZE;
-
-	return 0;
-}
-
 #if !IS_ENABLED(CONFIG_SYS_DCACHE_OFF)
 void enable_caches(void)
 {
