@@ -1447,7 +1447,7 @@ static int tfa_dram_init_banksize(void)
 }
 #endif
 
-int dram_init_banksize(void)
+static int layerscape_set_dram_banks(void)
 {
 #ifdef CONFIG_SYS_DP_DDR_BASE_PHY
 	phys_size_t dp_ddr_size;
@@ -1560,6 +1560,11 @@ int dram_init_banksize(void)
 #endif
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return layerscape_set_dram_banks();
 }
 
 #if IS_ENABLED(CONFIG_LMB_ARCH_MEM_MAP)
