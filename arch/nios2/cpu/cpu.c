@@ -28,10 +28,15 @@ int print_cpuinfo(void)
 #endif /* CONFIG_DISPLAY_CPUINFO */
 
 #ifdef CONFIG_ALTERA_SYSID
-int checkboard(void)
+static int nios2_show_sysid(void)
 {
 	display_sysid();
 	return 0;
+}
+
+int checkboard(void)
+{
+	return nios2_show_sysid();
 }
 #endif
 

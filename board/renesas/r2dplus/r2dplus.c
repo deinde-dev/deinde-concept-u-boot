@@ -11,10 +11,15 @@
 #include <asm/processor.h>
 #include <asm/io.h>
 
-int checkboard(void)
+static int r2dplus_show_board(void)
 {
 	puts("BOARD: Renesas Solutions R2D Plus\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return r2dplus_show_board();
 }
 
 int board_late_init(void)

@@ -44,10 +44,15 @@ const char *board = "<unknown>";
 const char *description = "";
 #endif
 
-int checkboard(void)
+static int xtfpga_show_board(void)
 {
 	printf("Board: %s: %sTensilica bitstream\n", board, description);
 	return 0;
+}
+
+int checkboard(void)
+{
+	return xtfpga_show_board();
 }
 
 unsigned long get_board_sys_clk(void)
