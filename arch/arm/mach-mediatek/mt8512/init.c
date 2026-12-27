@@ -29,10 +29,19 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int mt8512_limit_ram_top(void)
 {
 	/* limit stack below tee reserve memory */
-	return gd->ram_base + gd->ram_size - 6 * SZ_1M;
+	gd->ram_top = gd->ram_base + gd->ram_size - 6 * SZ_1M;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	mt8512_limit_ram_top();
+
+	return gd->ram_top;
 }
 
 void reset_cpu(void)

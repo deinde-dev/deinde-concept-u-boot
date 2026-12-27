@@ -62,7 +62,7 @@ static bool fix_tz_region(struct tz_reserved_region region[],
 	return false;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int mtk_limit_ram_top(void)
 {
 	phys_addr_t uboot_ram_top, ram_top, pstore_size = 0, uboot_size = 0;
 	struct tz_reserved_region region[2], tmp;
@@ -144,7 +144,7 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	uboot_size += pstore_size;
 #endif
 
-	uboot_size += max_t(uintptr_t, U_BOOT_MIN_SIZE, total_size);
+	uboot_size += max_t(uintptr_t, U_BOOT_MIN_SIZE, gd->mon_len);
 	uboot_size += U_BOOT_MIN_STACK_SIZE + REGION_ALIGNMENT - 1;
 	uboot_size &= ~(REGION_ALIGNMENT - 1);
 
@@ -155,8 +155,9 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 		/* No reserved region present,
 		 * or gap between high region and ram top is large enough
 		 */
-		uboot_ram_top -= pstore_size;
-		return uboot_ram_top;
+		gd->ram_top = uboot_ram_top - pstore_size;
+
+		return 0;
 	}
 
 	uboot_ram_top = region[0].addr & ~(REGION_ALIGNMENT - 1);
@@ -164,15 +165,24 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	if (used_regions == 2 &&
 	    (uboot_ram_top - region[1].addr - region[1].size >= uboot_size)) {
 		/* Gap between high region and low region is large enough */
-		uboot_ram_top -= pstore_size;
-		return uboot_ram_top;
+		gd->ram_top = uboot_ram_top - pstore_size;
+
+		return 0;
 	}
 
 	uboot_ram_top = region[used_regions - 1].addr & ~(REGION_ALIGNMENT - 1);
 
 	/* Under low region */
-	uboot_ram_top -= pstore_size;
-	return uboot_ram_top;
+	gd->ram_top = uboot_ram_top - pstore_size;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	mtk_limit_ram_top();
+
+	return gd->ram_top;
 }
 
 int arch_misc_init(void)
@@ -181,8 +191,8 @@ int arch_misc_init(void)
 	struct arm_smccc_res res;
 
 	/*
-	 * Since board_get_usable_ram_top is be called before arch_misc_init,
-	 * there's no need to check the result
+	 * Since mtk_limit_ram_top() is called before arch_misc_init(), there's
+	 * no need to check the result
 	 */
 	arm_smccc_smc(MTK_SIP_GET_BL31_REGION, 0, 0, 0, 0, 0, 0, 0, &res);
 	addr = (phys_addr_t)res.a1;
