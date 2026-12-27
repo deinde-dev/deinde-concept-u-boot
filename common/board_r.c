@@ -630,6 +630,7 @@ static void initcall_run_r(void)
 #endif
 	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
 	INITCALL(power_init_board);
+	INITCALL_EVT(EVT_POWER_INIT);
 #if IS_ENABLED(CONFIG_MTD_NOR_FLASH)
 	INITCALL(initr_flash);
 #endif

@@ -731,6 +731,14 @@ config EVENT_POST_PREBOOT
 	help
 	  Send EVT_POST_PREBOOT after running the preboot command.
 
+config EVENT_POWER_INIT
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_POWER_INIT after relocation, so that a spy can set up the
+	  power supplies.
+
 config EVENT_RAM_TOP
 	bool
 	phases ppl

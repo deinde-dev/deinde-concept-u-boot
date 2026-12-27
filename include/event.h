@@ -205,6 +205,17 @@ enum event_t {
 	EVT_RESERVE_BOARD,
 
 	/**
+	 * @EVT_POWER_INIT:
+	 * This event is triggered after relocation, once driver model and the
+	 * serial console are ready, but before NOR flash, NAND and the
+	 * environment are set up. It allows a board to set up its power
+	 * supplies, typically using a power-management IC.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_POWER_INIT,
+
+	/**
 	 * @EVT_SETTINGS_R:
 	 * This event is triggered post-relocation and before console init.
 	 * This gives an option to perform any platform-dependent setup, which
@@ -563,6 +574,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
+	 _evt_if(_type, EVT_POWER_INIT, CONFIG_EVENT_POWER_INIT) && \
 	 _evt_if(_type, EVT_RAM_TOP, CONFIG_EVENT_RAM_TOP) && \
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
 	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \
