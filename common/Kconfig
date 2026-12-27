@@ -678,6 +678,14 @@ config EVENT_BOOT_OS_PREP
 	  Send EVT_BOOT_OS_PREP once an OS is loaded, before preparing to jump
 	  to it.
 
+config EVENT_DRAM_BANKS
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_DRAM_BANKS once the memory banks are set up, so that a spy
+	  can update them.
+
 config EVENT_FPGA_LOAD
 	bool
 	phases ppl spl

@@ -1038,6 +1038,7 @@ static void initcall_run_f(void)
 	 */
 	INITCALL(setup_ram_base);
 	INITCALL(dram_init_banksize);
+	INITCALL_EVT(EVT_DRAM_BANKS);
 	INITCALL(setup_ram_config);
 	INITCALL(setup_dest_addr);
 #ifdef CFG_PRAM
