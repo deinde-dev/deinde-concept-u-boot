@@ -497,6 +497,9 @@ typedef int (*event_handler_simple_t)(void);
 /**
  * struct evspy_info - information about an event spy
  *
+ * The alignment matches that of linker-list entries, so that the size of this
+ * struct is the same as the distance between entries
+ *
  * @func: Function to call when the event is activated (must be first)
  * @type: Event type
  * @flags: Flags for this spy
@@ -509,7 +512,7 @@ struct evspy_info {
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
 	const char *id;
 #endif
-};
+} __aligned(4);
 
 /**
  * struct evspy_info_simple - information about an event spy
@@ -528,7 +531,7 @@ struct evspy_info_simple {
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
 	const char *id;
 #endif
-};
+} __aligned(4);
 
 /* true unless @_type is @_evt and @_opt is disabled */
 #define _evt_if(_type, _evt, _opt)	((_type) != (_evt) || IS_ENABLED(_opt))
