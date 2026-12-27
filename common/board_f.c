@@ -978,9 +978,6 @@ static int initf_upl(void)
 	return 0;
 }
 
-/* Boards still provide this as a function */
-EVENT_SPY_SIMPLE_IF(CONFIG_DTB_RESELECT, EVT_DTB_RESELECT, embedded_dtb_select);
-
 static void initcall_run_f(void)
 {
 	/*

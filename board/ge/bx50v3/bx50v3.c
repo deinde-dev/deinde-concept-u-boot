@@ -591,8 +591,9 @@ int board_fit_config_name_match(const char *name)
 	}
 }
 
-int embedded_dtb_select(void)
+static int bx50v3_select_dtb(void)
 {
 	vpd.is_read = false;
 	return fdtdec_setup();
 }
+EVENT_SPY_SIMPLE(EVT_DTB_RESELECT, bx50v3_select_dtb);

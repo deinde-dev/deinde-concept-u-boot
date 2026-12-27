@@ -298,7 +298,7 @@ static void k2g_reset_mux_config(void)
 	setbits_le32(KS2_RSTMUX8, RSTMUX_LOCK8_MASK);
 }
 
-int embedded_dtb_select(void)
+static int k2g_select_dtb_and_pins(void)
 {
 	int rc;
 	rc = ti_i2c_eeprom_am_get(CONFIG_EEPROM_BUS_ADDRESS,
@@ -342,6 +342,7 @@ int embedded_dtb_select(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DTB_RESELECT, k2g_select_dtb_and_pins);
 #endif
 
 #ifdef CONFIG_BOARD_LATE_INIT

@@ -9,6 +9,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <fwu.h>
 #include <image.h>
@@ -661,7 +662,7 @@ char * __maybe_unused __weak soc_name_decode(void)
 	return NULL;
 }
 
-int embedded_dtb_select(void)
+static int xilinx_select_dtb(void)
 {
 	if (soc_detection()) {
 		char *soc_local_name;
@@ -694,6 +695,7 @@ int embedded_dtb_select(void)
 	}
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DTB_RESELECT, xilinx_select_dtb);
 #endif
 
 #ifdef CONFIG_OF_BOARD_SETUP
