@@ -204,7 +204,7 @@ static void __gpio_early_init(void)
 
 void gpio_early_init(void) __attribute__((weak, alias("__gpio_early_init")));
 
-int board_early_init_f(void)
+static int tegra_setup_clocks_pins(void)
 {
 #if IS_ENABLED(CONFIG_TEGRA_CLKRST)
 	if (!clock_early_init_done())
@@ -235,6 +235,11 @@ int board_early_init_f(void)
 	gpio_early_init_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return tegra_setup_clocks_pins();
 }
 #endif	/* EARLY_INIT */
 
