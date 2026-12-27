@@ -17,7 +17,7 @@ enum {
 	BOARD_TYPE_PCB105,
 };
 
-int board_early_init_r(void)
+static int serval_setup_spi(void)
 {
 	/* Prepare SPI controller to be used in master mode */
 	writel(0, BASE_CFG + ICPU_SW_MODE);
@@ -26,6 +26,11 @@ int board_early_init_r(void)
 	gd->bd->bi_boot_params = CFG_SYS_SDRAM_BASE;
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return serval_setup_spi();
 }
 
 int board_phy_config(struct phy_device *phydev)

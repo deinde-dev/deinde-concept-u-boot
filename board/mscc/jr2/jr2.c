@@ -20,7 +20,7 @@ enum {
 	BOARD_TYPE_PCB112,
 };
 
-int board_early_init_r(void)
+static int jr2_setup_spi(void)
 {
 	/* Prepare SPI controller to be used in master mode */
 	writel(0, BASE_CFG + ICPU_SW_MODE);
@@ -32,6 +32,11 @@ int board_early_init_r(void)
 	gd->bd->bi_boot_params = CFG_SYS_SDRAM_BASE;
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return jr2_setup_spi();
 }
 
 static void vcoreiii_gpio_set_alternate(int gpio, int mode)
