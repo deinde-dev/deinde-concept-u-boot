@@ -155,6 +155,7 @@ int dram_init(void)
 	return ret;
 }
 
+/* This is only used by SPL; U-Boot proper sets up the banks itself */
 int dram_init_banksize(void)
 {
 	int ret;

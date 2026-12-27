@@ -263,7 +263,7 @@ static int show_dram_config(void)
 	return 0;
 }
 
-__weak int dram_init_banksize(void)
+static int setup_dram_banks(void)
 {
 	if (IS_ENABLED(CONFIG_OF_DRAM_BANKS))
 		return fdtdec_setup_memory_banksize();
@@ -1037,7 +1037,7 @@ static void initcall_run_f(void)
 	 *  - board info struct
 	 */
 	INITCALL(setup_ram_base);
-	INITCALL(dram_init_banksize);
+	INITCALL(setup_dram_banks);
 	INITCALL_EVT(EVT_DRAM_BANKS);
 	INITCALL(setup_ram_config);
 	INITCALL(setup_dest_addr);

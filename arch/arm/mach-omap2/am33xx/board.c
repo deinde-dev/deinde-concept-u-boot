@@ -78,6 +78,7 @@ int dram_init(void)
 	return 0;
 }
 
+/* This is only used by SPL; U-Boot proper sets up the banks itself */
 int dram_init_banksize(void)
 {
 	gd->dram[0].start = CFG_SYS_SDRAM_BASE;

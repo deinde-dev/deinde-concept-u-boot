@@ -73,11 +73,7 @@ static int smdkv310_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return smdkv310_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, smdkv310_set_dram_banks);
 
 static int smdkv310_show_board(void)
 {

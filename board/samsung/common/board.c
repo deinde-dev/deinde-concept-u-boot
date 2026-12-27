@@ -150,11 +150,7 @@ static int exynos_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return exynos_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, exynos_set_dram_banks);
 
 static int board_uart_init(void)
 {

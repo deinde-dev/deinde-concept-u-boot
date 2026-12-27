@@ -184,11 +184,7 @@ static int developerbox_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return developerbox_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, developerbox_set_dram_banks);
 
 int print_cpuinfo(void)
 {

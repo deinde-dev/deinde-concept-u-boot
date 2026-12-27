@@ -302,11 +302,7 @@ static int mvebu_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return mvebu_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, mvebu_set_dram_banks);
 
 #if defined(CONFIG_ARCH_MVEBU)
 static int mvebu_show_ram_info(void)

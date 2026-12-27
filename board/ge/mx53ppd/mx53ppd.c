@@ -80,11 +80,7 @@ static int mx53ppd_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return mx53ppd_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, mx53ppd_set_dram_banks);
 
 #ifdef CONFIG_REVISION_TAG
 u32 get_board_rev(void)

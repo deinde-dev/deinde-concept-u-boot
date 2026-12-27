@@ -34,8 +34,4 @@ static int efi_app_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return efi_app_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, efi_app_set_dram_banks);

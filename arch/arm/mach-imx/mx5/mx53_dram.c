@@ -4,6 +4,7 @@
  * Patrick Bruenn <p.bruenn@beckhoff.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 
@@ -43,8 +44,4 @@ static int mx53_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return mx53_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, mx53_set_dram_banks);

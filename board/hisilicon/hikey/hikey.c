@@ -478,11 +478,7 @@ static int hikey_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return hikey_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, hikey_set_dram_banks);
 
 void reset_cpu(void)
 {

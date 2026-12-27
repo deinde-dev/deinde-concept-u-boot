@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <hang.h>
 #include <lmb.h>
@@ -1561,11 +1562,7 @@ static int layerscape_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return layerscape_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, layerscape_set_dram_banks);
 
 #if IS_ENABLED(CONFIG_LMB_ARCH_MEM_MAP)
 void lmb_arch_add_memory(void)

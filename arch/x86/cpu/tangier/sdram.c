@@ -248,11 +248,7 @@ static int tangier_set_dram_banks(void)
 	sfi_get_bank_size();
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return tangier_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, tangier_set_dram_banks);
 
 int dram_init(void)
 {

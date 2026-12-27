@@ -3,6 +3,7 @@
  * Copyright (C) 2019 Stephan Gerhold <stephan@gerhold.net>
  */
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -150,11 +151,7 @@ static int stemmy_set_dram_banks(void)
 	}
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return stemmy_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, stemmy_set_dram_banks);
 
 int board_init(void)
 {

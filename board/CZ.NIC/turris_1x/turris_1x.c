@@ -85,11 +85,7 @@ static int turris_1x_set_dram_banks(void)
 #endif
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return turris_1x_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, turris_1x_set_dram_banks);
 
 static inline int fdt_setprop_inplace_u32_partial(void *blob, int node,
 						  const char *name,

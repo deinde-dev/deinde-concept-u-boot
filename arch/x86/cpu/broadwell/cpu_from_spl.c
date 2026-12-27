@@ -7,6 +7,7 @@
 #include <bloblist.h>
 #include <cpu_func.h>
 #include <debug_uart.h>
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <log.h>
@@ -63,8 +64,4 @@ static int broadwell_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return broadwell_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, broadwell_set_dram_banks);

@@ -584,11 +584,7 @@ static int imx8ulp_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return imx8ulp_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, imx8ulp_set_dram_banks);
 
 phys_size_t get_effective_memsize(void)
 {

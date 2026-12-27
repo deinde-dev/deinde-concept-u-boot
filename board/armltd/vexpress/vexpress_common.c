@@ -18,6 +18,7 @@
 #include <config.h>
 #include <bootstage.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -88,11 +89,7 @@ static int vexpress_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return vexpress_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, vexpress_set_dram_banks);
 
 /*
  * Start timer:

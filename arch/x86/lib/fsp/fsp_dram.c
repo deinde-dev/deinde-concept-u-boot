@@ -3,6 +3,7 @@
  * Copyright (C) 2014, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <log.h>
@@ -156,7 +157,10 @@ static int fsp_set_dram_banks(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS,
+		    fsp_set_dram_banks);
 
+/* SPL calls this directly since it does not support this event */
 int dram_init_banksize(void)
 {
 	return fsp_set_dram_banks();

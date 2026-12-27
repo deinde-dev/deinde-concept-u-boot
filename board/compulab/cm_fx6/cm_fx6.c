@@ -701,11 +701,7 @@ static int cm_fx6_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return cm_fx6_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, cm_fx6_set_dram_banks);
 
 int dram_init(void)
 {

@@ -53,11 +53,7 @@ static int goni_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return goni_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, goni_set_dram_banks);
 
 static int goni_show_board(void)
 {

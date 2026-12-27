@@ -547,11 +547,7 @@ static int nanopi2_set_dram_banks(void)
 	}
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return nanopi2_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, nanopi2_set_dram_banks);
 
 #if defined(CONFIG_OF_BOARD_SETUP)
 int ft_board_setup(void *blob, struct bd_info *bd)

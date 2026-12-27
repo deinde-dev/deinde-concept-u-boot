@@ -81,11 +81,7 @@ static int qemu_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return qemu_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, qemu_set_dram_banks);
 
 /*
  * This function looks for the highest region of memory lower than 4GB which

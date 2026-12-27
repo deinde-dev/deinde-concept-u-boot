@@ -678,11 +678,7 @@ static int imx8_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return imx8_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, imx8_set_dram_banks);
 
 static u64 get_block_attrs(sc_faddr_t addr_start)
 {

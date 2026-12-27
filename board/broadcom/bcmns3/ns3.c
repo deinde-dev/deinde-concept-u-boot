@@ -182,11 +182,7 @@ static int ns3_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return ns3_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, ns3_set_dram_banks);
 
 /* Limit RAM used by U-Boot to the DDR first bank End region */
 static int ns3_set_ram_top(void)

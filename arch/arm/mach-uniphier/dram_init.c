@@ -5,6 +5,7 @@
  *   Author: Masahiro Yamada <yamada.masahiro@socionext.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <linux/errno.h>
 #include <linux/io.h>
@@ -291,8 +292,4 @@ static int uniphier_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return uniphier_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, uniphier_set_dram_banks);

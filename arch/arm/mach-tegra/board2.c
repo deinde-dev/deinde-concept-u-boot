@@ -412,11 +412,7 @@ static int tegra_set_dram_banks(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	return tegra_set_dram_banks();
-}
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, tegra_set_dram_banks);
 
 /*
  * Most hardware on 64-bit Tegra is still restricted to DMA to the lower
@@ -424,9 +420,6 @@ int dram_init_banksize(void)
  * at 4 GiB to avoid DMA buffers from being allocated beyond the 32-bit
  * boundary that most devices can address. Also, don't let U-Boot use any
  * carve-out, as mentioned above.
- *
- * This function is called before dram_init_banksize(), so we can't simply
- * use gd->dram[1].start + gd->dram[1].size.
  */
 static int tegra_set_ram_top(void)
 {
