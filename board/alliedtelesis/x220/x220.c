@@ -22,7 +22,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define X220_GPP_POL_LOW	0x0
 #define X220_GPP_POL_MID	0x0
 
-int board_early_init_f(void)
+static int x220_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x44042222, MVEBU_MPP_BASE + 0x00);
@@ -44,6 +44,11 @@ int board_early_init_f(void)
 	writel(X220_GPP_OUT_ENA_MID, MVEBU_GPIO1_BASE + 0x04);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return x220_setup_pins();
 }
 
 int board_init(void)

@@ -974,7 +974,7 @@ static void initialize_switch(void)
 	puts(err ? "failed\n" : "done\n");
 }
 
-int board_early_init_f(void)
+static int omnia_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x11111111, MVEBU_MPP_BASE + 0x00);
@@ -999,6 +999,11 @@ int board_early_init_f(void)
 	writel(OMNIA_GPP_OUT_ENA_MID, MVEBU_GPIO1_BASE + 0x04);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return omnia_setup_pins();
 }
 
 void spl_board_init(void)

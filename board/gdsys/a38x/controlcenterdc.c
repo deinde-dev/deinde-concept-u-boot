@@ -137,7 +137,7 @@ struct mv_ddr_topology_map *mv_ddr_topology_map_get(void)
 	return &ddr_topology_map;
 }
 
-int board_early_init_f(void)
+static int controlcenterdc_setup_pins(void)
 {
 #ifdef CONFIG_XPL_BUILD
 	/* Configure MPP */
@@ -164,6 +164,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return controlcenterdc_setup_pins();
 }
 
 int board_init(void)

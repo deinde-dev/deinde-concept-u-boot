@@ -14,11 +14,16 @@ __weak int soc_early_init_f(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int cn913x_init_soc(void)
 {
 	soc_early_init_f();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return cn913x_init_soc();
 }
 
 int board_early_init_r(void)

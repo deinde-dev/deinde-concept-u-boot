@@ -84,7 +84,7 @@ struct mv_ddr_topology_map *mv_ddr_topology_map_get(void)
 	return &board_topology_map;
 }
 
-int board_early_init_f(void)
+static int x530_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x00001111, MVEBU_MPP_BASE + 0x00);
@@ -97,6 +97,11 @@ int board_early_init_f(void)
 	writel(0x00004444, MVEBU_MPP_BASE + 0x1c);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return x530_setup_pins();
 }
 
 void spl_board_init(void)

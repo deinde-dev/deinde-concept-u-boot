@@ -92,7 +92,7 @@ struct mv_ddr_topology_map *mv_ddr_topology_map_get(void)
 	return &board_topology_map;
 }
 
-int board_early_init_f(void)
+static int helios4_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x11111111, MVEBU_MPP_BASE + 0x00);
@@ -117,6 +117,11 @@ int board_early_init_f(void)
 	writel(BOARD_GPP_OUT_ENA_MID, MVEBU_GPIO1_BASE + 0x04);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return helios4_setup_pins();
 }
 
 int board_init(void)

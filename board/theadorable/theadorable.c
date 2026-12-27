@@ -160,7 +160,7 @@ static void pcie_set_deemphasis(u32 base)
 	writel(reg, (void *)base + PCIE_LNK_CTRL_STAT_2_OFF);
 }
 
-int board_early_init_f(void)
+static int theadorable_setup_pins_pcie(void)
 {
 	/* Configure MPP */
 	writel(0x00000000, MVEBU_MPP_BASE + 0x00);
@@ -194,6 +194,11 @@ int board_early_init_f(void)
 	pcie_set_deemphasis(MVEBU_REG_PCIE_BASE + 0x2000);	/* Port 2 */
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return theadorable_setup_pins_pcie();
 }
 
 int board_init(void)

@@ -101,7 +101,7 @@ MV_BIN_SERDES_CFG *board_serdes_cfg_get(void)
 	return &maxbcm_serdes_cfg[0];
 }
 
-int board_early_init_f(void)
+static int maxbcm_setup_windows(void)
 {
 	/*
 	 * Don't configure MPP (pin multiplexing) and GPIO here,
@@ -121,6 +121,11 @@ int board_early_init_f(void)
 			  CPU_TARGET_DEVICEBUS_BOOTROM_SPI, CPU_ATTR_DEV_CS3);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return maxbcm_setup_windows();
 }
 
 int board_init(void)
