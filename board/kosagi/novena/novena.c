@@ -91,11 +91,7 @@ static int novena_show_board(void)
 	puts("Board: Novena 4x\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return novena_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, novena_show_board);
 
 int dram_init(void)
 {

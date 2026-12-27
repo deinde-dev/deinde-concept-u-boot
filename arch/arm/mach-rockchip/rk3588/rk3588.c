@@ -7,6 +7,7 @@
 #define LOG_CATEGORY LOGC_ARCH
 
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <misc.h>
 #include <spl.h>
@@ -314,11 +315,7 @@ static int rk3588_show_soc(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return rk3588_show_soc();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, rk3588_show_soc);
 
 static int fdt_path_del_node(void *fdt, const char *path)
 {

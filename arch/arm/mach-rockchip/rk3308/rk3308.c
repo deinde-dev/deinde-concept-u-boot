@@ -2,6 +2,7 @@
 /*
  *Copyright (c) 2018 Rockchip Electronics Co., Ltd
  */
+#include <event.h>
 #include <init.h>
 #include <asm/armv8/mmu.h>
 #include <asm/arch-rockchip/bootrom.h>
@@ -165,8 +166,4 @@ static int rk3308_show_soc(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return rk3308_show_soc();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, rk3308_show_soc);

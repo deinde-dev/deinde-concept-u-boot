@@ -252,11 +252,7 @@ static int mx53ppd_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx53ppd_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx53ppd_show_board);
 
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, struct bd_info *bd)

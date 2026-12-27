@@ -184,11 +184,7 @@ static int ls2080ardb_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ls2080ardb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls2080ardb_show_board);
 
 unsigned long get_board_sys_clk(void)
 {

@@ -141,11 +141,7 @@ static int ls1021atwr_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ls1021atwr_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1021atwr_show_board);
 
 void ddrmc_init(void)
 {

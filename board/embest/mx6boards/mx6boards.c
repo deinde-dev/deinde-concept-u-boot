@@ -395,11 +395,7 @@ static int mx6boards_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx6boards_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6boards_show_board);
 
 #ifdef CONFIG_XPL_BUILD
 #include <spl.h>

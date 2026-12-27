@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <image.h>
@@ -80,11 +81,7 @@ static int t208xqds_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return t208xqds_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, t208xqds_show_board);
 
 int i2c_multiplexer_select_vid_channel(u8 channel)
 {

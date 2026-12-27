@@ -62,16 +62,11 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
 static int db_xc3_24g4xg_show_board(void)
 {
 	puts("Board: " CONFIG_SYS_BOARD "\n");
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return db_xc3_24g4xg_show_board();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    db_xc3_24g4xg_show_board);

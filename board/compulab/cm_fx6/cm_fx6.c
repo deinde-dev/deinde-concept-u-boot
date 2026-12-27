@@ -12,6 +12,7 @@
 #include <dm.h>
 #include <dwc_ahsata.h>
 #include <env.h>
+#include <event.h>
 #include <fsl_esdhc_imx.h>
 #include <init.h>
 #include <i2c.h>
@@ -656,11 +657,7 @@ static int cm_fx6_show_board(void)
 	puts("Board: CM-FX6\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return cm_fx6_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cm_fx6_show_board);
 
 int misc_init_r(void)
 {

@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Freescale Semiconductor, Inc.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/crm_regs.h>
@@ -97,11 +98,7 @@ static int mx6sllevk_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx6sllevk_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6sllevk_show_board);
 
 int board_mmc_get_env_dev(int devno)
 {

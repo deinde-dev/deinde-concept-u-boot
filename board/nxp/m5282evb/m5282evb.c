@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/immap.h>
@@ -16,11 +17,7 @@ static int m5282evb_show_board(void)
 	puts ("Board: Freescale M5282EVB Evaluation Board\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return m5282evb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, m5282evb_show_board);
 
 int dram_init(void)
 {

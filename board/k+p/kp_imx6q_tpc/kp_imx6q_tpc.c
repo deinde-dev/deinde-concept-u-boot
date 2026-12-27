@@ -148,8 +148,4 @@ static int kp_imx6q_tpc_show_board(void)
 	puts("Board: K+P KP_IMX6Q_TPC i.MX6Q\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return kp_imx6q_tpc_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, kp_imx6q_tpc_show_board);

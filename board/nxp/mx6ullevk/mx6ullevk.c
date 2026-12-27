@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Freescale Semiconductor, Inc.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/iomux.h>
@@ -131,8 +132,4 @@ static int mx6ullevk_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx6ullevk_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6ullevk_show_board);

@@ -185,11 +185,7 @@ static int pico_imx7d_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return pico_imx7d_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, pico_imx7d_show_board);
 
 static iomux_v3_cfg_t const usb_otg2_pads[] = {
 	MX7D_PAD_UART3_CTS_B__USB_OTG2_PWR | MUX_PAD_CTRL(NO_PAD_CTRL),

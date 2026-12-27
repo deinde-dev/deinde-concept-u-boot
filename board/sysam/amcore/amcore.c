@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/immap.h>
@@ -37,11 +38,7 @@ static int amcore_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return amcore_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, amcore_show_board);
 
 /*
  * in dram_init we are here executing from flash

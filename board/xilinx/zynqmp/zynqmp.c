@@ -559,11 +559,7 @@ static int zynqmp_show_board(void)
 	puts("Board: Xilinx ZynqMP\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return zynqmp_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, zynqmp_show_board);
 
 int mmc_get_env_dev(void)
 {

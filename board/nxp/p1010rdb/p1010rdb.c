@@ -479,11 +479,7 @@ static int p1010rdb_show_board(void)
 #endif
 	return 0;
 }
-
-int checkboard(void)
-{
-	return p1010rdb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, p1010rdb_show_board);
 
 #if defined(CONFIG_OF_BOARD_SETUP)
 void fdt_del_flexcan(void *blob)

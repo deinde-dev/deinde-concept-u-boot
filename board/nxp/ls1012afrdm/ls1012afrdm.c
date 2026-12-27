@@ -66,11 +66,7 @@ static int ls1012afrdm_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ls1012afrdm_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1012afrdm_show_board);
 
 #ifdef CONFIG_TARGET_LS1012AFRWY
 int esdhc_status_fixup(void *blob, const char *compat)

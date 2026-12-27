@@ -14,6 +14,7 @@
 #include <asm/io.h>
 #include <dm.h>
 #include <dm/uclass.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <sysinfo.h>
@@ -60,11 +61,7 @@ static int gxp_show_server(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return gxp_show_server();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, gxp_show_server);
 
 int board_fit_config_name_match(const char *name)
 {

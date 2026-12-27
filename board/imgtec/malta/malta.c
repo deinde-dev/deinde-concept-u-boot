@@ -123,11 +123,7 @@ static int malta_show_board(void)
 	putc('\n');
 	return 0;
 }
-
-int checkboard(void)
-{
-	return malta_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, malta_show_board);
 
 #if !IS_ENABLED(CONFIG_DM_ETH)
 int board_eth_init(struct bd_info *bis)

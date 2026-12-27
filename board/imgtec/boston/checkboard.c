@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Imagination Technologies
  */
 
+#include <event.h>
 #include <init.h>
 
 #include <asm/io.h>
@@ -27,8 +28,4 @@ static int boston_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return boston_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, boston_show_board);

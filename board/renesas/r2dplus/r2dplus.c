@@ -4,6 +4,7 @@
  * Nobuhiro Iwamatsu <iwamatsu@nigauri.org>
  */
 
+#include <event.h>
 #include <ide.h>
 #include <init.h>
 #include <net.h>
@@ -16,11 +17,7 @@ static int r2dplus_show_board(void)
 	puts("BOARD: Renesas Solutions R2D Plus\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return r2dplus_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, r2dplus_show_board);
 
 int board_late_init(void)
 {

@@ -50,8 +50,6 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-#if defined(CONFIG_DISPLAY_BOARDINFO)
-
 static void display_som_infos(struct var_imx8_eeprom_info *info)
 {
 	char partnumber[sizeof(info->partnumber) +
@@ -139,13 +137,8 @@ static int imx8mn_var_som_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return imx8mn_var_som_show_board();
-}
-
-#endif /* CONFIG_DISPLAY_BOARDINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    imx8mn_var_som_show_board);
 
 static int insert_gpios_prop(void *blob, int node, const char *prop,
 			     unsigned int phandle, u32 gpio, u32 flags)

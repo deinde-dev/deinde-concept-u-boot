@@ -4,6 +4,7 @@
 #define LOG_CATEGORY LOGC_ARCH
 
 #include <dm.h>
+#include <event.h>
 #include <misc.h>
 #include <asm/armv8/mmu.h>
 #include <asm/arch-rockchip/bootrom.h>
@@ -141,8 +142,4 @@ static int rk3528_show_soc(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return rk3528_show_soc();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, rk3528_show_soc);

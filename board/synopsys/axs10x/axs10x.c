@@ -93,8 +93,4 @@ static int axs10x_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return axs10x_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, axs10x_show_board);

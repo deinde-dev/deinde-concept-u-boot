@@ -110,11 +110,7 @@ static int sl28_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return sl28_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, sl28_show_board);
 
 static void stop_recovery_watchdog(void)
 {

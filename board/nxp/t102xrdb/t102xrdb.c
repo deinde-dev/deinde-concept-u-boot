@@ -78,11 +78,7 @@ static int t102xrdb_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return t102xrdb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, t102xrdb_show_board);
 
 #ifdef CONFIG_TARGET_T1024RDB
 static void board_mux_lane(void)

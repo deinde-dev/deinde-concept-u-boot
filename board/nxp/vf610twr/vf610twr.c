@@ -386,8 +386,4 @@ static int vf610twr_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return vf610twr_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, vf610twr_show_board);

@@ -503,7 +503,6 @@ int board_fit_config_name_match(const char *name)
 	return -1;
 }
 
-#if defined(CONFIG_DISPLAY_BOARDINFO_LATE)
 /*
  * called during late init (after relocation and after board_init())
  * by virtue of CONFIG_DISPLAY_BOARDINFO_LATE as we needed i2c initialized and
@@ -537,12 +536,8 @@ static int gw_ventana_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return gw_ventana_show_board();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    gw_ventana_show_board);
 
 #ifdef CONFIG_CMD_BMODE
 /*

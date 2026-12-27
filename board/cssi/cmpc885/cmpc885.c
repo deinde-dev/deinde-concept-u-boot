@@ -93,11 +93,7 @@ static int cmpc885_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return cmpc885_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cmpc885_show_board);
 
 #define MAX_SPI_BYTES	0x20
 

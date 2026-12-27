@@ -236,11 +236,7 @@ static int liteboard_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return liteboard_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, liteboard_show_board);
 
 #ifdef CONFIG_XPL_BUILD
 void board_boot_order(u32 *spl_boot_list)

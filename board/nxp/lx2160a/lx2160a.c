@@ -337,11 +337,7 @@ static int lx2160a_show_board(void)
 #endif /* CONFIG_FSL_QIXIS */
 	return 0;
 }
-
-int checkboard(void)
-{
-	return lx2160a_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, lx2160a_show_board);
 
 #if defined(CONFIG_TARGET_LX2160AQDS) || defined(CONFIG_TARGET_LX2162AQDS)
 static void esdhc_adapter_card_ident(void)

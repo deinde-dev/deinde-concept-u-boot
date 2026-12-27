@@ -41,11 +41,7 @@ static int pg_wcom_show_qrio_unblock_i2c(void)
 	i2c_deblock_gpio_cfg();
 	return 0;
 }
-
-int checkboard(void)
-{
-	return pg_wcom_show_qrio_unblock_i2c();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, pg_wcom_show_qrio_unblock_i2c);
 
 int dram_init(void)
 {

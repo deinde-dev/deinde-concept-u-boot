@@ -296,8 +296,6 @@ int arch_early_init_r(void);
 int misc_init_r(void);
 
 /* common/board_info.c */
-int checkboard(void);
-
 /**
  * show_board_info() - Show board information
  *

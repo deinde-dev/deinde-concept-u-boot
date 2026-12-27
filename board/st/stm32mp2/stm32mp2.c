@@ -8,6 +8,7 @@
 #include <button.h>
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <led.h>
 #include <log.h>
@@ -56,11 +57,7 @@ static int stm32mp2_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return stm32mp2_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stm32mp2_show_board);
 
 static void check_user_button(void)
 {

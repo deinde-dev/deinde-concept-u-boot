@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <spi.h>
 #include <asm/global_data.h>
@@ -26,11 +27,7 @@ static int stmark2_show_board(void)
 	puts("Sysam stmark2\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return stmark2_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stmark2_show_board);
 
 int dram_init(void)
 {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0+
 // (C) 2022 Pali Rohár <pali@kernel.org>
 
+#include <event.h>
 #include <init.h>
 #include <env.h>
 #include <fdt_support.h>
@@ -315,9 +316,6 @@ int misc_init_r(void)
 	return 0;
 }
 
-/* This comes from ../../nxp/p1_p2_rdb_pc/p1_p2_rdb_pc.c */
-extern int p1_p2_rdb_show_board(void);
-
 static int turris_1x_show_board(void)
 {
 	const char *model;
@@ -337,13 +335,9 @@ static int turris_1x_show_board(void)
 	printf("Revision: %s\n", model);
 	printf("Serial Number: %s\n", serial);
 
-	return p1_p2_rdb_show_board();
+	return 0;
 }
-
-int checkboard(void)
-{
-	return turris_1x_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, turris_1x_show_board);
 
 static void handle_reset_button(void)
 {

@@ -161,8 +161,4 @@ static int emsdp_show_board(void)
 	       (version >> 16) & 0xff, version & 0xff);
 	return 0;
 }
-
-int checkboard(void)
-{
-	return emsdp_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, emsdp_show_board);

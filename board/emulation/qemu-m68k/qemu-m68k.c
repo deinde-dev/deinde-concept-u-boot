@@ -133,11 +133,8 @@ static int qemu_m68k_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return qemu_m68k_show_board();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    qemu_m68k_show_board);
 
 int dram_init(void)
 {

@@ -5,6 +5,7 @@
  * Copyright (C) 2021 Marc Ferland, Amotus Solutions Inc., <ferlandm@amotus.ca>
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -261,8 +262,4 @@ static int dart_6ul_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return dart_6ul_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, dart_6ul_show_board);

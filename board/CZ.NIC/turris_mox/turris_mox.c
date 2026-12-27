@@ -687,11 +687,7 @@ static int turris_mox_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return turris_mox_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, turris_mox_show_board);
 
 static struct udevice *mox_mdio_bus(void)
 {

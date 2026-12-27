@@ -189,11 +189,7 @@ static int octeontx2_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return octeontx2_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, octeontx2_show_board);
 
 void board_acquire_flash_arb(bool acquire)
 {

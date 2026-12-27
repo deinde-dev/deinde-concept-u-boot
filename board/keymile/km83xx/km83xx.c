@@ -281,11 +281,7 @@ static int km83xx_show_board(void)
 	puts("\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return km83xx_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, km83xx_show_board);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

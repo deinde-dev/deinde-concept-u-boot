@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <serial.h>
 #include <asm/arch/clock.h>
@@ -44,8 +45,4 @@ static int mccmon6_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mccmon6_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mccmon6_show_board);

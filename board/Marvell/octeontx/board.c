@@ -6,6 +6,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <malloc.h>
 #include <errno.h>
 #include <env.h>
@@ -151,8 +152,4 @@ static int octeontx_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return octeontx_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, octeontx_show_board);

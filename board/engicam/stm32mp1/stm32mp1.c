@@ -8,6 +8,7 @@
 
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <syscon.h>
 #include <asm/io.h>
 #include <asm/arch/sys_proto.h>
@@ -33,11 +34,7 @@ static int engicam_stm32mp1_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return engicam_stm32mp1_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, engicam_stm32mp1_show_board);
 
 int board_late_init(void)
 {

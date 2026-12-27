@@ -250,11 +250,7 @@ static int dh_stm32mp1_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return dh_stm32mp1_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, dh_stm32mp1_show_board);
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
 static u8 brdcode __section(".data");

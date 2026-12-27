@@ -98,11 +98,7 @@ static int mpc837xerdb_show_board(void)
 	puts("Board: Freescale MPC837xERDB\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mpc837xerdb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mpc837xerdb_show_board);
 
 static int mpc837xerdb_setup_serdes_sdhc(void)
 {

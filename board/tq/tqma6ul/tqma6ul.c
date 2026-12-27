@@ -7,6 +7,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <mmc.h>
 #include <mtd_node.h>
@@ -135,11 +136,7 @@ static int tqma6ul_show_board(void)
 
 	return tq_bb_checkboard();
 }
-
-int checkboard(void)
-{
-	return tqma6ul_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tqma6ul_show_board);
 
 #if IS_ENABLED(CONFIG_CMD_BMODE)
 static const struct boot_mode tqma6ul_board_boot_modes[] = {

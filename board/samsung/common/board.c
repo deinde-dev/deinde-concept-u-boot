@@ -197,7 +197,6 @@ int power_init_board(void)
 }
 #endif
 
-#if defined(CONFIG_DISPLAY_BOARDINFO) || defined(CONFIG_DISPLAY_BOARDINFO_LATE)
 static int samsung_show_board_type(void)
 {
 	if (IS_ENABLED(CONFIG_BOARD_TYPES)) {
@@ -220,12 +219,8 @@ static int samsung_show_board_type(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return samsung_show_board_type();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    samsung_show_board_type);
 
 #ifdef CONFIG_BOARD_LATE_INIT
 int board_late_init(void)

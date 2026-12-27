@@ -58,11 +58,7 @@ static int ls1012aqds_show_board(void)
 	printf(" on %s", qixis_read_time(buf));
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ls1012aqds_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1012aqds_show_board);
 
 #ifdef CONFIG_TFABOOT
 int dram_init(void)

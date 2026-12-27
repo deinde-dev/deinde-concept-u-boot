@@ -7,6 +7,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <misc.h>
@@ -503,8 +504,4 @@ static int px30_show_soc(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return px30_show_soc();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, px30_show_soc);

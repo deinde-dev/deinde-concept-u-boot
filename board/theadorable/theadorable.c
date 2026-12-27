@@ -251,11 +251,7 @@ static int theadorable_add_fpga(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return theadorable_add_fpga();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, theadorable_add_fpga);
 
 #ifdef CONFIG_NET_LEGACY
 int board_eth_init(struct bd_info *bis)

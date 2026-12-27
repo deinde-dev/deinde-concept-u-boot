@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -62,15 +63,10 @@ int dram_init_banksize(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
 static int smdkc100_show_board(void)
 {
 	printf("Board:\tSMDKC100\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return smdkc100_show_board();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    smdkc100_show_board);

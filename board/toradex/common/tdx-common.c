@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <g_dnl.h>
 #include <init.h>
 #include <linux/libfdt.h>
@@ -136,11 +137,7 @@ static int tdx_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return tdx_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tdx_show_board);
 
 static int settings_r(void)
 {

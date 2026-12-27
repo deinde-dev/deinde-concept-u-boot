@@ -90,11 +90,7 @@ static int db_mv784mp_gp_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return db_mv784mp_gp_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, db_mv784mp_gp_show_board);
 
 int board_eth_init(struct bd_info *bis)
 {

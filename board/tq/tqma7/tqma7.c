@@ -6,6 +6,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <mtd_node.h>
 #include <spi_flash.h>
@@ -85,11 +86,7 @@ static int tqma7_show_board(void)
 	printf("Board: %s REV.%04u\n", tq_bb_get_boardname(), tqma7_get_board_rev());
 	return 0;
 }
-
-int checkboard(void)
-{
-	return tqma7_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tqma7_show_board);
 
 /*
  * Device Tree Support

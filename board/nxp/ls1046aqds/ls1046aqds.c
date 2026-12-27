@@ -214,11 +214,7 @@ static int ls1046aqds_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ls1046aqds_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1046aqds_show_board);
 
 bool if_board_diff_clk(void)
 {

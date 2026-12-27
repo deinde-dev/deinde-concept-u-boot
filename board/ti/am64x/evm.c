@@ -10,6 +10,7 @@
 #include <efi_loader.h>
 #include <asm/io.h>
 #include <dm/uclass.h>
+#include <event.h>
 #include <k3-ddrss.h>
 #include <spl.h>
 #include <fdt_support.h>
@@ -126,11 +127,7 @@ static int am64x_detect_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return am64x_detect_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, am64x_detect_board);
 
 #ifdef CONFIG_BOARD_LATE_INIT
 static struct ti_fdt_map ti_am64_evm_fdt_map[] = {

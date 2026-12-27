@@ -162,8 +162,4 @@ static int iot_devkit_show_board(void)
 	puts("Board: Synopsys IoT Development Kit\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return iot_devkit_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, iot_devkit_show_board);

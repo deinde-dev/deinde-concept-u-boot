@@ -252,11 +252,7 @@ static int ci20_show_board(void)
 	printf("Board: Creator CI20 (rev.%d)\n", ci20_revision());
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ci20_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ci20_show_board);
 
 #ifdef CONFIG_XPL_BUILD
 

@@ -6,6 +6,7 @@
  * Freebox Nodebox 10G board support
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/gpio.h>
 #include <linux/delay.h>
@@ -27,11 +28,7 @@ static int nbx10g_show_logo(void)
 	printf("%s\n", nbx_logo);
 	return 0;
 }
-
-int checkboard(void)
-{
-	return nbx10g_show_logo();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, nbx10g_show_logo);
 
 int board_init(void)
 {

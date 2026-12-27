@@ -527,11 +527,7 @@ static int mx6sabreauto_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx6sabreauto_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6sabreauto_show_board);
 
 #ifdef CONFIG_USB_EHCI_MX6
 int board_ehci_hcd_init(int port)

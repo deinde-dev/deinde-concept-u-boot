@@ -40,11 +40,7 @@ static int engicam_stm32mp2_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return engicam_stm32mp2_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, engicam_stm32mp2_show_board);
 
 static const char *microgea_get_display(void)
 {

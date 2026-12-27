@@ -6,6 +6,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <asm/cache.h>
 #include <asm/global_data.h>
@@ -58,11 +59,7 @@ static int poplar_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return poplar_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, poplar_show_board);
 
 void reset_cpu(void)
 {

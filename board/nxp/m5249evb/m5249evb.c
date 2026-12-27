@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/global_data.h>
@@ -32,11 +33,7 @@ static int m5249evb_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return m5249evb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, m5249evb_show_board);
 
 int dram_init(void)
 {

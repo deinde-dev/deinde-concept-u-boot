@@ -208,11 +208,7 @@ static int dh_imx6_show_board(void)
 	puts("Board: DHCOM i.MX6\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return dh_imx6_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, dh_imx6_show_board);
 
 #ifdef CONFIG_MULTI_DTB_FIT
 static int strcmp_prefix(const char *s1, const char *s2)

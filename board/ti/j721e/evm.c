@@ -9,6 +9,7 @@
 
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <generic-phy.h>
 #include <image.h>
 #include <net.h>
@@ -180,11 +181,7 @@ static int j721e_detect_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return j721e_detect_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, j721e_detect_board);
 
 /*
  * Declaration of daughtercards to probe. Note that when adding more

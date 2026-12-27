@@ -77,8 +77,4 @@ static int crs3xx_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return crs3xx_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, crs3xx_show_board);

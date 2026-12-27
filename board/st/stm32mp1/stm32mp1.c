@@ -14,6 +14,7 @@
 #include <efi_loader.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_simplefb.h>
 #include <fdt_support.h>
 #include <g_dnl.h>
@@ -130,11 +131,7 @@ static int stm32mp1_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return stm32mp1_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stm32mp1_show_board);
 
 static void board_key_check(void)
 {

@@ -287,11 +287,7 @@ static int mx6ul_14x14_evk_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx6ul_14x14_evk_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6ul_14x14_evk_show_board);
 
 /*
  * Backlight off and reset LCD before OS handover

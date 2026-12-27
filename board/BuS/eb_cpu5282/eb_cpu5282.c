@@ -13,6 +13,7 @@
 #include "asm/m5282.h"
 #include <bmp_layout.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <bus_vcxk.h>
 
@@ -30,11 +31,7 @@ static int eb_cpu5282_show_board(void)
 #endif
 	return 0;
 }
-
-int checkboard(void)
-{
-	return eb_cpu5282_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, eb_cpu5282_show_board);
 
 int dram_init(void)
 {

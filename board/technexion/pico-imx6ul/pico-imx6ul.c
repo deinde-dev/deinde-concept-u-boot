@@ -235,8 +235,4 @@ static int pico_imx6ul_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return pico_imx6ul_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, pico_imx6ul_show_board);

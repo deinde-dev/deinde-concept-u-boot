@@ -320,11 +320,7 @@ static int capricorn_show_board(void)
 	print_bootinfo();
 	return 0;
 }
-
-int checkboard(void)
-{
-	return capricorn_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, capricorn_show_board);
 
 int board_init(void)
 {

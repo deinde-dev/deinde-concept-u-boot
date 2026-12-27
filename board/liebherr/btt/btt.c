@@ -353,19 +353,14 @@ int board_late_init(void)
 }
 #endif
 
-#if defined(CONFIG_DISPLAY_BOARDINFO)
 static int btt_show_board(void)
 {
 	printf("Board: LWE BTT SoM HW rev %d\n", get_som_rev());
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return btt_show_board();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    btt_show_board);
 
 int dram_init(void)
 {

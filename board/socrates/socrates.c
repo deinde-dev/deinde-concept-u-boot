@@ -13,6 +13,7 @@
 #include <config.h>
 #include <clock_legacy.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <pci.h>
 #include <u-boot/uuid.h>
@@ -71,11 +72,7 @@ static int socrates_show_board(void)
 	local_bus_init ();
 	return 0;
 }
-
-int checkboard(void)
-{
-	return socrates_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, socrates_show_board);
 
 int misc_init_r (void)
 {

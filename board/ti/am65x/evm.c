@@ -8,6 +8,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <image.h>
 #include <init.h>
@@ -89,11 +90,7 @@ static int am65x_detect_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return am65x_detect_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, am65x_detect_board);
 
 static void setup_board_eeprom_env(void)
 {

@@ -320,11 +320,7 @@ static int ls1028a_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return ls1028a_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1028a_show_board);
 #endif
 
 void *video_hw_init(void)

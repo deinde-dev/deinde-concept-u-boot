@@ -250,8 +250,4 @@ static int mx6sxsabresd_show_board(void)
 #endif
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx6sxsabresd_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6sxsabresd_show_board);

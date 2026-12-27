@@ -3,6 +3,7 @@
  * Copyright (C) 2021 Ronetix GmbH
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -95,8 +96,4 @@ static int imx7_cm_show_board(void)
 	puts("Board: iMX7-CM\n");
 	return 0;
 }
-
-int checkboard(void)
-{
-	return imx7_cm_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, imx7_cm_show_board);

@@ -6,18 +6,8 @@
 #include <sysinfo.h>
 #include <asm/global_data.h>
 #include <linux/libfdt.h>
-#include <linux/compiler.h>
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int __weak checkboard(void)
-{
-	return 0;
-}
-
-/* SoCs and boards still provide this as a function */
-EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
-		    checkboard);
 
 static const struct to_show {
 	const char *name;

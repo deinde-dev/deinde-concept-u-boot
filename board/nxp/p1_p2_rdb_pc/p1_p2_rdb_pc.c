@@ -230,7 +230,7 @@ int board_early_init_f(void)
 #define BOARD_NAME "P1020RDB-PD"
 #endif
 
-int p1_p2_rdb_show_board(void)
+static int p1_p2_rdb_show_board(void)
 {
 	struct cpld_data *cpld_data = (void *)(CFG_SYS_CPLD_BASE);
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
@@ -322,13 +322,7 @@ int p1_p2_rdb_show_board(void)
 
 	return 0;
 }
-
-#if !defined(CONFIG_TARGET_TURRIS_1X)
-int checkboard(void)
-{
-	return p1_p2_rdb_show_board();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, p1_p2_rdb_show_board);
 
 int board_early_init_r(void)
 {

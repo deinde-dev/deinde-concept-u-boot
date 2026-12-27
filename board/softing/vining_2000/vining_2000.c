@@ -392,11 +392,7 @@ static int vining_2000_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return vining_2000_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, vining_2000_show_board);
 
 #define PCIE_PHY_PUP_REQ		BIT(7)
 

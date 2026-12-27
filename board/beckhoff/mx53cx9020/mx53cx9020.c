@@ -8,6 +8,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/sys_proto.h>
 #include <asm/arch/clock.h>
@@ -176,11 +177,7 @@ static int mx53cx9020_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return mx53cx9020_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx53cx9020_show_board);
 
 static int ccat_config_fn(int assert_config, int flush, int cookie)
 {

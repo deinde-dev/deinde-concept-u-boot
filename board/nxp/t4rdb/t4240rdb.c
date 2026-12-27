@@ -7,6 +7,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <image.h>
@@ -60,11 +61,7 @@ static int t4240rdb_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return t4240rdb_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, t4240rdb_show_board);
 
 int board_early_init_r(void)
 {

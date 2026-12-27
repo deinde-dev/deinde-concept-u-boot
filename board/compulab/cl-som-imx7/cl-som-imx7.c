@@ -335,8 +335,4 @@ static int cl_som_imx7_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return cl_som_imx7_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cl_som_imx7_show_board);

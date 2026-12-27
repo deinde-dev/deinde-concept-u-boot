@@ -105,19 +105,14 @@ static int arndale_init_uart(void)
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, arndale_init_uart);
 #endif
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
 static int arndale_show_board(void)
 {
 	printf("\nBoard: Arndale\n");
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return arndale_show_board();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    arndale_show_board);
 
 #ifdef CFG_SMP_PEN_ADDR
 void smp_set_core_boot_addr(unsigned long addr, int corenr)

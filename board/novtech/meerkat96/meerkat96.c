@@ -65,11 +65,7 @@ static int meerkat96_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return meerkat96_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, meerkat96_show_board);
 
 int board_late_init(void)
 {

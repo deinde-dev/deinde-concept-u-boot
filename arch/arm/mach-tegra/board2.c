@@ -104,11 +104,7 @@ static int tegra_show_board(void)
 
 	return 0;
 }
-
-int checkboard(void)
-{
-	return tegra_show_board();
-}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tegra_show_board);
 #endif	/* CONFIG_DISPLAY_BOARDINFO */
 
 __weak int tegra_lcd_pmic_init(int board_it)
