@@ -285,12 +285,17 @@ static void mscm_init(void)
 		writew(MSCM_IRSPRC_CP0_EN, &mscmir->irsprc[i]);
 }
 
-int board_early_init_f(void)
+static int pcm052_setup_clocks(void)
 {
 	clock_init();
 	mscm_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pcm052_setup_clocks();
 }
 
 int board_init(void)

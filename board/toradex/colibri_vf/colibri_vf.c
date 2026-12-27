@@ -202,7 +202,7 @@ static void mscm_init(void)
 		writew(MSCM_IRSPRC_CP0_EN, &mscmir->irsprc[i]);
 }
 
-int board_early_init_f(void)
+static int colibri_vf_setup_clocks_gpio(void)
 {
 	clock_init();
 	mscm_init();
@@ -212,6 +212,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return colibri_vf_setup_clocks_gpio();
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT

@@ -343,7 +343,7 @@ int board_phy_config(struct phy_device *phydev)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int vf610twr_setup_clocks_pins(void)
 {
 	clock_init();
 	mscm_init();
@@ -357,6 +357,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return vf610twr_setup_clocks_pins();
 }
 
 int board_init(void)
