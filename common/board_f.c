@@ -265,6 +265,9 @@ static int show_dram_config(void)
 
 __weak int dram_init_banksize(void)
 {
+	if (IS_ENABLED(CONFIG_OF_DRAM_BANKS))
+		return fdtdec_setup_memory_banksize();
+
 	gd->dram[0].start = gd->ram_base;
 	gd->dram[0].size = get_effective_memsize();
 

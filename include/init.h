@@ -72,11 +72,11 @@ int dram_init(void);
  * gd->dram[] It is called just before relocation, after dram_init()
  * is called.
  *
- * If this is not provided, a default implementation will try to set up a
- * single bank. It will do this if CONFIG_NR_DRAM_BANKS and
- * CFG_SYS_SDRAM_BASE are set. The bank will have a start address of
- * CFG_SYS_SDRAM_BASE and the size will be determined by a call to
- * get_effective_memsize().
+ * If this is not provided, a default implementation reads the banks from the
+ * /memory node in the devicetree, if CONFIG_OF_DRAM_BANKS is enabled. Otherwise
+ * it sets up a single bank, with a start address of gd->ram_base and a size
+ * determined by a call to get_effective_memsize(). In SPL, the default does
+ * nothing in that case.
  *
  * Return: 0 if OK, -ve on error
  */

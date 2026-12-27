@@ -236,6 +236,13 @@ config OF_BOARD
 	  Note: Boards which use this to handle a device tree passed from an
 	  earlier stage should enable OF_HAS_PRIOR_STAGE.
 
+config OF_DRAM_BANKS
+	bool
+	help
+	  Set up the memory banks in gd->dram[] from the 'reg' property of the
+	  /memory node in the devicetree. Without this, U-Boot sets up a single
+	  bank which covers all of the memory.
+
 config OF_HAS_PRIOR_STAGE
 	bool
 	help
