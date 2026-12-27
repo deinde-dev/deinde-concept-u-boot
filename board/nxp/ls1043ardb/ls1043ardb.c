@@ -125,11 +125,16 @@ void ifc_cfg_boot_info(struct ifc_regs_info *regs_info)
 }
 
 #endif
-int board_early_init_f(void)
+static int ls1043ardb_init_soc(void)
 {
 	fsl_lsch2_early_init_f();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1043ardb_init_soc();
 }
 
 #ifndef CONFIG_XPL_BUILD

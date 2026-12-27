@@ -56,7 +56,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int lx2160a_init_soc_fan(void)
 {
 #if defined(CONFIG_SYS_I2C_EARLY_INIT) && defined(CONFIG_XPL_BUILD)
 	i2c_early_init_f();
@@ -71,6 +71,11 @@ int board_early_init_f(void)
 
 	fsl_lsch3_early_init_f();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return lx2160a_init_soc_fan();
 }
 
 #ifdef CONFIG_OF_BOARD_FIXUP

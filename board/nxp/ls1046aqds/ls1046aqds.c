@@ -297,7 +297,7 @@ int i2c_multiplexer_select_vid_channel(u8 channel)
 	return select_i2c_ch_pca9547(channel, 0);
 }
 
-int board_early_init_f(void)
+static int ls1046aqds_init_soc_usb_uart(void)
 {
 	u32 __iomem *cntcr = (u32 *)CFG_SYS_FSL_TIMER_ADDR;
 #ifdef CONFIG_HAS_FSL_XHCI_USB
@@ -339,6 +339,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1046aqds_init_soc_usb_uart();
 }
 
 #ifdef CONFIG_FSL_DEEP_SLEEP

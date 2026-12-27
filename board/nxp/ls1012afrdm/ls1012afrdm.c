@@ -149,11 +149,16 @@ int dram_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ls1012afrdm_init_soc(void)
 {
 	fsl_lsch2_early_init_f();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1012afrdm_init_soc();
 }
 
 int board_init(void)

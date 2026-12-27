@@ -427,7 +427,7 @@ void board_retimer_init(void)
 	select_i2c_ch_pca9547(I2C_MUX_CH_DEFAULT, bus_num);
 }
 
-int board_early_init_f(void)
+static int ls1043aqds_init_soc_usb_uart(void)
 {
 	u32 __iomem *cntcr = (u32 *)CFG_SYS_FSL_TIMER_ADDR;
 #ifdef CONFIG_HAS_FSL_XHCI_USB
@@ -467,6 +467,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1043aqds_init_soc_usb_uart();
 }
 
 #ifdef CONFIG_FSL_DEEP_SLEEP

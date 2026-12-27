@@ -114,7 +114,7 @@ int misc_init_r(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ls1028a_init_soc_uart(void)
 {
 #ifdef CONFIG_LPUART
 	u8 uart;
@@ -144,6 +144,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1028a_init_soc_uart();
 }
 
 void detail_board_ddr_info(void)

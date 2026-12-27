@@ -299,13 +299,18 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int ls2080ardb_init_soc(void)
 {
 #if defined(CONFIG_SYS_I2C_EARLY_INIT)
 	i2c_early_init_f();
 #endif
 	fsl_lsch3_early_init_f();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls2080ardb_init_soc();
 }
 
 int misc_init_r(void)

@@ -68,11 +68,16 @@ static inline void set_spi_cs_signal_inactive(void)
 	out_be32(SPI_MCR_REG, mcr_val);
 }
 
-int board_early_init_f(void)
+static int ls1046afrwy_init_soc(void)
 {
 	fsl_lsch2_early_init_f();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1046afrwy_init_soc();
 }
 
 static inline uint8_t get_board_version(void)

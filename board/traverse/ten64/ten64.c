@@ -55,10 +55,15 @@ enum {
 #define RESV_MEM_IN_BANK(b)	(gd->arch.resv_ram >= base[b] && \
 				 gd->arch.resv_ram < base[b] + size[b])
 
-int board_early_init_f(void)
+static int ten64_init_soc(void)
 {
 	fsl_lsch3_early_init_f();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ten64_init_soc();
 }
 
 static u32 ten64_get_board_rev(void)

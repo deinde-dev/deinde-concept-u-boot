@@ -376,7 +376,7 @@ conflict:
 }
 #endif
 
-int board_early_init_f(void)
+static int ls1021atwr_init_soc(void)
 {
 	struct ccsr_scfg *scfg = (struct ccsr_scfg *)CFG_SYS_FSL_SCFG_ADDR;
 
@@ -400,6 +400,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ls1021atwr_init_soc();
 }
 
 #ifdef CONFIG_XPL_BUILD
