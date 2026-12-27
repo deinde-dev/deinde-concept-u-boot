@@ -36,7 +36,7 @@ int get_serial_clock(void)
 }
 #endif
 
-int checkboard(void)
+static int t102xrdb_show_board(void)
 {
 	struct cpu_type *cpu = gd->arch.cpu;
 	static const char *freq[3] = {"100.00MHZ", "125.00MHz", "156.25MHZ"};
@@ -77,6 +77,11 @@ int checkboard(void)
 		printf("SD1_CLK1=%s, SD1_CLK2=%s\n", freq[0], freq[1]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return t102xrdb_show_board();
 }
 
 #ifdef CONFIG_TARGET_T1024RDB

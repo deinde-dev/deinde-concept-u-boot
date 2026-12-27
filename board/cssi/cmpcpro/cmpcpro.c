@@ -322,7 +322,7 @@ int dram_init(int board_type)
 	return 0;
 }
 
-int checkboard(void)
+static int cmpcpro_show_board(void)
 {
 	printf("Board: ");
 
@@ -333,6 +333,11 @@ int checkboard(void)
 	printf("CMPCPRO (CS GROUP)\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return cmpcpro_show_board();
 }
 
 /* Reads MAC addresses from SPI EEPROM */

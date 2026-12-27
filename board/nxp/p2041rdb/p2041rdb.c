@@ -29,7 +29,7 @@ extern void pci_of_setup(void *blob, struct bd_info *bd);
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int p2041rdb_show_board(void)
 {
 	u8 sw;
 	struct cpu_type *cpu = gd->arch.cpu;
@@ -63,6 +63,11 @@ int checkboard(void)
 	puts("\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return p2041rdb_show_board();
 }
 
 static int p2041rdb_disable_ddr_clocks(void)

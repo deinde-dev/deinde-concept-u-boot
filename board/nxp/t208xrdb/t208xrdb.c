@@ -50,7 +50,7 @@ int get_serial_clock(void)
 }
 #endif
 
-int checkboard(void)
+static int t208xrdb_show_board(void)
 {
 	struct cpu_type *cpu = gd->arch.cpu;
 	static const char *freq[3] = {"100.00MHZ", "125.00MHz", "156.25MHZ"};
@@ -81,6 +81,11 @@ int checkboard(void)
 	printf("SD2_CLK1=%s, SD2_CLK2=%s\n", freq[0], freq[0]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return t208xrdb_show_board();
 }
 
 int board_early_init_r(void)

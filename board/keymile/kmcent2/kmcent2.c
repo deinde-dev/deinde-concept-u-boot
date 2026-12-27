@@ -33,11 +33,16 @@ DECLARE_GLOBAL_DATA_PTR;
 
 static uchar ivm_content[CONFIG_SYS_IVM_EEPROM_MAX_LEN];
 
-int checkboard(void)
+static int kmcent2_show_board(void)
 {
 	printf("Board: Hitachi Power Grids kmcent2\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return kmcent2_show_board();
 }
 
 #define RSTRQSR1_WDT_RR	0x00200000

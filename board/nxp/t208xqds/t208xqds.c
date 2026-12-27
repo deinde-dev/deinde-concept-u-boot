@@ -33,7 +33,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int t208xqds_show_board(void)
 {
 	char buf[64];
 	u8 sw;
@@ -79,6 +79,11 @@ int checkboard(void)
 	       freq[sw & 0x3]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return t208xqds_show_board();
 }
 
 int i2c_multiplexer_select_vid_channel(u8 channel)

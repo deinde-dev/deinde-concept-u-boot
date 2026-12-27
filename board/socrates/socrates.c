@@ -33,7 +33,7 @@ DECLARE_GLOBAL_DATA_PTR;
 void local_bus_init (void);
 ulong flash_get_size (ulong base, int banknum);
 
-int checkboard (void)
+static int socrates_show_board(void)
 {
 	volatile ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 	char buf[64];
@@ -70,6 +70,11 @@ int checkboard (void)
 	 */
 	local_bus_init ();
 	return 0;
+}
+
+int checkboard(void)
+{
+	return socrates_show_board();
 }
 
 int misc_init_r (void)

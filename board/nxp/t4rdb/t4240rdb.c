@@ -37,7 +37,7 @@ int get_serial_clock(void)
 }
 #endif
 
-int checkboard(void)
+static int t4240rdb_show_board(void)
 {
 	struct cpu_type *cpu = gd->arch.cpu;
 	u8 sw;
@@ -59,6 +59,11 @@ int checkboard(void)
 	       "       SERDES3=100MHz SERDES4=100MHz\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return t4240rdb_show_board();
 }
 
 int board_early_init_r(void)

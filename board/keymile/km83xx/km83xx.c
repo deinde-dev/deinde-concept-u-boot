@@ -272,7 +272,7 @@ int dram_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int km83xx_show_board(void)
 {
 	puts("Board: Hitachi " CONFIG_SYS_CONFIG_NAME);
 
@@ -280,6 +280,11 @@ int checkboard(void)
 		puts(" with PIGGY.");
 	puts("\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return km83xx_show_board();
 }
 
 int ft_board_setup(void *blob, struct bd_info *bd)

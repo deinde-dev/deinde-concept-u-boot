@@ -93,10 +93,15 @@ int fixed_sdram(void)
 }
 #endif	/*!CONFIG_SYS_SPD_EEPROM */
 
-int checkboard(void)
+static int mpc837xerdb_show_board(void)
 {
 	puts("Board: Freescale MPC837xERDB\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mpc837xerdb_show_board();
 }
 
 static int mpc837xerdb_setup_serdes_sdhc(void)

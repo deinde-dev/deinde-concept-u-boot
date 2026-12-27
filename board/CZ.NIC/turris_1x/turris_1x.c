@@ -316,9 +316,9 @@ int misc_init_r(void)
 }
 
 /* This comes from ../../nxp/p1_p2_rdb_pc/p1_p2_rdb_pc.c */
-extern int checkboard_p1_p2(void);
+extern int p1_p2_rdb_show_board(void);
 
-int checkboard(void)
+static int turris_1x_show_board(void)
 {
 	const char *model;
 	char serial[17];
@@ -337,7 +337,12 @@ int checkboard(void)
 	printf("Revision: %s\n", model);
 	printf("Serial Number: %s\n", serial);
 
-	return checkboard_p1_p2();
+	return p1_p2_rdb_show_board();
+}
+
+int checkboard(void)
+{
+	return turris_1x_show_board();
 }
 
 static void handle_reset_button(void)

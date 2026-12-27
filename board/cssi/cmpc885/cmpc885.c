@@ -81,7 +81,7 @@ void ft_board_setup_phy3(void)
 	setbits_be32(&cp->cp_pedat, 0x00002000);
 }
 
-int checkboard(void)
+static int cmpc885_show_board(void)
 {
 	serial_puts("Board: ");
 
@@ -92,6 +92,11 @@ int checkboard(void)
 	printf("CMPC885 (CS GROUP)\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return cmpc885_show_board();
 }
 
 #define MAX_SPI_BYTES	0x20
