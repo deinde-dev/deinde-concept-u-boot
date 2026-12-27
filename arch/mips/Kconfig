@@ -112,6 +112,7 @@ config ARCH_OCTEON
 	select DM_SPI
 	select EVENT
 	select EVENT_MACH_CPU_INIT
+	select EVENT_SHOW_RAM_INFO
 	select MIPS_L2_CACHE
 	select MIPS_MACH_EARLY_INIT
 	select MIPS_TUNE_OCTEON3

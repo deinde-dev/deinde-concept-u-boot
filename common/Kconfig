@@ -739,6 +739,13 @@ config EVENT_RNG_SEED
 	  Send EVT_RNG_SEED so that a spy can provide the rng-seed for the OS,
 	  instead of using a random-number device.
 
+config EVENT_SHOW_RAM_INFO
+	bool
+	phases ppl
+	help
+	  Send EVT_SHOW_RAM_INFO after showing the size of the memory, so that
+	  a spy can add information such as the memory type.
+
 endif # EVENT
 
 config ARCH_EARLY_INIT_R

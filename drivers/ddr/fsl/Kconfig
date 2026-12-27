@@ -1,5 +1,7 @@
 config SYS_FSL_DDR
 	bool
+	select EVENT
+	select EVENT_SHOW_RAM_INFO
 	help
 	  Select Freescale General DDR driver, shared between most Freescale
 	  PowerPC- based SoCs (such as mpc83xx, mpc85xx and ARM- based

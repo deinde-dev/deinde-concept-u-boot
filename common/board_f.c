@@ -93,11 +93,6 @@ int init_func_watchdog_reset(void)
 }
 #endif /* CONFIG_WATCHDOG */
 
-__weak void board_add_ram_info(int use_default)
-{
-	/* please define platform specific board_add_ram_info() */
-}
-
 static int init_baud_rate(void)
 {
 	gd->baudrate = env_get_ulong("baudrate", 10, CONFIG_BAUDRATE);
@@ -261,7 +256,7 @@ static int show_dram_config(void)
 			printf(" (total ");
 			print_size(size, ")");
 		}
-		board_add_ram_info(0);
+		event_notify_null(EVT_SHOW_RAM_INFO);
 		putc('\n');
 	}
 
@@ -972,6 +967,18 @@ static int initf_upl(void)
 
 	return 0;
 }
+
+/* Boards still provide this as a function */
+void board_add_ram_info(int use_default);
+
+static int call_add_ram_info(void)
+{
+	board_add_ram_info(0);
+
+	return 0;
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_RAM_INFO, EVT_SHOW_RAM_INFO,
+		    call_add_ram_info);
 
 static void initcall_run_f(void)
 {

@@ -150,6 +150,15 @@ enum event_t {
 	EVT_MACH_CPU_INIT,
 
 	/**
+	 * @EVT_SHOW_RAM_INFO:
+	 * This event is triggered before relocation, just after showing the
+	 * size of the memory, so that the SoC can add more information to the
+	 * end of that line, such as the memory type and clock rate.
+	 * Its parameter is NULL. The return code from the event spy is ignored.
+	 */
+	EVT_SHOW_RAM_INFO,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -515,7 +524,8 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
-	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED))
+	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \
+	 _evt_if(_type, EVT_SHOW_RAM_INFO, CONFIG_EVENT_SHOW_RAM_INFO))
 
 /* Declare a new event spy */
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
