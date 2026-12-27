@@ -654,6 +654,30 @@ config EVENT_BOOTCMD
 	help
 	  Send EVT_BOOTCMD so that a spy can provide the boot command.
 
+config EVENT_BOOTM_FINAL
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOTM_FINAL just before jumping to an OS, once the devices
+	  are removed.
+
+config EVENT_BOOT_OS_ADDR
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOT_OS_ADDR before loading an OS, so that a spy can change
+	  its load address.
+
+config EVENT_BOOT_OS_PREP
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOT_OS_PREP once an OS is loaded, before preparing to jump
+	  to it.
+
 config EVENT_MAIN_LOOP
 	bool
 	phases ppl

@@ -970,6 +970,7 @@ if BOOTMETH_VBE
 config BOOTMETH_VBE_REQUEST
 	bool "Support for serving VBE OS requests"
 	phases ppl spl
+	select EVENT_BOOT_OS_PREP if EVENT
 	help
 	  Enables support for looking that the requests made by the
 	  Operating System being booted. These requests result in additions to

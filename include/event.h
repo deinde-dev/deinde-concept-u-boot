@@ -461,6 +461,9 @@ struct evspy_info_simple {
  */
 #define event_enabled(_type) \
 	(_evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
+	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
+	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
+	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \
 	 _evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP) && \
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT))
