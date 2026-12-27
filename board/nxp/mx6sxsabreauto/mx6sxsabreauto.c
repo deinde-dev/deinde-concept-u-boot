@@ -259,9 +259,14 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6sxsabreauto_show_board(void)
 {
 	puts("Board: MX6SX SABRE AUTO\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx6sxsabreauto_show_board();
 }

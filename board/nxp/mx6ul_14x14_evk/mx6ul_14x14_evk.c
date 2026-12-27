@@ -278,7 +278,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6ul_14x14_evk_show_board(void)
 {
 	if (is_mx6ul_9x9_evk())
 		puts("Board: MX6UL 9x9 EVK\n");
@@ -286,6 +286,11 @@ int checkboard(void)
 		puts("Board: MX6UL 14x14 EVK\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx6ul_14x14_evk_show_board();
 }
 
 /*

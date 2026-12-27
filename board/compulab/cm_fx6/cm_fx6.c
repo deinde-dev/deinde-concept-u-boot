@@ -651,10 +651,15 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int cm_fx6_show_board(void)
 {
 	puts("Board: CM-FX6\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return cm_fx6_show_board();
 }
 
 int misc_init_r(void)

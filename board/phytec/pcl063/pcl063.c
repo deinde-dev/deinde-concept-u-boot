@@ -210,7 +210,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int pcl063_show_board(void)
 {
 	u32 cpurev = get_cpu_rev();
 
@@ -218,4 +218,9 @@ int checkboard(void)
 	      get_imx_type((cpurev & 0xFF000) >> 12));
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pcl063_show_board();
 }

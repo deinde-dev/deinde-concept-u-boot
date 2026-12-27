@@ -203,10 +203,15 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int dh_imx6_show_board(void)
 {
 	puts("Board: DHCOM i.MX6\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return dh_imx6_show_board();
 }
 
 #ifdef CONFIG_MULTI_DTB_FIT

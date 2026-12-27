@@ -38,9 +38,14 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mccmon6_show_board(void)
 {
 	puts("Board: MCCMON6\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mccmon6_show_board();
 }

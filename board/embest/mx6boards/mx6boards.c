@@ -383,7 +383,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6boards_show_board(void)
 {
 	puts("Board: ");
 	if (board_type == BOARD_IS_MARSBOARD)
@@ -394,6 +394,11 @@ int checkboard(void)
 		printf("unknown - cputype : %02x\n", cpu_type(get_cpu_rev()));
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx6boards_show_board();
 }
 
 #ifdef CONFIG_XPL_BUILD

@@ -241,7 +241,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6sxsabresd_show_board(void)
 {
 #ifdef CONFIG_NXP_BOARD_REVISION
 	printf("Board: MX6SX SABRE SDB rev%c\n", nxp_board_rev_string());
@@ -249,4 +249,9 @@ int checkboard(void)
        puts("Board: MX6SX SABRE SDB");
 #endif
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx6sxsabresd_show_board();
 }

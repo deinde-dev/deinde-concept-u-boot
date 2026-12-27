@@ -91,11 +91,16 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6sllevk_show_board(void)
 {
 	puts("Board: MX6SLL EVK\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx6sllevk_show_board();
 }
 
 int board_mmc_get_env_dev(int devno)

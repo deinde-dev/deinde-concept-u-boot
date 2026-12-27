@@ -180,7 +180,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int udoo_show_board(void)
 {
 	if (is_cpu_type(MXC_CPU_MX6Q))
 		puts("Board: Udoo Quad\n");
@@ -188,4 +188,9 @@ int checkboard(void)
 		puts("Board: Udoo DualLite\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return udoo_show_board();
 }

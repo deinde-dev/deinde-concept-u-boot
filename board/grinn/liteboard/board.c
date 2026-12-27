@@ -230,11 +230,16 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int liteboard_show_board(void)
 {
 	puts("Board: Grinn liteBoard\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return liteboard_show_board();
 }
 
 #ifdef CONFIG_XPL_BUILD

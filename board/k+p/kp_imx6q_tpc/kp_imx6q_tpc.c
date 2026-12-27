@@ -143,8 +143,13 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int kp_imx6q_tpc_show_board(void)
 {
 	puts("Board: K+P KP_IMX6Q_TPC i.MX6Q\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return kp_imx6q_tpc_show_board();
 }

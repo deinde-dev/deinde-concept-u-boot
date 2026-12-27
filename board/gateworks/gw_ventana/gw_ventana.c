@@ -509,7 +509,7 @@ int board_fit_config_name_match(const char *name)
  * by virtue of CONFIG_DISPLAY_BOARDINFO_LATE as we needed i2c initialized and
  * EEPROM read.
  */
-int checkboard(void)
+static int gw_ventana_show_board(void)
 {
 	struct ventana_board_info *info = &ventana_info;
 	const char *p;
@@ -536,6 +536,11 @@ int checkboard(void)
 		return 0;
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return gw_ventana_show_board();
 }
 #endif
 

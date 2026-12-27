@@ -547,10 +547,15 @@ static int last_stage_init(void)
 }
 EVENT_SPY_SIMPLE(EVT_LAST_STAGE_INIT, last_stage_init);
 
-int checkboard(void)
+static int bx50v3_show_board(void)
 {
 	printf("BOARD: General Electric Bx50v3\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return bx50v3_show_board();
 }
 
 #ifdef CONFIG_OF_BOARD_SETUP

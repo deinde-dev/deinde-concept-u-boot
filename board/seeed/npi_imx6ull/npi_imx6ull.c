@@ -114,9 +114,14 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int npi_imx6ull_show_board(void)
 {
 	printf("Board: Seeed NPi i.MX6ULL Dev Board\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return npi_imx6ull_show_board();
 }

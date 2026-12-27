@@ -190,11 +190,16 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6slevk_show_board(void)
 {
 	puts("Board: MX6SLEVK\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx6slevk_show_board();
 }
 
 #ifdef CONFIG_XPL_BUILD

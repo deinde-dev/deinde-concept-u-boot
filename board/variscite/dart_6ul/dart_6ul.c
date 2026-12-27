@@ -203,7 +203,7 @@ static const char *som_info_rev_to_str(u8 som_info)
 	}
 }
 
-int checkboard(void)
+static int dart_6ul_show_board(void)
 {
 	const char *path = "eeprom0";
 	struct dart6ul_info *info;
@@ -260,4 +260,9 @@ int checkboard(void)
 	free(info);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return dart_6ul_show_board();
 }

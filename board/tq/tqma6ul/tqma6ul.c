@@ -128,12 +128,17 @@ const char *tq_som_get_modulename(void)
 	return "Unknown";
 }
 
-int checkboard(void)
+static int tqma6ul_show_board(void)
 {
 	printf("Board: %s on %s\n", tq_som_get_modulename(),
 	       tq_bb_get_boardname());
 
 	return tq_bb_checkboard();
+}
+
+int checkboard(void)
+{
+	return tqma6ul_show_board();
 }
 
 #if IS_ENABLED(CONFIG_CMD_BMODE)

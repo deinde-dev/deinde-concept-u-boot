@@ -798,7 +798,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int nitrogen6x_show_board(void)
 {
 	int ret = gpio_get_value(WL12XX_WL_IRQ_GP);
 
@@ -815,6 +815,11 @@ int checkboard(void)
 		puts("Board: SABRE Lite\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return nitrogen6x_show_board();
 }
 
 struct button_key {

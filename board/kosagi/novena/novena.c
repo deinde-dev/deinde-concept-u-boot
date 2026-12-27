@@ -86,10 +86,15 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int novena_show_board(void)
 {
 	puts("Board: Novena 4x\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return novena_show_board();
 }
 
 int dram_init(void)

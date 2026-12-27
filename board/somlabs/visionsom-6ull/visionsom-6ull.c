@@ -139,10 +139,15 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int visionsom_6ull_show_board(void)
 {
 	printf("Board: SoMLabs VisionSOM-6UL%s\n",
 	       is_cpu_type(MXC_CPU_MX6ULL) ? "L" : "");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return visionsom_6ull_show_board();
 }
