@@ -183,9 +183,18 @@ int dram_init_banksize(void)
 }
 
 /* Limit RAM used by U-Boot to the DDR first bank End region */
+static int ns3_set_ram_top(void)
+{
+	gd->ram_top = BCM_NS3_MEM_END;
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return BCM_NS3_MEM_END;
+	ns3_set_ram_top();
+
+	return gd->ram_top;
 }
 
 void reset_cpu(void)

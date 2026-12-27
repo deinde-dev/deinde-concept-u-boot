@@ -545,6 +545,8 @@ config ARCH_MVEBU
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
+	select EVENT if ARM64
+	select EVENT_RAM_TOP if ARM64
 	select GPIO_EXTRA_HEADER
 	select MTD
 	select SPL_DM_SPI if SPL_SPI
@@ -563,6 +565,7 @@ config ARCH_BCM283X
 	select DM_SERIAL
 	select EVENT
 	select EVENT_MACH_CPU_INIT
+	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -617,6 +620,8 @@ config TARGET_BCMNS3
 	bool "Support Broadcom NS3"
 	select ARM64
 	select BOARD_LATE_INIT
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  Support for Broadcom Northstar 3 SoCs. NS3 is a octo-core 64-bit
 	  ARMv8 Cortex-A72 processors targeting a broad range of networking

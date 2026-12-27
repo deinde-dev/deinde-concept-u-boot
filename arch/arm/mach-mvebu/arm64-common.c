@@ -30,11 +30,21 @@ DECLARE_GLOBAL_DATA_PTR;
  */
 #define USABLE_RAM_SIZE		0x80000000ULL
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int mvebu_limit_ram_top(void)
 {
 	unsigned long top = CFG_SYS_SDRAM_BASE + min(gd->ram_size, USABLE_RAM_SIZE);
 
-	return (gd->ram_top > top) ? top : gd->ram_top;
+	if (gd->ram_top > top)
+		gd->ram_top = top;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	mvebu_limit_ram_top();
+
+	return gd->ram_top;
 }
 
 /*

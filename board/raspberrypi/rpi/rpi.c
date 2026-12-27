@@ -404,11 +404,19 @@ static void set_fdt_addr(void)
 /*
  * Prevent relocation from stomping on a firmware provided FDT blob.
  */
+static int rpi_limit_ram_top(void)
+{
+	if (gd->ram_top - fw_dtb_pointer <= SZ_64M)
+		gd->ram_top = fw_dtb_pointer & ~0xffff;
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	if ((gd->ram_top - fw_dtb_pointer) > SZ_64M)
-		return gd->ram_top;
-	return fw_dtb_pointer & ~0xffff;
+	rpi_limit_ram_top();
+
+	return gd->ram_top;
 }
 
 static void set_usbethaddr(void)

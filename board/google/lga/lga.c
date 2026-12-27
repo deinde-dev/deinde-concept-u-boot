@@ -50,9 +50,18 @@ int dram_init(void)
 	return 0;
 }
 
+static int lga_set_ram_top(void)
+{
+	gd->ram_top = LGA_BL33_RAM_TOP;
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return LGA_BL33_RAM_TOP;
+	lga_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int board_init(void)

@@ -155,13 +155,22 @@ int dram_init(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int developerbox_set_ram_top(void)
 {
 	struct draminfo *synquacer_draminfo = (void *)SQ_DRAMINFO_BASE;
 	struct draminfo_entry *ent = synquacer_draminfo->entry;
 
-	return ent[synquacer_draminfo->nr_regions - 1].base +
-	       ent[synquacer_draminfo->nr_regions - 1].size;
+	gd->ram_top = ent[synquacer_draminfo->nr_regions - 1].base +
+		ent[synquacer_draminfo->nr_regions - 1].size;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	developerbox_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int dram_init_banksize(void)
