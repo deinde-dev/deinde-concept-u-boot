@@ -10,6 +10,7 @@ config STARFIVE_JH7110
 	select CPU_RISCV
 	select EVENT
 	select EVENT_RAM_TOP
+	select OF_DRAM_BANKS
 	select RAM
 	select RESET_JH7110
 	select SUPPORT_SPL
