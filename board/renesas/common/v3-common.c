@@ -31,11 +31,16 @@ void s_init(void)
 	clrsetbits_le32(PLL0CR, PLL0_STC_MASK, stc);
 }
 
-int board_early_init_f(void)
+static int rcar_v3_unlock_cpg(void)
 {
 	/* Unlock CPG access */
 	writel(0xA5A5FFFF, CPGWPR);
 	writel(0x5A5A0000, CPGWPCR);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return rcar_v3_unlock_cpg();
 }

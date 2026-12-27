@@ -296,7 +296,7 @@ void s_init(void)
 #endif /* CONFIG_MTD_NOR_FLASH */
 }
 
-int board_early_init_f(void)
+static int blanche_setup_clocks(void)
 {
 	/* TMU0 */
 	mstp_clrbits_le32(MSTPSR1, SMSTPCR1, TMU0_MSTP125);
@@ -304,6 +304,11 @@ int board_early_init_f(void)
 	mstp_clrbits_le32(MSTPSR9, SMSTPCR9, QSPI_MSTP917);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return blanche_setup_clocks();
 }
 
 int board_init(void)

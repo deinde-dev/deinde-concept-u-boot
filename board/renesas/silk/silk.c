@@ -52,7 +52,7 @@ void s_init(void)
 #define SD1CKCR		0xE6150078
 #define SD_97500KHZ	0x7
 
-int board_early_init_f(void)
+static int silk_setup_clocks(void)
 {
 	/* TMU */
 	mstp_clrbits_le32(MSTPSR1, SMSTPCR1, TMU0_MSTP125);
@@ -61,6 +61,11 @@ int board_early_init_f(void)
 	writel(SD_97500KHZ, SD1CKCR);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return silk_setup_clocks();
 }
 
 #define ETHERNET_PHY_RESET	56	/* GPIO 1 24 */

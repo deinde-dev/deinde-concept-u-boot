@@ -49,13 +49,18 @@ int mach_cpu_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int rcar_gen4_unlock_cpg(void)
 {
 	/* Unlock CPG access */
 	writel(0x5A5AFFFF, CPGWPR);
 	writel(0xA5A50000, CPGWPCR);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return rcar_gen4_unlock_cpg();
 }
 
 int board_init(void)
