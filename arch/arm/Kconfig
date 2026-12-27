@@ -579,8 +579,10 @@ config ARCH_BCMSTB
 	bool "Broadcom BCM7XXX family"
 	select CPU_V7A
 	select DM
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	imply CMD_DM
 	imply OF_HAS_PRIOR_STAGE
 	help

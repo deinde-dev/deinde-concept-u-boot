@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <time.h>
@@ -49,10 +50,8 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int bcmstb_set_relocaddr(void)
 {
-	fdtdec_setup_memory_banksize();
-
 	/*
 	 * On this SoC, U-Boot is running as an ELF file.  Change the
 	 * relocation address to CONFIG_PPL_TEXT_BASE, so that in
@@ -65,6 +64,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, bcmstb_set_relocaddr);
 
 void enable_caches(void)
 {
