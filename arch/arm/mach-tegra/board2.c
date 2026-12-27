@@ -93,7 +93,7 @@ __weak int tegra_board_id(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int tegra_show_board(void)
 {
 	int board_id = tegra_board_id();
 
@@ -103,6 +103,11 @@ int checkboard(void)
 	printf("\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return tegra_show_board();
 }
 #endif	/* CONFIG_DISPLAY_BOARDINFO */
 
