@@ -107,13 +107,18 @@ static void board_gpio_init(void)
 }
 #endif
 
-int checkboard(void)
+static int dmsse20_show_board(void)
 {
 	puts("Board: DMS-SE20A1 8GB\n");
 	build_info();
 	print_bootinfo();
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return dmsse20_show_board();
 }
 
 int board_init(void)

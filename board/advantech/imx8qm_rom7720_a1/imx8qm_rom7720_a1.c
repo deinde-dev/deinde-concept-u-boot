@@ -98,7 +98,7 @@ int board_phy_config(struct phy_device *phydev)
 }
 #endif
 
-int checkboard(void)
+static int rom7720_show_board(void)
 {
 	puts("Board: ROM-7720-A1 4GB\n");
 
@@ -106,6 +106,11 @@ int checkboard(void)
 	print_bootinfo();
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return rom7720_show_board();
 }
 
 int board_init(void)

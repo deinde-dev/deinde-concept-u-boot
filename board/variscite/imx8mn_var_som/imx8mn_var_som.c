@@ -118,7 +118,7 @@ static int var_read_som_eeprom(struct var_imx8_eeprom_info *info)
 	return 0;
 }
 
-int checkboard(void)
+static int imx8mn_var_som_show_board(void)
 {
 	int rc;
 	struct var_imx8_eeprom_info *info;
@@ -138,6 +138,11 @@ int checkboard(void)
 #endif /* CONFIG_BOARD_TYPES */
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return imx8mn_var_som_show_board();
 }
 
 #endif /* CONFIG_DISPLAY_BOARDINFO */
