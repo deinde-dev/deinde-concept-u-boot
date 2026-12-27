@@ -1990,6 +1990,8 @@ config ARCH_STM32MP
 	select DM_GPIO
 	select DM_RESET
 	select DM_SERIAL
+	select EVENT
+	select EVENT_RAM_TOP
 	select MISC
 	select OF_CONTROL
 	select OF_LIBFDT

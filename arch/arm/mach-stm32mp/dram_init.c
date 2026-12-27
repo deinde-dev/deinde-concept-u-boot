@@ -63,15 +63,12 @@ int dram_init(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int stm32mp_set_ram_top(void)
 {
 	phys_addr_t top = gd->ram_top;
 	phys_size_t size;
 	phys_addr_t reg;
 	u32 optee_start, optee_size;
-
-	if (!total_size)
-		return gd->ram_top;
 
 	/*
 	 * make sure U-Boot uses address space below 4GB boundaries even
@@ -80,7 +77,8 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	gd->ram_top = clamp_val(gd->ram_top, 0, SZ_4G - 1);
 
 	/* add 8M for U-Boot reserved memory: display, fdt, gd,... */
-	size = ALIGN(SZ_8M + CONFIG_SYS_MALLOC_LEN + total_size, MMU_SECTION_SIZE);
+	size = ALIGN(SZ_8M + CONFIG_SYS_MALLOC_LEN + gd->mon_len,
+		     MMU_SECTION_SIZE);
 
 	reg = ALIGN(gd->ram_top - size, MMU_SECTION_SIZE);
 
@@ -95,5 +93,14 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	if (!(gd->flags & GD_FLG_RELOC))
 		mmu_set_region_dcache_behaviour(reg, size, DCACHE_DEFAULT_OPTION);
 
-	return reg + size;
+	gd->ram_top = reg + size;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	stm32mp_set_ram_top();
+
+	return gd->ram_top;
 }
