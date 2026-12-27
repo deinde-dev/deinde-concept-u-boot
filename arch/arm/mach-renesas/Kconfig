@@ -10,6 +10,7 @@ config RCAR_64
 	select ARM64 if !RCAR_64_RSIP
 	select CMD_CACHE
 	select OF_BOARD_SETUP if !RCAR_64_RSIP
+	select OF_DRAM_BANKS
 	select PHY
 	select PINCONF
 	select PINCTRL

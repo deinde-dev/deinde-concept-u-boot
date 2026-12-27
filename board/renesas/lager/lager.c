@@ -107,13 +107,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	fdtdec_setup_memory_banksize();
-
-	return 0;
-}
-
 /* KSZ8041NL/RNL */
 #define PHY_CONTROL1		0x1E
 #define PHY_LED_MODE		0xC000
