@@ -142,8 +142,6 @@ void board_init_f_r(void);
 void __noreturn board_init_f_r_trampoline64(struct global_data *new_gd,
 					    ulong sp);
 
-int arch_misc_init(void);
-
 /* Read the time stamp counter */
 static inline notrace uint64_t rdtsc(void)
 {

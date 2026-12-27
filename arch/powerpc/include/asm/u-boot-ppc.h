@@ -10,8 +10,6 @@
 
 #ifndef __ASSEMBLY__
 
-int arch_misc_init(void);
-
 #endif /* __ASSEMBLY__ */
 
 #endif /* _U_BOOT_PPC_H_ */

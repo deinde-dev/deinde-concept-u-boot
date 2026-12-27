@@ -28,9 +28,6 @@ void s_init(void);
 /* Set up ARMv7 MMU, caches and TLBs */
 void	cpu_init_cp15(void);
 
-/* cpu/.../arch/cpu.c */
-int	arch_misc_init(void);
-
 /* board/.../... */
 int	board_init(void);
 
