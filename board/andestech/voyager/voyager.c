@@ -33,13 +33,18 @@ void spl_board_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_EARLY_INIT_R
-int board_early_init_r(void)
+static int voyager_enable_caches(void)
 {
 	/* enable andes-l2 cache */
 	if (!IS_ENABLED(CONFIG_SYS_DCACHE_OFF))
 		enable_caches();
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return voyager_enable_caches();
 }
 #endif
 
