@@ -250,12 +250,6 @@ int board_late_init(void)
 	return board_late_init_xilinx();
 }
 
-int dram_init_banksize(void)
-{
-	fill_bd_mem_info();
-	return 0;
-}
-
 int dram_init(void)
 {
 	struct mm_region bank_info[CONFIG_NR_DRAM_BANKS];

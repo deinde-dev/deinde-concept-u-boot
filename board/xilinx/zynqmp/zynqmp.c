@@ -238,19 +238,6 @@ unsigned long do_go_exec(ulong (*entry)(int, char * const []), int argc,
 }
 
 #if !defined(CFG_SYS_SDRAM_BASE) && !defined(CFG_SYS_SDRAM_SIZE)
-int dram_init_banksize(void)
-{
-	int ret;
-
-	ret = fdtdec_setup_memory_banksize();
-	if (ret)
-		return ret;
-
-	mem_map_fill();
-
-	return 0;
-}
-
 int dram_init(void)
 {
 	if (fdtdec_setup_mem_size_base() != 0)
@@ -260,16 +247,6 @@ int dram_init(void)
 }
 
 #else
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
-	gd->dram[0].size = get_effective_memsize();
-
-	mem_map_fill();
-
-	return 0;
-}
-
 int dram_init(void)
 {
 	gd->ram_size = get_ram_size((void *)CFG_SYS_SDRAM_BASE,

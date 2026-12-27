@@ -59,7 +59,8 @@ static int versal_net_init_debug_uart(void)
 
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, versal_net_init_debug_uart);
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
+		    versal_net_init_debug_uart);
 
 int board_early_init_r(void)
 {
@@ -255,19 +256,6 @@ int board_late_init(void)
 	}
 
 	return board_late_init_xilinx();
-}
-
-int dram_init_banksize(void)
-{
-	int ret;
-
-	ret = fdtdec_setup_memory_banksize();
-	if (ret)
-		return ret;
-
-	mem_map_fill();
-
-	return 0;
 }
 
 int dram_init(void)

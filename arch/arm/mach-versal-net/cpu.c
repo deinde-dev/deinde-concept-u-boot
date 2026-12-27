@@ -6,6 +6,7 @@
  * Michal Simek <michal.simek@amd.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <malloc.h>
@@ -72,7 +73,7 @@ static struct mm_region versal_mem_map[VERSAL_NET_MEM_MAP_MAX] = {
 	}
 };
 
-void mem_map_fill(void)
+static int versal_net_fill_mem_map(void)
 {
 	int banks = VERSAL_NET_MEM_MAP_USED;
 
@@ -88,7 +89,10 @@ void mem_map_fill(void)
 					      PTE_BLOCK_INNER_SHARE;
 		banks = banks + 1;
 	}
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, versal_net_fill_mem_map);
 
 struct mm_region *mem_map = versal_mem_map;
 

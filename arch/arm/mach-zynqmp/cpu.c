@@ -4,6 +4,7 @@
  * Michal Simek <michal.simek@amd.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <time.h>
 #include <linux/errno.h>
@@ -77,7 +78,7 @@ static struct mm_region zynqmp_mem_map[ZYNQMP_MEM_MAP_MAX] = {
 	}
 };
 
-void mem_map_fill(void)
+static int zynqmp_fill_mem_map(void)
 {
 	int banks = ZYNQMP_MEM_MAP_USED;
 
@@ -104,7 +105,10 @@ void mem_map_fill(void)
 		banks = banks + 1;
 	}
 #endif
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, zynqmp_fill_mem_map);
 
 struct mm_region *mem_map = zynqmp_mem_map;
 

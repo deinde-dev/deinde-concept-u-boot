@@ -11,7 +11,6 @@
 #include <asm/armv8/mmu.h>
 
 void mem_map_fill(struct mm_region *bank_info, u32 num_banks);
-void fill_bd_mem_info(void);
 
 /* Overridable PMC multiboot accessor: weak MMIO default, firmware override */
 u32 versal2_pmc_multi_boot(void);
