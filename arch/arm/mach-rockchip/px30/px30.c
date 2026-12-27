@@ -7,6 +7,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <misc.h>
@@ -453,7 +454,7 @@ void board_debug_uart_init(void)
 #define DDR_GRF_BASE_ADDR               0xff630000
 #define DDR_GRF_CON(n)                  (0 + (n) * 4)
 
-int checkboard(void)
+static int px30_show_soc(void)
 {
 	struct udevice *dev;
 	u8 specification;
@@ -503,3 +504,4 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, px30_show_soc);

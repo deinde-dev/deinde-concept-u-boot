@@ -210,7 +210,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int pcl063_show_board(void)
 {
 	u32 cpurev = get_cpu_rev();
 
@@ -219,3 +219,4 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, pcl063_show_board);

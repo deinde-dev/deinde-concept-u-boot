@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Freescale Semiconductor, Inc.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/iomux.h>
@@ -122,7 +123,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6ullevk_show_board(void)
 {
 	if (is_cpu_type(MXC_CPU_MX6ULZ))
 		puts("Board: MX6ULZ 14x14 EVK\n");
@@ -131,3 +132,4 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6ullevk_show_board);

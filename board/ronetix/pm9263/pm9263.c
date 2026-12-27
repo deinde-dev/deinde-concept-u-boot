@@ -8,6 +8,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <video.h>
 #include <asm/global_data.h>
@@ -103,8 +104,7 @@ int dram_init_banksize(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard (void)
+static int pm9263_show_board(void)
 {
 	ulong fb_base = video_get_fb();
 	char *ss;
@@ -129,4 +129,5 @@ int checkboard (void)
 	printf ("\n");
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    pm9263_show_board);

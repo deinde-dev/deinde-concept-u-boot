@@ -254,7 +254,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int clearfog_show_board(void)
 {
 	char *board = "Clearfog Pro";
 	if (IS_ENABLED(CONFIG_TARGET_CLEARFOG_BASE))
@@ -271,6 +271,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, clearfog_show_board);
 
 int board_eth_init(struct bd_info *bis)
 {

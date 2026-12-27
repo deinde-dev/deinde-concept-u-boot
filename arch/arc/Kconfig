@@ -139,6 +139,7 @@ config TARGET_TB100
 
 config TARGET_NSIM
 	bool "Support ARC simulation & prototyping platforms"
+	select EVENT
 
 config TARGET_AXS101
 	bool "Support Synopsys Designware SDP board AXS101"

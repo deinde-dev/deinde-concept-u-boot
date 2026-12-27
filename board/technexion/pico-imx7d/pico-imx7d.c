@@ -179,12 +179,13 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int pico_imx7d_show_board(void)
 {
 	puts("Board: i.MX7D PICOSOM\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, pico_imx7d_show_board);
 
 static iomux_v3_cfg_t const usb_otg2_pads[] = {
 	MX7D_PAD_UART3_CTS_B__USB_OTG2_PWR | MUX_PAD_CTRL(NO_PAD_CTRL),

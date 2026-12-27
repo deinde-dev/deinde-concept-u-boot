@@ -798,7 +798,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int nitrogen6x_show_board(void)
 {
 	int ret = gpio_get_value(WL12XX_WL_IRQ_GP);
 
@@ -816,6 +816,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, nitrogen6x_show_board);
 
 struct button_key {
 	char const	*name;

@@ -4,6 +4,7 @@
  * (C) Copyright 2019 Neil Armstrong <narmstrong@baylibre.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -163,7 +164,7 @@ u32 meson_get_socinfo(void)
 	return socinfo;
 }
 
-int checkboard(void)
+static int meson_show_soc(void)
 {
 	u32 socinfo;
 
@@ -181,6 +182,8 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    meson_show_soc);
 
 int meson_get_soc_rev(char *buff, size_t buff_len)
 {

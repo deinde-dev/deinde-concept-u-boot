@@ -5,6 +5,7 @@
  * Author: Ye Li <ye.li@nxp.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -259,9 +260,10 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6sxsabreauto_show_board(void)
 {
 	puts("Board: MX6SX SABRE AUTO\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6sxsabreauto_show_board);

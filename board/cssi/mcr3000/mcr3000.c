@@ -77,12 +77,13 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 	return 0;
 }
 
-int checkboard(void)
+static int mcr3000_show_board(void)
 {
 	serial_puts("BOARD: MCR3000 CSSI\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mcr3000_show_board);
 
 int dram_init(void)
 {

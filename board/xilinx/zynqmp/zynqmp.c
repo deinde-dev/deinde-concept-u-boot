@@ -554,11 +554,12 @@ int board_late_init(void)
 }
 #endif
 
-int checkboard(void)
+static int zynqmp_show_board(void)
 {
 	puts("Board: Xilinx ZynqMP\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, zynqmp_show_board);
 
 int mmc_get_env_dev(void)
 {

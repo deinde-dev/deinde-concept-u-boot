@@ -86,7 +86,7 @@ int board_phy_config(struct phy_device *phydev)
 }
 #endif
 
-int checkboard(void)
+static int imx8qm_mek_show_board(void)
 {
 	puts("Board: iMX8QM MEK\n");
 
@@ -95,6 +95,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, imx8qm_mek_show_board);
 
 int board_init(void)
 {

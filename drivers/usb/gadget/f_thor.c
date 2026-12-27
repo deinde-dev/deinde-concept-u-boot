@@ -18,7 +18,6 @@
 #include <console.h>
 #include <dm.h>
 #include <errno.h>
-#include <init.h>
 #include <log.h>
 #include <malloc.h>
 #include <memalign.h>
@@ -93,8 +92,7 @@ static int process_rqt_info(struct udevice *udc, const struct rqt_box *rqt)
 		rsp->int_data[1] = VER_PROTOCOL_MINOR;
 		break;
 	case RQT_INIT_VER_HW:
-		snprintf(rsp->str_data[0], sizeof(rsp->str_data[0]),
-			 "%x", checkboard());
+		sprintf(rsp->str_data[0], "%s", "0");
 		break;
 	case RQT_INIT_VER_BOOT:
 		sprintf(rsp->str_data[0], "%s", U_BOOT_VERSION);

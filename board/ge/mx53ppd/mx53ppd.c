@@ -246,12 +246,13 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx53ppd_show_board(void)
 {
 	puts("Board: GE PPD\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx53ppd_show_board);
 
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, struct bd_info *bd)

@@ -8,6 +8,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <vsprintf.h>
 #include <asm/global_data.h>
@@ -109,8 +110,7 @@ int dram_init_banksize(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard (void)
+static int pm9261_show_board(void)
 {
 	char buf[32];
 
@@ -124,4 +124,5 @@ int checkboard (void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    pm9261_show_board);

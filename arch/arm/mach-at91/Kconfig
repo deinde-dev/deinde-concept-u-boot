@@ -108,6 +108,7 @@ config TARGET_AT91SAM9261EK
 config TARGET_PM9261
 	bool "Ronetix pm9261 board"
 	select AT91SAM9261
+	select EVENT
 
 config TARGET_AT91SAM9263EK
 	bool "Atmel at91sam9263 reference board"
@@ -121,6 +122,7 @@ config TARGET_USB_A9263
 config TARGET_PM9263
 	bool "Ronetix pm9263 board"
 	select AT91SAM9263
+	select EVENT
 
 config TARGET_AT91SAM9M10G45EK
 	bool "Atmel AT91SAM9M10G45-EK board"

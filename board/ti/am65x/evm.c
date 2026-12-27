@@ -8,6 +8,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <image.h>
 #include <init.h>
@@ -77,7 +78,7 @@ int do_board_detect(void)
 	return do_board_detect_am6();
 }
 
-int checkboard(void)
+static int am65x_detect_board(void)
 {
 	struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
 
@@ -89,6 +90,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, am65x_detect_board);
 
 static void setup_board_eeprom_env(void)
 {

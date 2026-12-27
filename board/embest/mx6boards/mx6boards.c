@@ -383,7 +383,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6boards_show_board(void)
 {
 	puts("Board: ");
 	if (board_type == BOARD_IS_MARSBOARD)
@@ -395,6 +395,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6boards_show_board);
 
 #ifdef CONFIG_XPL_BUILD
 #include <spl.h>

@@ -7,6 +7,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/immap.h>
@@ -14,11 +15,13 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard (void) {
+static int m5272c3_show_board(void)
+{
 	puts ("Board: ");
 	puts ("Freescale MCF5272C3 EVB\n");
 	return 0;
-	};
+}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, m5272c3_show_board);
 
 int dram_init(void)
 {

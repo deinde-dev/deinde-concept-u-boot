@@ -6,6 +6,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <asm/cache.h>
 #include <asm/global_data.h>
@@ -52,12 +53,13 @@ U_BOOT_DRVINFO(poplar_serial) = {
 };
 #endif
 
-int checkboard(void)
+static int poplar_show_board(void)
 {
 	puts("BOARD: Hisilicon HI3798cv200 Poplar\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, poplar_show_board);
 
 void reset_cpu(void)
 {

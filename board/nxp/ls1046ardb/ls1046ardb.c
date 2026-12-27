@@ -47,7 +47,7 @@ static int ls1046ardb_init_soc(void)
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1046ardb_init_soc);
 
 #ifndef CONFIG_XPL_BUILD
-int checkboard(void)
+static int ls1046ardb_show_board(void)
 {
 	static const char *freq[2] = {"100.00MHZ", "156.25MHZ"};
 	u8 cfg_rcw_src1, cfg_rcw_src2;
@@ -78,6 +78,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1046ardb_show_board);
 
 int board_init(void)
 {

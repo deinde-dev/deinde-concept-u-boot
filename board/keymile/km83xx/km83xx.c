@@ -272,7 +272,7 @@ int dram_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int km83xx_show_board(void)
 {
 	puts("Board: Hitachi " CONFIG_SYS_CONFIG_NAME);
 
@@ -281,6 +281,7 @@ int checkboard(void)
 	puts("\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, km83xx_show_board);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

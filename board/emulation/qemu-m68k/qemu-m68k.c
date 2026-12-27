@@ -127,12 +127,14 @@ int board_early_init_r(void)
 	return create_virtio_mmios();
 }
 
-int checkboard(void)
+static int qemu_m68k_show_board(void)
 {
 	puts("Board: QEMU m68k virt\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    qemu_m68k_show_board);
 
 int dram_init(void)
 {

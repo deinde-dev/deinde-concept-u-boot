@@ -296,15 +296,13 @@ int arch_early_init_r(void);
 int misc_init_r(void);
 
 /* common/board_info.c */
-int checkboard(void);
-
 /**
  * show_board_info() - Show board information
  *
  * Check sysinfo for board information. Failing that if the root node of the DTB
  * has a "model" property, show it.
  *
- * Then call checkboard().
+ * Then send EVT_SHOW_BOARD_INFO so that the board can add its own information.
  *
  * Return 0 if OK, -ve on error
  */

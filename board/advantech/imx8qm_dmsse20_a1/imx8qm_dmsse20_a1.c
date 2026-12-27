@@ -107,7 +107,7 @@ static void board_gpio_init(void)
 }
 #endif
 
-int checkboard(void)
+static int dmsse20_show_board(void)
 {
 	puts("Board: DMS-SE20A1 8GB\n");
 	build_info();
@@ -115,6 +115,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, dmsse20_show_board);
 
 int board_init(void)
 {

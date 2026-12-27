@@ -230,7 +230,7 @@ int setup_mac_address(void)
 	return 0;
 }
 
-int checkboard(void)
+static int dh_stm32mp1_show_board(void)
 {
 	char *mode;
 	const char *fdt_compat;
@@ -250,6 +250,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, dh_stm32mp1_show_board);
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
 static u8 brdcode __section(".data");

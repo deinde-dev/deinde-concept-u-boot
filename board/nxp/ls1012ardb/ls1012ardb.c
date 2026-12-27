@@ -33,7 +33,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define BOOT_FROM_UPPER_BANK	0x2
 #define BOOT_FROM_LOWER_BANK	0x1
 
-int checkboard(void)
+static int ls1012ardb_show_board(void)
 {
 #ifdef CONFIG_TARGET_LS1012ARDB
 	u8 in1;
@@ -105,6 +105,7 @@ int checkboard(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1012ardb_show_board);
 
 #ifdef CONFIG_TFABOOT
 int dram_init(void)

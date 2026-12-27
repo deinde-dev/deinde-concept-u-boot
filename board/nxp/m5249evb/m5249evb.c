@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/global_data.h>
@@ -14,7 +15,8 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard (void) {
+static int m5249evb_show_board(void)
+{
 	ulong val;
 	uchar val8;
 
@@ -30,7 +32,8 @@ int checkboard (void) {
 	mbar2_writeLong(MCFSIM_GPIO1_OUT, val);   /* Set LED on */
 
 	return 0;
-};
+}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, m5249evb_show_board);
 
 int dram_init(void)
 {

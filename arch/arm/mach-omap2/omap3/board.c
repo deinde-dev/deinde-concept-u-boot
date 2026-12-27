@@ -17,6 +17,7 @@
  */
 #include <command.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <spl.h>
 #include <asm/io.h>
@@ -332,11 +333,10 @@ U_BOOT_CMD(
 
 #endif /* CONFIG_NAND_OMAP_GPMC & !CONFIG_XPL_BUILD */
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
 /**
  * Print board information
  */
-int checkboard (void)
+static int omap3_show_board(void)
 {
 	char *mem_s ;
 
@@ -350,7 +350,8 @@ int checkboard (void)
 
 	return 0;
 }
-#endif	/* CONFIG_DISPLAY_BOARDINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    omap3_show_board);
 
 static void omap3_emu_romcode_call(u32 service_id, u32 *parameters)
 {

@@ -4,13 +4,15 @@
  * (C) Copyright 2012 Renesas Solutions Corp.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 
 #ifdef CONFIG_ARCH_RENESAS_BOARD_STRING
-int checkboard(void)
+static int renesas_show_board(void)
 {
 	printf("Board: %s\n", CONFIG_ARCH_RENESAS_BOARD_STRING);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, renesas_show_board);
 #endif

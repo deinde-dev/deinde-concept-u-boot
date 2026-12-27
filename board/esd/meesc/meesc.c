@@ -157,8 +157,7 @@ int board_eth_init(struct bd_info *bis)
 	return rc;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int meesc_detect_board(void)
 {
 	char str[32];
 	u_char hw_type;	/* hardware type */
@@ -197,7 +196,8 @@ int checkboard(void)
 	printf("Mach-type: %lu\n", gd->bd->bi_arch_number);
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_BOARDINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    meesc_detect_board);
 
 #ifdef CONFIG_SERIAL_TAG
 void get_board_serial(struct tag_serialnr *serialnr)

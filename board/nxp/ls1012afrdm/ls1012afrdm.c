@@ -38,7 +38,7 @@ static inline int get_board_version(void)
 	return val;
 }
 
-int checkboard(void)
+static int ls1012afrdm_show_board(void)
 {
 #ifdef CONFIG_TARGET_LS1012AFRDM
 	puts("Board: LS1012AFRDM ");
@@ -66,6 +66,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1012afrdm_show_board);
 
 #ifdef CONFIG_TARGET_LS1012AFRWY
 int esdhc_status_fixup(void *blob, const char *compat)

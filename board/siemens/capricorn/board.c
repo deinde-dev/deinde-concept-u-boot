@@ -311,7 +311,7 @@ static int board_led_init(void)
 }
 #endif /* !CONFIG_XPL_BUILD */
 
-int checkboard(void)
+static int capricorn_show_board(void)
 {
 	puts("Board: Capricorn\n");
 
@@ -320,6 +320,7 @@ int checkboard(void)
 	print_bootinfo();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, capricorn_show_board);
 
 int board_init(void)
 {

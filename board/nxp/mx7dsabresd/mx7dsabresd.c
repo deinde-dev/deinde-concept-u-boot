@@ -314,7 +314,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx7dsabresd_show_board(void)
 {
 	char *mode;
 
@@ -327,3 +327,4 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx7dsabresd_show_board);

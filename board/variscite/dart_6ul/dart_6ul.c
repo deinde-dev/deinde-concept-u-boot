@@ -5,6 +5,7 @@
  * Copyright (C) 2021 Marc Ferland, Amotus Solutions Inc., <ferlandm@amotus.ca>
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -203,7 +204,7 @@ static const char *som_info_rev_to_str(u8 som_info)
 	}
 }
 
-int checkboard(void)
+static int dart_6ul_show_board(void)
 {
 	const char *path = "eeprom0";
 	struct dart6ul_info *info;
@@ -261,3 +262,4 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, dart_6ul_show_board);

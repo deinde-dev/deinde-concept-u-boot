@@ -9,6 +9,7 @@
 
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <spl.h>
 #include <init.h>
 #include <video.h>
@@ -87,7 +88,7 @@ int do_board_detect(void)
 	return do_board_detect_am6();
 }
 
-int checkboard(void)
+static int am62x_detect_board(void)
 {
 	struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
 
@@ -96,6 +97,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, am62x_detect_board);
 
 #if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 static void setup_board_eeprom_env(void)

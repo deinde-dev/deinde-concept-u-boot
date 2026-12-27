@@ -8,6 +8,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <generic-phy.h>
 #include <image.h>
@@ -82,7 +83,7 @@ int do_board_detect(void)
 	return ret;
 }
 
-int checkboard(void)
+static int j721s2_detect_board(void)
 {
 	struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
 
@@ -94,6 +95,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, j721s2_detect_board);
 
 static struct ti_fdt_map ti_j721s2_evm_fdt_map[] = {
 	{"j721s2", "ti/k3-j721s2-common-proc-board.dtb"},

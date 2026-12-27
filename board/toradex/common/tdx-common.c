@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <g_dnl.h>
 #include <init.h>
 #include <linux/libfdt.h>
@@ -102,7 +103,7 @@ __weak int print_bootinfo(void)
 	return 0;
 }
 
-int checkboard(void)
+static int tdx_show_board(void)
 {
 	struct udevice *sysinfo;
 	int ret;
@@ -136,6 +137,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tdx_show_board);
 
 static int settings_r(void)
 {

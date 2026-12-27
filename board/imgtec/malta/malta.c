@@ -99,7 +99,7 @@ int dram_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int malta_show_board(void)
 {
 	enum core_card core;
 
@@ -123,6 +123,7 @@ int checkboard(void)
 	putc('\n');
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, malta_show_board);
 
 #if !IS_ENABLED(CONFIG_DM_ETH)
 int board_eth_init(struct bd_info *bis)

@@ -386,12 +386,13 @@ int board_init(void)
 	return board_net_init();
 }
 
-int checkboard(void)
+static int vining_2000_show_board(void)
 {
 	puts("Board: VIN|ING 2000\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, vining_2000_show_board);
 
 #define PCIE_PHY_PUP_REQ		BIT(7)
 

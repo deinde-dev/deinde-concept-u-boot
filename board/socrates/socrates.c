@@ -13,6 +13,7 @@
 #include <config.h>
 #include <clock_legacy.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <pci.h>
 #include <u-boot/uuid.h>
@@ -33,7 +34,7 @@ DECLARE_GLOBAL_DATA_PTR;
 void local_bus_init (void);
 ulong flash_get_size (ulong base, int banknum);
 
-int checkboard (void)
+static int socrates_show_board(void)
 {
 	volatile ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 	char buf[64];
@@ -71,6 +72,7 @@ int checkboard (void)
 	local_bus_init ();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, socrates_show_board);
 
 int misc_init_r (void)
 {

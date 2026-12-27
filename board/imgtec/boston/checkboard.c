@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Imagination Technologies
  */
 
+#include <event.h>
 #include <init.h>
 
 #include <asm/io.h>
@@ -11,7 +12,7 @@
 #include "boston-lcd.h"
 #include "boston-regs.h"
 
-int checkboard(void)
+static int boston_show_board(void)
 {
 	u32 changelist;
 
@@ -27,3 +28,4 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, boston_show_board);

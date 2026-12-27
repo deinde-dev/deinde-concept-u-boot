@@ -74,13 +74,13 @@ int dram_init_banksize(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int smdkv310_show_board(void)
 {
 	printf("\nBoard: SMDKV310\n");
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    smdkv310_show_board);
 
 #ifdef CONFIG_MMC
 int board_mmc_init(struct bd_info *bis)

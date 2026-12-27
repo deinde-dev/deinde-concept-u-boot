@@ -7,6 +7,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <image.h>
@@ -50,7 +51,7 @@ int get_serial_clock(void)
 }
 #endif
 
-int checkboard(void)
+static int t208xrdb_show_board(void)
 {
 	struct cpu_type *cpu = gd->arch.cpu;
 	static const char *freq[3] = {"100.00MHZ", "125.00MHz", "156.25MHZ"};
@@ -82,6 +83,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, t208xrdb_show_board);
 
 int board_early_init_r(void)
 {

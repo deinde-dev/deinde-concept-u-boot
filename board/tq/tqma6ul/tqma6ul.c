@@ -7,6 +7,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <mmc.h>
 #include <mtd_node.h>
@@ -128,13 +129,14 @@ const char *tq_som_get_modulename(void)
 	return "Unknown";
 }
 
-int checkboard(void)
+static int tqma6ul_show_board(void)
 {
 	printf("Board: %s on %s\n", tq_som_get_modulename(),
 	       tq_bb_get_boardname());
 
 	return tq_bb_checkboard();
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tqma6ul_show_board);
 
 #if IS_ENABLED(CONFIG_CMD_BMODE)
 static const struct boot_mode tqma6ul_board_boot_modes[] = {

@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/immap.h>
@@ -28,7 +29,7 @@ void init_lcd(void)
 	out_be16(&gpio->padat, 0x0c00);
 }
 
-int checkboard(void)
+static int amcore_show_board(void)
 {
 	puts("Board: ");
 	puts("AMCORE v.001(alpha)\n");
@@ -37,6 +38,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, amcore_show_board);
 
 /*
  * in dram_init we are here executing from flash

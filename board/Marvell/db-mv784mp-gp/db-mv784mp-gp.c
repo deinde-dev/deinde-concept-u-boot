@@ -84,12 +84,13 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int db_mv784mp_gp_show_board(void)
 {
 	puts("Board: Marvell DB-MV784MP-GP\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, db_mv784mp_gp_show_board);
 
 int board_eth_init(struct bd_info *bis)
 {

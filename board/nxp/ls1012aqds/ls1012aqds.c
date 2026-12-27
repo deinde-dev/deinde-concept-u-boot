@@ -34,7 +34,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int ls1012aqds_show_board(void)
 {
 	char buf[64];
 	u8 sw;
@@ -58,6 +58,7 @@ int checkboard(void)
 	printf(" on %s", qixis_read_time(buf));
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1012aqds_show_board);
 
 #ifdef CONFIG_TFABOOT
 int dram_init(void)

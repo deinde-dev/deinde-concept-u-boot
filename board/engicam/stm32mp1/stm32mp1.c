@@ -8,12 +8,13 @@
 
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <syscon.h>
 #include <asm/io.h>
 #include <asm/arch/sys_proto.h>
 #include <power/regulator.h>
 
-int checkboard(void)
+static int engicam_stm32mp1_show_board(void)
 {
 	char *mode;
 	const char *fdt_compat;
@@ -33,6 +34,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, engicam_stm32mp1_show_board);
 
 int board_late_init(void)
 {

@@ -14,6 +14,7 @@
 #include <asm/io.h>
 #include <dm.h>
 #include <dm/uclass.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <sysinfo.h>
@@ -32,7 +33,7 @@ static u16 gxp_get_server_id(void)
 	return FIELD_GET(GXP_XREG_SERVER_ID, readl(GXP_XREG_BASE));
 }
 
-int checkboard(void)
+static int gxp_show_server(void)
 {
 	struct udevice *dev;
 	char str[64];
@@ -60,6 +61,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, gxp_show_server);
 
 int board_fit_config_name_match(const char *name)
 {

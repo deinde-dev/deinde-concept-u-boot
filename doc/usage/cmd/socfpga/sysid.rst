@@ -27,8 +27,8 @@ that a board can be matched against the hardware design programmed into it. A
 U-Boot built for one system runs on another only if the two agree, since the
 peripheral addresses in the devicetree come from the design.
 
-The same line is shown at boot, from checkboard(), so the command is mostly a
-way of looking at it again once the console has scrolled.
+The same line is shown at boot, by an EVT_SHOW_BOARD_INFO spy, so the command is
+mostly a way of looking at it again once the console has scrolled.
 
 The command takes no arguments and the identity cannot be changed: it is fixed
 when the FPGA image is generated.

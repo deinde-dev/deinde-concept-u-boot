@@ -93,7 +93,7 @@ __weak int tegra_board_id(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int tegra_show_board(void)
 {
 	int board_id = tegra_board_id();
 
@@ -104,6 +104,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, tegra_show_board);
 #endif	/* CONFIG_DISPLAY_BOARDINFO */
 
 __weak int tegra_lcd_pmic_init(int board_it)

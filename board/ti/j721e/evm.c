@@ -9,6 +9,7 @@
 
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <generic-phy.h>
 #include <image.h>
 #include <net.h>
@@ -168,7 +169,7 @@ int do_board_detect(void)
 	return ret;
 }
 
-int checkboard(void)
+static int j721e_detect_board(void)
 {
 	struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
 
@@ -180,6 +181,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, j721e_detect_board);
 
 /*
  * Declaration of daughtercards to probe. Note that when adding more

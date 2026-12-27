@@ -14,6 +14,7 @@
 #include <efi_loader.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_simplefb.h>
 #include <fdt_support.h>
 #include <g_dnl.h>
@@ -87,7 +88,7 @@ struct efi_capsule_update_info update_info = {
 
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int checkboard(void)
+static int stm32mp1_show_board(void)
 {
 	int ret;
 	char *mode;
@@ -130,6 +131,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stm32mp1_show_board);
 
 static void board_key_check(void)
 {

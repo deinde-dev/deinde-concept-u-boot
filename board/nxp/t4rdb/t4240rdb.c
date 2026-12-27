@@ -7,6 +7,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <image.h>
@@ -37,7 +38,7 @@ int get_serial_clock(void)
 }
 #endif
 
-int checkboard(void)
+static int t4240rdb_show_board(void)
 {
 	struct cpu_type *cpu = gd->arch.cpu;
 	u8 sw;
@@ -60,6 +61,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, t4240rdb_show_board);
 
 int board_early_init_r(void)
 {

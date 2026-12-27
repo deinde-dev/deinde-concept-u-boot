@@ -27,7 +27,7 @@
 #define MICROGEA_RK050HR345 "rk050hr345-ct106a"
 #define MICROGEA_AM1280800W8TZQW "am-1280800w8tzqw-t00h"
 
-int checkboard(void)
+static int engicam_stm32mp2_show_board(void)
 {
 	const char *fdt_compat;
 	int fdt_compat_len;
@@ -40,6 +40,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, engicam_stm32mp2_show_board);
 
 static const char *microgea_get_display(void)
 {

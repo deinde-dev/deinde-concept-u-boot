@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <log.h>
 #ifdef CONFIG_PWM_NX
@@ -115,14 +116,14 @@ int mmc_get_env_dev(void)
 	return mmc_boot_dev;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int nanopi2_show_board(void)
 {
 	printf("Board: %s\n", get_board_name());
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    nanopi2_show_board);
 
 int nx_display_fixup_dp(struct nx_display_dev *dp)
 {

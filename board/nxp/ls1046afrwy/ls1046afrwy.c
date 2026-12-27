@@ -91,7 +91,7 @@ static inline uint8_t get_board_version(void)
 	return val;
 }
 
-int checkboard(void)
+static int ls1046afrwy_show_board(void)
 {
 	static const char *freq[2] = {"100.00MHZ", "100.00MHZ"};
 	u32 boot_src;
@@ -119,6 +119,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1046afrwy_show_board);
 
 int board_init(void)
 {

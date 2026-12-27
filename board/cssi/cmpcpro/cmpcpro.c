@@ -7,6 +7,7 @@
 #include <dm.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <hang.h>
 #include <ioports.h>
@@ -322,7 +323,7 @@ int dram_init(int board_type)
 	return 0;
 }
 
-int checkboard(void)
+static int cmpcpro_show_board(void)
 {
 	printf("Board: ");
 
@@ -334,6 +335,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cmpcpro_show_board);
 
 /* Reads MAC addresses from SPI EEPROM */
 static int setup_mac(void)

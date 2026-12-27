@@ -420,11 +420,12 @@ int dram_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int usbarmory_show_board(void)
 {
 	puts("Board: Inverse Path USB armory MkI\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, usbarmory_show_board);
 
 #ifndef CONFIG_CMDLINE
 static char *ext2_argv[] = {

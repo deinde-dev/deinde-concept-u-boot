@@ -86,10 +86,11 @@ void smp_kick_all_cpus(void)
 }
 #endif
 
-int checkboard(void)
+static int axs10x_show_board(void)
 {
 	printf("Board: ARC Software Development Platform AXS%s\n",
 	     is_isa_arcv2() ? "103" : "101");
 
 	return 0;
-};
+}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, axs10x_show_board);

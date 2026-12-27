@@ -166,7 +166,7 @@ enum {
 	MUX_TYPE_GPIO,
 };
 
-int checkboard(void)
+static int ls1046aqds_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -214,6 +214,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1046aqds_show_board);
 
 bool if_board_diff_clk(void)
 {

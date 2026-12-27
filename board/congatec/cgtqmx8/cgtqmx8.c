@@ -350,7 +350,7 @@ static void board_gpio_init(void)
 }
 #endif
 
-int checkboard(void)
+static int cgtqmx8_show_board(void)
 {
 	puts("Board: conga-QMX8\n");
 
@@ -359,6 +359,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cgtqmx8_show_board);
 
 int board_init(void)
 {

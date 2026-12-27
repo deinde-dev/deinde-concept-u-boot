@@ -27,13 +27,12 @@ int print_cpuinfo(void)
 }
 #endif /* CONFIG_DISPLAY_CPUINFO */
 
-#ifdef CONFIG_ALTERA_SYSID
-int checkboard(void)
+static int nios2_show_sysid(void)
 {
 	display_sysid();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_ALTERA_SYSID, EVT_SHOW_BOARD_INFO, nios2_show_sysid);
 
 void reset_cpu(void)
 {

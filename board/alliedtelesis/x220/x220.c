@@ -59,11 +59,11 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int x220_show_board(void)
 {
 	puts("Board: Allied Telesis x220\n");
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    x220_show_board);

@@ -328,11 +328,12 @@ int dram_init(void)
 /*
  * Print board information
  */
-int checkboard(void)
+static int omap2_show_board(void)
 {
 	puts(sysinfo.board_string);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, omap2_show_board);
 
 #if defined(CONFIG_DISPLAY_CPUINFO)
 /*

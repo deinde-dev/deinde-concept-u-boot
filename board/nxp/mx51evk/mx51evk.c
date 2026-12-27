@@ -214,9 +214,10 @@ int overwrite_console(void)
 	return 1;
 }
 
-int checkboard(void)
+static int mx51evk_show_board(void)
 {
 	puts("Board: MX51EVK\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx51evk_show_board);

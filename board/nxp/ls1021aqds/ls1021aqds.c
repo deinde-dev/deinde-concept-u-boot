@@ -59,7 +59,7 @@ enum {
 	GE1_CLK125,
 };
 
-int checkboard(void)
+static int ls1021aqds_show_board(void)
 {
 #if !defined(CONFIG_QSPI_BOOT) && !defined(CONFIG_SD_BOOT_QSPI)
 	char buf[64];
@@ -101,6 +101,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1021aqds_show_board);
 
 #ifdef CONFIG_DYNAMIC_SYS_CLK_FREQ
 unsigned long get_board_sys_clk(void)

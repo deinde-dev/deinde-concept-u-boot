@@ -1265,7 +1265,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int hsdk_show_board(void)
 {
 	u32 reg;
 
@@ -1279,4 +1279,5 @@ int checkboard(void)
 	printf("U-Boot autostart: %s\n", reg ? "enabled" : "disabled");
 
 	return 0;
-};
+}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, hsdk_show_board);

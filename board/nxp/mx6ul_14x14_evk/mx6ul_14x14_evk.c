@@ -278,7 +278,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6ul_14x14_evk_show_board(void)
 {
 	if (is_mx6ul_9x9_evk())
 		puts("Board: MX6UL 9x9 EVK\n");
@@ -287,6 +287,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6ul_14x14_evk_show_board);
 
 /*
  * Backlight off and reset LCD before OS handover

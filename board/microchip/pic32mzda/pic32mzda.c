@@ -9,13 +9,13 @@
 
 #include <dm.h>
 #include <clk.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <dt-bindings/clock/microchip,clock.h>
 #include <mach/pic32.h>
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int pic32mzda_show_cpu(void)
 {
 	ulong rate;
 	struct udevice *dev;
@@ -37,4 +37,5 @@ int checkboard(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    pic32mzda_show_cpu);

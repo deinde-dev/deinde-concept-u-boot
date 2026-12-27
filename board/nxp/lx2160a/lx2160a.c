@@ -248,7 +248,7 @@ int init_func_vid(void)
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_F, init_func_vid);
 #endif
 
-int checkboard(void)
+static int lx2160a_show_board(void)
 {
 	char buf[64];
 
@@ -337,6 +337,7 @@ int checkboard(void)
 #endif /* CONFIG_FSL_QIXIS */
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, lx2160a_show_board);
 
 #if defined(CONFIG_TARGET_LX2160AQDS) || defined(CONFIG_TARGET_LX2162AQDS)
 static void esdhc_adapter_card_ident(void)

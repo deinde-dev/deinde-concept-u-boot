@@ -252,7 +252,7 @@ int fixup_ls1088ardb_pb_banner(void *fdt)
 }
 
 #if !defined(CONFIG_XPL_BUILD)
-int checkboard(void)
+static int ls1088a_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -365,6 +365,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1088a_show_board);
 #endif
 
 bool if_board_diff_clk(void)

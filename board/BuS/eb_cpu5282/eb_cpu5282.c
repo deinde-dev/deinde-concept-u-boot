@@ -13,6 +13,7 @@
 #include "asm/m5282.h"
 #include <bmp_layout.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <bus_vcxk.h>
 
@@ -22,7 +23,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 /*---------------------------------------------------------------------------*/
 
-int checkboard (void)
+static int eb_cpu5282_show_board(void)
 {
 	puts("Board: EB+CPU5282 (BuS Elektronik GmbH & Co. KG)\n");
 #if (CONFIG_PPL_TEXT_BASE ==  CFG_SYS_INT_FLASH_BASE)
@@ -30,6 +31,7 @@ int checkboard (void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, eb_cpu5282_show_board);
 
 int dram_init(void)
 {

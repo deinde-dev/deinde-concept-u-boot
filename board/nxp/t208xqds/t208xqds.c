@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <image.h>
@@ -33,7 +34,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int t208xqds_show_board(void)
 {
 	char buf[64];
 	u8 sw;
@@ -80,6 +81,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, t208xqds_show_board);
 
 int i2c_multiplexer_select_vid_channel(u8 channel)
 {

@@ -52,7 +52,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int meerkat96_show_board(void)
 {
 	char *mode;
 
@@ -65,6 +65,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, meerkat96_show_board);
 
 int board_late_init(void)
 {

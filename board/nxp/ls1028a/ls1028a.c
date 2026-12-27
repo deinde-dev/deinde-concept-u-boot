@@ -232,7 +232,7 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 #endif
 
 #ifdef CONFIG_FSL_QIXIS
-int checkboard(void)
+static int ls1028a_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -320,6 +320,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1028a_show_board);
 #endif
 
 void *video_hw_init(void)

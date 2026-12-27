@@ -3,6 +3,7 @@
  * Copyright (C) 2020 Synopsys, Inc. All rights reserved.
  */
 
+#include <event.h>
 #include <init.h>
 #include <dm/device.h>
 #include <virtio_types.h>
@@ -19,8 +20,9 @@ int board_early_init_r(void)
 	return 0;
 }
 
-int checkboard(void)
+static int nsim_show_board(void)
 {
 	printf("Board: ARC virtual or prototyping platform\n");
 	return 0;
-};
+}
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, nsim_show_board);

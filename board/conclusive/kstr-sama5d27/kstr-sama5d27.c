@@ -113,8 +113,7 @@ static int settings_r(void)
 }
 EVENT_SPY_SIMPLE(EVT_SETTINGS_R, settings_r);
 
-#if defined(CONFIG_DISPLAY_BOARDINFO_LATE)
-int checkboard(void)
+static int kstr_show_serial(void)
 {
 	const char *serial_number;
 
@@ -126,7 +125,8 @@ int checkboard(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    kstr_show_serial);
 
 #ifdef CONFIG_MISC_INIT_R
 int misc_init_r(void)

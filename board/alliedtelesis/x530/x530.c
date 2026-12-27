@@ -182,11 +182,11 @@ int misc_init_r(void)
 }
 #endif
 
-#ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int x530_show_board(void)
 {
 	puts("Board: " CONFIG_SYS_BOARD "\n");
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    x530_show_board);

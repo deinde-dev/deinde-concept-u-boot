@@ -380,9 +380,10 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int vf610twr_show_board(void)
 {
 	puts("Board: vf610twr\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, vf610twr_show_board);

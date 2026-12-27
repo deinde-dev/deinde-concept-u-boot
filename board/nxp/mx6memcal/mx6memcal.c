@@ -7,17 +7,19 @@
  * Author: Eric Nelson <eric@nelint.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/sys_proto.h>
 #include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int mx6memcal_show_board(void)
 {
 	puts("Board: mx6memcal\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6memcal_show_board);
 
 int dram_init(void)
 {

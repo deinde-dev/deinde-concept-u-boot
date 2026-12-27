@@ -139,12 +139,13 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int maxbcm_show_board(void)
 {
 	puts("Board: maxBCM\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, maxbcm_show_board);
 
 /* Configure and enable MV88E6185 switch */
 int board_phy_config(struct phy_device *phydev)

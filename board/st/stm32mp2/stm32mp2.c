@@ -8,6 +8,7 @@
 #include <button.h>
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <led.h>
 #include <log.h>
@@ -25,7 +26,7 @@
  */
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int stm32mp2_show_board(void)
 {
 	int ret;
 	u32 otp;
@@ -56,6 +57,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stm32mp2_show_board);
 
 static void check_user_button(void)
 {

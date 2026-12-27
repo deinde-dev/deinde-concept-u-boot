@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <spi.h>
 #include <asm/global_data.h>
@@ -16,7 +17,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int stmark2_show_board(void)
 {
 	/*
 	 * need to to:
@@ -26,6 +27,7 @@ int checkboard(void)
 	puts("Sysam stmark2\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stmark2_show_board);
 
 int dram_init(void)
 {

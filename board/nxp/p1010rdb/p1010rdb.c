@@ -403,7 +403,7 @@ int i2c_pca9557_read(int type)
 }
 #endif
 
-int checkboard(void)
+static int p1010rdb_show_board(void)
 {
 	struct cpu_type *cpu;
 	struct cpld_data *cpld_data = (void *)(CFG_SYS_CPLD_BASE);
@@ -479,6 +479,7 @@ int checkboard(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, p1010rdb_show_board);
 
 #if defined(CONFIG_OF_BOARD_SETUP)
 void fdt_del_flexcan(void *blob)

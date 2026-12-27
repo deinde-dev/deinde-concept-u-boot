@@ -136,7 +136,7 @@ EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1043ardb_init_soc);
 
 #ifndef CONFIG_XPL_BUILD
 
-int checkboard(void)
+static int ls1043ardb_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -185,6 +185,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, ls1043ardb_show_board);
 
 int board_init(void)
 {

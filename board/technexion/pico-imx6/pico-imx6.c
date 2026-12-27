@@ -366,9 +366,10 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int pico_imx6_show_board(void)
 {
 	puts("Board: PICO-IMX6\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, pico_imx6_show_board);

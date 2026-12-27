@@ -521,12 +521,13 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx6sabreauto_show_board(void)
 {
 	printf("Board: MX6Q-Sabreauto rev%c\n", nxp_board_rev_string());
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, mx6sabreauto_show_board);
 
 #ifdef CONFIG_USB_EHCI_MX6
 int board_ehci_hcd_init(int port)

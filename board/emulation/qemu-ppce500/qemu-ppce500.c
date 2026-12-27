@@ -88,11 +88,6 @@ uint64_t get_phys_ccsrbar_addr_early(void)
 	return r;
 }
 
-int checkboard(void)
-{
-	return 0;
-}
-
 static int pci_map_region(phys_addr_t paddr, phys_size_t size, ulong *pmap_addr)
 {
 	ulong map_addr;

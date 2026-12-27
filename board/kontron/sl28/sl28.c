@@ -102,7 +102,7 @@ static void print_cpld_version(void)
 		printf("CPLD:  v%d\n", version);
 }
 
-int checkboard(void)
+static int sl28_show_board(void)
 {
 	printf("EL:    %d\n", current_el());
 	if (IS_ENABLED(CONFIG_SL28CPLD))
@@ -110,6 +110,7 @@ int checkboard(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, sl28_show_board);
 
 static void stop_recovery_watchdog(void)
 {

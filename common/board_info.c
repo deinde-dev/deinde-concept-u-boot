@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0+
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <sysinfo.h>
 #include <asm/global_data.h>
 #include <linux/libfdt.h>
-#include <linux/compiler.h>
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int __weak checkboard(void)
-{
-	return 0;
-}
 
 static const struct to_show {
 	const char *name;
@@ -78,5 +73,5 @@ int show_board_info(void)
 		}
 	}
 
-	return checkboard();
+	return event_notify_null(EVT_SHOW_BOARD_INFO);
 }
