@@ -39,15 +39,12 @@ static struct sbl_memory_map_info *get_memory_map_info(void)
 	for (iter = entries->count - 1; iter >= 0; iter--) \
 		for_each_if(entries->entry[iter].type == E820_RAM)
 
-/**
+/*
  * This is to give usable memory region information for u-boot relocation.
- * so search usable memory region lower than 4GB.
+ * so search usable memory region lower than 4GB, with enough space for U-Boot
  * The memory map entries from Slim Bootloader hob are already sorted.
- *
- * @total_size: The memory size that u-boot occupies
- * Return:    : The top available memory address lower than 4GB
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int sbl_set_ram_top(void)
 {
 	struct sbl_memory_map_info *data;
 	int i;
@@ -74,13 +71,13 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 		if (addr_end > SZ_4G)
 			addr_end = SZ_4G;
 
-		if (addr_end < total_size)
+		if (addr_end < gd->mon_len)
 			continue;
 
 		/* to relocate u-boot at 4K aligned memory */
-		addr_end = rounddown(addr_end - total_size, SZ_4K);
+		addr_end = rounddown(addr_end - gd->mon_len, SZ_4K);
 		if (addr_end >= addr_start) {
-			ram_top = (ulong)addr_end + total_size;
+			ram_top = (ulong)addr_end + gd->mon_len;
 			break;
 		}
 	}
@@ -88,7 +85,16 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	if (!ram_top)
 		panic("failed to find available memory for relocation!");
 
-	return ram_top;
+	gd->ram_top = ram_top;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	sbl_set_ram_top();
+
+	return gd->ram_top;
 }
 
 /**

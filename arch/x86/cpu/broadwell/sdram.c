@@ -26,9 +26,18 @@
 #include <asm/arch/pei_data.h>
 #include <asm/arch/pm.h>
 
+static int broadwell_set_ram_top(void)
+{
+	gd->ram_top = mrc_common_get_ram_top();
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return mrc_common_board_get_usable_ram_top(total_size);
+	broadwell_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int dram_init_banksize(void)

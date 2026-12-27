@@ -11,9 +11,18 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+static int efi_app_set_ram_top(void)
+{
+	gd->ram_top = (ulong)efi_get_ram_base() + gd->ram_size;
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return (ulong)efi_get_ram_base() + gd->ram_size;
+	efi_app_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int dram_init(void)

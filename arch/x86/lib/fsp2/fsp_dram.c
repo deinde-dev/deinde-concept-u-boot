@@ -96,18 +96,28 @@ int dram_init(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int fsp_set_ram_top(void)
 {
-	if (!ll_boot_init())
-		return gd->ram_size;
+	if (!ll_boot_init()) {
+		gd->ram_top = gd->ram_size;
+
+		return 0;
+	}
 
 #if IS_ENABLED(CONFIG_HANDOFF)
 	struct spl_handoff *ho = gd->spl_handoff;
 
 	log_debug("usable_ram_top = %lx\n", ho->arch.usable_ram_top);
 
-	return ho->arch.usable_ram_top;
+	gd->ram_top = ho->arch.usable_ram_top;
 #endif
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	fsp_set_ram_top();
 
 	return gd->ram_top;
 }

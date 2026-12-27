@@ -33,7 +33,16 @@ int dram_init(void)
  * the relocation address, and how far U-Boot is moved by relocation are
  * set in the global data structure.
  */
+static int fsp_set_ram_top(void)
+{
+	gd->ram_top = fsp_get_usable_lowmem_top(gd->arch.hob_list);
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return fsp_get_usable_lowmem_top(gd->arch.hob_list);
+	fsp_set_ram_top();
+
+	return gd->ram_top;
 }

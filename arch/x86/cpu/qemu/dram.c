@@ -89,7 +89,16 @@ int dram_init_banksize(void)
  * the relocation address, and how far U-Boot is moved by relocation are
  * set in the global data structure.
  */
+static int qemu_set_ram_top(void)
+{
+	gd->ram_top = qemu_get_low_memory_size();
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return qemu_get_low_memory_size();
+	qemu_set_ram_top();
+
+	return gd->ram_top;
 }

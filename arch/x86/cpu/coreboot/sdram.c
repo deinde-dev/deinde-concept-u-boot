@@ -26,7 +26,7 @@ unsigned int install_e820_map(unsigned int max_entries,
  * address, and how far U-Boot is moved by relocation are set in the global
  * data structure.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int coreboot_set_ram_top(void)
 {
 	uintptr_t dest_addr = 0;
 	int i;
@@ -47,7 +47,7 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 		if (end > 0xffffffffULL)
 			end = 0x100000000ULL;
 		/* Skip this region if it's too small. */
-		if (end - start < total_size)
+		if (end - start < gd->mon_len)
 			continue;
 
 		/* Use this address if it's the largest so far. */
@@ -59,7 +59,16 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	if (!dest_addr)
 		panic("No available memory found for relocation");
 
-	return (ulong)dest_addr;
+	gd->ram_top = dest_addr;
+
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	coreboot_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int dram_init(void)

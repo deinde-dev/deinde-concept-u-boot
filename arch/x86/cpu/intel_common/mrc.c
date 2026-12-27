@@ -28,10 +28,9 @@ static const char *const ecc_decoder[] = {
 	"active"
 };
 
-phys_size_t mrc_common_board_get_usable_ram_top(phys_size_t total_size)
+phys_addr_t mrc_common_get_ram_top(void)
 {
 	struct memory_info *info = &gd->arch.meminfo;
-	uintptr_t dest_addr = 0;
 	struct memory_area *largest = NULL;
 	int i;
 
@@ -51,9 +50,7 @@ phys_size_t mrc_common_board_get_usable_ram_top(phys_size_t total_size)
 	if (!largest || largest->size < (2 << 20))
 		panic("No available memory found for relocation");
 
-	dest_addr = largest->start + largest->size;
-
-	return (phys_size_t)dest_addr;
+	return largest->start + largest->size;
 }
 
 void mrc_common_dram_init_banksize(void)

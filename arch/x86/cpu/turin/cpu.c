@@ -672,7 +672,16 @@ int dram_init_banksize(void)
 	return 0;
 }
 
+static int turin_set_ram_top(void)
+{
+	gd->ram_top = top_mem_low();
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return top_mem_low();
+	turin_set_ram_top();
+
+	return gd->ram_top;
 }
