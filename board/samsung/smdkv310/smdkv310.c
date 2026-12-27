@@ -56,7 +56,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int smdkv310_set_dram_banks(void)
 {
 	gd->dram[0].start = PHYS_SDRAM_1;
 	gd->dram[0].size = get_ram_size((long *)PHYS_SDRAM_1,
@@ -72,6 +72,11 @@ int dram_init_banksize(void)
 							PHYS_SDRAM_4_SIZE);
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return smdkv310_set_dram_banks();
 }
 
 static int smdkv310_show_board(void)

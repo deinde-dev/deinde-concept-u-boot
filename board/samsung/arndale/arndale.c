@@ -59,7 +59,7 @@ int power_init_board(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int arndale_set_dram_banks(void)
 {
 	int i;
 	u32 addr, size;
@@ -73,6 +73,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return arndale_set_dram_banks();
 }
 
 static int board_uart_init(void)

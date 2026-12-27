@@ -644,6 +644,7 @@ config ARCH_EXYNOS
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
+	select EVENT_DRAM_BANKS if !TARGET_E850_96
 	select MTD
 	select SPI
 	select GPIO_EXTRA_HEADER

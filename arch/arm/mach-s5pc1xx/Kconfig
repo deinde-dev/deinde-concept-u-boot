@@ -9,6 +9,7 @@ config TARGET_S5P_GONI
 	select OF_CONTROL
 	select MISC_COMMON
 	select MMC
+	select EVENT_DRAM_BANKS
 
 config TARGET_SMDKC100
 	bool "Support smdkc100 board"
