@@ -248,12 +248,17 @@ static void cl_som_imx7_spi_init(void)
 static void cl_som_imx7_spi_init(void) {}
 #endif /* CONFIG_SPI */
 
-int board_early_init_f(void)
+static int cl_som_imx7_setup_uart_usb(void)
 {
 	cl_som_imx7_uart1_pads_set();
 	cl_som_imx7_usb_otg1_pads_set();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return cl_som_imx7_setup_uart_usb();
 }
 
 int board_init(void)

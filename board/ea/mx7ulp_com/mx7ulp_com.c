@@ -37,11 +37,16 @@ static void setup_iomux_uart(void)
 					 ARRAY_SIZE(lpuart4_pads));
 }
 
-int board_early_init_f(void)
+static int mx7ulp_com_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx7ulp_com_setup_uart();
 }
 
 int board_init(void)
@@ -74,6 +79,6 @@ void board_init_f(ulong dummy)
 {
 	arch_cpu_init();
 
-	board_early_init_f();
+	mx7ulp_com_setup_uart();
 }
 #endif

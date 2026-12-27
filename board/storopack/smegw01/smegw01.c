@@ -63,11 +63,16 @@ static int setup_fec(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int smegw01_setup_uart_fec(void)
 {
 	setup_iomux_uart();
 	setup_fec();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return smegw01_setup_uart_fec();
 }
 
 int board_init(void)

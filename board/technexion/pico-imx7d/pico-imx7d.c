@@ -114,11 +114,16 @@ static void setup_iomux_uart(void)
 	imx_iomux_v3_setup_multiple_pads(uart5_pads, ARRAY_SIZE(uart5_pads));
 }
 
-int board_early_init_f(void)
+static int pico_imx7d_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pico_imx7d_setup_uart();
 }
 
 #ifdef CONFIG_VIDEO
