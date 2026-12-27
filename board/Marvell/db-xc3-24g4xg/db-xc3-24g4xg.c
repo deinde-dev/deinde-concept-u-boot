@@ -63,10 +63,15 @@ int board_init(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int db_xc3_24g4xg_show_board(void)
 {
 	puts("Board: " CONFIG_SYS_BOARD "\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return db_xc3_24g4xg_show_board();
 }
 #endif

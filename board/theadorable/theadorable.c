@@ -245,11 +245,16 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int theadorable_add_fpga(void)
 {
 	board_fpga_add();
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return theadorable_add_fpga();
 }
 
 #ifdef CONFIG_NET_LEGACY

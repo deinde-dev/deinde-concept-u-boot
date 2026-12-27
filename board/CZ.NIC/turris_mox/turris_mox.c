@@ -564,7 +564,7 @@ static void handle_reset_button(void)
 	}
 }
 
-int checkboard(void)
+static int turris_mox_show_board(void)
 {
 	int i, ret, board_version, ram_size, is_sd;
 	const char *pub_key;
@@ -686,6 +686,11 @@ int checkboard(void)
 	}
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return turris_mox_show_board();
 }
 
 static struct udevice *mox_mdio_bus(void)

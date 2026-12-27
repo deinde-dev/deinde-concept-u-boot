@@ -1293,7 +1293,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int turris_omnia_show_board(void)
 {
 	char serial[17], version[4], pub_key[67];
 	bool has_version;
@@ -1320,6 +1320,11 @@ int checkboard(void)
 	}
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return turris_omnia_show_board();
 }
 
 int misc_init_r(void)

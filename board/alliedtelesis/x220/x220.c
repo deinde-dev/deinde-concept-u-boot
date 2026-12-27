@@ -60,10 +60,15 @@ int board_init(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int x220_show_board(void)
 {
 	puts("Board: Allied Telesis x220\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return x220_show_board();
 }
 #endif

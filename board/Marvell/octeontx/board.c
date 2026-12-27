@@ -145,9 +145,14 @@ int board_late_init(void)
 /*
  * Invoked before relocation, so limit to stack variables.
  */
-int checkboard(void)
+static int octeontx_show_board(void)
 {
 	printf("Board: %s\n", fdt_get_board_model());
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return octeontx_show_board();
 }

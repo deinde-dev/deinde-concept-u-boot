@@ -127,11 +127,16 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int db_88f6820_amc_show_board(void)
 {
 	puts("Board: Marvell DB-88F6820-AMC\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return db_88f6820_amc_show_board();
 }
 
 int board_eth_init(struct bd_info *bis)

@@ -71,9 +71,14 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int crs3xx_show_board(void)
 {
 	puts("Board: " CONFIG_SYS_BOARD "\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return crs3xx_show_board();
 }

@@ -135,11 +135,16 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int helios4_show_board(void)
 {
 	puts("Board: Helios4\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return helios4_show_board();
 }
 
 int board_eth_init(struct bd_info *bis)
