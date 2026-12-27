@@ -70,7 +70,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int mx53ppd_set_dram_banks(void)
 {
 	gd->dram[0].start = PHYS_SDRAM_1;
 	gd->dram[0].size = mx53_dram_size[0];
@@ -79,6 +79,11 @@ int dram_init_banksize(void)
 	gd->dram[1].size = mx53_dram_size[1];
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return mx53ppd_set_dram_banks();
 }
 
 #ifdef CONFIG_REVISION_TAG

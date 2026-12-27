@@ -666,7 +666,7 @@ int misc_init_r(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int cm_fx6_set_dram_banks(void)
 {
 	gd->dram[0].start = PHYS_SDRAM_1;
 	gd->dram[1].start = PHYS_SDRAM_2;
@@ -700,6 +700,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return cm_fx6_set_dram_banks();
 }
 
 int dram_init(void)
