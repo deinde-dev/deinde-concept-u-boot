@@ -110,6 +110,17 @@ enum event_t {
 	EVT_FSP_INIT_F,
 
 	/**
+	 * @EVT_BOARD_EARLY_INIT_F:
+	 * This event is triggered before relocation, as soon as driver model is
+	 * ready, so that the board can do any early setup, such as setting up
+	 * pin muxing for the serial console. The console is not yet available,
+	 * but the debug UART can be used, if enabled.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_BOARD_EARLY_INIT_F,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -460,7 +471,8 @@ struct evspy_info_simple {
  * Return: true if the event is sent, false if not
  */
 #define event_enabled(_type) \
-	(_evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
+	(_evt_if(_type, EVT_BOARD_EARLY_INIT_F, CONFIG_BOARD_EARLY_INIT_F) && \
+	 _evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
 	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \

@@ -753,10 +753,13 @@ config ARCH_MISC_INIT
 config BOARD_EARLY_INIT_F
 	bool "Call board-specific init before relocation"
 	depends on !COMPILE_TEST
+	select EVENT
 	help
 	  Some boards need to perform initialisation as soon as possible
-	  after boot. With this option, U-Boot calls board_early_init_f()
-	  after driver model is ready in the pre-relocation init sequence.
+	  after boot. With this option, the board can provide a spy for
+	  EVT_BOARD_EARLY_INIT_F, which U-Boot sends after driver model is
+	  ready in the pre-relocation init sequence. This event is not sent in
+	  SPL, where some boards call board_early_init_f() directly.
 	  Note that the normal serial console is not yet set up, but the
 	  debug UART will be available if enabled.
 
