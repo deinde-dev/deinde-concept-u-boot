@@ -8,6 +8,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <linux/delay.h>
 #include <linux/errno.h>
@@ -559,7 +560,7 @@ uint mmc_get_env_part(struct mmc *mmc)
 #endif
 #endif
 
-int board_postclk_init(void)
+int mx6_set_vddsoc(void)
 {
 	/* NO LDO SOC on i.MX6SLL */
 	if (is_mx6sll())
@@ -569,6 +570,8 @@ int board_postclk_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_POSTCLK_INIT, EVT_BOARD_POSTCLK_INIT,
+		    mx6_set_vddsoc);
 
 #ifndef CONFIG_XPL_BUILD
 /*

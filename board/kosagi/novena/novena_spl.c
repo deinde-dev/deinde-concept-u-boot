@@ -543,7 +543,7 @@ void board_init_f(ulong dummy)
 	/* setup GP timer */
 	timer_init();
 
-	board_postclk_init();
+	mx6_set_vddsoc();
 #ifdef CONFIG_FSL_ESDHC_IMX
 	get_clocks();
 #endif

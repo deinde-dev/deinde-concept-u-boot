@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <command.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <dm/platform_data/net_ethoc.h>
 #include <env.h>
@@ -70,12 +71,13 @@ int dram_init(void)
 	return 0;
 }
 
-int board_postclk_init(void)
+static int xtfpga_read_cpu_clk(void)
 {
 	gd->cpu_clk = get_board_sys_clk();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_POSTCLK_INIT, xtfpga_read_cpu_clk);
 
 /*
  *  Miscellaneous late initializations.

@@ -344,7 +344,6 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size);
 
 int board_early_init_f(void);
 int board_late_init(void);
-int board_postclk_init(void); /* after clocks/timebase, before env/serial */
 int board_early_init_r(void);
 
 /**
