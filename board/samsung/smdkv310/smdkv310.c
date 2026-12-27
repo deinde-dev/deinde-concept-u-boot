@@ -75,10 +75,15 @@ int dram_init_banksize(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int smdkv310_show_board(void)
 {
 	printf("\nBoard: SMDKV310\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return smdkv310_show_board();
 }
 #endif
 

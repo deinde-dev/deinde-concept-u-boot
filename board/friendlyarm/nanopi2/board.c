@@ -116,11 +116,16 @@ int mmc_get_env_dev(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int nanopi2_show_board(void)
 {
 	printf("Board: %s\n", get_board_name());
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return nanopi2_show_board();
 }
 #endif
 

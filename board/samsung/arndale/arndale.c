@@ -106,11 +106,16 @@ EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, arndale_init_uart);
 #endif
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int arndale_show_board(void)
 {
 	printf("\nBoard: Arndale\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return arndale_show_board();
 }
 #endif
 

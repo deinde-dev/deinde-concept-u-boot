@@ -63,9 +63,14 @@ int dram_init_banksize(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int smdkc100_show_board(void)
 {
 	printf("Board:\tSMDKC100\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return smdkc100_show_board();
 }
 #endif

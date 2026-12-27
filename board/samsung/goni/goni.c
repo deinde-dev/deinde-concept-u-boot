@@ -54,10 +54,15 @@ int dram_init_banksize(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int goni_show_board(void)
 {
 	puts("Board:\tGoni\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return goni_show_board();
 }
 #endif
 
