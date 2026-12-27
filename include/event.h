@@ -12,6 +12,8 @@
 
 #include <dm/ofnode_decl.h>
 #include <linker_lists.h>
+#include <linux/build_bug.h>
+#include <linux/compiler.h>
 #include <linux/types.h>
 
 struct abuf;
@@ -443,6 +445,23 @@ struct evspy_info_simple {
 #endif
 };
 
+/* true unless @_type is @_evt and @_opt is disabled */
+#define _evt_if(_type, _evt, _opt)	((_type) != (_evt) || IS_ENABLED(_opt))
+
+/**
+ * event_enabled() - Check whether an event is sent in this build
+ *
+ * Few boards handle these events, so each depends on an option, to avoid adding
+ * the code to send it to every board. All other events are always sent.
+ *
+ * This is a constant expression if @_type is constant
+ *
+ * @_type: Event type to check (enum event_t)
+ * Return: true if the event is sent, false if not
+ */
+#define event_enabled(_type) \
+	(_evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP))
+
 /* Declare a new event spy */
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
 #define _ESPY_REC(_type, _func)   { _func, _type, 0, #_func, }
@@ -462,12 +481,19 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 }
 
 #if IS_ENABLED(CONFIG_EVENT)
+/* Report an error for a spy which would never be called */
+#define _ESPY_CHECK(_type) \
+	static_assert(event_enabled(_type), \
+		      #_type " has a spy but its option is not enabled")
+
 #define EVENT_SPY_FULL(_type, _func) \
+	_ESPY_CHECK(_type); \
 	ll_entry_declare(struct evspy_info, _type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC(_type, _func)
 
 /* Simple spy with no function arguments */
 #define EVENT_SPY_SIMPLE(_type, _func) \
+	_ESPY_CHECK(_type); \
 	ll_entry_declare(struct evspy_info_simple, \
 		_type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC_SIMPLE(_type, _func)
@@ -485,6 +511,10 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 		_type ## _3_ ## _func = _func
 #endif
 
+/* Implementation of event_register(), which callers should use instead */
+int _event_register(const char *id, enum event_t type, event_handler_t func,
+		    void *ctx);
+
 /**
  * event_register - register a new spy
  *
@@ -494,8 +524,13 @@ static inline const char *event_spy_id(struct evspy_info *spy)
  * @ctx: Context to pass to the function
  * @return 0 if OK, -ve on error
  */
-int event_register(const char *id, enum event_t type, event_handler_t func,
-		   void *ctx);
+static __always_inline int event_register(const char *id, enum event_t type,
+					  event_handler_t func, void *ctx)
+{
+	BUILD_BUG_ON(__builtin_constant_p(type) && !event_enabled(type));
+
+	return _event_register(id, type, func, ctx);
+}
 
 /** event_show_spy_list( - Show a list of event spies */
 void event_show_spy_list(void);
@@ -516,6 +551,21 @@ static inline const char *event_type_name(enum event_t type)
 #endif
 
 #if IS_ENABLED(CONFIG_EVENT)
+/*
+ * Implementation of the functions below, which callers should use instead since
+ * they drop the call if the event is not enabled
+ */
+int _event_notify(enum event_t type, void *data);
+int _event_notify_null(enum event_t type);
+void _event_notify_init(enum event_t type);
+
+/*
+ * Check for an event which is known to be disabled. This does not add any code
+ * if the event type is only known at runtime
+ */
+#define _event_dropped(_type) \
+	(__builtin_constant_p(_type) && !event_enabled(_type))
+
 /**
  * event_notify() - notify spies about an event
  *
@@ -530,7 +580,13 @@ static inline const char *event_type_name(enum event_t type)
  * @data: Event data to be sent (e.g. a member of union event_data)
  * @return 0 if OK, -ve on error
  */
-int event_notify(enum event_t type, void *data);
+static __always_inline int event_notify(enum event_t type, void *data)
+{
+	if (_event_dropped(type))
+		return 0;
+
+	return _event_notify(type, data);
+}
 
 /**
  * event_notify_null() - notify spies about an event
@@ -540,7 +596,13 @@ int event_notify(enum event_t type, void *data);
  * @type: Event type
  * @return 0 if OK, -ve on error
  */
-int event_notify_null(enum event_t type);
+static __always_inline int event_notify_null(enum event_t type)
+{
+	if (_event_dropped(type))
+		return 0;
+
+	return _event_notify_null(type);
+}
 
 /**
  * event_notify_init() - notify spies about an event during init
@@ -550,7 +612,11 @@ int event_notify_null(enum event_t type);
  *
  * @type: Event type
  */
-void event_notify_init(enum event_t type);
+static __always_inline void event_notify_init(enum event_t type)
+{
+	if (!_event_dropped(type))
+		_event_notify_init(type);
+}
 #else
 static inline void event_notify_init(enum event_t type)
 {

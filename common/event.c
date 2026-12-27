@@ -141,7 +141,7 @@ static int notify_dynamic(struct event *ev)
 	return 0;
 }
 
-int event_notify(enum event_t type, void *data)
+int _event_notify(enum event_t type, void *data)
 {
 	struct event event = {
 		.type	= type,
@@ -162,14 +162,14 @@ int event_notify(enum event_t type, void *data)
 	return 0;
 }
 
-int event_notify_null(enum event_t type)
+int _event_notify_null(enum event_t type)
 {
-	return event_notify(type, NULL);
+	return _event_notify(type, NULL);
 }
 
-void event_notify_init(enum event_t type)
+void _event_notify_init(enum event_t type)
 {
-	if (event_notify_null(type)) {
+	if (_event_notify_null(type)) {
 		printf("event %d/%s failed\n", type, event_type_name(type));
 		hang();
 	}
@@ -198,7 +198,8 @@ static void spy_free(struct event_spy *spy)
 	free(spy);
 }
 
-int event_register(const char *id, enum event_t type, event_handler_t func, void *ctx)
+int _event_register(const char *id, enum event_t type, event_handler_t func,
+		    void *ctx)
 {
 	struct event_state *state = gd_event_state();
 	struct event_spy *spy;
