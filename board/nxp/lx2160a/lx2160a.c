@@ -472,10 +472,15 @@ int config_board_mux(void)
 	return 0;
 }
 
-int board_early_init_r(void)
+static int lx2160a_ident_esdhc_card(void)
 {
 	esdhc_adapter_card_ident();
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return lx2160a_ident_esdhc_card();
 }
 #elif defined(CONFIG_TARGET_LX2160ARDB)
 int config_board_mux(void)

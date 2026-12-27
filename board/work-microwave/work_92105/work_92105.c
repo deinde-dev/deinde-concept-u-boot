@@ -51,7 +51,7 @@ EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, work_92105_init_periphs);
 
 #define GPO_19 115
 
-int board_early_init_r(void)
+static int work_92105_unprotect_nand(void)
 {
 	/* Set NAND !WP to 1 through GPO_19 */
 	gpio_request(GPO_19, "NAND_nWP");
@@ -63,6 +63,11 @@ int board_early_init_r(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return work_92105_unprotect_nand();
 }
 
 int board_init(void)

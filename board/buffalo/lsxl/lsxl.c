@@ -285,11 +285,16 @@ err:
 	printf("error in %s\n", __func__);
 }
 
-int board_early_init_r(void)
+static int lsxl_check_push_button(void)
 {
 	check_push_button();
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return lsxl_check_push_button();
 }
 
 int misc_init_r(void)
