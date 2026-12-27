@@ -20,6 +20,16 @@
 int dram_init(void);
 int dram_init_banksize(void);
 
+/**
+ * k3_limit_ram_top() - Limit the memory which U-Boot uses
+ *
+ * A board can provide this to update gd->ram_top, if U-Boot must stay out of
+ * some of the memory. Both SPL and U-Boot proper call it.
+ *
+ * Return: 0 if OK, -ve on error
+ */
+int k3_limit_ram_top(void);
+
 void fixup_ddr_driver_for_ecc(struct spl_image_info *spl_image);
 void fixup_memory_node(struct spl_image_info *spl_image);
 

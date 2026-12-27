@@ -708,6 +708,8 @@ config ARCH_KEYSTONE
 
 config ARCH_K3
 	bool "Texas Instruments' K3 Architecture"
+	select EVENT
+	select EVENT_RAM_TOP
 	select SPL
 	select SUPPORT_SPL
 	select FIT

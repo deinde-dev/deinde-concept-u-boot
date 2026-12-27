@@ -53,9 +53,11 @@ int dram_init_banksize(void)
 /*
  * Avoid relocated U-Boot clash with Linux reserved-memory on 512 MB SoM
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+int k3_limit_ram_top(void)
 {
-	return 0x9C000000;
+	gd->ram_top = 0x9C000000;
+
+	return 0;
 }
 
 int board_fit_config_name_match(const char *name)
