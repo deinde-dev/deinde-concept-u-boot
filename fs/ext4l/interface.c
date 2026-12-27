@@ -262,6 +262,7 @@ int ext4l_mount(struct ext4l_state *state, struct udevice *dev,
 	struct super_block *sb;
 	struct fs_context *fc;
 	loff_t part_offset;
+	uint sb_blks;
 	__le16 *magic;
 	u8 *buf;
 	int ret;
@@ -345,7 +346,10 @@ int ext4l_mount(struct ext4l_state *state, struct udevice *dev,
 	}
 	fc->root = (struct dentry *)sb;	/* Hack: store sb for ext4_fill_super */
 
-	buf = malloc(BLOCK_SIZE + 512);
+	/* The superblock may be part-way through a large block */
+	sb_blks = DIV_ROUND_UP(BLOCK_SIZE % desc->blksz + BLOCK_SIZE,
+			       desc->blksz);
+	buf = malloc(sb_blks * desc->blksz);
 	if (!buf) {
 		ret = -ENOMEM;
 		goto err_free_ctx;
@@ -357,7 +361,7 @@ int ext4l_mount(struct ext4l_state *state, struct udevice *dev,
 
 	/* Read sectors containing the superblock */
 	if (blk_read(dev, div_u64(part_offset + BLOCK_SIZE, desc->blksz),
-		     2, buf) != 2) {
+		     sb_blks, buf) != sb_blks) {
 		ret = -EIO;
 		goto err_free_buf;
 	}
@@ -394,7 +398,7 @@ int ext4l_mount(struct ext4l_state *state, struct udevice *dev,
 		sb->s_bdev->drop_writes = true;
 		sb->s_flags |= SB_RDONLY;
 	} else if (blk_write(dev, div_u64(part_offset + BLOCK_SIZE, desc->blksz),
-			     2, buf) != 2) {
+			     sb_blks, buf) != sb_blks) {
 		sb->s_bdev->read_only = true;
 		sb->s_flags |= SB_RDONLY;
 	}
