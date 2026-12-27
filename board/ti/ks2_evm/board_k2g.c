@@ -372,13 +372,18 @@ int board_late_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int k2g_init_plls_pins(void)
 {
 	init_plls();
 
 	k2g_mux_config();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return k2g_init_plls_pins();
 }
 #endif
 

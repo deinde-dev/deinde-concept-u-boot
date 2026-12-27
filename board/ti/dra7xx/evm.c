@@ -1020,10 +1020,15 @@ static inline void vtt_regulator_enable(void)
 	gpio_direction_output(GPIO_DDR_VTT_EN, 1);
 }
 
-int board_early_init_f(void)
+static int dra7xx_enable_vtt(void)
 {
 	vtt_regulator_enable();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dra7xx_enable_vtt();
 }
 #endif
 

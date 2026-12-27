@@ -143,7 +143,7 @@ const int lpsc_size = ARRAY_SIZE(lpsc);
 #define CFG_DA850_EVM_MAX_CPU_CLK	456000000
 #endif
 
-int board_early_init_f(void)
+static int omapl138_lcdk_power_on_periphs(void)
 {
 	/*
 	 * Power on required peripherals
@@ -155,6 +155,11 @@ int board_early_init_f(void)
 		return 1;
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return omapl138_lcdk_power_on_periphs();
 }
 
 int board_init(void)

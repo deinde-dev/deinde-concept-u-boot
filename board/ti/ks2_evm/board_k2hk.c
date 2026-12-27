@@ -98,11 +98,16 @@ struct pll_init_data *get_pll_init_data(int pll)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int k2hk_init_plls(void)
 {
 	init_plls();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return k2hk_init_plls();
 }
 #endif
 
