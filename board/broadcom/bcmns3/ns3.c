@@ -175,12 +175,17 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int ns3_set_dram_banks(void)
 {
 	gd->dram[0].start = (BCM_NS3_MEM_END - SZ_16M);
 	gd->dram[0].size = SZ_16M;
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return ns3_set_dram_banks();
 }
 
 /* Limit RAM used by U-Boot to the DDR first bank End region */

@@ -8,6 +8,7 @@ config SYS_SOC
 
 config TARGET_ARBEL_EVB
 	bool "Arbel Evaluation Board"
+	select EVENT_DRAM_BANKS
 	help
 	  ARBEL_EVB is Nuvoton evaluation board for NPCM845 SoC,
 	  supports general functions of Basebase Management Controller

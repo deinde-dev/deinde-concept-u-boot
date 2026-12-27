@@ -270,7 +270,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int uniphier_set_dram_banks(void)
 {
 	struct uniphier_dram_map dram_map[3] = {};
 	int ret, i;
@@ -290,4 +290,9 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return uniphier_set_dram_banks();
 }

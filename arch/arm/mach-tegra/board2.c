@@ -385,7 +385,7 @@ static ulong usable_ram_size_below_4g(void)
  * start address of that bank cannot be represented in the 32-bit .size
  * field.
  */
-int dram_init_banksize(void)
+static int tegra_set_dram_banks(void)
 {
 	int err;
 
@@ -411,6 +411,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return tegra_set_dram_banks();
 }
 
 /*

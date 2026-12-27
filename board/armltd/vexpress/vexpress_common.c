@@ -77,7 +77,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int vexpress_set_dram_banks(void)
 {
 	gd->dram[0].start = PHYS_SDRAM_1;
 	gd->dram[0].size =
@@ -87,6 +87,11 @@ int dram_init_banksize(void)
 			get_ram_size((long *)PHYS_SDRAM_2, PHYS_SDRAM_2_SIZE);
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return vexpress_set_dram_banks();
 }
 
 /*

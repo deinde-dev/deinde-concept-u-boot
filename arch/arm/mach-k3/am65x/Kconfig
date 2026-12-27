@@ -33,6 +33,7 @@ config TARGET_IOT2050_A53
 	depends on SOC_K3_AM654
 	select ARM64
 	select BOARD_LATE_INIT
+	select EVENT_DRAM_BANKS
 	select SYS_DISABLE_DCACHE_OPS
 	select BINMAN
 	select SYSINFO

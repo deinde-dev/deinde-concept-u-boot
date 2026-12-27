@@ -392,7 +392,7 @@ int k3_limit_ram_top(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int iot2050_set_dram_banks(void)
 {
 	dram_init();
 
@@ -415,6 +415,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return iot2050_set_dram_banks();
 }
 
 #ifdef CONFIG_SPL_LOAD_FIT

@@ -525,7 +525,7 @@ int dram_init(void)
 }
 
 /* u-boot dram board specific */
-int dram_init_banksize(void)
+static int nanopi2_set_dram_banks(void)
 {
 #define SCR_USER_SIG6_READ		(SCR_ALIVE_BASE + 0x0F0)
 	unsigned int reg_val = readl(SCR_USER_SIG6_READ);
@@ -546,6 +546,11 @@ int dram_init_banksize(void)
 		gd->dram[1].size  = 0x40000000;
 	}
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return nanopi2_set_dram_banks();
 }
 
 #if defined(CONFIG_OF_BOARD_SETUP)

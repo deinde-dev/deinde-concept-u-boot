@@ -21,7 +21,7 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int dram_init_banksize(void)
+static int an7583_set_dram_banks(void)
 {
 	gd->dram[0].start = gd->ram_base;
 	gd->dram[0].size = get_effective_memsize();
@@ -32,6 +32,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return an7583_set_dram_banks();
 }
 
 void reset_cpu(void)

@@ -131,7 +131,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int stemmy_set_dram_banks(void)
 {
 	const struct tag *t, *tags = fw_atags_get();
 	unsigned int bank = 0;
@@ -149,6 +149,11 @@ int dram_init_banksize(void)
 			break;
 	}
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return stemmy_set_dram_banks();
 }
 
 int board_init(void)

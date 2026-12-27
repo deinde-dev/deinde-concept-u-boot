@@ -59,11 +59,16 @@ static void qcom_configure_dram(void)
 	}
 }
 
-int dram_init_banksize(void)
+static int qcom_set_dram_banks(void)
 {
 	qcom_configure_dram();
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return qcom_set_dram_banks();
 }
 
 #define entry_field(v, e, field) (v == 0 ? ((struct ram_partition_entry_v0 *)(e))->field : \

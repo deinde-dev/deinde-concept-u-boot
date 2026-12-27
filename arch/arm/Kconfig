@@ -536,6 +536,7 @@ config ARCH_KIRKWOOD
 	select ARCH_MISC_INIT
 	select BOARD_EARLY_INIT_F
 	select CPU_ARM926EJS
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select TIMER
 
@@ -602,6 +603,7 @@ config ARCH_BCMBCA
 config TARGET_VEXPRESS_CA9X4
 	bool "Support vexpress_ca9x4"
 	select CPU_V7A
+	select EVENT_DRAM_BANKS
 	select PL01X_SERIAL
 
 config TARGET_BCMNS
@@ -629,6 +631,7 @@ config TARGET_BCMNS3
 	select ARM64
 	select BOARD_LATE_INIT
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	help
 	  Support for Broadcom Northstar 3 SoCs. NS3 is a octo-core 64-bit
@@ -1038,6 +1041,7 @@ config ARCH_SNAPDRAGON
 	select DM_SERIAL
 	select DM_RESET
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_OF_LIVE_BUILT
 	select POWER_DOMAIN
 	select GPIO_EXTRA_HEADER
@@ -1379,6 +1383,7 @@ config ARCH_ZYNQMP
 config ARCH_TEGRA
 	bool "NVIDIA Tegra"
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	imply BOOTSTD_DEFAULTS
@@ -1557,6 +1562,7 @@ config TARGET_HIKEY
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -1584,6 +1590,7 @@ config TARGET_POPLAR
 	select ARM64
 	select DM
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -1974,6 +1981,7 @@ config ARCH_UNIPHIER
 	select DM_MTD
 	select DM_RESET
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select MMC
 	select OF_BOARD_SETUP
 	select OF_CONTROL
