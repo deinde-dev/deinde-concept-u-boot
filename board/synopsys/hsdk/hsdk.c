@@ -101,7 +101,7 @@ struct hsdk_env_common_ctl {
  * only with arc_read_uncached_32() / arc_write_uncached_32() accessors (which
  * implement ld.di / st.di instructions). Simultaneous cached and uncached
  * access to this area will lead to data loss.
- * We flush all data caches in board_early_init_r() as we don't want to have
+ * We flush all data caches in hsdk_flush_dcache() as we don't want to have
  * any dirty line in L1d$ or SL$ in this area.
  */
 struct hsdk_cross_cpu {
@@ -1231,7 +1231,7 @@ static int hsdk_setup_memory_sdio(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, hsdk_setup_memory_sdio);
 
-int board_early_init_r(void)
+static int hsdk_flush_dcache(void)
 {
 	/*
 	 * TODO: Init USB here to be able read environment from USB MSD.
@@ -1252,6 +1252,11 @@ int board_early_init_r(void)
 	printf("Relocation Offset is: %08lx\n", gd->reloc_off);
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return hsdk_flush_dcache();
 }
 
 int board_late_init(void)

@@ -54,7 +54,7 @@ static int emsdp_measure_cpu_clk(void)
 }
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, emsdp_measure_cpu_clk);
 
-int board_early_init_r(void)
+static int emsdp_init_psram(void)
 {
 #define EMSDP_PSRAM_BASE		0xf2001000
 #define PSRAM_FLASH_CONFIG_REG_0	(void *)(EMSDP_PSRAM_BASE + 0x10)
@@ -88,6 +88,11 @@ int board_early_init_r(void)
 	printf("PSRAM initialized.\n");
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return emsdp_init_psram();
 }
 
 #define CREG_BASE		0xF0001000
