@@ -23,14 +23,23 @@ int dram_init(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int boston_limit_ram_top(void)
 {
 	DECLARE_GLOBAL_DATA_PTR;
 
-	if (gd->ram_top < CFG_SYS_SDRAM_BASE) {
-		/* 2GB wrapped around to 0 */
-		return CKSEG0ADDR(256 << 20);
-	}
+	/* Limit to 256MB, including when 2GB has wrapped around to 0 */
+	if (gd->ram_top < CFG_SYS_SDRAM_BASE)
+		gd->ram_top = CKSEG0ADDR(256 << 20);
+	else
+		gd->ram_top = min_t(unsigned long, gd->ram_top,
+				    CKSEG0ADDR(256 << 20));
 
-	return min_t(unsigned long, gd->ram_top, CKSEG0ADDR(256 << 20));
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	boston_limit_ram_top();
+
+	return gd->ram_top;
 }

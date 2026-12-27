@@ -81,13 +81,19 @@ phys_size_t get_effective_memsize(void)
 	return UBOOT_RAM_SIZE_MAX;
 }
 
+static int octeon_limit_ram_top(void)
+{
+	/* Map a maximum of 256MiB - set the address, not the size */
+	if (IS_ENABLED(CONFIG_RAM_OCTEON))
+		gd->ram_top = CFG_SYS_SDRAM_BASE + min(gd->ram_size,
+						       UBOOT_RAM_SIZE_MAX);
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	if (IS_ENABLED(CONFIG_RAM_OCTEON)) {
-		/* Map a maximum of 256MiB - return not size but address */
-		return CFG_SYS_SDRAM_BASE + min(gd->ram_size,
-						   UBOOT_RAM_SIZE_MAX);
-	} else {
-		return gd->ram_top;
-	}
+	octeon_limit_ram_top();
+
+	return gd->ram_top;
 }

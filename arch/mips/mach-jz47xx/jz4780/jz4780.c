@@ -19,9 +19,10 @@
 #include <mmc.h>
 #include <spl.h>
 
-#ifdef CONFIG_XPL_BUILD
-/* Pointer to the global data structure for SPL */
 DECLARE_GLOBAL_DATA_PTR;
+
+#ifdef CONFIG_XPL_BUILD
+/* Global data structure for SPL */
 gd_t gdata __section(".bss");
 
 void board_init_f(ulong dummy)
@@ -75,9 +76,18 @@ void board_init_f(ulong dummy)
 }
 #endif /* CONFIG_XPL_BUILD */
 
+static int jz4780_set_ram_top(void)
+{
+	gd->ram_top = CFG_SYS_SDRAM_BASE + (256 * 1024 * 1024);
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	return CFG_SYS_SDRAM_BASE + (256 * 1024 * 1024);
+	jz4780_set_ram_top();
+
+	return gd->ram_top;
 }
 
 int print_cpuinfo(void)
