@@ -31,7 +31,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Functions
  */
-int board_early_init_f(void)
+static int mx28evk_setup_clocks_gpio(void)
 {
 	/* IO0 clock at 480MHz */
 	mxs_set_ioclk(MXC_IOCLK0, 480000);
@@ -57,6 +57,11 @@ int board_early_init_f(void)
 	gpio_direction_output(MX28_PAD_PWM2__GPIO_3_18, 1);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx28evk_setup_clocks_gpio();
 }
 
 int dram_init(void)

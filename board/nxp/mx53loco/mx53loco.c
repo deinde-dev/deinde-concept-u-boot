@@ -204,12 +204,17 @@ static void clock_1GHz(void)
 		printf("CPU:   Switch DDR clock to 400MHz failed\n");
 }
 
-int board_early_init_f(void)
+static int mx53loco_setup_uart_lcd(void)
 {
 	setup_iomux_uart();
 	setup_iomux_lcd();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx53loco_setup_uart_lcd();
 }
 
 /*

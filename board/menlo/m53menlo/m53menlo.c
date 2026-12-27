@@ -490,7 +490,7 @@ static void m53_set_nand(void)
 	enable_nfc_clk(1);
 }
 
-int board_early_init_f(void)
+static int m53menlo_setup_pins_clocks(void)
 {
 	setup_iomux_uart();
 	setup_iomux_fec();
@@ -505,6 +505,11 @@ int board_early_init_f(void)
 	m53_set_nand();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return m53menlo_setup_pins_clocks();
 }
 
 int board_init(void)

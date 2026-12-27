@@ -20,7 +20,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Functions
  */
-int board_early_init_f(void)
+static int mx23_olinuxino_setup_clocks(void)
 {
 	/* IO0 clock at 480MHz */
 	mxs_set_ioclk(MXC_IOCLK0, 480000);
@@ -29,6 +29,11 @@ int board_early_init_f(void)
 	mxs_set_sspclk(MXC_SSPCLK0, 96000, 0);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx23_olinuxino_setup_clocks();
 }
 
 #ifdef CONFIG_CMD_USB

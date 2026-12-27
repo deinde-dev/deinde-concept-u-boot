@@ -24,7 +24,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Functions
  */
-int board_early_init_f(void)
+static int mx23evk_setup_clocks_lcd(void)
 {
 	/* IO0 clock at 480MHz */
 	mxs_set_ioclk(MXC_IOCLK0, 480000);
@@ -39,6 +39,11 @@ int board_early_init_f(void)
 	gpio_direction_output(MX23_PAD_PWM2__GPIO_1_28, 1);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx23evk_setup_clocks_lcd();
 }
 
 int dram_init(void)

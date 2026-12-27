@@ -132,11 +132,16 @@ void ppd_gpio_init(void)
 	}
 }
 
-int board_early_init_f(void)
+static int mx53ppd_setup_gpio(void)
 {
 	ppd_gpio_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx53ppd_setup_gpio();
 }
 
 /*

@@ -394,7 +394,7 @@ static void set_clock(void)
 		printf("CPU:   Switch DDR clock to %dMHz failed\n", dramclk);
 }
 
-int board_early_init_f(void)
+static int usbarmory_setup_pins_clock(void)
 {
 	setup_iomux_unused_nc();
 	setup_iomux_unused_boot();
@@ -403,6 +403,11 @@ int board_early_init_f(void)
 	setup_iomux_pinheader();
 	set_clock();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return usbarmory_setup_pins_clock();
 }
 
 int board_init(void)

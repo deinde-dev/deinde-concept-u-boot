@@ -299,11 +299,16 @@ static u8 get_som_rev(void)
 	return id;
 }
 
-int board_early_init_f(void)
+static int btt_setup_clocks(void)
 {
 	init_clocks();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return btt_setup_clocks();
 }
 
 int board_init(void)

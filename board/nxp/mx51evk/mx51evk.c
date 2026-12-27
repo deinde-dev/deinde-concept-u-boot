@@ -175,12 +175,17 @@ static void power_init(void)
 	gpio_set_value(IMX_GPIO_NR(2, 14), 1);
 }
 
-int board_early_init_f(void)
+static int mx51evk_setup_uart_lcd(void)
 {
 	setup_iomux_uart();
 	setup_iomux_lcd();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx51evk_setup_uart_lcd();
 }
 
 int board_init(void)
