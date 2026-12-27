@@ -140,12 +140,17 @@ struct at91_udc_data board_udc_data  = {
 };
 #endif
 
-int board_early_init_f(void)
+static int smartweb_setup_uart_gpio(void)
 {
 	/* enable this here, as we have SPL without serial support */
 	at91_seriald_hw_init();
 	smartweb_request_gpio();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return smartweb_setup_uart_gpio();
 }
 
 int board_init(void)

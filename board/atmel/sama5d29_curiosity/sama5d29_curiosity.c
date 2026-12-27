@@ -55,11 +55,16 @@ void board_debug_uart_init(void)
 	board_uart0_hw_init();
 }
 
-int board_early_init_f(void)
+static int sama5d29_curiosity_init_debug_uart(void)
 {
 	debug_uart_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return sama5d29_curiosity_init_debug_uart();
 }
 
 int board_init(void)

@@ -251,11 +251,16 @@ int misc_init_r(void)
 }
 #endif /* CONFIG_MISC_INIT_R */
 
-int board_early_init_f(void)
+static int meesc_enable_usb_clock(void)
 {
 	at91_periph_clk_enable(ATMEL_ID_UHP);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return meesc_enable_usb_clock();
 }
 
 int board_init(void)

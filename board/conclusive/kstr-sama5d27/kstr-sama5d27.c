@@ -68,13 +68,18 @@ void board_usba_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int kstr_sama5d27_init_debug_uart(void)
 {
 #ifdef CONFIG_DEBUG_UART
 	debug_uart_init();
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return kstr_sama5d27_init_debug_uart();
 }
 #endif
 

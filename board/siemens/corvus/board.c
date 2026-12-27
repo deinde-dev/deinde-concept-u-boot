@@ -218,11 +218,16 @@ static void corvus_macb_hw_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int corvus_setup_uart_gpio(void)
 {
 	at91_seriald_hw_init();
 	corvus_request_gpio();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return corvus_setup_uart_gpio();
 }
 
 #ifdef CONFIG_USB_GADGET_ATMEL_USBA

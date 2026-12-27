@@ -146,7 +146,7 @@ static void vinco_serial3_hw_init(void)
 	at91_periph_clk_enable(ATMEL_ID_USART3);
 }
 
-int board_early_init_f(void)
+static int vinco_setup_clocks_uart(void)
 {
 	at91_periph_clk_enable(ATMEL_ID_PIOA);
 	at91_periph_clk_enable(ATMEL_ID_PIOB);
@@ -157,6 +157,11 @@ int board_early_init_f(void)
 	vinco_serial3_hw_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return vinco_setup_clocks_uart();
 }
 
 int board_init(void)

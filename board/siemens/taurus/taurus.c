@@ -271,7 +271,7 @@ int board_mmc_init(struct bd_info *bd)
 }
 #endif
 
-int board_early_init_f(void)
+static int taurus_setup_uart_gpio(void)
 {
 	/* Enable clocks for all PIOs */
 	at91_periph_clk_enable(ATMEL_ID_PIOA);
@@ -282,6 +282,11 @@ int board_early_init_f(void)
 	taurus_request_gpio();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return taurus_setup_uart_gpio();
 }
 
 #ifdef CONFIG_USB_GADGET_AT91
