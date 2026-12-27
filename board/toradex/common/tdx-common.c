@@ -102,7 +102,7 @@ __weak int print_bootinfo(void)
 	return 0;
 }
 
-int checkboard(void)
+static int tdx_show_board(void)
 {
 	struct udevice *sysinfo;
 	int ret;
@@ -135,6 +135,11 @@ int checkboard(void)
 	print_bootinfo();
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return tdx_show_board();
 }
 
 static int settings_r(void)

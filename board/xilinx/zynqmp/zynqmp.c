@@ -554,10 +554,15 @@ int board_late_init(void)
 }
 #endif
 
-int checkboard(void)
+static int zynqmp_show_board(void)
 {
 	puts("Board: Xilinx ZynqMP\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return zynqmp_show_board();
 }
 
 int mmc_get_env_dev(void)

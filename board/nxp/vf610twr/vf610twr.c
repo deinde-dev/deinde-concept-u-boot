@@ -380,9 +380,14 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int vf610twr_show_board(void)
 {
 	puts("Board: vf610twr\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return vf610twr_show_board();
 }

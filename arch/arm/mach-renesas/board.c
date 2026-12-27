@@ -8,9 +8,14 @@
 #include <asm/io.h>
 
 #ifdef CONFIG_ARCH_RENESAS_BOARD_STRING
-int checkboard(void)
+static int renesas_show_board(void)
 {
 	printf("Board: %s\n", CONFIG_ARCH_RENESAS_BOARD_STRING);
 	return 0;
+}
+
+int checkboard(void)
+{
+	return renesas_show_board();
 }
 #endif

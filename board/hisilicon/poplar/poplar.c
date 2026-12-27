@@ -52,11 +52,16 @@ U_BOOT_DRVINFO(poplar_serial) = {
 };
 #endif
 
-int checkboard(void)
+static int poplar_show_board(void)
 {
 	puts("BOARD: Hisilicon HI3798cv200 Poplar\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return poplar_show_board();
 }
 
 void reset_cpu(void)

@@ -401,7 +401,7 @@ int board_phy_config(struct phy_device *phydev)
 }
 #endif /* CONFIG_TARGET_BK4R1 */
 
-int checkboard(void)
+static int pcm052_show_board(void)
 {
 #ifdef CONFIG_TARGET_BK4R1
 	u32 *gpio3_pdir = (u32 *)(GPIO3_BASE_ADDR + 0x10);
@@ -422,4 +422,9 @@ int checkboard(void)
 	puts("Board: PCM-052\n");
 #endif
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pcm052_show_board();
 }
