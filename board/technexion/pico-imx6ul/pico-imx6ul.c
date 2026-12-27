@@ -145,11 +145,16 @@ static void setup_usb(void)
 	imx_iomux_v3_setup_multiple_pads(usb_otg_pad, ARRAY_SIZE(usb_otg_pad));
 }
 
-int board_early_init_f(void)
+static int pico_imx6ul_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pico_imx6ul_setup_uart();
 }
 
 #ifdef CONFIG_DM_PMIC

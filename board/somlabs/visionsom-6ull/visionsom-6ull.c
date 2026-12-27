@@ -91,11 +91,16 @@ int mmc_map_to_kernel_blk(int devno)
 	return devno;
 }
 
-int board_early_init_f(void)
+static int visionsom_6ull_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return visionsom_6ull_setup_uart();
 }
 
 int board_init(void)

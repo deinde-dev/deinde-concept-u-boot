@@ -304,7 +304,7 @@ int overwrite_console(void)
 	return 1;
 }
 
-int board_early_init_f(void)
+static int mx6boards_setup_uart_display(void)
 {
 	u32 cputype = cpu_type(get_cpu_rev());
 
@@ -341,6 +341,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx6boards_setup_uart_display();
 }
 
 int board_init(void)

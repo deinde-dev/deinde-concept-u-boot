@@ -177,7 +177,7 @@ int board_phy_config(struct phy_device *phydev)
 }
 #endif /* CONFIG_FEC_MXC */
 
-int board_early_init_f(void)
+static int pcl063_setup_uart_fec(void)
 {
 	setup_iomux_uart();
 #ifdef CONFIG_FEC_MXC
@@ -185,6 +185,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pcl063_setup_uart_fec();
 }
 
 int board_init(void)

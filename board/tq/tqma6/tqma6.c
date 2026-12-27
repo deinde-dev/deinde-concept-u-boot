@@ -105,11 +105,16 @@ const char *tqma6_get_fdt_configuration(void)
 	return NULL;
 }
 
-int board_early_init_f(void)
+static int tqma6_setup_baseboard(void)
 {
 	tq_bb_board_early_init_f();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return tqma6_setup_baseboard();
 }
 
 #if !IS_ENABLED(CONFIG_SPL_BUILD)

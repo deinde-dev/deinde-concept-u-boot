@@ -113,7 +113,7 @@ int board_phy_config(struct phy_device *phydev)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int mx6sxsabresd_setup_uart_power(void)
 {
 	setup_iomux_uart();
 
@@ -122,6 +122,11 @@ int board_early_init_f(void)
 					 ARRAY_SIZE(peri_3v3_pads));
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx6sxsabresd_setup_uart_power();
 }
 
 int board_mmc_get_env_dev(int devno)

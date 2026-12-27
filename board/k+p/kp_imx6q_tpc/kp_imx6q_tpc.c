@@ -94,7 +94,7 @@ static void setup_usb(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int kp_imx6q_tpc_setup_usb_fec(void)
 {
 #ifdef CONFIG_USB_EHCI_MX6
 	setup_usb();
@@ -105,6 +105,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return kp_imx6q_tpc_setup_usb_fec();
 }
 
 int board_init(void)

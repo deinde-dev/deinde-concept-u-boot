@@ -216,7 +216,7 @@ static void set_gpr_register(void)
 	       &iomuxc_regs->gpr[12]);
 }
 
-int board_early_init_f(void)
+static int aristainetos_setup_ldb(void)
 {
 	select_ldb_di_clock_source(MXC_PLL5_CLK, MXC_PLL5_CLK);
 	set_gpr_register();
@@ -229,6 +229,11 @@ int board_early_init_f(void)
 	memset(__bss_start, 0x00, __bss_end - __bss_start);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return aristainetos_setup_ldb();
 }
 
 static void setup_one_led(char *label, int state)

@@ -134,12 +134,17 @@ static void setup_iomux_wdog(void)
 	gpio_direction_input(WDT_TRG);
 }
 
-int board_early_init_f(void)
+static int udoo_setup_wdog_uart(void)
 {
 	setup_iomux_wdog();
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return udoo_setup_wdog_uart();
 }
 
 int board_phy_config(struct phy_device *phydev)

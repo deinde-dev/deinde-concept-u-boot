@@ -169,11 +169,16 @@ static int setup_fec(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int mx6slevk_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx6slevk_setup_uart();
 }
 
 int board_init(void)
@@ -370,7 +375,7 @@ void board_init_f(ulong dummy)
 	ccgr_init();
 
 	/* iomux and setup of i2c */
-	board_early_init_f();
+	mx6slevk_setup_uart();
 
 	/* setup GP timer */
 	timer_init();

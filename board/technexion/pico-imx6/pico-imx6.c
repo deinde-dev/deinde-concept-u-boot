@@ -292,7 +292,7 @@ static void setup_display(void)
 }
 #endif /* CONFIG_VIDEO_IPUV3 */
 
-int board_early_init_f(void)
+static int pico_imx6_setup_uart_display(void)
 {
 	setup_iomux_uart();
 
@@ -301,6 +301,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pico_imx6_setup_uart_display();
 }
 
 int board_eth_init(struct bd_info *bis)

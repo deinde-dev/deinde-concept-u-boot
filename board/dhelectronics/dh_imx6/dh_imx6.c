@@ -107,13 +107,18 @@ out:
 	return eth_env_set_enetaddr("ethaddr", enetaddr);
 }
 
-int board_early_init_f(void)
+static int dh_imx6_setup_usb(void)
 {
 #ifdef CONFIG_USB_EHCI_MX6
 	setup_usb();
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dh_imx6_setup_usb();
 }
 
 int board_init(void)

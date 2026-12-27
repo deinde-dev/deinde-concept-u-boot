@@ -570,13 +570,18 @@ void board_preboot_os(void)
 }
 #endif /* defined(CONFIG_VIDEO_IPUV3) */
 
-int board_early_init_f(void)
+static int colibri_imx6_setup_uart_pmic(void)
 {
 	imx_iomux_v3_setup_multiple_pads(pwr_intb_pads,
 					 ARRAY_SIZE(pwr_intb_pads));
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return colibri_imx6_setup_uart_pmic();
 }
 
 /*
@@ -1086,7 +1091,7 @@ void board_init_f(ulong dummy)
 	gpr_init();
 
 	/* iomux */
-	board_early_init_f();
+	colibri_imx6_setup_uart_pmic();
 
 	/* setup GP timer */
 	timer_init();

@@ -95,11 +95,16 @@ int board_spi_cs_gpio(unsigned int bus, unsigned int cs)
 	return IMX_GPIO_NR(4, 24);
 }
 
-int board_early_init_f(void)
+static int lxr2_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return lxr2_setup_uart();
 }
 
 int board_init(void)
@@ -362,7 +367,7 @@ void board_init_f(ulong dummy)
 	/* setup AXI */
 	gpr_init();
 
-	board_early_init_f();
+	lxr2_setup_uart();
 
 	/* setup GP timer */
 	timer_init();

@@ -21,9 +21,14 @@ const char *tq_bb_get_boardname(void)
 	return "MBa6ULx";
 }
 
-int board_early_init_f(void)
+static int tqma6ul_setup_baseboard(void)
 {
 	return tq_bb_board_early_init_f();
+}
+
+int board_early_init_f(void)
+{
+	return tqma6ul_setup_baseboard();
 }
 
 static void mba6ul_setup_eth(void)

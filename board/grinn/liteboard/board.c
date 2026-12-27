@@ -181,11 +181,16 @@ static int setup_fec(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int liteboard_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return liteboard_setup_uart();
 }
 
 int board_init(void)

@@ -318,11 +318,16 @@ int overwrite_console(void)
 	return 1;
 }
 
-int board_early_init_f(void)
+static int b1x5v2_setup_ldb_clock(void)
 {
 	select_ldb_di_clock_source(MXC_PLL5_CLK, MXC_PLL5_CLK);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return b1x5v2_setup_ldb_clock();
 }
 
 static int eeti_touch_get_model(struct udevice *dev, char *result) {

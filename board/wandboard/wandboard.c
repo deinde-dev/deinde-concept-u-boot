@@ -347,13 +347,18 @@ static void setup_display(void)
 }
 #endif /* CONFIG_VIDEO_IPUV3 */
 
-int board_early_init_f(void)
+static int wandboard_setup_uart_sata(void)
 {
 	setup_iomux_uart();
 	if (IS_ENABLED(CONFIG_SATA))
 		setup_sata();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return wandboard_setup_uart_sata();
 }
 
 #define PMIC_I2C_BUS		2

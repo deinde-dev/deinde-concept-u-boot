@@ -47,13 +47,18 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int novena_setup_display_clock(void)
 {
 #if defined(CONFIG_VIDEO_IPUV3)
 	setup_display_clock();
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return novena_setup_display_clock();
 }
 
 int board_init(void)

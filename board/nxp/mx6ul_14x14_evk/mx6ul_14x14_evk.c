@@ -223,11 +223,16 @@ static int setup_lcd(void)
 static inline int setup_lcd(void) { return 0; }
 #endif
 
-int board_early_init_f(void)
+static int mx6ul_evk_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mx6ul_evk_setup_uart();
 }
 
 int board_init(void)
@@ -451,7 +456,7 @@ void board_init_f(ulong dummy)
 	arch_cpu_init();
 
 	/* iomux and setup of i2c */
-	board_early_init_f();
+	mx6ul_evk_setup_uart();
 
 	/* setup GP timer */
 	timer_init();

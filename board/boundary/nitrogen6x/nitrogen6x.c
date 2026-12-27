@@ -744,7 +744,7 @@ static void set_gpios(unsigned *p, int cnt, int val)
 		gpio_direction_output(*p++, val);
 }
 
-int board_early_init_f(void)
+static int nitrogen6x_setup_pins(void)
 {
 	setup_iomux_uart();
 
@@ -760,6 +760,11 @@ int board_early_init_f(void)
 	setup_display();
 #endif
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return nitrogen6x_setup_pins();
 }
 
 /*

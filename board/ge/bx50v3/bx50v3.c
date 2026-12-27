@@ -376,7 +376,7 @@ static iomux_v3_cfg_t const misc_pads[] = {
 #define PWGIN_IN	IMX_GPIO_NR(4, 14)
 #define WIFI_EN	IMX_GPIO_NR(6, 14)
 
-int board_early_init_f(void)
+static int bx50v3_setup_pins_ldb(void)
 {
 	imx_iomux_v3_setup_multiple_pads(misc_pads,
 					 ARRAY_SIZE(misc_pads));
@@ -386,6 +386,11 @@ int board_early_init_f(void)
 	select_ldb_di_clock_source(MXC_PLL5_CLK, MXC_PLL5_CLK);
 #endif
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return bx50v3_setup_pins_ldb();
 }
 
 int board_init(void)

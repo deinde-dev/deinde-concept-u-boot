@@ -268,7 +268,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int brppt2_setup_pins_enet(void)
 {
 	struct iomuxc *iomux = (struct iomuxc *)IOMUXC_BASE_ADDR;
 
@@ -281,6 +281,11 @@ int board_early_init_f(void)
 	enable_enet_clk(1);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return brppt2_setup_pins_enet();
 }
 
 int dram_init(void)

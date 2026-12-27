@@ -446,12 +446,17 @@ void get_board_serial(struct tag_serialnr *serialnr)
  * Board Support
  */
 
-int board_early_init_f(void)
+static int gw_ventana_setup_display(void)
 {
 #if defined(CONFIG_VIDEO_IPUV3)
 	setup_display();
 #endif
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return gw_ventana_setup_display();
 }
 
 int dram_init(void)

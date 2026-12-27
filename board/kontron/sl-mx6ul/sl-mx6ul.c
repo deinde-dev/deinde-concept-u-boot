@@ -101,11 +101,16 @@ int board_phy_config(struct phy_device *phydev)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int sl_mx6ul_enable_qspi_clock(void)
 {
 	enable_qspi_clk(0);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return sl_mx6ul_enable_qspi_clock();
 }
 
 int board_init(void)
