@@ -50,11 +50,6 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
-}
-
 /*
  * The U-Boot stack can collide with some dt reservations in the 512MB
  * configuration. Because of this, we need to relocate to just below our dt

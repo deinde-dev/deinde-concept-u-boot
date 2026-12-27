@@ -719,6 +719,7 @@ config ARCH_K3
 	bool "Texas Instruments' K3 Architecture"
 	select EVENT
 	select EVENT_RAM_TOP
+	select OF_DRAM_BANKS if !TARGET_IOT2050_A53
 	select SPL
 	select SUPPORT_SPL
 	select FIT

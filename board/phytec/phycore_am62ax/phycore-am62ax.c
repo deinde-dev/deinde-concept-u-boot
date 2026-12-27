@@ -9,17 +9,13 @@
 #include <spl.h>
 #include <fdt_support.h>
 #include <image.h>
+#include <init.h>
 
 #include "../common/am6_som_detection.h"
 
 int dram_init(void)
 {
 	return fdtdec_setup_mem_size_base();
-}
-
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
 }
 
 #define CTRLMMR_USB0_PHY_CTRL   0x43004008

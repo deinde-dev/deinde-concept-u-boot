@@ -15,11 +15,6 @@ __weak int dram_init(void)
 	return 0;
 }
 
-__weak int dram_init_banksize(void)
-{
-	return 0;
-}
-
 #if defined(CONFIG_SPL_BUILD)
 void fixup_ddr_driver_for_ecc(struct spl_image_info *spl_image)
 {
