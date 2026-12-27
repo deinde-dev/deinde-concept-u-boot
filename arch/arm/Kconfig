@@ -2066,6 +2066,7 @@ config ARCH_ROCKCHIP
 	select DM_USB_GADGET if USB_DWC3_GADGET
 	select ENABLE_ARM_SOC_BOOT0_HOOK
 	select EVENT if RAM
+	select EVENT_DRAM_BANKS if RAM
 	select EVENT_RAM_TOP if RAM
 	select OF_CONTROL
 	select SPL_DM if SPL

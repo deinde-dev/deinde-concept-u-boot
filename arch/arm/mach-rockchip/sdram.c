@@ -306,7 +306,7 @@ int rockchip_limit_ram_top(void)
 }
 EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_RAM_TOP, EVT_RAM_TOP, rockchip_limit_ram_top);
 
-int dram_init_banksize(void)
+static int rockchip_set_dram_banks(void)
 {
 	/* Make sure first bank uses the space below the 4G address boundary */
 	u64 usable_top = min_t(u64, CFG_SYS_SDRAM_BASE + SDRAM_MAX_SIZE, SZ_4G);
@@ -362,6 +362,11 @@ int dram_init_banksize(void)
 #endif
 
 	return rockchip_dram_init_banksize_fixup(gd->bd);
+}
+
+int dram_init_banksize(void)
+{
+	return rockchip_set_dram_banks();
 }
 
 u8 rockchip_sdram_type(phys_addr_t reg)
