@@ -25,7 +25,7 @@
  */
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int stm32mp2_show_board(void)
 {
 	int ret;
 	u32 otp;
@@ -55,6 +55,11 @@ int checkboard(void)
 	}
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return stm32mp2_show_board();
 }
 
 static void check_user_button(void)

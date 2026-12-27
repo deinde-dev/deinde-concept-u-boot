@@ -87,7 +87,7 @@ struct efi_capsule_update_info update_info = {
 
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int checkboard(void)
+static int stm32mp1_show_board(void)
 {
 	int ret;
 	char *mode;
@@ -129,6 +129,11 @@ int checkboard(void)
 	}
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return stm32mp1_show_board();
 }
 
 static void board_key_check(void)

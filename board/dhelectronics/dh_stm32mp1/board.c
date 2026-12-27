@@ -230,7 +230,7 @@ int setup_mac_address(void)
 	return 0;
 }
 
-int checkboard(void)
+static int dh_stm32mp1_show_board(void)
 {
 	char *mode;
 	const char *fdt_compat;
@@ -249,6 +249,11 @@ int checkboard(void)
 	puts("\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return dh_stm32mp1_show_board();
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
