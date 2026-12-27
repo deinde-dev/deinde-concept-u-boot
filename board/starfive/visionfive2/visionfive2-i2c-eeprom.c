@@ -6,6 +6,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <getopt.h>
 #include <i2c.h>
 #include <init.h>
@@ -539,8 +540,7 @@ static int do_mac(struct getopt_state *gs)
  * The environment variables are only set if they haven't been set already.
  * This ensures that any user-saved variables are never overwritten.
  *
- * If CONFIG_ID_EEPROM is enabled, this function will be called in
- * "static init_fnc_t init_sequence_r[]" of u-boot/common/board_r.c.
+ * This is a spy for EVT_SETTINGS_R
  */
 int mac_read_from_eeprom(void)
 {
@@ -575,6 +575,7 @@ int mac_read_from_eeprom(void)
 	show_eeprom();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SETTINGS_R, mac_read_from_eeprom);
 
 u8 get_pcb_revision_from_eeprom(void)
 {

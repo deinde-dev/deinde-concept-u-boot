@@ -648,7 +648,6 @@ static void initcall_run_r(void)
 	INITCALL(initr_malloc_bootparams);
 #endif
 	WATCHDOG_RESET();
-	INITCALL_IF(CONFIG_ID_EEPROM, mac_read_from_eeprom);
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_PCI_INIT_R) && !IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
