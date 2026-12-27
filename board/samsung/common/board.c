@@ -170,7 +170,7 @@ static int board_uart_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int exynos_init_board_uart(void)
 {
 	int err;
 #ifdef CONFIG_BOARD_TYPES
@@ -183,6 +183,11 @@ int board_early_init_f(void)
 	}
 
 	return exynos_early_init_f();
+}
+
+int board_early_init_f(void)
+{
+	return exynos_init_board_uart();
 }
 #endif
 

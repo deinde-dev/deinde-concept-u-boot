@@ -147,7 +147,7 @@ static int board_uart_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int smdkv310_init_uart(void)
 {
 	int err;
 	err = board_uart_init();
@@ -156,5 +156,10 @@ int board_early_init_f(void)
 		return err;
 	}
 	return err;
+}
+
+int board_early_init_f(void)
+{
+	return smdkv310_init_uart();
 }
 #endif

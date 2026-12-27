@@ -319,11 +319,16 @@ int timer_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int exynos_mobile_parse_dram(void)
 {
 	exynos_parse_dram_banks(gd->fdt_blob);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return exynos_mobile_parse_dram();
 }
 
 int dram_init(void)

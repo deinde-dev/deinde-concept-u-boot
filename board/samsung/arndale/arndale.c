@@ -90,7 +90,7 @@ static int board_uart_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int arndale_init_uart(void)
 {
 	int err;
 
@@ -100,6 +100,11 @@ int board_early_init_f(void)
 		return err;
 	}
 	return err;
+}
+
+int board_early_init_f(void)
+{
+	return arndale_init_uart();
 }
 #endif
 
