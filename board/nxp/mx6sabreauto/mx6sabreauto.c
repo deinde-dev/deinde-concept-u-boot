@@ -491,11 +491,7 @@ static int mx6sabreauto_setup_pmic(void)
 
 	return pfuze_mode_init(dev, APS_PFM);
 }
-
-int power_init_board(void)
-{
-	return mx6sabreauto_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sabreauto_setup_pmic);
 #endif
 
 #ifdef CONFIG_CMD_BMODE

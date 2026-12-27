@@ -140,11 +140,7 @@ static int ls1046ardb_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return ls1046ardb_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, ls1046ardb_setup_pmic);
 
 void config_board_mux(void)
 {

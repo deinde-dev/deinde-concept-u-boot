@@ -629,11 +629,7 @@ static int am43xx_setup_pmic(void)
 done:
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return am43xx_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, am43xx_setup_pmic);
 
 int board_init(void)
 {

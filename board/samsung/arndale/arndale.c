@@ -58,11 +58,7 @@ static int arndale_set_ps_hold(void)
 	set_ps_hold_ctrl();
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return arndale_set_ps_hold();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, arndale_set_ps_hold);
 
 static int arndale_set_dram_banks(void)
 {

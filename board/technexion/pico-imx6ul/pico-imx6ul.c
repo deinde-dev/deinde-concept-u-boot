@@ -190,11 +190,7 @@ static int pico_imx6ul_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return pico_imx6ul_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, pico_imx6ul_setup_pmic);
 #endif
 
 int board_usb_phy_mode(int port)

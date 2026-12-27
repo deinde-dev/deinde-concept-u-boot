@@ -285,11 +285,6 @@ static int initr_bootstage(void)
 	return 0;
 }
 
-__weak int power_init_board(void)
-{
-	return 0;
-}
-
 static int initr_announce(void)
 {
 	debug("Now running in RAM - U-Boot at: %08lx\n", gd->relocaddr);
@@ -629,7 +624,6 @@ static void initcall_run_r(void)
 	INITCALL(pci_init);
 #endif
 	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
-	INITCALL(power_init_board);
 	INITCALL_EVT(EVT_POWER_INIT);
 #if IS_ENABLED(CONFIG_MTD_NOR_FLASH)
 	INITCALL(initr_flash);

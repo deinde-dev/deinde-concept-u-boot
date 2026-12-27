@@ -84,11 +84,7 @@ static int pico_imx7d_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return pico_imx7d_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, pico_imx7d_setup_pmic);
 #endif
 
 static iomux_v3_cfg_t const wdog_pads[] = {

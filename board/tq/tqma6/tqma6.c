@@ -183,11 +183,7 @@ static int tqma6_show_pmic(void)
 	printf("PMIC:  PFUZE100 ID=0x%02x REV=0x%02x\n", reg, rev);
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return tqma6_show_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, tqma6_show_pmic);
 #endif
 #define FDTFILE_STRLEN 32u
 int board_late_init(void)

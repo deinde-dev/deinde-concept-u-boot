@@ -255,11 +255,7 @@ static int colibri_imx7_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return colibri_imx7_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, colibri_imx7_setup_pmic);
 
 void reset_cpu(void)
 {

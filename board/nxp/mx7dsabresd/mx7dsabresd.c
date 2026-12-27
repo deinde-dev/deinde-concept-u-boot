@@ -289,11 +289,7 @@ static int mx7dsabresd_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return mx7dsabresd_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx7dsabresd_setup_pmic);
 #endif
 
 int board_late_init(void)

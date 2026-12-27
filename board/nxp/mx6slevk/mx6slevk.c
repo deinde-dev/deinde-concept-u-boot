@@ -155,11 +155,7 @@ static int mx6slevk_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return mx6slevk_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6slevk_setup_pmic);
 #endif
 
 #ifdef CONFIG_FEC_MXC

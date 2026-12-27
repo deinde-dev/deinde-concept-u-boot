@@ -392,11 +392,7 @@ static int wandboard_setup_pmic(void)
 	pmic_reg_write(dev, PFUZE100_VGEN2VOL, reg);
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return wandboard_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, wandboard_setup_pmic);
 
 /*
  * Do not overwrite the console

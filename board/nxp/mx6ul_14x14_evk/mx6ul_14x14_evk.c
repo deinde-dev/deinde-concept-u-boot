@@ -93,11 +93,7 @@ static int mx6ul_evk_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return mx6ul_evk_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6ul_evk_setup_pmic);
 #endif
 
 int dram_init(void)

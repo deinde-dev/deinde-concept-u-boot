@@ -217,11 +217,7 @@ static int vining_2000_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return vining_2000_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, vining_2000_setup_pmic);
 #endif
 
 #ifdef CONFIG_USB_EHCI_MX6

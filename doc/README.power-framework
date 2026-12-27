@@ -142,8 +142,8 @@ Define devices as listed at 1.
 Define battery file (bat_<board>.c). Please also note that one might need a
 corresponding battery model description for FG.
 
-For points 1 and 2 use a generic function power_init_board() to initialise the
-power framework on your board.
+For points 1 and 2 use a spy for EVT_POWER_INIT to initialise the power
+framework on your board.
 
 For reference, please look into the trats/trats2 boards.
 

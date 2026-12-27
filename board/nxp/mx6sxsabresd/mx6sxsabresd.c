@@ -94,11 +94,7 @@ static int mx6sxsabresd_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return mx6sxsabresd_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sxsabresd_setup_pmic);
 
 int board_phy_config(struct phy_device *phydev)
 {

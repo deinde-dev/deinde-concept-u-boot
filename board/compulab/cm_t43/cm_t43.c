@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <i2c.h>
 #include <miiphy.h>
 #include <cpsw.h>
@@ -42,11 +43,7 @@ static int cm_t43_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return cm_t43_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, cm_t43_setup_pmic);
 
 int board_init(void)
 {

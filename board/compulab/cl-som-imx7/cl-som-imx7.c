@@ -295,11 +295,7 @@ static int cl_som_imx7_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return cl_som_imx7_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, cl_som_imx7_setup_pmic);
 #endif /* IS_ENABLED(CONFIG_POWER_LEGACY) */
 
 /*

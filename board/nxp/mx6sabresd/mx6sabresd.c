@@ -471,11 +471,7 @@ static int mx6sabresd_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return mx6sabresd_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sabresd_setup_pmic);
 #endif
 
 #ifdef CONFIG_MXC_SPI

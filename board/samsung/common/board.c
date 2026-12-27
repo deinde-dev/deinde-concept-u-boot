@@ -196,11 +196,7 @@ static int exynos_setup_power(void)
 
 	return exynos_power_init();
 }
-
-int power_init_board(void)
-{
-	return exynos_setup_power();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, exynos_setup_power);
 #endif
 
 static int samsung_show_board_type(void)

@@ -126,11 +126,7 @@ static int novena_setup_pmic(void)
 
 	return 0;
 }
-
-int power_init_board(void)
-{
-	return novena_setup_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, novena_setup_pmic);
 
 /* EEPROM configuration data */
 struct novena_eeprom_data {
