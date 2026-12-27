@@ -32,7 +32,7 @@ void board_init_f(ulong dummy)
 	psu_uboot_init();
 #endif
 
-	board_early_init_r();
+	zynqmp_setup_el3_timer();
 #ifdef CONFIG_SPL_ZYNQMP_DRAM_ECC_INIT
 	zynqmp_ecc_init();
 #endif

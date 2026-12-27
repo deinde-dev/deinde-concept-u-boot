@@ -210,7 +210,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_r(void)
+int zynqmp_setup_el3_timer(void)
 {
 	if (current_el() != 3)
 		return 0;
@@ -218,6 +218,11 @@ int board_early_init_r(void)
 	zynqmp_timer_setup();
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return zynqmp_setup_el3_timer();
 }
 
 unsigned long do_go_exec(ulong (*entry)(int, char * const []), int argc,
