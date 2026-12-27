@@ -13,12 +13,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	fdtdec_setup_memory_banksize();
-	return 0;
-}
-
 int print_cpuinfo(void)
 {
 	return 0;
