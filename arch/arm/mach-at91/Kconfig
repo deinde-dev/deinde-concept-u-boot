@@ -164,11 +164,13 @@ config TARGET_SAM9X60_CURIOSITY
 	bool "SAM9X60 CURIOSITY board"
 	select SAM9X60
 	select BOARD_LATE_INIT
+	select OF_DRAM_BANKS
 
 config TARGET_SAM9X75_CURIOSITY
 	bool "SAM9X75 CURIOSITY board"
 	select SAM9X7
 	select BOARD_LATE_INIT
+	select OF_DRAM_BANKS
 	imply OF_UPSTREAM
 
 config TARGET_SAMA5D2_PTC_EK
@@ -179,6 +181,7 @@ config TARGET_SAMA5D2_PTC_EK
 config TARGET_SAMA5D2_XPLAINED
 	bool "SAMA5D2 Xplained board"
 	select BOARD_LATE_INIT
+	select OF_DRAM_BANKS
 	select SAMA5D2
 	select SUPPORT_SPL
 
@@ -187,6 +190,7 @@ config TARGET_SAMA5D27_SOM1_EK
 	select SAMA5D2
 	select BOARD_LATE_INIT
 	select CPU_V7A
+	select OF_DRAM_BANKS
 	select SUPPORT_SPL
 	select ATMEL_SFR
 	help
@@ -201,6 +205,7 @@ config TARGET_SAMA5D27_WLSOM1_EK
 	select SAMA5D2
 	select BOARD_LATE_INIT
 	select CPU_V7A
+	select OF_DRAM_BANKS
 	select SUPPORT_SPL
 	help
 	  The SAMA5D27 WLSOM1 embeds SAMA5D2 SiP (System in Package),
@@ -237,6 +242,7 @@ config TARGET_SAMA5D29_CURIOSITY
 	select BOARD_EARLY_INIT_F
 	select BOARD_LATE_INIT
 	select CPU_V7A
+	select OF_DRAM_BANKS
 	help
 	  The SAMA5D29 Curiosity embeds SAMA5D29 SoC with 4 Gbit LPDDR2-SDRAM,
 	  a 64Mbit QSPI flash with Mac-address, MCP16502 PMIC, RGB LCD connector,
@@ -289,6 +295,7 @@ config TARGET_SAMA7G54_CURIOSITY
 	bool "SAMA7G54 CURIOSITY board"
 	select SAMA7G5
 	select CPU_V7A
+	select OF_DRAM_BANKS
 	help
 	  The SAMA7G54 Curiosity embeds SAMA7G54D2G SiP (System in Package)
 	  with 2Gbit DDR3-SDRAM, 64Mbit QSPI nor-flash with MAC-address,
@@ -299,6 +306,7 @@ config TARGET_SAMA7D65_CURIOSITY
 	bool "SAMA7D65 CURIOSITY board"
 	select SAMA7D65
 	select BOARD_LATE_INIT
+	select OF_DRAM_BANKS
 	imply OF_UPSTREAM
 
 config TARGET_TAURUS
