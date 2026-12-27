@@ -11,6 +11,7 @@
 
 #include <display_options.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <watchdog.h>
@@ -55,9 +56,7 @@
 #include <fsl_ddr.h>
 #endif
 #include "../../../../drivers/ata/fsl_sata.h"
-#ifdef CONFIG_U_QE
 #include <fsl_qe.h>
-#endif
 #include <dm.h>
 
 #ifdef CONFIG_SYS_FSL_SINGLE_SOURCE_CLK
@@ -921,21 +920,18 @@ void arch_preboot_os(void)
 	mtmsr(msr);
 }
 
-int cpu_secondary_init_r(void)
+static int mpc85xx_init_qe(void)
 {
-#ifdef CONFIG_QE
-#ifdef CONFIG_U_QE
-	uint qe_base = CONFIG_SYS_IMMR + 0x00140000; /* QE immr base */
-#else
-	uint qe_base = CONFIG_SYS_IMMR + 0x00080000; /* QE immr base */
-#endif
+	/* QE immr base */
+	uint qe_base = CONFIG_SYS_IMMR +
+		(IS_ENABLED(CONFIG_U_QE) ? 0x00140000 : 0x00080000);
 
 	qe_init(qe_base);
 	qe_reset();
-#endif
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_QE, EVT_SETTINGS_R, mpc85xx_init_qe);
 
 #ifdef CONFIG_BOARD_LATE_INIT
 int board_late_init(void)

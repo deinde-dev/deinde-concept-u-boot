@@ -72,11 +72,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 ulong monitor_flash_len;
 
-__weak int cpu_secondary_init_r(void)
-{
-	return 0;
-}
-
 static int initr_trace(void)
 {
 #ifdef CONFIG_TRACE
@@ -653,7 +648,6 @@ static void initcall_run_r(void)
 	INITCALL(initr_malloc_bootparams);
 #endif
 	WATCHDOG_RESET();
-	INITCALL(cpu_secondary_init_r);
 	INITCALL_IF(CONFIG_ID_EEPROM, mac_read_from_eeprom);
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
