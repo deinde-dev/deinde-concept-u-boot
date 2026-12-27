@@ -18,12 +18,19 @@
 #include <spl.h>
 #include <spl_load.h>
 #include <asm/arch-rockchip/bootrom.h>
+#include <asm/arch-rockchip/sdram.h>
 #include <asm/arch-rockchip/timer.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
 #include <linux/bitops.h>
 
 DECLARE_GLOBAL_DATA_PTR;
+
+/* Used by boards which do not have CONFIG_RAM */
+__weak int rockchip_limit_ram_top(void)
+{
+	return 0;
+}
 
 int board_return_to_bootrom(struct spl_image_info *spl_image,
 			    struct spl_boot_device *bootdev)
@@ -132,7 +139,7 @@ void board_init_f(ulong dummy)
 		return;
 	}
 	gd->ram_top = gd->ram_base + get_effective_memsize();
-	gd->ram_top = board_get_usable_ram_top(gd->ram_size);
+	rockchip_limit_ram_top();
 
 	if (IS_ENABLED(CONFIG_ARM64) && !IS_ENABLED(CONFIG_SYS_DCACHE_OFF)) {
 		gd->relocaddr = gd->ram_top;

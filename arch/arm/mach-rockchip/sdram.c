@@ -294,12 +294,21 @@ __weak int rockchip_dram_init_banksize_fixup(struct bd_info *bd)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+int rockchip_limit_ram_top(void)
 {
 	/* Make sure U-Boot only uses the space below the 4G address boundary */
-	u64 usable_top = min_t(u64, CFG_SYS_SDRAM_BASE + SDRAM_MAX_SIZE, SZ_4G);
+	gd->ram_top = min_t(u64, gd->ram_top,
+			    min_t(u64, CFG_SYS_SDRAM_BASE + SDRAM_MAX_SIZE,
+				  SZ_4G));
 
-	return (gd->ram_top > usable_top) ? usable_top : gd->ram_top;
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	rockchip_limit_ram_top();
+
+	return gd->ram_top;
 }
 
 int dram_init_banksize(void)
@@ -485,7 +494,7 @@ size_t rockchip_sdram_size(phys_addr_t reg)
 	 * TODO:
 	 *   1. update correct value for SDRAM_MAX_SIZE as what dram
 	 *   controller sees.
-	 *   2. update board_get_usable_ram_top() and dram_init_banksize()
+	 *   2. update rockchip_limit_ram_top() and dram_init_banksize()
 	 *   to reserve memory for peripheral space after previous update.
 	 */
 	if (!IS_ENABLED(CONFIG_ARM64) && size_mb > (SDRAM_MAX_SIZE >> 20))
