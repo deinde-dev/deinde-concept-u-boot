@@ -15,12 +15,17 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int m5235evb_show_board(void)
 {
 	puts("Board: ");
 	puts("Freescale M5235 EVB\n");
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return m5235evb_show_board();
+}
 
 int dram_init(void)
 {

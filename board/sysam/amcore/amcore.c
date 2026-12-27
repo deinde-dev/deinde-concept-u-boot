@@ -28,7 +28,7 @@ void init_lcd(void)
 	out_be16(&gpio->padat, 0x0c00);
 }
 
-int checkboard(void)
+static int amcore_show_board(void)
 {
 	puts("Board: ");
 	puts("AMCORE v.001(alpha)\n");
@@ -36,6 +36,11 @@ int checkboard(void)
 	init_lcd();
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return amcore_show_board();
 }
 
 /*

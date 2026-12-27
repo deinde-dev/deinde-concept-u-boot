@@ -14,7 +14,8 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard (void) {
+static int m5249evb_show_board(void)
+{
 	ulong val;
 	uchar val8;
 
@@ -30,7 +31,12 @@ int checkboard (void) {
 	mbar2_writeLong(MCFSIM_GPIO1_OUT, val);   /* Set LED on */
 
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return m5249evb_show_board();
+}
 
 int dram_init(void)
 {

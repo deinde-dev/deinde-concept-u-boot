@@ -16,12 +16,17 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int m5329evb_show_board(void)
 {
 	puts("Board: ");
 	puts("Freescale FireEngine 5329 EVB\n");
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return m5329evb_show_board();
+}
 
 int dram_init(void)
 {

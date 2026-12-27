@@ -22,13 +22,18 @@ DECLARE_GLOBAL_DATA_PTR;
 
 /*---------------------------------------------------------------------------*/
 
-int checkboard (void)
+static int eb_cpu5282_show_board(void)
 {
 	puts("Board: EB+CPU5282 (BuS Elektronik GmbH & Co. KG)\n");
 #if (CONFIG_PPL_TEXT_BASE ==  CFG_SYS_INT_FLASH_BASE)
 	puts("       Boot from Internal FLASH\n");
 #endif
 	return 0;
+}
+
+int checkboard(void)
+{
+	return eb_cpu5282_show_board();
 }
 
 int dram_init(void)

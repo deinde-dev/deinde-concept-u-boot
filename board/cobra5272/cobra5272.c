@@ -11,12 +11,17 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard (void)
+static int cobra5272_show_board(void)
 {
 	puts ("Board: ");
 	puts ("senTec COBRA5272 Board\n");
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return cobra5272_show_board();
+}
 
 int dram_init(void)
 {

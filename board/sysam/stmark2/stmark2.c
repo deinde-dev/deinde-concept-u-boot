@@ -16,7 +16,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int stmark2_show_board(void)
 {
 	/*
 	 * need to to:
@@ -25,6 +25,11 @@ int checkboard(void)
 	puts("Board: ");
 	puts("Sysam stmark2\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return stmark2_show_board();
 }
 
 int dram_init(void)

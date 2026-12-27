@@ -16,12 +16,17 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int m5208evbe_show_board(void)
 {
 	puts("Board: ");
 	puts("Freescale M5208EVBe\n");
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return m5208evbe_show_board();
+}
 
 int dram_init(void)
 {

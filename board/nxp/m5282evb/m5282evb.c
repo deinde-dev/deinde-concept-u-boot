@@ -11,10 +11,15 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard (void)
+static int m5282evb_show_board(void)
 {
 	puts ("Board: Freescale M5282EVB Evaluation Board\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return m5282evb_show_board();
 }
 
 int dram_init(void)

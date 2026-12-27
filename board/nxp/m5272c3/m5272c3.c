@@ -14,11 +14,17 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard (void) {
+static int m5272c3_show_board(void)
+{
 	puts ("Board: ");
 	puts ("Freescale MCF5272C3 EVB\n");
 	return 0;
-	};
+}
+
+int checkboard(void)
+{
+	return m5272c3_show_board();
+}
 
 int dram_init(void)
 {
