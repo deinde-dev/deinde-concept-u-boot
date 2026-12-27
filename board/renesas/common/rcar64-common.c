@@ -8,6 +8,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <hang.h>
 #include <init.h>
@@ -39,11 +40,9 @@ int dram_init(void)
 
 __weak void renesas_dram_init_banksize(void) { }
 
-int dram_init_banksize(void)
+static int rcar64_set_dram_banks(void)
 {
 	int bank;
-
-	fdtdec_setup_memory_banksize();
 
 	if (IS_ENABLED(CONFIG_ARM64) && current_el() != 3)
 		return 0;
@@ -65,6 +64,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, rcar64_set_dram_banks);
 
 int __weak board_init(void)
 {

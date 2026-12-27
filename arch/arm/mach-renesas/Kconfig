@@ -9,6 +9,7 @@ config RCAR_64
 	select CPU_V8M if RCAR_64_RSIP
 	select ARM64 if !RCAR_64_RSIP
 	select CMD_CACHE
+	select EVENT_DRAM_BANKS if !RZG2L
 	select OF_BOARD_SETUP if !RCAR_64_RSIP
 	select OF_DRAM_BANKS
 	select PHY
