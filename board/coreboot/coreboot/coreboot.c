@@ -8,7 +8,7 @@
 #include <smbios.h>
 #include <asm/cb_sysinfo.h>
 
-int board_early_init_r(void)
+static int coreboot_init_pci(void)
 {
 	/*
 	 * Make sure PCI bus is enumerated so that peripherals on the PCI bus
@@ -17,6 +17,11 @@ int board_early_init_r(void)
 	pci_init();
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return coreboot_init_pci();
 }
 
 static struct splash_location coreboot_splash_locations[] = {

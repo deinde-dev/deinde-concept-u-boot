@@ -15,10 +15,15 @@
 /* List of Intel Tangier LSSs */
 #define PMU_LSS_TANGIER_SDIO0_01	1
 
-int board_early_init_r(void)
+static int edison_enable_sd(void)
 {
 	pmu_turn_power(PMU_LSS_TANGIER_SDIO0_01, true);
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return edison_enable_sd();
 }
 
 static void assign_serial(void)

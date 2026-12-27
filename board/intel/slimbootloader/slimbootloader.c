@@ -5,7 +5,7 @@
 
 #include <init.h>
 
-int board_early_init_r(void)
+static int slimbootloader_init_pci(void)
 {
 	/*
 	 * Make sure PCI bus is enumerated so that peripherals on the PCI bus
@@ -18,4 +18,9 @@ int board_early_init_r(void)
 	pci_init();
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return slimbootloader_init_pci();
 }
