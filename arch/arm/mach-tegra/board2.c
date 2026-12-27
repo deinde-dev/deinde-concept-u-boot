@@ -421,20 +421,28 @@ int dram_init_banksize(void)
  * carve-out, as mentioned above.
  *
  * This function is called before dram_init_banksize(), so we can't simply
- * return gd->dram[1].start + gd->dram[1].size.
+ * use gd->dram[1].start + gd->dram[1].size.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int tegra_set_ram_top(void)
 {
 	ulong ram_top;
 
 	/* try to get top of usable RAM based on cboot DTB first */
-	ram_top = cboot_get_usable_ram_top(total_size);
-	if (ram_top > 0)
-		return ram_top;
+	ram_top = cboot_get_usable_ram_top();
 
 	/* fall back to default usable RAM computation */
+	if (!ram_top)
+		ram_top = CFG_SYS_SDRAM_BASE + usable_ram_size_below_4g();
+	gd->ram_top = ram_top;
 
-	return CFG_SYS_SDRAM_BASE + usable_ram_size_below_4g();
+	return 0;
+}
+
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	tegra_set_ram_top();
+
+	return gd->ram_top;
 }
 
 static int tegra_reselect_dtb(void)

@@ -1335,6 +1335,8 @@ config ARCH_ZYNQMP
 
 config ARCH_TEGRA
 	bool "NVIDIA Tegra"
+	select EVENT
+	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	imply BOOTSTD_DEFAULTS
 	imply FAT_WRITE
