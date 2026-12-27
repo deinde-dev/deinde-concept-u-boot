@@ -23,11 +23,6 @@ static int cn913x_init_soc(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cn913x_init_soc);
 
-int board_early_init_r(void)
-{
-	return 0;
-}
-
 int board_init(void)
 {
 	/* address of boot parameters */

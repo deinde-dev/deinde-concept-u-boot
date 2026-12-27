@@ -185,7 +185,6 @@ config TARGET_MVEBU_ALLEYCAT5
 config TARGET_OCTEONTX2_CN913x
 	bool "Support CN913x platforms"
 	select ARMADA_8K
-	imply BOARD_EARLY_INIT_R
 	select BOARD_LATE_INIT
 	imply SCSI
 
