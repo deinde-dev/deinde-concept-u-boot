@@ -227,7 +227,7 @@ static void iop_setup_cmpcpro(void)
 	out_be32(&im->qepio.ioport[3].ppar2, 0x00000000);
 }
 
-int board_early_init_r(void)
+static int cmpcpro_setup_fpga(void)
 {
 	immap_t __iomem *im = (immap_t *)CONFIG_SYS_IMMR;
 	fsl_lbc_t *lbus = &im->im_lbc;
@@ -292,6 +292,11 @@ int board_early_init_r(void)
 	}
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return cmpcpro_setup_fpga();
 }
 
 int dram_init(int board_type)

@@ -39,7 +39,7 @@ static int get_tpm(struct udevice **devp)
 	return 0;
 }
 
-int board_early_init_r(void)
+static int gazerbeam_select_devices(void)
 {
 	struct udevice *sysinfo;
 	struct udevice *serdes;
@@ -82,6 +82,11 @@ int board_early_init_r(void)
 	}
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return gazerbeam_select_devices();
 }
 
 int checksysinfo(void)
