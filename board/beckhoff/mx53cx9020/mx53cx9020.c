@@ -170,11 +170,16 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx53cx9020_show_board(void)
 {
 	puts("Board: Beckhoff CX9020\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx53cx9020_show_board();
 }
 
 static int ccat_config_fn(int assert_config, int flush, int cookie)

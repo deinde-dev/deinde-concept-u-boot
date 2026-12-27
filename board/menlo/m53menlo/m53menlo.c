@@ -516,11 +516,16 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int m53menlo_show_board(void)
 {
 	puts("Board: Menlosystems M53Menlo\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return m53menlo_show_board();
 }
 
 /*

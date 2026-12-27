@@ -240,9 +240,14 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx53loco_show_board(void)
 {
 	puts("Board: MX53 LOCO\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx53loco_show_board();
 }

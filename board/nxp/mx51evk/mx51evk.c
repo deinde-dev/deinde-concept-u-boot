@@ -214,9 +214,14 @@ int overwrite_console(void)
 	return 1;
 }
 
-int checkboard(void)
+static int mx51evk_show_board(void)
 {
 	puts("Board: MX51EVK\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx51evk_show_board();
 }
