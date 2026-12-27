@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0+
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <sysinfo.h>
 #include <asm/global_data.h>
@@ -13,6 +14,10 @@ int __weak checkboard(void)
 {
 	return 0;
 }
+
+/* SoCs and boards still provide this as a function */
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    checkboard);
 
 static const struct to_show {
 	const char *name;
@@ -78,5 +83,5 @@ int show_board_info(void)
 		}
 	}
 
-	return checkboard();
+	return event_notify_null(EVT_SHOW_BOARD_INFO);
 }

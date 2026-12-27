@@ -276,6 +276,7 @@ config TARGET_MX6CUBOXI
 config TARGET_MX6MEMCAL
 	bool "mx6memcal"
 	depends on MX6QDL
+	select EVENT
 	select SUPPORT_SPL
 	help
 	  The mx6memcal board is a virtual board that can be used to validate

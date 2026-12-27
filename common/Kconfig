@@ -550,15 +550,15 @@ config DISPLAY_BOARDINFO
 	default y if ARC || ARM || M68K || MIPS || PPC || SANDBOX || XTENSA
 	help
 	  Display information about the board that U-Boot is running on
-	  when U-Boot starts up. The board function checkboard() is called
-	  to do this.
+	  when U-Boot starts up. This shows the model and then sends
+	  EVT_SHOW_BOARD_INFO so that the board can add more information.
 
 config DISPLAY_BOARDINFO_LATE
 	bool "Display information about the board during late start up"
 	help
 	  Display information about the board that U-Boot is running on after
-	  the relocation phase. The board function checkboard() is called to do
-	  this.
+	  the relocation phase. This shows the model and then sends
+	  EVT_SHOW_BOARD_INFO so that the board can add more information.
 
 config DISPLAY_DRAM_CONFIG_VERBOSE
 	bool "Display additional information about DRAM layout"
@@ -738,6 +738,14 @@ config EVENT_RNG_SEED
 	help
 	  Send EVT_RNG_SEED so that a spy can provide the rng-seed for the OS,
 	  instead of using a random-number device.
+
+config EVENT_SHOW_BOARD_INFO
+	bool
+	phases ppl
+	default y if DISPLAY_BOARDINFO || DISPLAY_BOARDINFO_LATE
+	help
+	  Send EVT_SHOW_BOARD_INFO when showing information about the board, so
+	  that a spy can add to it.
 
 config EVENT_SHOW_RAM_INFO
 	bool

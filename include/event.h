@@ -159,6 +159,18 @@ enum event_t {
 	EVT_SHOW_RAM_INFO,
 
 	/**
+	 * @EVT_SHOW_BOARD_INFO:
+	 * This event is triggered after showing the model, so that the board
+	 * can show more information about itself, or check that U-Boot is
+	 * running on the right board. This happens before relocation with
+	 * CONFIG_DISPLAY_BOARDINFO and after it with
+	 * CONFIG_DISPLAY_BOARDINFO_LATE
+	 * Its parameter is NULL. If the event spy returns an error, U-Boot
+	 * does not start.
+	 */
+	EVT_SHOW_BOARD_INFO,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -525,6 +537,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
 	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \
+	 _evt_if(_type, EVT_SHOW_BOARD_INFO, CONFIG_EVENT_SHOW_BOARD_INFO) && \
 	 _evt_if(_type, EVT_SHOW_RAM_INFO, CONFIG_EVENT_SHOW_RAM_INFO))
 
 /* Declare a new event spy */

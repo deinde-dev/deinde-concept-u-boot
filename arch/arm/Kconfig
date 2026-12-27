@@ -1297,6 +1297,7 @@ config ARCH_ZYNQMP
 	select DEBUG_UART_BOARD_INIT if SPL && DEBUG_UART
 	imply DM_MAILBOX
 	select DM_SERIAL
+	select EVENT if DISPLAY_BOARDINFO
 	select MTD
 	select DM_SPI if SPI
 	select DM_SPI_FLASH if DM_SPI
