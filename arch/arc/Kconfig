@@ -149,6 +149,8 @@ config TARGET_AXS103
 config TARGET_EMSDP
 	bool "Synopsys EM Software Development Platform"
 	select CPU_ARCEM6
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 
 config TARGET_HSDK
 	bool "Support Synopsys HSDK or HSDK-4xD board"
@@ -156,6 +158,8 @@ config TARGET_HSDK
 config TARGET_IOT_DEVKIT
 	bool "Synopsys Brite IoT Development kit"
 	select CPU_ARCEM6
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 
 endchoice
 

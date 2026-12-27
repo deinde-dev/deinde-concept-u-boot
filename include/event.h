@@ -140,6 +140,16 @@ enum event_t {
 	EVT_DTB_RESELECT,
 
 	/**
+	 * @EVT_MACH_CPU_INIT:
+	 * This event is triggered before relocation, just before driver model
+	 * is set up, so that the SoC or board can do any CPU setup which is
+	 * needed to continue the init sequence.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_MACH_CPU_INIT,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -500,6 +510,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_FPGA_LOAD, CONFIG_EVENT_FPGA_LOAD) && \
 	 _evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP) && \
 	 _evt_if(_type, EVT_FT_FIXUP, CONFIG_EVENT_FT_FIXUP) && \
+	 _evt_if(_type, EVT_MACH_CPU_INIT, CONFIG_EVENT_MACH_CPU_INIT) && \
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \

@@ -41,6 +41,8 @@ config TARGET_MALTA
 
 config ARCH_ATH79
 	bool "Support QCA/Atheros ath79"
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select HAS_FIXED_TIMER_FREQUENCY
 	select DM
 	select OF_CONTROL
@@ -48,6 +50,8 @@ config ARCH_ATH79
 
 config ARCH_MSCC
 	bool "Support MSCC VCore-III"
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select HAS_FIXED_TIMER_FREQUENCY
 	select OF_CONTROL
 	select DM
@@ -106,6 +110,8 @@ config ARCH_OCTEON
 	select DM_I2C
 	select DM_SERIAL
 	select DM_SPI
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select MIPS_L2_CACHE
 	select MIPS_MACH_EARLY_INIT
 	select MIPS_TUNE_OCTEON3

@@ -561,6 +561,8 @@ config ARCH_BCM283X
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -2101,6 +2103,8 @@ config TARGET_POMELO
 	select ARM64
 	select DM
 	select AHCI
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SCSI_AHCI
 	select AHCI_PCI
 	select PCI
@@ -2114,6 +2118,8 @@ config TARGET_POMELO
 config TARGET_PE2201
 	bool "Support Phytium PE2201 Platform"
 	select ARM64
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	help
 	  Support for pe2201 platform.It has 2GB Sdram, uart and pcie.
 

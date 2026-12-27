@@ -253,6 +253,8 @@ config TARGET_IMX8MP_DEBIX_MODEL_A
 
 config TARGET_IMX8MP_DH_DHCOM_PDK2
 	bool "DH electronics DHCOM Premium Developer Kit (2) i.MX8M Plus"
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select IMX8MP
 	select IMX8M_LPDDR4
 	select SUPPORT_SPL

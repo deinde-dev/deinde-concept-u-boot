@@ -693,6 +693,13 @@ config EVENT_FT_FIXUP
 	  Send EVT_FT_FIXUP so that a spy can update the devicetree passed to
 	  the OS.
 
+config EVENT_MACH_CPU_INIT
+	bool
+	phases ppl
+	help
+	  Send EVT_MACH_CPU_INIT just before setting up driver model, so that
+	  a spy can do any setup needed by the SoC.
+
 config EVENT_MAIN_LOOP
 	bool
 	phases ppl

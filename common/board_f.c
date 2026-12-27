@@ -331,11 +331,6 @@ __weak int arch_cpu_init(void)
 	return 0;
 }
 
-__weak int mach_cpu_init(void)
-{
-	return 0;
-}
-
 /* Get the top of usable RAM */
 __weak phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
@@ -978,6 +973,10 @@ static int initf_upl(void)
 	return 0;
 }
 
+/* SoCs and boards still provide this as a function */
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MACH_CPU_INIT, EVT_MACH_CPU_INIT,
+		    mach_cpu_init);
+
 static void initcall_run_f(void)
 {
 	/*
@@ -1012,7 +1011,7 @@ static void initcall_run_f(void)
 #endif
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL(arch_cpu_init);	/* basic arch cpu dependent setup */
-	INITCALL(mach_cpu_init);	/* SoC/machine dependent CPU setup */
+	INITCALL_EVT(EVT_MACH_CPU_INIT);
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);
 #if defined(CONFIG_PPC) || defined(CONFIG_SYS_FSL_CLK) || defined(CONFIG_M68K)

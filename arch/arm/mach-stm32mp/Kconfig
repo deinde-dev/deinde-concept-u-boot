@@ -46,6 +46,8 @@ config STM32MP13X
 	select CPU_V7A
 	select CPU_V7_HAS_NONSEC
 	select CPU_V7_HAS_VIRT
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_BOARD if TFABOOT
 	select OF_BOARD_SETUP
 	select PINCTRL_STM32
@@ -67,6 +69,8 @@ config STM32MP15X
 	select CPU_V7A
 	select CPU_V7_HAS_NONSEC
 	select CPU_V7_HAS_VIRT
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_BOARD if TFABOOT
 	select OF_BOARD_SETUP
 	select PINCTRL_STM32
@@ -86,6 +90,8 @@ config STM32MP21X
 	bool "Support STMicroelectronics STM32MP21x Soc"
 	select ARM64
 	select CLK_STM32MP21
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_BOARD
 	select PINCTRL_STM32
 	select STM32_RCC
@@ -111,6 +117,8 @@ config STM32MP23X
 	bool "Support STMicroelectronics STM32MP23x Soc"
 	select ARM64
 	select CLK_STM32MP25
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_BOARD
 	select PINCTRL_STM32
 	select STM32_RCC
@@ -136,6 +144,8 @@ config STM32MP25X
 	bool "Support STMicroelectronics STM32MP25x Soc"
 	select ARM64
 	select CLK_STM32MP25
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_BOARD
 	select PINCTRL_STM32
 	select STM32_RCC

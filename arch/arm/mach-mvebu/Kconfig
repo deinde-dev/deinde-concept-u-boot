@@ -59,6 +59,8 @@ config ARMADA_8K
 config ALLEYCAT_5
 	bool
 	select ARM64
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 
 # Armada PLL frequency (used for NAND clock generation)
 config SYS_MVEBU_PLL_CLOCK
