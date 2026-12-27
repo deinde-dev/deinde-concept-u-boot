@@ -38,9 +38,14 @@ void board_debug_uart_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ap121_init_ddr_eth(void)
 {
 	ddr_init();
 	ath79_eth_reset();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ap121_init_ddr_eth();
 }

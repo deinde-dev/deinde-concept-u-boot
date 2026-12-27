@@ -18,7 +18,7 @@ void board_debug_uart_init(void)
 	clrbits_le32(gpio_mode, GENMASK(27, 26));
 }
 
-int board_early_init_f(void)
+static int linkit_init_debug_uart(void)
 {
 	/*
 	 * The pin muxing of UART2 also needs to be done, if debug uart
@@ -27,4 +27,9 @@ int board_early_init_f(void)
 	board_debug_uart_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return linkit_init_debug_uart();
 }

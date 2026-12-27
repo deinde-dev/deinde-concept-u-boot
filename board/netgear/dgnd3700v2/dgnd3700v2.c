@@ -14,7 +14,7 @@
 #define GPIO_MODE_6362_SERIAL_LED_CLK	BIT(3)
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int dgnd3700v2_setup_led_pins(void)
 {
 	void __iomem *gpio_regs = map_physmem(GPIO_BASE_6362, 0, MAP_NOCACHE);
 
@@ -24,5 +24,10 @@ int board_early_init_f(void)
 		     GPIO_MODE_6362_SERIAL_LED_CLK);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dgnd3700v2_setup_led_pins();
 }
 #endif

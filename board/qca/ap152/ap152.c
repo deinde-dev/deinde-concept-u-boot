@@ -59,7 +59,7 @@ void board_debug_uart_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ap152_init_ddr_eth(void)
 {
 	u32 reg;
 	void __iomem *rst_regs = map_physmem(AR71XX_RESET_BASE,
@@ -78,4 +78,9 @@ int board_early_init_f(void)
 
 	ath79_eth_reset();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ap152_init_ddr_eth();
 }

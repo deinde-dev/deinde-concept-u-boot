@@ -143,7 +143,7 @@ static void ci20_mux_uart(void)
 	jz4780_clk_ungate_uart(4);
 }
 
-int board_early_init_f(void)
+static int ci20_setup_pins(void)
 {
 	ci20_mux_jtag();
 	ci20_mux_uart();
@@ -162,6 +162,11 @@ int board_early_init_f(void)
 	jz47xx_gpio_direction_output(JZ_GPIO(2, 3), 0);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ci20_setup_pins();
 }
 
 int misc_init_r(void)

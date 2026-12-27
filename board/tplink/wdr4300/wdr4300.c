@@ -64,7 +64,7 @@ void board_debug_uart_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int wdr4300_init_ddr_usb_eth(void)
 {
 #ifndef CONFIG_DEBUG_UART_BOARD_INIT
 	wdr4300_pinmux_config();
@@ -79,5 +79,10 @@ int board_early_init_f(void)
 	ath79_eth_reset();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return wdr4300_init_ddr_usb_eth();
 }
 #endif

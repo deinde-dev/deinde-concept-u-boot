@@ -140,7 +140,7 @@ void _machine_restart(void)
 	mdelay(1000);
 }
 
-int board_early_init_f(void)
+static int malta_setup_io(void)
 {
 	ulong io_base;
 
@@ -164,6 +164,11 @@ int board_early_init_f(void)
 	malta_superio_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return malta_setup_io();
 }
 
 int misc_init_r(void)
