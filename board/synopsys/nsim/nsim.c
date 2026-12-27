@@ -19,8 +19,13 @@ int board_early_init_r(void)
 	return 0;
 }
 
-int checkboard(void)
+static int nsim_show_board(void)
 {
 	printf("Board: ARC virtual or prototyping platform\n");
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return nsim_show_board();
+}

@@ -157,8 +157,13 @@ void reset_cpu(void)
 	writel(IOTDK_RESET_SEQ, RESET_REG);
 }
 
-int checkboard(void)
+static int iot_devkit_show_board(void)
 {
 	puts("Board: Synopsys IoT Development Kit\n");
 	return 0;
-};
+}
+
+int checkboard(void)
+{
+	return iot_devkit_show_board();
+}
