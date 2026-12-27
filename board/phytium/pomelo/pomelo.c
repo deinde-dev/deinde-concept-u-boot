@@ -48,10 +48,15 @@ int mach_cpu_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int pomelo_init_pcie(void)
 {
 	pcie_init();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pomelo_init_pcie();
 }
 
 static struct mm_region pomelo_mem_map[] = {

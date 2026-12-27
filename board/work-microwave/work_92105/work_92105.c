@@ -34,7 +34,7 @@ void reset_periph(void)
 	clrbits_le32(&clk->timclk_ctrl, CLK_TIMCLK_WATCHDOG);
 }
 
-int board_early_init_f(void)
+static int work_92105_init_periphs(void)
 {
 	/* initialize serial port for console */
 	lpc32xx_uart_init(CONFIG_CONS_INDEX);
@@ -45,6 +45,11 @@ int board_early_init_f(void)
 	lpc32xx_mlc_nand_init();
 	/* Display must wait until after relocation and devices init */
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return work_92105_init_periphs();
 }
 
 #define GPO_19 115

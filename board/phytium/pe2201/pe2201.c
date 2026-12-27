@@ -22,10 +22,15 @@ int mach_cpu_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int pe2201_init_pcie(void)
 {
 	pcie_init();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pe2201_init_pcie();
 }
 
 int dram_init(void)

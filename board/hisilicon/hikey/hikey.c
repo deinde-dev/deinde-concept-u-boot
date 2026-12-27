@@ -135,10 +135,15 @@ int board_uart_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int hikey_init_uart(void)
 {
 	board_uart_init();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return hikey_init_uart();
 }
 #endif
 

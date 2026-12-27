@@ -337,13 +337,18 @@ void board_vddcore_init(u32 voltage_mv)
 		opp_voltage_mv = voltage_mv;
 }
 
-int board_early_init_f(void)
+static int dh_stm32mp1_read_straps(void)
 {
 	if (IS_ENABLED(CONFIG_XPL_BUILD))
 		stpmic1_init(opp_voltage_mv);
 	board_get_coding_straps();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dh_stm32mp1_read_straps();
 }
 
 #ifdef CONFIG_SPL_LOAD_FIT

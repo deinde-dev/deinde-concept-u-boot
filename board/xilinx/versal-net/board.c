@@ -48,7 +48,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int versal_net_init_debug_uart(void)
 {
 	if (IS_ENABLED(CONFIG_DEBUG_UART)) {
 		/* Uart debug for sure */
@@ -57,6 +57,11 @@ int board_early_init_f(void)
 	}
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return versal_net_init_debug_uart();
 }
 
 int board_early_init_r(void)

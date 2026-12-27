@@ -15,8 +15,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int
-board_early_init_f(void)
+static int ea_lpc3250_init_uart_i2c(void)
 {
 	lpc32xx_uart_init(CONFIG_CONS_INDEX);
 	if (IS_ENABLED(CONFIG_SYS_I2C_LPC32XX)) {
@@ -24,6 +23,11 @@ board_early_init_f(void)
 		lpc32xx_i2c_init(2);
 	}
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return ea_lpc3250_init_uart_i2c();
 }
 
 int
