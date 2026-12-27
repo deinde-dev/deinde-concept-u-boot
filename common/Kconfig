@@ -644,6 +644,93 @@ config EVENT_DEBUG
 	  events, such as event-type names. This adds to the code size of
 	  U-Boot so can be turned off for production builds.
 
+# Few boards handle these events, so the code which handles one must select its
+# option. Without that, nothing sends the event
+
+config EVENT_BOOTCMD
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOTCMD so that a spy can provide the boot command.
+
+config EVENT_BOOTM_FINAL
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOTM_FINAL just before jumping to an OS, once the devices
+	  are removed.
+
+config EVENT_BOOT_OS_ADDR
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOT_OS_ADDR before loading an OS, so that a spy can change
+	  its load address.
+
+config EVENT_BOOT_OS_PREP
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_BOOT_OS_PREP once an OS is loaded, before preparing to jump
+	  to it.
+
+config EVENT_FPGA_LOAD
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_FPGA_LOAD after each attempt to load an FPGA image.
+
+config EVENT_FT_FIXUP
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_FT_FIXUP so that a spy can update the devicetree passed to
+	  the OS.
+
+config EVENT_MAIN_LOOP
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_MAIN_LOOP just before entering the main loop.
+
+config EVENT_OF_LIVE_BUILT
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_OF_LIVE_BUILT once the live tree is built, so that a spy
+	  can update it.
+
+config EVENT_POST_PREBOOT
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_POST_PREBOOT after running the preboot command.
+
+config EVENT_RESERVE_BOARD
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_RESERVE_BOARD while reserving memory for relocation, so that
+	  a spy can reserve some for the board.
+
+config EVENT_RNG_SEED
+	bool
+	phases ppl spl
+	default y if UNIT_TEST
+	help
+	  Send EVT_RNG_SEED so that a spy can provide the rng-seed for the OS,
+	  instead of using a random-number device.
+
 endif # EVENT
 
 config ARCH_EARLY_INIT_R

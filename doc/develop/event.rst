@@ -53,6 +53,27 @@ The return value is handled by the event emitter. If non-zero, then the error
 is returned to the function which emitted the event, i.e. the one that called
 `event_notify()`.
 
+Rarely used events
+------------------
+
+Sending an event takes a little code, even on a board which has no spy for it.
+So an event which few boards need has its own hidden option, such as
+`CONFIG_EVENT_BOOTCMD` for EVT_BOOTCMD, and nothing sends the event unless that
+option is enabled. The code which contains the spy must select it::
+
+    config MY_FEATURE
+        bool "My feature"
+        select EVENT
+        select EVENT_BOOTCMD
+
+If the option is not enabled, declaring a spy for that event produces a build
+error, since the spy would never be called.
+
+To add an option for another event, put it in `common/Kconfig` and add the event
+to `event_enabled()` in `include/event.h`. The code which sends the event does
+not need to check the option, since `event_notify()` does nothing if the event
+is not enabled.
+
 Debugging
 ---------
 
