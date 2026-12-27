@@ -460,7 +460,10 @@ struct evspy_info_simple {
  * Return: true if the event is sent, false if not
  */
 #define event_enabled(_type) \
-	(_evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP))
+	(_evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
+	 _evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP) && \
+	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
+	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT))
 
 /* Declare a new event spy */
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
