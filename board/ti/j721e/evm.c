@@ -168,7 +168,7 @@ int do_board_detect(void)
 	return ret;
 }
 
-int checkboard(void)
+static int j721e_detect_board(void)
 {
 	struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
 
@@ -179,6 +179,11 @@ int checkboard(void)
 		printf("Board: %s rev %s\n", ep->name, ep->version);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return j721e_detect_board();
 }
 
 /*

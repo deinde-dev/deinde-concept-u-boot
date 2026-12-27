@@ -336,7 +336,7 @@ U_BOOT_CMD(
 /**
  * Print board information
  */
-int checkboard (void)
+static int omap3_show_board(void)
 {
 	char *mem_s ;
 
@@ -349,6 +349,11 @@ int checkboard (void)
 			sysinfo.nand_string);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return omap3_show_board();
 }
 #endif	/* CONFIG_DISPLAY_BOARDINFO */
 

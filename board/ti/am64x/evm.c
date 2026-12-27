@@ -117,7 +117,7 @@ int do_board_detect(void)
 	return do_board_detect_am6();
 }
 
-int checkboard(void)
+static int am64x_detect_board(void)
 {
 	struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
 
@@ -125,6 +125,11 @@ int checkboard(void)
 		printf("Board: %s rev %s\n", ep->name, ep->version);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return am64x_detect_board();
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
