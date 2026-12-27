@@ -11,6 +11,7 @@
 #include <mach/ddr.h>
 #include <mach/ath79.h>
 #include <debug_uart.h>
+#include <event.h>
 
 #define RST_RESET_RTC_RESET_LSB 27
 #define RST_RESET_RTC_RESET_MASK 0x08000000
@@ -59,7 +60,7 @@ void board_debug_uart_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ap152_init_ddr_eth(void)
 {
 	u32 reg;
 	void __iomem *rst_regs = map_physmem(AR71XX_RESET_BASE,
@@ -79,3 +80,4 @@ int board_early_init_f(void)
 	ath79_eth_reset();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ap152_init_ddr_eth);

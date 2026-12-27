@@ -9,6 +9,7 @@
 #include <asm/mach-imx/iomux-v3.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 
 #define UART_PAD_CTRL	(PAD_CTL_DSE6 | PAD_CTL_FSEL1)
 
@@ -43,7 +44,7 @@ struct efi_capsule_update_info update_info = {
 };
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int board_early_init_f(void)
+static int imx8mq_evk_setup_wdog_uart(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 
@@ -53,6 +54,13 @@ int board_early_init_f(void)
 	imx_iomux_v3_setup_multiple_pads(uart_pads, ARRAY_SIZE(uart_pads));
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, imx8mq_evk_setup_wdog_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return imx8mq_evk_setup_wdog_uart();
 }
 
 int board_init(void)

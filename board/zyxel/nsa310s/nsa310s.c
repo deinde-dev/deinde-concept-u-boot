@@ -4,6 +4,7 @@
  * Copyright (C) 2015 Gerald Kerma <dreagle@doukki.net>
  */
 
+#include <event.h>
 #include <init.h>
 #include <netdev.h>
 #include <asm/arch/cpu.h>
@@ -43,7 +44,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define NSA310S_OE_HIGH		(~(0))
 #define NSA310S_VAL_HIGH	(HDD2_POWER)
 
-int board_early_init_f(void)
+static int nsa310s_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -97,6 +98,7 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, nsa310s_setup_pins);
 
 int board_init(void)
 {

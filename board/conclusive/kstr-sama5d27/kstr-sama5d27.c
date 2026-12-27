@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <debug_uart.h>
+#include <event.h>
 #include <init.h>
 #include <env.h>
 #include <fdt_support.h>
@@ -68,7 +69,7 @@ void board_usba_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int kstr_sama5d27_init_debug_uart(void)
 {
 #ifdef CONFIG_DEBUG_UART
 	debug_uart_init();
@@ -76,6 +77,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, kstr_sama5d27_init_debug_uart);
 #endif
 
 int ft_board_setup(void *blob, struct bd_info *bd)

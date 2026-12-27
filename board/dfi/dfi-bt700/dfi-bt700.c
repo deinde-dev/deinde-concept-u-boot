@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <nuvoton_nct6102d.h>
@@ -11,7 +12,7 @@
 #include <asm/ibmpc.h>
 #include <linux/delay.h>
 
-int board_early_init_f(void)
+static int dfi_bt700_setup_uart_wdt(void)
 {
 #ifdef CONFIG_INTERNAL_UART
 	/* Disable the legacy UART which is enabled per default */
@@ -29,6 +30,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dfi_bt700_setup_uart_wdt);
 
 int board_late_init(void)
 {

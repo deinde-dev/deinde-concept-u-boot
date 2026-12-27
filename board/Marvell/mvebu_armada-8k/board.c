@@ -140,13 +140,6 @@ int board_xhci_enable(fdt_addr_t base)
 	return 0;
 }
 
-int board_early_init_f(void)
-{
-	/* Nothing to do yet */
-
-	return 0;
-}
-
 int board_init(void)
 {
 	/* adress of boot parameters */

@@ -3,6 +3,7 @@
  * Copyright (C) 2018 Álvaro Fernández Rojas <noltari@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <linux/bitops.h>
@@ -14,7 +15,7 @@
 #define GPIO_MODE_6362_SERIAL_LED_CLK	BIT(3)
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int dgnd3700v2_setup_led_pins(void)
 {
 	void __iomem *gpio_regs = map_physmem(GPIO_BASE_6362, 0, MAP_NOCACHE);
 
@@ -25,4 +26,5 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dgnd3700v2_setup_led_pins);
 #endif

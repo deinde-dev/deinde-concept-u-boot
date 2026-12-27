@@ -3,6 +3,7 @@
  * Copyright (C) 2014 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <asm/global_data.h>
@@ -101,7 +102,7 @@ MV_BIN_SERDES_CFG *board_serdes_cfg_get(void)
 	return &maxbcm_serdes_cfg[0];
 }
 
-int board_early_init_f(void)
+static int maxbcm_setup_windows(void)
 {
 	/*
 	 * Don't configure MPP (pin multiplexing) and GPIO here,
@@ -121,6 +122,13 @@ int board_early_init_f(void)
 			  CPU_TARGET_DEVICEBUS_BOOTROM_SPI, CPU_ATTR_DEV_CS3);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, maxbcm_setup_windows);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return maxbcm_setup_windows();
 }
 
 int board_init(void)

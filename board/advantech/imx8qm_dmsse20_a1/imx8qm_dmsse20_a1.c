@@ -6,6 +6,7 @@
 
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <linux/libfdt.h>
 #include <asm/io.h>
 #include <asm/gpio.h>
@@ -31,7 +32,7 @@ static void setup_iomux_uart(void)
 	imx8_iomux_setup_multiple_pads(uart0_pads, ARRAY_SIZE(uart0_pads));
 }
 
-int board_early_init_f(void)
+static int dmsse20_setup_uart_power(void)
 {
 	sc_pm_clock_rate_t rate = SC_80MHZ;
 	int ret;
@@ -48,6 +49,13 @@ int board_early_init_f(void)
 	sc_pm_set_resource_power_mode(-1, SC_R_GPIO_5, SC_PM_PW_MODE_ON);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dmsse20_setup_uart_power);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return dmsse20_setup_uart_power();
 }
 
 #if IS_ENABLED(CONFIG_FEC_MXC)

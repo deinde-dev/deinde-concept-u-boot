@@ -6,6 +6,7 @@
  * Luka Perkov <luka@openwrt.org>
  */
 
+#include <event.h>
 #include <init.h>
 #include <netdev.h>
 #include <asm/arch/cpu.h>
@@ -21,7 +22,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define ICONNECT_OE_VAL_LOW             (0)
 #define ICONNECT_OE_VAL_HIGH            BIT(10)
 
-int board_early_init_f(void)
+static int iconnect_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -89,6 +90,7 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, iconnect_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

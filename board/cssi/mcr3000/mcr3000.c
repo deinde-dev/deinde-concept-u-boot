@@ -9,6 +9,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <hwconfig.h>
 #include <init.h>
 #include <mpc8xx.h>
@@ -183,7 +184,7 @@ int misc_init_r(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int mcr3000_erase_fpga(void)
 {
 	immap_t __iomem *immr = (immap_t __iomem *)CONFIG_SYS_IMMR;
 
@@ -197,3 +198,4 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mcr3000_erase_fpga);

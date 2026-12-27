@@ -9,6 +9,7 @@
 #include <dm/root.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <ns16550.h>
@@ -204,7 +205,7 @@ static void __gpio_early_init(void)
 
 void gpio_early_init(void) __attribute__((weak, alias("__gpio_early_init")));
 
-int board_early_init_f(void)
+static int tegra_setup_clocks_pins(void)
 {
 #if IS_ENABLED(CONFIG_TEGRA_CLKRST)
 	if (!clock_early_init_done())
@@ -236,6 +237,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, tegra_setup_clocks_pins);
 #endif	/* EARLY_INIT */
 
 #ifndef CONFIG_TEGRA186

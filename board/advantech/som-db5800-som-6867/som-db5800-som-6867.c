@@ -4,6 +4,7 @@
  * Copyright (C) 2016 George McCollister <george.mccollister@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/fsp1/fsp_support.h>
 
@@ -117,7 +118,7 @@ void update_fsp_azalia_configs(const struct azalia_config **azalia)
 	*azalia = &azalia_config;
 }
 
-int board_early_init_f(void)
+static int som_db5800_enable_uart(void)
 {
 	/*
 	 * The FSP enables the BayTrail internal legacy UART (again).
@@ -127,3 +128,4 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, som_db5800_enable_uart);

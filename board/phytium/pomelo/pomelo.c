@@ -48,11 +48,12 @@ int mach_cpu_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int pomelo_init_pcie(void)
 {
 	pcie_init();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pomelo_init_pcie);
 
 static struct mm_region pomelo_mem_map[] = {
 	{

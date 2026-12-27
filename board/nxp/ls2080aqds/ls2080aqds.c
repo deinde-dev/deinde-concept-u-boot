@@ -7,6 +7,7 @@
 #include <clock_legacy.h>
 #include <display_options.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -229,7 +230,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int ls2080aqds_init_soc_qspi(void)
 {
 #if defined(CONFIG_SYS_I2C_EARLY_INIT)
 	i2c_early_init_f();
@@ -240,6 +241,13 @@ int board_early_init_f(void)
 	out_le32(SCFG_BASE + SCFG_QSPICLKCTLR, SCFG_QSPICLKCTRL_DIV_20);
 #endif
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls2080aqds_init_soc_qspi);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return ls2080aqds_init_soc_qspi();
 }
 
 int misc_init_r(void)

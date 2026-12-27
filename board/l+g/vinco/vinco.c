@@ -10,6 +10,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -146,7 +147,7 @@ static void vinco_serial3_hw_init(void)
 	at91_periph_clk_enable(ATMEL_ID_USART3);
 }
 
-int board_early_init_f(void)
+static int vinco_setup_clocks_uart(void)
 {
 	at91_periph_clk_enable(ATMEL_ID_PIOA);
 	at91_periph_clk_enable(ATMEL_ID_PIOB);
@@ -158,6 +159,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, vinco_setup_clocks_uart);
 
 int board_init(void)
 {

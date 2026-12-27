@@ -7,6 +7,7 @@
 #include <clock_legacy.h>
 #include <display_options.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -299,13 +300,20 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int ls2080ardb_init_soc(void)
 {
 #if defined(CONFIG_SYS_I2C_EARLY_INIT)
 	i2c_early_init_f();
 #endif
 	fsl_lsch3_early_init_f();
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls2080ardb_init_soc);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return ls2080ardb_init_soc();
 }
 
 int misc_init_r(void)

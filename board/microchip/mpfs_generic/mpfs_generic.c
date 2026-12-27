@@ -10,6 +10,7 @@
 #include <dm.h>
 #include <dm/devres.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <linux/compat.h>
 #include <mpfs-mailbox.h>
@@ -102,7 +103,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int mpfs_generic_release_resets(void)
 {
 	unsigned int val;
 
@@ -113,6 +114,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mpfs_generic_release_resets);
 
 int board_late_init(void)
 {

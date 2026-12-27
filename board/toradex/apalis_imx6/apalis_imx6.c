@@ -9,6 +9,7 @@
 #include <config.h>
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <net.h>
@@ -662,7 +663,7 @@ void board_preboot_os(void)
 }
 #endif /* defined(CONFIG_VIDEO_IPUV3) */
 
-int board_early_init_f(void)
+static int apalis_imx6_setup_uart_pmic(void)
 {
 	imx_iomux_v3_setup_multiple_pads(pwr_intb_pads,
 					 ARRAY_SIZE(pwr_intb_pads));
@@ -670,6 +671,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, apalis_imx6_setup_uart_pmic);
 
 /*
  * Do not overwrite the console
@@ -1040,7 +1042,7 @@ void board_init_f(ulong dummy)
 	gpr_init();
 
 	/* iomux */
-	board_early_init_f();
+	apalis_imx6_setup_uart_pmic();
 
 	/* setup GP timer */
 	timer_init();

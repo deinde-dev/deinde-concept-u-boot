@@ -5,6 +5,7 @@
  * Author: Fabio Estevam <fabio.estevam@freescale.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -169,12 +170,13 @@ static int setup_fec(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int mx6slevk_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6slevk_setup_uart);
 
 int board_init(void)
 {
@@ -370,7 +372,7 @@ void board_init_f(ulong dummy)
 	ccgr_init();
 
 	/* iomux and setup of i2c */
-	board_early_init_f();
+	mx6slevk_setup_uart();
 
 	/* setup GP timer */
 	timer_init();

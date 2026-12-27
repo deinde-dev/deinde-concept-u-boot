@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <net.h>
@@ -80,7 +81,7 @@ struct cpld_data {
 #endif
 };
 
-int board_early_init_f(void)
+static int p1010rdb_setup_ifc_pcie(void)
 {
 	ccsr_gpio_t *pgpio = (void *)(CFG_SYS_MPC85xx_GPIO_ADDR);
 	struct fsl_ifc ifc = {(void *)CFG_SYS_IFC_ADDR, (void *)NULL};
@@ -94,6 +95,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, p1010rdb_setup_ifc_pcie);
 
 int board_early_init_r(void)
 {

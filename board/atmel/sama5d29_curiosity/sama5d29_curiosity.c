@@ -7,6 +7,7 @@
  */
 
 #include <debug_uart.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -55,12 +56,13 @@ void board_debug_uart_init(void)
 	board_uart0_hw_init();
 }
 
-int board_early_init_f(void)
+static int sama5d29_curiosity_init_debug_uart(void)
 {
 	debug_uart_init();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, sama5d29_curiosity_init_debug_uart);
 
 int board_init(void)
 {

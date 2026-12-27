@@ -6,6 +6,7 @@
 #include <cpu_func.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <linux/delay.h>
 #include <linux/libfdt.h>
@@ -40,7 +41,7 @@ static void setup_iomux_uart(void)
 	imx8_iomux_setup_multiple_pads(uart0_pads, ARRAY_SIZE(uart0_pads));
 }
 
-int board_early_init_f(void)
+static int imx8qxp_mek_setup_uart(void)
 {
 	sc_pm_clock_rate_t rate = SC_80MHZ;
 	int ret;
@@ -53,6 +54,13 @@ int board_early_init_f(void)
 	setup_iomux_uart();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, imx8qxp_mek_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return imx8qxp_mek_setup_uart();
 }
 
 #if IS_ENABLED(CONFIG_DM_GPIO)

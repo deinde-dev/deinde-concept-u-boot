@@ -20,6 +20,7 @@
 #include <asm/io.h>
 #include <asm/sections.h>
 #include <env.h>
+#include <event.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
 #include <linux/sizes.h>
@@ -369,12 +370,13 @@ int board_late_init(void)
 	return ret;
 }
 
-int board_early_init_f(void)
+static int vining_2000_setup_usb(void)
 {
 	setup_iomux_usb();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, vining_2000_setup_usb);
 
 int board_init(void)
 {

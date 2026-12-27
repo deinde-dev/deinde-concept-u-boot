@@ -10,6 +10,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -24,7 +25,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int netspace_v2_setup_pins(void)
 {
 	/* Gpio configuration */
 	mvebu_config_gpio(NETSPACE_V2_OE_VAL_LOW, NETSPACE_V2_OE_VAL_HIGH,
@@ -69,6 +70,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, netspace_v2_setup_pins);
 
 int board_init(void)
 {

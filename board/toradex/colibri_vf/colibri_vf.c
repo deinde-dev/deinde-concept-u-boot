@@ -16,6 +16,7 @@
 #include <asm/gpio.h>
 #include <asm/io.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <g_dnl.h>
 #include <jffs2/load_kernel.h>
@@ -202,7 +203,7 @@ static void mscm_init(void)
 		writew(MSCM_IRSPRC_CP0_EN, &mscmir->irsprc[i]);
 }
 
-int board_early_init_f(void)
+static int colibri_vf_setup_clocks_gpio(void)
 {
 	clock_init();
 	mscm_init();
@@ -213,6 +214,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, colibri_vf_setup_clocks_gpio);
 
 #ifdef CONFIG_BOARD_LATE_INIT
 int board_late_init(void)

@@ -14,6 +14,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -245,12 +246,13 @@ static u8 get_som_rev(void)
 	return id;
 }
 
-int board_early_init_f(void)
+static int xea_setup_clocks(void)
 {
 	init_clocks();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, xea_setup_clocks);
 
 int board_init(void)
 {

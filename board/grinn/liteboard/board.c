@@ -5,6 +5,7 @@
  */
 
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/iomux.h>
@@ -181,11 +182,18 @@ static int setup_fec(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int liteboard_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, liteboard_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return liteboard_setup_uart();
 }
 
 int board_init(void)

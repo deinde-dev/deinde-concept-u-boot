@@ -6,6 +6,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <malloc.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/imx-regs.h>
@@ -21,9 +22,16 @@ const char *tq_bb_get_boardname(void)
 	return "MBa6ULx";
 }
 
-int board_early_init_f(void)
+static int tqma6ul_setup_baseboard(void)
 {
 	return tq_bb_board_early_init_f();
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, tqma6ul_setup_baseboard);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return tqma6ul_setup_baseboard();
 }
 
 static void mba6ul_setup_eth(void)

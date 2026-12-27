@@ -8,6 +8,7 @@
 #include <display_options.h>
 #include <dm.h>
 #include <eeprom.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -47,7 +48,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int novena_setup_display_clock(void)
 {
 #if defined(CONFIG_VIDEO_IPUV3)
 	setup_display_clock();
@@ -55,6 +56,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, novena_setup_display_clock);
 
 int board_init(void)
 {

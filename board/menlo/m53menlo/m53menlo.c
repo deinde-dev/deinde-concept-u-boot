@@ -7,6 +7,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/global_data.h>
@@ -490,7 +491,7 @@ static void m53_set_nand(void)
 	enable_nfc_clk(1);
 }
 
-int board_early_init_f(void)
+static int m53menlo_setup_pins_clocks(void)
 {
 	setup_iomux_uart();
 	setup_iomux_fec();
@@ -506,6 +507,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, m53menlo_setup_pins_clocks);
 
 int board_init(void)
 {

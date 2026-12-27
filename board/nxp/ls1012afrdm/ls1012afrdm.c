@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <asm/cache.h>
@@ -149,12 +150,13 @@ int dram_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ls1012afrdm_init_soc(void)
 {
 	fsl_lsch2_early_init_f();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1012afrdm_init_soc);
 
 int board_init(void)
 {

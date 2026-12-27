@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <malloc.h>
@@ -57,7 +58,7 @@ void s_init(void)
 #define SD2CKCR		0xE615026C
 #define SD_97500KHZ	0x7
 
-int board_early_init_f(void)
+static int gose_setup_clocks(void)
 {
 	mstp_clrbits_le32(MSTPSR1, SMSTPCR1, TMU0_MSTP125);
 
@@ -70,6 +71,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, gose_setup_clocks);
 
 #define ETHERNET_PHY_RESET	176	/* GPIO 5 22 */
 

@@ -5,6 +5,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <power/regulator.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -14,12 +15,13 @@ __weak int soc_early_init_f(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int cn913x_init_soc(void)
 {
 	soc_early_init_f();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cn913x_init_soc);
 
 int board_early_init_r(void)
 {

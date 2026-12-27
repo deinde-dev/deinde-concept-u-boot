@@ -11,6 +11,7 @@
 #include <asm/arch/imx-regs.h>
 #include <asm/arch/iomux.h>
 #include <env.h>
+#include <event.h>
 #include <malloc.h>
 #include <asm/arch/mx6-pins.h>
 #include <asm/global_data.h>
@@ -134,12 +135,19 @@ static void setup_iomux_wdog(void)
 	gpio_direction_input(WDT_TRG);
 }
 
-int board_early_init_f(void)
+static int udoo_setup_wdog_uart(void)
 {
 	setup_iomux_wdog();
 	setup_iomux_uart();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, udoo_setup_wdog_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return udoo_setup_wdog_uart();
 }
 
 int board_phy_config(struct phy_device *phydev)

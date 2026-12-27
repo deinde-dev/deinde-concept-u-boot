@@ -4,6 +4,7 @@
  *
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <miiphy.h>
@@ -88,7 +89,7 @@ struct mv_ddr_topology_map *mv_ddr_topology_map_get(void)
 	return &board_topology_map;
 }
 
-int board_early_init_f(void)
+static int ds116_setup_pins(void)
 {
 	/*
 	 * Those MPP values are taken from the Marvell U-Boot version
@@ -118,6 +119,13 @@ int board_early_init_f(void)
 	writel(DS116_GPP_OUT_ENA_MID, MVEBU_GPIO1_BASE + 0x04);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ds116_setup_pins);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return ds116_setup_pins();
 }
 
 int board_init(void)

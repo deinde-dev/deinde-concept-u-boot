@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 
 #include <asm/arch/clock.h>
@@ -64,7 +65,7 @@ void board_mem_get_layout(u64 *phys_sdram_1_start,
 	*phys_sdram_2_size = PHYS_SDRAM_2_SIZE;
 }
 
-int board_early_init_f(void)
+static int colibri_imx8x_setup_uart(void)
 {
 	sc_pm_clock_rate_t rate;
 	int err;
@@ -88,6 +89,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, colibri_imx8x_setup_uart);
 
 #if IS_ENABLED(CONFIG_FEC_MXC)
 #include <miiphy.h>

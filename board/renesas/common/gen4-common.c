@@ -5,6 +5,7 @@
  * Copyright (C) 2021-2024 Renesas Electronics Corp.
  */
 
+#include <event.h>
 #include <asm/arch/renesas.h>
 #include <asm/arch/sys_proto.h>
 #include <asm/armv8/mmu.h>
@@ -49,7 +50,7 @@ int mach_cpu_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int rcar_gen4_unlock_cpg(void)
 {
 	/* Unlock CPG access */
 	writel(0x5A5AFFFF, CPGWPR);
@@ -57,6 +58,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, rcar_gen4_unlock_cpg);
 
 int board_init(void)
 {

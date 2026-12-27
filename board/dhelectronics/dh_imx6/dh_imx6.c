@@ -6,6 +6,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <net.h>
@@ -107,7 +108,7 @@ out:
 	return eth_env_set_enetaddr("ethaddr", enetaddr);
 }
 
-int board_early_init_f(void)
+static int dh_imx6_setup_usb(void)
 {
 #ifdef CONFIG_USB_EHCI_MX6
 	setup_usb();
@@ -115,6 +116,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dh_imx6_setup_usb);
 
 int board_init(void)
 {

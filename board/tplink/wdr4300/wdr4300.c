@@ -13,6 +13,7 @@
 #include <mach/ar71xx_regs.h>
 #include <mach/ddr.h>
 #include <debug_uart.h>
+#include <event.h>
 
 #ifdef CONFIG_USB_HOST
 static void wdr4300_usb_start(void)
@@ -64,7 +65,7 @@ void board_debug_uart_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int wdr4300_init_ddr_usb_eth(void)
 {
 #ifndef CONFIG_DEBUG_UART_BOARD_INIT
 	wdr4300_pinmux_config();
@@ -80,4 +81,5 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, wdr4300_init_ddr_usb_eth);
 #endif

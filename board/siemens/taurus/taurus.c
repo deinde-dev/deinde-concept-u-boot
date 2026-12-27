@@ -15,6 +15,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -271,7 +272,7 @@ int board_mmc_init(struct bd_info *bd)
 }
 #endif
 
-int board_early_init_f(void)
+static int taurus_setup_uart_gpio(void)
 {
 	/* Enable clocks for all PIOs */
 	at91_periph_clk_enable(ATMEL_ID_PIOA);
@@ -283,6 +284,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, taurus_setup_uart_gpio);
 
 #ifdef CONFIG_USB_GADGET_AT91
 #include <linux/usb/at91_udc.h>

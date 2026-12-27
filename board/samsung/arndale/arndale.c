@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <usb.h>
@@ -90,7 +91,7 @@ static int board_uart_init(void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
-int board_early_init_f(void)
+static int arndale_init_uart(void)
 {
 	int err;
 
@@ -101,6 +102,7 @@ int board_early_init_f(void)
 	}
 	return err;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, arndale_init_uart);
 #endif
 
 #ifdef CONFIG_DISPLAY_BOARDINFO

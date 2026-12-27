@@ -3,6 +3,7 @@
  * Copyright (C) 2025 Allied Telesis Labs
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -22,7 +23,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define X220_GPP_POL_LOW	0x0
 #define X220_GPP_POL_MID	0x0
 
-int board_early_init_f(void)
+static int x220_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x44042222, MVEBU_MPP_BASE + 0x00);
@@ -45,6 +46,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, x220_setup_pins);
 
 int board_init(void)
 {

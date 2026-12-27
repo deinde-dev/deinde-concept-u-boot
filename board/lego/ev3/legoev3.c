@@ -14,6 +14,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <spi.h>
@@ -105,7 +106,7 @@ static void setup_serial_number(void)
 	env_set("serial#", serial_number);
 }
 
-int board_early_init_f(void)
+static int legoev3_power_on_periphs(void)
 {
 	/* enable the console UART */
 	writel((DAVINCI_UART_PWREMU_MGMT_FREE | DAVINCI_UART_PWREMU_MGMT_URRST |
@@ -123,6 +124,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, legoev3_power_on_periphs);
 
 int board_init(void)
 {

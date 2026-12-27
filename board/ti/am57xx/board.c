@@ -9,6 +9,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <fastboot.h>
 #include <fdt_support.h>
 #include <init.h>
@@ -1139,10 +1140,17 @@ static inline void vtt_regulator_enable(void)
 	gpio_direction_output(GPIO_DDR_VTT_EN, 1);
 }
 
-int board_early_init_f(void)
+static int am57xx_enable_vtt(void)
 {
 	vtt_regulator_enable();
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, am57xx_enable_vtt);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return am57xx_enable_vtt();
 }
 #endif
 

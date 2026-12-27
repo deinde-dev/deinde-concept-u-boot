@@ -14,6 +14,7 @@
 #include <efi_loader.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <linux/sizes.h>
 #include <lmb.h>
@@ -319,12 +320,13 @@ int timer_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int exynos_mobile_parse_dram(void)
 {
 	exynos_parse_dram_banks(gd->fdt_blob);
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, exynos_mobile_parse_dram);
 
 int dram_init(void)
 {

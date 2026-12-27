@@ -38,6 +38,7 @@ const char *const type_name[] = {
 	/* init hooks */
 	"misc_init_f",
 	"fsp_init_r",
+	"board_early_init_f",
 	"reserve_board",
 	"settings_r",
 	"last_stage_init",

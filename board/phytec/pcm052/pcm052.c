@@ -15,6 +15,7 @@
 #include <asm/arch/crm_regs.h>
 #include <asm/arch/clock.h>
 #include <env.h>
+#include <event.h>
 #include <led.h>
 #include <miiphy.h>
 #include <linux/bitops.h>
@@ -285,13 +286,14 @@ static void mscm_init(void)
 		writew(MSCM_IRSPRC_CP0_EN, &mscmir->irsprc[i]);
 }
 
-int board_early_init_f(void)
+static int pcm052_setup_clocks(void)
 {
 	clock_init();
 	mscm_init();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pcm052_setup_clocks);
 
 int board_init(void)
 {

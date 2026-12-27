@@ -16,6 +16,7 @@
 #include <asm/arch/mx6-pins.h>
 #include <asm/sections.h>
 #include <env.h>
+#include <event.h>
 #include <linux/errno.h>
 #include <asm/gpio.h>
 #include <asm/mach-imx/iomux-v3.h>
@@ -421,7 +422,7 @@ int overwrite_console(void)
 	return 1;
 }
 
-int board_early_init_f(void)
+static int mx6sabreauto_setup_uart_flash(void)
 {
 	setup_iomux_uart();
 
@@ -434,6 +435,7 @@ int board_early_init_f(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6sabreauto_setup_uart_flash);
 
 int board_init(void)
 {
@@ -898,7 +900,7 @@ void board_init_f(ulong dummy)
 	ccgr_init();
 	gpr_init();
 
-	board_early_init_f();
+	mx6sabreauto_setup_uart_flash();
 
 	/* setup GP timer */
 	timer_init();

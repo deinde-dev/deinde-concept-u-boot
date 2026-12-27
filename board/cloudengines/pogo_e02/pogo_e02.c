@@ -10,6 +10,7 @@
  * Written-by: Prafulla Wadaskar <prafulla@marvell.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <netdev.h>
@@ -27,7 +28,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define POGO_E02_OE_VAL_LOW		BIT(29)
 #define POGO_E02_OE_VAL_HIGH		0
 
-int board_early_init_f(void)
+static int pogo_e02_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -68,6 +69,7 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pogo_e02_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

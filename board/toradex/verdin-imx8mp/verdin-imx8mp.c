@@ -12,6 +12,7 @@
 #include <asm/mach-imx/iomux-v3.h>
 #include <errno.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <linux/delay.h>
 #include <micrel.h>
@@ -28,13 +29,20 @@ static const iomux_v3_cfg_t uart_pads[] = {
 	MX8MP_PAD_UART3_TXD__UART3_DCE_TX | MUX_PAD_CTRL(UART_PAD_CTRL),
 };
 
-int board_early_init_f(void)
+static int verdin_imx8mp_setup_uart(void)
 {
 	imx_iomux_v3_setup_multiple_pads(uart_pads, ARRAY_SIZE(uart_pads));
 
 	init_uart_clk(2);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, verdin_imx8mp_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return verdin_imx8mp_setup_uart();
 }
 
 static void setup_fec(void)

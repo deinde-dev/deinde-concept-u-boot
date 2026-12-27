@@ -7,6 +7,7 @@
 
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <linux/libfdt.h>
 #include <fsl_esdhc.h>
 #include <init.h>
@@ -78,7 +79,7 @@ static void setup_iomux_uart(void)
 	imx8_iomux_setup_multiple_pads(uart0_pads, ARRAY_SIZE(uart0_pads));
 }
 
-int board_early_init_f(void)
+static int cgtqmx8_setup_uart(void)
 {
 	/* sc_ipc_t ipcHndl = 0; */
 	int scierr;
@@ -109,6 +110,13 @@ int board_early_init_f(void)
 	setup_iomux_uart();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cgtqmx8_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return cgtqmx8_setup_uart();
 }
 
 #if IS_ENABLED(CONFIG_FSL_ESDHC_IMX)

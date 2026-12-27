@@ -12,6 +12,7 @@
  * Copyright (C) 2013 Jon Nettleton <jon.nettleton@gmail.com>.
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -304,7 +305,7 @@ int overwrite_console(void)
 	return 1;
 }
 
-int board_early_init_f(void)
+static int mx6boards_setup_uart_display(void)
 {
 	u32 cputype = cpu_type(get_cpu_rev());
 
@@ -342,6 +343,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx6boards_setup_uart_display);
 
 int board_init(void)
 {

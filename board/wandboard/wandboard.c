@@ -25,6 +25,7 @@
 #include <asm/mach-imx/sata.h>
 #include <asm/io.h>
 #include <env.h>
+#include <event.h>
 #include <linux/delay.h>
 #include <linux/sizes.h>
 #include <miiphy.h>
@@ -347,13 +348,20 @@ static void setup_display(void)
 }
 #endif /* CONFIG_VIDEO_IPUV3 */
 
-int board_early_init_f(void)
+static int wandboard_setup_uart_sata(void)
 {
 	setup_iomux_uart();
 	if (IS_ENABLED(CONFIG_SATA))
 		setup_sata();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, wandboard_setup_uart_sata);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return wandboard_setup_uart_sata();
 }
 
 #define PMIC_I2C_BUS		2

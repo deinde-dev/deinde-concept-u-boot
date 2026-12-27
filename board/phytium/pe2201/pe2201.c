@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <asm/armv8/mmu.h>
 #include <asm/io.h>
@@ -22,11 +23,12 @@ int mach_cpu_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int pe2201_init_pcie(void)
 {
 	pcie_init();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pe2201_init_pcie);
 
 int dram_init(void)
 {

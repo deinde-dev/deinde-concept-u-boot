@@ -376,7 +376,7 @@ static iomux_v3_cfg_t const misc_pads[] = {
 #define PWGIN_IN	IMX_GPIO_NR(4, 14)
 #define WIFI_EN	IMX_GPIO_NR(6, 14)
 
-int board_early_init_f(void)
+static int bx50v3_setup_pins_ldb(void)
 {
 	imx_iomux_v3_setup_multiple_pads(misc_pads,
 					 ARRAY_SIZE(misc_pads));
@@ -387,6 +387,7 @@ int board_early_init_f(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, bx50v3_setup_pins_ldb);
 
 int board_init(void)
 {

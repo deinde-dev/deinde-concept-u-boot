@@ -8,6 +8,7 @@
 #include <display_options.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <log.h>
@@ -55,11 +56,12 @@ enum {
 #define RESV_MEM_IN_BANK(b)	(gd->arch.resv_ram >= base[b] && \
 				 gd->arch.resv_ram < base[b] + size[b])
 
-int board_early_init_f(void)
+static int ten64_init_soc(void)
 {
 	fsl_lsch3_early_init_f();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ten64_init_soc);
 
 static u32 ten64_get_board_rev(void)
 {

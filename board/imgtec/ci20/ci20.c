@@ -7,6 +7,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <netdev.h>
@@ -143,7 +144,7 @@ static void ci20_mux_uart(void)
 	jz4780_clk_ungate_uart(4);
 }
 
-int board_early_init_f(void)
+static int ci20_setup_pins(void)
 {
 	ci20_mux_jtag();
 	ci20_mux_uart();
@@ -163,6 +164,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ci20_setup_pins);
 
 int misc_init_r(void)
 {

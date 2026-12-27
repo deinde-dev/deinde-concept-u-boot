@@ -20,6 +20,7 @@
 #include <asm/mach-types.h>
 #include <bootstage.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <linux/bitops.h>
 
@@ -34,7 +35,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /* button */
 #define BTN_EJECT				29
 
-int board_early_init_f(void)
+static int pogo_v4_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -89,6 +90,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pogo_v4_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

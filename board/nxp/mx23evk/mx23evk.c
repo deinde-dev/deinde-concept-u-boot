@@ -11,6 +11,7 @@
  * on behalf of DENX Software Engineering GmbH
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/gpio.h>
@@ -24,7 +25,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Functions
  */
-int board_early_init_f(void)
+static int mx23evk_setup_clocks_lcd(void)
 {
 	/* IO0 clock at 480MHz */
 	mxs_set_ioclk(MXC_IOCLK0, 480000);
@@ -40,6 +41,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx23evk_setup_clocks_lcd);
 
 int dram_init(void)
 {

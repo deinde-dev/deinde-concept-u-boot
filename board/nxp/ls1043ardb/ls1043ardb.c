@@ -15,6 +15,7 @@
 #include <fdt_support.h>
 #include <hwconfig.h>
 #include <ahci.h>
+#include <event.h>
 #include <mmc.h>
 #include <scsi.h>
 #include <fm_eth.h>
@@ -125,12 +126,13 @@ void ifc_cfg_boot_info(struct ifc_regs_info *regs_info)
 }
 
 #endif
-int board_early_init_f(void)
+static int ls1043ardb_init_soc(void)
 {
 	fsl_lsch2_early_init_f();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1043ardb_init_soc);
 
 #ifndef CONFIG_XPL_BUILD
 

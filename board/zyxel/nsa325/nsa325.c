@@ -24,6 +24,7 @@
 #include <asm/mach-types.h>
 #include <bootstage.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <linux/bitops.h>
 
@@ -60,7 +61,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define BTN_RESET				36
 #define BTN_COPY				37
 
-int board_early_init_f(void)
+static int nsa325_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -127,6 +128,7 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, nsa325_setup_pins);
 
 int board_eth_init(struct bd_info *bis)
 {

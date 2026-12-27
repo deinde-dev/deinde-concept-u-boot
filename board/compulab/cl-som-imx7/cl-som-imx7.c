@@ -9,6 +9,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <mmc.h>
 #include <net.h>
@@ -248,13 +249,14 @@ static void cl_som_imx7_spi_init(void)
 static void cl_som_imx7_spi_init(void) {}
 #endif /* CONFIG_SPI */
 
-int board_early_init_f(void)
+static int cl_som_imx7_setup_uart_usb(void)
 {
 	cl_som_imx7_uart1_pads_set();
 	cl_som_imx7_usb_otg1_pads_set();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cl_som_imx7_setup_uart_usb);
 
 int board_init(void)
 {

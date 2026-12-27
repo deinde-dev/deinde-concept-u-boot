@@ -3,6 +3,7 @@
  * Copyright (C) 2014 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <net.h>
@@ -44,7 +45,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define RD_78460_GP_GPP_OUT_VAL_MID	(BIT(26) | BIT(27))
 #define RD_78460_GP_GPP_OUT_VAL_HIGH	0x0
 
-int board_early_init_f(void)
+static int db_mv784mp_gp_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x00000000, MVEBU_MPP_BASE + 0x00);
@@ -66,6 +67,13 @@ int board_early_init_f(void)
 	writel(RD_78460_GP_GPP_OUT_ENA_HIGH, MVEBU_GPIO2_BASE + 0x04);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, db_mv784mp_gp_setup_pins);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return db_mv784mp_gp_setup_pins();
 }
 
 int board_init(void)

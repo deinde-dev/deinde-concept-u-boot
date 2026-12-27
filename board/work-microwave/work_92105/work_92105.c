@@ -7,6 +7,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -34,7 +35,7 @@ void reset_periph(void)
 	clrbits_le32(&clk->timclk_ctrl, CLK_TIMCLK_WATCHDOG);
 }
 
-int board_early_init_f(void)
+static int work_92105_init_periphs(void)
 {
 	/* initialize serial port for console */
 	lpc32xx_uart_init(CONFIG_CONS_INDEX);
@@ -46,6 +47,7 @@ int board_early_init_f(void)
 	/* Display must wait until after relocation and devices init */
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, work_92105_init_periphs);
 
 #define GPO_19 115
 

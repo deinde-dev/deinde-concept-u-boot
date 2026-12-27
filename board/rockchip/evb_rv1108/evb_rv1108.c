@@ -4,6 +4,7 @@
  * Authors: Andy Yan <andy.yan@rock-chips.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <syscon.h>
 #include <asm/global_data.h>
@@ -13,7 +14,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int evb_rv1108_setup_uart(void)
 {
 	struct rv1108_grf *grf;
 	enum {
@@ -45,6 +46,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, evb_rv1108_setup_uart);
 
 int dram_init(void)
 {

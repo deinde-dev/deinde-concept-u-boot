@@ -6,6 +6,7 @@
  * Copyright (C) 2015-2016 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/crm_regs.h>
@@ -177,7 +178,7 @@ int board_phy_config(struct phy_device *phydev)
 }
 #endif /* CONFIG_FEC_MXC */
 
-int board_early_init_f(void)
+static int pcl063_setup_uart_fec(void)
 {
 	setup_iomux_uart();
 #ifdef CONFIG_FEC_MXC
@@ -185,6 +186,13 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pcl063_setup_uart_fec);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return pcl063_setup_uart_fec();
 }
 
 int board_init(void)

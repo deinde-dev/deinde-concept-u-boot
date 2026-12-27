@@ -11,6 +11,7 @@
 #include <config.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <net.h>
@@ -27,7 +28,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int net2big_v2_setup_pins(void)
 {
 	/* GPIO configuration */
 	mvebu_config_gpio(NET2BIG_V2_OE_VAL_LOW, NET2BIG_V2_OE_VAL_HIGH,
@@ -74,6 +75,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, net2big_v2_setup_pins);
 
 int board_init(void)
 {

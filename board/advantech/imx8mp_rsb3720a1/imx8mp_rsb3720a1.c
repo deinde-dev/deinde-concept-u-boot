@@ -9,6 +9,7 @@
 #include <efi_loader.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <miiphy.h>
 #include <netdev.h>
 #include <spl.h>
@@ -58,11 +59,18 @@ struct efi_capsule_update_info update_info = {
 
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int board_early_init_f(void)
+static int rsb3720_enable_uart_clock(void)
 {
 	init_uart_clk(2);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, rsb3720_enable_uart_clock);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return rsb3720_enable_uart_clock();
 }
 
 #ifdef CONFIG_OF_BOARD_SETUP

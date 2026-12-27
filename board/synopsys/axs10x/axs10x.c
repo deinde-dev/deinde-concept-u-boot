@@ -5,6 +5,7 @@
 
 #include <cpu_func.h>
 #include <dwmmc.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/arcregs.h>
@@ -16,7 +17,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define AXS_MB_CREG	0xE0011000
 
-int board_early_init_f(void)
+static int axs10x_detect_board(void)
 {
 	if (readl((void __iomem *)AXS_MB_CREG + 0x234) & (1 << 28))
 		gd->board_type = AXS_MB_V3;
@@ -25,6 +26,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, axs10x_detect_board);
 
 #ifdef CONFIG_ISA_ARCV2
 

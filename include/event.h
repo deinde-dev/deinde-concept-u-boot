@@ -110,6 +110,17 @@ enum event_t {
 	EVT_FSP_INIT_F,
 
 	/**
+	 * @EVT_BOARD_EARLY_INIT_F:
+	 * This event is triggered before relocation, as soon as driver model is
+	 * ready, so that the board can do any early setup, such as setting up
+	 * pin muxing for the serial console. The console is not yet available,
+	 * but the debug UART can be used, if enabled.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_BOARD_EARLY_INIT_F,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -460,7 +471,8 @@ struct evspy_info_simple {
  * Return: true if the event is sent, false if not
  */
 #define event_enabled(_type) \
-	(_evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
+	(_evt_if(_type, EVT_BOARD_EARLY_INIT_F, CONFIG_BOARD_EARLY_INIT_F) && \
+	 _evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
 	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \
@@ -491,6 +503,15 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 #endif
 }
 
+/*
+ * Declare a simple spy which is never called. This avoids adding a record, since
+ * that keeps the function (and all that it calls) in the image. Refer to the
+ * function so that the compiler does not warn if it is static and unused.
+ */
+#define _ESPY_SIMPLE_NONE(_type, _func) \
+	static const event_handler_simple_t __maybe_unused \
+		_type ## _3_ ## _func = _func
+
 #if IS_ENABLED(CONFIG_EVENT)
 /* Report an error for a spy which would never be called */
 #define _ESPY_CHECK(_type) \
@@ -509,18 +530,34 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 		_type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC_SIMPLE(_type, _func)
 #else
-/*
- * Nothing sends events in this phase, so avoid adding a record, since that
- * keeps the function (and all that it calls) in the image. Refer to the
- * function so that the compiler does not warn if it is static and unused.
- */
+/* Nothing sends events in this phase, so avoid adding a record, as above */
 #define EVENT_SPY_FULL(_type, _func) \
 	static const event_handler_t __maybe_unused \
 		_type ## _3_ ## _func = _func
-#define EVENT_SPY_SIMPLE(_type, _func) \
-	static const event_handler_simple_t __maybe_unused \
-		_type ## _3_ ## _func = _func
+#define EVENT_SPY_SIMPLE(_type, _func)	_ESPY_SIMPLE_NONE(_type, _func)
 #endif
+
+/* Select the macro to use, once the option has expanded to 0 or 1 */
+#define _ESPY_SIMPLE_0(_type, _func)	_ESPY_SIMPLE_NONE(_type, _func)
+#define _ESPY_SIMPLE_1(_type, _func)	EVENT_SPY_SIMPLE(_type, _func)
+#define __ESPY_SIMPLE_IF(_en, _type, _func) \
+	_ESPY_SIMPLE_ ## _en(_type, _func)
+#define _ESPY_SIMPLE_IF(_en, _type, _func) \
+	__ESPY_SIMPLE_IF(_en, _type, _func)
+
+/**
+ * EVENT_SPY_SIMPLE_IF() - Declare a simple spy if an option is enabled
+ *
+ * Use this in code shared by several boards, where only some of them enable the
+ * option for the event. If the option is disabled then there is no spy, so the
+ * function is dropped from the image unless something else calls it.
+ *
+ * @_opt: Option to check, e.g. CONFIG_BOARD_EARLY_INIT_F
+ * @_type: Event type to spy on (enum event_t)
+ * @_func: Function to call when the event is sent
+ */
+#define EVENT_SPY_SIMPLE_IF(_opt, _type, _func) \
+	_ESPY_SIMPLE_IF(IS_ENABLED(_opt), _type, _func)
 
 /* Implementation of event_register(), which callers should use instead */
 int _event_register(const char *id, enum event_t type, event_handler_t func,

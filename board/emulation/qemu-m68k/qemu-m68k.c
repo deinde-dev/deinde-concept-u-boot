@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <goldfish_rtc.h>
 #include <goldfish_timer.h>
 #include <goldfish_tty.h>
@@ -113,12 +114,13 @@ static void parse_bootinfo(void)
 	}
 }
 
-int board_early_init_f(void)
+static int qemu_m68k_parse_bootinfo(void)
 {
 	parse_bootinfo();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, qemu_m68k_parse_bootinfo);
 
 int board_early_init_r(void)
 {

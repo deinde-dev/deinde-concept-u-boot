@@ -12,6 +12,7 @@
 #include <env.h>
 #include <env_internal.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <mtd.h>
@@ -95,7 +96,7 @@ void board_debug_uart_init(void)
 # endif
 
 # if defined(CONFIG_BOARD_EARLY_INIT_F)
-int board_early_init_f(void)
+static int zynqmp_init_psu(void)
 {
 	int ret = 0;
 #  if defined(CONFIG_ZYNQMP_PSU_INIT_ENABLED) && !defined(CONFIG_DEBUG_UART_BOARD_INIT)
@@ -103,6 +104,7 @@ int board_early_init_f(void)
 #  endif
 	return ret;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, zynqmp_init_psu);
 # endif
 #endif
 

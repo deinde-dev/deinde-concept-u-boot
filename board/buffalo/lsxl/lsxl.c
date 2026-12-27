@@ -11,6 +11,7 @@
 #include <button.h>
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <led.h>
 #include <power/regulator.h>
@@ -45,7 +46,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 static bool force_rescue_mode;
 
-int board_early_init_f(void)
+static int lsxl_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -118,6 +119,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, lsxl_setup_pins);
 
 enum {
 	LSXL_LED_OFF,

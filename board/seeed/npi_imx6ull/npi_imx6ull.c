@@ -4,6 +4,7 @@
  * Author: Navin Sankar Velliangiri <navin@linumiz.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/crm_regs.h>
@@ -44,11 +45,18 @@ static void setup_iomux_uart(void)
 	imx_iomux_v3_setup_multiple_pads(uart1_pads, ARRAY_SIZE(uart1_pads));
 }
 
-int board_early_init_f(void)
+static int npi_imx6ull_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, npi_imx6ull_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return npi_imx6ull_setup_uart();
 }
 
 #ifdef CONFIG_FEC_MXC

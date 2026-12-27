@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <cpu.h>
+#include <event.h>
 #include <log.h>
 #include <init.h>
 #include <usb.h>
@@ -23,7 +24,7 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int board_early_init_f(void)
+static int qemu_xtensa_set_cpu_clock(void)
 {
 	struct cpu_plat *cpu_plat;
 	struct udevice *cpu = cpu_get_current_dev();
@@ -38,6 +39,7 @@ int board_early_init_f(void)
 	gd->cpu_clk = cpu_plat->timebase_freq;
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, qemu_xtensa_set_cpu_clock);
 
 int board_late_init(void)
 {

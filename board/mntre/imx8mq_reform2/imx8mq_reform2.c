@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -31,7 +32,7 @@ static iomux_v3_cfg_t const wdog_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO02__WDOG1_WDOG_B | MUX_PAD_CTRL(WDOG_PAD_CTRL),
 };
 
-int board_early_init_f(void)
+static int reform2_setup_wdog(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 
@@ -39,6 +40,13 @@ int board_early_init_f(void)
 	set_wdog_reset(wdog);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, reform2_setup_wdog);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return reform2_setup_wdog();
 }
 
 #ifdef CONFIG_FEC_MXC

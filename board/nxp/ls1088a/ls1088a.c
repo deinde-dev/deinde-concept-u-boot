@@ -6,6 +6,7 @@
 #include <clock_legacy.h>
 #include <display_options.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <pmbus.h>
 #include <init.h>
@@ -151,7 +152,7 @@ void ifc_cfg_boot_info(struct ifc_regs_info *regs_info)
 #endif /* CONFIG_TFABOOT */
 #endif /* CONFIG_TARGET_LS1088AQDS */
 
-int board_early_init_f(void)
+static int ls1088a_init_soc(void)
 {
 #if defined(CONFIG_SYS_I2C_EARLY_INIT) && defined(CONFIG_TARGET_LS1088AQDS)
 	i2c_early_init_f();
@@ -159,6 +160,7 @@ int board_early_init_f(void)
 	fsl_lsch3_early_init_f();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1088a_init_soc);
 
 #ifdef CONFIG_FSL_QIXIS
 unsigned long long get_qixis_addr(void)

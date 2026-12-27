@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <pci.h>
 #include <smsc_sio1007.h>
@@ -15,7 +16,7 @@
 
 #define SIO1007_RUNTIME_IOPORT	0x180
 
-int board_early_init_f(void)
+static int cougarcanyon2_setup_superio(void)
 {
 	struct udevice *pch;
 	int ret;
@@ -49,3 +50,4 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cougarcanyon2_setup_superio);

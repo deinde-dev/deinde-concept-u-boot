@@ -5,6 +5,7 @@
  */
 
 #include <clock_legacy.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <init.h>
@@ -158,7 +159,7 @@ int dram_init(void)
 	return fsl_initdram();
 }
 
-int board_early_init_f(void)
+static int ls1021aqds_init_soc(void)
 {
 	struct ccsr_scfg *scfg = (struct ccsr_scfg *)CFG_SYS_FSL_SCFG_ADDR;
 
@@ -180,6 +181,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1021aqds_init_soc);
 
 #ifdef CONFIG_XPL_BUILD
 void board_init_f(ulong dummy)

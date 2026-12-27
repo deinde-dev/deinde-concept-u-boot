@@ -10,6 +10,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <net.h>
@@ -143,7 +144,7 @@ const int lpsc_size = ARRAY_SIZE(lpsc);
 #define CFG_DA850_EVM_MAX_CPU_CLK	456000000
 #endif
 
-int board_early_init_f(void)
+static int omapl138_lcdk_power_on_periphs(void)
 {
 	/*
 	 * Power on required peripherals
@@ -156,6 +157,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, omapl138_lcdk_power_on_periphs);
 
 int board_init(void)
 {

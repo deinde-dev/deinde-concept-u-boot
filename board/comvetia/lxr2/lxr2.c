@@ -3,6 +3,7 @@
 // Copyright (C) 2017 Stefano Babic <sbabic@denx.de>
 // Copyright (C) 2024 Fabio Estevam <festevam@denx.de>
 
+#include <event.h>
 #include <asm/io.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/imx-regs.h>
@@ -95,12 +96,13 @@ int board_spi_cs_gpio(unsigned int bus, unsigned int cs)
 	return IMX_GPIO_NR(4, 24);
 }
 
-int board_early_init_f(void)
+static int lxr2_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, lxr2_setup_uart);
 
 int board_init(void)
 {
@@ -362,7 +364,7 @@ void board_init_f(ulong dummy)
 	/* setup AXI */
 	gpr_init();
 
-	board_early_init_f();
+	lxr2_setup_uart();
 
 	/* setup GP timer */
 	timer_init();

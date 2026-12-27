@@ -8,6 +8,7 @@
  */
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <spl.h>
@@ -268,7 +269,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int brppt2_setup_pins_enet(void)
 {
 	struct iomuxc *iomux = (struct iomuxc *)IOMUXC_BASE_ADDR;
 
@@ -282,6 +283,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, brppt2_setup_pins_enet);
 
 int dram_init(void)
 {

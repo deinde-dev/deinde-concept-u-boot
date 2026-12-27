@@ -170,7 +170,7 @@ static int octeon_fix_fdt(void *ctx, struct event *event)
 }
 EVENT_SPY_FULL(EVT_FT_FIXUP_F, octeon_fix_fdt);
 
-int board_early_init_f(void)
+static int octeon_nic23_setup_gpio(void)
 {
 	struct gpio_desc gpio = {};
 	ofnode node;
@@ -215,6 +215,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, octeon_nic23_setup_gpio);
 
 void board_configure_qlms(void)
 {

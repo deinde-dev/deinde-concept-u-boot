@@ -5,6 +5,7 @@
  * Copyright (C) 2013 Marek Vasut <marex@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/gpio.h>
@@ -20,7 +21,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Functions
  */
-int board_early_init_f(void)
+static int mx23_olinuxino_setup_clocks(void)
 {
 	/* IO0 clock at 480MHz */
 	mxs_set_ioclk(MXC_IOCLK0, 480000);
@@ -30,6 +31,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx23_olinuxino_setup_clocks);
 
 #ifdef CONFIG_CMD_USB
 int board_ehci_hcd_init(int port)

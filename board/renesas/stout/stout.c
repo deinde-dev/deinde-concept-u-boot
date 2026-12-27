@@ -10,6 +10,7 @@
 
 #include <clock_legacy.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <netdev.h>
@@ -66,7 +67,7 @@ void s_init(void)
 #define SD2CKCR		0xE6150078
 #define SD2_97500KHZ	0x7
 
-int board_early_init_f(void)
+static int stout_setup_clocks(void)
 {
 	/* TMU0 */
 	mstp_clrbits_le32(MSTPSR1, SMSTPCR1, TMU0_MSTP125);
@@ -79,6 +80,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, stout_setup_clocks);
 
 #define ETHERNET_PHY_RESET	123	/* GPIO 3 31 */
 

@@ -9,6 +9,7 @@
  * Written-by: Prafulla Wadaskar <prafulla@marvell.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <miiphy.h>
@@ -23,7 +24,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int dns325_setup_pins(void)
 {
 	/* Gpio configuration */
 	mvebu_config_gpio(DNS325_OE_VAL_LOW, DNS325_OE_VAL_HIGH,
@@ -91,6 +92,7 @@ int board_early_init_f(void)
 	kw_gpio_set_value(DNS325_GPIO_SATA1_EN , 1);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dns325_setup_pins);
 
 int board_init(void)
 {

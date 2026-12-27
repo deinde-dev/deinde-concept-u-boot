@@ -11,6 +11,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <serial.h>
@@ -251,12 +252,13 @@ int misc_init_r(void)
 }
 #endif /* CONFIG_MISC_INIT_R */
 
-int board_early_init_f(void)
+static int meesc_enable_usb_clock(void)
 {
 	at91_periph_clk_enable(ATMEL_ID_UHP);
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, meesc_enable_usb_clock);
 
 int board_init(void)
 {

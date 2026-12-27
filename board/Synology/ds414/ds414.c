@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <asm/global_data.h>
@@ -130,7 +131,7 @@ u8 board_sat_r_get(u8 dev_num, u8 reg)
 	return 0xf;	/* All PEX ports support PCIe Gen2 */
 }
 
-int board_early_init_f(void)
+static int ds414_setup_pins(void)
 {
 	int i;
 
@@ -153,6 +154,13 @@ int board_early_init_f(void)
 		reg_write(MPP_CONTROL_REG(i), ds414_mpp_control[i]);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ds414_setup_pins);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return ds414_setup_pins();
 }
 
 int board_init(void)

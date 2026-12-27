@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <gsc.h>
 #include <hwconfig.h>
@@ -446,13 +447,14 @@ void get_board_serial(struct tag_serialnr *serialnr)
  * Board Support
  */
 
-int board_early_init_f(void)
+static int gw_ventana_setup_display(void)
 {
 #if defined(CONFIG_VIDEO_IPUV3)
 	setup_display();
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, gw_ventana_setup_display);
 
 int dram_init(void)
 {

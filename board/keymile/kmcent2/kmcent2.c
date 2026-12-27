@@ -43,7 +43,7 @@ int checkboard(void)
 #define RSTRQSR1_WDT_RR	0x00200000
 #define RSTRQSR1_SW_RR	0x00100000
 
-int board_early_init_f(void)
+static int kmcent2_setup_resets(void)
 {
 	struct fsl_ifc ifc = {(void *)CFG_SYS_IFC_ADDR, (void *)NULL};
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
@@ -137,6 +137,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, kmcent2_setup_resets);
 
 int board_early_init_r(void)
 {

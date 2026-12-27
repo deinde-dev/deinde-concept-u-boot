@@ -180,12 +180,13 @@ static int setup_fec(void)
 
 #endif
 
-int board_early_init_f(void)
+static int colibri_imx7_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, colibri_imx7_setup_uart);
 
 int board_init(void)
 {

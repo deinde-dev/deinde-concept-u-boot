@@ -47,7 +47,7 @@ int dram_init(void)
 	return fsl_initdram();
 }
 
-int board_early_init_f(void)
+static int pg_wcom_setup_soc_resets(void)
 {
 	struct ccsr_scfg *scfg = (struct ccsr_scfg *)CFG_SYS_FSL_SCFG_ADDR;
 	struct ccsr_gur __iomem *gur = (void *)CFG_SYS_FSL_GUTS_ADDR;
@@ -113,6 +113,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, pg_wcom_setup_soc_resets);
 
 static int pg_wcom_misc_init_f(void)
 {

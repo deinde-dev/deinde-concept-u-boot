@@ -17,6 +17,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/global_data.h>
@@ -140,13 +141,14 @@ struct at91_udc_data board_udc_data  = {
 };
 #endif
 
-int board_early_init_f(void)
+static int smartweb_setup_uart_gpio(void)
 {
 	/* enable this here, as we have SPL without serial support */
 	at91_seriald_hw_init();
 	smartweb_request_gpio();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, smartweb_setup_uart_gpio);
 
 int board_init(void)
 {

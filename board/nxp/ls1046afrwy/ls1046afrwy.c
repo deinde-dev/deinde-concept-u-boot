@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <i2c.h>
 #include <fdt_support.h>
 #include <init.h>
@@ -68,12 +69,13 @@ static inline void set_spi_cs_signal_inactive(void)
 	out_be32(SPI_MCR_REG, mcr_val);
 }
 
-int board_early_init_f(void)
+static int ls1046afrwy_init_soc(void)
 {
 	fsl_lsch2_early_init_f();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1046afrwy_init_soc);
 
 static inline uint8_t get_board_version(void)
 {

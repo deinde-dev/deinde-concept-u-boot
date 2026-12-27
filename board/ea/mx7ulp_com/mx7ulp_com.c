@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Freescale Semiconductor, Inc.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -37,12 +38,13 @@ static void setup_iomux_uart(void)
 					 ARRAY_SIZE(lpuart4_pads));
 }
 
-int board_early_init_f(void)
+static int mx7ulp_com_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx7ulp_com_setup_uart);
 
 int board_init(void)
 {
@@ -74,6 +76,6 @@ void board_init_f(ulong dummy)
 {
 	arch_cpu_init();
 
-	board_early_init_f();
+	mx7ulp_com_setup_uart();
 }
 #endif

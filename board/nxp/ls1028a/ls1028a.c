@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <display_options.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -114,7 +115,7 @@ int misc_init_r(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ls1028a_init_soc_uart(void)
 {
 #ifdef CONFIG_LPUART
 	u8 uart;
@@ -145,6 +146,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1028a_init_soc_uart);
 
 void detail_board_ddr_info(void)
 {

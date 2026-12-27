@@ -3,6 +3,7 @@
  * Copyright (C) 2016 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <pnp_def.h>
@@ -10,7 +11,7 @@
 #include <asm/gpio.h>
 #include <asm/ibmpc.h>
 
-int board_early_init_f(void)
+static int conga_qeval20_enable_uart(void)
 {
 #ifndef CONFIG_INTERNAL_UART
 	/*
@@ -26,6 +27,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, conga_qeval20_enable_uart);
 
 int board_late_init(void)
 {

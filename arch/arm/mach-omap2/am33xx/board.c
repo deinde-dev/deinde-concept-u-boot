@@ -336,7 +336,7 @@ void update_rtc_magic(void)
  * functions a tiny bit later as it will require gd to be set and cleared
  * and that's not true in s_init in this case so we cannot do it there.
  */
-int board_early_init_f(void)
+static int am33xx_setup_pins_clocks(void)
 {
 	set_mux_conf_regs();
 	prcm_init();
@@ -345,6 +345,8 @@ int board_early_init_f(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
+		    am33xx_setup_pins_clocks);
 
 #if defined(CONFIG_SPL_AM33XX_ENABLE_RTC32K_OSC)
 static void rtc32k_enable(void)
@@ -511,7 +513,7 @@ void board_init_f(ulong dummy)
 {
 	hw_data_init();
 	early_system_init();
-	board_early_init_f();
+	am33xx_setup_pins_clocks();
 	sdram_init();
 	/* dram_init must store complete ramsize in gd->ram_size */
 	gd->ram_size = get_ram_size(

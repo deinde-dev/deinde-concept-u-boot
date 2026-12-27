@@ -18,6 +18,7 @@
 #include <asm/mach-imx/mxc_i2c.h>
 #include <asm/io.h>
 #include <env.h>
+#include <event.h>
 #include <fsl_esdhc_imx.h>
 #include <i2c.h>
 #include <miiphy.h>
@@ -91,12 +92,13 @@ int mmc_map_to_kernel_blk(int devno)
 	return devno;
 }
 
-int board_early_init_f(void)
+static int visionsom_6ull_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, visionsom_6ull_setup_uart);
 
 int board_init(void)
 {

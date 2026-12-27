@@ -7,6 +7,7 @@
 #include <command.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <wdt.h>
@@ -84,7 +85,7 @@ struct mv_ddr_topology_map *mv_ddr_topology_map_get(void)
 	return &board_topology_map;
 }
 
-int board_early_init_f(void)
+static int x530_setup_pins(void)
 {
 	/* Configure MPP */
 	writel(0x00001111, MVEBU_MPP_BASE + 0x00);
@@ -97,6 +98,13 @@ int board_early_init_f(void)
 	writel(0x00004444, MVEBU_MPP_BASE + 0x1c);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, x530_setup_pins);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return x530_setup_pins();
 }
 
 void spl_board_init(void)

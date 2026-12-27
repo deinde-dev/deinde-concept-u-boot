@@ -3,6 +3,7 @@
  * Copyright (C) 2018 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <linux/bitops.h>
@@ -18,7 +19,7 @@ void board_debug_uart_init(void)
 	clrbits_le32(gpio_mode, GENMASK(27, 26));
 }
 
-int board_early_init_f(void)
+static int linkit_init_debug_uart(void)
 {
 	/*
 	 * The pin muxing of UART2 also needs to be done, if debug uart
@@ -28,3 +29,4 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, linkit_init_debug_uart);

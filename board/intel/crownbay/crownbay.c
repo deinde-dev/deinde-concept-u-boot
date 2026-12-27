@@ -3,12 +3,13 @@
  * Copyright (C) 2014, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <pnp_def.h>
 #include <asm/ibmpc.h>
 #include <smsc_lpc47m.h>
 
-int board_early_init_f(void)
+static int crownbay_enable_uart_kbd(void)
 {
 	lpc47m_enable_serial(PNP_DEV(LPC47M_IO_PORT, LPC47M_SP1),
 			     UART0_BASE, UART0_IRQ);
@@ -17,3 +18,4 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, crownbay_enable_uart_kbd);

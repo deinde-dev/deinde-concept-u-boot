@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/rcar-mstp.h>
@@ -296,7 +297,7 @@ void s_init(void)
 #endif /* CONFIG_MTD_NOR_FLASH */
 }
 
-int board_early_init_f(void)
+static int blanche_setup_clocks(void)
 {
 	/* TMU0 */
 	mstp_clrbits_le32(MSTPSR1, SMSTPCR1, TMU0_MSTP125);
@@ -305,6 +306,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, blanche_setup_clocks);
 
 int board_init(void)
 {

@@ -10,6 +10,7 @@
 #include <dm.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <netdev.h>
@@ -60,7 +61,7 @@ static void setup_iomux_uart(void)
 	imx8_iomux_setup_multiple_pads(uart2_pads, ARRAY_SIZE(uart2_pads));
 }
 
-int board_early_init_f(void)
+static int capricorn_setup_uart(void)
 {
 	/* Set UART clock root to 80 MHz */
 	sc_pm_clock_rate_t rate = SC_80MHZ;
@@ -73,6 +74,13 @@ int board_early_init_f(void)
 	setup_iomux_uart();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, capricorn_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return capricorn_setup_uart();
 }
 
 #ifndef CONFIG_XPL_BUILD

@@ -9,6 +9,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <mpc8xx.h>
 #include <asm/cpm_8xx.h>
 #include <asm/io.h>
@@ -590,7 +591,7 @@ void iop_setup_miae(void)
 }
 
 /* Specific board initialization */
-int board_early_init_f(void)
+static int cmpc885_setup_ports(void)
 {
 	immap_t __iomem *immr = (immap_t __iomem *)CONFIG_SYS_IMMR;
 	iop8xx_t __iomem *iop = &immr->im_ioport;
@@ -891,3 +892,4 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, cmpc885_setup_ports);

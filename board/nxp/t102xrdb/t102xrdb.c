@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <image.h>
 #include <init.h>
@@ -100,7 +101,7 @@ static void board_mux_lane(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int t102xrdb_silence_warm_boot(void)
 {
 #if defined(CONFIG_DEEP_SLEEP)
 	if (is_warm_boot())
@@ -109,6 +110,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, t102xrdb_silence_warm_boot);
 
 int board_early_init_r(void)
 {

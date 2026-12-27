@@ -3,6 +3,7 @@
  * Copyright 2013 Freescale Semiconductor, Inc.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -343,7 +344,7 @@ int board_phy_config(struct phy_device *phydev)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int vf610twr_setup_clocks_pins(void)
 {
 	clock_init();
 	mscm_init();
@@ -358,6 +359,7 @@ int board_early_init_f(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, vf610twr_setup_clocks_pins);
 
 int board_init(void)
 {

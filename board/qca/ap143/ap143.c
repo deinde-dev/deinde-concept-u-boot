@@ -11,6 +11,7 @@
 #include <mach/ddr.h>
 #include <mach/ath79.h>
 #include <debug_uart.h>
+#include <event.h>
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 void board_debug_uart_init(void)
@@ -54,9 +55,10 @@ void board_debug_uart_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int ap143_init_ddr_eth(void)
 {
 	ddr_init();
 	ath79_eth_reset();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ap143_init_ddr_eth);

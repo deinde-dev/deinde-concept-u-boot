@@ -9,6 +9,7 @@
 #include <asm/global_data.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <phy.h>
 
@@ -101,11 +102,18 @@ int board_phy_config(struct phy_device *phydev)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int sl_mx6ul_enable_qspi_clock(void)
 {
 	enable_qspi_clk(0);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, sl_mx6ul_enable_qspi_clock);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return sl_mx6ul_enable_qspi_clock();
 }
 
 int board_init(void)

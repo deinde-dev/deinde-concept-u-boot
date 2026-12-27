@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -32,13 +33,20 @@ static const iomux_v3_cfg_t uart_pads[] = {
 	MX93_PAD_UART1_TXD__LPUART1_TX | MUX_PAD_CTRL(UART_PAD_CTRL),
 };
 
-int board_early_init_f(void)
+static int imx93_var_som_setup_uart(void)
 {
 	imx_iomux_v3_setup_multiple_pads(uart_pads, ARRAY_SIZE(uart_pads));
 
 	init_uart_clk(LPUART1_CLK_ROOT);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, imx93_var_som_setup_uart);
+
+/* SPL calls this directly */
+int board_early_init_f(void)
+{
+	return imx93_var_som_setup_uart();
 }
 
 int board_phys_sdram_size(phys_size_t *size)

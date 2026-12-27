@@ -6,6 +6,7 @@
  *     Texas Instruments Incorporated, <www.ti.com>
  */
 
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <asm/arch/ddr3.h>
@@ -101,12 +102,13 @@ int board_fit_config_name_match(const char *name)
 #endif
 
 #if defined(CONFIG_BOARD_EARLY_INIT_F)
-int board_early_init_f(void)
+static int k2e_init_plls(void)
 {
 	init_plls();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, k2e_init_plls);
 #endif
 
 #ifdef CONFIG_XPL_BUILD

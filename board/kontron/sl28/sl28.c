@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0+
 
 #include <dm.h>
+#include <event.h>
 #include <malloc.h>
 #include <efi.h>
 #include <efi_loader.h>
@@ -45,11 +46,12 @@ struct efi_capsule_update_info update_info = {
 
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int board_early_init_f(void)
+static int sl28_init_soc(void)
 {
 	fsl_lsch3_early_init_f();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, sl28_init_soc);
 
 int board_eth_init(struct bd_info *bis)
 {

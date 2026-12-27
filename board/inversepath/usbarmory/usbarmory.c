@@ -10,6 +10,7 @@
 #include <config.h>
 #include <bootm.h>
 #include <command.h>
+#include <event.h>
 #include <fs_cmd.h>
 #include <fs_legacy.h>
 #include <init.h>
@@ -394,7 +395,7 @@ static void set_clock(void)
 		printf("CPU:   Switch DDR clock to %dMHz failed\n", dramclk);
 }
 
-int board_early_init_f(void)
+static int usbarmory_setup_pins_clock(void)
 {
 	setup_iomux_unused_nc();
 	setup_iomux_unused_boot();
@@ -404,6 +405,7 @@ int board_early_init_f(void)
 	set_clock();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, usbarmory_setup_pins_clock);
 
 int board_init(void)
 {

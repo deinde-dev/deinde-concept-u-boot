@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -204,13 +205,14 @@ static void clock_1GHz(void)
 		printf("CPU:   Switch DDR clock to 400MHz failed\n");
 }
 
-int board_early_init_f(void)
+static int mx53loco_setup_uart_lcd(void)
 {
 	setup_iomux_uart();
 	setup_iomux_lcd();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx53loco_setup_uart_lcd);
 
 /*
  * Do not overwrite the console

@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/clock.h>
@@ -226,12 +227,13 @@ int board_qspi_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int mx7dsabresd_setup_uart(void)
 {
 	setup_iomux_uart();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx7dsabresd_setup_uart);
 
 int board_init(void)
 {

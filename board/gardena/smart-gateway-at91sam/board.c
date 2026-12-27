@@ -7,6 +7,7 @@
 #include <config.h>
 #include <debug_uart.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <led.h>
 #include <asm/arch/at91_common.h>
@@ -34,13 +35,14 @@ void board_debug_uart_init(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int gardena_at91sam_init_debug_uart(void)
 {
 #ifdef CONFIG_DEBUG_UART
 	debug_uart_init();
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, gardena_at91sam_init_debug_uart);
 
 int board_init(void)
 {
