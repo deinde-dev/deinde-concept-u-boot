@@ -2,6 +2,7 @@ if STM32F7
 
 config TARGET_STM32F746_DISCO
 	bool "STM32F746 Discovery board"
+	select OF_DRAM_BANKS
 
 source "board/st/stm32f746-disco/Kconfig"
 
