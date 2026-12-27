@@ -98,8 +98,6 @@ long get_ram_size(long *base, long size);
 long probe_ram_size_by_alias(const struct ram_alias_check *checks);
 phys_size_t get_effective_memsize(void);
 
-int testdram(void);
-
 /**
  * arch_setup_dest_addr() - Fix up initial reloc address
  *

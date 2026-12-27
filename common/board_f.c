@@ -1057,10 +1057,6 @@ static void initcall_run_f(void)
 	INITCALL(post_init_f);
 #endif
 	WATCHDOG_RESET();
-#if defined(CFG_SYS_DRAM_TEST)
-	INITCALL(testdram);
-#endif /* CFG_SYS_DRAM_TEST */
-	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_POST)
 	INITCALL(init_post);
 #endif

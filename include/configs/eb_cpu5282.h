@@ -19,9 +19,6 @@
  * Environment is in the second sector of the first 256k of flash	*
  *----------------------------------------------------------------------*/
 
-/*#define CFG_SYS_DRAM_TEST		1 */
-#undef CFG_SYS_DRAM_TEST
-
 /*----------------------------------------------------------------------*
  * Clock and PLL Configuration						*
  *----------------------------------------------------------------------*/

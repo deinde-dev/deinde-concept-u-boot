@@ -36,8 +36,6 @@
 
 #define CFG_SYS_INIT_DBCR DBCR_IDM		/* Enable Debug Exceptions	*/
 
-#undef	CFG_SYS_DRAM_TEST			/* memory test, takes time	*/
-
 #define CFG_SYS_CCSRBAR		0xE0000000
 #define CFG_SYS_CCSRBAR_PHYS_LOW	CFG_SYS_CCSRBAR
 
