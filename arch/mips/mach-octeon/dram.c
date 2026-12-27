@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <ram.h>
 #include <asm/global_data.h>
 #include <linux/compat.h>
@@ -48,7 +49,7 @@ int dram_init(void)
 	return 0;
 }
 
-void board_add_ram_info(int use_default)
+static int octeon_show_ram_info(void)
 {
 	if (IS_ENABLED(CONFIG_RAM_OCTEON)) {
 		struct ram_info ram;
@@ -58,19 +59,22 @@ void board_add_ram_info(int use_default)
 		ret = uclass_get_device(UCLASS_RAM, 0, &dev);
 		if (ret) {
 			debug("DRAM init failed: %d\n", ret);
-			return;
+			return ret;
 		}
 
 		ret = ram_get_info(dev, &ram);
 		if (ret) {
 			debug("Cannot get DRAM size: %d\n", ret);
-			return;
+			return ret;
 		}
 
 		printf(" (");
 		print_size(ram.size, " total)");
 	}
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_RAM_INFO, octeon_show_ram_info);
 
 phys_size_t get_effective_memsize(void)
 {

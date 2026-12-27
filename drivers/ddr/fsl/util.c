@@ -10,6 +10,7 @@
 #include <asm/ppc.h>
 #endif
 #include <div64.h>
+#include <event.h>
 #include <linux/delay.h>
 
 #include <fsl_ddr.h>
@@ -334,10 +335,14 @@ void __weak detail_board_ddr_info(void)
 	print_ddr_info(0);
 }
 
-void board_add_ram_info(int use_default)
+static int fsl_ddr_show_ram_info(void)
 {
 	detail_board_ddr_info();
+
+	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_RAM_INFO, EVT_SHOW_RAM_INFO,
+		    fsl_ddr_show_ram_info);
 
 #ifdef CONFIG_FSL_DDR_SYNC_REFRESH
 #define DDRC_DEBUG20_INIT_DONE	0x80000000

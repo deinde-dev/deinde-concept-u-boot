@@ -742,6 +742,7 @@ config EVENT_RNG_SEED
 config EVENT_SHOW_RAM_INFO
 	bool
 	phases ppl
+	default y if SANDBOX
 	help
 	  Send EVT_SHOW_RAM_INFO after showing the size of the memory, so that
 	  a spy can add information such as the memory type.

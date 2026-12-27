@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -307,7 +308,7 @@ int dram_init_banksize(void)
 }
 
 #if defined(CONFIG_ARCH_MVEBU)
-void board_add_ram_info(int use_default)
+static int mvebu_show_ram_info(void)
 {
 	struct sar_freq_modes sar_freq;
 	int mode;
@@ -335,5 +336,8 @@ void board_add_ram_info(int use_default)
 	else
 		printf("ECC not");
 	printf(" enabled)");
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_RAM_INFO, mvebu_show_ram_info);
 #endif

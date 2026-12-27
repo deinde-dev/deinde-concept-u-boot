@@ -968,18 +968,6 @@ static int initf_upl(void)
 	return 0;
 }
 
-/* Boards still provide this as a function */
-void board_add_ram_info(int use_default);
-
-static int call_add_ram_info(void)
-{
-	board_add_ram_info(0);
-
-	return 0;
-}
-EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_RAM_INFO, EVT_SHOW_RAM_INFO,
-		    call_add_ram_info);
-
 static void initcall_run_f(void)
 {
 	/*

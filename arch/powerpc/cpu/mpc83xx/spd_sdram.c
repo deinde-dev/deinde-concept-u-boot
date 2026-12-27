@@ -13,6 +13,7 @@
 #ifndef CONFIG_MPC83XX_SDRAM
 
 #include <cpu_func.h>
+#include <event.h>
 #include <log.h>
 #include <time.h>
 #include <vsprintf.h>
@@ -28,7 +29,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-void board_add_ram_info(int use_default)
+static int mpc83xx_show_ram_info(void)
 {
 	volatile immap_t *immap = (immap_t *) CONFIG_SYS_IMMR;
 	volatile ddr83xx_t *ddr = &immap->ddr;
@@ -62,7 +63,10 @@ void board_add_ram_info(int use_default)
 	puts("\nSDRAM: ");
 	print_size (CFG_SYS_LBC_SDRAM_SIZE * 1024 * 1024, " (local bus)");
 #endif
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SHOW_RAM_INFO, mpc83xx_show_ram_info);
 
 #ifdef CONFIG_SPD_EEPROM
 #ifndef	CFG_SYS_READ_SPD
