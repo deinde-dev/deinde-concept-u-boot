@@ -100,7 +100,7 @@ static void board_mux_lane(void)
 }
 #endif
 
-int board_early_init_f(void)
+static int t102xrdb_silence_warm_boot(void)
 {
 #if defined(CONFIG_DEEP_SLEEP)
 	if (is_warm_boot())
@@ -108,6 +108,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return t102xrdb_silence_warm_boot();
 }
 
 int board_early_init_r(void)

@@ -183,7 +183,7 @@ int misc_init_r(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int mcr3000_erase_fpga(void)
 {
 	immap_t __iomem *immr = (immap_t __iomem *)CONFIG_SYS_IMMR;
 
@@ -196,4 +196,9 @@ int board_early_init_f(void)
 	setbits_be32(&immr->im_cpm.cp_pbdat, 0x00020000); /* PROGFPGA up */
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mcr3000_erase_fpga();
 }

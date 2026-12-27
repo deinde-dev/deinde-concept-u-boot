@@ -64,7 +64,7 @@ int checkboard(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int p2041rdb_disable_ddr_clocks(void)
 {
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 
@@ -72,6 +72,11 @@ int board_early_init_f(void)
 	setbits_be32(&gur->ddrclkdr, 0x000f000f);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return p2041rdb_disable_ddr_clocks();
 }
 
 #define CPLD_LANE_A_SEL	0x1

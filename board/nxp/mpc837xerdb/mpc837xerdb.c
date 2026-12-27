@@ -137,7 +137,7 @@ int checkboard(void)
 	return 0;
 }
 
-int board_early_init_f(void)
+static int mpc837xerdb_setup_serdes_sdhc(void)
 {
 	immap_t *immr = (immap_t *)CONFIG_SYS_IMMR;
 #ifdef CONFIG_FSL_SERDES
@@ -173,6 +173,11 @@ int board_early_init_f(void)
 	clrsetbits_be32(&immr->sysconf.sicrh, SICRH_SPI, SICRH_SPI_SD);
 #endif
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return mpc837xerdb_setup_serdes_sdhc();
 }
 
 #ifdef CONFIG_FSL_ESDHC

@@ -195,7 +195,7 @@ void board_gpio_init(void)
 #endif
 }
 
-int board_early_init_f(void)
+static int p1_p2_rdb_setup_pins_cpld(void)
 {
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 
@@ -214,6 +214,11 @@ int board_early_init_f(void)
 	board_cpld_init();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return p1_p2_rdb_setup_pins_cpld();
 }
 
 #if defined(CONFIG_TARGET_P1020RDB_PC)

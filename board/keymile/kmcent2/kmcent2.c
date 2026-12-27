@@ -43,7 +43,7 @@ int checkboard(void)
 #define RSTRQSR1_WDT_RR	0x00200000
 #define RSTRQSR1_SW_RR	0x00100000
 
-int board_early_init_f(void)
+static int kmcent2_setup_resets(void)
 {
 	struct fsl_ifc ifc = {(void *)CFG_SYS_IFC_ADDR, (void *)NULL};
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
@@ -136,6 +136,11 @@ int board_early_init_f(void)
 	qrio_wdmask(KM_FOAM_RST, true);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return kmcent2_setup_resets();
 }
 
 int board_early_init_r(void)
