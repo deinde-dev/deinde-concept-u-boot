@@ -1112,6 +1112,12 @@ unoq:
   variables:
     ROLE: unoq
 
+# Qualcomm Robotics RB3 (DragonBoard 845c); Linaro's ABL boots U-Boot from RAM
+db845c:
+  <<: *sjg_lab_dfn
+  variables:
+    ROLE: db845c
+
 pcduino3:
   <<: *sjg_lab_dfn
   variables:
