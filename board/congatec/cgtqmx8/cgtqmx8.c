@@ -78,7 +78,7 @@ static void setup_iomux_uart(void)
 	imx8_iomux_setup_multiple_pads(uart0_pads, ARRAY_SIZE(uart0_pads));
 }
 
-int board_early_init_f(void)
+static int cgtqmx8_setup_uart(void)
 {
 	/* sc_ipc_t ipcHndl = 0; */
 	int scierr;
@@ -109,6 +109,11 @@ int board_early_init_f(void)
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return cgtqmx8_setup_uart();
 }
 
 #if IS_ENABLED(CONFIG_FSL_ESDHC_IMX)

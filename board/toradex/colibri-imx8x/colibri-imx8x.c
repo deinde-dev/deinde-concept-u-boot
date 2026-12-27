@@ -64,7 +64,7 @@ void board_mem_get_layout(u64 *phys_sdram_1_start,
 	*phys_sdram_2_size = PHYS_SDRAM_2_SIZE;
 }
 
-int board_early_init_f(void)
+static int colibri_imx8x_setup_uart(void)
 {
 	sc_pm_clock_rate_t rate;
 	int err;
@@ -87,6 +87,11 @@ int board_early_init_f(void)
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return colibri_imx8x_setup_uart();
 }
 
 #if IS_ENABLED(CONFIG_FEC_MXC)

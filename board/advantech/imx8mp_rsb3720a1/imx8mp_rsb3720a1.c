@@ -58,11 +58,16 @@ struct efi_capsule_update_info update_info = {
 
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int board_early_init_f(void)
+static int rsb3720_enable_uart_clock(void)
 {
 	init_uart_clk(2);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return rsb3720_enable_uart_clock();
 }
 
 #ifdef CONFIG_OF_BOARD_SETUP

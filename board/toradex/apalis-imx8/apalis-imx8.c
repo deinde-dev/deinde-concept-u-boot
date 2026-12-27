@@ -182,7 +182,7 @@ void board_mem_get_layout(u64 *phys_sdram_1_start,
 	}
 }
 
-int board_early_init_f(void)
+static int apalis_imx8_setup_uart(void)
 {
 	sc_pm_clock_rate_t rate = SC_80MHZ;
 	int ret;
@@ -195,6 +195,11 @@ int board_early_init_f(void)
 	setup_iomux_uart();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return apalis_imx8_setup_uart();
 }
 
 #if IS_ENABLED(CONFIG_DM_GPIO)
