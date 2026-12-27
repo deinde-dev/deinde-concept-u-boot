@@ -63,7 +63,10 @@ struct fsl_e_tlb_entry tlb_table[] = {
 		      0, 1, BOOKE_PAGESZ_1M, 1),
 
 	/* W**G* - NOR 16M */
-	/* This will be changed to *I*G* after relocation to RAM in board_early_init_r() */
+	/*
+	 * This is changed to *I*G* after relocation to RAM, in
+	 * p1_p2_rdb_setup_flash_vsc7385()
+	 */
 	SET_TLB_ENTRY(1, CFG_SYS_FLASH_BASE,
 		      CFG_SYS_FLASH_BASE_PHYS,
 		      MAS3_SX | MAS3_SR, MAS2_W | MAS2_G,

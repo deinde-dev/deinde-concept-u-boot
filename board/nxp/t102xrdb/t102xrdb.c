@@ -113,7 +113,7 @@ static int t102xrdb_silence_warm_boot(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, t102xrdb_silence_warm_boot);
 
-int board_early_init_r(void)
+static int t102xrdb_setup_flash_pci(void)
 {
 #ifdef CFG_SYS_FLASH_BASE
 	const unsigned int flashbase = CFG_SYS_FLASH_BASE;
@@ -147,6 +147,11 @@ int board_early_init_r(void)
 	pci_init();
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return t102xrdb_setup_flash_pci();
 }
 
 #ifdef CONFIG_TARGET_T1024RDB

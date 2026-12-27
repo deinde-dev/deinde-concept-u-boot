@@ -175,7 +175,7 @@ void local_bus_init (void)
 }
 
 #ifdef CONFIG_BOARD_EARLY_INIT_R
-int board_early_init_r (void)
+static int socrates_reset_w83782g(void)
 {
 	volatile ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 
@@ -186,6 +186,11 @@ int board_early_init_r (void)
 	out_8( (unsigned char*)&gur->gpoutdr, 0x1F );
 
 	return (0);
+}
+
+int board_early_init_r(void)
+{
+	return socrates_reset_w83782g();
 }
 #endif /* CONFIG_BOARD_EARLY_INIT_R */
 

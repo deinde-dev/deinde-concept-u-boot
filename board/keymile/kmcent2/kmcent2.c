@@ -140,7 +140,7 @@ static int kmcent2_setup_resets(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, kmcent2_setup_resets);
 
-int board_early_init_r(void)
+static int kmcent2_setup_flash_qbman(void)
 {
 	int ret = 0;
 
@@ -178,6 +178,11 @@ int board_early_init_r(void)
 	qrio_enable_app_buffer();
 
 	return ret;
+}
+
+int board_early_init_r(void)
+{
+	return kmcent2_setup_flash_qbman();
 }
 
 unsigned long get_serial_clock(unsigned long dummy)
