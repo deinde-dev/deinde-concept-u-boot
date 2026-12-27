@@ -342,14 +342,14 @@ static int setup_tpm(void)
 }
 
 /**
- * board_early_init_r() - Scan for UEFI devices that should be available
+ * efi_app_setup_devices() - Scan for UEFI devices that should be available
  *
  * This sets up block devices within U-Boot for those found in UEFI. With this,
  * U-Boot can access those devices
  *
  * Returns: 0 on success, -ve on error
  */
-int board_early_init_r(void)
+static int efi_app_setup_devices(void)
 {
 	if (gd->flags & GD_FLG_RELOC) {
 		int ret;
@@ -370,4 +370,9 @@ int board_early_init_r(void)
 	}
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return efi_app_setup_devices();
 }
