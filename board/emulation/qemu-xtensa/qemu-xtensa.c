@@ -23,7 +23,7 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int board_early_init_f(void)
+static int qemu_xtensa_set_cpu_clock(void)
 {
 	struct cpu_plat *cpu_plat;
 	struct udevice *cpu = cpu_get_current_dev();
@@ -37,6 +37,11 @@ int board_early_init_f(void)
 
 	gd->cpu_clk = cpu_plat->timebase_freq;
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return qemu_xtensa_set_cpu_clock();
 }
 
 int board_late_init(void)

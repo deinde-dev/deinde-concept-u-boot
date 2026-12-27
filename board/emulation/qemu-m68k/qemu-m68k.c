@@ -113,11 +113,16 @@ static void parse_bootinfo(void)
 	}
 }
 
-int board_early_init_f(void)
+static int qemu_m68k_parse_bootinfo(void)
 {
 	parse_bootinfo();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return qemu_m68k_parse_bootinfo();
 }
 
 int board_early_init_r(void)
