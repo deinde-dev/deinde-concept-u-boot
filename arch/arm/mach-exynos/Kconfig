@@ -18,6 +18,7 @@ config ARCH_EXYNOS4
 	bool "Exynos4 SoC family"
 	select BOARD_EARLY_INIT_F
 	select CPU_V7A
+	select EVENT_POWER_INIT
 	select MMC
 	help
 	  Samsung Exynos4 SoC family are based on ARM Cortex-A9 CPU. There
@@ -28,6 +29,7 @@ config ARCH_EXYNOS5
 	bool "Exynos5 SoC family"
 	select BOARD_EARLY_INIT_F
 	select CPU_V7A
+	select EVENT_POWER_INIT
 	select SHA_HW_ACCEL
 	select SPI_BOOTING if EXYNOS5_DT
 	select USB_BOOTING
@@ -245,6 +247,7 @@ config TARGET_E850_96
 	bool "WinLink E850-96 board"
 	select ARM64
 	select CLK_EXYNOS
+	select EVENT_POWER_INIT
 	select OF_CONTROL
 	select OF_DRAM_BANKS
 	select PINCTRL

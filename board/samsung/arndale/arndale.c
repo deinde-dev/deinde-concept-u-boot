@@ -53,10 +53,15 @@ int dram_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int arndale_set_ps_hold(void)
 {
 	set_ps_hold_ctrl();
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return arndale_set_ps_hold();
 }
 
 static int arndale_set_dram_banks(void)

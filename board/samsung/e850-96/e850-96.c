@@ -213,7 +213,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int e850_96_setup_pmic(void)
 {
 	int err;
 
@@ -222,4 +222,9 @@ int power_init_board(void)
 		printf("ERROR: Failed to configure PMIC (%d)\n", err);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return e850_96_setup_pmic();
 }

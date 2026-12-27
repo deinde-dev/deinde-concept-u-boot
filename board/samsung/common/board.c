@@ -190,11 +190,16 @@ EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, exynos_init_board_uart);
 #endif
 
 #if IS_ENABLED(CONFIG_POWER_LEGACY) || IS_ENABLED(CONFIG_DM_PMIC)
-int power_init_board(void)
+static int exynos_setup_power(void)
 {
 	set_ps_hold_ctrl();
 
 	return exynos_power_init();
+}
+
+int power_init_board(void)
+{
+	return exynos_setup_power();
 }
 #endif
 
