@@ -862,7 +862,6 @@ config ARCH_MX28
 
 config ARCH_MX7ULP
 	bool "NXP MX7ULP"
-	select BOARD_POSTCLK_INIT
 	select CPU_V7A
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
