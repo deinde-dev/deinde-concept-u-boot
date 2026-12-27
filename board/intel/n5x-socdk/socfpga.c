@@ -5,8 +5,13 @@
 
 #include <asm/arch/misc.h>
 
-int board_early_init_f(void)
+static int n5x_find_sys_mgr(void)
 {
 	socfpga_get_sys_mgr_addr();
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return n5x_find_sys_mgr();
 }

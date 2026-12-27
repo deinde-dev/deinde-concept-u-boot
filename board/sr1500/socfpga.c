@@ -9,7 +9,7 @@
 #include <asm/io.h>
 #include <linux/delay.h>
 
-int board_early_init_f(void)
+static int sr1500_reset_phy(void)
 {
 	int ret;
 
@@ -24,4 +24,9 @@ int board_early_init_f(void)
 	mdelay(10);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return sr1500_reset_phy();
 }
