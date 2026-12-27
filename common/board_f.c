@@ -993,11 +993,8 @@ static void initcall_run_f(void)
 	INITCALL_EVT(EVT_MACH_CPU_INIT);
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);
-#if defined(CONFIG_PPC) || defined(CONFIG_SYS_FSL_CLK) || defined(CONFIG_M68K)
-	/* get CPU and bus clocks according to the environment variable */
-	INITCALL(get_clocks);		/* get CPU and bus clocks (etc.) */
-#endif
-#if !defined(CONFIG_M68K) || (defined(CONFIG_M68K) && !defined(CONFIG_MCFTMR))
+	INITCALL_IF(CONFIG_GET_CLOCKS, get_clocks); /* CPU and bus clocks */
+#if !IS_ENABLED(CONFIG_MCFTMR)
 	INITCALL(timer_init);		/* initialize timer */
 #endif
 	INITCALL_EVT(EVT_BOARD_POSTCLK_INIT);

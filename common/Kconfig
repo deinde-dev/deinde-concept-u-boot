@@ -843,14 +843,14 @@ config HWCONFIG
 	bool "hwconfig infrastructure"
 	default y if PPC || ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3
 
-config SYS_FSL_CLK
+config GET_CLOCKS
 	bool
-	depends on ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3 || \
-		(FSL_ESDHC_IMX && (ARCH_MX5 || ARCH_MX6 || ARCH_MX7))
-	default y
+	default y if PPC || M68K
+	default y if ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3
+	default y if FSL_ESDHC_IMX && (ARCH_MX5 || ARCH_MX6 || ARCH_MX7)
 	help
-	  Enable to call get_clocks() in board_init_f() for platforms other
-	  than PowerPC or M68k.  This is a legacy option.  If not TARGET_BRPPT2
+	  Call get_clocks() in board_init_f() so that the SoC can work out its
+	  clock speeds, before the timer and the console are set up
 
 config LAST_STAGE_INIT
 	bool "Call board-specific as last setup step"
