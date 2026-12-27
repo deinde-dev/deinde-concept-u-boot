@@ -71,7 +71,7 @@ int dram_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int udoo_neo_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -89,6 +89,11 @@ int power_init_board(void)
 	pmic_clrsetbits(dev, PFUZE3000_LDOGCTL, 0, 1);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return udoo_neo_setup_pmic();
 }
 
 static iomux_v3_cfg_t const usdhc2_pads[] = {

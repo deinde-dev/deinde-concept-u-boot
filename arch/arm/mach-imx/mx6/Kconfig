@@ -248,6 +248,7 @@ config TARGET_KOSAGI_NOVENA
 	bool "Kosagi Novena"
 	select BOARD_LATE_INIT
 	select DM_GPIO
+	select EVENT_POWER_INIT
 	select MMC
 	select PCI
 	select SCSI
@@ -362,6 +363,7 @@ config TARGET_MX6SABREAUTO
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -374,6 +376,7 @@ config TARGET_MX6SABRESD
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -382,6 +385,7 @@ config TARGET_MX6SABRESD
 config TARGET_MX6SLEVK
 	bool "mx6slevk"
 	depends on MX6SL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply OF_UPSTREAM
 
@@ -391,6 +395,7 @@ config TARGET_MX6SLLEVK
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select IOMUX_LPSR
 	imply CMD_DM
 
@@ -401,6 +406,7 @@ config TARGET_MX6SXSABRESD
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	select FSL_CAAM
 	select ARCH_MISC_INIT
@@ -411,6 +417,7 @@ config TARGET_MX6SXSABREAUTO
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	imply CMD_DM
 
 config TARGET_MX6UL_9X9_EVK
@@ -419,6 +426,7 @@ config TARGET_MX6UL_9X9_EVK
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -430,6 +438,7 @@ config TARGET_MX6UL_14X14_EVK
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -521,6 +530,7 @@ config TARGET_PICO_IMX6UL
 	bool "PICO-IMX6UL-EMMC"
 	depends on MX6UL
 	select DM
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -613,6 +623,7 @@ config TARGET_TQMA6
 	select TQ_COMMON_SYSINFO
 	select BOARD_EARLY_INIT_F
 	select BOARD_LATE_INIT
+	select EVENT_POWER_INIT
 	select I2C_EEPROM
 	select MISC
 	select MXC_SPI
@@ -663,6 +674,7 @@ config TARGET_UDOO_NEO
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 	imply OF_UPSTREAM
@@ -673,6 +685,7 @@ config TARGET_SOFTING_VINING_2000
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -680,6 +693,7 @@ config TARGET_WANDBOARD
 	bool "wandboard"
 	depends on MX6QDL
 	select BOARD_LATE_INIT
+	select EVENT_POWER_INIT
 	select SUPPORT_SPL
 
 config TARGET_BRPPT2

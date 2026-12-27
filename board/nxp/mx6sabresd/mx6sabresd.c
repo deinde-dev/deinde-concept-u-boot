@@ -440,7 +440,7 @@ int board_init(void)
 }
 
 #ifndef CONFIG_XPL_BUILD
-int power_init_board(void)
+static int mx6sabresd_setup_pmic(void)
 {
 	struct udevice *dev;
 	unsigned int reg;
@@ -470,6 +470,11 @@ int power_init_board(void)
 	pmic_reg_write(dev, PFUZE100_VGEN5VOL, reg);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return mx6sabresd_setup_pmic();
 }
 #endif
 

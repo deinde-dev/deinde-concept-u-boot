@@ -100,7 +100,7 @@ int dram_init(void)
 }
 
 /* setup board specific PMIC */
-int power_init_board(void)
+static int novena_setup_pmic(void)
 {
 	struct pmic *p;
 	u32 reg;
@@ -125,6 +125,11 @@ int power_init_board(void)
 	pmic_reg_write(p, PFUZE100_SWBSTCON1, reg);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return novena_setup_pmic();
 }
 
 /* EEPROM configuration data */

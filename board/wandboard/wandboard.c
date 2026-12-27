@@ -366,7 +366,7 @@ int board_early_init_f(void)
 
 #define PMIC_I2C_BUS		2
 
-int power_init_board(void)
+static int wandboard_setup_pmic(void)
 {
 	struct udevice *dev;
 	int reg, ret;
@@ -391,6 +391,11 @@ int power_init_board(void)
 	reg |= (LDOA_1_50V | (1 << (LDO_EN)));
 	pmic_reg_write(dev, PFUZE100_VGEN2VOL, reg);
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return wandboard_setup_pmic();
 }
 
 /*

@@ -61,7 +61,7 @@ DECLARE_GLOBAL_DATA_PTR;
 	PAD_CTL_DSE_80ohm   | PAD_CTL_SRE_FAST  | PAD_CTL_HYS)
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int mx6ul_evk_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -92,6 +92,11 @@ int power_init_board(void)
 	pmic_reg_write(dev, PFUZE3000_SW1BSTBY, 0xb);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return mx6ul_evk_setup_pmic();
 }
 #endif
 

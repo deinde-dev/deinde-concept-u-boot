@@ -161,7 +161,7 @@ int board_early_init_f(void)
 }
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int pico_imx6ul_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -189,6 +189,11 @@ int power_init_board(void)
 	pmic_reg_write(dev, PFUZE3000_SW1BSTBY, 0xb);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return pico_imx6ul_setup_pmic();
 }
 #endif
 

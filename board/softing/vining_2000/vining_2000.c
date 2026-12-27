@@ -199,7 +199,7 @@ static int pfuze_mode_init(struct pmic *p, u32 mode)
 	return ret;
 }
 
-int power_init_board(void)
+static int vining_2000_setup_pmic(void)
 {
 	struct pmic *p;
 	int ret;
@@ -216,6 +216,11 @@ int power_init_board(void)
 	set_ldo_voltage(LDO_SOC, 1175);	/* Set VDDSOC to 1.175V */
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return vining_2000_setup_pmic();
 }
 #endif
 

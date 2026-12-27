@@ -65,7 +65,7 @@ int board_phy_config(struct phy_device *phydev)
 	return 0;
 }
 
-int power_init_board(void)
+static int mx6sxsabreauto_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -103,6 +103,11 @@ int power_init_board(void)
 	pmic_clrsetbits(dev, PFUZE100_SW1CCONF, 0xc0, 0x40);
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return mx6sxsabreauto_setup_pmic();
 }
 
 #ifdef CONFIG_USB_EHCI_MX6
