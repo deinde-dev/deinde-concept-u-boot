@@ -77,12 +77,6 @@ int dram_init(void) {
 	return 0;
 }
 
-int power_init_board(void)
-{
-	/* all required PMIC configuration happens via DT */
-	return 0;
-}
-
 static int disable_phy_hibernation(struct phy_device *phydev)
 {
 	unsigned short val;
