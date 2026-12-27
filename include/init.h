@@ -53,18 +53,6 @@ void board_init_f(ulong dummy);
 int arch_cpu_init(void);
 
 /**
- * mach_cpu_init() - SoC/machine dependent CPU setup
- *
- * This is called after arch_cpu_init(). It should handle any
- * SoC or machine specific init needed to continue the init sequence. See
- * board_f.c for where it is called. If this is not provided, a default
- * version (which does nothing) will be used.
- *
- * Return: 0 on success, otherwise error
- */
-int mach_cpu_init(void);
-
-/**
  * arch_fsp_init() - perform post-relocation firmware support package init
  *
  * Where U-Boot relies on binary blobs to handle part of the system init, this

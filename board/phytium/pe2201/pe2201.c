@@ -17,11 +17,12 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int mach_cpu_init(void)
+static int pe2201_check_reset(void)
 {
 	check_reset();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, pe2201_check_reset);
 
 static int pe2201_init_pcie(void)
 {

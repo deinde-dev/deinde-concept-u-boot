@@ -3,6 +3,7 @@
  * Copyright (c) 2018 Microsemi Corporation
  */
 
+#include <event.h>
 #include <init.h>
 #include <linux/bitops.h>
 
@@ -76,7 +77,7 @@ void vcoreiii_tlb_init(void)
 	write_c0_status(read_c0_status() & ~ST0_ERL);
 }
 
-int mach_cpu_init(void)
+static int mscc_setup_flash_and_irqs(void)
 {
 	/* Speed up NOR flash access */
 #ifdef CONFIG_SOC_LUTON
@@ -107,3 +108,4 @@ int mach_cpu_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mscc_setup_flash_and_irqs);

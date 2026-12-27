@@ -7,6 +7,7 @@
 #include <clk.h>
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <log.h>
@@ -86,7 +87,7 @@ int mtk_soc_early_init(void)
 	return 0;
 }
 
-int mach_cpu_init(void)
+static int mt7629_disable_l2_sharing(void)
 {
 	void __iomem *base;
 
@@ -97,6 +98,8 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MACH_CPU_INIT, EVT_MACH_CPU_INIT,
+		    mt7629_disable_l2_sharing);
 
 int dram_init(void)
 {

@@ -696,6 +696,7 @@ config EVENT_FT_FIXUP
 config EVENT_MACH_CPU_INIT
 	bool
 	phases ppl
+	default y if SANDBOX
 	help
 	  Send EVT_MACH_CPU_INIT just before setting up driver model, so that
 	  a spy can do any setup needed by the SoC.

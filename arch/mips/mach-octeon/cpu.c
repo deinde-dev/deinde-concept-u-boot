@@ -7,6 +7,7 @@
 #include <dm.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <iomux.h>
 #include <asm/global_data.h>
 #include <linux/bitfield.h>
@@ -74,7 +75,7 @@ static int get_clocks(void)
 }
 
 /* Early mach init code run from flash */
-int mach_cpu_init(void)
+static int octeon_setup_bootbus_and_clocks(void)
 {
 	void __iomem *mio_boot_reg_cfg0;
 
@@ -88,6 +89,7 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, octeon_setup_bootbus_and_clocks);
 
 /**
  * Returns number of cores

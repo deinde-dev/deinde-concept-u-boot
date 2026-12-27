@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <dwmmc.h>
@@ -105,11 +106,11 @@ extern u8 __ram_start[];
 extern u8 __ram_end[];
 
 /*
- * Use mach_cpu_init() for .data section copy as board_early_init_f() will be
- * too late: initf_dm() will use a value of "av_" variable from not yet
+ * Use EVT_MACH_CPU_INIT for .data section copy as EVT_BOARD_EARLY_INIT_F will
+ * be too late: initf_dm() will use a value of "av_" variable from not yet
  * initialized (by copy) area.
  */
-int mach_cpu_init(void)
+static int iotdk_setup_data_and_clocks(void)
 {
 	int offset;
 
@@ -147,6 +148,7 @@ int mach_cpu_init(void)
 
 	return set_cpu_freq(gd->cpu_clk);
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, iotdk_setup_data_and_clocks);
 
 #define IOTDK_RESET_SEQ		0x55AA6699
 

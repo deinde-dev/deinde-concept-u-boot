@@ -165,7 +165,7 @@ void board_init_f(ulong dummy)
 	int ret;
 
 	arch_cpu_init();
-	mach_cpu_init();
+	stm32mp1_init_cpu();
 
 	ret = spl_early_init();
 	if (ret) {

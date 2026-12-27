@@ -6,6 +6,7 @@
 #include <command.h>
 #include <cpu_func.h>
 #include <dwmmc.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <asm/global_data.h>
@@ -26,7 +27,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define SDIO_BASE			(void *)(ARC_PERIPHERAL_BASE + 0x10000)
 
-int mach_cpu_init(void)
+static int emsdp_measure_cpu_clk(void)
 {
 	int rcnt, fcnt;
 	u32 data;
@@ -51,6 +52,7 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, emsdp_measure_cpu_clk);
 
 int board_early_init_r(void)
 {

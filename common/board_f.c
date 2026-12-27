@@ -973,10 +973,6 @@ static int initf_upl(void)
 	return 0;
 }
 
-/* SoCs and boards still provide this as a function */
-EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MACH_CPU_INIT, EVT_MACH_CPU_INIT,
-		    mach_cpu_init);
-
 static void initcall_run_f(void)
 {
 	/*

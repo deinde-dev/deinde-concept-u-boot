@@ -3,6 +3,7 @@
  * Copyright (C) 2018 Marvell International Ltd.
  */
 
+#include <event.h>
 #include <asm/arch-armada8k/cache_llc.h>
 #include <asm/io.h>
 #include <asm/arch/cpu.h>
@@ -260,11 +261,7 @@ u32 mvebu_get_nand_clock(void)
 	return 400 * 1000000;
 }
 
-/*
- * Override of __weak int mach_cpu_init(void) :
- * SoC/machine dependent CPU setup
- */
-int mach_cpu_init(void)
+static int ac5_init_usb_phys(void)
 {
 	u32 phy_i;
 	u64 new_val, phy_base = 0x7F080800;
@@ -292,3 +289,4 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, ac5_init_usb_phys);
