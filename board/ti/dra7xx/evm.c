@@ -638,7 +638,7 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int dra7xx_set_dram_banks(void)
 {
 	u64 ram_size;
 
@@ -652,6 +652,11 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+
+int dram_init_banksize(void)
+{
+	return dra7xx_set_dram_banks();
 }
 
 #if IS_ENABLED(CONFIG_DM_USB) && IS_ENABLED(CONFIG_OF_CONTROL)
