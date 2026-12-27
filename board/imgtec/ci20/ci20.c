@@ -247,10 +247,15 @@ int dram_init(void)
 }
 
 /* U-Boot common routines */
-int checkboard(void)
+static int ci20_show_board(void)
 {
 	printf("Board: Creator CI20 (rev.%d)\n", ci20_revision());
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ci20_show_board();
 }
 
 #ifdef CONFIG_XPL_BUILD

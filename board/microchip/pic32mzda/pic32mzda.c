@@ -15,7 +15,7 @@
 #include <mach/pic32.h>
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard(void)
+static int pic32mzda_show_cpu(void)
 {
 	ulong rate;
 	struct udevice *dev;
@@ -36,5 +36,10 @@ int checkboard(void)
 	printf("CPU Speed: %lu MHz\n", rate / 1000000);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pic32mzda_show_cpu();
 }
 #endif

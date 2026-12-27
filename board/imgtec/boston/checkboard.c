@@ -11,7 +11,7 @@
 #include "boston-lcd.h"
 #include "boston-regs.h"
 
-int checkboard(void)
+static int boston_show_board(void)
 {
 	u32 changelist;
 
@@ -26,4 +26,9 @@ int checkboard(void)
 	putc('\n');
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return boston_show_board();
 }
