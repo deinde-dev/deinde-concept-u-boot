@@ -120,7 +120,6 @@ static int display_text_info(void)
 	return 0;
 }
 
-#ifdef CONFIG_SYSRESET_PRINT_RESETINFO
 static int print_resetinfo(void)
 {
 	struct udevice *dev;
@@ -150,9 +149,8 @@ static int print_resetinfo(void)
 
 	return 0;
 }
-#endif
 
-#if defined(CONFIG_DISPLAY_CPUINFO) && IS_ENABLED(CONFIG_CPU)
+#if IS_ENABLED(CONFIG_CPU)
 static int print_cpuinfo(void)
 {
 	struct udevice *dev;
@@ -976,40 +974,27 @@ static void initcall_run_f(void)
 	 */
 	INITCALL(setup_mon_len);
 	INITCALL(initf_malloc);
-#if IS_ENABLED(CONFIG_OF_CONTROL)
-	INITCALL(fdtdec_setup);
-#endif
-#if IS_ENABLED(CONFIG_TRACE_EARLY)
-	INITCALL(trace_early_init);
-#endif
+	INITCALL_IF(CONFIG_OF_CONTROL, fdtdec_setup);
+	INITCALL_IF(CONFIG_TRACE_EARLY, trace_early_init);
 	INITCALL(initf_upl);
 	INITCALL(log_init);
-#ifdef CONFIG_BLOBLIST
 	/*
 	 * This must come before initf_bootstage(), since the bootstage stash
 	 * may be in the bloblist, in which case it is read from there
 	 */
-	INITCALL(bloblist_init);
-#endif
+	INITCALL_IF(CONFIG_BLOBLIST, bloblist_init);
 	INITCALL(initf_bootstage); /* uses its own timer, so does not need DM */
 	INITCALL(event_init);
-#if IS_ENABLED(CONFIG_OF_CONTROL)
-	INITCALL(fdtdec_apply_bloblist_dtos);
-#endif
+	INITCALL_IF(CONFIG_OF_CONTROL, fdtdec_apply_bloblist_dtos);
 	INITCALL(setup_spl_handoff);
-#if IS_ENABLED(CONFIG_CONSOLE_RECORD_INIT_F)
-	INITCALL(console_record_init);
-#endif
+	INITCALL_IF(CONFIG_CONSOLE_RECORD_INIT_F, console_record_init);
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL(arch_cpu_init);	/* basic arch cpu dependent setup */
 	INITCALL_EVT(EVT_MACH_CPU_INIT);
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);
-#if defined(CONFIG_PPC) || defined(CONFIG_SYS_FSL_CLK) || defined(CONFIG_M68K)
-	/* get CPU and bus clocks according to the environment variable */
-	INITCALL(get_clocks);		/* get CPU and bus clocks (etc.) */
-#endif
-#if !defined(CONFIG_M68K) || (defined(CONFIG_M68K) && !defined(CONFIG_MCFTMR))
+	INITCALL_IF(CONFIG_GET_CLOCKS, get_clocks); /* CPU and bus clocks */
+#if !IS_ENABLED(CONFIG_MCFTMR)
 	INITCALL(timer_init);		/* initialize timer */
 #endif
 	INITCALL_EVT(EVT_BOARD_POSTCLK_INIT);
@@ -1020,17 +1005,11 @@ static void initcall_run_f(void)
 	INITCALL(display_options);	/* say that we are here */
 	INITCALL(display_text_info);	/* show debugging info if required */
 	INITCALL(checkcpu);
-#if IS_ENABLED(CONFIG_SYSRESET_PRINT_RESETINFO)
-	INITCALL(print_resetinfo);
-#endif
+	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
-#if IS_ENABLED(CONFIG_DISPLAY_CPUINFO)
-	INITCALL(print_cpuinfo);
-#endif
+	INITCALL_IF(CONFIG_DISPLAY_CPUINFO, print_cpuinfo);
 	INITCALL_EVT(EVT_DTB_RESELECT);
-#if IS_ENABLED(CONFIG_DISPLAY_BOARDINFO)
-	INITCALL(show_board_info);
-#endif
+	INITCALL_IF(CONFIG_DISPLAY_BOARDINFO, show_board_info);
 	WATCHDOG_INIT();
 	INITCALL_EVT(EVT_MISC_INIT_F);
 	WATCHDOG_RESET();

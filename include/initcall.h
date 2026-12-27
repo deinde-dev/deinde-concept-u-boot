@@ -25,6 +25,17 @@ _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
 		} \
 	} while (0)
 
+/*
+ * Call a function only if a Kconfig option is enabled. The function must be
+ * declared even if it is not, but need not be defined, since the compiler drops
+ * the call
+ */
+#define INITCALL_IF(_cfg, _call) \
+	do { \
+		if (IS_ENABLED(_cfg)) \
+			INITCALL(_call); \
+	} while (0)
+
 #define INITCALL_EVT(_evt)	event_notify_init(_evt)
 
 #if defined(CONFIG_WATCHDOG) || defined(CONFIG_HW_WATCHDOG)

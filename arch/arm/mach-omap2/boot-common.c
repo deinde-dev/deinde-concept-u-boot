@@ -23,6 +23,7 @@
 #include <i2c.h>
 #include <remoteproc.h>
 #include <image.h>
+#include <init.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 

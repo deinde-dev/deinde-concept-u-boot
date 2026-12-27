@@ -249,7 +249,6 @@ static int initr_of_live(void)
 	return 0;
 }
 
-#ifdef CONFIG_DM
 static int initr_dm(void)
 {
 	int ret;
@@ -269,7 +268,6 @@ static int initr_dm(void)
 
 	return dm_autoprobe();
 }
-#endif
 
 static int initr_dm_devices(void)
 {
@@ -313,7 +311,7 @@ static int initr_announce(void)
 	return 0;
 }
 
-static int __maybe_unused initr_binman(void)
+static int initr_binman(void)
 {
 	int ret;
 
@@ -387,7 +385,6 @@ static int initr_flash(void)
 }
 #endif
 
-#ifdef CONFIG_CMD_NAND
 /* go init the NAND */
 static int initr_nand(void)
 {
@@ -399,9 +396,7 @@ static int initr_nand(void)
 	printf("%lu MiB\n", nand_size() / 1024);
 	return 0;
 }
-#endif
 
-#if defined(CONFIG_CMD_ONENAND)
 /* go init the NAND */
 static int initr_onenand(void)
 {
@@ -412,16 +407,13 @@ static int initr_onenand(void)
 	onenand_init();
 	return 0;
 }
-#endif
 
-#ifdef CONFIG_PVBLOCK_XEN
 static int initr_pvblock(void)
 {
 	puts("PVBLOCK: ");
 	pvblock_init();
 	return 0;
 }
-#endif
 
 /*
  * Tell if it's OK to load the environment early in boot.
@@ -614,19 +606,11 @@ static void initcall_run_r(void)
 	INITCALL(initr_malloc);
 	INITCALL(log_init);
 	INITCALL(initr_bootstage); /* Needs malloc() but has its own timer */
-#if IS_ENABLED(CONFIG_CONSOLE_RECORD)
-	INITCALL(console_record_init);
-#endif
-#if IS_ENABLED(CONFIG_SYS_HAS_NONCACHED_MEMORY)
-	INITCALL(noncached_init);
-#endif
+	INITCALL_IF(CONFIG_CONSOLE_RECORD, console_record_init);
+	INITCALL_IF(CONFIG_SYS_HAS_NONCACHED_MEMORY, noncached_init);
 	INITCALL(initr_of_live);
-#if IS_ENABLED(CONFIG_DM)
-	INITCALL(initr_dm);
-#endif
-#if IS_ENABLED(CONFIG_ADDR_MAP)
-	INITCALL(init_addr_map);
-#endif
+	INITCALL_IF(CONFIG_DM, initr_dm);
+	INITCALL_IF(CONFIG_ADDR_MAP, init_addr_map);
 #if IS_ENABLED(CONFIG_BOARD_INIT)
 	INITCALL(board_init);	/* Setup chipselects */
 #endif
@@ -636,32 +620,20 @@ static void initcall_run_r(void)
 	 * davinci SOC's is added. Remove this check once all the board
 	 * implement this.
 	 */
-#if IS_ENABLED(CONFIG_CLOCKS)
-	INITCALL(set_cpu_clk_info);
-#endif
+	INITCALL_IF(CONFIG_CLOCKS, set_cpu_clk_info);
 	INITCALL(initr_lmb);
-#if IS_ENABLED(CONFIG_EFI_LOADER)
-	INITCALL(efi_memory_init);
-#endif
-#if IS_ENABLED(CONFIG_BINMAN_FDT)
-	INITCALL(initr_binman);
-#endif
-#if IS_ENABLED(CONFIG_FSP_VERSION2)
-	INITCALL(arch_fsp_init_r);
-#endif
+	INITCALL_IF(CONFIG_EFI_LOADER, efi_memory_init);
+	INITCALL_IF(CONFIG_BINMAN_FDT, initr_binman);
+	INITCALL_IF(CONFIG_FSP_VERSION2, arch_fsp_init_r);
 	INITCALL(initr_dm_devices);
 	INITCALL(stdio_init_tables);
 	INITCALL(serial_initialize);
 	INITCALL(initr_announce);
 	INITCALL(dm_announce);
-#if IS_ENABLED(CONFIG_WDT)
-	INITCALL(initr_watchdog);
-#endif
+	INITCALL_IF(CONFIG_WDT, initr_watchdog);
 	WATCHDOG_RESET();
 	INITCALL(arch_initr_trap);
-#if IS_ENABLED(CONFIG_BOARD_EARLY_INIT_R)
-	INITCALL(board_early_init_r);
-#endif
+	INITCALL_IF(CONFIG_BOARD_EARLY_INIT_R, board_early_init_r);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_POST)
 	INITCALL(post_output_backlog);
@@ -674,9 +646,7 @@ static void initcall_run_r(void)
 	 */
 	INITCALL(pci_init);
 #endif
-#if IS_ENABLED(CONFIG_ARCH_EARLY_INIT_R)
-	INITCALL(arch_early_init_r);
-#endif
+	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
 	INITCALL(power_init_board);
 #if IS_ENABLED(CONFIG_MTD_NOR_FLASH)
 	INITCALL(initr_flash);
@@ -686,30 +656,18 @@ static void initcall_run_r(void)
 	/* initialize higher level parts of CPU like time base and timers */
 	INITCALL(cpu_init_r);
 #endif
-#if IS_ENABLED(CONFIG_EFI_LOADER)
-	INITCALL(efi_init_early);
-#endif
-#if IS_ENABLED(CONFIG_CMD_NAND)
-	INITCALL(initr_nand);
-#endif
-#if IS_ENABLED(CONFIG_CMD_ONENAND)
-	INITCALL(initr_onenand);
-#endif
-#if IS_ENABLED(CONFIG_XEN)
-	INITCALL(xen_init);
-#endif
-#if IS_ENABLED(CONFIG_PVBLOCK_XEN)
-	INITCALL(initr_pvblock);
-#endif
+	INITCALL_IF(CONFIG_EFI_LOADER, efi_init_early);
+	INITCALL_IF(CONFIG_CMD_NAND, initr_nand);
+	INITCALL_IF(CONFIG_CMD_ONENAND, initr_onenand);
+	INITCALL_IF(CONFIG_XEN, xen_init);
+	INITCALL_IF(CONFIG_PVBLOCK_XEN, initr_pvblock);
 	INITCALL(initr_env);
 #if IS_ENABLED(CONFIG_SYS_MALLOC_BOOTPARAMS)
 	INITCALL(initr_malloc_bootparams);
 #endif
 	WATCHDOG_RESET();
 	INITCALL(cpu_secondary_init_r);
-#if IS_ENABLED(CONFIG_ID_EEPROM)
-	INITCALL(mac_read_from_eeprom);
-#endif
+	INITCALL_IF(CONFIG_ID_EEPROM, mac_read_from_eeprom);
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_PCI_INIT_R) && !IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
@@ -720,37 +678,23 @@ static void initcall_run_r(void)
 #endif
 	INITCALL(stdio_add_devices);
 	INITCALL(jumptable_init);
-#if IS_ENABLED(CONFIG_LEGACY_API)
-	INITCALL(legacy_api_init);
-#endif
+	INITCALL_IF(CONFIG_LEGACY_API, legacy_api_init);
 	INITCALL(console_init_r);	/* fully init console as a device */
-#if IS_ENABLED(CONFIG_DISPLAY_BOARDINFO_LATE)
-	INITCALL(console_announce_r);
-	INITCALL(show_board_info);
-#endif
+	INITCALL_IF(CONFIG_DISPLAY_BOARDINFO_LATE, console_announce_r);
+	INITCALL_IF(CONFIG_DISPLAY_BOARDINFO_LATE, show_board_info);
 	/* miscellaneous arch-dependent init */
-#if IS_ENABLED(CONFIG_ARCH_MISC_INIT)
-	INITCALL(arch_misc_init);
-#endif
+	INITCALL_IF(CONFIG_ARCH_MISC_INIT, arch_misc_init);
 	/* miscellaneous platform-dependent init */
-#if IS_ENABLED(CONFIG_MISC_INIT_R)
-	INITCALL(misc_init_r);
-#endif
+	INITCALL_IF(CONFIG_MISC_INIT_R, misc_init_r);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_CMD_KGDB)
-	INITCALL(kgdb_init);
-#endif
+	INITCALL_IF(CONFIG_CMD_KGDB, kgdb_init);
 	INITCALL(interrupt_init);
 #if defined(CONFIG_MICROBLAZE) || defined(CONFIG_M68K)
 	INITCALL(timer_init);		/* initialize timer */
 #endif
 	/* PPC has a udelay(20) here dating from 2002. Why? */
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
-	INITCALL(board_late_init);
-#endif
-#ifdef CONFIG_PCI_ENDPOINT
-	INITCALL(pci_ep_init);
-#endif
+	INITCALL_IF(CONFIG_BOARD_LATE_INIT, board_late_init);
+	INITCALL_IF(CONFIG_PCI_ENDPOINT, pci_ep_init);
 #if IS_ENABLED(CONFIG_NET)
 	WATCHDOG_RESET();
 	INITCALL(initr_net);
