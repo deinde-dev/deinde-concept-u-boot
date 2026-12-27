@@ -88,6 +88,8 @@ struct ut_arg {
  * @saved_uclass_root_ptr: Saved value of gd->uclass_root (the pointer to
  *	the uclass-root list head). Restored alongside the list head above
  *	in case a test zeros the pointer (e.g. dm_test_uclass_before_ready)
+ * @saved_dmtag_list: List of device tags swapped out while a UTF_DM test runs,
+ *	so that the tags of existing devices can be restored afterwards
  * @root: Root device
  * @testdev: Test device
  * @force_fail_alloc: Force all memory allocs to fail
@@ -132,6 +134,7 @@ struct unit_test_state {
 	struct udevice *saved_dm_root;
 	struct list_head saved_uclass_root;
 	struct list_head *saved_uclass_root_ptr;
+	struct list_head saved_dmtag_list;
 	bool of_live;
 	struct udevice *root;
 	struct udevice *testdev;

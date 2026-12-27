@@ -274,11 +274,13 @@ static int dm_test_pre_run(struct unit_test_state *uts)
 	 * test. Snapshot the uclass list head and the pointer to it, and
 	 * detach the existing list. The old uclasses are left intact in
 	 * memory but are no longer reachable, so a fresh dm_init() can build
-	 * up a private list for the test without disturbing them.
+	 * up a private list for the test without disturbing them. The same
+	 * applies to the tags, whose list dm_init() empties.
 	 */
 	uts->saved_dm_root = gd->dm_root;
 	uts->saved_uclass_root = gd->uclass_root_s;
 	uts->saved_uclass_root_ptr = gd->uclass_root;
+	uts->saved_dmtag_list = gd->dmtag_list;
 	gd->dm_root = NULL;
 	INIT_LIST_HEAD(&gd->uclass_root_s);
 
@@ -351,6 +353,7 @@ static int dm_test_post_run(struct unit_test_state *uts)
 	gd->dm_root = uts->saved_dm_root;
 	gd->uclass_root_s = uts->saved_uclass_root;
 	gd->uclass_root = uts->saved_uclass_root_ptr;
+	gd->dmtag_list = uts->saved_dmtag_list;
 	uts->saved_dm_root = NULL;
 
 	/*
