@@ -117,7 +117,7 @@ void update_fsp_azalia_configs(const struct azalia_config **azalia)
 	*azalia = &azalia_config;
 }
 
-int board_early_init_f(void)
+static int som_db5800_enable_uart(void)
 {
 	/*
 	 * The FSP enables the BayTrail internal legacy UART (again).
@@ -126,4 +126,9 @@ int board_early_init_f(void)
 	setup_internal_uart(0);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return som_db5800_enable_uart();
 }

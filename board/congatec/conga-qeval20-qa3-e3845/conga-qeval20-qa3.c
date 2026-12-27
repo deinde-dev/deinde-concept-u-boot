@@ -10,7 +10,7 @@
 #include <asm/gpio.h>
 #include <asm/ibmpc.h>
 
-int board_early_init_f(void)
+static int conga_qeval20_enable_uart(void)
 {
 #ifndef CONFIG_INTERNAL_UART
 	/*
@@ -25,6 +25,11 @@ int board_early_init_f(void)
 #endif
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return conga_qeval20_enable_uart();
 }
 
 int board_late_init(void)

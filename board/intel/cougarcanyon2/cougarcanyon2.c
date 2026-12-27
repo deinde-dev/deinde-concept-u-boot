@@ -15,7 +15,7 @@
 
 #define SIO1007_RUNTIME_IOPORT	0x180
 
-int board_early_init_f(void)
+static int cougarcanyon2_setup_superio(void)
 {
 	struct udevice *pch;
 	int ret;
@@ -48,4 +48,9 @@ int board_early_init_f(void)
 	sio1007_gpio_set_value(SIO1007_RUNTIME_IOPORT, 0, 1);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return cougarcanyon2_setup_superio();
 }

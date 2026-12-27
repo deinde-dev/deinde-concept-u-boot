@@ -11,7 +11,7 @@
 #include <asm/ibmpc.h>
 #include <linux/delay.h>
 
-int board_early_init_f(void)
+static int dfi_bt700_setup_uart_wdt(void)
 {
 #ifdef CONFIG_INTERNAL_UART
 	/* Disable the legacy UART which is enabled per default */
@@ -28,6 +28,11 @@ int board_early_init_f(void)
 	nct6102d_wdt_disable();
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dfi_bt700_setup_uart_wdt();
 }
 
 int board_late_init(void)

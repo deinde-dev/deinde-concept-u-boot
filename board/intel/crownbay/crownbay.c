@@ -8,7 +8,7 @@
 #include <asm/ibmpc.h>
 #include <smsc_lpc47m.h>
 
-int board_early_init_f(void)
+static int crownbay_enable_uart_kbd(void)
 {
 	lpc47m_enable_serial(PNP_DEV(LPC47M_IO_PORT, LPC47M_SP1),
 			     UART0_BASE, UART0_IRQ);
@@ -16,4 +16,9 @@ int board_early_init_f(void)
 			  KBD_IRQ, MSE_IRQ);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return crownbay_enable_uart_kbd();
 }
