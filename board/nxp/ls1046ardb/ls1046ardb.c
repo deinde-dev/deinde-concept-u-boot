@@ -128,7 +128,7 @@ int set_serdes_volt(int svdd)
 	return mc34vr500_set_sw_volt(SW4, svdd);
 }
 
-int power_init_board(void)
+static int ls1046ardb_setup_pmic(void)
 {
 	int ret;
 
@@ -139,6 +139,11 @@ int power_init_board(void)
 	setup_chip_volt();
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return ls1046ardb_setup_pmic();
 }
 
 void config_board_mux(void)

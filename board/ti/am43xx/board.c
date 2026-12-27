@@ -612,7 +612,7 @@ void sdram_init(void)
 #endif
 
 /* setup board specific PMIC */
-int power_init_board(void)
+static int am43xx_setup_pmic(void)
 {
 	int rc;
 	if (board_is_idk()) {
@@ -628,6 +628,11 @@ int power_init_board(void)
 	}
 done:
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return am43xx_setup_pmic();
 }
 
 int board_init(void)

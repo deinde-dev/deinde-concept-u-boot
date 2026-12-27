@@ -24,7 +24,7 @@ DECLARE_GLOBAL_DATA_PTR;
 static struct ctrl_dev *cdev = (struct ctrl_dev *)CTRL_DEVICE_BASE;
 
 /* setup board specific PMIC */
-int power_init_board(void)
+static int cm_t43_setup_pmic(void)
 {
 	struct pmic *p;
 	uchar tps_status = 0;
@@ -41,6 +41,11 @@ int power_init_board(void)
 	}
 
 	return 0;
+}
+
+int power_init_board(void)
+{
+	return cm_t43_setup_pmic();
 }
 
 int board_init(void)
