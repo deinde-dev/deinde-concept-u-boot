@@ -1212,6 +1212,8 @@ config ARCH_VERSAL
 	select CLK
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select GICV3
 	select OF_CONTROL
 	select SOC_DEVICE
@@ -1224,6 +1226,8 @@ config ARCH_VERSAL2
 	select CLK
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply BOARD_LATE_INIT
 	imply ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -1236,6 +1240,8 @@ config ARCH_VERSAL_NET
 	select CLK
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply BOARD_LATE_INIT
 	imply ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -1262,6 +1268,8 @@ config ARCH_ZYNQ
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select MTD
 	select SPI
@@ -1288,6 +1296,8 @@ config ARCH_ZYNQMP_R5
 	select CPU_V7R
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply CMD_DM
 	imply DM_USB_GADGET
@@ -1301,7 +1311,8 @@ config ARCH_ZYNQMP
 	select DEBUG_UART_BOARD_INIT if SPL && DEBUG_UART
 	imply DM_MAILBOX
 	select DM_SERIAL
-	select EVENT if DISPLAY_BOARDINFO
+	select EVENT if DISPLAY_BOARDINFO || !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select MTD
 	select DM_SPI if SPI
 	select DM_SPI_FLASH if DM_SPI

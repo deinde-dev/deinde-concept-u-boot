@@ -77,6 +77,8 @@ config TARGET_TH1520_LPI4A
 
 config TARGET_XILINX_MBV
 	bool "Support AMD/Xilinx MicroBlaze V"
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 
 config TARGET_ASPEED_AST2700_IBEX
 	bool "Support Ibex RISC-V cores on Aspeed AST2700 SoC"
