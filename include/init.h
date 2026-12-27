@@ -239,9 +239,7 @@ int print_cpuinfo(void);
 #endif
 int timer_init(void);
 
-#if defined(CONFIG_DTB_RESELECT)
 int embedded_dtb_select(void);
-#endif
 
 /* common/init/board_init.c */
 extern ulong monitor_flash_len;

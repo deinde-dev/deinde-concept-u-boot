@@ -978,6 +978,9 @@ static int initf_upl(void)
 	return 0;
 }
 
+/* Boards still provide this as a function */
+EVENT_SPY_SIMPLE_IF(CONFIG_DTB_RESELECT, EVT_DTB_RESELECT, embedded_dtb_select);
+
 static void initcall_run_f(void)
 {
 	/*
@@ -1037,9 +1040,7 @@ static void initcall_run_f(void)
 #if IS_ENABLED(CONFIG_DISPLAY_CPUINFO)
 	INITCALL(print_cpuinfo);
 #endif
-#if IS_ENABLED(CONFIG_DTB_RESELECT)
-	INITCALL(embedded_dtb_select);
-#endif
+	INITCALL_EVT(EVT_DTB_RESELECT);
 #if IS_ENABLED(CONFIG_DISPLAY_BOARDINFO)
 	INITCALL(show_board_info);
 #endif

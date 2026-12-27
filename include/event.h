@@ -130,6 +130,16 @@ enum event_t {
 	EVT_BOARD_POSTCLK_INIT,
 
 	/**
+	 * @EVT_DTB_RESELECT:
+	 * This event is triggered before relocation, once the console is ready,
+	 * so that the board can work out which model it is running on and call
+	 * fdtdec_setup() to switch to the devicetree for that model.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_DTB_RESELECT,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -486,6 +496,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
 	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \
+	 _evt_if(_type, EVT_DTB_RESELECT, CONFIG_DTB_RESELECT) && \
 	 _evt_if(_type, EVT_FPGA_LOAD, CONFIG_EVENT_FPGA_LOAD) && \
 	 _evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP) && \
 	 _evt_if(_type, EVT_FT_FIXUP, CONFIG_EVENT_FT_FIXUP) && \
