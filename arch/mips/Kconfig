@@ -112,6 +112,7 @@ config ARCH_OCTEON
 	select DM_SPI
 	select EVENT
 	select EVENT_MACH_CPU_INIT
+	select EVENT_RAM_TOP
 	select EVENT_SHOW_RAM_INFO
 	select MIPS_L2_CACHE
 	select MIPS_MACH_EARLY_INIT
@@ -135,6 +136,8 @@ config MACH_PIC32
 
 config TARGET_BOSTON
 	bool "Support Boston"
+	select EVENT
+	select EVENT_RAM_TOP
 	select HAS_FIXED_TIMER_FREQUENCY
 	select DM
 	select DM_SERIAL

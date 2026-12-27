@@ -6,15 +6,19 @@
 #define LOG_CATEGORY	LOGC_EFI
 
 #include <efi.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int efi_app_set_ram_top(void)
 {
-	return (ulong)efi_get_ram_base() + gd->ram_size;
+	gd->ram_top = (ulong)efi_get_ram_base() + gd->ram_size;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, efi_app_set_ram_top);
 
 int dram_init(void)
 {

@@ -8,6 +8,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <log.h>
@@ -445,10 +446,11 @@ void k3_fix_rproc_clock(const char *path)
 		       path, a_core_frequency / 1000000, speed_grade);
 }
 
-__weak phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+__weak int k3_limit_ram_top(void)
 {
-	return gd->ram_top;
+	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_RAM_TOP, EVT_RAM_TOP, k3_limit_ram_top);
 
 void spl_enable_cache(void)
 {
@@ -463,7 +465,7 @@ void spl_enable_cache(void)
 	gd->arch.tlb_size = PGTABLE_SIZE;
 
 	gd->ram_top += get_effective_memsize();
-	gd->ram_top = board_get_usable_ram_top(0);
+	k3_limit_ram_top();
 	gd->relocaddr = gd->ram_top;
 
 	ret = spl_reserve_video_from_ram_top();

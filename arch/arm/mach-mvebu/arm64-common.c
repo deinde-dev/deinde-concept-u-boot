@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <asm/cache.h>
@@ -30,12 +31,16 @@ DECLARE_GLOBAL_DATA_PTR;
  */
 #define USABLE_RAM_SIZE		0x80000000ULL
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int mvebu_limit_ram_top(void)
 {
 	unsigned long top = CFG_SYS_SDRAM_BASE + min(gd->ram_size, USABLE_RAM_SIZE);
 
-	return (gd->ram_top > top) ? top : gd->ram_top;
+	if (gd->ram_top > top)
+		gd->ram_top = top;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, mvebu_limit_ram_top);
 
 /*
  * On ARMv8, MBus is not configured in U-Boot. To enable compilation

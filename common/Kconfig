@@ -723,6 +723,14 @@ config EVENT_POST_PREBOOT
 	help
 	  Send EVT_POST_PREBOOT after running the preboot command.
 
+config EVENT_RAM_TOP
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_RAM_TOP once the top of the memory is known, so that a spy
+	  can lower it, to stop U-Boot from using memory which is reserved.
+
 config EVENT_RESERVE_BOARD
 	bool
 	phases ppl

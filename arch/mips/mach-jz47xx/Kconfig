@@ -6,6 +6,8 @@ config SYS_SOC
 
 config SOC_JZ4780
 	bool
+	select EVENT
+	select EVENT_RAM_TOP
 	select SUPPORT_LITTLE_ENDIAN
 	select SUPPORTS_CPU_MIPS32_R1
 	select SUPPORTS_CPU_MIPS32_R2

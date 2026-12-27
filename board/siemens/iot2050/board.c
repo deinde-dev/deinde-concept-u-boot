@@ -23,6 +23,7 @@
 #include <version.h>
 #include <linux/delay.h>
 #include <asm/arch/hardware.h>
+#include <asm/arch/k3-ddr.h>
 #include <asm/gpio.h>
 #include <asm/io.h>
 
@@ -382,13 +383,13 @@ int dram_init(void)
 	return 0;
 }
 
-ulong board_get_usable_ram_top(ulong total_size)
+int k3_limit_ram_top(void)
 {
 	/* Limit RAM used by U-Boot to the DDR low region */
 	if (gd->ram_top > 0x100000000)
-		return 0x100000000;
+		gd->ram_top = 0x100000000;
 
-	return gd->ram_top;
+	return 0;
 }
 
 int dram_init_banksize(void)

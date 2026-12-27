@@ -192,7 +192,7 @@ int cboot_dram_init_banksize(void)
 	return 0;
 }
 
-ulong cboot_get_usable_ram_top(ulong total_size)
+ulong cboot_get_usable_ram_top(void)
 {
 	return ram_top;
 }

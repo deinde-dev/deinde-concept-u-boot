@@ -8,6 +8,8 @@ config SYS_VENDOR
 config TARGET_GOOGLE_LGA
 	bool "Google Tensor G5 (LGA)"
 	default y
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  Support for Google Tensor G5 (Laguna) SoC and boards based on it,
 	  including Frankel (Pixel 10), Blazer (Pixel 10 Pro), and Mustang

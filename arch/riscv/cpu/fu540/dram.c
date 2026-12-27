@@ -3,6 +3,7 @@
  * Copyright (C) 2018, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -20,7 +21,7 @@ int dram_init_banksize(void)
 	return fdtdec_setup_memory_banksize();
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int fu540_limit_ram_top(void)
 {
 	/*
 	 * Ensure that we run from first 4GB so that all
@@ -31,7 +32,8 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	 * provide 32bit DMA addresses only.
 	 */
 	if (gd->ram_top >= SZ_4G)
-		return SZ_4G - 1;
+		gd->ram_top = SZ_4G - 1;
 
-	return gd->ram_top;
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, fu540_limit_ram_top);

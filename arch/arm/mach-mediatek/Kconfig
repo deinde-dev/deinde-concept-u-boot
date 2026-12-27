@@ -72,6 +72,8 @@ config TARGET_MT7988
 	bool "MediaTek MT7988 SoC"
 	select ARM64
 	select CPU
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  The MediaTek MT7988 is a ARM64-based SoC with a quad-core Cortex-A73.
 	  including UART, SPI, SPI flash, USB3.0, MMC, NAND, SNFI, PWM, PCIe,
@@ -89,6 +91,8 @@ config TARGET_MT8183
 config TARGET_MT8188
 	bool "MediaTek MT8188 SoC"
 	select ARM64
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  The MediaTek MT8188 is a ARM64-based SoC with a dual-core Cortex-A78
 	  cluster and a six-core Cortex-A55 cluster. It includes UART, SPI,
@@ -98,6 +102,8 @@ config TARGET_MT8188
 config TARGET_MT8189
 	bool "MediaTek MT8189 SoC"
 	select ARM64
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  The MediaTek MT8189 is a ARM64-based SoC with a dual-core Cortex-A78 and
 	  a six-core Cortex-A55. It is including UART, SPI, USB3.0 dual role,
@@ -107,6 +113,8 @@ config TARGET_MT8189
 config TARGET_MT8195
 	bool "MediaTek MT8195 SoC"
 	select ARM64
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  The MediaTek MT8195 is a ARM64-based SoC with a quad-core Cortex-A73 and
 	  a quad-core Cortex-A53. It is including UART, SPI, USB3.0 dual role,
@@ -124,6 +132,8 @@ config TARGET_MT8365
 config TARGET_MT8366
 	bool "MediaTek MT8366 SoC"
 	select ARM64
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  The MediaTek MT8366 is a ARM64-based SoC with a single-core Cortex-A76 and
 	  a five-core Cortex-A55. It is including UART, SPI, USB3.0 dual role,
@@ -133,6 +143,8 @@ config TARGET_MT8366
 config TARGET_MT8512
 	bool "MediaTek MT8512 SoC"
 	select ARM64
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  The MediaTek MT8512 is a ARM64-based SoC with a dual-core Cortex-A53.
 	  including UART, SPI, USB2.0 and OTG, SD and MMC cards, NAND, PWM,
@@ -366,6 +378,8 @@ endif
 
 config MTK_TZ_MOVABLE
 	select ARCH_MISC_INIT
+	select EVENT
+	select EVENT_RAM_TOP
 	select OF_SYSTEM_SETUP
 	bool
 

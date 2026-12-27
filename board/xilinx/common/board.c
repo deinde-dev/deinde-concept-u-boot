@@ -719,25 +719,25 @@ int __weak ft_board_setup(void *blob, struct bd_info *bd)
 #define MMU_SECTION_SIZE        (1 * 1024 * 1024)
 #endif
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int xilinx_set_ram_top(void)
 {
 	phys_size_t size;
 	phys_addr_t reg;
 
-	if (!total_size)
-		return gd->ram_top;
-
 	if (!IS_ALIGNED((ulong)gd->fdt_blob, 0x8))
 		panic("Not 64bit aligned DT location: %p\n", gd->fdt_blob);
 
-	size = ALIGN(CONFIG_SYS_MALLOC_LEN + total_size, MMU_SECTION_SIZE);
+	size = ALIGN(CONFIG_SYS_MALLOC_LEN + gd->mon_len, MMU_SECTION_SIZE);
 	reg = get_mem_top(gd->ram_base, gd->ram_size, size,
 			  (void *)gd->fdt_blob);
 	if (!reg)
 		reg = gd->ram_top - size;
 
-	return reg + size;
+	gd->ram_top = reg + size;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, xilinx_set_ram_top);
 #endif
 
 #if defined(CONFIG_FWU_MULTI_BANK_UPDATE)

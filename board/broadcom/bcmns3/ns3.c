@@ -4,6 +4,7 @@
  *
  */
 
+#include <event.h>
 #include <fdt_support.h>
 #include <linux/errno.h>
 #include <asm/io.h>
@@ -183,10 +184,13 @@ int dram_init_banksize(void)
 }
 
 /* Limit RAM used by U-Boot to the DDR first bank End region */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int ns3_set_ram_top(void)
 {
-	return BCM_NS3_MEM_END;
+	gd->ram_top = BCM_NS3_MEM_END;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, ns3_set_ram_top);
 
 void reset_cpu(void)
 {

@@ -10,6 +10,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <mmc.h>
@@ -67,14 +68,14 @@ static struct mm_region sunxi_mem_map[] = {
 };
 struct mm_region *mem_map = sunxi_mem_map;
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int sunxi_limit_ram_top(void)
 {
 	/* Some devices (like the EMAC) have a 32-bit DMA limit. */
-	if (gd->ram_top > (1ULL << 32))
-		return 1ULL << 32;
+	gd->ram_top = min_t(u64, gd->ram_top, SZ_4G);
 
-	return gd->ram_top;
+	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_RAM_TOP, EVT_RAM_TOP, sunxi_limit_ram_top);
 #endif /* CONFIG_ARM64 */
 
 #ifdef CONFIG_XPL_BUILD

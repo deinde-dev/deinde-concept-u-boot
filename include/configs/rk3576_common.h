@@ -13,7 +13,7 @@
 #define CFG_IRAM_BASE			0x3ff80000
 
 #define CFG_SYS_SDRAM_BASE		0x40000000
-/* Used by board_get_usable_ram_top(), space below the 4G address boundary */
+/* Used by rockchip_limit_ram_top(), space below the 4G address boundary */
 #define SDRAM_MAX_SIZE			(SZ_4G - CFG_SYS_SDRAM_BASE)
 
 #ifndef ROCKCHIP_DEVICE_SETTINGS

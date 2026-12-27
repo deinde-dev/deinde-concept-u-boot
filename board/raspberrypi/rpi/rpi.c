@@ -9,6 +9,7 @@
 #include <dm.h>
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <fdt_simplefb.h>
 #include <init.h>
@@ -404,12 +405,14 @@ static void set_fdt_addr(void)
 /*
  * Prevent relocation from stomping on a firmware provided FDT blob.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int rpi_limit_ram_top(void)
 {
-	if ((gd->ram_top - fw_dtb_pointer) > SZ_64M)
-		return gd->ram_top;
-	return fw_dtb_pointer & ~0xffff;
+	if (gd->ram_top - fw_dtb_pointer <= SZ_64M)
+		gd->ram_top = fw_dtb_pointer & ~0xffff;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, rpi_limit_ram_top);
 
 static void set_usbethaddr(void)
 {

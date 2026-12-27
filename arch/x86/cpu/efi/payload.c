@@ -30,12 +30,11 @@ DECLARE_GLOBAL_DATA_PTR;
  * the relocation address, and how far U-Boot is moved by relocation are
  * set in the global data structure.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int efi_payload_set_ram_top(void)
 {
 	struct efi_mem_desc *desc, *end;
 	struct efi_entry_memmap *map;
 	int ret, size;
-	uintptr_t dest_addr = 0;
 	struct efi_mem_desc *largest = NULL;
 
 	/*
@@ -67,14 +66,15 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	if (!largest || (largest->num_pages << EFI_PAGE_SHIFT) < (2 << 20))
 		goto err;
 
-	dest_addr = largest->physical_start + (largest->num_pages <<
-			EFI_PAGE_SHIFT);
+	gd->ram_top = largest->physical_start +
+		(largest->num_pages << EFI_PAGE_SHIFT);
 
-	return (ulong)dest_addr;
+	return 0;
 err:
 	panic("No available memory found for relocation");
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, efi_payload_set_ram_top);
 
 int dram_init(void)
 {

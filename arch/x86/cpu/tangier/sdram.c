@@ -3,6 +3,7 @@
  * Copyright (c) 2017 Intel Corporation
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/e820.h>
@@ -204,7 +205,7 @@ unsigned int install_e820_map(unsigned int max_entries,
  * address, and how far U-Boot is moved by relocation are set in the global
  * data structure.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int tangier_set_ram_top(void)
 {
 	struct sfi_table_simple *sb;
 	struct sfi_mem_entry *mentry;
@@ -228,7 +229,7 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 		if (end > 0x7fffffffULL)
 			end = 0x80000000ULL;
 		/* Skip this region if it's too small. */
-		if (end - start < total_size)
+		if (end - start < gd->mon_len)
 			continue;
 
 		/* Use this address if it's the largest so far. */
@@ -236,8 +237,11 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 			dest_addr = end;
 	}
 
-	return dest_addr;
+	gd->ram_top = dest_addr;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, tangier_set_ram_top);
 
 int dram_init_banksize(void)
 {

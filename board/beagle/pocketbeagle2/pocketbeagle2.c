@@ -61,12 +61,12 @@ int dram_init_banksize(void)
  * reservations. The magic number below corresponds to the lowest value from
  * the block of conflicting reservations in the current device tree.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+int k3_limit_ram_top(void)
 {
 	if (gd->ram_size == SZ_512M)
-		return 0x9c800000;
+		gd->ram_top = 0x9c800000;
 
-	return gd->ram_top;
+	return 0;
 }
 
 #if IS_ENABLED(CONFIG_BOARD_LATE_INIT)

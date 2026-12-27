@@ -13,6 +13,7 @@
 #include <binman.h>
 #include <cpu_func.h>
 #include <dm/ofnode.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <mapmem.h>
@@ -672,7 +673,10 @@ int dram_init_banksize(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int turin_set_ram_top(void)
 {
-	return top_mem_low();
+	gd->ram_top = top_mem_low();
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, turin_set_ram_top);

@@ -13,6 +13,7 @@
 
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <log.h>
@@ -45,10 +46,13 @@ DECLARE_GLOBAL_DATA_PTR;
 #define CMOS_OFFSET_MRC_SEED_S3		156
 #define CMOS_OFFSET_MRC_SEED_CHK	160
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int ivybridge_set_ram_top(void)
 {
-	return mrc_common_board_get_usable_ram_top(total_size);
+	gd->ram_top = mrc_common_get_ram_top();
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, ivybridge_set_ram_top);
 
 int dram_init_banksize(void)
 {

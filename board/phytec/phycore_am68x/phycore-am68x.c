@@ -25,15 +25,15 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+int k3_limit_ram_top(void)
 {
 #ifdef CONFIG_PHYS_64BIT
 	/* Limit RAM used by U-Boot to the DDR low region */
 	if (gd->ram_top > 0x100000000)
-		return 0x100000000;
+		gd->ram_top = 0x100000000;
 #endif
 
-	return gd->ram_top;
+	return 0;
 }
 
 int dram_init(void)

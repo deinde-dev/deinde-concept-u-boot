@@ -3,6 +3,7 @@
  * Copyright 2026 Google LLC
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/armv8/mmu.h>
 #include <asm/global_data.h>
@@ -50,10 +51,13 @@ int dram_init(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int lga_set_ram_top(void)
 {
-	return LGA_BL33_RAM_TOP;
+	gd->ram_top = LGA_BL33_RAM_TOP;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, lga_set_ram_top);
 
 int board_init(void)
 {

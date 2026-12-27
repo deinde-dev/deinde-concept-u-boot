@@ -12,7 +12,7 @@
 /**
  * struct arch_spl_handoff - architecture-specific handoff info
  *
- * @usable_ram_top: Value returned by board_get_usable_ram_top() in SPL
+ * @usable_ram_top: Top of the RAM which U-Boot can use, as found by SPL
  */
 struct arch_spl_handoff {
 	ulong usable_ram_top;

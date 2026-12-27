@@ -96,4 +96,14 @@ size_t rockchip_sdram_size(phys_addr_t reg);
 /* Called by U-Boot board_init_r for Rockchip SoCs */
 int dram_init(void);
 
+/**
+ * rockchip_limit_ram_top() - Limit the memory which U-Boot uses
+ *
+ * This updates gd->ram_top so that U-Boot stays below the peripherals and the
+ * 4GB boundary. Both SPL and U-Boot proper call it.
+ *
+ * Return: 0 (always)
+ */
+int rockchip_limit_ram_top(void);
+
 #endif

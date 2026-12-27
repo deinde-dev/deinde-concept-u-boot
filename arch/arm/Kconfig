@@ -545,6 +545,8 @@ config ARCH_MVEBU
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
+	select EVENT if ARM64
+	select EVENT_RAM_TOP if ARM64
 	select GPIO_EXTRA_HEADER
 	select MTD
 	select SPL_DM_SPI if SPL_SPI
@@ -563,6 +565,7 @@ config ARCH_BCM283X
 	select DM_SERIAL
 	select EVENT
 	select EVENT_MACH_CPU_INIT
+	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -617,6 +620,8 @@ config TARGET_BCMNS3
 	bool "Support Broadcom NS3"
 	select ARM64
 	select BOARD_LATE_INIT
+	select EVENT
+	select EVENT_RAM_TOP
 	help
 	  Support for Broadcom Northstar 3 SoCs. NS3 is a octo-core 64-bit
 	  ARMv8 Cortex-A72 processors targeting a broad range of networking
@@ -708,6 +713,8 @@ config ARCH_KEYSTONE
 
 config ARCH_K3
 	bool "Texas Instruments' K3 Architecture"
+	select EVENT
+	select EVENT_RAM_TOP
 	select SPL
 	select SUPPORT_SPL
 	select FIT
@@ -1132,6 +1139,8 @@ config ARCH_SUNXI
 	select DM_SPI_FLASH if SPI && MTD
 	select DM_KEYBOARD
 	select DM_SERIAL
+	select EVENT
+	select EVENT_RAM_TOP
 	select MMU_PGPROT if ARM64
 	select OF_BOARD_SETUP
 	select OF_CONTROL
@@ -1208,6 +1217,8 @@ config ARCH_VERSAL
 	select CLK
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select GICV3
 	select OF_CONTROL
 	select SOC_DEVICE
@@ -1220,6 +1231,8 @@ config ARCH_VERSAL2
 	select CLK
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply BOARD_LATE_INIT
 	imply ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -1232,6 +1245,8 @@ config ARCH_VERSAL_NET
 	select CLK
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply BOARD_LATE_INIT
 	imply ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -1258,6 +1273,8 @@ config ARCH_ZYNQ
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select MTD
 	select SPI
@@ -1284,6 +1301,8 @@ config ARCH_ZYNQMP_R5
 	select CPU_V7R
 	select DM
 	select DM_SERIAL
+	select EVENT if !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply CMD_DM
 	imply DM_USB_GADGET
@@ -1297,7 +1316,8 @@ config ARCH_ZYNQMP
 	select DEBUG_UART_BOARD_INIT if SPL && DEBUG_UART
 	imply DM_MAILBOX
 	select DM_SERIAL
-	select EVENT if DISPLAY_BOARDINFO
+	select EVENT if DISPLAY_BOARDINFO || !XILINX_MINI
+	select EVENT_RAM_TOP if !XILINX_MINI
 	select MTD
 	select DM_SPI if SPI
 	select DM_SPI_FLASH if DM_SPI
@@ -1333,6 +1353,8 @@ config ARCH_ZYNQMP
 
 config ARCH_TEGRA
 	bool "NVIDIA Tegra"
+	select EVENT
+	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	imply BOOTSTD_DEFAULTS
 	imply FAT_WRITE
@@ -1986,6 +2008,8 @@ config ARCH_STM32MP
 	select DM_GPIO
 	select DM_RESET
 	select DM_SERIAL
+	select EVENT
+	select EVENT_RAM_TOP
 	select MISC
 	select OF_CONTROL
 	select OF_LIBFDT
@@ -2016,6 +2040,8 @@ config ARCH_ROCKCHIP
 	select DM
 	select DM_USB_GADGET if USB_DWC3_GADGET
 	select ENABLE_ARM_SOC_BOOT0_HOOK
+	select EVENT if RAM
+	select EVENT_RAM_TOP if RAM
 	select OF_CONTROL
 	select SPL_DM if SPL
 	select SYS_MALLOC_F

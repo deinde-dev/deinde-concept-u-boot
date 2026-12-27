@@ -5,6 +5,7 @@
 
 #include <cpu_func.h>
 #include <errno.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <log.h>
@@ -183,7 +184,10 @@ int dram_init_banksize(void)
  * the relocation address, and how far U-Boot is moved by relocation are
  * set in the global data structure.
  */
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int quark_set_ram_top(void)
 {
-	return gd->ram_size;
+	gd->ram_top = gd->ram_size;
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, quark_set_ram_top);

@@ -334,13 +334,15 @@ config SH
 config X86
 	bool "x86 architecture"
 	select AHCI
+	select EVENT
+	select EVENT_RAM_TOP
 	select HAVE_SETJMP
 	select SUPPORT_SPL
 	select SUPPORT_TPL
 	select SUPPORT_LITTLE_ENDIAN
 	select CREATE_ARCH_SYMLINK
 	select DM
-	select EVENT_BOOTM_FINAL if EVENT
+	select EVENT_BOOTM_FINAL
 	select GETOPT
 	select HAVE_ARCH_IOMAP
 	select HAVE_PRIVATE_LIBGCC

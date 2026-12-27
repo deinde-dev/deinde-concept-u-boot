@@ -12,8 +12,3 @@ int dram_init(void)
 
 	return 0;
 }
-
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
-{
-	return gd->ram_top;
-}

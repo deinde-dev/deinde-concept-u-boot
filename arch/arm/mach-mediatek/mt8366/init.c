@@ -5,6 +5,7 @@
  * Author: Chris Chen <chris-qj.chen@mediatek.com>
  */
 
+#include <event.h>
 #include <fdtdec.h>
 #include <stdio.h>
 #include <wdt.h>
@@ -23,14 +24,17 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int mt8366_limit_ram_top(void)
 {
 	/*
 	 * Limit gd->ram_top not exceeding SZ_4G. Because some peripherals like
 	 * MMC requires DMA buffer allocated below SZ_4G.
 	 */
-	return min(gd->ram_top, SZ_4G);
+	gd->ram_top = min(gd->ram_top, SZ_4G);
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, mt8366_limit_ram_top);
 
 void reset_cpu(void)
 {

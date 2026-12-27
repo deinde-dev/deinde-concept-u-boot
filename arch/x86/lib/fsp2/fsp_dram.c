@@ -6,6 +6,7 @@
 
 #define LOG_CATEGORY LOGC_ARCH
 
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <log.h>
@@ -96,18 +97,22 @@ int dram_init(void)
 	return 0;
 }
 
-phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+static int fsp_set_ram_top(void)
 {
-	if (!ll_boot_init())
-		return gd->ram_size;
+	if (!ll_boot_init()) {
+		gd->ram_top = gd->ram_size;
+
+		return 0;
+	}
 
 #if IS_ENABLED(CONFIG_HANDOFF)
 	struct spl_handoff *ho = gd->spl_handoff;
 
 	log_debug("usable_ram_top = %lx\n", ho->arch.usable_ram_top);
 
-	return ho->arch.usable_ram_top;
+	gd->ram_top = ho->arch.usable_ram_top;
 #endif
 
-	return gd->ram_top;
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_RAM_TOP, fsp_set_ram_top);
