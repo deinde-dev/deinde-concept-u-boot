@@ -350,7 +350,7 @@ int of_live_build(const void *fdt_blob, struct device_node **rootp)
 
 	if (IS_ENABLED(CONFIG_EVENT)) {
 		evt.of_live_built.root = *rootp;
-		ret = event_notify(EVT_OF_LIVE_BUILT, &evt, sizeof(evt));
+		ret = event_notify(EVT_OF_LIVE_BUILT, &evt);
 		if (ret) {
 			log_debug("Failed to notify livetree build event: err=%d\n", ret);
 			return ret;

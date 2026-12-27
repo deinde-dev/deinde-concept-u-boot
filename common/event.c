@@ -11,6 +11,7 @@
 
 #include <event.h>
 #include <event_internal.h>
+#include <hang.h>
 #include <log.h>
 #include <linker_lists.h>
 #include <malloc.h>
@@ -69,28 +70,22 @@ const char *const type_name[] = {
 };
 
 _Static_assert(ARRAY_SIZE(type_name) == EVT_COUNT, "event type_name size");
-#endif
 
 const char *event_type_name(enum event_t type)
 {
-#if IS_ENABLED(CONFIG_EVENT_DEBUG)
 	if (type < ARRAY_SIZE(type_name))
 		return type_name[type];
 	else
 		return "(unknown)";
-#else
-	return "(unknown)";
-#endif
 }
+#endif
 
 static int notify_static(struct event *ev)
 {
-	struct evspy_info *start =
-		ll_entry_start(struct evspy_info, evspy_info);
-	const int n_ents = ll_entry_count(struct evspy_info, evspy_info);
-	struct evspy_info *spy;
+	struct evspy_info *spy = ll_entry_start(struct evspy_info, evspy_info);
+	struct evspy_info *end = ll_entry_end(struct evspy_info, evspy_info);
 
-	for (spy = start; spy != start + n_ents; spy++) {
+	for (; spy < end; spy++) {
 		if (spy->type == ev->type) {
 			int ret;
 
@@ -146,21 +141,20 @@ static int notify_dynamic(struct event *ev)
 	return 0;
 }
 
-static int event_notify_internal(struct event *event, const void *data, int size)
+int event_notify(enum event_t type, void *data)
 {
+	struct event event = {
+		.type	= type,
+		.data	= data,
+	};
 	int ret;
 
-	if (size > sizeof(event->data))
-		return log_msg_ret("size", -E2BIG);
-	if (data && size)
-		memcpy(&event->data, data, size);
-
-	ret = notify_static(event);
+	ret = notify_static(&event);
 	if (ret)
 		return log_msg_ret("sta", ret);
 
 	if (IS_ENABLED(CONFIG_EVENT_DYNAMIC)) {
-		ret = notify_dynamic(event);
+		ret = notify_dynamic(&event);
 		if (ret)
 			return log_msg_ret("dyn", ret);
 	}
@@ -168,33 +162,17 @@ static int event_notify_internal(struct event *event, const void *data, int size
 	return 0;
 }
 
-int event_notify(enum event_t type, const void *data, int size)
-{
-	struct event event;
-
-	event.type = type;
-
-	return event_notify_internal(&event, data, size);
-}
-
-int event_notify_resp(enum event_t type, void *data, int size)
-{
-	struct event event;
-	int ret;
-
-	event.type = type;
-	ret = event_notify_internal(&event, data, size);
-
-	/* Copy potentially modified event data back to caller */
-	if (data && size)
-		memcpy(data, &event.data, size);
-
-	return ret;
-}
-
 int event_notify_null(enum event_t type)
 {
-	return event_notify(type, NULL, 0);
+	return event_notify(type, NULL);
+}
+
+void event_notify_init(enum event_t type)
+{
+	if (event_notify_null(type)) {
+		printf("event %d/%s failed\n", type, event_type_name(type));
+		hang();
+	}
 }
 
 void event_show_spy_list(void)

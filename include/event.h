@@ -388,11 +388,12 @@ union event_data {
  * struct event - an event that can be sent and received
  *
  * @type: Event type
- * @data: Data for this particular event
+ * @data: Data for this particular event, or NULL if it has none. This is the
+ *	sender's own data, so the sender sees any change which a spy makes
  */
 struct event {
 	enum event_t type;
-	union event_data data;
+	union event_data *data;
 };
 
 /* Flags for event spy */
@@ -460,6 +461,7 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 #endif
 }
 
+#if IS_ENABLED(CONFIG_EVENT)
 #define EVENT_SPY_FULL(_type, _func) \
 	ll_entry_declare(struct evspy_info, _type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC(_type, _func)
@@ -469,6 +471,19 @@ static inline const char *event_spy_id(struct evspy_info *spy)
 	ll_entry_declare(struct evspy_info_simple, \
 		_type ## _3_ ## _func, \
 		evspy_info) = _ESPY_REC_SIMPLE(_type, _func)
+#else
+/*
+ * Nothing sends events in this phase, so avoid adding a record, since that
+ * keeps the function (and all that it calls) in the image. Refer to the
+ * function so that the compiler does not warn if it is static and unused.
+ */
+#define EVENT_SPY_FULL(_type, _func) \
+	static const event_handler_t __maybe_unused \
+		_type ## _3_ ## _func = _func
+#define EVENT_SPY_SIMPLE(_type, _func) \
+	static const event_handler_simple_t __maybe_unused \
+		_type ## _3_ ## _func = _func
+#endif
 
 /**
  * event_register - register a new spy
@@ -491,57 +506,62 @@ void event_show_spy_list(void);
  * @type: Type to check
  * Return: Name of event, or "(unknown)" if not known
  */
+#if IS_ENABLED(CONFIG_EVENT_DEBUG)
 const char *event_type_name(enum event_t type);
+#else
+static inline const char *event_type_name(enum event_t type)
+{
+	return "(unknown)";
+}
+#endif
 
 #if IS_ENABLED(CONFIG_EVENT)
 /**
  * event_notify() - notify spies about an event
  *
+ * Each spy receives a pointer to @data, which nothing copies, so a spy can use
+ * it to send a response back to the caller.
+ *
  * It is possible to pass in union event_data here but that may not be
  * convenient if the data is elsewhere, or is one of the members of the union.
- * So this uses a void * for @data, with a separate @size.
+ * So this uses a void * for @data.
  *
  * @type: Event type
- * @data: Event data to be sent (e.g. union_event_data)
- * @size: Size of data in bytes
+ * @data: Event data to be sent (e.g. a member of union event_data)
  * @return 0 if OK, -ve on error
  */
-int event_notify(enum event_t type, const void *data, int size);
-
-/**
- * event_notify_resp() - notify spies about an event and get response
- *
- * This is like event_notify() but copies the potentially modified event data
- * back to the caller after all event handlers have run.
- *
- * @type: Event type
- * @data: Event data to be sent (e.g. union_event_data); modified data copied back
- * @size: Size of data in bytes
- * @return 0 if OK, -ve on error
- */
-int event_notify_resp(enum event_t type, void *data, int size);
+int event_notify(enum event_t type, void *data);
 
 /**
  * event_notify_null() - notify spies about an event
  *
- * Data is NULL and the size is 0
+ * Data is NULL
  *
  * @type: Event type
  * @return 0 if OK, -ve on error
  */
 int event_notify_null(enum event_t type);
+
+/**
+ * event_notify_init() - notify spies about an event during init
+ *
+ * This is for INITCALL_EVT(). The event has no data and init cannot continue
+ * if a spy fails, so in that case this shows a message and hangs.
+ *
+ * @type: Event type
+ */
+void event_notify_init(enum event_t type);
 #else
+static inline void event_notify_init(enum event_t type)
+{
+}
+
 static inline int event_notify_null(enum event_t type)
 {
 	return 0;
 }
 
-static inline int event_notify(enum event_t type, const void *data, int size)
-{
-	return 0;
-}
-
-static inline int event_notify_resp(enum event_t type, void *data, int size)
+static inline int event_notify(enum event_t type, void *data)
 {
 	return 0;
 }

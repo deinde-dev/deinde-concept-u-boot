@@ -472,7 +472,7 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 static int freescale_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	p1_p2_rdb_pc_fix_fdt_model(blob);
 	fix_max6370_watchdog(blob);

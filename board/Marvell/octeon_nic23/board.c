@@ -120,7 +120,7 @@ struct ddr_conf *octeon_ddr_conf_table_get(int *count, int *def_ddr_freq)
 
 static int octeon_fix_fdt(void *ctx, struct event *event)
 {
-	void *fdt = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *fdt = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	u32 range_data[5 * 8];
 	bool rev4;

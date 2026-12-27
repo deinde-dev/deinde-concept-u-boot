@@ -225,7 +225,7 @@ static int fpga_load_event_notify(const void *buf, size_t bsize, int result)
 			.result = result
 		};
 
-		return event_notify(EVT_FPGA_LOAD, &load, sizeof(load));
+		return event_notify(EVT_FPGA_LOAD, &load);
 	}
 
 	return 0;

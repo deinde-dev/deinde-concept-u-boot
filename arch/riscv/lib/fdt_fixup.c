@@ -121,7 +121,7 @@ int riscv_board_reserved_mem_fixup(void *fdt)
 #ifdef CONFIG_OF_BOARD_FIXUP
 static int riscv_fix_fdt(void *ctx, struct event *event)
 {
-	void *fdt = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *fdt = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	int err;
 
 	err = riscv_board_reserved_mem_fixup(fdt);

@@ -321,7 +321,7 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 #ifdef CONFIG_USB_EHCI_MX7
 static int colibri_fix_fdt(void *ctx, struct event *event)
 {
-	void *rw_fdt_blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *rw_fdt_blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	int ret;
 
 	/* i.MX 7Solo has only one single USB OTG1 but no USB host port */

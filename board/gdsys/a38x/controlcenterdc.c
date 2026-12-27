@@ -249,7 +249,7 @@ int board_late_init(void)
 
 static int gdsys_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	struct udevice *bus = NULL;
 	uint k;
 	char name[64];

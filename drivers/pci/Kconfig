@@ -431,7 +431,9 @@ config PCIE_DW_QCOM
 config PCI_RCAR_GEN4
 	bool "Renesas R-Car Gen4 PCIe driver"
 	depends on RCAR_GEN4
+	select DM_EVENT
 	select DM_RESET
+	select EVENT_DYNAMIC
 	select DM_GPIO
 	select FW_LOADER
 	select PCIE_DW_COMMON

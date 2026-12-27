@@ -296,7 +296,7 @@ static int get_os_image(const struct bootm_headers *images, const void **fitp)
  */
 static int bootmeth_vbe_ft_fixup(void *ctx, struct event *event)
 {
-	const struct event_ft_fixup *fixup = &event->data.ft_fixup;
+	const struct event_ft_fixup *fixup = &event->data->ft_fixup;
 	const void *fit;
 	ofnode chosen;
 	int image, node;
@@ -416,7 +416,7 @@ static int check_unhandled(const struct bootm_headers *images, const char *msg,
  */
 static int vbe_req_os_prep(void *ctx, struct event *event)
 {
-	const struct bootm_headers *images = event->data.boot_os_prep.images;
+	const struct bootm_headers *images = event->data->boot_os_prep.images;
 	struct udevice *dev;
 	bool have_rng;
 

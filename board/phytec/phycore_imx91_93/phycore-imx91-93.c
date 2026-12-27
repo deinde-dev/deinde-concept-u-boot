@@ -78,7 +78,7 @@ err:
 
 int phytec_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	struct phytec_eeprom_data data;
 
 	phytec_eeprom_data_setup(&data, 2, EEPROM_ADDR);

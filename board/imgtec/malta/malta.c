@@ -180,7 +180,7 @@ int misc_init_r(void)
  */
 int malta_fix_fdt(void *ctx, struct event *event)
 {
-	void *rw_fdt_blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *rw_fdt_blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 	int node = -1;
 
 	switch (malta_sys_con()) {

@@ -1345,8 +1345,7 @@ int bootm_run_states(struct bootm_info *bmi, int states)
 			data.addr = images->os.load;
 			data.size = images->os.image_len;
 			log_debug("notify EVT_BOOT_OS_ADDR\n");
-			ret = event_notify(EVT_BOOT_OS_ADDR, &data,
-					   sizeof(data));
+			ret = event_notify(EVT_BOOT_OS_ADDR, &data);
 			if (ret)
 				goto err;
 			images->os.load = data.addr;
@@ -1430,7 +1429,7 @@ int bootm_run_states(struct bootm_info *bmi, int states)
 		if (IS_ENABLED(CONFIG_EVENT)) {
 			struct event_boot_os_prep data = { .images = images };
 
-			ret = event_notify(EVT_BOOT_OS_PREP, &data, sizeof(data));
+			ret = event_notify(EVT_BOOT_OS_PREP, &data);
 			if (ret) {
 				ret = CMD_RET_FAILURE;
 				goto err;

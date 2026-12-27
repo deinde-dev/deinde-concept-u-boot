@@ -248,11 +248,16 @@ int board_fixup_os(void *ctx, struct event *evt)
 	efi_status_t status;
 	struct efi_priv *priv = efi_get_priv();
 	struct efi_boot_services *boot = priv->boot;
-	struct event_os_load *os_load = &evt->data.os_load;
-
-	pages = DIV_ROUND_UP(os_load->size, EFI_PAGE_SIZE);
+	struct event_os_load *os_load = &evt->data->os_load;
 
 	addr = os_load->addr;
+
+	/* U-Boot's own memory is already allocated, so is safe to use */
+	if (addr >= priv->ram_base &&
+	    addr + os_load->size <= priv->ram_base + gd->ram_size)
+		return 0;
+
+	pages = DIV_ROUND_UP(os_load->size, EFI_PAGE_SIZE);
 
 	/* Try to allocate at the preferred address */
 	status = boot->allocate_pages(EFI_ALLOCATE_ADDRESS, EFI_LOADER_DATA,
@@ -375,7 +380,7 @@ U_BOOT_DRIVER(efi_sysreset) = {
  */
 static int efi_reserve_priv(void *ctx, struct event *event)
 {
-	struct event_reserve_board *reserve = &event->data.reserve_board;
+	struct event_reserve_board *reserve = &event->data->reserve_board;
 	struct efi_priv *priv;
 	ulong addr;
 

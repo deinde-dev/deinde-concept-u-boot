@@ -460,7 +460,7 @@ int fdt_get_rng_seed(struct abuf *buf)
 	int ret;
 
 	abuf_init(buf);
-	ret = event_notify(EVT_RNG_SEED, &evt, sizeof(evt));
+	ret = event_notify(EVT_RNG_SEED, &evt);
 	if (ret)
 		return ret;
 	if (abuf_size(buf) || !IS_ENABLED(CONFIG_DM_RNG))

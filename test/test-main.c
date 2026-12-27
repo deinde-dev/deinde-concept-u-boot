@@ -274,11 +274,13 @@ static int dm_test_pre_run(struct unit_test_state *uts)
 	 * test. Snapshot the uclass list head and the pointer to it, and
 	 * detach the existing list. The old uclasses are left intact in
 	 * memory but are no longer reachable, so a fresh dm_init() can build
-	 * up a private list for the test without disturbing them.
+	 * up a private list for the test without disturbing them. The same
+	 * applies to the tags, whose list dm_init() empties.
 	 */
 	uts->saved_dm_root = gd->dm_root;
 	uts->saved_uclass_root = gd->uclass_root_s;
 	uts->saved_uclass_root_ptr = gd->uclass_root;
+	uts->saved_dmtag_list = gd->dmtag_list;
 	gd->dm_root = NULL;
 	INIT_LIST_HEAD(&gd->uclass_root_s);
 
@@ -351,6 +353,7 @@ static int dm_test_post_run(struct unit_test_state *uts)
 	gd->dm_root = uts->saved_dm_root;
 	gd->uclass_root_s = uts->saved_uclass_root;
 	gd->uclass_root = uts->saved_uclass_root_ptr;
+	gd->dmtag_list = uts->saved_dmtag_list;
 	uts->saved_dm_root = NULL;
 
 	/*
@@ -598,6 +601,16 @@ static int test_pre_run(struct unit_test_state *uts, struct unit_test *test)
 	 */
 	usb_kbd_remove_for_test();
 
+	/*
+	 * Pause the EFI block driver, so that it does not read from the block
+	 * devices which the test probes, or add them to the EFI state used by
+	 * the rest of U-Boot
+	 */
+	if (IS_ENABLED(CONFIG_EFI_LOADER)) {
+		uts->saved_blk_agent = efis->blk_agent;
+		efis->blk_agent = NULL;
+	}
+
 	if (test->flags & UTF_DM)
 		ut_assertok(dm_test_pre_run(uts));
 
@@ -701,8 +714,10 @@ static int test_post_run(struct unit_test_state *uts, struct unit_test *test)
 	 * Drop the EFI state once the devices are gone, since removing a
 	 * device deletes its EFI handle, which is in that state
 	 */
-	if (IS_ENABLED(CONFIG_EFI_LOADER))
+	if (IS_ENABLED(CONFIG_EFI_LOADER)) {
 		efi_test_post_run(uts);
+		efis->blk_agent = uts->saved_blk_agent;
+	}
 
 	/*
 	 * Drop any reference to the currently selected bootflow. The bootflow

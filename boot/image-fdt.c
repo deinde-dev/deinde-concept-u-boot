@@ -714,7 +714,7 @@ static int image_ft_fixup_live(void *blob, struct bootm_headers *images)
 		return ret;
 	fixup.tree = oftree_from_np(root);
 	fixup.images = images;
-	ret = event_notify(EVT_FT_FIXUP, &fixup, sizeof(fixup));
+	ret = event_notify(EVT_FT_FIXUP, &fixup);
 	if (!ret)
 		ret = oftree_to_fdt(fixup.tree, &buf);
 	oftree_dispose(fixup.tree);
@@ -850,7 +850,7 @@ int image_setup_libfdt(struct bootm_headers *images, void *blob, bool lmb)
 		fixup.tree = oftree_from_fdt(blob);
 		fixup.images = images;
 		if (oftree_valid(fixup.tree)) {
-			ret = event_notify(EVT_FT_FIXUP, &fixup, sizeof(fixup));
+			ret = event_notify(EVT_FT_FIXUP, &fixup);
 			if (ret) {
 				printf("ERROR: fdt fixup event failed: %d\n",
 				       ret);

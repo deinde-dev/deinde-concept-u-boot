@@ -879,6 +879,8 @@ struct efi_rt {
  * @obj_list_initialized: Result of efi_init_obj_list(): EFI_OBJ_LIST_NOT_INIT
  *	until it has run, then its return value, so that a failure is not
  *	retried
+ * @blk_agent: Handle of the EFI block driver, which opens the protocols of each
+ *	block device; NULL if the driver is not running
  * @secure_mode: The secure-boot mode: setup, user, audit or deployed
  * @secure_boot: true if secure boot is enabled, i.e. a platform key is set
  */
@@ -901,6 +903,7 @@ struct efi_state {
 	struct efi_file_handle *capsule_root;
 	struct efi_system_resource_table *esrt;
 	efi_status_t obj_list_initialized;
+	efi_handle_t blk_agent;
 	enum efi_secure_mode secure_mode;
 	bool secure_boot;
 };

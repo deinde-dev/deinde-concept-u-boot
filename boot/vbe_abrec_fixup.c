@@ -92,7 +92,7 @@ int abrec_add_compatible(oftree tree, ofnode node)
  */
 static int abrec_ft_fixup(void *ctx, struct event *event)
 {
-	oftree tree = event->data.ft_fixup.tree;
+	oftree tree = event->data->ft_fixup.tree;
 	struct udevice *dev;
 
 	for (vbe_find_first_device(&dev); dev; vbe_find_next_device(&dev)) {

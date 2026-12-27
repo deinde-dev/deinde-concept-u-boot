@@ -208,7 +208,7 @@ static int configure_phy_reset_gpios(void *blob)
 #if defined(CONFIG_OF_BOARD_FIXUP)
 static int variscite_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	/* Fix U-Boot device tree: */
 	return configure_phy_reset_gpios(blob);

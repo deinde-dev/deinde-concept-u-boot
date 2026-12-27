@@ -51,7 +51,7 @@ int vbe_simple_fixup_node(ofnode node, struct simple_state *state)
  */
 static int bootmeth_vbe_simple_ft_fixup(void *ctx, struct event *event)
 {
-	oftree tree = event->data.ft_fixup.tree;
+	oftree tree = event->data->ft_fixup.tree;
 	struct udevice *dev;
 
 	/*

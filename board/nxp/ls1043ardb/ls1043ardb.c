@@ -383,7 +383,7 @@ void nand_fixup(void)
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 static int freescale_fix_fdt(void *ctx, struct event *event)
 {
-	void *blob = oftree_lookup_fdt(event->data.ft_fixup_f.tree);
+	void *blob = oftree_lookup_fdt(event->data->ft_fixup_f.tree);
 
 	/* nand driver fix up */
 	nand_fixup();

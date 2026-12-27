@@ -88,6 +88,8 @@ struct ut_arg {
  * @saved_uclass_root_ptr: Saved value of gd->uclass_root (the pointer to
  *	the uclass-root list head). Restored alongside the list head above
  *	in case a test zeros the pointer (e.g. dm_test_uclass_before_ready)
+ * @saved_dmtag_list: List of device tags swapped out while a UTF_DM test runs,
+ *	so that the tags of existing devices can be restored afterwards
  * @root: Root device
  * @testdev: Test device
  * @force_fail_alloc: Force all memory allocs to fail
@@ -105,6 +107,7 @@ struct ut_arg {
  * @old_bootstage_count: bootstage record count saved before each test
  * @old_bloblist: stores the old gd->bloblist pointer
  * @efi_state: EFI state allocated for a UTF_EFI test, or NULL
+ * @saved_blk_agent: Agent of the EFI block driver, from before the test
  * @saved_efi_state: EFI state swapped out while a UTF_EFI test runs
  * @saved_lmb: Copy of the LMB state made before a UTF_EFI test runs, so that
  *	the memory which the test allocates can be given back, or NULL
@@ -132,6 +135,7 @@ struct unit_test_state {
 	struct udevice *saved_dm_root;
 	struct list_head saved_uclass_root;
 	struct list_head *saved_uclass_root_ptr;
+	struct list_head saved_dmtag_list;
 	bool of_live;
 	struct udevice *root;
 	struct udevice *testdev;
@@ -150,6 +154,7 @@ struct unit_test_state {
 	uint old_bootstage_count;
 	void *old_bloblist;
 	struct efi_state *efi_state;
+	void *saved_blk_agent;
 	struct efi_state *saved_efi_state;
 	struct lmb *saved_lmb;
 	bool soft_fail;
