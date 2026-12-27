@@ -91,7 +91,7 @@ static inline uint8_t get_board_version(void)
 	return val;
 }
 
-int checkboard(void)
+static int ls1046afrwy_show_board(void)
 {
 	static const char *freq[2] = {"100.00MHZ", "100.00MHZ"};
 	u32 boot_src;
@@ -118,6 +118,11 @@ int checkboard(void)
 	printf("SD1_CLK1 = %s, SD1_CLK2 = %s\n", freq[0], freq[1]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1046afrwy_show_board();
 }
 
 int board_init(void)

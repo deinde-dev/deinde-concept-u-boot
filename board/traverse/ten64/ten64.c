@@ -70,7 +70,7 @@ static u32 ten64_get_board_rev(void)
 	return board_rev_in;
 }
 
-int checkboard(void)
+static int ten64_show_board(void)
 {
 	enum boot_src src = get_boot_src();
 	char boardmodel[32];
@@ -125,6 +125,11 @@ int checkboard(void)
 	}
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ten64_show_board();
 }
 
 int board_init(void)

@@ -62,7 +62,7 @@ unsigned long long get_qixis_addr(void)
 	return addr;
 }
 
-int checkboard(void)
+static int ls2080aqds_show_board(void)
 {
 	char buf[64];
 	u8 sw;
@@ -123,6 +123,11 @@ int checkboard(void)
 	printf("Clock2 = %sMHz\n", freq[clock]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls2080aqds_show_board();
 }
 
 unsigned long get_board_sys_clk(void)

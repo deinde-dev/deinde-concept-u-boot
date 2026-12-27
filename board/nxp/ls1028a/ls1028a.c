@@ -232,7 +232,7 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 #endif
 
 #ifdef CONFIG_FSL_QIXIS
-int checkboard(void)
+static int ls1028a_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -319,6 +319,11 @@ int checkboard(void)
 	printf("Clock2 = %sMHz\n", freq[clock]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1028a_show_board();
 }
 #endif
 

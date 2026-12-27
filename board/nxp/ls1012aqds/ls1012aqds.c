@@ -34,7 +34,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int checkboard(void)
+static int ls1012aqds_show_board(void)
 {
 	char buf[64];
 	u8 sw;
@@ -57,6 +57,11 @@ int checkboard(void)
 	/* the timestamp string contains "\n" at the end */
 	printf(" on %s", qixis_read_time(buf));
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1012aqds_show_board();
 }
 
 #ifdef CONFIG_TFABOOT

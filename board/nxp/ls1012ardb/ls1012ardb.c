@@ -33,7 +33,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define BOOT_FROM_UPPER_BANK	0x2
 #define BOOT_FROM_LOWER_BANK	0x1
 
-int checkboard(void)
+static int ls1012ardb_show_board(void)
 {
 #ifdef CONFIG_TARGET_LS1012ARDB
 	u8 in1;
@@ -104,6 +104,11 @@ int checkboard(void)
 	puts("Board: LS1012A2G5RDB ");
 #endif
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1012ardb_show_board();
 }
 
 #ifdef CONFIG_TFABOOT

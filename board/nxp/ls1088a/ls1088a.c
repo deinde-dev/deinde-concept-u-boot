@@ -252,7 +252,7 @@ int fixup_ls1088ardb_pb_banner(void *fdt)
 }
 
 #if !defined(CONFIG_XPL_BUILD)
-int checkboard(void)
+static int ls1088a_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -364,6 +364,11 @@ int checkboard(void)
 	printf("Clock2 = %sMHz\n", freq[clock]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1088a_show_board();
 }
 #endif
 

@@ -35,11 +35,16 @@ DECLARE_GLOBAL_DATA_PTR;
 
 static uchar ivm_content[CONFIG_SYS_IVM_EEPROM_MAX_LEN];
 
-int checkboard(void)
+static int pg_wcom_show_qrio_unblock_i2c(void)
 {
 	show_qrio();
 	i2c_deblock_gpio_cfg();
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pg_wcom_show_qrio_unblock_i2c();
 }
 
 int dram_init(void)

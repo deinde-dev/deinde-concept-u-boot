@@ -177,7 +177,7 @@ void ifc_cfg_boot_info(struct ifc_regs_info *regs_info)
 }
 #endif
 
-int checkboard(void)
+static int ls1043aqds_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -224,6 +224,11 @@ int checkboard(void)
 	       (int)qixis_read_minor());
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1043aqds_show_board();
 }
 
 bool if_board_diff_clk(void)

@@ -36,7 +36,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define DDR_SIZE		0x40000000
 
-int checkboard(void)
+static int ls1021aiot_show_board(void)
 {
 	puts("Board: LS1021AIOT\n");
 
@@ -50,6 +50,11 @@ int checkboard(void)
 		0xf));
 #endif
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1021aiot_show_board();
 }
 
 void ddrmc_init(void)

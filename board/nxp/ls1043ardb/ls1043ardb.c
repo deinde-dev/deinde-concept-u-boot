@@ -136,7 +136,7 @@ EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1043ardb_init_soc);
 
 #ifndef CONFIG_XPL_BUILD
 
-int checkboard(void)
+static int ls1043ardb_show_board(void)
 {
 #ifdef CONFIG_TFABOOT
 	enum boot_src src = get_boot_src();
@@ -184,6 +184,11 @@ int checkboard(void)
 	printf("SD1_CLK1 = %s, SD1_CLK2 = %s\n", freq[sd1refclk_sel], freq[0]);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1043ardb_show_board();
 }
 
 int board_init(void)

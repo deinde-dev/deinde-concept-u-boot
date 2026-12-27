@@ -38,7 +38,7 @@ static inline int get_board_version(void)
 	return val;
 }
 
-int checkboard(void)
+static int ls1012afrdm_show_board(void)
 {
 #ifdef CONFIG_TARGET_LS1012AFRDM
 	puts("Board: LS1012AFRDM ");
@@ -65,6 +65,11 @@ int checkboard(void)
 #endif
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1012afrdm_show_board();
 }
 
 #ifdef CONFIG_TARGET_LS1012AFRWY

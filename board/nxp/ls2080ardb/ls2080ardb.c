@@ -108,7 +108,7 @@ unsigned long long get_qixis_addr(void)
 	return addr;
 }
 
-int checkboard(void)
+static int ls2080ardb_show_board(void)
 {
 #ifdef CONFIG_FSL_QIXIS
 	u8 sw;
@@ -183,6 +183,11 @@ int checkboard(void)
 	printf("Clock2 = 100MHz\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls2080ardb_show_board();
 }
 
 unsigned long get_board_sys_clk(void)

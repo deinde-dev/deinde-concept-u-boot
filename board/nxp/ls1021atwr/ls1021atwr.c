@@ -132,7 +132,7 @@ static void cpld_show(void)
 }
 #endif
 
-int checkboard(void)
+static int ls1021atwr_show_board(void)
 {
 	puts("Board: LS1021ATWR\n");
 #if !defined(CONFIG_QSPI_BOOT) && !defined(CONFIG_SD_BOOT_QSPI)
@@ -140,6 +140,11 @@ int checkboard(void)
 #endif
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return ls1021atwr_show_board();
 }
 
 void ddrmc_init(void)

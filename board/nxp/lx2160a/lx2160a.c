@@ -248,7 +248,7 @@ int init_func_vid(void)
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_F, init_func_vid);
 #endif
 
-int checkboard(void)
+static int lx2160a_show_board(void)
 {
 	char buf[64];
 
@@ -336,6 +336,11 @@ int checkboard(void)
 	printf("Board: %s\n", buf);
 #endif /* CONFIG_FSL_QIXIS */
 	return 0;
+}
+
+int checkboard(void)
+{
+	return lx2160a_show_board();
 }
 
 #if defined(CONFIG_TARGET_LX2160AQDS) || defined(CONFIG_TARGET_LX2162AQDS)
