@@ -327,21 +327,6 @@ __weak int arch_cpu_init(void)
 /* Get the top of usable RAM */
 __weak phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	if (IS_ENABLED(CONFIG_RELOC_ADDR_TOP))
-		return gd->ram_top;
-
-#if defined(CFG_SYS_SDRAM_BASE) && CFG_SYS_SDRAM_BASE > 0
-	/*
-	 * Detect whether we have so much RAM that it goes past the end of our
-	 * 32-bit address space. If so, clip the usable RAM so it doesn't.
-	 */
-	if (gd->ram_top < CFG_SYS_SDRAM_BASE)
-		/*
-		 * Will wrap back to top of 32-bit space when reservations
-		 * are made.
-		 */
-		return 0;
-#endif
 	return gd->ram_top;
 }
 
@@ -360,6 +345,8 @@ static int setup_ram_base(void)
 
 static int setup_ram_config(void)
 {
+	int ret;
+
 	debug("Monitor len: %08x\n", gd->mon_len);
 
 	if (IS_ENABLED(CONFIG_RELOC_ADDR_TOP)) {
@@ -376,8 +363,25 @@ static int setup_ram_config(void)
 		}
 	} else {
 		gd->ram_top = gd->ram_base + get_effective_memsize();
+#if defined(CFG_SYS_SDRAM_BASE) && CFG_SYS_SDRAM_BASE > 0
+		/*
+		 * Detect whether we have so much RAM that it goes past the end
+		 * of our 32-bit address space. If so, clip the usable RAM so it
+		 * doesn't. This will wrap back to top of 32-bit space when
+		 * reservations are made.
+		 */
+		if (gd->ram_top < CFG_SYS_SDRAM_BASE)
+			gd->ram_top = 0;
+#endif
 	}
+
+	/* SoCs and boards still provide this as a function */
 	gd->ram_top = board_get_usable_ram_top(gd->mon_len);
+
+	ret = event_notify_null(EVT_RAM_TOP);
+	if (ret)
+		return ret;
+
 	/*
 	 * Subtract specified amount of memory to hide so that it won't
 	 * get "touched" at all by U-Boot. By fixing up gd->ram_size

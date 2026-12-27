@@ -171,6 +171,18 @@ enum event_t {
 	EVT_SHOW_BOARD_INFO,
 
 	/**
+	 * @EVT_RAM_TOP:
+	 * This event is triggered before relocation, once gd->ram_top holds the
+	 * top of the memory, i.e. the address of the byte after it, or 0 for
+	 * the top of a 32-bit address space. Some systems have reserved memory
+	 * areas in high memory. A spy can change gd->ram_top so that U-Boot
+	 * relocates below them. The size of U-Boot is in gd->mon_len
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_RAM_TOP,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -535,6 +547,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
+	 _evt_if(_type, EVT_RAM_TOP, CONFIG_EVENT_RAM_TOP) && \
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
 	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \
 	 _evt_if(_type, EVT_SHOW_BOARD_INFO, CONFIG_EVENT_SHOW_BOARD_INFO) && \
