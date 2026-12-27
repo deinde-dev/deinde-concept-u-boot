@@ -786,8 +786,8 @@ config ARCH_EARLY_INIT_R
 	help
 	  With this option U-Boot will call arch_early_init_r() soon after
 	  relocation. Driver model is running by this point, and the cache
-	  is on. Note that board_early_init_r() is called first, if
-	  enabled. This can be used to set up architecture-specific devices.
+	  is on. Note that EVT_BOARD_EARLY_INIT_R is sent first, if enabled.
+	  This can be used to set up architecture-specific devices.
 
 config ARCH_MISC_INIT
 	bool
@@ -814,10 +814,12 @@ config BOARD_EARLY_INIT_F
 config BOARD_EARLY_INIT_R
 	bool "Call board-specific init after relocation"
 	depends on !COMPILE_TEST
+	select EVENT
 	help
-	  Some boards need to perform initialisation as directly after
-	  relocation. With this option, U-Boot calls board_early_init_r()
-	  in the post-relocation init sequence.
+	  Some boards need to perform initialisation soon after relocation.
+	  With this option, the board can provide a spy for
+	  EVT_BOARD_EARLY_INIT_R, which U-Boot sends in the post-relocation
+	  init sequence, once driver model and the console are ready.
 
 config BOARD_INIT
 	bool "Call board-specific init board_init() during init-calls"

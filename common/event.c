@@ -47,6 +47,7 @@ const char *const type_name[] = {
 	"dram_banks",
 	"ram_top",
 	"reserve_board",
+	"board_early_init_r",
 	"power_init",
 	"settings_r",
 	"last_stage_init",
