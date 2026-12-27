@@ -32,6 +32,8 @@ config TARGET_MT7623
 config TARGET_MT7629
 	bool "MediaTek MT7629 SoC"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SPL
 	help
 	  The MediaTek MT7629 is a ARM-based SoC with a dual-core Cortex-A7

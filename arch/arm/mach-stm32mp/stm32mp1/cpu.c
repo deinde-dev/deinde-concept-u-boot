@@ -9,6 +9,7 @@
 #include <cpu_func.h>
 #include <debug_uart.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <lmb.h>
@@ -130,7 +131,7 @@ __weak void stm32mp_cpu_init(void)
 {
 }
 
-int mach_cpu_init(void)
+int stm32mp1_init_cpu(void)
 {
 	u32 boot_mode;
 
@@ -144,6 +145,8 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MACH_CPU_INIT, EVT_MACH_CPU_INIT,
+		    stm32mp1_init_cpu);
 
 void enable_caches(void)
 {

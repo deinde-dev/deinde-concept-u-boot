@@ -61,8 +61,6 @@
 #define CFG_SYS_SDRAM_BASE		0x40000000
 #define CFG_SYS_SDRAM_SIZE		128	/* SDRAM size in MB */
 
-#define CFG_SYS_DRAM_TEST
-
 /* Reserve 256 kB for Monitor */
 
 /*

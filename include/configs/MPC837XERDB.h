@@ -107,11 +107,6 @@
 #define CFG_SYS_DDR_MODE2		0x00000000
 
 /*
- * Memory test
- */
-#undef CFG_SYS_DRAM_TEST		/* memory test, takes time */
-
-/*
  * The reserved memory
  */
 

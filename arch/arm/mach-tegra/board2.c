@@ -436,8 +436,7 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 	return CFG_SYS_SDRAM_BASE + usable_ram_size_below_4g();
 }
 
-#if IS_ENABLED(CONFIG_DTB_RESELECT)
-int embedded_dtb_select(void)
+static int tegra_reselect_dtb(void)
 {
 	int ret, rescan;
 
@@ -449,4 +448,4 @@ int embedded_dtb_select(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DTB_RESELECT, EVT_DTB_RESELECT, tegra_reselect_dtb);

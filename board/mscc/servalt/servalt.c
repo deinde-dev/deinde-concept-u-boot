@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <image.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -42,12 +43,11 @@ int board_fit_config_name_match(const char *name)
 }
 #endif
 
-#if defined(CONFIG_DTB_RESELECT)
-int embedded_dtb_select(void)
+static int servalt_select_dtb(void)
 {
 	do_board_detect();
 	fdtdec_setup();
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DTB_RESELECT, EVT_DTB_RESELECT, servalt_select_dtb);

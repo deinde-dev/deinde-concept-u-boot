@@ -3,6 +3,7 @@
  * Copyright (C) 2015-2016 Wills Wang <wills.wang@live.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/addrspace.h>
@@ -46,7 +47,7 @@ static const struct ath79_soc_desc desc[] = {
 	{ATH79_SOC_QCA9561,     "9561", REV_ID_MAJOR_QCA9561,   0},
 };
 
-int mach_cpu_init(void)
+static int ath79_detect_soc(void)
 {
 	void __iomem *base;
 	enum ath79_soc_type soc = ATH79_SOC_UNKNOWN;
@@ -100,6 +101,7 @@ int mach_cpu_init(void)
 	gd->arch.ver = ver;
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, ath79_detect_soc);
 
 int print_cpuinfo(void)
 {

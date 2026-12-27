@@ -156,6 +156,16 @@ void board_vddcore_init(u32 voltage_mv);
 
 /* weak function */
 void stm32mp_cpu_init(void);
+
+/**
+ * stm32mp1_init_cpu() - Set up the CPU and silence the console if needed
+ *
+ * The console is silenced when booting from the UART, since the serial protocol
+ * needs it. This is called from SPL as well as U-Boot proper
+ *
+ * Return: 0 (always)
+ */
+int stm32mp1_init_cpu(void);
 void stm32mp_misc_init(void);
 
 /* helper function: read data from OTP */

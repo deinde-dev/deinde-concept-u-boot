@@ -518,8 +518,7 @@ static void do_board_detect(void)
 		gd->board_type = BOARD_TYPE_4;
 }
 
-#ifdef CONFIG_DTB_RESELECT
-int embedded_dtb_select(void)
+static int aristainetos_select_dtb(void)
 {
 	int rescan;
 
@@ -528,4 +527,5 @@ int embedded_dtb_select(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DTB_RESELECT, EVT_DTB_RESELECT,
+		    aristainetos_select_dtb);

@@ -93,11 +93,6 @@ int init_func_watchdog_reset(void)
 }
 #endif /* CONFIG_WATCHDOG */
 
-__weak void board_add_ram_info(int use_default)
-{
-	/* please define platform specific board_add_ram_info() */
-}
-
 static int init_baud_rate(void)
 {
 	gd->baudrate = env_get_ulong("baudrate", 10, CONFIG_BAUDRATE);
@@ -261,7 +256,7 @@ static int show_dram_config(void)
 			printf(" (total ");
 			print_size(size, ")");
 		}
-		board_add_ram_info(0);
+		event_notify_null(EVT_SHOW_RAM_INFO);
 		putc('\n');
 	}
 
@@ -327,11 +322,6 @@ static int setup_spl_handoff(void)
 }
 
 __weak int arch_cpu_init(void)
-{
-	return 0;
-}
-
-__weak int mach_cpu_init(void)
 {
 	return 0;
 }
@@ -1012,7 +1002,7 @@ static void initcall_run_f(void)
 #endif
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL(arch_cpu_init);	/* basic arch cpu dependent setup */
-	INITCALL(mach_cpu_init);	/* SoC/machine dependent CPU setup */
+	INITCALL_EVT(EVT_MACH_CPU_INIT);
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);
 #if defined(CONFIG_PPC) || defined(CONFIG_SYS_FSL_CLK) || defined(CONFIG_M68K)
@@ -1022,9 +1012,7 @@ static void initcall_run_f(void)
 #if !defined(CONFIG_M68K) || (defined(CONFIG_M68K) && !defined(CONFIG_MCFTMR))
 	INITCALL(timer_init);		/* initialize timer */
 #endif
-#if IS_ENABLED(CONFIG_BOARD_POSTCLK_INIT)
-	INITCALL(board_postclk_init);
-#endif
+	INITCALL_EVT(EVT_BOARD_POSTCLK_INIT);
 	INITCALL(env_init);		/* initialize environment */
 	INITCALL(init_baud_rate);	/* initialze baudrate settings */
 	INITCALL(serial_init);		/* serial communications setup */
@@ -1039,9 +1027,7 @@ static void initcall_run_f(void)
 #if IS_ENABLED(CONFIG_DISPLAY_CPUINFO)
 	INITCALL(print_cpuinfo);
 #endif
-#if IS_ENABLED(CONFIG_DTB_RESELECT)
-	INITCALL(embedded_dtb_select);
-#endif
+	INITCALL_EVT(EVT_DTB_RESELECT);
 #if IS_ENABLED(CONFIG_DISPLAY_BOARDINFO)
 	INITCALL(show_board_info);
 #endif
@@ -1056,10 +1042,6 @@ static void initcall_run_f(void)
 #if IS_ENABLED(CONFIG_POST)
 	INITCALL(post_init_f);
 #endif
-	WATCHDOG_RESET();
-#if defined(CFG_SYS_DRAM_TEST)
-	INITCALL(testdram);
-#endif /* CFG_SYS_DRAM_TEST */
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_POST)
 	INITCALL(init_post);

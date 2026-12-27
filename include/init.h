@@ -53,18 +53,6 @@ void board_init_f(ulong dummy);
 int arch_cpu_init(void);
 
 /**
- * mach_cpu_init() - SoC/machine dependent CPU setup
- *
- * This is called after arch_cpu_init(). It should handle any
- * SoC or machine specific init needed to continue the init sequence. See
- * board_f.c for where it is called. If this is not provided, a default
- * version (which does nothing) will be used.
- *
- * Return: 0 on success, otherwise error
- */
-int mach_cpu_init(void);
-
-/**
  * arch_fsp_init() - perform post-relocation firmware support package init
  *
  * Where U-Boot relies on binary blobs to handle part of the system init, this
@@ -97,8 +85,6 @@ int dram_init_banksize(void);
 long get_ram_size(long *base, long size);
 long probe_ram_size_by_alias(const struct ram_alias_check *checks);
 phys_size_t get_effective_memsize(void);
-
-int testdram(void);
 
 /**
  * arch_setup_dest_addr() - Fix up initial reloc address
@@ -241,10 +227,6 @@ int print_cpuinfo(void);
 #endif
 int timer_init(void);
 
-#if defined(CONFIG_DTB_RESELECT)
-int embedded_dtb_select(void);
-#endif
-
 /* common/init/board_init.c */
 extern ulong monitor_flash_len;
 
@@ -346,7 +328,6 @@ phys_addr_t board_get_usable_ram_top(phys_size_t total_size);
 
 int board_early_init_f(void);
 int board_late_init(void);
-int board_postclk_init(void); /* after clocks/timebase, before env/serial */
 int board_early_init_r(void);
 
 /**

@@ -11,6 +11,7 @@
 #include <asm/processor.h>
 #include <asm/system.h>
 #include <dm/uclass.h>
+#include <event.h>
 #include <hang.h>
 #include <linux/bitfield.h>
 #include <linux/errno.h>
@@ -1281,9 +1282,9 @@ static void gic720ae_init(void)
 }
 
 /**
- * mach_cpu_init() - Initialize hardware and start other cores
+ * rcar_gen5_init_hw() - Initialize hardware and start other cores
  */
-int mach_cpu_init(void)
+static int rcar_gen5_init_hw(void)
 {
 	mfis_unprotect();
 	pfc_set_avs_pinmux();
@@ -1297,6 +1298,7 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rcar_gen5_init_hw);
 
 int board_early_init_r(void)
 {

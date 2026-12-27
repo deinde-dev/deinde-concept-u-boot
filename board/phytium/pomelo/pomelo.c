@@ -42,11 +42,12 @@ void reset_cpu(void)
 		panic("reset cpu error, %lx\n", res.a0);
 }
 
-int mach_cpu_init(void)
+static int pomelo_check_reset(void)
 {
 	check_reset();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, pomelo_check_reset);
 
 static int pomelo_init_pcie(void)
 {

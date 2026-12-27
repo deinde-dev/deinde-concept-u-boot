@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <dm/device.h>
 #include <fdt_support.h>
@@ -166,7 +167,7 @@ int arch_cpu_init(void)
 	return 0;
 }
 
-int mach_cpu_init(void)
+static int rpi_setup_address_map(void)
 {
 	int ret, soc, offset;
 	u64 io_base, size;
@@ -210,6 +211,7 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rpi_setup_address_map);
 
 #if defined(CONFIG_DISPLAY_CPUINFO)
 int print_cpuinfo(void)

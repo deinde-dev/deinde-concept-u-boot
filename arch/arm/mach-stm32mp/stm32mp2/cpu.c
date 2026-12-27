@@ -9,6 +9,7 @@
 #include <cpu_func.h>
 #include <debug_uart.h>
 #include <env_internal.h>
+#include <event.h>
 #include <init.h>
 #include <misc.h>
 #include <wdt.h>
@@ -56,7 +57,7 @@ int arch_cpu_init(void)
 	return 0;
 }
 
-int mach_cpu_init(void)
+static int stm32mp2_silence_serial_boot(void)
 {
 	u32 boot_mode;
 
@@ -68,6 +69,7 @@ int mach_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, stm32mp2_silence_serial_boot);
 
 void enable_caches(void)
 {

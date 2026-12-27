@@ -34,11 +34,3 @@ int dram_init(void)
 
 	return 0;
 	};
-
-int testdram(void)
-{
-	/* TODO: XXX XXX XXX */
-	printf ("DRAM test not implemented!\n");
-
-	return (0);
-}

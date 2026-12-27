@@ -27,6 +27,15 @@ enum ldo_reg {
 int set_ldo_voltage(enum ldo_reg ldo, u32 mv);
 
 /**
+ * mx6_set_vddsoc() - Set the SoC voltage to 1.175V
+ *
+ * This does nothing on i.MX6SLL, which has no LDO for the SoC voltage
+ *
+ * Return: 0 (always)
+ */
+int mx6_set_vddsoc(void);
+
+/**
  * iomuxc_set_rgmii_io_voltage - set voltage level of RGMII/USB pins
  *
  * @param io_vol - the voltage IO level of pins

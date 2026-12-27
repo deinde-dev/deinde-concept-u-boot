@@ -392,11 +392,13 @@ config DTB_RESELECT
 	bool "Support swapping dtbs at a later point in boot"
 	depends on !COMPILE_TEST
 	depends on MULTI_DTB_FIT
+	select EVENT
 	help
 	  It is possible during initial boot you may need to use a generic dtb
 	  until you can fully determine the board you are running on. This
-	  config allows boards to implement a function at a later point during
-	  boot to switch to the "correct" dtb.
+	  config allows boards to provide a spy for EVT_DTB_RESELECT, which
+	  U-Boot sends at a later point during boot, to switch to the "correct"
+	  dtb.
 
 config MULTI_DTB_FIT
 	bool "Support embedding several DTBs in a FIT image for u-boot"

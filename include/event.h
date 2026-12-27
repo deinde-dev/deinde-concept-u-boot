@@ -121,6 +121,44 @@ enum event_t {
 	EVT_BOARD_EARLY_INIT_F,
 
 	/**
+	 * @EVT_BOARD_POSTCLK_INIT:
+	 * This event is triggered before relocation, once the clocks and timer
+	 * are ready but before the environment and serial console are set up.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_BOARD_POSTCLK_INIT,
+
+	/**
+	 * @EVT_DTB_RESELECT:
+	 * This event is triggered before relocation, once the console is ready,
+	 * so that the board can work out which model it is running on and call
+	 * fdtdec_setup() to switch to the devicetree for that model.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_DTB_RESELECT,
+
+	/**
+	 * @EVT_MACH_CPU_INIT:
+	 * This event is triggered before relocation, just before driver model
+	 * is set up, so that the SoC or board can do any CPU setup which is
+	 * needed to continue the init sequence.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_MACH_CPU_INIT,
+
+	/**
+	 * @EVT_SHOW_RAM_INFO:
+	 * This event is triggered before relocation, just after showing the
+	 * size of the memory, so that the SoC can add more information to the
+	 * end of that line, such as the memory type and clock rate.
+	 * Its parameter is NULL. The return code from the event spy is ignored.
+	 */
+	EVT_SHOW_RAM_INFO,
+
+	/**
 	 * @EVT_RESERVE_BOARD:
 	 * This event is triggered immediately after reserve_board() completes
 	 * during pre-relocation init. It allows board or application code to
@@ -472,18 +510,22 @@ struct evspy_info_simple {
  */
 #define event_enabled(_type) \
 	(_evt_if(_type, EVT_BOARD_EARLY_INIT_F, CONFIG_BOARD_EARLY_INIT_F) && \
+	 _evt_if(_type, EVT_BOARD_POSTCLK_INIT, CONFIG_BOARD_POSTCLK_INIT) && \
 	 _evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
 	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \
+	 _evt_if(_type, EVT_DTB_RESELECT, CONFIG_DTB_RESELECT) && \
 	 _evt_if(_type, EVT_FPGA_LOAD, CONFIG_EVENT_FPGA_LOAD) && \
 	 _evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP) && \
 	 _evt_if(_type, EVT_FT_FIXUP, CONFIG_EVENT_FT_FIXUP) && \
+	 _evt_if(_type, EVT_MACH_CPU_INIT, CONFIG_EVENT_MACH_CPU_INIT) && \
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
-	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED))
+	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \
+	 _evt_if(_type, EVT_SHOW_RAM_INFO, CONFIG_EVENT_SHOW_RAM_INFO))
 
 /* Declare a new event spy */
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)

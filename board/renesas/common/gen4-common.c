@@ -42,13 +42,14 @@ static void init_gic_v3(void)
 	writel(0xffffffff, GICR_SGI_BASE + GICR_IGROUPR0);
 }
 
-int mach_cpu_init(void)
+static int rcar_gen4_init_timer(void)
 {
 	if (current_el() == 3)
 		init_generic_timer();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rcar_gen4_init_timer);
 
 static int rcar_gen4_unlock_cpg(void)
 {

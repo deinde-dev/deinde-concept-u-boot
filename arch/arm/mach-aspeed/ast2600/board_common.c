@@ -4,6 +4,7 @@
  */
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <ram.h>
 #include <timer.h>
 #include <asm/io.h>
@@ -117,7 +118,7 @@ int board_init(void)
 	return 0;
 }
 
-void board_add_ram_info(int use_default)
+static int ast2600_show_ram_info(void)
 {
 	int rc;
 	uint32_t conf;
@@ -129,13 +130,13 @@ void board_add_ram_info(int use_default)
 					 DM_DRIVER_GET(aspeed_ast2600_scu), &scu_dev);
 	if (rc) {
 		debug("%s: cannot find SCU device, rc=%d\n", __func__, rc);
-		return;
+		return rc;
 	}
 
 	scu = devfdt_get_addr_ptr(scu_dev);
 	if (!scu) {
 		debug("%s: cannot get SCU address pointer\n", __func__);
-		return;
+		return -EINVAL;
 	}
 
 	conf = readl(MCR_CONF);
@@ -150,7 +151,11 @@ void board_add_ram_info(int use_default)
 
 	printf(" (capacity:%d MiB, VGA:%d MiB), ECC %s", act_size,
 	       vga_rsvd, (ecc) ? "on" : "off");
+
+	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_RAM_INFO, EVT_SHOW_RAM_INFO,
+		    ast2600_show_ram_info);
 
 void enable_caches(void)
 {
