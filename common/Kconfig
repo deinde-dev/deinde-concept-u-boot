@@ -678,6 +678,14 @@ config EVENT_BOOT_OS_PREP
 	  Send EVT_BOOT_OS_PREP once an OS is loaded, before preparing to jump
 	  to it.
 
+config EVENT_FT_FIXUP
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_FT_FIXUP so that a spy can update the devicetree passed to
+	  the OS.
+
 config EVENT_MAIN_LOOP
 	bool
 	phases ppl
@@ -685,12 +693,28 @@ config EVENT_MAIN_LOOP
 	help
 	  Send EVT_MAIN_LOOP just before entering the main loop.
 
+config EVENT_OF_LIVE_BUILT
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_OF_LIVE_BUILT once the live tree is built, so that a spy
+	  can update it.
+
 config EVENT_POST_PREBOOT
 	bool
 	phases ppl
 	default y if SANDBOX
 	help
 	  Send EVT_POST_PREBOOT after running the preboot command.
+
+config EVENT_RNG_SEED
+	bool
+	phases ppl spl
+	default y if UNIT_TEST
+	help
+	  Send EVT_RNG_SEED so that a spy can provide the rng-seed for the OS,
+	  instead of using a random-number device.
 
 endif # EVENT
 
