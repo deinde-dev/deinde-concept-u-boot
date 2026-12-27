@@ -61,7 +61,7 @@ static int veyron_init(void)
 }
 #endif
 
-int board_early_init_r(void)
+static int veyron_setup_power_clk(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -85,5 +85,10 @@ int board_early_init_r(void)
 	}
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return veyron_setup_power_clk();
 }
 #endif

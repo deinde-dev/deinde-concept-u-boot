@@ -34,7 +34,7 @@ int board_early_init_f(void)
 #endif
 
 #ifndef CONFIG_XPL_BUILD
-int board_early_init_r(void)
+static int gru_setup_clk(void)
 {
 	struct udevice *clk;
 	int ret;
@@ -52,5 +52,10 @@ int board_early_init_r(void)
 	}
 
 	return 0;
+}
+
+int board_early_init_r(void)
+{
+	return gru_setup_clk();
 }
 #endif
