@@ -213,7 +213,8 @@ config PRINTF_PACK
 	  stack space. The build links U-Boot twice, so takes a little longer
 	  too, particularly with LTO.
 
-	  Only literal strings used with printf() itself are compressed. See
+	  Only literal strings used with printf() and log messages, such as
+	  log_err() and dev_err(), are compressed. See
 	  doc/develop/printf_pack.rst for details.
 
 config SPRINTF

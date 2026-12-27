@@ -2,11 +2,11 @@
 /*
  * Compressed printf() format strings
  *
- * The printf() macro puts each literal format string in the .printf_fmt
- * section, which is not part of the image. The build compresses that section
- * with tools/packstr and adds the result to the image. Here, the address of a
- * format string gives its position in the section, so is enough to find it in
- * the compressed data.
+ * The printf() and log() macros put each literal format string in the
+ * .printf_fmt section, which is not part of the image. The build compresses that
+ * section with tools/packstr and adds the result to the image. Here, the address
+ * of a format string gives its position in the section, so is enough to find it
+ * in the compressed data.
  *
  * Each byte of the compressed data is either a character or a code. The table
  * has an entry for each byte value: a code has the two bytes it expands to,
@@ -24,6 +24,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>	/* includes printf_pack.h */
+#include <vsprintf.h>
 #include <asm/sections.h>
 #include <linux/types.h>
 
@@ -78,4 +79,13 @@ int zprintf(const char *fmt, ...)
 	va_end(args);
 
 	return ret;
+}
+
+int zvsnprintf(char *buf, size_t size, const char *fmt, va_list args)
+{
+	char str[PRINTF_PACK_MAX_LEN];
+
+	expand_fmt(fmt, str);
+
+	return vsnprintf(buf, size, str, args);
 }

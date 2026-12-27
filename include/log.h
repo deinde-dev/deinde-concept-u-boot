@@ -139,6 +139,25 @@ int _log(enum log_category_t cat, enum log_level_t level, const char *file,
 		__attribute__ ((format (__printf__, 6, 7)));
 
 /**
+ * zlog() - Emit a new log record, using a compressed format string
+ *
+ * This is only for use by the log() macro. It is the same as _log() except for
+ * @fmt. It has no format attribute since the compiler checks the arguments using
+ * the call to _log() there, even when that call is not used
+ *
+ * @cat: Category of log record (indicating which subsystem generated it)
+ * @level: Level of log record (indicating its severity)
+ * @file: File name of file where log record was generated
+ * @line: Line number in file where log record was generated
+ * @func: Function where log record was generated, NULL if not known
+ * @fmt: Address of the format string in the .printf_fmt section
+ * @...: Optional parameters, according to the format string @fmt
+ * Return: 0 if log record was emitted, -ve on error
+ */
+int zlog(enum log_category_t cat, enum log_level_t level, const char *file,
+	 int line, const char *func, const char *fmt, ...);
+
+/**
  * _log_buffer - Internal function to print data buffer in hex and ascii form
  *
  * @cat: Category of log record (indicating which subsystem generated it)
@@ -221,14 +240,35 @@ int _log_buffer(enum log_category_t cat, enum log_level_t level,
 
 #if IS_ENABLED(CONFIG_LOG)
 
+/*
+ * Emit a log record. The format may be a macro which includes some arguments,
+ * e.g. pr_fmt(), so must be expanded before it is separated from them
+ */
+#ifdef CONFIG_PRINTF_PACK
+#define _log_emit(_args...)	_log_pack(__COUNTER__, _args)
+#define _log_pack(_num, _args...)	__log_pack(_num, _args)
+
+/* Compress the format string if possible, see printf_pack.h */
+#define __log_pack(_num, _cat, _level, _fmt, _args...) ({ \
+	_PRINTF_PACK_DECLARE(_num, _fmt); \
+	__builtin_choose_expr(_PRINTF_PACK_OK(_fmt), \
+		zlog(_cat, _level, __FILE__, __LINE__, _log_func, \
+		     _zfmt##_num, ##_args), \
+		_log(_cat, _level, __FILE__, __LINE__, _log_func, _fmt, \
+		     ##_args)); \
+	})
+#else
+#define _log_emit(_cat, _level, _args...) \
+	_log(_cat, _level, __FILE__, __LINE__, _log_func, _args)
+#endif
+
 /* Emit a log record if the level is less that the maximum */
 #define log(_cat, _level, _fmt, _args...) ({ \
 	int _l = _level; \
 	if (_LOG_DEBUG != 0 || _l <= _LOG_MAX_LEVEL) \
-		_log((enum log_category_t)(_cat), \
-		     (enum log_level_t)(_l | _LOG_DEBUG), __FILE__, \
-		     __LINE__, _log_func, \
-		      pr_fmt(_fmt), ##_args); \
+		_log_emit((enum log_category_t)(_cat), \
+			  (enum log_level_t)(_l | _LOG_DEBUG), \
+			  pr_fmt(_fmt), ##_args); \
 	})
 
 /* Emit a dump if the level is less that the maximum */
