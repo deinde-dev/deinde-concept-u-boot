@@ -270,7 +270,7 @@ int rockchip_dram_init_banksize_fixup(struct bd_info *bd)
 #define FAIL_RKVENC0			BIT(0)
 #define FAIL_RKVENC1			BIT(2)
 
-int checkboard(void)
+static int rk3588_show_soc(void)
 {
 	u8 cpu_code[2], specification, package;
 	struct udevice *dev;
@@ -313,6 +313,11 @@ int checkboard(void)
 	printf("SoC:   RK%02x%02x%s\n", cpu_code[0], cpu_code[1], suffix);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return rk3588_show_soc();
 }
 
 static int fdt_path_del_node(void *fdt, const char *path)

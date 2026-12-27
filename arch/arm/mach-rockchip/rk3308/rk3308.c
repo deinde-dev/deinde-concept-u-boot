@@ -152,7 +152,7 @@ int arch_cpu_init(void)
 
 #define RK3308_GRF_CHIP_ID	0xFF000800
 
-int checkboard(void)
+static int rk3308_show_soc(void)
 {
 	u32 chip_id = readl(RK3308_GRF_CHIP_ID);
 
@@ -164,4 +164,9 @@ int checkboard(void)
 		printf("SoC:   RK3308\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return rk3308_show_soc();
 }

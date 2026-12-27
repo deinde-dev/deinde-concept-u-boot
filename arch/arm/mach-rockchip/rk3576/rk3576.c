@@ -209,7 +209,7 @@ int arch_cpu_init(void)
 #define RK3576_OTP_CPU_CODE_OFFSET		0x02
 #define RK3576_OTP_SPECIFICATION_OFFSET		0x08
 
-int checkboard(void)
+static int rk3576_show_soc(void)
 {
 	u8 cpu_code[2], specification;
 	struct udevice *dev;
@@ -248,4 +248,9 @@ int checkboard(void)
 	printf("SoC:   RK%02x%02x%s\n", cpu_code[0], cpu_code[1], suffix);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return rk3576_show_soc();
 }
