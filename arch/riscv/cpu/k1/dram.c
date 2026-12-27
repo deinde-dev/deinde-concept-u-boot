@@ -78,12 +78,18 @@ int dram_init_banksize(void)
 	return 0;
 }
 
+static int k1_limit_ram_top(void)
+{
+	gd->ram_top = min_t(u64, gd->ram_size, SZ_2G);
+
+	return 0;
+}
+
 phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
 {
-	if (gd->ram_size > SZ_2G)
-		return SZ_2G;
+	k1_limit_ram_top();
 
-	return gd->ram_size;
+	return gd->ram_top;
 }
 
 int ft_board_setup(void *blob, struct bd_info *bd)

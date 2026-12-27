@@ -6,6 +6,8 @@
 config SIFIVE_FU740
 	bool
 	select ARCH_EARLY_INIT_R
+	select EVENT
+	select EVENT_RAM_TOP
 	select RAM
 	select SPL_RAM if SPL
 	imply CPU
