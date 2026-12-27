@@ -25,7 +25,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int goflexhome_setup_pins(void)
 {
 	/* Multi-Purpose Pins Functionality configuration */
 	static const u32 kwmpp_config[] = {
@@ -92,6 +92,11 @@ int board_early_init_f(void)
 			  GOFLEXHOME_OE_LOW, GOFLEXHOME_OE_HIGH);
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return goflexhome_setup_pins();
 }
 
 int board_eth_init(struct bd_info *bis)

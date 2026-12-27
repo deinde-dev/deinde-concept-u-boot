@@ -22,7 +22,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define DREAMPLUG_OE_VAL_LOW	0
 #define DREAMPLUG_OE_VAL_HIGH	(0xf << 16) /* 4 LED Pins high */
 
-int board_early_init_f(void)
+static int dreamplug_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -89,6 +89,11 @@ int board_early_init_f(void)
 	};
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dreamplug_setup_pins();
 }
 
 int board_eth_init(struct bd_info *bis)

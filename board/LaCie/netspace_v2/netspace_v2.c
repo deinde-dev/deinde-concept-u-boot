@@ -24,7 +24,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int netspace_v2_setup_pins(void)
 {
 	/* Gpio configuration */
 	mvebu_config_gpio(NETSPACE_V2_OE_VAL_LOW, NETSPACE_V2_OE_VAL_HIGH,
@@ -68,6 +68,11 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return netspace_v2_setup_pins();
 }
 
 int board_init(void)

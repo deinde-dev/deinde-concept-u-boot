@@ -23,7 +23,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int dns325_setup_pins(void)
 {
 	/* Gpio configuration */
 	mvebu_config_gpio(DNS325_OE_VAL_LOW, DNS325_OE_VAL_HIGH,
@@ -90,6 +90,11 @@ int board_early_init_f(void)
 	kw_gpio_set_value(DNS325_GPIO_SATA0_EN , 1);
 	kw_gpio_set_value(DNS325_GPIO_SATA1_EN , 1);
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return dns325_setup_pins();
 }
 
 int board_init(void)

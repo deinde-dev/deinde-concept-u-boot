@@ -22,7 +22,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define SHEEVAPLUG_OE_VAL_LOW		BIT(29)       /* USB_PWEN low */
 #define SHEEVAPLUG_OE_VAL_HIGH		BIT(17)       /* LED pin high */
 
-int board_early_init_f(void)
+static int sheevaplug_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -89,6 +89,11 @@ int board_early_init_f(void)
 	};
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return sheevaplug_setup_pins();
 }
 
 int board_eth_init(struct bd_info *bis)

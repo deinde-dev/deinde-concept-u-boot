@@ -34,7 +34,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /* button */
 #define BTN_EJECT				29
 
-int board_early_init_f(void)
+static int pogo_v4_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -88,6 +88,11 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return pogo_v4_setup_pins();
 }
 
 int board_eth_init(struct bd_info *bis)

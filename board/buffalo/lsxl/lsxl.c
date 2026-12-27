@@ -45,7 +45,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 static bool force_rescue_mode;
 
-int board_early_init_f(void)
+static int lsxl_setup_pins(void)
 {
 	/*
 	 * default gpio configuration
@@ -117,6 +117,11 @@ int board_early_init_f(void)
 	kirkwood_mpp_conf(kwmpp_config, NULL);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return lsxl_setup_pins();
 }
 
 enum {
