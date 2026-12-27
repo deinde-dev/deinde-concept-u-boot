@@ -110,7 +110,7 @@ int dram_init_banksize(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard (void)
+static int pm9261_show_board(void)
 {
 	char buf[32];
 
@@ -123,5 +123,10 @@ int checkboard (void)
 					strmhz(buf, get_mck_clk_rate()));
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pm9261_show_board();
 }
 #endif

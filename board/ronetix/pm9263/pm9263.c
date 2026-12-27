@@ -104,7 +104,7 @@ int dram_init_banksize(void)
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
-int checkboard (void)
+static int pm9263_show_board(void)
 {
 	ulong fb_base = video_get_fb();
 	char *ss;
@@ -128,5 +128,10 @@ int checkboard (void)
 
 	printf ("\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pm9263_show_board();
 }
 #endif
