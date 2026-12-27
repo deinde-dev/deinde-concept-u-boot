@@ -678,6 +678,13 @@ config EVENT_BOOT_OS_PREP
 	  Send EVT_BOOT_OS_PREP once an OS is loaded, before preparing to jump
 	  to it.
 
+config EVENT_FPGA_LOAD
+	bool
+	phases ppl spl
+	default y if SANDBOX
+	help
+	  Send EVT_FPGA_LOAD after each attempt to load an FPGA image.
+
 config EVENT_FT_FIXUP
 	bool
 	phases ppl spl
@@ -707,6 +714,14 @@ config EVENT_POST_PREBOOT
 	default y if SANDBOX
 	help
 	  Send EVT_POST_PREBOOT after running the preboot command.
+
+config EVENT_RESERVE_BOARD
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_RESERVE_BOARD while reserving memory for relocation, so that
+	  a spy can reserve some for the board.
 
 config EVENT_RNG_SEED
 	bool

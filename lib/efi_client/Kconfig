@@ -36,6 +36,7 @@ config EFI_APP
 	select EVENT
 	select EVENT_BOOT_OS_ADDR
 	select EVENT_BOOTM_FINAL
+	select EVENT_RESERVE_BOARD
 	imply CONSOLE_MUX
 	imply CONSOLE_PAGER
 	help
