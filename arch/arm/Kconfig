@@ -565,10 +565,12 @@ config ARCH_BCM283X
 	select DM_GPIO
 	select DM_SERIAL
 	select EVENT
+	select EVENT_DRAM_BANKS if OF_BOARD
 	select EVENT_MACH_CPU_INIT
 	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
+	select OF_DRAM_BANKS if OF_BOARD
 	select PL01X_SERIAL
 	select SERIAL_SEARCH_ALL
 	imply CMD_DM
