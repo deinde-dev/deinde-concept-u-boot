@@ -14,7 +14,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int board_early_init_f(void)
+static int elgin_rv1108_setup_uart(void)
 {
 	struct rv1108_grf *grf;
 	enum {
@@ -45,6 +45,11 @@ int board_early_init_f(void)
 	rk_clrreg(&grf->gpio3c_iomux, GPIO3C3_MASK | GPIO3C2_MASK);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return elgin_rv1108_setup_uart();
 }
 
 #define MODEM_ENABLE_GPIO 111
