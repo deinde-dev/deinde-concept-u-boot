@@ -52,7 +52,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int meerkat96_show_board(void)
 {
 	char *mode;
 
@@ -64,6 +64,11 @@ int checkboard(void)
 	printf("Board: i.MX7D Meerkat96 in %s mode\n", mode);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return meerkat96_show_board();
 }
 
 int board_late_init(void)

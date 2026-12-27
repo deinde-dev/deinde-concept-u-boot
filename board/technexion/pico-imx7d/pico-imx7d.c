@@ -179,11 +179,16 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int pico_imx7d_show_board(void)
 {
 	puts("Board: i.MX7D PICOSOM\n");
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return pico_imx7d_show_board();
 }
 
 static iomux_v3_cfg_t const usb_otg2_pads[] = {

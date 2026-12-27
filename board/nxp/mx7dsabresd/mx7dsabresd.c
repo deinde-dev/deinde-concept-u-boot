@@ -314,7 +314,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int mx7dsabresd_show_board(void)
 {
 	char *mode;
 
@@ -326,4 +326,9 @@ int checkboard(void)
 	printf("Board: i.MX7D SABRESD in %s mode\n", mode);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return mx7dsabresd_show_board();
 }

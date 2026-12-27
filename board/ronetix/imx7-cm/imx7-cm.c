@@ -90,8 +90,13 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int imx7_cm_show_board(void)
 {
 	puts("Board: iMX7-CM\n");
 	return 0;
+}
+
+int checkboard(void)
+{
+	return imx7_cm_show_board();
 }

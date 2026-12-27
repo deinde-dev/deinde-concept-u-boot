@@ -80,10 +80,15 @@ static u32 tqma7_get_board_rev(void)
 	return 200;
 }
 
-int checkboard(void)
+static int tqma7_show_board(void)
 {
 	printf("Board: %s REV.%04u\n", tq_bb_get_boardname(), tqma7_get_board_rev());
 	return 0;
+}
+
+int checkboard(void)
+{
+	return tqma7_show_board();
 }
 
 /*

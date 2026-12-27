@@ -73,7 +73,7 @@ int board_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int warp7_show_board(void)
 {
 	char *mode;
 
@@ -95,6 +95,11 @@ int checkboard(void)
 #endif
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return warp7_show_board();
 }
 
 int board_late_init(void)

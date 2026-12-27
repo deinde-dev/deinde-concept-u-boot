@@ -322,7 +322,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int checkboard(void)
+static int cl_som_imx7_show_board(void)
 {
 	char *mode;
 
@@ -334,4 +334,9 @@ int checkboard(void)
 	printf("Board: CL-SOM-iMX7 in %s mode\n", mode);
 
 	return 0;
+}
+
+int checkboard(void)
+{
+	return cl_som_imx7_show_board();
 }
