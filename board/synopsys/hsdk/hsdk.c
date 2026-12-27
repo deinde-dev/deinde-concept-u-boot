@@ -1212,7 +1212,7 @@ U_BOOT_CMD(
 );
 
 /* init calls */
-int board_early_init_f(void)
+static int hsdk_setup_memory_sdio(void)
 {
 	/*
 	 * Setup AXI apertures unconditionally as we want to have DDR
@@ -1227,6 +1227,11 @@ int board_early_init_f(void)
 	writel(SDIO_UHS_REG_EXT_DIV_2, (void __iomem *)SDIO_UHS_REG_EXT);
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return hsdk_setup_memory_sdio();
 }
 
 int board_early_init_r(void)

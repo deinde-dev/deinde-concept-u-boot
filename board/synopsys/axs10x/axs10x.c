@@ -16,7 +16,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define AXS_MB_CREG	0xE0011000
 
-int board_early_init_f(void)
+static int axs10x_detect_board(void)
 {
 	if (readl((void __iomem *)AXS_MB_CREG + 0x234) & (1 << 28))
 		gd->board_type = AXS_MB_V3;
@@ -24,6 +24,11 @@ int board_early_init_f(void)
 		gd->board_type = AXS_MB_V2;
 
 	return 0;
+}
+
+int board_early_init_f(void)
+{
+	return axs10x_detect_board();
 }
 
 #ifdef CONFIG_ISA_ARCV2
