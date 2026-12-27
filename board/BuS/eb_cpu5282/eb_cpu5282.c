@@ -124,7 +124,7 @@ int misc_init_r(void)
 #ifdef	CONFIG_HW_WATCHDOG
 	hw_watchdog_init();
 #endif
-	return 1;
+	return 0;
 }
 
 /*---------------------------------------------------------------------------*/
