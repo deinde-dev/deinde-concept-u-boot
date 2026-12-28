@@ -498,7 +498,7 @@ static int boot_targets_setup(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int zynqmp_setup_boot_env(void)
 {
 	int ret, multiboot;
 
@@ -530,6 +530,11 @@ int board_late_init(void)
 	reset_reason();
 
 	return board_late_init_xilinx();
+}
+
+int board_late_init(void)
+{
+	return zynqmp_setup_boot_env();
 }
 #endif
 

@@ -198,7 +198,7 @@ static void pmic_fixup(int addr)
 	}
 }
 
-int board_late_init(void)
+static int br_zynq_setup_boot_mode_pmic(void)
 {
 	ofnode node;
 	u32 addr;
@@ -217,6 +217,11 @@ int board_late_init(void)
 		printf("WARN:  cannot read PMIC address!");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return br_zynq_setup_boot_mode_pmic();
 }
 #endif
 

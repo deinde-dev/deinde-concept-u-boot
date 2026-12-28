@@ -46,7 +46,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int zynq_setup_boot_env(void)
 {
 	int env_targets_len = 0;
 	const char *mode;
@@ -109,6 +109,11 @@ int board_late_init(void)
 	env_set("boot_targets", new_targets);
 
 	return board_late_init_xilinx();
+}
+
+int board_late_init(void)
+{
+	return zynq_setup_boot_env();
 }
 
 #if !defined(CFG_SYS_SDRAM_BASE) && !defined(CFG_SYS_SDRAM_SIZE)

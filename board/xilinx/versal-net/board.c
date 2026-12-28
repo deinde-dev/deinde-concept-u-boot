@@ -238,7 +238,7 @@ static int boot_targets_setup(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int versal_net_setup_boot_env(void)
 {
 	int ret;
 
@@ -257,6 +257,11 @@ int board_late_init(void)
 	}
 
 	return board_late_init_xilinx();
+}
+
+int board_late_init(void)
+{
+	return versal_net_setup_boot_env();
 }
 
 int dram_init(void)
