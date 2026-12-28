@@ -74,7 +74,7 @@ static int socrates_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, socrates_show_board);
 
-int misc_init_r (void)
+static int socrates_setup_flash(void)
 {
 	/*
 	 * Adjust flash start and offset to detected values
@@ -133,6 +133,11 @@ int misc_init_r (void)
 	pci_init();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return socrates_setup_flash();
 }
 
 /*

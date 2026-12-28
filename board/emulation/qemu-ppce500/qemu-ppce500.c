@@ -122,7 +122,7 @@ static void platform_bus_map_region(ulong map_addr, phys_addr_t paddr,
 	assert(!tlb_map_range(map_addr, paddr, size, TLB_MAP_IO));
 }
 
-int misc_init_r(void)
+static int qemu_ppce500_map_pci(void)
 {
 	struct udevice *dev;
 	struct pci_region *io;
@@ -178,6 +178,11 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return qemu_ppce500_map_pci();
 }
 
 static int last_stage_init(void)

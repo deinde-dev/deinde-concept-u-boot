@@ -169,7 +169,7 @@ unsigned long get_board_sys_clk(void)
 
 #define NUM_SRDS_BANKS	2
 
-int misc_init_r(void)
+static int p2041rdb_check_serdes_clk(void)
 {
 	serdes_corenet_t *regs = (void *)CFG_SYS_FSL_CORENET_SERDES_ADDR;
 	u32 actual[NUM_SRDS_BANKS];
@@ -219,6 +219,11 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return p2041rdb_check_serdes_clk();
 }
 
 int ft_board_setup(void *blob, struct bd_info *bd)

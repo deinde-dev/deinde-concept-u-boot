@@ -310,11 +310,16 @@ void p1_p2_rdb_pc_fix_fdt_model(void *blob)
 					    sizeof("Turris 1.") - 1, &c, 1);
 }
 
-int misc_init_r(void)
+static int turris_1x_set_mac_serial(void)
 {
 	turris_atsha_otp_init_mac_addresses(0);
 	turris_atsha_otp_init_serial_number();
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return turris_1x_set_mac_serial();
 }
 
 static int turris_1x_show_board(void)

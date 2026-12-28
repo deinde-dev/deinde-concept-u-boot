@@ -626,7 +626,7 @@ void board_reset(void)
 }
 #endif
 
-int misc_init_r(void)
+static int p1010rdb_setup_mux(void)
 {
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 
@@ -658,6 +658,11 @@ int misc_init_r(void)
 	setbits_be32(&gur->pmuxcr2, MPC85xx_PMUXCR2_GPIO01_DRVVBUS);
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return p1010rdb_setup_mux();
 }
 
 #ifndef CONFIG_XPL_BUILD
