@@ -8,7 +8,7 @@
 #include <errno.h>
 #include "mercury_aa1.h"
 
-int misc_init_r(void)
+static int chameleonv3_set_mac(void)
 {
 	u8 mac[ARP_HLEN];
 	int res;
@@ -26,4 +26,9 @@ int misc_init_r(void)
 		eth_env_set_enetaddr("ethaddr", mac);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return chameleonv3_set_mac();
 }

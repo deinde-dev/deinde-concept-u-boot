@@ -50,7 +50,7 @@ int board_late_init(void)
 }
 
 #ifndef CONFIG_XPL_BUILD
-int misc_init_r(void)
+static int vining_fpga_set_mac_serial(void)
 {
 	uchar data[128];
 	char str[32];
@@ -96,5 +96,10 @@ int misc_init_r(void)
 		eth_env_set_enetaddr("eth1addr", &data[0x6a]);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return vining_fpga_set_mac_serial();
 }
 #endif

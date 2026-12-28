@@ -53,7 +53,7 @@ int hush_init_var(void)
 }
 #endif
 
-int misc_init_r(void)
+static int secu1_read_ivm(void)
 {
 	if (secu1_is_fu2())
 		ivm_read_eeprom(ivm_content, CONFIG_SYS_IVM_EEPROM_MAX_LEN,
@@ -63,4 +63,9 @@ int misc_init_r(void)
 				MAC_ADDRESS_OFFSET_FU1);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return secu1_read_ivm();
 }
