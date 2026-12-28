@@ -361,7 +361,7 @@ int board_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int exynos_mobile_setup_env(void)
 {
 	int ret;
 
@@ -372,4 +372,9 @@ int misc_init_r(void)
 		return ret;
 
 	return exynos_fastboot_setup();
+}
+
+int misc_init_r(void)
+{
+	return exynos_mobile_setup_env();
 }

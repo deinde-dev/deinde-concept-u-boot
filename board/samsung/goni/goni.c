@@ -189,12 +189,17 @@ int board_usb_init(int index, enum usb_init_type init)
 #endif
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int goni_set_board_info(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	set_board_info();
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return goni_set_board_info();
 }
 #endif
 
