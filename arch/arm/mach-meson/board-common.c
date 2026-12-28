@@ -143,7 +143,7 @@ __weak int meson_board_late_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int meson_setup_boot_source(void)
 {
 	meson_set_boot_source();
 
@@ -153,6 +153,11 @@ int board_late_init(void)
 	}
 
 	return meson_board_late_init();
+}
+
+int board_late_init(void)
+{
+	return meson_setup_boot_source();
 }
 
 #if defined(CONFIG_XPL) || !IS_ENABLED(CONFIG_SYSRESET)

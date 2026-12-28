@@ -962,7 +962,7 @@ static void enable_dwc3_snooping(void)
 	}
 }
 
-int board_late_init(void)
+static int layerscape_setup_env_flash(void)
 {
 #ifdef CONFIG_CHAIN_OF_TRUST
 	fsl_setenv_chain_of_trust();
@@ -990,5 +990,10 @@ int board_late_init(void)
 		enable_dwc3_snooping();
 
 	return fsl_board_late_init();
+}
+
+int board_late_init(void)
+{
+	return layerscape_setup_env_flash();
 }
 #endif

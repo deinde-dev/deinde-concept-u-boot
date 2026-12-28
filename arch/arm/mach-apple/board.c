@@ -130,7 +130,7 @@ u64 get_page_table_size(void)
 
 #define lmb_alloc(size, addr) lmb_alloc_mem(LMB_MEM_ALLOC_ANY, SZ_2M, addr, size, LMB_NONE)
 
-int board_late_init(void)
+static int apple_set_load_addrs(void)
 {
 	u32 status = 0;
 	phys_addr_t addr;
@@ -158,6 +158,11 @@ int board_late_init(void)
 		log_warning("late_init: Failed to set run time variables\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return apple_set_load_addrs();
 }
 
 int ft_board_setup(void *blob, struct bd_info *bd)

@@ -71,7 +71,7 @@ void spl_board_init(void)
 		printf("Fastboot failed: %d\n", ret);
 }
 #else
-int board_late_init(void)
+static int mtk_prepare_mmc_boot(void)
 {
 	int ret;
 
@@ -81,5 +81,10 @@ int board_late_init(void)
 
 	/* Keep fastboot available even if storage preparation failed. */
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mtk_prepare_mmc_boot();
 }
 #endif

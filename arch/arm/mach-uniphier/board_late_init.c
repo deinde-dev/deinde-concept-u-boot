@@ -81,7 +81,7 @@ fail:
 	pr_warn("\"%s\" environment variable was not set correctly\n", env);
 }
 
-int board_late_init(void)
+static int uniphier_setup_bootdev(void)
 {
 	puts("MODE:  ");
 
@@ -128,4 +128,9 @@ int board_late_init(void)
 	uniphier_set_env_addr("fdt_addr_r", "fdt_addr_r_offset");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return uniphier_setup_bootdev();
 }

@@ -272,7 +272,7 @@ static void nvidia_board_late_init_generic(void)
 }
 #endif
 
-int board_late_init(void)
+static int tegra_setup_fan_env(void)
 {
 #if defined(CONFIG_TEGRA_SUPPORT_NON_SECURE)
 	if (tegra_cpu_is_non_secure()) {
@@ -295,6 +295,11 @@ int board_late_init(void)
 	nvidia_board_late_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return tegra_setup_fan_env();
 }
 
 /*

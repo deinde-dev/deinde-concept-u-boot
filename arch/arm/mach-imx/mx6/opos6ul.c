@@ -58,7 +58,7 @@ int __weak opos6ul_board_late_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int opos6ul_setup_recovery(void)
 {
 	struct src *psrc = (struct src *)SRC_BASE_ADDR;
 	unsigned reg = readl(&psrc->sbmr2);
@@ -70,6 +70,11 @@ int board_late_init(void)
 	}
 
 	return opos6ul_board_late_init();
+}
+
+int board_late_init(void)
+{
+	return opos6ul_setup_recovery();
 }
 
 int dram_init(void)
