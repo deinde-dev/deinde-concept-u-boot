@@ -80,7 +80,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int smegw01_setup_wdog_mac(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 	unsigned char eth1addr[6];
@@ -102,6 +102,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, smegw01_setup_wdog_mac);
 
 uint mmc_get_env_part(struct mmc *mmc)
 {

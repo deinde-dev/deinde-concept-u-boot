@@ -34,7 +34,7 @@ static void board_usb_hw_init(void)
 	atmel_pio4_set_pio_output(AT91_PIO_PORTA, 6, 1);
 }
 
-int board_late_init(void)
+static int sama5d29_curiosity_detect_pda(void)
 {
 	at91_video_show_board_info();
 
@@ -42,6 +42,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d29_curiosity_detect_pda);
 
 static void board_uart0_hw_init(void)
 {

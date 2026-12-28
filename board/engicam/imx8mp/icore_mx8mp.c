@@ -10,6 +10,7 @@
 
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -53,7 +54,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int icore_mx8mp_set_boot_targets(void)
 {
 	const char *targets, *cur_targets, *def_targets;
 
@@ -76,3 +77,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, icore_mx8mp_set_boot_targets);

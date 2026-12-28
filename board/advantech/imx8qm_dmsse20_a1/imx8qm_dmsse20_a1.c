@@ -168,7 +168,7 @@ int mmc_map_to_kernel_blk(int dev_no)
 	return dev_no;
 }
 
-int board_late_init(void)
+static int dmsse20_a1_setup_env(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	env_set("board_name", "DMS-SE20A1");
@@ -182,3 +182,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dmsse20_a1_setup_env);

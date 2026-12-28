@@ -8,6 +8,7 @@
 #include <asm/io.h>
 #include <asm/mach-imx/boot_mode.h>
 #include <env.h>
+#include <event.h>
 #include <miiphy.h>
 #include <init.h>
 #include <linux/string.h>
@@ -59,7 +60,7 @@ static void phytec_set_fit_extensions(void)
 	env_set("fit_extensions", fit_extensions);
 }
 
-int board_late_init(void)
+static int phycore_imx8mm_setup_boot_env(void)
 {
 	switch (get_boot_device()) {
 	case SD2_BOOT:
@@ -82,6 +83,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, phycore_imx8mm_setup_boot_env);
 
 int board_phys_sdram_size(phys_size_t *size)
 {

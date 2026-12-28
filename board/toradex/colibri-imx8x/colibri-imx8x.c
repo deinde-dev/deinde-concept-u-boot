@@ -139,7 +139,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int colibri_imx8x_setup_env(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 /* TODO move to common */
@@ -153,3 +153,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, colibri_imx8x_setup_env);

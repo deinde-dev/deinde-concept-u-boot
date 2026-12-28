@@ -130,7 +130,7 @@ void board_late_probe_devices(void)
 /**
  * Board late initialization routine.
  */
-int board_late_init(void)
+static int octeontx2_setup_env(void)
 {
 	char boardname[32];
 	char boardserial[150], boardrev[150];
@@ -180,6 +180,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, octeontx2_setup_env);
 
 /*
  * Invoked before relocation, so limit to stack variables.

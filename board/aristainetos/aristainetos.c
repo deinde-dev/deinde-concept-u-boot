@@ -415,7 +415,7 @@ static int setup_pmic_voltages(void)
 }
 #endif
 
-int board_late_init(void)
+static int aristainetos_setup_display_pmic(void)
 {
 	int x, y;
 	int ret;
@@ -438,6 +438,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, aristainetos_setup_display_pmic);
 
 int dram_init(void)
 {

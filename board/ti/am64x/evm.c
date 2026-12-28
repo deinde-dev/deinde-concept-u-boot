@@ -129,7 +129,6 @@ static int am64x_detect_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, am64x_detect_board);
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static struct ti_fdt_map ti_am64_evm_fdt_map[] = {
 	{"am64x_gpevm", "ti/k3-am642-evm.dtb"},
 	{"am64x_skevm", "ti/k3-am642-sk.dtb"},
@@ -156,10 +155,8 @@ invalid_eeprom:
 	ti_set_fdt_env(name, ti_am64_evm_fdt_map);
 }
 #endif
-#endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int am64x_setup_board_env(void)
 {
 	if (IS_ENABLED(CONFIG_TI_I2C_BOARD_DETECT)) {
 		struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
@@ -177,7 +174,8 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am64x_setup_board_env);
 
 #define CTRLMMR_USB0_PHY_CTRL	0x43004008
 #define CORE_VOLTAGE		0x80000000

@@ -8,6 +8,7 @@
 #include <config.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <net.h>
@@ -192,8 +193,7 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int igep003x_set_board_name(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	switch (get_board_revision()) {
@@ -210,7 +210,7 @@ int board_late_init(void)
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, igep003x_set_board_name);
 
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, struct bd_info *bd)

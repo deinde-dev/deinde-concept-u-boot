@@ -370,7 +370,7 @@ static const struct boot_mode marsboard_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int mx6boards_setup_boot_enet(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	if (board_type == BOARD_IS_RIOTBOARD)
@@ -382,6 +382,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6boards_setup_boot_enet);
 
 static int mx6boards_show_board(void)
 {

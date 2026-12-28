@@ -6,6 +6,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <env.h>
 #include <log.h>
@@ -93,13 +94,14 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int visionfive2_set_fdtfile(void)
 {
 	if (IS_ENABLED(CONFIG_ID_EEPROM))
 		set_fdtfile();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, visionfive2_set_fdtfile);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

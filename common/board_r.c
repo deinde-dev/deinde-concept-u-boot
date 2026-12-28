@@ -668,7 +668,7 @@ static void initcall_run_r(void)
 	INITCALL(timer_init);		/* initialize timer */
 #endif
 	/* PPC has a udelay(20) here dating from 2002. Why? */
-	INITCALL_IF(CONFIG_BOARD_LATE_INIT, board_late_init);
+	INITCALL_EVT(EVT_BOARD_LATE_INIT);
 	INITCALL_IF(CONFIG_PCI_ENDPOINT, pci_ep_init);
 #if IS_ENABLED(CONFIG_NET)
 	WATCHDOG_RESET();

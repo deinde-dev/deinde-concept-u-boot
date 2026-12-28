@@ -233,7 +233,7 @@ static bool is_reva(void)
 	return (nxp_board_rev() == 1);
 }
 
-int board_late_init(void)
+static int mx6sxsabresd_set_board_rev(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	if (is_reva())
@@ -241,6 +241,7 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6sxsabresd_set_board_rev);
 
 static int mx6sxsabresd_show_board(void)
 {

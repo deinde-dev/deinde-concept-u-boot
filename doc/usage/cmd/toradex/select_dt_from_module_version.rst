@@ -34,7 +34,7 @@ puts the pads back the way they were, so as not to leave the pull-ups
 drawing current. Both high means V1.0 and only the upper one high means
 V1.1; any other combination is reported and treated as V1.1.
 
-board_late_init() runs the same code at every start, so the variables are
+The board code runs the same check at every start, so the variables are
 already set by the time the prompt appears. The command is there to set them
 again, after an *env default* or after they have been changed by hand.
 

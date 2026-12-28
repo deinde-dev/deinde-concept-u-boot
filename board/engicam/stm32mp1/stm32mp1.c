@@ -36,11 +36,6 @@ static int engicam_stm32mp1_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, engicam_stm32mp1_show_board);
 
-int board_late_init(void)
-{
-	return 0;
-}
-
 enum env_location env_get_location(enum env_operation op, int prio)
 {
 	u32 bootmode = get_bootmode();

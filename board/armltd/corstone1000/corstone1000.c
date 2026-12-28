@@ -9,6 +9,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <fwu.h>
 #include <netdev.h>
 #include <nvmxip.h>
@@ -100,7 +101,7 @@ void fwu_plat_get_bootidx(uint *boot_idx)
 	}
 }
 
-int board_late_init(void)
+static int corstone1000_select_boot_bank(void)
 {
 	struct disk_partition part_info;
 	struct udevice *dev, *bdev;
@@ -147,3 +148,4 @@ int board_late_init(void)
 
 	return ret;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, corstone1000_select_boot_bank);

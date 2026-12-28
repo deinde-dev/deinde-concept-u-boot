@@ -159,8 +159,7 @@ U_BOOT_DRVINFO(sandbox_extension) = {
 };
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sandbox_check_ec_setup_acpi(void)
 {
 	struct udevice *dev;
 	ulong addr, end;
@@ -191,7 +190,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sandbox_check_ec_setup_acpi);
 
 int init_addr_map(void)
 {

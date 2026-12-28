@@ -14,6 +14,7 @@
 
 #include <cpsw.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <nand.h>
@@ -229,8 +230,7 @@ int board_eth_init(struct bd_info *bis)
 }
 #endif /* #if defined(CONFIG_DRIVER_TI_CPSW) */
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int pxm2_setup_nand_env(void)
 {
 	int ret;
 
@@ -260,4 +260,4 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pxm2_setup_nand_env);

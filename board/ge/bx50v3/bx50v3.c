@@ -494,7 +494,7 @@ static void detect_boot_cause(void)
 	env_set("bootcause", cause);
 }
 
-int board_late_init(void)
+static int bx50v3_process_vpd(void)
 {
 	process_vpd(&vpd);
 
@@ -518,6 +518,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, bx50v3_process_vpd);
 
 /*
  * Removes the 'eth[0-9]*addr' environment variable with the given index

@@ -17,12 +17,6 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int board_late_init(void)
-{
-	/* LEDs etc can be initialized here */
-	return 0;
-}
-
 void reset_cpu(void)
 {
 }

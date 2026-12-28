@@ -157,7 +157,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int pico_imx7d_setup_wdog_env(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 
@@ -179,6 +179,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pico_imx7d_setup_wdog_env);
 
 static int pico_imx7d_show_board(void)
 {

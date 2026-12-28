@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -21,7 +22,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int mt8518_ap1_init_usb(void)
 {
 #ifdef CONFIG_USB_GADGET
 	struct udevice *dev;
@@ -38,3 +39,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mt8518_ap1_init_usb);

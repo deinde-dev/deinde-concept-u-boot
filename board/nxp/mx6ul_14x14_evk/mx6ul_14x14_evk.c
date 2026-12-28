@@ -259,7 +259,7 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int mx6ul_14x14_evk_setup_boot_env(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(board_boot_modes);
@@ -278,6 +278,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6ul_14x14_evk_setup_boot_env);
 
 static int mx6ul_14x14_evk_show_board(void)
 {

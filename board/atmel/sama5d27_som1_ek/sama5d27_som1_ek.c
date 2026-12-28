@@ -36,8 +36,7 @@ static void board_usb_hw_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d27_som1_ek_detect_pda(void)
 {
 #ifdef CONFIG_VIDEO
 	at91_video_show_board_info();
@@ -45,7 +44,7 @@ int board_late_init(void)
 	at91_pda_detect();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d27_som1_ek_detect_pda);
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 static void board_uart1_hw_init(void)

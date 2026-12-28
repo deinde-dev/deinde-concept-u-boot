@@ -4,10 +4,11 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/sys_proto.h>
 
-int board_late_init(void)
+static int imx93_qsb_setup_env(void)
 {
 #ifdef CONFIG_ENV_IS_IN_MMC
 	board_late_mmc_env_init();
@@ -24,3 +25,4 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx93_qsb_setup_env);

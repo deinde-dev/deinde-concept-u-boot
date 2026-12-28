@@ -4,9 +4,10 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <net.h>
 
-int board_late_init(void)
+static int mt8516_pumpkin_init_usb(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -24,3 +25,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mt8516_pumpkin_init_usb);

@@ -12,6 +12,7 @@
 
 #include <cpsw.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <linux/delay.h>
 #include <nand.h>
@@ -209,8 +210,7 @@ void hw_watchdog_init(void)
 }
 #endif /* defined(CONFIG_HW_WATCHDOG) */
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int rut_setup_nand_env(void)
 {
 	int ret;
 	char tmp[2 * MAX_STRING_LENGTH + 2];
@@ -229,4 +229,4 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, rut_setup_nand_env);

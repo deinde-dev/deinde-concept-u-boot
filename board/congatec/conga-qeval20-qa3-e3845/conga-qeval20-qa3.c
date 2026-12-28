@@ -29,7 +29,7 @@ static int conga_qeval20_enable_uart(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, conga_qeval20_enable_uart);
 
-int board_late_init(void)
+static int conga_qeval20_setup_usb_hub(void)
 {
 	struct udevice *dev;
 	u8 buf[8];
@@ -67,3 +67,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, conga_qeval20_setup_usb_hub);

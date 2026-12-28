@@ -11,6 +11,7 @@
 #include <asm/io.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <image.h>
 #include <init.h>
@@ -101,12 +102,14 @@ static void select_dt_from_module_version(void)
 	}
 }
 
-int board_late_init(void)
+static int verdin_am62_select_dt(void)
 {
 	select_dt_from_module_version();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    verdin_am62_select_dt);
 
 #if IS_ENABLED(CONFIG_XPL_BUILD)
 void spl_perform_board_fixups(struct spl_image_info *spl_image)

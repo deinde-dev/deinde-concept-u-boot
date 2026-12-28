@@ -3,6 +3,7 @@
  * Copyright (C) 2018-2019 Toradex AG
  */
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <linux/delay.h>
@@ -127,7 +128,7 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int colibri_imx6ull_setup_env(void)
 {
 #ifdef CONFIG_TDX_CFG_BLOCK
 	/*
@@ -179,6 +180,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, colibri_imx6ull_setup_env);
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
 int ft_board_setup(void *blob, struct bd_info *bd)

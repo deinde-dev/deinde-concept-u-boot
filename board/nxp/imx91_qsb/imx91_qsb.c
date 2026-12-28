@@ -39,7 +39,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx91_qsb_setup_env(void)
 {
 #ifdef CONFIG_ENV_IS_IN_MMC
 	board_late_mmc_env_init();
@@ -56,3 +56,4 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx91_qsb_setup_env);

@@ -143,12 +143,13 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int nsa325_init_pci(void)
 {
 	/* Do late init to ensure successful enumeration of XHCI devices */
 	pci_init();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, nsa325_init_pci);
 
 #if defined(CONFIG_SHOW_BOOT_PROGRESS)
 void show_boot_progress(int val)

@@ -644,7 +644,7 @@ static void process_vpd(struct vpd_cache *vpd)
 	}
 }
 
-int board_late_init(void)
+static int b1x5v2_process_vpd(void)
 {
 	process_vpd(&vpd);
 
@@ -661,6 +661,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, b1x5v2_process_vpd);
 
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, struct bd_info *bd)

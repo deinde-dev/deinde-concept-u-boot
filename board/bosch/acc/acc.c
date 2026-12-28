@@ -12,6 +12,7 @@
 #include <dm/platform_data/serial_mxc.h>
 #include <dm/device-internal.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <linux/delay.h>
@@ -236,7 +237,7 @@ static void unset_early_gpio(void)
 	gpio_set_value(GPIO_TOUCH_RESET, 1);
 }
 
-int board_late_init(void)
+static int acc_set_bootconf(void)
 {
 	struct board_info *binfo = detect_board();
 
@@ -253,6 +254,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, acc_set_bootconf);
 
 int board_init(void)
 {

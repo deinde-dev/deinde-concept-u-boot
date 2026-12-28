@@ -225,7 +225,7 @@ static int mx53ppd_set_bootcause(void)
 }
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mx53ppd_set_bootcause);
 
-int board_late_init(void)
+static int mx53ppd_process_vpd(void)
 {
 	int res;
 	struct vpd_cache vpd;
@@ -247,6 +247,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx53ppd_process_vpd);
 
 static int mx53ppd_show_board(void)
 {

@@ -53,7 +53,7 @@ static const char *tqma7_get_boardname(void)
 	};
 }
 
-int board_late_init(void)
+static int tqma7_setup_env(void)
 {
 	const char *bname = tqma7_get_boardname();
 	int ret;
@@ -74,6 +74,7 @@ int board_late_init(void)
 
 	return tq_bb_board_late_init();
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, tqma7_setup_env);
 
 static u32 tqma7_get_board_rev(void)
 {

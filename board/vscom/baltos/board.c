@@ -10,6 +10,7 @@
 #include <config.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <serial.h>
@@ -335,8 +336,7 @@ static struct module_pin_mux dip_pin_mux[] = {
 	{-1},
 };
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int baltos_setup_env(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	BSP_VS_HWPARAM header;
@@ -369,7 +369,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, baltos_setup_env);
 
 #if (defined(CONFIG_DRIVER_TI_CPSW) && !defined(CONFIG_XPL_BUILD)) || \
 	(defined(CONFIG_SPL_ETH) && defined(CONFIG_XPL_BUILD))

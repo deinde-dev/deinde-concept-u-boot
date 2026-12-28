@@ -11,6 +11,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <linux/errno.h>
@@ -98,7 +99,7 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 				    env_config_str, strlen(env_config_str) + 1, 1);
 }
 
-int board_late_init(void)
+static int osm_s_mx8mp_setup_usb_boot(void)
 {
 	if (IS_ENABLED(CONFIG_KONTRON_HW_UID))
 		get_serial_number(uid_otp_locations, ARRAY_SIZE(uid_otp_locations));
@@ -110,6 +111,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, osm_s_mx8mp_setup_usb_boot);
 
 #if IS_ENABLED(CONFIG_ENV_IS_IN_MMC)
 int board_mmc_get_env_dev(int devno)

@@ -4,6 +4,7 @@
  * Lukasz Majewski, DENX Software Engineering, lukma@denx.de
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -119,7 +120,7 @@ void board_misc_setup(void)
 		env_set("key1", "on");
 }
 
-int board_late_init(void)
+static int kp_imx53_setup_power_eeprom(void)
 {
 	int ret = 0;
 
@@ -140,6 +141,7 @@ int board_late_init(void)
 
 	return ret;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, kp_imx53_setup_power_eeprom);
 
 #if IS_ENABLED(CONFIG_BOOTSTAGE)
 #define GPIO_DR 0x0

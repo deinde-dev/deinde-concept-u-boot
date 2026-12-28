@@ -182,7 +182,7 @@ static int mpc837xerdb_load_vsc7385(void)
 }
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mpc837xerdb_load_vsc7385);
 
-int board_late_init(void)
+static int mpc837xerdb_setup_usb(void)
 {
 	volatile immap_t *immap = (immap_t *) CONFIG_SYS_IMMR;
 #ifdef CONFIG_USB_HOST
@@ -190,6 +190,7 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mpc837xerdb_setup_usb);
 
 #if defined(CONFIG_OF_BOARD_SETUP)
 

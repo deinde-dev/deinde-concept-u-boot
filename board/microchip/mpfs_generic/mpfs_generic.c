@@ -116,7 +116,7 @@ static int mpfs_generic_release_resets(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mpfs_generic_release_resets);
 
-int board_late_init(void)
+static int mpfs_set_serial_mac(void)
 {
 #if IS_ENABLED(CONFIG_MPFS_SYSCONTROLLER)
 	u32 ret;
@@ -213,6 +213,7 @@ out:
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mpfs_set_serial_mac);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

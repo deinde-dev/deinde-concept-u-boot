@@ -45,9 +45,9 @@ once user is setting through jumpers on the board - see page no:1546 on [5]
 All possible bootmode values are defined in Table 6-2:Boot_Mode MIO Pins
 on [5].
 
-board_late_init() will read the bootmode values using slcr bootmode register
-at runtime and assign the modeboot variable to specific bootmode string which
-is intern used in autoboot.
+zynq_setup_boot_env() will read the bootmode values using slcr bootmode
+register at runtime and assign the modeboot variable to specific bootmode string
+which is intern used in autoboot.
 
 SLCR bootmode register Bit[3:0] values
 

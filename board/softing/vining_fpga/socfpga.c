@@ -22,7 +22,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Miscellaneous platform dependent initialisations
  */
-int board_late_init(void)
+static int vining_fpga_setup_leds_usb(void)
 {
 	const unsigned int usb_nrst_gpio = 35;
 	struct udevice *dev;
@@ -49,6 +49,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, vining_fpga_setup_leds_usb);
 
 #ifndef CONFIG_XPL_BUILD
 static int vining_fpga_set_mac_serial(void)

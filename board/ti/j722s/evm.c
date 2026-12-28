@@ -11,6 +11,7 @@
 #include <cpu_func.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <spl.h>
 #include <asm/arch/k3-ddr.h>
@@ -35,10 +36,10 @@ void spl_perform_board_fixups(struct spl_image_info *spl_image)
 }
 #endif
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int j722s_set_fdtfile(void)
 {
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    j722s_set_fdtfile);

@@ -272,7 +272,7 @@ static void nvidia_board_late_init_generic(void)
 }
 #endif
 
-int board_late_init(void)
+static int tegra_setup_fan_env(void)
 {
 #if defined(CONFIG_TEGRA_SUPPORT_NON_SECURE)
 	if (tegra_cpu_is_non_secure()) {
@@ -296,6 +296,8 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    tegra_setup_fan_env);
 
 /*
  * In some SW environments, a memory carve-out exists to house a secure

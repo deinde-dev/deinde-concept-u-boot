@@ -279,7 +279,7 @@ int board_eth_init(struct bd_info *bis)
 	return pci_eth_init(bis);
 }
 
-int board_late_init(void)
+static int clearfog_set_fdtfile(void)
 {
 	if (env_get("fdtfile"))
 		return 0;
@@ -299,6 +299,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, clearfog_set_fdtfile);
 
 static bool has_emmc(void)
 {

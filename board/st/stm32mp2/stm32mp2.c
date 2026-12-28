@@ -89,7 +89,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int stm32mp2_setup_env(void)
 {
 	const void *fdt_compat;
 	int fdt_compat_len;
@@ -116,6 +116,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, stm32mp2_setup_env);
 
 void board_quiesce_devices(void)
 {

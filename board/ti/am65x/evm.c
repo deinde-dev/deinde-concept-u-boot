@@ -293,7 +293,7 @@ static int probe_daughtercards(void)
 }
 #endif
 
-int board_late_init(void)
+static int am65x_setup_board_env(void)
 {
 	if (IS_ENABLED(CONFIG_TI_I2C_BOARD_DETECT)) {
 		struct ti_am6_eeprom *ep = TI_AM6_EEPROM_DATA;
@@ -314,3 +314,5 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am65x_setup_board_env);

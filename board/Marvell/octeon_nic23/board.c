@@ -340,7 +340,7 @@ static void octeon_board_restore_pf(struct cyclic_info *c)
 	}
 }
 
-int board_late_init(void)
+static int nic23_setup_sfp_qlms(void)
 {
 	struct cyclic_info *cyclic;
 	struct gpio_desc gpio = {};
@@ -371,6 +371,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, nic23_setup_sfp_qlms);
 
 static int last_stage_init(void)
 {

@@ -684,7 +684,7 @@ static struct ti_fdt_map ti_omap_dra7_evm_fdt_map[] = {
 	{"dra76x_acd", "ti/omap/dra76-evm.dtb"},
 };
 
-int board_late_init(void)
+static int dra7xx_setup_env_power(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	char *name = "unknown";
@@ -732,6 +732,7 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dra7xx_setup_env_power);
 
 #ifdef CONFIG_XPL_BUILD
 void do_board_detect(void)

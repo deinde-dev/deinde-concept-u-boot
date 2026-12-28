@@ -115,7 +115,7 @@ int dh_setup_mac_address(struct eeprom_id_page *eip)
 	return ret;
 }
 
-int board_late_init(void)
+static int dh_imx8mp_setup_mac_env(void)
 {
 	u8 eeprom_buffer[DH_EEPROM_ID_PAGE_MAX_SIZE] = { 0 };
 	struct eeprom_id_page *eip = (struct eeprom_id_page *)eeprom_buffer;
@@ -140,6 +140,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dh_imx8mp_setup_mac_env);
 
 enum env_location env_get_location(enum env_operation op, int prio)
 {

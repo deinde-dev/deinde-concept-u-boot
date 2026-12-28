@@ -9,6 +9,7 @@
 #include <efi_loader.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <spl.h>
 
@@ -44,8 +45,7 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int beagleplay_set_fdtfile(void)
 {
 	char fdtfile[50];
 
@@ -55,7 +55,8 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    beagleplay_set_fdtfile);
 
 #ifdef CONFIG_SPL_BOARD_INIT
 

@@ -12,6 +12,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <linux/errno.h>
 #include <linux/kernel.h>
@@ -178,7 +179,7 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 				    env_config_str, strlen(env_config_str) + 1, 1);
 }
 
-int board_late_init(void)
+static int sl_mx8mm_setup_env(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -206,6 +207,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sl_mx8mm_setup_env);
 
 enum env_location env_get_location(enum env_operation op, int prio)
 {

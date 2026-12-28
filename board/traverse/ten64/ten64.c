@@ -241,7 +241,7 @@ int fdt_fixup_usb_hub(void *fdt)
 	return 0;
 }
 
-/* Called after SoC board_late_init in fsl-layerscape/soc.c */
+/* Called by layerscape_setup_env_flash() in fsl-layerscape/soc.c */
 int fsl_board_late_init(void)
 {
 	ten64_board_retimer_ds110df410_init();
@@ -550,7 +550,7 @@ static void ten64_board_retimer_ds110df410_init(void)
 
 /* Opt out of the fsl_setenv_bootcmd
  * in arch/arm/cpu/armv8/fsl-layerscape/soc.c
- * which is invoked by board_late_init.
+ * which is invoked by layerscape_setup_env_flash()
  */
 int fsl_setenv_bootcmd(void)
 {

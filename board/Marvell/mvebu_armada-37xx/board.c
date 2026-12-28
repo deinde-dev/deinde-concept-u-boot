@@ -111,8 +111,7 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int espressobin_setup_env(void)
 {
 	char *ptr = &default_environment[0];
 	struct udevice *dev;
@@ -188,7 +187,8 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    espressobin_setup_env);
 
 /* Board specific AHCI / SATA enable code */
 int board_ahci_enable(struct udevice *ahci_dev)

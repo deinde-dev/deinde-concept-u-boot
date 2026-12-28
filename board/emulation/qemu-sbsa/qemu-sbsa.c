@@ -85,7 +85,7 @@ static struct mm_region qemu_sbsa_mem_map[] = {
 
 struct mm_region *mem_map = qemu_sbsa_mem_map;
 
-int board_late_init(void)
+static int qemu_sbsa_init_usb(void)
 {
 	/* start usb so that usb keyboard can be used as input device */
 	if (IS_ENABLED(CONFIG_USB_KEYBOARD))
@@ -93,6 +93,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_sbsa_init_usb);
 
 /**
  * dtb_dt_qemu - Return the address of the QEMU provided FDT.

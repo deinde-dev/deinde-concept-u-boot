@@ -119,7 +119,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int imx8qm_mek_setup_env(void)
 {
 	char *fdt_file;
 	bool m4_booted;
@@ -141,3 +141,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8qm_mek_setup_env);

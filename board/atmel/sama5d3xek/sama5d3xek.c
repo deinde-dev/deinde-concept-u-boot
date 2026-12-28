@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -164,8 +165,7 @@ int dram_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d3xek_set_dtb_name(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	const int MAX_STR_LEN = 32;
@@ -184,7 +184,7 @@ int board_late_init(void)
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d3xek_set_dtb_name);
 
 /* SPL */
 #ifdef CONFIG_XPL_BUILD

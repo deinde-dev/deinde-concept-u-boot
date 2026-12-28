@@ -16,6 +16,7 @@
 #include <cpu_func.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <irq_func.h>
 #include <net.h>
@@ -458,8 +459,7 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int shc_check_button_set_mac(void)
 {
 	check_button_status();
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -470,7 +470,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, shc_check_button_set_mac);
 
 #if defined(CONFIG_USB_ETHER) && \
 	(!defined(CONFIG_XPL_BUILD) || defined(CONFIG_SPL_USB_ETHER))

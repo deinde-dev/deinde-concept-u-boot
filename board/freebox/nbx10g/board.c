@@ -35,7 +35,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int nbx10g_reset_phy(void)
 {
 	int ret;
 
@@ -53,3 +53,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, nbx10g_reset_phy);

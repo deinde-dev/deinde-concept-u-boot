@@ -664,8 +664,8 @@ config ROCKCHIP_COMMON_BOARD
 	phases ppl spl tpl vpl
 	help
 	  Rockchip SoCs have similar boot process, Common board file is mainly
-	  in charge of common process of board_init() and board_late_init() for
-	  U-Boot proper.
+	  in charge of common process of board_init() and late init for U-Boot
+	  proper.
 
 	  In SPL the common code loads and boots the Trust ATF and U-Boot
 	  firmware, and sets up DRAM if the board has no TPL. In TPL it sets up

@@ -191,7 +191,7 @@ __weak int rk_board_late_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int rockchip_setup_boot_mode(void)
 {
 	setup_boot_mode();
 
@@ -202,6 +202,8 @@ int board_late_init(void)
 
 	return rk_board_late_init();
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    rockchip_setup_boot_mode);
 
 int board_init(void)
 {

@@ -8,6 +8,7 @@
 #include <dm.h>
 #include <efi.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <log.h>
@@ -103,7 +104,7 @@ static struct mm_region qemu_arm64_mem_map[] = {
 struct mm_region *mem_map = qemu_arm64_mem_map;
 #endif
 
-int board_late_init(void)
+static int qemu_arm_init_devices(void)
 {
 	/*
 	 * Make sure virtio bus is enumerated so that peripherals
@@ -121,6 +122,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_arm_init_devices);
 
 int dram_init(void)
 {

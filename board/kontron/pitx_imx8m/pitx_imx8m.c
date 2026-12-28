@@ -172,8 +172,3 @@ uint mmc_get_env_part(struct mmc *mmc)
 	/* part 1 for eMMC, part 1 for SD card */
 	return (mmc_get_env_dev() == 0) ? 1 : 0;
 }
-
-int board_late_init(void)
-{
-	return 0;
-}

@@ -5,6 +5,7 @@
  */
 
 #include <dm/uclass.h>
+#include <event.h>
 #include <fastboot.h>
 #include <init.h>
 #include <mmc.h>
@@ -71,7 +72,7 @@ void spl_board_init(void)
 		printf("Fastboot failed: %d\n", ret);
 }
 #else
-int board_late_init(void)
+static int mtk_prepare_mmc_boot(void)
 {
 	int ret;
 
@@ -82,4 +83,5 @@ int board_late_init(void)
 	/* Keep fastboot available even if storage preparation failed. */
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mtk_prepare_mmc_boot);
 #endif

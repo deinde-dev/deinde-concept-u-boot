@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -76,13 +77,12 @@ void board_debug_uart_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d3_xplained_detect_pda(void)
 {
 	at91_pda_detect();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d3_xplained_detect_pda);
 
 int board_init(void)
 {

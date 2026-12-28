@@ -12,6 +12,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -30,7 +31,7 @@ int dram_init(void)
 	return 0;
 };
 
-int board_late_init(void)
+static int microblaze_setup_boot_env(void)
 {
 	ulong max_size;
 	u32 status = 0;
@@ -71,3 +72,4 @@ int board_late_init(void)
 
 	return board_late_init_xilinx();
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, microblaze_setup_boot_env);

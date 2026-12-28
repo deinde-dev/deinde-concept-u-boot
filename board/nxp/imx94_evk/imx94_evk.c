@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <asm/gpio.h>
 #include <asm/arch/clock.h>
@@ -17,7 +18,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx94_evk_setup_env(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC))
 		board_late_mmc_env_init();
@@ -29,6 +30,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx94_evk_setup_env);
 
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 int board_fix_fdt(void *fdt)

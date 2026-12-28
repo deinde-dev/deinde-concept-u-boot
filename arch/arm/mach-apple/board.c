@@ -7,6 +7,7 @@
 #include <dm/uclass-internal.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <lmb.h>
 
 #include <asm/armv8/mmu.h>
@@ -130,7 +131,7 @@ u64 get_page_table_size(void)
 
 #define lmb_alloc(size, addr) lmb_alloc_mem(LMB_MEM_ALLOC_ANY, SZ_2M, addr, size, LMB_NONE)
 
-int board_late_init(void)
+static int apple_set_load_addrs(void)
 {
 	u32 status = 0;
 	phys_addr_t addr;
@@ -159,6 +160,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, apple_set_load_addrs);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

@@ -6,6 +6,7 @@
  *
  */
 
+#include <event.h>
 #include <fdtdec.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -198,7 +199,7 @@ static void pmic_fixup(int addr)
 	}
 }
 
-int board_late_init(void)
+static int br_zynq_setup_boot_mode_pmic(void)
 {
 	ofnode node;
 	u32 addr;
@@ -218,6 +219,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, br_zynq_setup_boot_mode_pmic);
 #endif
 
 int dram_init(void)

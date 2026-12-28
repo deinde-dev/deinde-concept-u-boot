@@ -283,8 +283,7 @@ int board_init(void)
 	return 0;
 }
 
-#if defined(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int xea_set_som_rev(void)
 {
 	int ret = env_set_ulong("board_som_rev", get_som_rev());
 
@@ -293,7 +292,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, xea_set_som_rev);
 
 static int xea_show_board(void)
 {

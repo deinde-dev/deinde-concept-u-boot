@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -148,10 +149,11 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int armada_8k_setup_xhci(void)
 {
 	/* Pre-configure the USB ports (overcurrent, VBus) */
 	board_xhci_config();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, armada_8k_setup_xhci);

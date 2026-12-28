@@ -167,7 +167,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int udoo_setup_board_rev_enet(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	if (is_cpu_type(MXC_CPU_MX6Q))
@@ -179,6 +179,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, udoo_setup_board_rev_enet);
 
 static int udoo_show_board(void)
 {

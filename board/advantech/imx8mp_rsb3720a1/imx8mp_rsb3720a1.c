@@ -186,7 +186,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int rsb3720a1_set_board_name(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)) {
 		env_set("board_name", "RSB3720A1");
@@ -195,6 +195,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, rsb3720a1_set_board_name);
 
 #ifdef CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_USE_SECTOR
 #define UBOOT_RAW_SECTOR_OFFSET 0x40

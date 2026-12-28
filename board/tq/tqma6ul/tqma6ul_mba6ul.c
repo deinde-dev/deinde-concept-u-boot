@@ -87,7 +87,7 @@ static void mba6ul_set_fdt_file(void)
 	}
 }
 
-int board_late_init(void)
+static int tqma6ul_setup_env(void)
 {
 	unsigned int bmode =
 		(imx6_src_get_boot_mode() & IMX6_BMODE_MASK) >> IMX6_BMODE_SHIFT;
@@ -123,6 +123,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, tqma6ul_setup_env);
 
 int board_mmc_get_env_dev(int devno)
 {

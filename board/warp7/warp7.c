@@ -100,7 +100,7 @@ static int warp7_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, warp7_show_board);
 
-int board_late_init(void)
+static int warp7_setup_wdog_env(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -135,3 +135,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, warp7_setup_wdog_env);

@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <malloc.h>
 #include <net-common.h>
@@ -15,7 +16,7 @@
 #define S4SK_FPGA_I2C_MAC_OFFSET		0x58
 #define S4SK_FPGA_I2C_MAC_WIDTH			8
 
-int board_late_init(void)
+static int s4sk_set_mac(void)
 {
 	/*
 	 * Extract AVB and TSN0,1,2 MAC addresses from FPGA via I2C.
@@ -83,3 +84,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, s4sk_set_mac);

@@ -90,7 +90,7 @@ int board_init(void)
 
 #define SDRAM_SIZE_STR_LEN 5
 
-int board_late_init(void)
+static int imx93_var_som_setup_eeprom_env(void)
 {
 	int ret;
 	struct var_eeprom *ep = VAR_EEPROM_DATA;
@@ -132,3 +132,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx93_var_som_setup_eeprom_env);

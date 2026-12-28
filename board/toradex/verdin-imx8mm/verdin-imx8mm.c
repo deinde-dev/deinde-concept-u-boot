@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/sys_proto.h>
@@ -104,12 +105,13 @@ static void select_dt_from_module_version(void)
 	}
 }
 
-int board_late_init(void)
+static int verdin_imx8mm_select_dt(void)
 {
 	select_dt_from_module_version();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, verdin_imx8mm_select_dt);
 
 int board_phys_sdram_size(phys_size_t *size)
 {

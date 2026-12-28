@@ -426,7 +426,7 @@ static int load_parameters_from_factoryset(void)
 	return factoryset_env_set();
 }
 
-int board_late_init(void)
+static int capricorn_setup_env_led(void)
 {
 	env_set("sec_boot", "no");
 #ifdef CONFIG_AHAB_BOOT
@@ -446,6 +446,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, capricorn_setup_env_led);
 
 /* Service button */
 #define MAX_PIN_NUMBER			128

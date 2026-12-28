@@ -238,7 +238,7 @@ int board_ehci_hcd_init(int port)
 	return 0;
 }
 
-int board_late_init(void)
+static int brppt2_set_boot_mode(void)
 {
 	ulong b_mode = 4;
 
@@ -249,6 +249,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, brppt2_set_boot_mode);
 
 int board_init(void)
 {

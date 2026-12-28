@@ -232,13 +232,14 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int mx53loco_init_power(void)
 {
 	if (!power_init())
 		clock_1GHz();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx53loco_init_power);
 
 static int mx53loco_show_board(void)
 {

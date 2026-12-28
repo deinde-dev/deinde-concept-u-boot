@@ -468,7 +468,7 @@ int ft_board_setup(void *fdt, struct bd_info *bd)
 }
 #endif
 
-int board_late_init(void)
+static int mx6cuboxi_set_board_name(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	request_detect_gpios();
@@ -511,6 +511,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6cuboxi_set_board_name);
 
 /*
  * This is not a perfect match. Avoid dependency on the DM GPIO driver needed

@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -71,15 +72,14 @@ static void sama5d4ek_usb_hw_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d4ek_show_info(void)
 {
 #ifdef CONFIG_VIDEO
 	at91_video_show_board_info();
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d4ek_show_info);
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 static void sama5d4ek_serial3_hw_init(void)

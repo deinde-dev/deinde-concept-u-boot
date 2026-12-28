@@ -8,6 +8,7 @@
 #include <asm/io.h>
 #include <asm/mach-imx/boot_mode.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <fdt_support.h>
 #include <jffs2/load_kernel.h>
@@ -63,7 +64,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int phycore_imx8mp_setup_boot_env(void)
 {
 	u8 spi = phytec_get_imx8m_spi(NULL);
 
@@ -90,6 +91,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, phycore_imx8mp_setup_boot_env);
 
 int board_phys_sdram_size(phys_size_t *size)
 {

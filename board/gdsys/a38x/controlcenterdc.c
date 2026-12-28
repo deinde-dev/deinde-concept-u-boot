@@ -246,13 +246,14 @@ int ccdc_eth_init(void)
 
 #endif
 
-int board_late_init(void)
+static int controlcenterdc_init_hydra(void)
 {
 #ifndef CONFIG_XPL_BUILD
 	hydra_initialize();
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, controlcenterdc_init_hydra);
 
 static int gdsys_fix_fdt(void *ctx, struct event *event)
 {

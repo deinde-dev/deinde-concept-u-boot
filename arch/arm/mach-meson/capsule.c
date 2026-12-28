@@ -12,8 +12,8 @@
  * To be able to support multiple devices and flash to the correct one we need
  * to automatically generate the dfu_string and fw_name to match the device we
  * are booted from. This is done by meson_setup_capsule() which is then called
- * in board_late_init(). Right now we support EFI capsule updates on SPI flash,
- * eMMC and SD cards.
+ * in meson_setup_boot_source(). Right now we support EFI capsule updates on SPI
+ * flash, eMMC and SD cards.
  */
 struct efi_fw_image fw_images[] = {
 	{

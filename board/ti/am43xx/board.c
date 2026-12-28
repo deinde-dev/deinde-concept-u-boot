@@ -680,7 +680,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 #if IS_ENABLED(CONFIG_DM_USB) && IS_ENABLED(CONFIG_OF_CONTROL)
 static int device_okay(const char *path)
 {
@@ -694,7 +693,7 @@ static int device_okay(const char *path)
 }
 #endif
 
-int board_late_init(void)
+static int am43xx_setup_env_usb(void)
 {
 	struct udevice *dev;
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -720,7 +719,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, am43xx_setup_env_usb);
 
 #if !IS_ENABLED(CONFIG_DM_USB_GADGET)
 #ifdef CONFIG_USB_DWC3

@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <dm/ofnode.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <image.h>
 #include <log.h>
@@ -27,7 +28,7 @@ int is_flash_available(void)
 }
 #endif
 
-int board_late_init(void)
+static int qemu_riscv_init_devices(void)
 {
 	/* start usb so that usb keyboard can be used as input device */
 	if (IS_ENABLED(CONFIG_USB_KEYBOARD))
@@ -45,6 +46,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_riscv_init_devices);
 
 #ifdef CONFIG_SPL
 u32 spl_boot_device(void)

@@ -30,8 +30,7 @@ static void rgb_leds_init(void)
 	atmel_pio4_set_pio_output(AT91_PIO_PORTA, 8, 1);	/* LED BLUE */
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d27_wlsom1_ek_detect_pda(void)
 {
 #ifdef CONFIG_VIDEO
 	at91_video_show_board_info();
@@ -39,7 +38,7 @@ int board_late_init(void)
 	at91_pda_detect();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d27_wlsom1_ek_detect_pda);
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 static void board_uart0_hw_init(void)

@@ -13,6 +13,7 @@
 #include <asm/psci.h>
 #include <dm/ofnode.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <linux/arm-smccc.h>
@@ -395,7 +396,7 @@ void __weak qcom_late_init(void)
 #define lmb_alloc(size, addr) lmb_alloc_mem(LMB_MEM_ALLOC_ANY, SZ_2M, addr, size, LMB_NONE)
 
 /* Stolen from arch/arm/mach-apple/board.c */
-int board_late_init(void)
+static int snapdragon_set_load_addrs(void)
 {
 	u32 status = 0, fdt_status = 0;
 	phys_addr_t addr;
@@ -467,3 +468,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, snapdragon_set_load_addrs);

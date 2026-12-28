@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <log.h>
@@ -131,7 +132,7 @@ static int fixup_enet_clock(enum engicam_boards board_detected)
 	return enable_fec_anatop_clock(0, ENET_50MHZ);
 }
 
-int board_late_init(void)
+static int engicam_setup_boot_env(void)
 {
 	enum engicam_boards board_detected = IMX6Q_ICORE;
 
@@ -172,6 +173,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, engicam_setup_boot_env);
 
 int board_init(void)
 {

@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -30,7 +31,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx8mm_phg_setup_env(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)) {
 		env_set("board_name", "PHG");
@@ -44,3 +45,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8mm_phg_setup_env);

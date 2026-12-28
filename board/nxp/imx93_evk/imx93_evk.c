@@ -5,6 +5,7 @@
 
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/sys_proto.h>
 
@@ -28,7 +29,7 @@ struct efi_capsule_update_info update_info = {
 };
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int board_late_init(void)
+static int imx93_evk_setup_env(void)
 {
 #if IS_ENABLED(CONFIG_ENV_IS_IN_MMC) || IS_ENABLED(CONFIG_ENV_IS_NOWHERE)
 	board_late_mmc_env_init();
@@ -40,3 +41,4 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx93_evk_setup_env);

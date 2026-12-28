@@ -216,8 +216,7 @@ static int colibri_vf_setup_clocks_gpio(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, colibri_vf_setup_clocks_gpio);
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int colibri_vf_check_recovery(void)
 {
 	struct src *src = (struct src *)SRC_BASE_ADDR;
 
@@ -229,7 +228,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, colibri_vf_check_recovery);
 
 int board_init(void)
 {

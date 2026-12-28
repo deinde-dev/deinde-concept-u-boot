@@ -193,8 +193,7 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int mx51evk_init_power(void)
 {
 #ifdef CONFIG_MXC_SPI
 	setup_iomux_spi();
@@ -203,7 +202,7 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx51evk_init_power);
 
 /*
  * Do not overwrite the console

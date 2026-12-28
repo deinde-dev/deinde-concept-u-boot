@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <malloc.h>
 #include <errno.h>
 #include <asm/io.h>
@@ -389,7 +390,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int librem5_setup_env(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)) {
 		/*
@@ -441,3 +442,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, librem5_setup_env);

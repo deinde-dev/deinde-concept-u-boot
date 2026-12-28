@@ -10,6 +10,7 @@
 #include <asm/mach-imx/boot_mode.h>
 #include <dwc3-uboot.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <fdt_support.h>
 #include <jffs2/load_kernel.h>
@@ -55,7 +56,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int libra_fpsc_setup_boot_env(void)
 {
 	switch (get_boot_device()) {
 	case SD2_BOOT:
@@ -77,6 +78,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, libra_fpsc_setup_boot_env);
 
 int board_phys_sdram_size(phys_size_t *size)
 {

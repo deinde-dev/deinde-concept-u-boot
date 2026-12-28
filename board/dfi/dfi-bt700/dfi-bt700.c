@@ -32,7 +32,7 @@ static int dfi_bt700_setup_uart_wdt(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, dfi_bt700_setup_uart_wdt);
 
-int board_late_init(void)
+static int dfi_bt700_reset_usb_hub(void)
 {
 	struct gpio_desc desc;
 	int ret;
@@ -58,3 +58,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dfi_bt700_reset_usb_hub);

@@ -168,7 +168,7 @@ static int board_get_hwcode(void)
 	return hw_code;
 }
 
-int board_late_init(void)
+static int dh_imx6_setup_mac_env(void)
 {
 	u32 hw_code;
 	char buf[16];
@@ -202,6 +202,7 @@ int board_late_init(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dh_imx6_setup_mac_env);
 
 static int dh_imx6_show_board(void)
 {

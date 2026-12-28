@@ -13,6 +13,7 @@
 #include <linux/delay.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <miiphy.h>
 #include <netdev.h>
 
@@ -53,7 +54,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int librem5_devkit_set_board_name(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)) {
 		char fdt_str[50];
@@ -75,3 +76,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, librem5_devkit_set_board_name);

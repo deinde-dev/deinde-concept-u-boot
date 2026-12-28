@@ -359,7 +359,6 @@ static int probe_daughtercards(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static struct ti_fdt_map ti_j721e_evm_fdt_map[] = {
 	{"j721e", "ti/k3-j721e-common-proc-board.dtb"},
 	{"j721e-sk", "ti/k3-j721e-sk.dtb"},
@@ -421,7 +420,7 @@ static void qsgmii_daughtercard_env_update(void)
 	}
 }
 
-int board_late_init(void)
+static int j721e_setup_board_env(void)
 {
 	if (IS_ENABLED(CONFIG_TI_I2C_BOARD_DETECT)) {
 		setup_board_eeprom_env();
@@ -437,7 +436,8 @@ int board_late_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    j721e_setup_board_env);
 
 static int __maybe_unused detect_SW3_1_state(void)
 {

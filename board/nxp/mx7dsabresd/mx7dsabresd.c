@@ -292,7 +292,7 @@ static int mx7dsabresd_setup_pmic(void)
 EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx7dsabresd_setup_pmic);
 #endif
 
-int board_late_init(void)
+static int mx7dsabresd_setup_wdog_mac(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 	unsigned char eth1addr[6];
@@ -314,6 +314,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx7dsabresd_setup_wdog_mac);
 
 static int mx7dsabresd_show_board(void)
 {

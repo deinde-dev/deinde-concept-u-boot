@@ -5,8 +5,9 @@
 
 #include <asm/arch/sys_proto.h>
 #include <env.h>
+#include <event.h>
 
-int board_late_init(void)
+static int imx8mn_smm_s2_setup_usb_boot(void)
 {
 	if (is_usb_boot()) {
 		env_set("bootcmd", "run bootcmd_mfg");
@@ -15,3 +16,4 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8mn_smm_s2_setup_usb_boot);

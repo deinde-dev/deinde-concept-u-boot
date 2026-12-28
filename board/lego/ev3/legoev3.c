@@ -147,9 +147,10 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int ev3_set_serial(void)
 {
 	setup_serial_number();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, ev3_set_serial);

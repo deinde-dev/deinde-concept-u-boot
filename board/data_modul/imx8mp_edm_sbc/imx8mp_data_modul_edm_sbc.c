@@ -11,6 +11,7 @@
 #include <env.h>
 #include <env_internal.h>
 #include <linux/bitfield.h>
+#include <event.h>
 #include <malloc.h>
 #include <net.h>
 #include <spl.h>
@@ -44,7 +45,7 @@ enum env_location env_get_location(enum env_operation op, int prio)
 	return prio ? ENVL_UNKNOWN : ENVL_MMC;
 }
 
-int board_late_init(void)
+static int dmo_imx8mp_setup_boot_mac_hub(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -59,6 +60,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dmo_imx8mp_setup_boot_mac_hub);
 
 int fdtdec_board_setup(const void *fdt_blob)
 {

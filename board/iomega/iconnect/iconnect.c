@@ -105,9 +105,10 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int iconnect_init_pci(void)
 {
 	/* Do late init to ensure successful enumeration of PCIe devices */
 	pci_init();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, iconnect_init_pci);

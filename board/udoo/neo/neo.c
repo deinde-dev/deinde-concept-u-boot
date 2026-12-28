@@ -200,7 +200,7 @@ int board_mmc_init(struct bd_info *bis)
 	return fsl_esdhc_initialize(bis, &usdhc_cfg[0]);
 }
 
-int board_late_init(void)
+static int udoo_neo_set_board_name(void)
 {
 	int *board_type = (int *)OCRAM_START;
 
@@ -210,6 +210,7 @@ int board_late_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, udoo_neo_set_board_name);
 
 #ifdef CONFIG_XPL_BUILD
 

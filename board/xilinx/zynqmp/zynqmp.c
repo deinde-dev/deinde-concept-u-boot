@@ -296,7 +296,6 @@ static u8 __maybe_unused zynqmp_get_bootmode(void)
 	return bootmode;
 }
 
-#if defined(CONFIG_BOARD_LATE_INIT)
 static const struct {
 	u32 bit;
 	const char *name;
@@ -498,7 +497,7 @@ static int boot_targets_setup(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int zynqmp_setup_boot_env(void)
 {
 	int ret, multiboot;
 
@@ -531,7 +530,8 @@ int board_late_init(void)
 
 	return board_late_init_xilinx();
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    zynqmp_setup_boot_env);
 
 static int zynqmp_show_board(void)
 {
