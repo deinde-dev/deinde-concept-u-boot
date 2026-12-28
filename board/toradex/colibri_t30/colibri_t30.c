@@ -18,13 +18,18 @@
 #include "pinmux-config-colibri_t30.h"
 #include "../common/tdx-common.h"
 
-int misc_init_r(void)
+static int colibri_t30_show_recovery(void)
 {
 	if (readl(NV_PA_BASE_SRAM + NVBOOTINFOTABLE_BOOTTYPE) ==
 	    NVBOOTTYPE_RECOVERY)
 		printf("USB recovery mode\n");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return colibri_t30_show_recovery();
 }
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)

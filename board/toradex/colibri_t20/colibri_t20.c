@@ -26,7 +26,7 @@
 #define PMU_SUPPLYENE_SYSINEN	(1<<5)
 #define PMU_SUPPLYENE_EXITSLREQ	(1<<1)
 
-int misc_init_r(void)
+static int colibri_t20_disable_pmic_sleep(void)
 {
 	/* Disable PMIC sleep mode on low supply voltage */
 	struct udevice *dev;
@@ -64,6 +64,11 @@ int misc_init_r(void)
 		printf("USB recovery mode\n");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return colibri_t20_disable_pmic_sleep();
 }
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)

@@ -36,7 +36,7 @@
 #define VCC_USBO1	TEGRA_GPIO(T, 5)
 #define VCC_USBO1_V1_0	TEGRA_GPIO(N, 4)
 
-int misc_init_r(void)
+static int apalis_tk1_setup_recovery_usb(void)
 {
 	if (readl(NV_PA_BASE_SRAM + NVBOOTINFOTABLE_BOOTTYPE) ==
 	    NVBOOTTYPE_RECOVERY) {
@@ -88,6 +88,11 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return apalis_tk1_setup_recovery_usb();
 }
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
