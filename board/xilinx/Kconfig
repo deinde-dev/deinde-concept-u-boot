@@ -71,6 +71,7 @@ config BOOT_SCRIPT_OFFSET
 
 config CMD_FRU
 	bool "FRU information for product"
+	select GETOPT
 	help
 	  This option enables FRU commands to capture and display FRU
 	  information present in the device. The FRU Information is used

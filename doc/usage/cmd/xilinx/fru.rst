@@ -151,11 +151,12 @@ Return value
 ------------
 
 The return value $? is 0 (true) if the sub-command did its work and 1
-(false) if the table cannot be parsed, if nothing has been captured, or if
-an address is not a valid hex number. In each of those cases the
-sub-command which failed is named along with the error number behind it.
+(false) if the table cannot be parsed or if nothing has been captured. In
+both of those cases the sub-command which failed is named along with the
+error number behind it.
 
-A sub-command given too few arguments shows the usage message instead.
+A sub-command given too few arguments shows the usage message instead, as
+does *capture* when an address or a size is not a valid hex number.
 
 See also
 --------
