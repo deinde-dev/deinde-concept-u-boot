@@ -543,13 +543,18 @@ void spl_board_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int ls1021atwr_set_chain_of_trust(void)
 {
 #ifdef CONFIG_CHAIN_OF_TRUST
 	fsl_setenv_chain_of_trust();
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return ls1021atwr_set_chain_of_trust();
 }
 #endif
 
