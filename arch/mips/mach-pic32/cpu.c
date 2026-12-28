@@ -114,10 +114,15 @@ int dram_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int pic32_set_io_base(void)
 {
 	set_io_port_base(0);
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return pic32_set_io_base();
 }
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
