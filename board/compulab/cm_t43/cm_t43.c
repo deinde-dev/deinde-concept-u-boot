@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <i2c.h>
 #include <miiphy.h>
 #include <cpsw.h>
@@ -24,7 +25,7 @@ DECLARE_GLOBAL_DATA_PTR;
 static struct ctrl_dev *cdev = (struct ctrl_dev *)CTRL_DEVICE_BASE;
 
 /* setup board specific PMIC */
-int power_init_board(void)
+static int cm_t43_setup_pmic(void)
 {
 	struct pmic *p;
 	uchar tps_status = 0;
@@ -42,6 +43,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, cm_t43_setup_pmic);
 
 int board_init(void)
 {

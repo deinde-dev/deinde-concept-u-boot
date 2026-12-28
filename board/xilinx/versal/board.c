@@ -9,6 +9,7 @@
 #include <dfu.h>
 #include <env.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <env_internal.h>
@@ -65,7 +66,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_early_init_r(void)
+static int versal_setup_el3_timer(void)
 {
 	if (current_el() != 3)
 		return 0;
@@ -74,6 +75,7 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, versal_setup_el3_timer);
 
 unsigned long do_go_exec(ulong (*entry)(int, char * const []), int argc,
 			 char *const argv[])

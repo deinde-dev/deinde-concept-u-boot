@@ -61,7 +61,7 @@ DECLARE_GLOBAL_DATA_PTR;
 	PAD_CTL_DSE_80ohm   | PAD_CTL_SRE_FAST  | PAD_CTL_HYS)
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int mx6ul_evk_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -93,6 +93,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6ul_evk_setup_pmic);
 #endif
 
 int dram_init(void)

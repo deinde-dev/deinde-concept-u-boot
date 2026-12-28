@@ -6,6 +6,7 @@
 
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <mapmem.h>
 #include <net.h>
@@ -213,7 +214,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int e850_96_setup_pmic(void)
 {
 	int err;
 
@@ -223,3 +224,4 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, e850_96_setup_pmic);

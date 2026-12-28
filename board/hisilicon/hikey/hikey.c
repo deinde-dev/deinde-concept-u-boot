@@ -413,7 +413,7 @@ static int init_dwmmc(void)
 }
 
 /* setup board specific PMIC */
-int power_init_board(void)
+static int hikey_setup_pmic(void)
 {
 	/* init the hi6220 pmussi ip */
 	hi6220_pmussi_init();
@@ -422,6 +422,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, hikey_setup_pmic);
 
 int board_mmc_init(struct bd_info *bis)
 {

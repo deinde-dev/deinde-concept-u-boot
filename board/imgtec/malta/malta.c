@@ -200,7 +200,7 @@ int malta_fix_fdt(void *ctx, struct event *event)
 EVENT_SPY_FULL(EVT_FT_FIXUP_F, malta_fix_fdt);
 #endif
 
-int board_early_init_r(void)
+static int malta_setup_pci(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -246,3 +246,4 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, malta_setup_pci);

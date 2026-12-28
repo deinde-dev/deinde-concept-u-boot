@@ -11,6 +11,7 @@
 
 #include <command.h>
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <i2c_eeprom.h>
 #include <env.h>
@@ -1089,6 +1090,7 @@ int mac_read_from_eeprom(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_ID_EEPROM, EVT_SETTINGS_R, mac_read_from_eeprom);
 
 int serial_read_from_eeprom(int devnum)
 {

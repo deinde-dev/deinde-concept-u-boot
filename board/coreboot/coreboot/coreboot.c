@@ -3,12 +3,13 @@
  * Copyright (C) 2018, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <splash.h>
 #include <init.h>
 #include <smbios.h>
 #include <asm/cb_sysinfo.h>
 
-int board_early_init_r(void)
+static int coreboot_init_pci(void)
 {
 	/*
 	 * Make sure PCI bus is enumerated so that peripherals on the PCI bus
@@ -18,6 +19,7 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, coreboot_init_pci);
 
 static struct splash_location coreboot_splash_locations[] = {
 	{

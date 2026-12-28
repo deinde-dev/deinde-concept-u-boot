@@ -122,10 +122,11 @@ static int qemu_m68k_parse_bootinfo(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, qemu_m68k_parse_bootinfo);
 
-int board_early_init_r(void)
+static int qemu_m68k_create_virtio(void)
 {
 	return create_virtio_mmios();
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, qemu_m68k_create_virtio);
 
 static int qemu_m68k_show_board(void)
 {

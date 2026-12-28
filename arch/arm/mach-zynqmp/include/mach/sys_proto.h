@@ -53,8 +53,10 @@ void initialize_tcm(enum tcm_mode mode);
 #if defined(CONFIG_DEFINE_TCM_OCM_MMAP)
 void tcm_init(enum tcm_mode mode);
 #endif
-/* EL3 clock/timer register setup, called from board_early_init_r() */
+/* EL3 clock/timer register setup, called from zynqmp_setup_el3_timer() */
 void zynqmp_timer_setup(void);
+/* Set up the clock/timer registers if running at EL3. Returns 0 */
+int zynqmp_setup_el3_timer(void);
 /* Direct MMIO accessors (EL3/SPL or no-firmware path) */
 int zynqmp_mmio_rawread(const u32 address, u32 *value);
 int zynqmp_mmio_rawwrite(const u32 address, const u32 mask, const u32 value);

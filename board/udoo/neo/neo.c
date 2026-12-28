@@ -8,6 +8,7 @@
  * Author: Francesco Montefoschi <francesco.monte@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/crm_regs.h>
@@ -71,7 +72,7 @@ int dram_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int udoo_neo_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -90,6 +91,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, udoo_neo_setup_pmic);
 
 static iomux_v3_cfg_t const usdhc2_pads[] = {
 	MX6_PAD_SD2_CLK__USDHC2_CLK | MUX_PAD_CTRL(USDHC_PAD_CTRL),

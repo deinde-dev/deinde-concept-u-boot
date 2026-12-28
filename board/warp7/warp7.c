@@ -44,7 +44,7 @@ static iomux_v3_cfg_t const wdog_pads[] = {
 };
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int warp7_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -64,6 +64,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, warp7_setup_pmic);
 #endif
 
 int board_init(void)

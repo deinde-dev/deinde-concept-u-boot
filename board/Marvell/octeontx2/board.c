@@ -87,11 +87,12 @@ void board_quiesce_devices(void)
 	smc_disable_rvu_lfs(0);
 }
 
-int board_early_init_r(void)
+static int octeontx2_init_pci(void)
 {
 	pci_init();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, octeontx2_init_pci);
 
 int timer_init(void)
 {

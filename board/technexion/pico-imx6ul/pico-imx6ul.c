@@ -161,7 +161,7 @@ int board_early_init_f(void)
 }
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int pico_imx6ul_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -190,6 +190,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, pico_imx6ul_setup_pmic);
 #endif
 
 int board_usb_phy_mode(int port)

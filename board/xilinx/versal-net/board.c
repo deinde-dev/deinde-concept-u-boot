@@ -62,7 +62,7 @@ static int versal_net_init_debug_uart(void)
 EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_F, EVT_BOARD_EARLY_INIT_F,
 		    versal_net_init_debug_uart);
 
-int board_early_init_r(void)
+static int versal_net_setup_el3_timer(void)
 {
 	if (current_el() != 3)
 		return 0;
@@ -71,6 +71,7 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, versal_net_setup_el3_timer);
 
 static int spi_get_bootseq(u8 bootmode, const char **modename)
 {

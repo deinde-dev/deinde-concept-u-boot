@@ -5,6 +5,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/arch-rockchip/clock.h>
@@ -61,7 +62,7 @@ static int veyron_init(void)
 }
 #endif
 
-int board_early_init_r(void)
+static int veyron_setup_power_clk(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -86,4 +87,5 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, veyron_setup_power_clk);
 #endif

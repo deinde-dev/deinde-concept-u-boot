@@ -220,7 +220,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int colibri_imx7_setup_pmic(void)
 {
 	struct udevice *dev;
 	int reg, ver;
@@ -255,6 +255,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, colibri_imx7_setup_pmic);
 
 void reset_cpu(void)
 {

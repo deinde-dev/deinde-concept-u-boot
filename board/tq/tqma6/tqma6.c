@@ -167,7 +167,7 @@ static const char *tqma6_get_boardname(void)
 
 #if IS_ENABLED(CONFIG_DM_PMIC)
 /* setup board specific PMIC */
-int power_init_board(void)
+static int tqma6_show_pmic(void)
 {
 	struct udevice *dev;
 	u32 reg, rev;
@@ -183,6 +183,7 @@ int power_init_board(void)
 	printf("PMIC:  PFUZE100 ID=0x%02x REV=0x%02x\n", reg, rev);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, tqma6_show_pmic);
 #endif
 #define FDTFILE_STRLEN 32u
 int board_late_init(void)

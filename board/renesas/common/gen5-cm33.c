@@ -1300,7 +1300,7 @@ static int rcar_gen5_init_hw(void)
 }
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rcar_gen5_init_hw);
 
-int board_early_init_r(void)
+static int gen5_cm33_init_dram(void)
 {
 	u32 remaptmp = readl(RSIP_CTL_ESICREMAP0);
 	struct udevice *dev;
@@ -1319,6 +1319,7 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, gen5_cm33_init_dram);
 
 /**
  * board_debug_uart_init() - Initialize all HSCIF

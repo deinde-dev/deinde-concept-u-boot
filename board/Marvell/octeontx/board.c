@@ -42,11 +42,12 @@ int octeontx_board_has_pmp(void)
 	return (otx_is_board("sff8104") || otx_is_board("nas8104"));
 }
 
-int board_early_init_r(void)
+static int octeontx_init_pci(void)
 {
 	pci_init();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, octeontx_init_pci);
 
 int board_init(void)
 {

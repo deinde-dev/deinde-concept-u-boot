@@ -25,6 +25,7 @@ config TARGET_CL_SOM_IMX7
 	bool "CL-SOM-iMX7"
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select MX7D
 	select SUPPORT_SPL
 	imply CMD_DM
@@ -34,6 +35,7 @@ config TARGET_IMX7_CM
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select MX7D
 	select SUPPORT_SPL
 	imply CMD_DM
@@ -52,6 +54,7 @@ config TARGET_MX7DSABRESD
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select MX7D
 	imply CMD_DM
 	select FSL_CAAM
@@ -61,6 +64,7 @@ config TARGET_PICO_IMX7D
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select MX7D
 	select SUPPORT_SPL
 	imply CMD_DM
@@ -78,6 +82,7 @@ config TARGET_WARP7
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select MX7D
 	imply CMD_DM
 	imply OF_UPSTREAM
@@ -87,6 +92,7 @@ config TARGET_COLIBRI_IMX7
 	select DM
 	select DM_SERIAL
 	select DM_THERMAL
+	select EVENT_POWER_INIT
 	select MX7D
 	imply CMD_DM
 

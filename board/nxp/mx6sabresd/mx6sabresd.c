@@ -440,7 +440,7 @@ int board_init(void)
 }
 
 #ifndef CONFIG_XPL_BUILD
-int power_init_board(void)
+static int mx6sabresd_setup_pmic(void)
 {
 	struct udevice *dev;
 	unsigned int reg;
@@ -471,6 +471,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sabresd_setup_pmic);
 #endif
 
 #ifdef CONFIG_MXC_SPI

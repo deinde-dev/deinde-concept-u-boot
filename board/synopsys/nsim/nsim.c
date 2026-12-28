@@ -9,7 +9,7 @@
 #include <virtio_types.h>
 #include <virtio.h>
 
-int board_early_init_r(void)
+static int nsim_init_virtio(void)
 {
 	/*
 	 * Make sure virtio bus is enumerated so that peripherals
@@ -19,6 +19,8 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_R, EVT_BOARD_EARLY_INIT_R,
+		    nsim_init_virtio);
 
 static int nsim_show_board(void)
 {

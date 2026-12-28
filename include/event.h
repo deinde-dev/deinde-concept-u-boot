@@ -205,6 +205,28 @@ enum event_t {
 	EVT_RESERVE_BOARD,
 
 	/**
+	 * @EVT_BOARD_EARLY_INIT_R:
+	 * This event is triggered soon after relocation, once driver model and
+	 * the serial console are ready, so that the board can do any setup
+	 * needed before the power supplies, NOR flash, NAND and the environment
+	 * are set up.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_BOARD_EARLY_INIT_R,
+
+	/**
+	 * @EVT_POWER_INIT:
+	 * This event is triggered after relocation, once driver model and the
+	 * serial console are ready, but before NOR flash, NAND and the
+	 * environment are set up. It allows a board to set up its power
+	 * supplies, typically using a power-management IC.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_POWER_INIT,
+
+	/**
 	 * @EVT_SETTINGS_R:
 	 * This event is triggered post-relocation and before console init.
 	 * This gives an option to perform any platform-dependent setup, which
@@ -497,6 +519,9 @@ typedef int (*event_handler_simple_t)(void);
 /**
  * struct evspy_info - information about an event spy
  *
+ * The alignment matches that of linker-list entries, so that the size of this
+ * struct is the same as the distance between entries
+ *
  * @func: Function to call when the event is activated (must be first)
  * @type: Event type
  * @flags: Flags for this spy
@@ -509,7 +534,7 @@ struct evspy_info {
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
 	const char *id;
 #endif
-};
+} __aligned(4);
 
 /**
  * struct evspy_info_simple - information about an event spy
@@ -528,7 +553,7 @@ struct evspy_info_simple {
 #if IS_ENABLED(CONFIG_EVENT_DEBUG)
 	const char *id;
 #endif
-};
+} __aligned(4);
 
 /* true unless @_type is @_evt and @_opt is disabled */
 #define _evt_if(_type, _evt, _opt)	((_type) != (_evt) || IS_ENABLED(_opt))
@@ -546,6 +571,7 @@ struct evspy_info_simple {
  */
 #define event_enabled(_type) \
 	(_evt_if(_type, EVT_BOARD_EARLY_INIT_F, CONFIG_BOARD_EARLY_INIT_F) && \
+	 _evt_if(_type, EVT_BOARD_EARLY_INIT_R, CONFIG_BOARD_EARLY_INIT_R) && \
 	 _evt_if(_type, EVT_BOARD_POSTCLK_INIT, CONFIG_BOARD_POSTCLK_INIT) && \
 	 _evt_if(_type, EVT_BOOTCMD, CONFIG_EVENT_BOOTCMD) && \
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
@@ -560,6 +586,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
+	 _evt_if(_type, EVT_POWER_INIT, CONFIG_EVENT_POWER_INIT) && \
 	 _evt_if(_type, EVT_RAM_TOP, CONFIG_EVENT_RAM_TOP) && \
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
 	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \

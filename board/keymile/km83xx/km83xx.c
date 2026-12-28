@@ -136,7 +136,7 @@ int ethernet_present(void)
 	return piggy_present();
 }
 
-int board_early_init_r(void)
+static int km83xx_setup_ucc_fpga(void)
 {
 	struct km_bec_fpga *base =
 		(struct km_bec_fpga *)CFG_SYS_KMBEC_FPGA_BASE;
@@ -177,6 +177,7 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, km83xx_setup_ucc_fpga);
 
 int misc_init_r(void)
 {

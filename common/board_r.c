@@ -72,21 +72,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 ulong monitor_flash_len;
 
-__weak int board_flash_wp_on(void)
-{
-	/*
-	 * Most flashes can't be detected when write protection is enabled,
-	 * so provide a way to let U-Boot gracefully ignore write protected
-	 * devices.
-	 */
-	return 0;
-}
-
-__weak int cpu_secondary_init_r(void)
-{
-	return 0;
-}
-
 static int initr_trace(void)
 {
 #ifdef CONFIG_TRACE
@@ -300,11 +285,6 @@ static int initr_bootstage(void)
 	return 0;
 }
 
-__weak int power_init_board(void)
-{
-	return 0;
-}
-
 static int initr_announce(void)
 {
 	debug("Now running in RAM - U-Boot at: %08lx\n", gd->relocaddr);
@@ -341,10 +321,7 @@ static int initr_flash(void)
 
 	puts("Flash: ");
 
-	if (board_flash_wp_on())
-		printf("Uninitialized - Write Protect On\n");
-	else
-		flash_size = flash_init();
+	flash_size = flash_init();
 
 	print_size(flash_size, "");
 #ifdef CONFIG_SYS_FLASH_CHECKSUM
@@ -633,7 +610,7 @@ static void initcall_run_r(void)
 	INITCALL_IF(CONFIG_WDT, initr_watchdog);
 	WATCHDOG_RESET();
 	INITCALL(arch_initr_trap);
-	INITCALL_IF(CONFIG_BOARD_EARLY_INIT_R, board_early_init_r);
+	INITCALL_EVT(EVT_BOARD_EARLY_INIT_R);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_POST)
 	INITCALL(post_output_backlog);
@@ -647,7 +624,7 @@ static void initcall_run_r(void)
 	INITCALL(pci_init);
 #endif
 	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
-	INITCALL(power_init_board);
+	INITCALL_EVT(EVT_POWER_INIT);
 #if IS_ENABLED(CONFIG_MTD_NOR_FLASH)
 	INITCALL(initr_flash);
 #endif
@@ -666,8 +643,6 @@ static void initcall_run_r(void)
 	INITCALL(initr_malloc_bootparams);
 #endif
 	WATCHDOG_RESET();
-	INITCALL(cpu_secondary_init_r);
-	INITCALL_IF(CONFIG_ID_EEPROM, mac_read_from_eeprom);
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_PCI_INIT_R) && !IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)

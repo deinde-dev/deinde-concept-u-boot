@@ -366,7 +366,7 @@ int board_early_init_f(void)
 
 #define PMIC_I2C_BUS		2
 
-int power_init_board(void)
+static int wandboard_setup_pmic(void)
 {
 	struct udevice *dev;
 	int reg, ret;
@@ -392,6 +392,7 @@ int power_init_board(void)
 	pmic_reg_write(dev, PFUZE100_VGEN2VOL, reg);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, wandboard_setup_pmic);
 
 /*
  * Do not overwrite the console

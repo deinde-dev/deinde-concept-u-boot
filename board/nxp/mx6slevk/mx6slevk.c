@@ -116,7 +116,7 @@ int board_mmc_get_env_dev(int devno)
 }
 
 #ifdef CONFIG_DM_PMIC_PFUZE100
-int power_init_board(void)
+static int mx6slevk_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -155,6 +155,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6slevk_setup_pmic);
 #endif
 
 #ifdef CONFIG_FEC_MXC

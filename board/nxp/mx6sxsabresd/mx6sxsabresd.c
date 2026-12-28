@@ -72,7 +72,7 @@ static void setup_iomux_uart(void)
 	imx_iomux_v3_setup_multiple_pads(uart1_pads, ARRAY_SIZE(uart1_pads));
 }
 
-int power_init_board(void)
+static int mx6sxsabresd_setup_pmic(void)
 {
 	struct udevice *dev;
 	unsigned int reg;
@@ -94,6 +94,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sxsabresd_setup_pmic);
 
 int board_phy_config(struct phy_device *phydev)
 {

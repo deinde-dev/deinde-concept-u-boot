@@ -6,7 +6,7 @@
 
 #include <linux/build_bug.h>
 
-/* EL3 clock/timer register setup, called from board_early_init_r() */
+/* EL3 clock/timer register setup, called from versal_net_setup_el3_timer() */
 void versal_net_timer_setup(void);
 /* Overridable bootmode decode: weak MMIO default, firmware override */
 u8 versal_net_get_bootmode(void);

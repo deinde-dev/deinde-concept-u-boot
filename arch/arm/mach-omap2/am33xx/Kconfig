@@ -206,6 +206,7 @@ choice
 config TARGET_AM43XX_EVM
 	bool "Support am43xx_evm"
 	select BOARD_LATE_INIT
+	select EVENT_POWER_INIT
 	select TI_I2C_BOARD_DETECT
 	imply DM_I2C
 	imply DM_SPI
@@ -235,6 +236,7 @@ config TARGET_AM43XX_EVM
 
 config TARGET_CM_T43
 	bool "Support cm_t43"
+	select EVENT_POWER_INIT
 
 endchoice
 

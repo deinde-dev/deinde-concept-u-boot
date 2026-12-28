@@ -264,7 +264,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_DM_PMIC
-int power_init_board(void)
+static int mx7dsabresd_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret, dev_id, rev_id;
@@ -289,6 +289,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx7dsabresd_setup_pmic);
 #endif
 
 int board_late_init(void)

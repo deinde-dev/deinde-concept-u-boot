@@ -74,11 +74,12 @@ static noinline int invoke_psci_fn_smc(u64 function_id, u64 arg0, u64 arg1,
 	return function_id;
 }
 
-int board_early_init_r(void)
+static int presidio_disable_dcache(void)
 {
 	dcache_disable();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, presidio_disable_dcache);
 
 int board_init(void)
 {

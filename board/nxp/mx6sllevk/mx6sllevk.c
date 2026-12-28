@@ -36,7 +36,7 @@ static iomux_v3_cfg_t const wdog_pads[] = {
 };
 
 #ifdef CONFIG_DM_PMIC_PFUZE100
-int power_init_board(void)
+static int mx6sllevk_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -75,6 +75,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sllevk_setup_pmic);
 #endif
 
 int board_init(void)

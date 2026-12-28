@@ -3,10 +3,11 @@
  * Copyright (C) 2018, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <usb.h>
 
-int board_early_init_r(void)
+static int efi_payload_init_pci(void)
 {
 	/*
 	 * Make sure PCI bus is enumerated so that peripherals on the PCI bus
@@ -16,3 +17,4 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, efi_payload_init_pci);

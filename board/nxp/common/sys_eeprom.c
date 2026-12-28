@@ -8,6 +8,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <linux/ctype.h>
@@ -568,6 +569,7 @@ int mac_read_from_eeprom(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_SETTINGS_R, mac_read_from_eeprom);
 
 #ifdef CONFIG_SYS_I2C_EEPROM_CCID
 

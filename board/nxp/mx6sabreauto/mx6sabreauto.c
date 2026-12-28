@@ -468,7 +468,7 @@ int board_spi_cs_gpio(unsigned bus, unsigned cs)
 #endif
 
 #ifndef CONFIG_XPL_BUILD
-int power_init_board(void)
+static int mx6sabreauto_setup_pmic(void)
 {
 	struct udevice *dev;
 	unsigned int value;
@@ -491,6 +491,7 @@ int power_init_board(void)
 
 	return pfuze_mode_init(dev, APS_PFM);
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, mx6sabreauto_setup_pmic);
 #endif
 
 #ifdef CONFIG_CMD_BMODE

@@ -29,7 +29,7 @@ int dram_init(void)
 	return 0;
 }
 
-int power_init_board(void)
+static int imx7_cm_setup_pmic(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -70,6 +70,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, imx7_cm_setup_pmic);
 
 static int setup_fec(void)
 {

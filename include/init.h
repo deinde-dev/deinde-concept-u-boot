@@ -176,20 +176,6 @@ phys_addr_t get_prev_bl_fdt_addr(void);
 #endif
 
 /**
- * cpu_secondary_init_r() - CPU-specific secondary initialization
- *
- * After non-volatile devices, environment and cpu code are setup, have
- * another round to deal with any initialization that might require
- * full access to the environment or loading of some image (firmware)
- * from a non-volatile device.
- *
- * It is called during the generic post-relocation init sequence.
- *
- * Return: 0 if OK
- */
-int cpu_secondary_init_r(void);
-
-/**
  * pci_ep_init() - Initialize pci endpoint devices
  *
  * It is called during the generic post-relocation init sequence.
@@ -311,7 +297,6 @@ int show_board_info(void);
 
 int board_early_init_f(void);
 int board_late_init(void);
-int board_early_init_r(void);
 
 /**
  * arch_initr_trap() - Init traps

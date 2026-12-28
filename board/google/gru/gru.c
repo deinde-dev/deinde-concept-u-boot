@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch-rockchip/clock.h>
 
@@ -34,7 +35,7 @@ int board_early_init_f(void)
 #endif
 
 #ifndef CONFIG_XPL_BUILD
-int board_early_init_r(void)
+static int gru_setup_clk(void)
 {
 	struct udevice *clk;
 	int ret;
@@ -53,4 +54,5 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, gru_setup_clk);
 #endif

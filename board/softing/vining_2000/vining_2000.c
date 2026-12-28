@@ -199,7 +199,7 @@ static int pfuze_mode_init(struct pmic *p, u32 mode)
 	return ret;
 }
 
-int power_init_board(void)
+static int vining_2000_setup_pmic(void)
 {
 	struct pmic *p;
 	int ret;
@@ -217,6 +217,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, vining_2000_setup_pmic);
 #endif
 
 #ifdef CONFIG_USB_EHCI_MX6

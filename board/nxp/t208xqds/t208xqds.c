@@ -282,7 +282,7 @@ static void esdhc_adapter_card_ident(void)
 	}
 }
 
-int board_early_init_r(void)
+static int t208xqds_setup_flash_power_mux(void)
 {
 	const unsigned int flashbase = CFG_SYS_FLASH_BASE;
 	int flash_esel = find_tlb_idx((void *)flashbase, 1);
@@ -324,6 +324,7 @@ int board_early_init_r(void)
 	esdhc_adapter_card_ident();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, t208xqds_setup_flash_power_mux);
 
 unsigned long get_board_sys_clk(void)
 {

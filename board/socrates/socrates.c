@@ -174,8 +174,7 @@ void local_bus_init (void)
 	upmconfig(UPMB, (uint *)UPMTableB, sizeof(UPMTableB) / sizeof(int));
 }
 
-#ifdef CONFIG_BOARD_EARLY_INIT_R
-int board_early_init_r (void)
+static int socrates_reset_w83782g(void)
 {
 	volatile ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 
@@ -187,7 +186,8 @@ int board_early_init_r (void)
 
 	return (0);
 }
-#endif /* CONFIG_BOARD_EARLY_INIT_R */
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_EARLY_INIT_R, EVT_BOARD_EARLY_INIT_R,
+		    socrates_reset_w83782g);
 
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, struct bd_info *bd)

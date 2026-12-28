@@ -3,9 +3,10 @@
  * Copyright (C) 2019 Intel Corporation <www.intel.com>
  */
 
+#include <event.h>
 #include <init.h>
 
-int board_early_init_r(void)
+static int slimbootloader_init_pci(void)
 {
 	/*
 	 * Make sure PCI bus is enumerated so that peripherals on the PCI bus
@@ -19,3 +20,4 @@ int board_early_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, slimbootloader_init_pci);

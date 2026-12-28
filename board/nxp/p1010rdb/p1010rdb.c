@@ -97,7 +97,7 @@ static int p1010rdb_setup_ifc_pcie(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, p1010rdb_setup_ifc_pcie);
 
-int board_early_init_r(void)
+static int p1010rdb_remap_flash(void)
 {
 	const unsigned int flashbase = CFG_SYS_FLASH_BASE;
 	int flash_esel = find_tlb_idx((void *)flashbase, 1);
@@ -130,6 +130,7 @@ int board_early_init_r(void)
 			0, flash_esel+1, BOOKE_PAGESZ_16M, 1);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, p1010rdb_remap_flash);
 
 int config_board_mux(int ctrl_type)
 {

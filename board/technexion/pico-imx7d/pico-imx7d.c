@@ -45,7 +45,7 @@ int dram_init(void)
 }
 
 #if IS_ENABLED(CONFIG_DM_PMIC)
-int power_init_board(void)
+static int pico_imx7d_setup_pmic(void)
 {
 	struct udevice *dev;
 	int reg, rev_id;
@@ -84,6 +84,7 @@ int power_init_board(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_POWER_INIT, pico_imx7d_setup_pmic);
 #endif
 
 static iomux_v3_cfg_t const wdog_pads[] = {
