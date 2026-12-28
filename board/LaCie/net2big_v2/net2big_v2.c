@@ -222,7 +222,7 @@ static void init_leds(void)
 static void init_leds(void) {}
 #endif /* CONFIG_NET2BIG_V2 && CONFIG_KIRKWOOD_GPIO */
 
-int misc_init_r(void)
+static int net2big_v2_setup_fan_mac_leds(void)
 {
 	init_fan();
 #if defined(CONFIG_CMD_I2C) && defined(CONFIG_SYS_I2C_EEPROM_ADDR)
@@ -235,6 +235,11 @@ int misc_init_r(void)
 	init_leds();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return net2big_v2_setup_fan_mac_leds();
 }
 #endif /* CONFIG_MISC_INIT_R */
 

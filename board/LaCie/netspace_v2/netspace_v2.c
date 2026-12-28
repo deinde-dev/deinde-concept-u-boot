@@ -86,7 +86,7 @@ int board_init(void)
 }
 
 #if defined(CONFIG_MISC_INIT_R)
-int misc_init_r(void)
+static int netspace_v2_set_mac(void)
 {
 #if defined(CONFIG_CMD_I2C) && defined(CONFIG_SYS_I2C_EEPROM_ADDR)
 	if (!env_get("ethaddr")) {
@@ -96,6 +96,11 @@ int misc_init_r(void)
 	}
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return netspace_v2_set_mac();
 }
 #endif
 

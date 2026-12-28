@@ -196,11 +196,16 @@ int board_late_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int ds414_populate_env(void)
 {
 	if (!env_get("ethaddr")) {
 		puts("Incomplete environment, populating from SPI flash\n");
 		do_syno_populate(0, NULL);
 	}
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ds414_populate_env();
 }

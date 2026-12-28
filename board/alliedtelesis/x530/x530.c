@@ -162,7 +162,7 @@ static int led_7seg_init(unsigned int segments)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int x530_setup_gpios_leds(void)
 {
 	static struct gpio_desc usb_en = {}, nand_wp = {}, phy_reset[2] = {},
 				led_en = {};
@@ -179,6 +179,11 @@ int misc_init_r(void)
 	led_7seg_init(0xff);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return x530_setup_gpios_leds();
 }
 #endif
 

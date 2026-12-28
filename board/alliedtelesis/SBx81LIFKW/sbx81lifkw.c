@@ -169,7 +169,7 @@ int mv88e61xx_hw_reset(struct phy_device *phydev)
 #endif
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int sbx81lifkw_set_leds(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -183,5 +183,10 @@ int misc_init_r(void)
 		led_set_state(dev, LEDST_OFF);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sbx81lifkw_set_leds();
 }
 #endif

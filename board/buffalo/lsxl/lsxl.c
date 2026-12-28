@@ -293,7 +293,7 @@ static int lsxl_check_push_button(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, lsxl_check_push_button);
 
-int misc_init_r(void)
+static int lsxl_check_switch_mac(void)
 {
 	check_power_switch();
 	check_enetaddr();
@@ -301,6 +301,11 @@ int misc_init_r(void)
 		rescue_mode();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return lsxl_check_switch_mac();
 }
 
 #if IS_ENABLED(CONFIG_BOOTSTAGE)

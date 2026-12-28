@@ -1323,7 +1323,7 @@ static int turris_omnia_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, turris_omnia_show_board);
 
-int misc_init_r(void)
+static int turris_omnia_set_mac_serial(void)
 {
 	if (omnia_mcu_has_feature(FEAT_BOARD_INFO)) {
 		char serial[17];
@@ -1337,6 +1337,11 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return turris_omnia_set_mac_serial();
 }
 
 #if defined(CONFIG_OF_BOARD_SETUP)
