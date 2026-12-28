@@ -20,11 +20,16 @@ DECLARE_GLOBAL_DATA_PTR;
 
 void at91_prepare_cpu_var(void);
 
-int board_late_init(void)
+static int sam9x75_curiosity_set_cpu(void)
 {
 	at91_prepare_cpu_var();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sam9x75_curiosity_set_cpu();
 }
 
 #if (IS_ENABLED(CONFIG_DEBUG_UART_BOARD_INIT))

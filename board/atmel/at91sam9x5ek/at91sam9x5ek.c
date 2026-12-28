@@ -85,13 +85,18 @@ static void at91sam9x5ek_nand_hw_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int at91sam9x5ek_show_info_set_cpu(void)
 {
 #ifdef CONFIG_VIDEO
 	at91_video_show_board_info();
 #endif
 	at91_prepare_cpu_var();
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return at91sam9x5ek_show_info_set_cpu();
 }
 #endif
 

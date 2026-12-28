@@ -165,7 +165,7 @@ int dram_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d3xek_set_dtb_name(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	const int MAX_STR_LEN = 32;
@@ -183,6 +183,11 @@ int board_late_init(void)
 	at91_video_show_board_info();
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sama5d3xek_set_dtb_name();
 }
 #endif
 

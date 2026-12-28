@@ -21,11 +21,16 @@ static void at91_prepare_cpu_var(void)
 	env_set("cpu", get_cpu_name());
 }
 
-int board_late_init(void)
+static int gardena_at91sam_set_cpu(void)
 {
 	at91_prepare_cpu_var();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return gardena_at91sam_set_cpu();
 }
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT

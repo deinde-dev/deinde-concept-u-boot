@@ -72,12 +72,17 @@ static void sama5d4ek_usb_hw_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sama5d4ek_show_info(void)
 {
 #ifdef CONFIG_VIDEO
 	at91_video_show_board_info();
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sama5d4ek_show_info();
 }
 #endif
 

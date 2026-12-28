@@ -33,13 +33,18 @@ static void board_leds_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int sam9x60ek_detect_pda(void)
 {
 	at91_prepare_cpu_var();
 
 	at91_pda_detect();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sam9x60ek_detect_pda();
 }
 #endif
 

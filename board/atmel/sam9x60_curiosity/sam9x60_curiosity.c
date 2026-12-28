@@ -36,13 +36,18 @@ static void board_leds_init(void)
 #endif
 }
 
-int board_late_init(void)
+static int sam9x60_curiosity_detect_pda(void)
 {
 	at91_prepare_cpu_var();
 
 	at91_pda_detect();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sam9x60_curiosity_detect_pda();
 }
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
