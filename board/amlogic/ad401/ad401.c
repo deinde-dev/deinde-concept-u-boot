@@ -7,9 +7,14 @@
 #include <init.h>
 #include <asm/arch/eth.h>
 
-int misc_init_r(void)
+static int ad401_set_mac(void)
 {
 	meson_generate_serial_ethaddr();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ad401_set_mac();
 }

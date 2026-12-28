@@ -24,7 +24,7 @@
 #define EFUSE_USID_OFFSET	18
 #define EFUSE_USID_SIZE		32
 
-int misc_init_r(void)
+static int jethub_j80_setup_env(void)
 {
 	u8 mac_addr[EFUSE_MAC_SIZE + 1];
 	char serial[EFUSE_SN_SIZE + 1];
@@ -66,4 +66,9 @@ int misc_init_r(void)
 		env_set("userbutton", "false");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return jethub_j80_setup_env();
 }

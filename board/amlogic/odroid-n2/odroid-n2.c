@@ -109,7 +109,7 @@ static int odroid_detect_variant(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int odroid_n2_set_mac_variant(void)
 {
 	u8 mac_addr[MAC_ADDR_LEN + 1];
 	char efuse_mac_addr[EFUSE_MAC_SIZE], tmp[3];
@@ -142,6 +142,11 @@ int misc_init_r(void)
 
 	odroid_detect_variant();
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return odroid_n2_set_mac_variant();
 }
 
 /*

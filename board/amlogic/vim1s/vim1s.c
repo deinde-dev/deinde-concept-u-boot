@@ -9,7 +9,7 @@
 
 #define SYSCTRL_SEC_STATUS_REG18	0xfe010348
 
-int misc_init_r(void)
+static int vim1s_set_mac(void)
 {
 	/* This procedure copied from Khadas's downstream fork */
 	u32 val = readl(SYSCTRL_SEC_STATUS_REG18);
@@ -23,4 +23,9 @@ int misc_init_r(void)
 	};
 
 	return eth_env_set_enetaddr("ethaddr", addr);
+}
+
+int misc_init_r(void)
+{
+	return vim1s_set_mac();
 }

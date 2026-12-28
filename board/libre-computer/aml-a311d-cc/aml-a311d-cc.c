@@ -20,9 +20,14 @@ void set_dfu_alt_info(char *interface, char *devstr)
 }
 #endif
 
-int misc_init_r(void)
+static int aml_a311d_cc_set_mac(void)
 {
 	meson_generate_serial_ethaddr();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return aml_a311d_cc_set_mac();
 }

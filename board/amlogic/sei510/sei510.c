@@ -15,11 +15,16 @@
 #include <asm/arch/eth.h>
 #include <asm/arch/mem.h>
 
-int misc_init_r(void)
+static int sei510_set_mac_serial(void)
 {
 	meson_generate_serial_ethaddr();
 
 	env_set("serial#", "AMLG12ASEI510");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sei510_set_mac_serial();
 }

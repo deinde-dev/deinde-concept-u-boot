@@ -11,9 +11,14 @@
 #include <asm/io.h>
 #include <asm/arch/eth.h>
 
-int misc_init_r(void)
+static int w400_set_mac(void)
 {
 	meson_generate_serial_ethaddr();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return w400_set_mac();
 }

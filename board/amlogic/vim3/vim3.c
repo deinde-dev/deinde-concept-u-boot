@@ -148,7 +148,7 @@ int meson_ft_board_setup(void *blob, struct bd_info *bd)
 #define EFUSE_MAC_SIZE		12
 #define MAC_ADDR_LEN		6
 
-int misc_init_r(void)
+static int vim3_set_mac_serial(void)
 {
 	u8 mac_addr[MAC_ADDR_LEN + 1];
 	char efuse_mac_addr[EFUSE_MAC_SIZE], tmp[3];
@@ -187,4 +187,9 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return vim3_set_mac_serial();
 }

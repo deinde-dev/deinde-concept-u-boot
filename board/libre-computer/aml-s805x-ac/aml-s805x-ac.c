@@ -28,7 +28,7 @@ void set_dfu_alt_info(char *interface, char *devstr)
 }
 #endif
 
-int misc_init_r(void)
+static int aml_s805x_ac_set_mac_serial(void)
 {
 	u8 mac_addr[EFUSE_MAC_SIZE + 1];
 	char serial[EFUSE_SN_SIZE + 1];
@@ -53,4 +53,9 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return aml_s805x_ac_set_mac_serial();
 }

@@ -13,9 +13,14 @@
 #include <asm/arch/eth.h>
 #include <asm/arch/mem.h>
 
-int misc_init_r(void)
+static int u200_set_mac(void)
 {
 	meson_generate_serial_ethaddr();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return u200_set_mac();
 }

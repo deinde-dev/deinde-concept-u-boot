@@ -18,7 +18,7 @@
 #define EFUSE_MAC_OFFSET	52
 #define EFUSE_MAC_SIZE		6
 
-int misc_init_r(void)
+static int p200_set_mac_serial(void)
 {
 	u8 mac_addr[EFUSE_MAC_SIZE + 1];
 	char serial[EFUSE_SN_SIZE + 1];
@@ -43,4 +43,9 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return p200_set_mac_serial();
 }

@@ -15,7 +15,7 @@
 #include <asm/arch/mem.h>
 #include <u-boot/crc.h>
 
-int misc_init_r(void)
+static int jethub_j100_set_mac(void)
 {
 	u8 mac_addr[ARP_HLEN + 1];
 	char serial[SM_SERIAL_SIZE];
@@ -36,4 +36,9 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return jethub_j100_set_mac();
 }

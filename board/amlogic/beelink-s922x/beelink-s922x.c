@@ -17,7 +17,7 @@
 #define EFUSE_MAC_SIZE		12
 #define MAC_ADDR_LEN		6
 
-int misc_init_r(void)
+static int beelink_s922x_set_mac(void)
 {
 	u8 mac_addr[MAC_ADDR_LEN + 1];
 	char efuse_mac_addr[EFUSE_MAC_SIZE], tmp[3];
@@ -49,4 +49,9 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return beelink_s922x_set_mac();
 }
