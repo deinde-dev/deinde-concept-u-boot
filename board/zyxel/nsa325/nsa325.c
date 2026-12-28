@@ -143,11 +143,16 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int nsa325_init_pci(void)
 {
 	/* Do late init to ensure successful enumeration of XHCI devices */
 	pci_init();
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return nsa325_init_pci();
 }
 
 #if defined(CONFIG_SHOW_BOOT_PROGRESS)

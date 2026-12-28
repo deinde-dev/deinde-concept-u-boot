@@ -112,7 +112,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int espressobin_setup_env(void)
 {
 	char *ptr = &default_environment[0];
 	struct udevice *dev;
@@ -187,6 +187,11 @@ int board_late_init(void)
 	*ptr = '\0';
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return espressobin_setup_env();
 }
 #endif
 

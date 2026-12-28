@@ -148,10 +148,15 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int armada_8k_setup_xhci(void)
 {
 	/* Pre-configure the USB ports (overcurrent, VBus) */
 	board_xhci_config();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return armada_8k_setup_xhci();
 }

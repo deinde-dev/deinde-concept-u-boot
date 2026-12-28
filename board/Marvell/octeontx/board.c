@@ -99,7 +99,7 @@ void board_late_probe_devices(void)
 /**
  * Board late initialization routine.
  */
-int board_late_init(void)
+static int octeontx_setup_env(void)
 {
 	char boardname[32];
 	char boardserial[150], boardrev[150];
@@ -142,6 +142,11 @@ int board_late_init(void)
 		env_save();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return octeontx_setup_env();
 }
 
 /*

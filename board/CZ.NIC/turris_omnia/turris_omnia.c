@@ -1277,7 +1277,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int turris_omnia_setup_mcu_pci(void)
 {
 	/*
 	 * If not booting from UART, MCU watchdog was not disabled in SPL,
@@ -1291,6 +1291,11 @@ int board_late_init(void)
 	pci_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return turris_omnia_setup_mcu_pci();
 }
 
 static int turris_omnia_show_board(void)

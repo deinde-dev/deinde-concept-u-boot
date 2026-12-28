@@ -189,11 +189,16 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int ds414_init_pci(void)
 {
 	/* Do late init to ensure successful enumeration of XHCI devices */
 	pci_init();
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return ds414_init_pci();
 }
 
 static int ds414_populate_env(void)

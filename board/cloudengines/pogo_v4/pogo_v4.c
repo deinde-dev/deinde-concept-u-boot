@@ -97,11 +97,16 @@ int board_eth_init(struct bd_info *bis)
 	return cpu_eth_init(bis);
 }
 
-int board_late_init(void)
+static int pogo_v4_init_pci(void)
 {
 	/* Do late init to ensure successful enumeration of XHCI devices */
 	pci_init();
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pogo_v4_init_pci();
 }
 
 int board_init(void)

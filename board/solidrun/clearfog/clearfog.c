@@ -279,7 +279,7 @@ int board_eth_init(struct bd_info *bis)
 	return pci_eth_init(bis);
 }
 
-int board_late_init(void)
+static int clearfog_set_fdtfile(void)
 {
 	if (env_get("fdtfile"))
 		return 0;
@@ -298,6 +298,11 @@ int board_late_init(void)
 		env_set("fdtfile", "armada-388-clearfog-pro.dtb");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return clearfog_set_fdtfile();
 }
 
 static bool has_emmc(void)

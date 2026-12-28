@@ -262,7 +262,7 @@ int board_eth_init(struct bd_info *bis)
 #endif
 
 #if !defined(CONFIG_XPL_BUILD) && defined(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int theadorable_check_pex_switch(void)
 {
 	pci_dev_t bdf;
 	ulong bootcount;
@@ -349,6 +349,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return theadorable_check_pex_switch();
 }
 #endif
 

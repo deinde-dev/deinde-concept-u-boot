@@ -35,7 +35,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int nbx10g_reset_phy(void)
 {
 	int ret;
 
@@ -52,4 +52,9 @@ int board_late_init(void)
 	mdelay(100);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return nbx10g_reset_phy();
 }

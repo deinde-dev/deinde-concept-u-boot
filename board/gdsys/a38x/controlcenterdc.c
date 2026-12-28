@@ -246,12 +246,17 @@ int ccdc_eth_init(void)
 
 #endif
 
-int board_late_init(void)
+static int controlcenterdc_init_hydra(void)
 {
 #ifndef CONFIG_XPL_BUILD
 	hydra_initialize();
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return controlcenterdc_init_hydra();
 }
 
 static int gdsys_fix_fdt(void *ctx, struct event *event)
