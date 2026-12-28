@@ -38,8 +38,9 @@ and says so rather than issuing a request for a core which is already down.
 Example
 -------
 
-The output is derived from the code rather than captured, since this session
-cannot run U-Boot on an i.MX9 board.
+The output is derived from the code rather than captured. The lab does hold an
+i.MX93, but stopping its auxiliary core would outlive a reset, so the test
+which runs there goes no further than the usage message.
 
 This stops the CM33 of an i.MX93, which is core 0 and so needs no core
 number::
