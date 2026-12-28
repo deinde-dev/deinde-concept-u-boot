@@ -5,59 +5,65 @@
 
 #include <command.h>
 #include <fdtdec.h>
+#include <getopt.h>
 #include <malloc.h>
 
 #include "fru.h"
 
-static int do_fru_capture(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+/*
+ * Each sub-command is reached through cmd_invoke(), which leaves its own name
+ * in argv[0], so the arguments start at argv[1] and the counts below are one
+ * lower than the maxargs in the table.
+ */
+static int do_fru_capture(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	unsigned long addr;
 	char *endp;
 	u32 size;
 
-	if (argc < cmdtp->maxargs)
+	if (gs->argc < 3)
 		return CMD_RET_USAGE;
 
-	addr = hextoul(argv[2], &endp);
-	if (*argv[2] == 0 || *endp != 0)
+	addr = hextoul(argv[1], &endp);
+	if (*argv[1] == 0 || *endp != 0)
 		return -1;
 
-	size = hextoul(argv[3], &endp);
-	if (*argv[3] == 0 || *endp != 0)
+	size = hextoul(argv[2], &endp);
+	if (*argv[2] == 0 || *endp != 0)
 		return -1;
 
 	return fru_capture(addr, size);
 }
 
-static int do_fru_display(struct cmd_tbl *cmdtp, int flag, int argc,
-			  char *const argv[])
+static int do_fru_display(struct getopt_state *gs)
 {
 	return fru_display(1);
 }
 
-static int do_fru_generate(struct cmd_tbl *cmdtp, int flag, int argc,
-			   char *const argv[])
+static int do_fru_generate(struct getopt_state *gs)
 {
+	char *const *argv = gs->argv;
 	unsigned long addr;
 
-	if (argc < cmdtp->maxargs)
+	if (gs->argc < 7)
 		return CMD_RET_USAGE;
 
-	addr = hextoul(argv[2], NULL);
+	addr = hextoul(argv[1], NULL);
 
-	return fru_generate(addr, argv[3], argv[4], argv[5], argv[6], argv[7]);
+	return fru_generate(addr, argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 static struct cmd_tbl cmd_fru_sub[] = {
-	U_BOOT_CMD_MKENT(capture, 4, 0, do_fru_capture, "", ""),
-	U_BOOT_CMD_MKENT(display, 2, 0, do_fru_display, "", ""),
-	U_BOOT_CMD_MKENT(board_gen, 8, 0, do_fru_generate, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(capture, 4, 0, do_fru_capture, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(display, 2, 0, do_fru_display, "", ""),
+	U_BOOT_CMD_MKENT_NOOPTS(board_gen, 8, 0, do_fru_generate, "", ""),
 };
 
-static int do_fru(struct cmd_tbl *cmdtp, int flag, int argc,
-		  char *const argv[])
+static int do_fru(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	struct cmd_tbl *c;
 	int ret;
 
@@ -69,7 +75,7 @@ static int do_fru(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (!c)
 		return CMD_RET_USAGE;
 
-	ret = c->cmd(c, flag, argc, argv);
+	ret = cmd_invoke(c, gs->cmd_flag, argc - 1, argv + 1);
 
 	return cmd_process_error(c, ret);
 }
@@ -85,7 +91,7 @@ U_BOOT_LONGHELP(fru,
 	"              board info area filled based on parameters. <addr> is\n"
 	"              pointing to place where FRU is generated.\n");
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	fru, 8, 1, do_fru,
 	"FRU table info",
 	fru_help_text
