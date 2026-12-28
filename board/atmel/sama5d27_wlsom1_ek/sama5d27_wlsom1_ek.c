@@ -66,12 +66,17 @@ int board_init(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int sama5d27_wlsom1_ek_set_mac(void)
 {
 #ifdef CONFIG_SPI_FLASH_SFDP_SUPPORT
 	at91_spi_nor_set_ethaddr();
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sama5d27_wlsom1_ek_set_mac();
 }
 #endif
 

@@ -65,12 +65,17 @@ int dram_init(void)
 
 #define MAC24AA_MAC_OFFSET	0xfa
 
-int misc_init_r(void)
+static int sama5d2_icp_set_mac(void)
 {
 #ifdef CONFIG_I2C_EEPROM
 	at91_set_ethaddr(MAC24AA_MAC_OFFSET);
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sama5d2_icp_set_mac();
 }
 
 /* SPL */

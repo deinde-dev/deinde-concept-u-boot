@@ -218,7 +218,7 @@ u32 get_board_rev(void)
 #endif
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int meesc_set_clk_divisor(void)
 {
 	char		*str;
 	char		buf[32];
@@ -241,6 +241,11 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return meesc_set_clk_divisor();
 }
 #endif /* CONFIG_MISC_INIT_R */
 

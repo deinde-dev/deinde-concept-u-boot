@@ -49,13 +49,18 @@ void board_debug_uart_init(void)
 #define MAC24AA_MAC_OFFSET     0xfa
 
 #if (IS_ENABLED(CONFIG_MISC_INIT_R))
-int misc_init_r(void)
+static int sama7g5ek_set_mac(void)
 {
 #if (IS_ENABLED(CONFIG_I2C_EEPROM))
 	at91_set_ethaddr(MAC24AA_MAC_OFFSET);
 	at91_set_eth1addr(MAC24AA_MAC_OFFSET);
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sama7g5ek_set_mac();
 }
 #endif
 
