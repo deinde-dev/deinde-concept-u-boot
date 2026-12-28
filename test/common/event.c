@@ -67,6 +67,41 @@ static int test_event_simple(struct unit_test_state *uts)
 }
 COMMON_TEST(test_event_simple, 0);
 
+static int h_count(void *ctx, struct event *event)
+{
+	struct test_state *test_state = ctx;
+
+	test_state->val++;
+
+	return 0;
+}
+
+static int h_fail(void *ctx, struct event *event)
+{
+	return -EINVAL;
+}
+
+/* Test that an error from a spy is reported, along with the spy's name */
+static int test_event_fail(struct unit_test_state *uts)
+{
+	struct test_state state = {};
+
+	/* the second spy fails, so the third is not called */
+	ut_assertok(event_register("first", EVT_TEST, h_count, &state));
+	ut_assertok(event_register("second", EVT_TEST, h_fail, NULL));
+	ut_assertok(event_register("third", EVT_TEST, h_count, &state));
+
+	ut_asserteq(-EINVAL, event_notify_null(EVT_TEST));
+	ut_asserteq(1, state.val);
+	if (IS_ENABLED(CONFIG_EVENT_DEBUG)) {
+		ut_assert_skip_to_linen("event 1/test: spy 'second' failed (err=-22");
+		ut_assert_console_end();
+	}
+
+	return 0;
+}
+COMMON_TEST(test_event_fail, UTF_CONSOLE);
+
 #ifdef CONFIG_SANDBOX
 static int h_probe(void *ctx, struct event *event)
 {

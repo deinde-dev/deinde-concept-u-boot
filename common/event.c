@@ -92,6 +92,23 @@ const char *event_type_name(enum event_t type)
 }
 #endif
 
+/**
+ * spy_failed() - Report the spy which returned an error
+ *
+ * This shows nothing unless CONFIG_EVENT_DEBUG is enabled, since otherwise the
+ * names are not available
+ *
+ * @ev: Event which was sent
+ * @id: ID of the spy which failed
+ * @err: Error returned by the spy
+ */
+static void spy_failed(struct event *ev, const char *id, int err)
+{
+	if (IS_ENABLED(CONFIG_EVENT_DEBUG))
+		printf("event %x/%s: spy '%s' failed (err=%dE)\n", ev->type,
+		       event_type_name(ev->type), id, err);
+}
+
 static int notify_static(struct event *ev)
 {
 	struct evspy_info *spy = ll_entry_start(struct evspy_info, evspy_info);
@@ -118,8 +135,10 @@ static int notify_static(struct event *ev)
 			 * - claim an event (no others will see it)
 			 * - return an error from the event
 			 */
-			if (ret)
+			if (ret) {
+				spy_failed(ev, event_spy_id(spy), ret);
 				return log_msg_ret("spy", ret);
+			}
 		}
 	}
 
@@ -145,8 +164,10 @@ static int notify_dynamic(struct event *ev)
 			 * - claim an event (no others will see it)
 			 * - return an error from the event
 			 */
-			if (ret)
+			if (ret) {
+				spy_failed(ev, spy->id, ret);
 				return log_msg_ret("spy", ret);
+			}
 		}
 	}
 

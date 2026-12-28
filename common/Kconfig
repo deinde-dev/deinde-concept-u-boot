@@ -641,8 +641,9 @@ config EVENT_DEBUG
 	default y if SANDBOX
 	help
 	  Enable this to get useful features for seeing what is happening with
-	  events, such as event-type names. This adds to the code size of
-	  U-Boot so can be turned off for production builds.
+	  events, such as event-type names and a message showing which spy
+	  failed. This adds to the code size of U-Boot so can be turned off for
+	  production builds.
 
 # Few boards handle these events, so the code which handles one must select its
 # option. Without that, nothing sends the event
