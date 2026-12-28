@@ -1076,11 +1076,10 @@ pine64:
    ROLE: pine64
  <<: *sjg_lab_dfn
 
-# c4 needs binman supported added, so signing works
-#c4:
-#  variables:
-#    ROLE: c4
-#  <<: *sjg_lab_dfn
+c4:
+  variables:
+    ROLE: c4
+  <<: *sjg_lab_dfn
 
 rpi4:
   <<: *sjg_lab_dfn
