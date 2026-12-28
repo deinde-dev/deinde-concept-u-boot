@@ -6,8 +6,10 @@
  * Written by Simon Glass <sjg@chromium.org>
  */
 
+#include <command.h>
 #include <dm.h>
 #include <event.h>
+#include <log.h>
 #include <test/common.h>
 #include <test/test.h>
 #include <test/ut.h>
@@ -101,6 +103,35 @@ static int test_event_fail(struct unit_test_state *uts)
 	return 0;
 }
 COMMON_TEST(test_event_fail, UTF_CONSOLE);
+
+/* Test the messages shown when an event is sent */
+static int test_event_trace(struct unit_test_state *uts)
+{
+	struct test_state state = {};
+	int ret;
+
+	/* the messages are shown by CONFIG_EVENT_TRACE or a high log level */
+	if (!IS_ENABLED(CONFIG_CMD_LOG) || _LOG_MAX_LEVEL < LOGL_DEBUG)
+		return -EAGAIN;
+
+	ut_assertok(event_register("wibble", EVT_TEST, h_count, &state));
+
+	ut_assertok(run_command("log format m", 0));
+	ut_assertok(run_command("log filter-add -c event -l debug", 0));
+	ret = event_notify_null(EVT_TEST);
+	ut_assertok(run_command("log filter-remove -a", 0));
+	ut_assertok(run_command("log format default", 0));
+	ut_assertok(ret);
+
+	ut_assert_nextline("event 1/%s", event_type_name(EVT_TEST));
+	ut_assert_nextline("- spy '%s'",
+			   IS_ENABLED(CONFIG_EVENT_DEBUG) ? "h_adder_simple" : "?");
+	ut_assert_nextline("- spy 'wibble'");
+	ut_assert_console_end();
+
+	return 0;
+}
+COMMON_TEST(test_event_trace, UTF_CONSOLE);
 
 #ifdef CONFIG_SANDBOX
 static int h_probe(void *ctx, struct event *event)

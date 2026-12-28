@@ -9,6 +9,11 @@
 
 #define LOG_CATEGORY	LOGC_EVENT
 
+/* Show all the log_debug() messages in this file */
+#if IS_ENABLED(CONFIG_EVENT_TRACE)
+#define LOG_DEBUG
+#endif
+
 #include <event.h>
 #include <event_internal.h>
 #include <hang.h>
@@ -118,8 +123,7 @@ static int notify_static(struct event *ev)
 		if (spy->type == ev->type) {
 			int ret;
 
-			log_debug("Sending event %x/%s to spy '%s'\n", ev->type,
-				  event_type_name(ev->type), event_spy_id(spy));
+			log_debug("- spy '%s'\n", event_spy_id(spy));
 			if (spy->flags & EVSPYF_SIMPLE) {
 				const struct evspy_info_simple *simple;
 
@@ -154,8 +158,7 @@ static int notify_dynamic(struct event *ev)
 		if (spy->type == ev->type) {
 			int ret;
 
-			log_debug("Sending event %x/%s to spy '%s'\n", ev->type,
-				  event_type_name(ev->type), spy->id);
+			log_debug("- spy '%s'\n", spy->id);
 			ret = spy->func(spy->ctx, ev);
 
 			/*
@@ -182,6 +185,7 @@ int _event_notify(enum event_t type, void *data)
 	};
 	int ret;
 
+	log_debug("event %x/%s\n", type, event_type_name(type));
 	ret = notify_static(&event);
 	if (ret)
 		return log_msg_ret("sta", ret);

@@ -645,6 +645,19 @@ config EVENT_DEBUG
 	  failed. This adds to the code size of U-Boot so can be turned off for
 	  production builds.
 
+config EVENT_TRACE
+	bool "Show a message when each event is sent"
+	phases ppl
+	depends on EVENT_DEBUG
+	help
+	  Enable this to show each event when it is sent, even if there is no
+	  spy for it, along with each spy just before it is called. This helps
+	  to see the order in which things happen and which spy was running when
+	  U-Boot hung or crashed.
+
+	  This does not need CONFIG_LOG but is quite verbose, since events are
+	  sent each time a device is probed or removed.
+
 # Few boards handle these events, so the code which handles one must select its
 # option. Without that, nothing sends the event
 
