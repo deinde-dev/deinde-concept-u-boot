@@ -28,6 +28,39 @@ U-Boot Compilation
     $ make odroid-c4_defconfig
     $ make
 
+Binman then makes ``u-boot-amlogic.bin``, the signed image to write to an SD
+card or eMMC, if it can find the firmware it needs and Amlogic's
+``aml_encrypt_g12a`` tool. Put these files in a directory and pass it in
+``BINMAN_INDIRS``:
+
+ - from Amlogic: ``bl2.bin``, ``bl30.bin``, ``bl31.img`` and the DDR
+   firmware (``ddr4_1d.fw``, ``ddr4_2d.fw``, ``ddr3_1d.fw``, ``piei.fw``,
+   ``lpddr4_1d.fw``, ``lpddr4_2d.fw``, ``diag_lpddr4.fw``, ``aml_ddr.fw`` and
+   ``lpddr3_1d.fw``)
+ - built from Hardkernel's U-Boot: ``acs.bin`` and ``bl301.bin``
+
+These are the files which the manual signing below copies into ``fip/``.
+LibreELEC's amlogic-boot-fip repository also collects them. Put
+``aml_encrypt_g12a`` on the path, give its directory in
+``BINMAN_TOOLPATHS``, or have binman fetch it with
+``binman tool -f aml_encrypt_g12a``:
+
+.. code-block:: bash
+
+    $ make BINMAN_INDIRS=/path/to/firmware
+
+Without them, binman reports what is missing and ``u-boot-amlogic.bin`` does
+not work. The signing tool adds random data, so the image differs on each
+build. Write it with:
+
+.. code-block:: bash
+
+    $ DEV=/dev/boot_device
+    $ dd if=u-boot-amlogic.bin of=$DEV conv=fsync,notrunc bs=512 skip=1 seek=1
+    $ dd if=u-boot-amlogic.bin of=$DEV conv=fsync,notrunc bs=1 count=440
+
+The sections below show how to sign U-Boot without binman.
+
 U-Boot Signing with Pre-Built FIP repo
 --------------------------------------
 

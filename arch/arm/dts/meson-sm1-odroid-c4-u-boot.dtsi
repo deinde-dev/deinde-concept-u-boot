@@ -6,6 +6,46 @@
 
 #include "meson-sm1-u-boot.dtsi"
 
+#if defined(CONFIG_MESON_G12A_BOOT_IMAGE)
+/ {
+	binman {
+		filename = "u-boot-amlogic.bin";
+
+		amlogic-g12a-image {
+			bl2 {
+				type = "blob-ext";
+				filename = "bl2.bin";
+			};
+			acs {
+				type = "blob-ext";
+				filename = "acs.bin";
+			};
+			bl30 {
+				type = "blob-ext";
+				filename = "bl30.bin";
+			};
+			bl301 {
+				type = "blob-ext";
+				filename = "bl301.bin";
+			};
+			bl31 {
+				type = "blob-ext";
+				filename = "bl31.img";
+			};
+			bl33 {
+				type = "u-boot";
+			};
+			ddr-fw {
+				type = "blob-ext-list";
+				filenames = "ddr4_1d.fw", "ddr4_2d.fw", "ddr3_1d.fw",
+					"piei.fw", "lpddr4_1d.fw", "lpddr4_2d.fw",
+					"diag_lpddr4.fw", "aml_ddr.fw", "lpddr3_1d.fw";
+			};
+		};
+	};
+};
+#endif
+
 &ethmac {
 	snps,reset-gpio = <&gpio GPIOZ_15 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
 	snps,reset-delays-us = <0 10000 1000000>;

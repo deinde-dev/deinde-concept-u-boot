@@ -85,6 +85,19 @@ config MESON_G12A_SCPI
 	  build before starting the OS. If the firmware does not reply, each
 	  message adds up to 200 ms to the boot.
 
+config MESON_G12A_BOOT_IMAGE
+	bool "Create a boot image with binman"
+	depends on MESON_G12A
+	select BINMAN
+	help
+	  Use binman to sign U-Boot and put it together with the firmware
+	  from Amlogic and the board vendor, giving an image to write to an
+	  SD card or eMMC. The board's devicetree must have a binman node
+	  which uses the amlogic-g12a-image entry type. Put the firmware in
+	  a directory given by BINMAN_INDIRS and Amlogic's aml_encrypt_g12a
+	  tool on the path. If they are missing, binman says so and the
+	  image does not work.
+
 config SYS_SOC
 	default "meson"
 
