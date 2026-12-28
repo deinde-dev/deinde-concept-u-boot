@@ -141,11 +141,7 @@ static int t208xrdb_reset_phy(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return t208xrdb_reset_phy();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, t208xrdb_reset_phy);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

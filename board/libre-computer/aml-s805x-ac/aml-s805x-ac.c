@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <efi_loader.h>
@@ -54,8 +55,4 @@ static int aml_s805x_ac_set_mac_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return aml_s805x_ac_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, aml_s805x_ac_set_mac_serial);

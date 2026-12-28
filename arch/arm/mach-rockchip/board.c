@@ -15,6 +15,7 @@
 #include <dm.h>
 #include <dm/uclass-internal.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fastboot.h>
 #include <hash.h>
 #include <init.h>
@@ -465,11 +466,7 @@ static int rockchip_setup_cpuid_mac(void)
 
 	return ret;
 }
-
-int misc_init_r(void)
-{
-	return rockchip_setup_cpuid_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, rockchip_setup_cpuid_mac);
 #endif
 
 int mmc_get_env_dev(void)

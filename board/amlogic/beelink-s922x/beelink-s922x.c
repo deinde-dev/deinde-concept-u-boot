@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -50,8 +51,4 @@ static int beelink_s922x_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return beelink_s922x_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, beelink_s922x_set_mac);

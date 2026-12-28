@@ -12,6 +12,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 
@@ -35,7 +36,6 @@ int dram_init(void)
 	return rv;
 }
 
-#ifdef CONFIG_MISC_INIT_R
 static int stm32f429_discovery_set_serial(void)
 {
 	char serialno[25];
@@ -52,9 +52,4 @@ static int stm32f429_discovery_set_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return stm32f429_discovery_set_serial();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, stm32f429_discovery_set_serial);

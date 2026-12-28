@@ -2,6 +2,7 @@
 /*
  * Copyright (C) 2017-2020 Hitachi Power Grids
  */
+#include <event.h>
 #include <i2c.h>
 #include <asm/gpio.h>
 
@@ -64,8 +65,4 @@ static int secu1_read_ivm(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return secu1_read_ivm();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, secu1_read_ivm);

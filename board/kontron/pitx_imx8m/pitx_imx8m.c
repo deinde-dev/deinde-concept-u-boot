@@ -133,7 +133,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
 #define TPM_RESET    IMX_GPIO_NR(3, 2)
 #define USBHUB_RESET IMX_GPIO_NR(3, 4)
 
@@ -161,12 +160,7 @@ static int pitx_imx8m_reset_tpm_usb(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return pitx_imx8m_reset_tpm_usb();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, pitx_imx8m_reset_tpm_usb);
 
 int board_mmc_get_env_dev(int devno)
 {

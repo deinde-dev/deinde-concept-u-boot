@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <efi_loader.h>
@@ -26,8 +27,4 @@ static int aml_a311d_cc_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return aml_a311d_cc_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, aml_a311d_cc_set_mac);

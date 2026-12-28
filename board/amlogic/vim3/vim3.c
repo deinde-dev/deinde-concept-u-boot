@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env_internal.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -188,8 +189,4 @@ static int vim3_set_mac_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return vim3_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, vim3_set_mac_serial);

@@ -140,11 +140,7 @@ static int cmpc885_setup_env_flash(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return cmpc885_setup_env_flash();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, cmpc885_setup_env_flash);
 
 void iop_setup_mcr(void)
 {

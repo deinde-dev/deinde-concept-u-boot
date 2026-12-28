@@ -13,6 +13,7 @@
 #include <clock_legacy.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <i2c.h>
 #include <image.h>
@@ -866,11 +867,7 @@ static int sunxi_setup_env(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sunxi_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sunxi_setup_env);
 
 int board_late_init(void)
 {

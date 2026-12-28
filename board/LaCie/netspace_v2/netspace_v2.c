@@ -85,7 +85,6 @@ int board_init(void)
 	return 0;
 }
 
-#if defined(CONFIG_MISC_INIT_R)
 static int netspace_v2_set_mac(void)
 {
 #if defined(CONFIG_CMD_I2C) && defined(CONFIG_SYS_I2C_EEPROM_ADDR)
@@ -97,12 +96,7 @@ static int netspace_v2_set_mac(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return netspace_v2_set_mac();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, netspace_v2_set_mac);
 
 #if defined(CONFIG_CMD_NET) && defined(CONFIG_RESET_PHY_R)
 /* Configure and initialize PHY */

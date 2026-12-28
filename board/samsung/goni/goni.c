@@ -188,7 +188,6 @@ int board_usb_init(int index, enum usb_init_type init)
 }
 #endif
 
-#ifdef CONFIG_MISC_INIT_R
 static int goni_set_board_info(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -196,12 +195,7 @@ static int goni_set_board_info(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return goni_set_board_info();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, goni_set_board_info);
 
 int board_usb_cleanup(int index, enum usb_init_type init)
 {

@@ -5,6 +5,7 @@
  */
 
 #include <debug_uart.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -82,7 +83,6 @@ int dram_init(void)
 
 #define MAC24AA_MAC_OFFSET	0xfa
 
-#ifdef CONFIG_MISC_INIT_R
 static int sama5d27_som1_ek_set_mac(void)
 {
 #ifdef CONFIG_I2C_EEPROM
@@ -90,12 +90,7 @@ static int sama5d27_som1_ek_set_mac(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sama5d27_som1_ek_set_mac();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sama5d27_som1_ek_set_mac);
 
 /* SPL */
 #ifdef CONFIG_XPL_BUILD

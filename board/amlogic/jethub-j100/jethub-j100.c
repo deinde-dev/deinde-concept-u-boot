@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -37,8 +38,4 @@ static int jethub_j100_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return jethub_j100_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, jethub_j100_set_mac);

@@ -119,11 +119,7 @@ static int pic32_set_io_base(void)
 	set_io_port_base(0);
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return pic32_set_io_base();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, pic32_set_io_base);
 
 #ifdef CONFIG_DISPLAY_BOARDINFO
 const char *get_core_name(void)

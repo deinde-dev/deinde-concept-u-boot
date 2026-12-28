@@ -5,6 +5,7 @@
  */
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <mtd.h>
@@ -174,11 +175,7 @@ static int igep00x0_setup_power_leds(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return igep00x0_setup_power_leds();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, igep00x0_setup_power_leds);
 
 void board_mtdparts_default(const char **mtdids, const char **mtdparts)
 {

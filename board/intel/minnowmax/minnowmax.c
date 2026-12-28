@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/gpio.h>
@@ -59,8 +60,4 @@ static int minnowmax_enable_usb_vbus(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return minnowmax_enable_usb_vbus();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, minnowmax_enable_usb_vbus);

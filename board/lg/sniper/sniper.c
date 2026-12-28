@@ -8,6 +8,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <fastboot.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -145,11 +146,7 @@ static int sniper_check_keys_power(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sniper_check_keys_power();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sniper_check_keys_power);
 
 #ifdef CONFIG_REVISION_TAG
 u32 get_board_rev(void)

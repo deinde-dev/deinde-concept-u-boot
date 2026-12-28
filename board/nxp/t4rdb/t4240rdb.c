@@ -103,11 +103,6 @@ static int t4240rdb_setup_flash_power_pci(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, t4240rdb_setup_flash_power_pci);
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 int ft_board_setup(void *blob, struct bd_info *bd)
 {
 	phys_addr_t base;

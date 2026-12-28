@@ -659,11 +659,7 @@ static int p1010rdb_setup_mux(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return p1010rdb_setup_mux();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, p1010rdb_setup_mux);
 
 #ifndef CONFIG_XPL_BUILD
 static int pin_mux_cmd(struct cmd_tbl *cmdtp, int flag, int argc,

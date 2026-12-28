@@ -9,6 +9,7 @@
 #include <dm/platform_data/serial_pl01x.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <linux/sizes.h>
 
 #include <asm/armv8/mmu.h>
@@ -69,11 +70,7 @@ static int total_compute_set_load_addrs(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return total_compute_set_load_addrs();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, total_compute_set_load_addrs);
 
 int dram_init(void)
 {

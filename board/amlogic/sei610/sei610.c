@@ -7,6 +7,7 @@
 #include <dm.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -23,8 +24,4 @@ static int sei610_set_mac_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sei610_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sei610_set_mac_serial);

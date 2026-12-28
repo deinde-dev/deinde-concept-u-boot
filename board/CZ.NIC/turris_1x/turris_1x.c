@@ -316,11 +316,7 @@ static int turris_1x_set_mac_serial(void)
 	turris_atsha_otp_init_serial_number();
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return turris_1x_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, turris_1x_set_mac_serial);
 
 static int turris_1x_show_board(void)
 {

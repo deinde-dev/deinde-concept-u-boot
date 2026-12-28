@@ -4,6 +4,7 @@
  * Author: Igor Prusov <ivprusov@sberdevices.ru>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/eth.h>
 
@@ -13,8 +14,4 @@ static int ad401_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ad401_set_mac();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, ad401_set_mac);

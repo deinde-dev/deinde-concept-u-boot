@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env_internal.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -17,8 +18,4 @@ static int w400_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return w400_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, w400_set_mac);

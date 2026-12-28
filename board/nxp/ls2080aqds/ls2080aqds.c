@@ -258,11 +258,7 @@ static int ls2080aqds_adjust_vdd(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ls2080aqds_adjust_vdd();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, ls2080aqds_adjust_vdd);
 
 void detail_board_ddr_info(void)
 {

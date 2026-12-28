@@ -102,11 +102,11 @@ i.MX5, i.MX6, i.MX7, i.MX8M and i.MX95.
 The mode list comes from two places, and both are optional. The SoC list is
 ``soc_boot_modes[]``, which i.MX5, i.MX6 and i.MX7 define; the board list is
 passed to ``add_board_boot_modes()`` from the board code, usually in
-board_late_init() or misc_init_r(). Neither exists on i.MX8M or i.MX95, where
-the list is therefore empty and the only sub-command which does anything is
-``bmode getprisec``; the register write is likewise built for i.MX53, i.MX6
-and i.MX7 alone. A board which calls ``add_board_boot_modes()`` with NULL gets
-the SoC list on its own.
+board_late_init() or a spy for EVT_MISC_INIT_R. Neither exists on i.MX8M or
+i.MX95, where the list is therefore empty and the only sub-command which does
+anything is ``bmode getprisec``; the register write is likewise built for
+i.MX53, i.MX6 and i.MX7 alone. A board which calls ``add_board_boot_modes()``
+with NULL gets the SoC list on its own.
 
 Until a board calls that function the command's short help is unset. The
 ``help`` listing skips a command with no short help, so bmode does not appear

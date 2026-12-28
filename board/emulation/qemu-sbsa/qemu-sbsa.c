@@ -6,6 +6,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <fdt_support.h>
 #include <init.h>
@@ -257,11 +258,7 @@ static int qemu_sbsa_set_fdt_addr(void)
 {
 	return env_set_hex("fdt_addr", (uintptr_t)gd->fdt_blob);
 }
-
-int misc_init_r(void)
-{
-	return qemu_sbsa_set_fdt_addr();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, qemu_sbsa_set_fdt_addr);
 
 void reset_cpu(void)
 {

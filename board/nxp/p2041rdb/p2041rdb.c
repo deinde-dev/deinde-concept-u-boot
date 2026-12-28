@@ -220,11 +220,7 @@ static int p2041rdb_check_serdes_clk(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return p2041rdb_check_serdes_clk();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, p2041rdb_check_serdes_clk);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

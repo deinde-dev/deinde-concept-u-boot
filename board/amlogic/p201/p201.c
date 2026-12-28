@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -42,8 +43,4 @@ static int p201_set_mac_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return p201_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, p201_set_mac_serial);

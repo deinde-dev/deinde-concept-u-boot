@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <debug_uart.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -72,11 +73,7 @@ static int sama5d2_icp_set_mac(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sama5d2_icp_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sama5d2_icp_set_mac);
 
 /* SPL */
 #ifdef CONFIG_XPL_BUILD

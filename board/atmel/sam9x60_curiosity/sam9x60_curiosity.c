@@ -6,6 +6,7 @@
  */
 
 #include <debug_uart.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <led.h>
@@ -53,7 +54,6 @@ void board_debug_uart_init(void)
 
 #define MAC24AA_MAC_OFFSET     0xfa
 
-#ifdef CONFIG_MISC_INIT_R
 static int sam9x60_curiosity_set_mac(void)
 {
 #ifdef CONFIG_I2C_EEPROM
@@ -61,12 +61,7 @@ static int sam9x60_curiosity_set_mac(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sam9x60_curiosity_set_mac();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sam9x60_curiosity_set_mac);
 
 int board_init(void)
 {

@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/arch/gp_padctrl.h>
@@ -40,11 +41,7 @@ static int apalis_t30_show_recovery(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return apalis_t30_show_recovery();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, apalis_t30_show_recovery);
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
 int ft_board_setup(void *blob, struct bd_info *bd)

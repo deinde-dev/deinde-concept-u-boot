@@ -633,11 +633,8 @@ static int k3_setup_pru_secure_boot(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return k3_setup_pru_secure_boot();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R,
+		    k3_setup_pru_secure_boot);
 
 /**
  * do_board_detect() - Detect board description

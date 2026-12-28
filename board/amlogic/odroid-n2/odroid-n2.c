@@ -7,6 +7,7 @@
 #include <dm.h>
 #include <adc.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <net.h>
@@ -143,11 +144,7 @@ static int odroid_n2_set_mac_variant(void)
 	odroid_detect_variant();
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return odroid_n2_set_mac_variant();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, odroid_n2_set_mac_variant);
 
 /*
  * BL301 keeps the last value sent, so we send one on every fixup: the last

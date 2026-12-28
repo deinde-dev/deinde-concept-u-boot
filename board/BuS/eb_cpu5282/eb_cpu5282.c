@@ -127,11 +127,7 @@ static int eb_cpu5282_init_watchdog(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return eb_cpu5282_init_watchdog();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, eb_cpu5282_init_watchdog);
 
 /*---------------------------------------------------------------------------*/
 

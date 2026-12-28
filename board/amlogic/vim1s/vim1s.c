@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <net-common.h>
 #include <asm/io.h>
 
@@ -24,8 +25,4 @@ static int vim1s_set_mac(void)
 
 	return eth_env_set_enetaddr("ethaddr", addr);
 }
-
-int misc_init_r(void)
-{
-	return vim1s_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, vim1s_set_mac);

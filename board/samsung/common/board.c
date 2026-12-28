@@ -251,7 +251,6 @@ int board_late_init(void)
 }
 #endif
 
-#ifdef CONFIG_MISC_INIT_R
 static int samsung_set_board_info(void)
 {
 	if (IS_ENABLED(CONFIG_BOARD_TYPES) &&
@@ -273,12 +272,8 @@ static int samsung_set_board_info(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return samsung_set_board_info();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R,
+		    samsung_set_board_info);
 
 void reset_misc(void)
 {

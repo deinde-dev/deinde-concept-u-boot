@@ -294,11 +294,7 @@ static int omapl138_lcdk_setup_rmii_dsp(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return omapl138_lcdk_setup_rmii_dsp();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, omapl138_lcdk_setup_rmii_dsp);
 
 #if !IS_ENABLED(CONFIG_DM_MMC)
 #ifdef CONFIG_MMC_DAVINCI

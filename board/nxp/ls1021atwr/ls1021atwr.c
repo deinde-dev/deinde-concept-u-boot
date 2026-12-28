@@ -553,7 +553,6 @@ int board_late_init(void)
 }
 #endif
 
-#if defined(CONFIG_MISC_INIT_R)
 static int ls1021atwr_setup_mux(void)
 {
 #ifdef CONFIG_FSL_DEVICE_DISABLE
@@ -564,12 +563,7 @@ static int ls1021atwr_setup_mux(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ls1021atwr_setup_mux();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1021atwr_setup_mux);
 
 #if defined(CONFIG_DEEP_SLEEP)
 void board_sleep_prepare(void)

@@ -217,7 +217,6 @@ u32 get_board_rev(void)
 }
 #endif
 
-#ifdef CONFIG_MISC_INIT_R
 static int meesc_set_clk_divisor(void)
 {
 	char		*str;
@@ -242,12 +241,7 @@ static int meesc_set_clk_divisor(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return meesc_set_clk_divisor();
-}
-#endif /* CONFIG_MISC_INIT_R */
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, meesc_set_clk_divisor);
 
 static int meesc_enable_usb_clock(void)
 {

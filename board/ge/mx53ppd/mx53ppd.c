@@ -223,11 +223,7 @@ static int mx53ppd_set_bootcause(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return mx53ppd_set_bootcause();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mx53ppd_set_bootcause);
 
 int board_late_init(void)
 {

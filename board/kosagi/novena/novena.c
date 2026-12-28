@@ -174,8 +174,4 @@ static int novena_set_mac(void)
 
 	return ret;
 }
-
-int misc_init_r(void)
-{
-	return novena_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, novena_set_mac);

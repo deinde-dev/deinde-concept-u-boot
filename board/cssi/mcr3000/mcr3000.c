@@ -184,11 +184,7 @@ static int mcr3000_load_fpga(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return mcr3000_load_fpga();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mcr3000_load_fpga);
 
 static int mcr3000_erase_fpga(void)
 {

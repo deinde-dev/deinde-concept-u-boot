@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <net.h>
 #include <errno.h>
 #include "mercury_aa1.h"
@@ -27,8 +28,4 @@ static int chameleonv3_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return chameleonv3_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, chameleonv3_set_mac);

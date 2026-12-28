@@ -18,6 +18,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <ns16550.h>
@@ -121,11 +122,7 @@ static int devkit8000_setup_power_net(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return devkit8000_setup_power_net();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, devkit8000_setup_power_net);
 
 /*
  * Routine: set_muxconf_regs

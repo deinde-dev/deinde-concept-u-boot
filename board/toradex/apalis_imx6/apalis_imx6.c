@@ -782,11 +782,7 @@ static int apalis_imx6_add_boot_modes(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return apalis_imx6_add_boot_modes();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, apalis_imx6_add_boot_modes);
 
 #ifdef CONFIG_XPL_BUILD
 #include <spl.h>

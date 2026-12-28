@@ -174,11 +174,7 @@ static int malta_reset_rtc(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return malta_reset_rtc();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, malta_reset_rtc);
 
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 /*

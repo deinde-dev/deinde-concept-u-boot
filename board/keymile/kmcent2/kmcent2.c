@@ -258,11 +258,7 @@ static int kmcent2_setup_clk_ivm(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return kmcent2_setup_clk_ivm();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, kmcent2_setup_clk_ivm);
 
 int hush_init_var(void)
 {

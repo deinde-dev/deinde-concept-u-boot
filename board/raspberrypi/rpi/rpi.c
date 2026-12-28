@@ -505,11 +505,7 @@ static int rpi_setup_env(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return rpi_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, rpi_setup_env);
 
 static void get_board_revision(void)
 {

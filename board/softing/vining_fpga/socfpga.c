@@ -6,6 +6,7 @@
 #include <config.h>
 #include <eeprom.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <led.h>
@@ -97,9 +98,5 @@ static int vining_fpga_set_mac_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return vining_fpga_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, vining_fpga_set_mac_serial);
 #endif

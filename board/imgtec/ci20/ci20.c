@@ -195,11 +195,7 @@ static int ci20_read_otp(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ci20_read_otp();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ci20_read_otp);
 
 #ifdef CONFIG_DRIVER_DM9000
 int board_eth_init(struct bd_info *bis)

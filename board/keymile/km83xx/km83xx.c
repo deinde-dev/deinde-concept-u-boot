@@ -185,11 +185,7 @@ static int km83xx_read_ivm(void)
 			CONFIG_PIGGY_MAC_ADDRESS_OFFSET);
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return km83xx_read_ivm();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, km83xx_read_ivm);
 
 static int last_stage_init(void)
 {

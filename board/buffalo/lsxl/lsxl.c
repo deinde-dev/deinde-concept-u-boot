@@ -302,11 +302,7 @@ static int lsxl_check_switch_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return lsxl_check_switch_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, lsxl_check_switch_mac);
 
 #if IS_ENABLED(CONFIG_BOOTSTAGE)
 void show_boot_progress(int progress)

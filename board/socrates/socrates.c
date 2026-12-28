@@ -134,11 +134,7 @@ static int socrates_setup_flash(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return socrates_setup_flash();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, socrates_setup_flash);
 
 /*
  * Initialize Local Bus

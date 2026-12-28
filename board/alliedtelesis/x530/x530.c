@@ -161,7 +161,6 @@ static int led_7seg_init(unsigned int segments)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
 static int x530_setup_gpios_leds(void)
 {
 	static struct gpio_desc usb_en = {}, nand_wp = {}, phy_reset[2] = {},
@@ -180,12 +179,7 @@ static int x530_setup_gpios_leds(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return x530_setup_gpios_leds();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, x530_setup_gpios_leds);
 
 static int x530_show_board(void)
 {

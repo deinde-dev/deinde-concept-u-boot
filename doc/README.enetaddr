@@ -54,7 +54,7 @@ in the device's init() function.
 
 If the hardware design mandates that the MAC address is stored in some special
 place (like EEPROM etc...), then the board specific init code (such as the
-board-specific misc_init_r() function) is responsible for locating the MAC
+board's spy for EVT_MISC_INIT_R) is responsible for locating the MAC
 address(es) and initializing the respective environment variable(s) from it.
 Note that this shall be done if, and only if, the environment does not already
 contain these environment variables, i.e. existing variable definitions must

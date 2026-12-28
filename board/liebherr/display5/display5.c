@@ -5,6 +5,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -248,8 +249,4 @@ static int display5_setup_boot_modes(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return display5_setup_boot_modes();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, display5_setup_boot_modes);

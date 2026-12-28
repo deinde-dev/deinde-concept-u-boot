@@ -256,11 +256,7 @@ static int stemmy_copy_atags(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return stemmy_copy_atags();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, stemmy_copy_atags);
 
 void setup_board_tags(struct tag **in_params)
 {

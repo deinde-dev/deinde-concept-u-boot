@@ -26,7 +26,6 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-#if IS_ENABLED(CONFIG_MISC_INIT_R)
 static int ae350_set_cpu_env(void)
 {
     long csr_marchid = 0;
@@ -46,12 +45,7 @@ static int ae350_set_cpu_env(void)
 
     return env_set("cpu", cpu_name);
 }
-
-int misc_init_r(void)
-{
-	return ae350_set_cpu_env();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, ae350_set_cpu_env);
 
 int board_init(void)
 {

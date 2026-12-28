@@ -192,11 +192,7 @@ static int ivybridge_save_mrc(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ivybridge_save_mrc();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ivybridge_save_mrc);
 
 static void post_system_agent_init(struct udevice *dev, struct udevice *me_dev,
 				   struct pei_data *pei_data)

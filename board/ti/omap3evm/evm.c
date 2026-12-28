@@ -13,6 +13,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <ns16550.h>
@@ -177,11 +178,7 @@ static int omap3evm_setup_power_net(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return omap3evm_setup_power_net();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, omap3evm_setup_power_net);
 
 /*
  * Routine: set_muxconf_regs

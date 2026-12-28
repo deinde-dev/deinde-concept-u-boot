@@ -211,11 +211,7 @@ static int broadwell_save_mrc(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return broadwell_save_mrc();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, broadwell_save_mrc);
 
 static const struct udevice_id broadwell_syscon_ids[] = {
 	{ .compatible = "intel,me", .data = X86_SYSCON_ME },

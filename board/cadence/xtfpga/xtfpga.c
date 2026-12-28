@@ -106,11 +106,7 @@ static int xtfpga_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return xtfpga_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, xtfpga_set_mac);
 
 U_BOOT_DRVINFO(sysreset) = {
 	.name = "xtfpga_sysreset",

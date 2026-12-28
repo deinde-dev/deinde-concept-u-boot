@@ -9,6 +9,7 @@
 #include <asm-generic/gpio.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c_eeprom.h>
 #include <init.h>
@@ -187,11 +188,7 @@ static int omap4_var_som_setup_clk_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return omap4_var_som_setup_clk_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, omap4_var_som_setup_clk_mac);
 
 void set_muxconf_regs(void)
 {

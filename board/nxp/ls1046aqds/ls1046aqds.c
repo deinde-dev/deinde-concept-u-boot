@@ -383,7 +383,6 @@ int config_serdes_mux(void)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
 static int ls1046aqds_setup_mux(void)
 {
 	if (hwconfig("gpio"))
@@ -391,12 +390,7 @@ static int ls1046aqds_setup_mux(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ls1046aqds_setup_mux();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1046aqds_setup_mux);
 
 int board_init(void)
 {

@@ -1338,11 +1338,7 @@ static int turris_omnia_set_mac_serial(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return turris_omnia_set_mac_serial();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, turris_omnia_set_mac_serial);
 
 #if defined(CONFIG_OF_BOARD_SETUP)
 /*

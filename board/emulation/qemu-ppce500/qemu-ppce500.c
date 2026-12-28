@@ -179,11 +179,7 @@ static int qemu_ppce500_map_pci(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return qemu_ppce500_map_pci();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, qemu_ppce500_map_pci);
 
 static int last_stage_init(void)
 {

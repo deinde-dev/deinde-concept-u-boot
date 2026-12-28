@@ -21,6 +21,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <netdev.h>
@@ -125,11 +126,7 @@ static int integrator_disable_verify(void)
 	env_set("verify", "n");
 	return (0);
 }
-
-int misc_init_r(void)
-{
-	return integrator_disable_verify();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, integrator_disable_verify);
 
 /*
  * The Integrator remaps the Flash memory to 0x00000000 and executes U-Boot

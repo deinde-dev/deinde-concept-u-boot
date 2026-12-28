@@ -7,6 +7,7 @@
 
 #include <config.h>
 #include <debug_uart.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -65,7 +66,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
 static int sama5d27_wlsom1_ek_set_mac(void)
 {
 #ifdef CONFIG_SPI_FLASH_SFDP_SUPPORT
@@ -73,12 +73,7 @@ static int sama5d27_wlsom1_ek_set_mac(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return sama5d27_wlsom1_ek_set_mac();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sama5d27_wlsom1_ek_set_mac);
 
 int dram_init(void)
 {

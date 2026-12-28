@@ -563,11 +563,7 @@ static int b1x5v2_set_bootcause(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return b1x5v2_set_bootcause();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, b1x5v2_set_bootcause);
 
 #define M41T62_REG_FLAGS	0xf
 #define M41T62_FLAGS_OF		(1 << 2)

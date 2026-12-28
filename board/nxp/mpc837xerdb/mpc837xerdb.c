@@ -180,11 +180,7 @@ static int mpc837xerdb_load_vsc7385(void)
 
 	return rc;
 }
-
-int misc_init_r(void)
-{
-	return mpc837xerdb_load_vsc7385();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mpc837xerdb_load_vsc7385);
 
 int board_late_init(void)
 {

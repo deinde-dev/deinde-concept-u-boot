@@ -174,7 +174,6 @@ int board_late_init(void)
 }
 #endif
 
-#if defined(CONFIG_MISC_INIT_R)
 static int ls1021aiot_disable_devs(void)
 {
 #ifdef CONFIG_FSL_DEVICE_DISABLE
@@ -183,12 +182,7 @@ static int ls1021aiot_disable_devs(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ls1021aiot_disable_devs();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1021aiot_disable_devs);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

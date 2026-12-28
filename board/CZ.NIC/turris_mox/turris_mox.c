@@ -448,11 +448,7 @@ static int turris_mox_setup_mac_dtb(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return turris_mox_setup_mac_dtb();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, turris_mox_setup_mac_dtb);
 
 static void mox_phy_modify(struct phy_device *phydev, int page, int reg,
 			   u16 mask, u16 set)

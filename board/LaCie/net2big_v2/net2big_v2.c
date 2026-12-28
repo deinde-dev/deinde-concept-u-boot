@@ -88,8 +88,6 @@ int board_init(void)
 	return 0;
 }
 
-#if defined(CONFIG_MISC_INIT_R)
-
 #if defined(CONFIG_CMD_I2C) && defined(CFG_SYS_I2C_G762_ADDR)
 /*
  * Start I2C fan (GMT G762 controller)
@@ -236,12 +234,7 @@ static int net2big_v2_setup_fan_mac_leds(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return net2big_v2_setup_fan_mac_leds();
-}
-#endif /* CONFIG_MISC_INIT_R */
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, net2big_v2_setup_fan_mac_leds);
 
 #if defined(CONFIG_CMD_NET) && defined(CONFIG_RESET_PHY_R)
 /* Configure and initialize PHY */

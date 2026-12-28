@@ -204,8 +204,4 @@ static int ds414_populate_env(void)
 	}
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ds414_populate_env();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ds414_populate_env);

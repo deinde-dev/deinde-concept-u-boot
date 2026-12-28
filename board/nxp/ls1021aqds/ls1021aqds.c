@@ -393,11 +393,7 @@ static int ls1021aqds_setup_mux(void)
 #endif
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ls1021aqds_setup_mux();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1021aqds_setup_mux);
 
 int board_init(void)
 {

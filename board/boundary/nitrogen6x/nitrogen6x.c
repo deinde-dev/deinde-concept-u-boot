@@ -934,8 +934,4 @@ static int nitrogen6x_setup_keys_boot_modes(void)
 	env_set_hex("reset_cause", get_imx_reset_cause());
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return nitrogen6x_setup_keys_boot_modes();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, nitrogen6x_setup_keys_boot_modes);

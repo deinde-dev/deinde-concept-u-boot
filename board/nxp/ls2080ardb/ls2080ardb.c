@@ -364,11 +364,7 @@ static int ls2080ardb_setup_mux_vdd(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return ls2080ardb_setup_mux_vdd();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls2080ardb_setup_mux_vdd);
 
 void detail_board_ddr_info(void)
 {

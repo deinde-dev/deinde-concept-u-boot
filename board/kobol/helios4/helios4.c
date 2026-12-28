@@ -200,8 +200,4 @@ static int helios4_set_mac(void)
 
 	return 0;
 }
-
-int misc_init_r(void)
-{
-	return helios4_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, helios4_set_mac);
