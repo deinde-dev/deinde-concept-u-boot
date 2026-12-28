@@ -49,8 +49,9 @@ once the domain is on. The sequence is therefore prepaux, then the copy, then
 Example
 -------
 
-The output is derived from the code rather than captured, since this page was
-written without an i.MX9 board to hand.
+The output is derived from the code rather than captured. The lab does hold an
+i.MX93, but preparing a core there would outlive a reset, so the test which
+runs there goes no further than the usage message.
 
 This prepares the CM70 of an i.MX95 and starts it from its TCM, which is the
 whole sequence the command belongs to::

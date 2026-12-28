@@ -85,9 +85,11 @@ i.MX9
 Here an SMC call to the firmware below U-Boot starts the core, and the
 command checks the address first. It must lie in DRAM, in the TCM of the core
 being started, or in FlexSPI, and it is interpreted as the M core sees it; an
-address outside all three is refused. The core must also have been prepared
-beforehand with :doc:`prepaux<prepaux>`, which powers it up, and the
-command says so rather than starting a core which is not ready.
+address outside all three is refused. Where the part's system manager is
+reached through SCMI, the core must also have been prepared beforehand with
+:doc:`prepaux<prepaux>`, which powers it up, and the command says so rather
+than starting a core which is not ready. On i.MX91 and i.MX93 there is nothing
+to prepare, so that check always passes.
 
 Where an i.MX9 part boots with AHAB, this command is replaced by
 :doc:`bootaux_cntr<bootaux_cntr>`, which takes a signed container rather
@@ -96,8 +98,9 @@ than a bare image.
 Example
 -------
 
-The output is derived from the code rather than captured, since no i.MX board
-is in reach of the test lab.
+The output is derived from the code rather than captured. The lab does hold an
+i.MX93 and a Colibri iMX8X, but a core this command has started keeps running
+across a reset, so the tests which run there never ask for one.
 
 This loads an M4 image from a FAT filesystem and starts the core, on an
 i.MX7D. The addresses are the A core's for the load and the M core's for the
@@ -114,11 +117,27 @@ Starting a core which is already running does nothing and succeeds::
     => bootaux 0x7f8000
     ## Auxiliary core is already up
 
-On i.MX9 the core has to be prepared first, and the command says so when it
-has not been::
+On an i.MX9 whose system manager is reached through SCMI, the core has to be
+prepared first, and the command says so when it has not been::
 
     => bootaux 0x1ffe0000
     ## Not prepared, run 'prepaux [coreid]' first
+
+An i.MX9 address in none of the three regions is refused, with a reminder of
+which view of memory the command wants::
+
+    => bootaux 1
+    Error: Image's address 0x1 is invalid
+         Address should be memory from M core view,
+         For example: 0x1ffe0000 for TCML in secure
+
+On i.MX8 the core number is checked instead, once when asking whether the core
+is running and once when asking for it to be started, so a number the part
+does not have is reported twice and nothing is powered on::
+
+    => bootaux 1 5
+    Not support this core, ID:5
+    Not support this core boot up, ID:5
 
 Configuration
 -------------
