@@ -57,11 +57,6 @@ int board_init(void)
 	return 0;
 }
 
-int timer_init(void)
-{
-	return 0;
-}
-
 int dram_init(void)
 {
 	gd->ram_size = smc_dram_size(0);
