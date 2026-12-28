@@ -31,7 +31,8 @@ static int eb_cpu5282_show_board(void)
 #endif
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, eb_cpu5282_show_board);
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    eb_cpu5282_show_board);
 
 int dram_init(void)
 {

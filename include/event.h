@@ -236,6 +236,17 @@ enum event_t {
 	EVT_SETTINGS_R,
 
 	/**
+	 * @EVT_MISC_INIT_R:
+	 * This event is triggered after relocation, once the console is fully
+	 * set up and the environment is available, so that the board can do any
+	 * setup which can wait until then, such as setting the MAC address and
+	 * the serial number in the environment.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_MISC_INIT_R,
+
+	/**
 	 * @EVT_LAST_STAGE_INIT:
 	 * This event is triggered just before jumping to the main loop.
 	 * Some boards need to perform initialisation immediately before control
@@ -584,6 +595,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_FT_FIXUP, CONFIG_EVENT_FT_FIXUP) && \
 	 _evt_if(_type, EVT_MACH_CPU_INIT, CONFIG_EVENT_MACH_CPU_INIT) && \
 	 _evt_if(_type, EVT_MAIN_LOOP, CONFIG_EVENT_MAIN_LOOP) && \
+	 _evt_if(_type, EVT_MISC_INIT_R, CONFIG_MISC_INIT_R) && \
 	 _evt_if(_type, EVT_OF_LIVE_BUILT, CONFIG_EVENT_OF_LIVE_BUILT) && \
 	 _evt_if(_type, EVT_POST_PREBOOT, CONFIG_EVENT_POST_PREBOOT) && \
 	 _evt_if(_type, EVT_POWER_INIT, CONFIG_EVENT_POWER_INIT) && \
