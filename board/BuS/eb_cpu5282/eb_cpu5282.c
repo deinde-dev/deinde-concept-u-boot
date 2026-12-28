@@ -120,12 +120,17 @@ void hw_watchdog_reset(void)
 }
 #endif
 
-int misc_init_r(void)
+static int eb_cpu5282_init_watchdog(void)
 {
 #ifdef	CONFIG_HW_WATCHDOG
 	hw_watchdog_init();
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return eb_cpu5282_init_watchdog();
 }
 
 /*---------------------------------------------------------------------------*/
