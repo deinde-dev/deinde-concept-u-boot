@@ -153,10 +153,10 @@ void get_board_mem_timings(struct board_sdrc_timings *timings)
 #endif /* CONFIG_XPL_BUILD */
 
 /*
- * Routine: misc_init_r
+ * Routine: omap3evm_setup_power_net
  * Description: Init ethernet (done here so udelay works)
  */
-int misc_init_r(void)
+static int omap3evm_setup_power_net(void)
 {
 	twl4030_power_init();
 	twl4030_power_mmc_init(0);
@@ -176,6 +176,11 @@ int misc_init_r(void)
 	omap_die_id_usbethaddr();
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return omap3evm_setup_power_net();
 }
 
 /*

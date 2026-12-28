@@ -140,10 +140,10 @@ void set_boardname(void)
 }
 
 /*
- * Routine: misc_init_r
+ * Routine: igep00x0_setup_power_leds
  * Description: Configure board specific parts
  */
-int misc_init_r(void)
+static int igep00x0_setup_power_leds(void)
 {
 	t2_t *t2_base = (t2_t *)T2_BASE;
 	u32 pbias_lite;
@@ -173,6 +173,11 @@ int misc_init_r(void)
 	set_boardname();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return igep00x0_setup_power_leds();
 }
 
 void board_mtdparts_default(const char **mtdids, const char **mtdparts)

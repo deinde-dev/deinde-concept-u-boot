@@ -226,17 +226,6 @@ void board_init_f(ulong dummy)
 }
 #endif
 
-/*
- * Routine: misc_init_r
- * Description: A basic misc_init_r that just displays the die ID
- */
-int __weak misc_init_r(void)
-{
-	omap_die_id_display();
-
-	return 0;
-}
-
 /******************************************************************************
  * Routine: wait_for_command_complete
  * Description: Wait for posting to finish on watchdog

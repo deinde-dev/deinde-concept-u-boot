@@ -84,7 +84,7 @@ int board_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int sniper_check_keys_power(void)
 {
 	unsigned char keypad_matrix[64] = { 0 };
 	char reboot_mode[2] = { 0 };
@@ -144,6 +144,11 @@ int misc_init_r(void)
 #endif
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sniper_check_keys_power();
 }
 
 #ifdef CONFIG_REVISION_TAG

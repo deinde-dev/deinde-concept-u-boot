@@ -84,10 +84,10 @@ static void gpmc_dm9000_config(void)
 }
 
 /*
- * Routine: misc_init_r
+ * Routine: devkit8000_setup_power_net
  * Description: Configure board specific parts
  */
-int misc_init_r(void)
+static int devkit8000_setup_power_net(void)
 {
 	struct ctrl_id *id_base = (struct ctrl_id *)OMAP34XX_ID_L4_IO_BASE;
 #ifdef CONFIG_DRIVER_DM9000
@@ -120,6 +120,11 @@ int misc_init_r(void)
 	omap_die_id_display();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return devkit8000_setup_power_net();
 }
 
 /*
