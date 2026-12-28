@@ -141,10 +141,15 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int pico_imx8mq_set_board_rev(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	env_set("board_rev", "iMX8MQ");
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pico_imx8mq_set_board_rev();
 }

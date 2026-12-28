@@ -64,7 +64,7 @@ static int clear_pd_alert(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx91_frdm_setup_env(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC))
 		board_late_mmc_env_init();
@@ -81,4 +81,9 @@ int board_late_init(void)
 
 	clear_pd_alert();
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx91_frdm_setup_env();
 }

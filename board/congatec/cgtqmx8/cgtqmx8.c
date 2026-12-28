@@ -408,7 +408,7 @@ int mmc_map_to_kernel_blk(int dev_no)
 }
 
 extern u32 _end_ofs;
-int board_late_init(void)
+static int cgtqmx8_setup_env(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	env_set("board_name", "QMX8");
@@ -445,6 +445,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return cgtqmx8_setup_env();
 }
 
 #ifdef CONFIG_FSL_FASTBOOT

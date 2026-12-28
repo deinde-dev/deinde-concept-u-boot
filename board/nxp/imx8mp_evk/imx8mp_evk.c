@@ -35,7 +35,7 @@ int board_mmc_get_env_dev(int devno)
 }
 #endif
 
-int board_late_init(void)
+static int imx8mp_evk_setup_env(void)
 {
 #if IS_ENABLED(CONFIG_ENV_IS_IN_MMC)
 	board_late_mmc_env_init();
@@ -47,4 +47,9 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx8mp_evk_setup_env();
 }

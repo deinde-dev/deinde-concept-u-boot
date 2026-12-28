@@ -63,7 +63,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int phycore_imx8mp_setup_boot_env(void)
 {
 	u8 spi = phytec_get_imx8m_spi(NULL);
 
@@ -89,6 +89,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return phycore_imx8mp_setup_boot_env();
 }
 
 int board_phys_sdram_size(phys_size_t *size)

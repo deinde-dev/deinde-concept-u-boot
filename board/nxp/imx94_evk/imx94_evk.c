@@ -17,7 +17,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx94_evk_setup_env(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC))
 		board_late_mmc_env_init();
@@ -28,6 +28,11 @@ int board_late_init(void)
 		env_set("sec_boot", "yes");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx94_evk_setup_env();
 }
 
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)

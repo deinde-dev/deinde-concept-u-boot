@@ -71,7 +71,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int imx8mq_cm_set_board_name(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)) {
 		env_set("board_name", "imx8mq-cm");
@@ -79,4 +79,9 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx8mq_cm_set_board_name();
 }

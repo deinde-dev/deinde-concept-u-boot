@@ -51,7 +51,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx8mn_evk_setup_env(void)
 {
 #if IS_ENABLED(CONFIG_ENV_IS_IN_MMC)
 	board_late_mmc_env_init();
@@ -62,4 +62,9 @@ int board_late_init(void)
 	env_set("board_rev", "iMX8MN");
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx8mn_evk_setup_env();
 }

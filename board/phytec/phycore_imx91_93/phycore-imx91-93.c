@@ -31,7 +31,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int phycore_imx91_93_setup_boot_env(void)
 {
 	switch (get_boot_device()) {
 	case SD2_BOOT:
@@ -52,6 +52,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return phycore_imx91_93_setup_boot_env();
 }
 
 static void emmc_fixup(void *blob, struct phytec_eeprom_data *data)

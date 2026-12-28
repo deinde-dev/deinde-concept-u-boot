@@ -55,7 +55,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int libra_fpsc_setup_boot_env(void)
 {
 	switch (get_boot_device()) {
 	case SD2_BOOT:
@@ -76,6 +76,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return libra_fpsc_setup_boot_env();
 }
 
 int board_phys_sdram_size(phys_size_t *size)

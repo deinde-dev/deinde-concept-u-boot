@@ -83,7 +83,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int venice_setup_env(void)
 {
 	const char *str;
 	struct mmc *mmc = NULL;
@@ -195,6 +195,11 @@ int board_late_init(void)
 		env_set("soc", "imx8mm");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return venice_setup_env();
 }
 
 int board_mmc_get_env_dev(int devno)

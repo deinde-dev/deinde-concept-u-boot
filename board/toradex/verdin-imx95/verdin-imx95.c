@@ -42,11 +42,16 @@ static void select_dt_from_module_version(void)
 	}
 }
 
-int board_late_init(void)
+static int verdin_imx95_select_dt(void)
 {
 	select_dt_from_module_version();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return verdin_imx95_select_dt();
 }
 
 static const struct ram_alias_check ram_alias_checks[] = {

@@ -426,7 +426,7 @@ static int load_parameters_from_factoryset(void)
 	return factoryset_env_set();
 }
 
-int board_late_init(void)
+static int capricorn_setup_env_led(void)
 {
 	env_set("sec_boot", "no");
 #ifdef CONFIG_AHAB_BOOT
@@ -445,6 +445,11 @@ int board_late_init(void)
 		printf("Loading factoryset parameters failed!\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return capricorn_setup_env_led();
 }
 
 /* Service button */

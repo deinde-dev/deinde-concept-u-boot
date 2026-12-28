@@ -59,7 +59,7 @@ static void phytec_set_fit_extensions(void)
 	env_set("fit_extensions", fit_extensions);
 }
 
-int board_late_init(void)
+static int phycore_imx8mm_setup_boot_env(void)
 {
 	switch (get_boot_device()) {
 	case SD2_BOOT:
@@ -81,6 +81,11 @@ int board_late_init(void)
 	phytec_set_fit_extensions();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return phycore_imx8mm_setup_boot_env();
 }
 
 int board_phys_sdram_size(phys_size_t *size)

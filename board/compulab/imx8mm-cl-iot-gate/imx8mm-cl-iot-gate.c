@@ -633,7 +633,7 @@ static int read_serial_number(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int cl_iot_gate_setup_mac_env(void)
 {
 	int ret;
 
@@ -651,4 +651,9 @@ int board_late_init(void)
 		printf("Cannot read serial number from EEPROM\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return cl_iot_gate_setup_mac_env();
 }

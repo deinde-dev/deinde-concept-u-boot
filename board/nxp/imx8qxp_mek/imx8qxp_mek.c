@@ -143,7 +143,7 @@ int board_mmc_get_env_dev(int devno)
 	return devno;
 }
 
-int board_late_init(void)
+static int imx8qxp_mek_setup_env(void)
 {
 	char *fdt_file;
 	bool m4_booted;
@@ -164,4 +164,9 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx8qxp_mek_setup_env();
 }

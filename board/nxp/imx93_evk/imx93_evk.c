@@ -28,7 +28,7 @@ struct efi_capsule_update_info update_info = {
 };
 #endif /* EFI_HAVE_CAPSULE_SUPPORT */
 
-int board_late_init(void)
+static int imx93_evk_setup_env(void)
 {
 #if IS_ENABLED(CONFIG_ENV_IS_IN_MMC) || IS_ENABLED(CONFIG_ENV_IS_NOWHERE)
 	board_late_mmc_env_init();
@@ -39,4 +39,9 @@ int board_late_init(void)
 	env_set("board_rev", "iMX93");
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx93_evk_setup_env();
 }

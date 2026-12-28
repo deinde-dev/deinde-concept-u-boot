@@ -102,7 +102,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx8ulp_evk_setup_mmc_fdt(void)
 {
 	ulong addr;
 
@@ -116,4 +116,9 @@ int board_late_init(void)
 		memset((void *)addr, 0, 0x400);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx8ulp_evk_setup_mmc_fdt();
 }

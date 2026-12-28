@@ -53,7 +53,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int librem5_devkit_set_board_name(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)) {
 		char fdt_str[50];
@@ -74,4 +74,9 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return librem5_devkit_set_board_name();
 }

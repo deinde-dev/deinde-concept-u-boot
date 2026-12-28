@@ -7,12 +7,17 @@
 #include <asm/arch/clock.h>
 #include <asm/arch/sys_proto.h>
 
-int board_late_init(void)
+static int imx95_frdm_setup_mmc_env(void)
 {
 	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC))
 		board_late_mmc_env_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx95_frdm_setup_mmc_env();
 }
 
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)

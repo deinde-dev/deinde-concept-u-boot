@@ -7,7 +7,7 @@
 #include <init.h>
 #include <asm/arch/sys_proto.h>
 
-int board_late_init(void)
+static int imx91_evk_setup_env(void)
 {
 #ifdef CONFIG_ENV_IS_IN_MMC
 	board_late_mmc_env_init();
@@ -23,4 +23,9 @@ int board_late_init(void)
 	env_set("board_rev", "iMX93");
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx91_evk_setup_env();
 }

@@ -14,7 +14,7 @@
 
 #include "../common/common.h"
 
-int board_late_init(void)
+static int dmo_imx8mm_setup_boot_mac_hub(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -27,6 +27,11 @@ int board_late_init(void)
 		printf("Error bringing up USB hub (%d)\n", ret);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return dmo_imx8mm_setup_boot_mac_hub();
 }
 
 int fdtdec_board_setup(const void *fdt_blob)

@@ -44,7 +44,7 @@ enum env_location env_get_location(enum env_operation op, int prio)
 	return prio ? ENVL_UNKNOWN : ENVL_MMC;
 }
 
-int board_late_init(void)
+static int dmo_imx8mp_setup_boot_mac_hub(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -58,6 +58,11 @@ int board_late_init(void)
 		printf("Error bringing up USB hub (%d)\n", ret);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return dmo_imx8mp_setup_boot_mac_hub();
 }
 
 int fdtdec_board_setup(const void *fdt_blob)

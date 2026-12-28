@@ -104,11 +104,16 @@ static void select_dt_from_module_version(void)
 	}
 }
 
-int board_late_init(void)
+static int verdin_imx8mm_select_dt(void)
 {
 	select_dt_from_module_version();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return verdin_imx8mm_select_dt();
 }
 
 int board_phys_sdram_size(phys_size_t *size)
