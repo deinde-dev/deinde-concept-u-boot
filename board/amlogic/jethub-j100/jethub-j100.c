@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -15,7 +16,7 @@
 #include <asm/arch/mem.h>
 #include <u-boot/crc.h>
 
-int misc_init_r(void)
+static int jethub_j100_set_mac(void)
 {
 	u8 mac_addr[ARP_HLEN + 1];
 	char serial[SM_SERIAL_SIZE];
@@ -37,3 +38,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, jethub_j100_set_mac);

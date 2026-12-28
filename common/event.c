@@ -50,6 +50,7 @@ const char *const type_name[] = {
 	"board_early_init_r",
 	"power_init",
 	"settings_r",
+	"misc_init_r",
 	"last_stage_init",
 
 	/* Fpga load hook */

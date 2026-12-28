@@ -92,8 +92,8 @@ static int fpga_dev_info(int devnum)
 }
 
 /*
- * fpga_init is usually called from misc_init_r() and MUST be called
- * before any of the other fpga functions are used.
+ * fpga_init is usually called from a spy for EVT_MISC_INIT_R and MUST be
+ * called before any of the other fpga functions are used.
  */
 void fpga_init(void)
 {

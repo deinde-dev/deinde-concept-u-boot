@@ -626,7 +626,7 @@ void board_reset(void)
 }
 #endif
 
-int misc_init_r(void)
+static int p1010rdb_setup_mux(void)
 {
 	ccsr_gur_t *gur = (void *)(CFG_SYS_MPC85xx_GUTS_ADDR);
 
@@ -659,6 +659,7 @@ int misc_init_r(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, p1010rdb_setup_mux);
 
 #ifndef CONFIG_XPL_BUILD
 static int pin_mux_cmd(struct cmd_tbl *cmdtp, int flag, int argc,

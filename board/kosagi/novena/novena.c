@@ -138,7 +138,7 @@ struct novena_eeprom_data {
 	uint16_t	features;
 };
 
-int misc_init_r(void)
+static int novena_set_mac(void)
 {
 	struct novena_eeprom_data data;
 	uint8_t *datap = (uint8_t *)&data;
@@ -174,3 +174,4 @@ int misc_init_r(void)
 
 	return ret;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, novena_set_mac);

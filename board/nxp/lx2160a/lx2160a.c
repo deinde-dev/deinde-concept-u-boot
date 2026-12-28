@@ -583,14 +583,13 @@ void detail_board_ddr_info(void)
 	print_ddr_info(0);
 }
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int lx2160a_setup_mux(void)
 {
 	config_board_mux();
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, lx2160a_setup_mux);
 
 #ifdef CONFIG_VID
 u16 soc_get_fuse_vid(int vid_index)

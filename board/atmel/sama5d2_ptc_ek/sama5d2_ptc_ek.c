@@ -7,6 +7,7 @@
 #include <config.h>
 #include <debug_uart.h>
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <nand.h>
@@ -130,12 +131,11 @@ int dram_init(void)
 
 #define AT24MAC_MAC_OFFSET	0xfa
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int sama5d2_ptc_ek_set_mac(void)
 {
 #ifdef CONFIG_I2C_EEPROM
 	at91_set_ethaddr(AT24MAC_MAC_OFFSET);
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sama5d2_ptc_ek_set_mac);

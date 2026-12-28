@@ -157,7 +157,7 @@ static int load_fpga(void)
 	return ret;
 }
 
-int misc_init_r(void)
+static int mcr3000_load_fpga(void)
 {
 	immap_t __iomem *immr = (immap_t __iomem *)CONFIG_SYS_IMMR;
 	iop8xx_t __iomem *iop = &immr->im_ioport;
@@ -184,6 +184,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mcr3000_load_fpga);
 
 static int mcr3000_erase_fpga(void)
 {

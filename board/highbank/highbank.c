@@ -6,6 +6,7 @@
 #include <ahci.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <fdtdec.h>
 #include <init.h>
@@ -48,8 +49,7 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int highbank_set_bootcmd(void)
 {
 	char envbuffer[16];
 	u32 boot_choice;
@@ -64,7 +64,7 @@ int misc_init_r(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, highbank_set_bootcmd);
 
 int dram_init(void)
 {

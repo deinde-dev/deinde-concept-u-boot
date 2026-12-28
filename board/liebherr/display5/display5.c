@@ -5,6 +5,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -225,7 +226,7 @@ static void setup_boot_modes(void)
 static inline void setup_boot_modes(void) {}
 #endif
 
-int misc_init_r(void)
+static int display5_setup_boot_modes(void)
 {
 	struct gpio_desc em_pad;
 	int ret;
@@ -248,3 +249,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, display5_setup_boot_modes);

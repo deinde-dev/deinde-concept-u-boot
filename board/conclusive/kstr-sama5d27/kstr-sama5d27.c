@@ -128,13 +128,6 @@ static int kstr_show_serial(void)
 EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
 		    kstr_show_serial);
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
-{
-	return 0;
-}
-#endif
-
 int dram_init(void)
 {
 	gd->ram_size = get_ram_size((void *)CFG_SYS_SDRAM_BASE,

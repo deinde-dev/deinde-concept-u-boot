@@ -349,7 +349,7 @@ int board_late_init(void)
 }
 #endif
 
-int misc_init_r(void)
+static int ls1021aqds_setup_mux(void)
 {
 	int conflict_flag;
 
@@ -393,6 +393,7 @@ int misc_init_r(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1021aqds_setup_mux);
 
 int board_init(void)
 {

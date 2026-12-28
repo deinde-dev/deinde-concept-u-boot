@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/gpio.h>
@@ -12,7 +13,7 @@
 
 #define GPIO_BANKE_NAME		"gpioe"
 
-int misc_init_r(void)
+static int minnowmax_enable_usb_vbus(void)
 {
 	struct udevice *dev;
 	struct gpio_desc desc;
@@ -59,3 +60,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, minnowmax_enable_usb_vbus);

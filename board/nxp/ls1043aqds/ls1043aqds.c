@@ -511,15 +511,14 @@ int config_serdes_mux(void)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1043aqds_setup_mux(void)
 {
 	if (hwconfig("gpio"))
 		config_board_mux(MUX_TYPE_GPIO);
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1043aqds_setup_mux);
 
 int board_init(void)
 {

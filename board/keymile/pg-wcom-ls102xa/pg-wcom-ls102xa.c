@@ -144,7 +144,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int pg_wcom_setup_devs_ivm(void)
 {
 	device_disable(devdis_tbl, ARRAY_SIZE(devdis_tbl));
 
@@ -153,6 +153,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, pg_wcom_setup_devs_ivm);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

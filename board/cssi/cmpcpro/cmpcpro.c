@@ -363,12 +363,12 @@ static int setup_mac(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int cmpcpro_setup_env(void)
 {
 	/* we do not modify environment variable area if CRC is false */
 	/* Verify if mother board is present */
 	if (in_8(ADDR_FPGA_REG_ETAT) & R_ETAT_PRES_BASE) {
-		misc_init_r_common();
+		cssi_setup_env();
 	} else {
 		env_set("config", CFG_BOARD_CMPCXXX);
 		env_set("hostname", CFG_BOARD_CMPCXXX);
@@ -379,6 +379,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, cmpcpro_setup_env);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

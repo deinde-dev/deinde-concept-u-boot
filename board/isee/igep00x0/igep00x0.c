@@ -5,6 +5,7 @@
  */
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <mtd.h>
@@ -140,10 +141,10 @@ void set_boardname(void)
 }
 
 /*
- * Routine: misc_init_r
+ * Routine: igep00x0_setup_power_leds
  * Description: Configure board specific parts
  */
-int misc_init_r(void)
+static int igep00x0_setup_power_leds(void)
 {
 	t2_t *t2_base = (t2_t *)T2_BASE;
 	u32 pbias_lite;
@@ -174,6 +175,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, igep00x0_setup_power_leds);
 
 void board_mtdparts_default(const char **mtdids, const char **mtdparts)
 {

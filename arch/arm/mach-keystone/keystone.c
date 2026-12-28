@@ -7,6 +7,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/psc_defs.h>
@@ -41,7 +42,7 @@ static void turn_off_all_dsps(int num_dsps)
 	}
 }
 
-int misc_init_r(void)
+static int keystone_turn_off_dsps(void)
 {
 	char *env;
 	long ks2_debug = 0;
@@ -56,3 +57,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, keystone_turn_off_dsps);

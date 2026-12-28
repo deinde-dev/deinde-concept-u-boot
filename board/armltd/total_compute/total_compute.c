@@ -9,6 +9,7 @@
 #include <dm/platform_data/serial_pl01x.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <linux/sizes.h>
 
 #include <asm/armv8/mmu.h>
@@ -48,7 +49,7 @@ int board_fdt_blob_setup(void **fdtp)
 }
 #endif
 
-int misc_init_r(void)
+static int total_compute_set_load_addrs(void)
 {
 	size_t base;
 
@@ -69,6 +70,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, total_compute_set_load_addrs);
 
 int dram_init(void)
 {

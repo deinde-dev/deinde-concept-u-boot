@@ -4,11 +4,12 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <net.h>
 #include <errno.h>
 #include "mercury_aa1.h"
 
-int misc_init_r(void)
+static int chameleonv3_set_mac(void)
 {
 	u8 mac[ARP_HLEN];
 	int res;
@@ -27,3 +28,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, chameleonv3_set_mac);

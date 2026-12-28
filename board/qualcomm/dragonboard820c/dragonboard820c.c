@@ -7,6 +7,7 @@
 
 #include <button.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <env.h>
 #include <asm/cache.h>
@@ -97,7 +98,7 @@ void qcom_board_init(void)
 }
 
 /* Check for vol- button - if pressed - stop autoboot */
-int misc_init_r(void)
+static int db820c_check_power_button(void)
 {
 	struct udevice *btn;
 	int ret;
@@ -117,3 +118,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, db820c_check_power_button);

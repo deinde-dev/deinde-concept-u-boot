@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -51,15 +52,14 @@ void board_debug_uart_init(void)
 
 #define MAC24AA_MAC_OFFSET     0xfa
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int sam9x60ek_set_mac(void)
 {
 #ifdef CONFIG_I2C_EEPROM
 	at91_set_ethaddr(MAC24AA_MAC_OFFSET);
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sam9x60ek_set_mac);
 
 int board_init(void)
 {

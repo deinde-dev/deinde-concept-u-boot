@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <log.h>
@@ -26,7 +27,7 @@
 #define PMU_SUPPLYENE_SYSINEN	(1<<5)
 #define PMU_SUPPLYENE_EXITSLREQ	(1<<1)
 
-int misc_init_r(void)
+static int colibri_t20_disable_pmic_sleep(void)
 {
 	/* Disable PMIC sleep mode on low supply voltage */
 	struct udevice *dev;
@@ -65,6 +66,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, colibri_t20_disable_pmic_sleep);
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
 int ft_board_setup(void *blob, struct bd_info *bd)

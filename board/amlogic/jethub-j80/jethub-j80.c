@@ -9,6 +9,7 @@
 #include <dm.h>
 #include <adc.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -24,7 +25,7 @@
 #define EFUSE_USID_OFFSET	18
 #define EFUSE_USID_SIZE		32
 
-int misc_init_r(void)
+static int jethub_j80_setup_env(void)
 {
 	u8 mac_addr[EFUSE_MAC_SIZE + 1];
 	char serial[EFUSE_SN_SIZE + 1];
@@ -67,3 +68,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, jethub_j80_setup_env);

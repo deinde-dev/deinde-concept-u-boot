@@ -18,6 +18,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <ns16550.h>
@@ -84,10 +85,10 @@ static void gpmc_dm9000_config(void)
 }
 
 /*
- * Routine: misc_init_r
+ * Routine: devkit8000_setup_power_net
  * Description: Configure board specific parts
  */
-int misc_init_r(void)
+static int devkit8000_setup_power_net(void)
 {
 	struct ctrl_id *id_base = (struct ctrl_id *)OMAP34XX_ID_L4_IO_BASE;
 #ifdef CONFIG_DRIVER_DM9000
@@ -121,6 +122,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, devkit8000_setup_power_net);
 
 /*
  * Routine: set_muxconf_regs

@@ -187,13 +187,12 @@ void config_board_mux(void)
 	set_spi_cs_signal_inactive();
 }
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1046afrwy_setup_mux(void)
 {
 	config_board_mux();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1046afrwy_setup_mux);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

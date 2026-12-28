@@ -168,12 +168,13 @@ static int malta_setup_io(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, malta_setup_io);
 
-int misc_init_r(void)
+static int malta_reset_rtc(void)
 {
 	rtc_reset();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, malta_reset_rtc);
 
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 /*

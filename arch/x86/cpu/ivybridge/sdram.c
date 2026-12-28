@@ -182,7 +182,7 @@ static int write_seeds_to_cmos(struct pei_data *pei_data)
 }
 
 /* Use this hook to save our SDRAM parameters */
-int misc_init_r(void)
+static int ivybridge_save_mrc(void)
 {
 	int ret;
 
@@ -192,6 +192,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ivybridge_save_mrc);
 
 static void post_system_agent_init(struct udevice *dev, struct udevice *me_dev,
 				   struct pei_data *pei_data)

@@ -166,7 +166,7 @@ int board_mmc_init(struct bd_info *bd)
  *
  * If a VSC7385 microcode image is present, then upload it.
 */
-int misc_init_r(void)
+static int mpc837xerdb_load_vsc7385(void)
 {
 	int rc = 0;
 
@@ -180,6 +180,7 @@ int misc_init_r(void)
 
 	return rc;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mpc837xerdb_load_vsc7385);
 
 int board_late_init(void)
 {

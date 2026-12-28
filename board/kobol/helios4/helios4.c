@@ -184,7 +184,7 @@ static int helios4_read_flash_uid(u8 *uid)
  * The board has no factory MAC address, so derive a stable one from the
  * unique ID of the SPI NOR on the SoM.
  */
-int misc_init_r(void)
+static int helios4_set_mac(void)
 {
 	u8 uid[SPINOR_UID_LEN];
 	u8 mac[SHA256_SUM_LEN];
@@ -200,3 +200,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, helios4_set_mac);

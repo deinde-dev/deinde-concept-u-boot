@@ -660,7 +660,7 @@ static void initcall_run_r(void)
 	/* miscellaneous arch-dependent init */
 	INITCALL_IF(CONFIG_ARCH_MISC_INIT, arch_misc_init);
 	/* miscellaneous platform-dependent init */
-	INITCALL_IF(CONFIG_MISC_INIT_R, misc_init_r);
+	INITCALL_EVT(EVT_MISC_INIT_R);
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_CMD_KGDB, kgdb_init);
 	INITCALL(interrupt_init);

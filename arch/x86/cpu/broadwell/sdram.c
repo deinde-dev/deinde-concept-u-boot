@@ -199,7 +199,7 @@ int dram_init(void)
 }
 
 /* Use this hook to save our SDRAM parameters */
-int misc_init_r(void)
+static int broadwell_save_mrc(void)
 {
 	int ret;
 
@@ -211,6 +211,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, broadwell_save_mrc);
 
 static const struct udevice_id broadwell_syscon_ids[] = {
 	{ .compatible = "intel,me", .data = X86_SYSCON_ME },

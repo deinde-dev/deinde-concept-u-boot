@@ -11,10 +11,6 @@
 /* Remove or override few declarations from mv-common.h */
 
 /*
- * Enable platform initialisation via misc_init_r() function
- */
-
-/*
  * Enable GPI0 support
  */
 

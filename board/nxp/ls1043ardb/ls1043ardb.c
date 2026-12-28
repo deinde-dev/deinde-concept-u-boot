@@ -251,13 +251,12 @@ int config_board_mux(void)
 	return 0;
 }
 
-#if defined(CONFIG_MISC_INIT_R)
-int misc_init_r(void)
+static int ls1043ardb_setup_mux(void)
 {
 	config_board_mux();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1043ardb_setup_mux);
 
 void fdt_del_qe(void *blob)
 {

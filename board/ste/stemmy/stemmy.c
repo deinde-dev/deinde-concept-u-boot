@@ -248,7 +248,7 @@ static void copy_atags(const struct tag *tags)
 	}
 }
 
-int misc_init_r(void)
+static int stemmy_copy_atags(void)
 {
 	copy_atags(fw_atags_get());
 	printf("Firmware machine ID: %lu, board ID: %lu\n",
@@ -256,6 +256,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, stemmy_copy_atags);
 
 void setup_board_tags(struct tag **in_params)
 {

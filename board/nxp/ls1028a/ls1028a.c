@@ -106,14 +106,13 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1028a_setup_mux(void)
 {
 	config_board_mux();
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R, ls1028a_setup_mux);
 
 static int ls1028a_init_soc_uart(void)
 {

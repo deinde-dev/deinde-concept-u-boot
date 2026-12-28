@@ -6,6 +6,7 @@
 
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <efi_loader.h>
@@ -20,9 +21,10 @@ void set_dfu_alt_info(char *interface, char *devstr)
 }
 #endif
 
-int misc_init_r(void)
+static int aml_s905d3_cc_set_mac(void)
 {
 	meson_generate_serial_ethaddr();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, aml_s905d3_cc_set_mac);

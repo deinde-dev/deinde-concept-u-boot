@@ -222,7 +222,7 @@ EVENT_SPY_SIMPLE(EVT_MISC_INIT_F, kmcent2_misc_init_f);
 #define BRG01_IOCLK12	0x02000000
 #define EC2_GTX_CLK125	0x08000000
 
-int misc_init_r(void)
+static int kmcent2_setup_clk_ivm(void)
 {
 	serdes_corenet_t *regs = (void *)CFG_SYS_FSL_CORENET_SERDES_ADDR;
 	struct ccsr_scfg *scfg = (struct ccsr_scfg *)CFG_SYS_MPC85xx_SCFG;
@@ -258,6 +258,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, kmcent2_setup_clk_ivm);
 
 int hush_init_var(void)
 {

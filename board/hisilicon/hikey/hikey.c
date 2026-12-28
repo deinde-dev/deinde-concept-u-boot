@@ -369,11 +369,6 @@ static void hi6220_pmussi_init(void)
 	gpio_direction_output(0, 1);
 }
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 #ifdef CONFIG_MMC
 
 static int init_dwmmc(void)

@@ -646,7 +646,7 @@ void setup_board_gpio(int board, struct ventana_board_info *info)
 	}
 }
 /* late init */
-int misc_init_r(void)
+static int gw_ventana_setup_env(void)
 {
 	struct ventana_board_info *info = &ventana_info;
 	char buf[256];
@@ -746,6 +746,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, gw_ventana_setup_env);
 
 #ifdef CONFIG_OF_BOARD_SETUP
 

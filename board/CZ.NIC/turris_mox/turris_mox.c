@@ -412,7 +412,7 @@ static void load_spi_dtb(void)
 	unmap_physmem(buf, size);
 }
 
-int misc_init_r(void)
+static int turris_mox_setup_mac_dtb(void)
 {
 	int i, ret, addrcnt;
 	u8 mac[2][6];
@@ -448,6 +448,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, turris_mox_setup_mac_dtb);
 
 static void mox_phy_modify(struct phy_device *phydev, int page, int reg,
 			   u16 mask, u16 set)

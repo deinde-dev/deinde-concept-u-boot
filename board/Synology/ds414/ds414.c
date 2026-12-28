@@ -196,7 +196,7 @@ int board_late_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int ds414_populate_env(void)
 {
 	if (!env_get("ethaddr")) {
 		puts("Incomplete environment, populating from SPI flash\n");
@@ -204,3 +204,4 @@ int misc_init_r(void)
 	}
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ds414_populate_env);

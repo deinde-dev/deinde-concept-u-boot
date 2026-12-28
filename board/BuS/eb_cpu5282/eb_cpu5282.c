@@ -31,7 +31,8 @@ static int eb_cpu5282_show_board(void)
 #endif
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, eb_cpu5282_show_board);
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    eb_cpu5282_show_board);
 
 int dram_init(void)
 {
@@ -119,13 +120,14 @@ void hw_watchdog_reset(void)
 }
 #endif
 
-int misc_init_r(void)
+static int eb_cpu5282_init_watchdog(void)
 {
 #ifdef	CONFIG_HW_WATCHDOG
 	hw_watchdog_init();
 #endif
-	return 1;
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, eb_cpu5282_init_watchdog);
 
 /*---------------------------------------------------------------------------*/
 

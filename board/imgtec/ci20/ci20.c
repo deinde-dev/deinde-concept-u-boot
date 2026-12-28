@@ -166,7 +166,7 @@ static int ci20_setup_pins(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ci20_setup_pins);
 
-int misc_init_r(void)
+static int ci20_read_otp(void)
 {
 	const u32 efuse_clk = jz4780_clk_get_efuse_clk();
 	struct ci20_otp otp;
@@ -195,6 +195,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ci20_read_otp);
 
 #ifdef CONFIG_DRIVER_DM9000
 int board_eth_init(struct bd_info *bis)

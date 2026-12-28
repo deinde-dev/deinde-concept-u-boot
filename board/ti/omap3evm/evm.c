@@ -13,6 +13,7 @@
 #include <config.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <ns16550.h>
@@ -153,10 +154,10 @@ void get_board_mem_timings(struct board_sdrc_timings *timings)
 #endif /* CONFIG_XPL_BUILD */
 
 /*
- * Routine: misc_init_r
+ * Routine: omap3evm_setup_power_net
  * Description: Init ethernet (done here so udelay works)
  */
-int misc_init_r(void)
+static int omap3evm_setup_power_net(void)
 {
 	twl4030_power_init();
 	twl4030_power_mmc_init(0);
@@ -177,6 +178,7 @@ int misc_init_r(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, omap3evm_setup_power_net);
 
 /*
  * Routine: set_muxconf_regs

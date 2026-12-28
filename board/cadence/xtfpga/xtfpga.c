@@ -85,7 +85,7 @@ EVENT_SPY_SIMPLE(EVT_BOARD_POSTCLK_INIT, xtfpga_read_cpu_clk);
  *  The environment has been set up, so we can set the Ethernet address.
  */
 
-int misc_init_r(void)
+static int xtfpga_set_mac(void)
 {
 #ifdef CONFIG_CMD_NET
 	/*
@@ -106,6 +106,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, xtfpga_set_mac);
 
 U_BOOT_DRVINFO(sysreset) = {
 	.name = "xtfpga_sysreset",

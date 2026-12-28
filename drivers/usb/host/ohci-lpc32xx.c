@@ -165,7 +165,7 @@ int usb_cpu_init(void)
 
 	/*
 	 * USB pins routing setup is done by "lpc32xx_usb_init()" and should
-	 * be call by board "board_init()" or "misc_init_r()" functions.
+	 * be call by board "board_init()" function or an EVT_MISC_INIT_R spy.
 	 */
 
 	/* enable AHB slave USB clock */

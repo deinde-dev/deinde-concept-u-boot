@@ -157,11 +157,6 @@ void board_reset(void)
 }
 #endif
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 int ft_board_setup(void *blob, struct bd_info *bd)
 {
 	phys_addr_t base;

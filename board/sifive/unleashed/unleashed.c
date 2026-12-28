@@ -9,6 +9,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <linux/bitops.h>
@@ -24,8 +25,6 @@
  * valid, we'll need a different one.
  */
 #define ERROR_READING_SERIAL_NUMBER       0
-
-#ifdef CONFIG_MISC_INIT_R
 
 #if IS_ENABLED(CONFIG_SIFIVE_OTP)
 static u32 otp_read_serialnum(struct udevice *dev)
@@ -93,7 +92,7 @@ static void fu540_setup_macaddr(u32 serialnum)
 	eth_env_set_enetaddr("ethaddr", mac);
 }
 
-int misc_init_r(void)
+static int unleashed_set_serial_mac(void)
 {
 	u32 serial_num;
 	char buf[9] = {0};
@@ -111,8 +110,7 @@ int misc_init_r(void)
 	}
 	return 0;
 }
-
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, unleashed_set_serial_mac);
 
 int board_init(void)
 {

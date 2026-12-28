@@ -2,6 +2,7 @@
 /*
  * Copyright (C) 2017-2020 Hitachi Power Grids
  */
+#include <event.h>
 #include <i2c.h>
 #include <asm/gpio.h>
 
@@ -53,7 +54,7 @@ int hush_init_var(void)
 }
 #endif
 
-int misc_init_r(void)
+static int secu1_read_ivm(void)
 {
 	if (secu1_is_fu2())
 		ivm_read_eeprom(ivm_content, CONFIG_SYS_IVM_EEPROM_MAX_LEN,
@@ -64,3 +65,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, secu1_read_ivm);

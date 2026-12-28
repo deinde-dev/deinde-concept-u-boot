@@ -6,6 +6,7 @@
 #include <config.h>
 #include <eeprom.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <led.h>
@@ -50,7 +51,7 @@ int board_late_init(void)
 }
 
 #ifndef CONFIG_XPL_BUILD
-int misc_init_r(void)
+static int vining_fpga_set_mac_serial(void)
 {
 	uchar data[128];
 	char str[32];
@@ -97,4 +98,5 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, vining_fpga_set_mac_serial);
 #endif

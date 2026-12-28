@@ -612,7 +612,7 @@ void spl_board_prepare_for_linux(void)
 }
 #endif
 
-int misc_init_r(void)
+static int k3_setup_pru_secure_boot(void)
 {
 	if (IS_ENABLED(CONFIG_TI_ICSSG_PRUETH)) {
 		struct udevice *dev;
@@ -633,6 +633,8 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R,
+		    k3_setup_pru_secure_boot);
 
 /**
  * do_board_detect() - Detect board description

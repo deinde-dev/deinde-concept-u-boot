@@ -9,6 +9,7 @@
 #include <asm-generic/gpio.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c_eeprom.h>
 #include <init.h>
@@ -149,13 +150,13 @@ static int extract_mac_from_eeprom(void)
 }
 
 /**
- * @brief misc_init_r() - VAR-SOM configuration
+ * @brief omap4_var_som_setup_clk_mac() - VAR-SOM configuration
  *
  * Configure VAR-SOM board specific configurations such as power configurations.
  *
  * Return: 0
  */
-int misc_init_r(void)
+static int omap4_var_som_setup_clk_mac(void)
 {
 	u32 auxclk, altclksrc;
 
@@ -187,6 +188,7 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, omap4_var_som_setup_clk_mac);
 
 void set_muxconf_regs(void)
 {

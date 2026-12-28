@@ -208,7 +208,7 @@ static int samsung_show_board_type(void)
 			/*
 			 * Printing type requires having revision, although
 			 * this will succeed only if done late.
-			 * Otherwise revision will be set in misc_init_r().
+			 * Otherwise samsung_set_board_info() sets it.
 			 */
 			set_board_revision();
 		}
@@ -251,8 +251,7 @@ int board_late_init(void)
 }
 #endif
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int samsung_set_board_info(void)
 {
 	if (IS_ENABLED(CONFIG_BOARD_TYPES) &&
 	    !IS_ENABLED(CONFIG_DISPLAY_BOARDINFO_LATE)) {
@@ -273,7 +272,8 @@ int misc_init_r(void)
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R,
+		    samsung_set_board_info);
 
 void reset_misc(void)
 {

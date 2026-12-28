@@ -394,11 +394,6 @@ unsigned long get_board_ddr_clk(void)
 	return 66666666;
 }
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 int ft_board_setup(void *blob, struct bd_info *bd)
 {
 	phys_addr_t base;

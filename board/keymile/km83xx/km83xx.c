@@ -179,12 +179,13 @@ static int km83xx_setup_ucc_fpga(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, km83xx_setup_ucc_fpga);
 
-int misc_init_r(void)
+static int km83xx_read_ivm(void)
 {
 	ivm_read_eeprom(ivm_content, CONFIG_SYS_IVM_EEPROM_MAX_LEN,
 			CONFIG_PIGGY_MAC_ADDRESS_OFFSET);
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, km83xx_read_ivm);
 
 static int last_stage_init(void)
 {

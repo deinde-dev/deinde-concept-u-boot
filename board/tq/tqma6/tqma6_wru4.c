@@ -11,6 +11,7 @@
  * Copyright (C) 2015 Stefan Roese <sr@denx.de>
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -292,12 +293,14 @@ static const struct boot_mode board_boot_modes[] = {
 	{ NULL, 0 },
 };
 
-int misc_init_r(void)
+static int tqma6_wru4_add_boot_modes(void)
 {
 	add_board_boot_modes(board_boot_modes);
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_MISC_INIT_R, EVT_MISC_INIT_R,
+		    tqma6_wru4_add_boot_modes);
 
 #define WRU4_USB_H1_PWR		IMX_GPIO_NR(1, 0)
 #define WRU4_USB_OTG_PWR	IMX_GPIO_NR(3, 22)

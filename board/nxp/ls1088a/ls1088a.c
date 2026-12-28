@@ -612,8 +612,7 @@ void board_retimer_init(void)
 	select_i2c_ch_pca9547(I2C_MUX_CH_DEFAULT, 0);
 }
 
-#ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1088a_setup_mux(void)
 {
 #ifdef CONFIG_TARGET_LS1088ARDB
 	u8 brdcfg5;
@@ -653,7 +652,7 @@ int misc_init_r(void)
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, ls1088a_setup_mux);
 #endif
 
 int i2c_multiplexer_select_vid_channel(u8 channel)

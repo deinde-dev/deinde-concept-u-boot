@@ -7,6 +7,7 @@
 #include <dm.h>
 #include <env.h>
 #include <env_internal.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/io.h>
@@ -15,7 +16,7 @@
 #include <asm/arch/eth.h>
 #include <asm/arch/mem.h>
 
-int misc_init_r(void)
+static int sei510_set_mac_serial(void)
 {
 	meson_generate_serial_ethaddr();
 
@@ -23,3 +24,4 @@ int misc_init_r(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sei510_set_mac_serial);

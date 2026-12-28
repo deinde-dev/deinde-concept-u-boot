@@ -890,11 +890,17 @@ config LAST_STAGE_INIT
 
 config MISC_INIT_R
 	bool "Execute Misc Init"
+	phases ppl
 	depends on !COMPILE_TEST
 	default y if ARCH_KEYSTONE || ARCH_SUNXI || MPC85xx
 	default y if ARCH_OMAP2PLUS && !AM33XX
+	select EVENT
 	help
-	  Enabling this option calls 'misc_init_r' function
+	  Some boards need to perform setup which can wait until the console
+	  and the environment are ready, such as setting the MAC address or
+	  the serial number in the environment. With this option, the board
+	  can provide a spy for EVT_MISC_INIT_R, which U-Boot sends towards
+	  the end of the post-relocation init sequence.
 
 config SYS_MALLOC_BOOTPARAMS
 	bool "Malloc a buffer to use for bootparams"
