@@ -200,7 +200,7 @@ static void setup_mac_from_eeprom(void)
 }
 #endif
 
-int board_late_init(void)
+static int phytec_k3_setup_boot_env(void)
 {
 	boot_targets_setup();
 
@@ -213,6 +213,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return phytec_k3_setup_boot_env();
 }
 #endif
 

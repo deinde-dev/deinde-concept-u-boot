@@ -126,7 +126,7 @@ invalid_eeprom:
 #endif
 
 #if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int am62x_setup_board_env(void)
 {
 #if defined(CONFIG_TI_I2C_BOARD_DETECT) && !defined(CONFIG_XPL_BUILD)
 	setup_board_eeprom_env();
@@ -135,6 +135,11 @@ int board_late_init(void)
 
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return am62x_setup_board_env();
 }
 #endif
 

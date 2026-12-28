@@ -421,7 +421,7 @@ static void qsgmii_daughtercard_env_update(void)
 	}
 }
 
-int board_late_init(void)
+static int j721e_setup_board_env(void)
 {
 	if (IS_ENABLED(CONFIG_TI_I2C_BOARD_DETECT)) {
 		setup_board_eeprom_env();
@@ -436,6 +436,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return j721e_setup_board_env();
 }
 #endif
 

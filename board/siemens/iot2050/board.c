@@ -488,7 +488,7 @@ static bool user_button_pressed(void)
 
 #define SERDES0_LANE_SELECT	0x00104080
 
-int board_late_init(void)
+static int iot2050_setup_connectors_env(void)
 {
 	/* change CTRL_MMR register to let serdes0 not output USB3.0 signals. */
 	writel(0x3, SERDES0_LANE_SELECT);
@@ -506,6 +506,11 @@ int board_late_init(void)
 		remove_mmc1_target();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return iot2050_setup_connectors_env();
 }
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)

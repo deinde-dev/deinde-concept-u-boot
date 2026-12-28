@@ -42,9 +42,14 @@ void spl_board_init(void)
 #endif
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int am62ax_set_fdtfile(void)
 {
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return am62ax_set_fdtfile();
 }
 #endif

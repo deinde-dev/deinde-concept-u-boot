@@ -26,7 +26,7 @@ struct ti_fdt_map {
  * board name and set 'fdtfile' env variable with correct folder
  * structure appropriate to the architecture and Linux kernel's
  * 'make install_dtbs' conventions. This function is invoked typically
- * as part of board_late_init.
+ * from the board's late init.
  *
  * fdt name is picked by:
  * a) If a board name match is found, use the match

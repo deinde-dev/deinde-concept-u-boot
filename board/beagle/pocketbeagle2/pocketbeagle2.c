@@ -65,7 +65,7 @@ int k3_limit_ram_top(void)
 }
 
 #if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int pocketbeagle2_set_fdtfile(void)
 {
 	char fdtfile[50];
 
@@ -75,5 +75,10 @@ int board_late_init(void)
 	env_set("fdtfile", fdtfile);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pocketbeagle2_set_fdtfile();
 }
 #endif /* CONFIG_BOARD_LATE_INIT */

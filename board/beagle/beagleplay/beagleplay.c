@@ -45,7 +45,7 @@ int dram_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int beagleplay_set_fdtfile(void)
 {
 	char fdtfile[50];
 
@@ -54,6 +54,11 @@ int board_late_init(void)
 	env_set("fdtfile", fdtfile);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return beagleplay_set_fdtfile();
 }
 #endif
 

@@ -101,11 +101,16 @@ static void select_dt_from_module_version(void)
 	}
 }
 
-int board_late_init(void)
+static int verdin_am62_select_dt(void)
 {
 	select_dt_from_module_version();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return verdin_am62_select_dt();
 }
 
 #if IS_ENABLED(CONFIG_XPL_BUILD)

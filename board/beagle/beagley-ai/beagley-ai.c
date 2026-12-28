@@ -39,7 +39,7 @@ void spl_perform_board_fixups(struct spl_image_info *spl_image)
 #endif
 
 #if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int beagley_ai_set_fdtfile(void)
 {
 	char fdtfile[50];
 
@@ -48,5 +48,10 @@ int board_late_init(void)
 	env_set("fdtfile", fdtfile);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return beagley_ai_set_fdtfile();
 }
 #endif
