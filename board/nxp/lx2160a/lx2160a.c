@@ -584,11 +584,16 @@ void detail_board_ddr_info(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int lx2160a_setup_mux(void)
 {
 	config_board_mux();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return lx2160a_setup_mux();
 }
 #endif
 

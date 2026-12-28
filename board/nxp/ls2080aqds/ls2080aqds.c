@@ -251,12 +251,17 @@ int board_early_init_f(void)
 	return ls2080aqds_init_soc_qspi();
 }
 
-int misc_init_r(void)
+static int ls2080aqds_adjust_vdd(void)
 {
 	if (adjust_vdd(0))
 		printf("Warning: Adjusting core voltage failed.\n");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls2080aqds_adjust_vdd();
 }
 
 void detail_board_ddr_info(void)

@@ -162,10 +162,15 @@ void config_board_mux(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1046ardb_setup_mux(void)
 {
 	config_board_mux();
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls1046ardb_setup_mux();
 }
 #endif
 

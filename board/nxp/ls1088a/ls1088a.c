@@ -613,7 +613,7 @@ void board_retimer_init(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1088a_setup_mux(void)
 {
 #ifdef CONFIG_TARGET_LS1088ARDB
 	u8 brdcfg5;
@@ -652,6 +652,11 @@ int misc_init_r(void)
 	}
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls1088a_setup_mux();
 }
 #endif
 #endif

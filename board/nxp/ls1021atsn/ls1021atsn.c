@@ -231,12 +231,17 @@ int board_late_init(void)
 #endif
 
 #if defined(CONFIG_MISC_INIT_R)
-int misc_init_r(void)
+static int ls1021atsn_disable_devs(void)
 {
 #ifdef CONFIG_FSL_DEVICE_DISABLE
 	device_disable(devdis_tbl, ARRAY_SIZE(devdis_tbl));
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls1021atsn_disable_devs();
 }
 #endif
 

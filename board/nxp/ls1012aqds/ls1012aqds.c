@@ -108,7 +108,7 @@ static int ls1012aqds_init_soc(void)
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, ls1012aqds_init_soc);
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1012aqds_setup_sdhc_mux(void)
 {
 	u8 mux_sdhc_cd = 0x80;
 	int bus_num = 0;
@@ -132,6 +132,11 @@ int misc_init_r(void)
 #endif
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls1012aqds_setup_sdhc_mux();
 }
 #endif
 

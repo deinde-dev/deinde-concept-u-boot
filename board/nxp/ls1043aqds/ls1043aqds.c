@@ -512,12 +512,17 @@ int config_serdes_mux(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int ls1043aqds_setup_mux(void)
 {
 	if (hwconfig("gpio"))
 		config_board_mux(MUX_TYPE_GPIO);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls1043aqds_setup_mux();
 }
 #endif
 

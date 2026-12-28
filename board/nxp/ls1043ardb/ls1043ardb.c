@@ -252,10 +252,15 @@ int config_board_mux(void)
 }
 
 #if defined(CONFIG_MISC_INIT_R)
-int misc_init_r(void)
+static int ls1043ardb_setup_mux(void)
 {
 	config_board_mux();
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls1043ardb_setup_mux();
 }
 #endif
 

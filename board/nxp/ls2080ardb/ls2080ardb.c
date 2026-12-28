@@ -317,7 +317,7 @@ int board_early_init_f(void)
 	return ls2080ardb_init_soc();
 }
 
-int misc_init_r(void)
+static int ls2080ardb_setup_mux_vdd(void)
 {
 	char *env_hwconfig;
 	u32 __iomem *dcfg_ccsr = (u32 __iomem *)DCFG_BASE;
@@ -363,6 +363,11 @@ int misc_init_r(void)
 		env_set("board", "ls2081ardb");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return ls2080ardb_setup_mux_vdd();
 }
 
 void detail_board_ddr_info(void)
