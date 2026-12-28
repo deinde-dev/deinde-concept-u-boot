@@ -68,7 +68,7 @@ static void assign_hardware_id(void)
 #endif
 }
 
-int board_late_init(void)
+static int edison_assign_serial_id(void)
 {
 	if (!env_get("serial#"))
 		assign_serial();
@@ -77,4 +77,9 @@ int board_late_init(void)
 		assign_hardware_id();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return edison_assign_serial_id();
 }
