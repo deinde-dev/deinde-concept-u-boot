@@ -1306,9 +1306,6 @@ EVENT_SPY_SIMPLE(EVT_DM_POST_INIT_R, imx9_probe_mu);
 
 int timer_init(void)
 {
-	gd->arch.tbl = 0;
-	gd->arch.tbu = 0;
-
 	if (IS_ENABLED(CONFIG_SPL_BUILD)) {
 		unsigned long freq = 24000000;
 
