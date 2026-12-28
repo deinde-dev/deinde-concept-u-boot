@@ -19,11 +19,6 @@ static int r2dplus_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, r2dplus_show_board);
 
-int board_late_init(void)
-{
-	return 0;
-}
-
 #define FPGA_BASE		0xA4000000
 #define FPGA_CFCTL		(FPGA_BASE + 0x04)
 #define CFCTL_EN		(0x432)

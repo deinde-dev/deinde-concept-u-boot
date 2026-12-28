@@ -24,8 +24,3 @@ int dram_init(void)
 
 	return ret;
 }
-
-int board_late_init(void)
-{
-	return 0;
-}
