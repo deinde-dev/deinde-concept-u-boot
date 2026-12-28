@@ -9,6 +9,7 @@
 #include <asm/mach-imx/sys_proto.h>
 #include <command.h>
 #include <elf.h>
+#include <getopt.h>
 #include <imx_sip.h>
 #include <vsprintf.h>
 #include <linux/arm-smccc.h>
@@ -181,9 +182,10 @@ int arch_auxiliary_core_check_up(u32 core_id)
  * and taken from the first non-empty loadable segment on ARM64 hosts
  * (e.g. i.MX8M).
  */
-static int do_bootaux(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_bootaux(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr;
 	int ret, up;
 	u32 core = 0;
@@ -212,7 +214,7 @@ static int do_bootaux(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	bootaux, CONFIG_SYS_MAXARGS, 1,	do_bootaux,
 	"Start auxiliary core",
 	"<address> [<core>]\n"
