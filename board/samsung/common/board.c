@@ -225,7 +225,7 @@ EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
 		    samsung_show_board_type);
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int samsung_check_ec_boot(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -248,6 +248,11 @@ int board_late_init(void)
 	env_set("mmcbootdev", mmcbootdev_str);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return samsung_check_ec_boot();
 }
 #endif
 

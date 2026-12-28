@@ -157,8 +157,8 @@ static void load_firmware_usb(void)
 }
 
 /*
- * Call this in board_late_init() to avoid probing block devices before
- * efi_init_early().
+ * Call this in e850_96_setup_env_firmware() to avoid probing block devices
+ * before efi_init_early().
  */
 static void load_firmware_blk(void)
 {
@@ -195,7 +195,7 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int board_late_init(void)
+static int e850_96_setup_env_firmware(void)
 {
 	setup_serial();
 	setup_ethaddr();
@@ -212,6 +212,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return e850_96_setup_env_firmware();
 }
 
 static int e850_96_setup_pmic(void)
