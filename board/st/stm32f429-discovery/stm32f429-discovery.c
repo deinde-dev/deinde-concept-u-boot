@@ -36,7 +36,7 @@ int dram_init(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int stm32f429_discovery_set_serial(void)
 {
 	char serialno[25];
 	uint32_t u_id_low, u_id_mid, u_id_high;
@@ -51,5 +51,10 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return stm32f429_discovery_set_serial();
 }
 #endif
