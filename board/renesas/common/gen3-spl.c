@@ -15,7 +15,6 @@
 void board_init_f(ulong dummy)
 {
 	writel(CNTCR_EN, RCAR_CNTC_BASE);
-	timer_init();
 }
 
 void spl_board_init(void)
