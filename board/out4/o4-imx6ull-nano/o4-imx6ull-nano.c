@@ -60,7 +60,7 @@ int board_init(void)
 	return setup_fec_clock();
 }
 
-int board_late_init(void)
+static int o4_imx6ull_nano_setup_boot_env(void)
 {
 	if (IS_ENABLED(CONFIG_CMD_BMODE))
 		add_board_boot_modes(NULL);
@@ -79,4 +79,9 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return o4_imx6ull_nano_setup_boot_env();
 }

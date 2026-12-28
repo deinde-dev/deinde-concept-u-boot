@@ -132,7 +132,7 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int kp_imx6q_tpc_setup_boot_env(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(board_boot_modes);
@@ -141,6 +141,11 @@ int board_late_init(void)
 	env_set("boardname", "kp-tpc");
 	env_set("boardsoc", "imx6q");
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return kp_imx6q_tpc_setup_boot_env();
 }
 
 static int kp_imx6q_tpc_show_board(void)

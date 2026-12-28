@@ -66,7 +66,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int novena_show_banner(void)
 {
 #if defined(CONFIG_VIDEO_IPUV3)
 	struct udevice *con;
@@ -84,6 +84,11 @@ int board_late_init(void)
 	vidconsole_put_string(con, NULL, buf);
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return novena_show_banner();
 }
 
 static int novena_show_board(void)

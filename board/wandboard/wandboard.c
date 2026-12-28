@@ -432,7 +432,7 @@ static bool is_revd1(void)
 		return false;
 }
 
-int board_late_init(void)
+static int wandboard_setup_boot_env(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(board_boot_modes);
@@ -463,6 +463,11 @@ int board_late_init(void)
 		puts("Board: Wandboard rev B1\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return wandboard_setup_boot_env();
 }
 
 int board_init(void)

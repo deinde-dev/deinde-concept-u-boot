@@ -350,7 +350,7 @@ EVENT_SPY_FULL(EVT_FT_FIXUP_F, colibri_fix_fdt);
 #endif /* CONFIG_USB_EHCI_MX7 */
 
 #if defined(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int colibri_imx7_setup_lcd_recovery(void)
 {
 #if defined(CONFIG_VIDEO)
 	setup_lcd();
@@ -373,5 +373,10 @@ int board_late_init(void)
 		env_set("variant", "");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return colibri_imx7_setup_lcd_recovery();
 }
 #endif /* CONFIG_BOARD_LATE_INIT */

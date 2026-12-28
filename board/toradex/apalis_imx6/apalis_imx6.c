@@ -731,7 +731,7 @@ static void __maybe_unused select_dt_from_module_version(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int apalis_imx6_setup_env_recovery(void)
 {
 #if defined(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)
 	char env_str[256];
@@ -756,6 +756,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return apalis_imx6_setup_env_recovery();
 }
 #endif /* CONFIG_BOARD_LATE_INIT */
 

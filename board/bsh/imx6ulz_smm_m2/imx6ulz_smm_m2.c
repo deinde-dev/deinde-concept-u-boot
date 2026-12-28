@@ -41,7 +41,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int imx6ulz_smm_m2_setup_usb_boot(void)
 {
 	if (is_boot_from_usb()) {
 		env_set("bootcmd", "run bootcmd_mfg");
@@ -49,4 +49,9 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return imx6ulz_smm_m2_setup_usb_boot();
 }

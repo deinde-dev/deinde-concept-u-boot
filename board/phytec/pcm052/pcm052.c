@@ -356,7 +356,7 @@ void imx_get_mac_from_fuse(int dev_id, unsigned char *mac)
 	}
 }
 
-int board_late_init(void)
+static int pcm052_setup_sd_boot(void)
 {
 	struct src *psrc = (struct src *)SRC_BASE_ADDR;
 	u32 reg;
@@ -383,6 +383,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pcm052_setup_sd_boot();
 }
 
 /**

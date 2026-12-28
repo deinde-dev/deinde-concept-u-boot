@@ -119,7 +119,7 @@ void board_misc_setup(void)
 		env_set("key1", "on");
 }
 
-int board_late_init(void)
+static int kp_imx53_setup_power_eeprom(void)
 {
 	int ret = 0;
 
@@ -139,6 +139,11 @@ int board_late_init(void)
 	board_misc_setup();
 
 	return ret;
+}
+
+int board_late_init(void)
+{
+	return kp_imx53_setup_power_eeprom();
 }
 
 #if IS_ENABLED(CONFIG_BOOTSTAGE)

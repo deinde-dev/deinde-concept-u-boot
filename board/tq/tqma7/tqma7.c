@@ -53,7 +53,7 @@ static const char *tqma7_get_boardname(void)
 	};
 }
 
-int board_late_init(void)
+static int tqma7_setup_env(void)
 {
 	const char *bname = tqma7_get_boardname();
 	int ret;
@@ -73,6 +73,11 @@ int board_late_init(void)
 		log_err("Sysinfo setup failed: %d\n", ret);
 
 	return tq_bb_board_late_init();
+}
+
+int board_late_init(void)
+{
+	return tqma7_setup_env();
 }
 
 static u32 tqma7_get_board_rev(void)

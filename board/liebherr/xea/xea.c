@@ -284,7 +284,7 @@ int board_init(void)
 }
 
 #if defined(CONFIG_BOARD_LATE_INIT)
-int board_late_init(void)
+static int xea_set_som_rev(void)
 {
 	int ret = env_set_ulong("board_som_rev", get_som_rev());
 
@@ -292,6 +292,11 @@ int board_late_init(void)
 		printf("Cannot set XEA's SoM revision env variable!\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return xea_set_som_rev();
 }
 #endif
 

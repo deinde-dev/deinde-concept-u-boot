@@ -127,7 +127,7 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int colibri_imx6ull_setup_env(void)
 {
 #ifdef CONFIG_TDX_CFG_BLOCK
 	/*
@@ -178,6 +178,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return colibri_imx6ull_setup_env();
 }
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)

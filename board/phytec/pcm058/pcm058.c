@@ -99,13 +99,18 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int pcm058_add_boot_modes(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(board_boot_modes);
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pcm058_add_boot_modes();
 }
 
 #ifdef CONFIG_XPL_BUILD

@@ -644,7 +644,7 @@ static void process_vpd(struct vpd_cache *vpd)
 	}
 }
 
-int board_late_init(void)
+static int b1x5v2_process_vpd(void)
 {
 	process_vpd(&vpd);
 
@@ -660,6 +660,11 @@ int board_late_init(void)
 	check_time();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return b1x5v2_process_vpd();
 }
 
 #ifdef CONFIG_OF_BOARD_SETUP

@@ -358,7 +358,7 @@ static int set_pin_state(void)
 	return ret;
 }
 
-int board_late_init(void)
+static int vining_2000_setup_leds_pins(void)
 {
 	int ret;
 
@@ -369,6 +369,11 @@ int board_late_init(void)
 	ret = set_pin_state();
 
 	return ret;
+}
+
+int board_late_init(void)
+{
+	return vining_2000_setup_leds_pins();
 }
 
 static int vining_2000_setup_usb(void)

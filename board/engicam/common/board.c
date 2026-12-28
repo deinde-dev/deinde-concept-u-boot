@@ -131,7 +131,7 @@ static int fixup_enet_clock(enum engicam_boards board_detected)
 	return enable_fec_anatop_clock(0, ENET_50MHZ);
 }
 
-int board_late_init(void)
+static int engicam_setup_boot_env(void)
 {
 	enum engicam_boards board_detected = IMX6Q_ICORE;
 
@@ -171,6 +171,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return engicam_setup_boot_env();
 }
 
 int board_init(void)

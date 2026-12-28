@@ -344,7 +344,7 @@ int splash_screen_prepare(void)
 }
 #endif
 
-int board_late_init(void)
+static int m53menlo_show_splash(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(NULL);
@@ -394,6 +394,11 @@ splasherr:
 	free(dst);
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return m53menlo_show_splash();
 }
 
 static void setup_iomux_video(void)

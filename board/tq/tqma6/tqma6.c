@@ -186,7 +186,7 @@ static int tqma6_show_pmic(void)
 EVENT_SPY_SIMPLE(EVT_POWER_INIT, tqma6_show_pmic);
 #endif
 #define FDTFILE_STRLEN 32u
-int board_late_init(void)
+static int tqma6_setup_env(void)
 {
 	char fdtfile[FDTFILE_STRLEN];
 	const char *config = tqma6_get_fdt_configuration();
@@ -222,6 +222,11 @@ int board_late_init(void)
 	puts("\n");
 
 	return tq_bb_checkboard();
+}
+
+int board_late_init(void)
+{
+	return tqma6_setup_env();
 }
 
 /*

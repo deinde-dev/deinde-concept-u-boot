@@ -631,7 +631,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int cm_fx6_setup_env(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	char baseboard_name[16];
@@ -650,6 +650,11 @@ int board_late_init(void)
 		env_set("board_name", "Utilite");
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return cm_fx6_setup_env();
 }
 
 static int cm_fx6_show_board(void)

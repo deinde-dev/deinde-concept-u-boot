@@ -316,11 +316,16 @@ void cl_som_imx7_setup_wdog(void)
 	clrsetbits_le16(&wdog->wcr, 0, 0x10);
 }
 
-int board_late_init(void)
+static int cl_som_imx7_setup_wdog_env(void)
 {
 	env_set("board_name", "CL-SOM-iMX7");
 	cl_som_imx7_setup_wdog();
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return cl_som_imx7_setup_wdog_env();
 }
 
 static int cl_som_imx7_show_board(void)

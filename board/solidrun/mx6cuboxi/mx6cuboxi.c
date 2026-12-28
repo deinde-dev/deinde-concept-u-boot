@@ -468,7 +468,7 @@ int ft_board_setup(void *fdt, struct bd_info *bd)
 }
 #endif
 
-int board_late_init(void)
+static int mx6cuboxi_set_board_name(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	request_detect_gpios();
@@ -510,6 +510,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mx6cuboxi_set_board_name();
 }
 
 /*

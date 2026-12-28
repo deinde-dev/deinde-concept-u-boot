@@ -252,7 +252,7 @@ static Altera_desc ccat_fpga = {
 	.base = CCAT_BASE_ADDR,
 };
 
-int board_late_init(void)
+static int mx53cx9020_init_power_fpga(void)
 {
 	if (!power_init())
 		clock_1GHz();
@@ -261,4 +261,9 @@ int board_late_init(void)
 	fpga_add(fpga_altera, &ccat_fpga);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mx53cx9020_init_power_fpga();
 }

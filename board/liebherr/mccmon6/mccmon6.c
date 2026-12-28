@@ -32,11 +32,16 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int mccmon6_set_board_name(void)
 {
 	env_set("board_name", "mccmon6");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mccmon6_set_board_name();
 }
 
 static int mccmon6_show_board(void)

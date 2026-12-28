@@ -86,11 +86,16 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int mx6sllevk_setup_wdog(void)
 {
 	imx_iomux_v3_setup_multiple_pads(wdog_pads, ARRAY_SIZE(wdog_pads));
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mx6sllevk_setup_wdog();
 }
 
 static int mx6sllevk_show_board(void)

@@ -125,7 +125,7 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int board_late_init(void)
+static int visionsom_6ull_setup_boot_env(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(board_boot_modes);
@@ -137,6 +137,11 @@ int board_late_init(void)
 		env_set("board", "visionsom-6ul");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return visionsom_6ull_setup_boot_env();
 }
 
 static int visionsom_6ull_show_board(void)

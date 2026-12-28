@@ -126,7 +126,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int sl_mx6ul_setup_usb_boot(void)
 {
 	if (IS_ENABLED(CONFIG_KONTRON_HW_UID))
 		get_serial_number(uid_otp_locations, ARRAY_SIZE(uid_otp_locations));
@@ -137,6 +137,11 @@ int board_late_init(void)
 	}
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sl_mx6ul_setup_usb_boot();
 }
 
 enum env_location env_get_location(enum env_operation op, int prio)

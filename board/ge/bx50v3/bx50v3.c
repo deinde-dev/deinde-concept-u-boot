@@ -494,7 +494,7 @@ static void detect_boot_cause(void)
 	env_set("bootcause", cause);
 }
 
-int board_late_init(void)
+static int bx50v3_process_vpd(void)
 {
 	process_vpd(&vpd);
 
@@ -517,6 +517,11 @@ int board_late_init(void)
 	pci_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return bx50v3_process_vpd();
 }
 
 /*

@@ -349,7 +349,7 @@ int overwrite_console(void)
 	return 1;
 }
 
-int board_late_init(void)
+static int pico_imx6_set_board_rev(void)
 {
 	if (is_mx6dq())
 		env_set("board_rev", "MX6Q");
@@ -357,6 +357,11 @@ int board_late_init(void)
 		env_set("board_rev", "MX6DL");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pico_imx6_set_board_rev();
 }
 
 int board_init(void)

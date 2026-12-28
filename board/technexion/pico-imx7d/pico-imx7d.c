@@ -157,7 +157,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int pico_imx7d_setup_wdog_env(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 
@@ -178,6 +178,11 @@ int board_late_init(void)
 	clrsetbits_le16(&wdog->wcr, 0, 0x10);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pico_imx7d_setup_wdog_env();
 }
 
 static int pico_imx7d_show_board(void)

@@ -236,7 +236,7 @@ static void unset_early_gpio(void)
 	gpio_set_value(GPIO_TOUCH_RESET, 1);
 }
 
-int board_late_init(void)
+static int acc_set_bootconf(void)
 {
 	struct board_info *binfo = detect_board();
 
@@ -252,6 +252,11 @@ int board_late_init(void)
 	unset_early_gpio();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return acc_set_bootconf();
 }
 
 int board_init(void)
