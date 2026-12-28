@@ -449,7 +449,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int nanopi2_setup_env_display(void)
 {
 	bd_update_env();
 
@@ -467,6 +467,11 @@ int board_late_init(void)
 	printf("\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return nanopi2_setup_env_display();
 }
 #endif
 

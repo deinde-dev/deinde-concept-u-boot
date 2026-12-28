@@ -85,13 +85,18 @@ static struct mm_region qemu_sbsa_mem_map[] = {
 
 struct mm_region *mem_map = qemu_sbsa_mem_map;
 
-int board_late_init(void)
+static int qemu_sbsa_init_usb(void)
 {
 	/* start usb so that usb keyboard can be used as input device */
 	if (IS_ENABLED(CONFIG_USB_KEYBOARD))
 		usb_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return qemu_sbsa_init_usb();
 }
 
 /**

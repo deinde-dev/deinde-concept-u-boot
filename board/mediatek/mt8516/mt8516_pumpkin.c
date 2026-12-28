@@ -6,7 +6,7 @@
 #include <dm.h>
 #include <net.h>
 
-int board_late_init(void)
+static int mt8516_pumpkin_init_usb(void)
 {
 	struct udevice *dev;
 	int ret;
@@ -23,4 +23,9 @@ int board_late_init(void)
 		usb_ether_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mt8516_pumpkin_init_usb();
 }

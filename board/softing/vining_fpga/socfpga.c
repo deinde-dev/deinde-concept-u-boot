@@ -22,7 +22,7 @@ DECLARE_GLOBAL_DATA_PTR;
 /*
  * Miscellaneous platform dependent initialisations
  */
-int board_late_init(void)
+static int vining_fpga_setup_leds_usb(void)
 {
 	const unsigned int usb_nrst_gpio = 35;
 	struct udevice *dev;
@@ -48,6 +48,11 @@ int board_late_init(void)
 	mdelay(50);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return vining_fpga_setup_leds_usb();
 }
 
 #ifndef CONFIG_XPL_BUILD

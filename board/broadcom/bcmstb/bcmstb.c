@@ -95,7 +95,7 @@ uint64_t get_ticks(void)
 	return ((uint64_t)gd->timebase_h << 32) | gd->timebase_l;
 }
 
-int board_late_init(void)
+static int bcmstb_show_boot_params(void)
 {
 	debug("Arguments from prior stage bootloader:\n");
 	debug("General Purpose Register 0: 0x%x\n", bcmstb_boot_parameters.r0);
@@ -123,6 +123,11 @@ int board_late_init(void)
 	 */
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return bcmstb_show_boot_params();
 }
 
 int board_fdt_blob_setup(void **fdtp)

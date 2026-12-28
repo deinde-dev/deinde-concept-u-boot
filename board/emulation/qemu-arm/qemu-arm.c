@@ -103,7 +103,7 @@ static struct mm_region qemu_arm64_mem_map[] = {
 struct mm_region *mem_map = qemu_arm64_mem_map;
 #endif
 
-int board_late_init(void)
+static int qemu_arm_init_devices(void)
 {
 	/*
 	 * Make sure virtio bus is enumerated so that peripherals
@@ -120,6 +120,11 @@ int board_late_init(void)
 		initr_watchdog();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return qemu_arm_init_devices();
 }
 
 int dram_init(void)

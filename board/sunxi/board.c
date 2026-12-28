@@ -869,13 +869,18 @@ static int sunxi_setup_env(void)
 }
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sunxi_setup_env);
 
-int board_late_init(void)
+static int sunxi_init_usb_ether(void)
 {
 #ifdef CONFIG_USB_ETHER
 	usb_ether_init();
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return sunxi_init_usb_ether();
 }
 
 static void bluetooth_dt_fixup(void *blob)

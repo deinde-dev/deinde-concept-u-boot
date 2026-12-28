@@ -21,7 +21,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int mt8518_ap1_init_usb(void)
 {
 #ifdef CONFIG_USB_GADGET
 	struct udevice *dev;
@@ -37,4 +37,9 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return mt8518_ap1_init_usb();
 }

@@ -100,7 +100,7 @@ void fwu_plat_get_bootidx(uint *boot_idx)
 	}
 }
 
-int board_late_init(void)
+static int corstone1000_select_boot_bank(void)
 {
 	struct disk_partition part_info;
 	struct udevice *dev, *bdev;
@@ -146,4 +146,9 @@ int board_late_init(void)
 		log_err("failed to setup kernel addr and size\n");
 
 	return ret;
+}
+
+int board_late_init(void)
+{
+	return corstone1000_select_boot_bank();
 }
