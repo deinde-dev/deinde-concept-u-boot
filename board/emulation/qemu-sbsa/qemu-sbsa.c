@@ -253,9 +253,14 @@ int fdtdec_board_setup(const void *fdt_blob)
 	return 0;
 }
 
-int misc_init_r(void)
+static int qemu_sbsa_set_fdt_addr(void)
 {
 	return env_set_hex("fdt_addr", (uintptr_t)gd->fdt_blob);
+}
+
+int misc_init_r(void)
+{
+	return qemu_sbsa_set_fdt_addr();
 }
 
 void reset_cpu(void)

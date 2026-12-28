@@ -97,7 +97,7 @@ void qcom_board_init(void)
 }
 
 /* Check for vol- button - if pressed - stop autoboot */
-int misc_init_r(void)
+static int db820c_check_power_button(void)
 {
 	struct udevice *btn;
 	int ret;
@@ -116,4 +116,9 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return db820c_check_power_button();
 }

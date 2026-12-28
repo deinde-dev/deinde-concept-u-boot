@@ -48,7 +48,7 @@ int board_fdt_blob_setup(void **fdtp)
 }
 #endif
 
-int misc_init_r(void)
+static int total_compute_set_load_addrs(void)
 {
 	size_t base;
 
@@ -68,6 +68,11 @@ int misc_init_r(void)
 	}
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return total_compute_set_load_addrs();
 }
 
 int dram_init(void)

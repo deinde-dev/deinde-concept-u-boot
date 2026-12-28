@@ -120,10 +120,15 @@ extern void cm_remap(void);
 	return 0;
 }
 
-int misc_init_r (void)
+static int integrator_disable_verify(void)
 {
 	env_set("verify", "n");
 	return (0);
+}
+
+int misc_init_r(void)
+{
+	return integrator_disable_verify();
 }
 
 /*

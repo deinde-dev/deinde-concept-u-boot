@@ -828,7 +828,7 @@ static void setup_environment(const void *fdt)
 	}
 }
 
-int misc_init_r(void)
+static int sunxi_setup_env(void)
 {
 	const char *spl_dt_name;
 	uint boot;
@@ -865,6 +865,11 @@ int misc_init_r(void)
 	setup_environment(gd->fdt_blob);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return sunxi_setup_env();
 }
 
 int board_late_init(void)

@@ -492,7 +492,7 @@ static void set_boot_partition_fdt(void)
 	env_set_ulong("boot_partition", partition);
 }
 
-int misc_init_r(void)
+static int rpi_setup_env(void)
 {
 	set_fdt_addr();
 	set_fdtfile();
@@ -504,6 +504,11 @@ int misc_init_r(void)
 	set_boot_partition_fdt();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return rpi_setup_env();
 }
 
 static void get_board_revision(void)

@@ -282,7 +282,7 @@ int rmii_hw_init(void)
 }
 #endif /* CONFIG_DRIVER_TI_EMAC_USE_RMII */
 
-int misc_init_r(void)
+static int omapl138_lcdk_setup_rmii_dsp(void)
 {
 #ifdef CONFIG_DRIVER_TI_EMAC_USE_RMII
 	/* Select RMII fucntion through the expander */
@@ -293,6 +293,11 @@ int misc_init_r(void)
 	dspwake();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return omapl138_lcdk_setup_rmii_dsp();
 }
 
 #if !IS_ENABLED(CONFIG_DM_MMC)

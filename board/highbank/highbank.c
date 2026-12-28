@@ -49,7 +49,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_MISC_INIT_R
-int misc_init_r(void)
+static int highbank_set_bootcmd(void)
 {
 	char envbuffer[16];
 	u32 boot_choice;
@@ -63,6 +63,11 @@ int misc_init_r(void)
 		env_set("bootcmd", "");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return highbank_set_bootcmd();
 }
 #endif
 
