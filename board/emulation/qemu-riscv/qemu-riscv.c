@@ -27,7 +27,7 @@ int is_flash_available(void)
 }
 #endif
 
-int board_late_init(void)
+static int qemu_riscv_init_devices(void)
 {
 	/* start usb so that usb keyboard can be used as input device */
 	if (IS_ENABLED(CONFIG_USB_KEYBOARD))
@@ -44,6 +44,11 @@ int board_late_init(void)
 		initr_watchdog();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return qemu_riscv_init_devices();
 }
 
 #ifdef CONFIG_SPL

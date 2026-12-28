@@ -41,7 +41,7 @@ static int beaglev_fire_release_resets(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, beaglev_fire_release_resets);
 
-int board_late_init(void)
+static int beaglev_fire_set_serial_mac(void)
 {
 #if IS_ENABLED(CONFIG_MPFS_SYSCONTROLLER)
 	u32 ret;
@@ -97,6 +97,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return beaglev_fire_set_serial_mac();
 }
 
 int ft_board_setup(void *blob, struct bd_info *bd)

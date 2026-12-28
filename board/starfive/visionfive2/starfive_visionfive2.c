@@ -93,12 +93,17 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int visionfive2_set_fdtfile(void)
 {
 	if (IS_ENABLED(CONFIG_ID_EEPROM))
 		set_fdtfile();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return visionfive2_set_fdtfile();
 }
 
 int ft_board_setup(void *blob, struct bd_info *bd)
