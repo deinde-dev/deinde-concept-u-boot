@@ -94,11 +94,7 @@ unsigned long notrace timer_read_counter(void)
 
 uint64_t notrace get_ticks(void)
 {
-	unsigned long ticks = timer_read_counter();
-
-	gd->arch.tbl = ticks;
-
-	return ticks;
+	return timer_read_counter();
 }
 
 unsigned long usec2ticks(unsigned long usec)

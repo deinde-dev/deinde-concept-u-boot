@@ -5,14 +5,11 @@
 
 #include <init.h>
 #include <time.h>
-#include <asm/global_data.h>
 #include <asm/io.h>
 #include <div64.h>
 #include <asm/arch/immap_ls102xa.h>
 #include <asm/arch/clock.h>
 #include <linux/delay.h>
-
-DECLARE_GLOBAL_DATA_PTR;
 
 /*
  * This function is intended for SHORT delays only.
@@ -75,9 +72,6 @@ int timer_init(void)
 	val = TIMER_COMP_VAL;
 	asm("mcrr p15, 2, %Q0, %R0, c14" : : "r" (val));
 
-	gd->arch.tbl = 0;
-	gd->arch.tbu = 0;
-
 	return 0;
 }
 
@@ -86,9 +80,6 @@ unsigned long long get_ticks(void)
 	unsigned long long now;
 
 	asm("mrrc p15, 0, %Q0, %R0, c14" : "=r" (now));
-
-	gd->arch.tbl = (unsigned long)(now & 0xffffffff);
-	gd->arch.tbu = (unsigned long)(now >> 32);
 
 	return now;
 }

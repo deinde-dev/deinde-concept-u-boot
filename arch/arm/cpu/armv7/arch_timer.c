@@ -26,9 +26,6 @@ static inline u32 read_cntfrq(void)
 
 int timer_init(void)
 {
-	gd->arch.tbl = 0;
-	gd->arch.tbu = 0;
-
 #ifdef CFG_SYS_HZ_CLOCK
 	gd->arch.timer_rate_hz = CFG_SYS_HZ_CLOCK;
 #else
@@ -39,14 +36,11 @@ int timer_init(void)
 
 unsigned long long notrace get_ticks(void)
 {
-	ulong nowl, nowu;
+	unsigned long long now;
 
-	asm volatile("mrrc p15, 0, %0, %1, c14" : "=r" (nowl), "=r" (nowu));
+	asm volatile("mrrc p15, 0, %Q0, %R0, c14" : "=r" (now));
 
-	gd->arch.tbl = nowl;
-	gd->arch.tbu = nowu;
-
-	return (((unsigned long long)gd->arch.tbu) << 32) | gd->arch.tbl;
+	return now;
 }
 
 ulong timer_get_boot_us(void)

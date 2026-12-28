@@ -17,8 +17,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 int arch_cpu_init(void)
 {
-	timer_init();
-
 	gd->cpu_clk = get_board_sys_clk();
 	gd->ram_size = CFG_SYS_SDRAM_SIZE;
 

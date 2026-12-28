@@ -18,7 +18,6 @@
 DECLARE_GLOBAL_DATA_PTR;
 
 unsigned long get_current_tick(void);
-static void reset_timer_masked(void);
 
 /* macro to read the 16 bit timer */
 static inline struct s5p_timer *s5p_get_base_timer(void)
@@ -53,7 +52,6 @@ int timer_init(void)
 
 	/* Use this as the last timer value we saw */
 	gd->arch.lastinc = timer_get_us_down();
-	reset_timer_masked();
 
 	return 0;
 }
@@ -104,15 +102,6 @@ void __udelay(unsigned long usec)
 	count_value = timer_get_us_down();
 	while ((int)(count_value - timer_get_us_down()) < (int)usec)
 		;
-}
-
-static void reset_timer_masked(void)
-{
-	struct s5p_timer *const timer = s5p_get_base_timer();
-
-	/* reset time */
-	gd->arch.lastinc = readl(&timer->tcnto4);
-	gd->arch.tbl = 0;
 }
 
 /*

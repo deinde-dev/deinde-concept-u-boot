@@ -37,8 +37,6 @@ void spl_board_init(void)
 
 	board_early_init_f();
 
-	timer_init();
-
 	preloader_console_init();
 
 	puts("Normal Boot\n");

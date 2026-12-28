@@ -133,11 +133,6 @@ int alleycat5_dram_init(void)
 	return 0;
 }
 
-int timer_init(void)
-{
-	return 0;
-}
-
 /*
  * get_ref_clk
  *

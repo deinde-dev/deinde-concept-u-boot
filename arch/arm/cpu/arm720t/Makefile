@@ -4,4 +4,4 @@
 # Wolfgang Denk, DENX Software Engineering, wd@denx.de.
 
 extra-y	= start.o
-obj-y	= interrupts.o cpu.o
+obj-y	= cpu.o

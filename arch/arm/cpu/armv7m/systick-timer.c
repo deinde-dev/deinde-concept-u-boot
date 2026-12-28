@@ -85,7 +85,6 @@ int timer_init(void)
 #endif
 
 	gd->arch.tbl = 0;
-	gd->arch.tbu = 0;
 	gd->arch.lastinc = read_timer();
 
 	return 0;

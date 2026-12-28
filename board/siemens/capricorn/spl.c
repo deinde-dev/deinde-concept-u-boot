@@ -51,8 +51,6 @@ void spl_board_init(void)
 
 	board_early_init_f();
 
-	timer_init();
-
 	imx8_iomux_setup_multiple_pads(usdhc2_sd_pwr, ARRAY_SIZE(usdhc2_sd_pwr));
 	gpio_direction_output(USDHC2_SD_PWR, 0);
 
