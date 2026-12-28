@@ -93,7 +93,7 @@ static void fu540_setup_macaddr(u32 serialnum)
 	eth_env_set_enetaddr("ethaddr", mac);
 }
 
-int misc_init_r(void)
+static int unleashed_set_serial_mac(void)
 {
 	u32 serial_num;
 	char buf[9] = {0};
@@ -110,6 +110,11 @@ int misc_init_r(void)
 		fu540_setup_macaddr(serial_num);
 	}
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return unleashed_set_serial_mac();
 }
 
 #endif
