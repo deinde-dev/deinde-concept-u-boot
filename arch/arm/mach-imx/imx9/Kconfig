@@ -11,6 +11,7 @@ config IMX9
 	select BINMAN
 	select CPU
 	select CPU_IMX
+	select EVENT_DRAM_BANKS
 	select HAS_CAAM
 	select ROM_UNIFIED_SECTIONS
 	imply IMX_TMU

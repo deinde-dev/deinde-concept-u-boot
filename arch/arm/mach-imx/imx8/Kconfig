@@ -8,6 +8,7 @@ config AHAB_BOOT
 
 config IMX8
 	bool
+	select EVENT_DRAM_BANKS
 	select HAS_CAAM
 	imply CPU
 	imply CPU_IMX

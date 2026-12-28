@@ -148,14 +148,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
-	gd->dram[0].size = CFG_SYS_SDRAM_SIZE;
-
-	return 0;
-}
-
 #ifdef CONFIG_RESET_PHY_R
 void reset_phy(void)
 {

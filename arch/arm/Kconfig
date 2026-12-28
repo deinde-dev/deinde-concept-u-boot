@@ -525,6 +525,7 @@ config ARCH_HISTB
 	select DM
 	select DM_SERIAL
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	select PL01X_SERIAL
 	imply CMD_DM
 	help
@@ -535,6 +536,7 @@ config ARCH_KIRKWOOD
 	select ARCH_MISC_INIT
 	select BOARD_EARLY_INIT_F
 	select CPU_ARM926EJS
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select TIMER
 
@@ -546,6 +548,7 @@ config ARCH_MVEBU
 	select DM_SPI
 	select DM_SPI_FLASH
 	select EVENT if ARM64
+	select EVENT_DRAM_BANKS if !ALLEYCAT_5
 	select EVENT_RAM_TOP if ARM64
 	select GPIO_EXTRA_HEADER
 	select MTD
@@ -564,10 +567,12 @@ config ARCH_BCM283X
 	select DM_GPIO
 	select DM_SERIAL
 	select EVENT
+	select EVENT_DRAM_BANKS if OF_BOARD
 	select EVENT_MACH_CPU_INIT
 	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
+	select OF_DRAM_BANKS if OF_BOARD
 	select PL01X_SERIAL
 	select SERIAL_SEARCH_ALL
 	imply CMD_DM
@@ -578,8 +583,10 @@ config ARCH_BCMSTB
 	bool "Broadcom BCM7XXX family"
 	select CPU_V7A
 	select DM
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	imply CMD_DM
 	imply OF_HAS_PRIOR_STAGE
 	help
@@ -590,11 +597,13 @@ config ARCH_BCMBCA
 	bool "Broadcom broadband chip family"
 	select DM
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	imply CMD_DM
 
 config TARGET_VEXPRESS_CA9X4
 	bool "Support vexpress_ca9x4"
 	select CPU_V7A
+	select EVENT_DRAM_BANKS
 	select PL01X_SERIAL
 
 config TARGET_BCMNS
@@ -604,6 +613,7 @@ config TARGET_BCMNS
 	select DM_GPIO
 	select DM_SERIAL
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	select TIMER
 	select SYS_NS16550
 	select ARM_GLOBAL_TIMER
@@ -621,6 +631,7 @@ config TARGET_BCMNS3
 	select ARM64
 	select BOARD_LATE_INIT
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	help
 	  Support for Broadcom Northstar 3 SoCs. NS3 is a octo-core 64-bit
@@ -636,6 +647,7 @@ config ARCH_EXYNOS
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
+	select EVENT_DRAM_BANKS if !TARGET_E850_96
 	select MTD
 	select SPI
 	select GPIO_EXTRA_HEADER
@@ -656,6 +668,7 @@ config ARCH_S5PC1XX
 config ARCH_HIGHBANK
 	bool "Calxeda Highbank"
 	select CPU_V7A
+	select OF_DRAM_BANKS
 	select PL01X_SERIAL
 	select DM
 	select DM_SERIAL
@@ -715,6 +728,7 @@ config ARCH_K3
 	bool "Texas Instruments' K3 Architecture"
 	select EVENT
 	select EVENT_RAM_TOP
+	select OF_DRAM_BANKS if !TARGET_IOT2050_A53
 	select SPL
 	select SUPPORT_SPL
 	select FIT
@@ -944,6 +958,7 @@ config ARCH_APPLE
 	select DM_SERIAL
 	select DM_SPI
 	select DM_USB
+	select OF_DRAM_BANKS
 	select VIDEO
 	select IOMMU
 	select LINUX_KERNEL_IMAGE_HEADER
@@ -986,6 +1001,7 @@ config ARCH_QEMU_ARM
 	select DM
 	select DM_SERIAL
 	select OF_CONTROL
+	select OF_DRAM_BANKS if !TARGET_QEMU_ARM_SBSA
 	select PL01X_SERIAL
 	imply CMD_DM
 	imply DM_RNG
@@ -1025,6 +1041,7 @@ config ARCH_SNAPDRAGON
 	select DM_SERIAL
 	select DM_RESET
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_OF_LIVE_BUILT
 	select POWER_DOMAIN
 	select GPIO_EXTRA_HEADER
@@ -1083,10 +1100,13 @@ config ARCH_SOCFPGA
 	select CPU_V7A if ARCH_SOCFPGA_GEN5 || ARCH_SOCFPGA_ARRIA10
 	select DM
 	select DM_SERIAL
+	select EVENT if ARCH_SOCFPGA_AGILEX5 && HANDOFF
+	select EVENT_DRAM_BANKS if ARCH_SOCFPGA_AGILEX5 && HANDOFF
 	select GPIO_EXTRA_HEADER
 	select ENABLE_ARM_SOC_BOOT0_HOOK if ARCH_SOCFPGA_GEN5 || ARCH_SOCFPGA_ARRIA10
 	select LMB_ARCH_MEM_MAP if ARCH_SOCFPGA_SOC64
 	select OF_CONTROL
+	select OF_DRAM_BANKS if !(ARCH_SOCFPGA_AGILEX5 && HANDOFF)
 	select SPL_DM_RESET if DM_RESET
 	select SPL_DM_SERIAL
 	select SPL_LIBCOMMON_SUPPORT
@@ -1217,10 +1237,12 @@ config ARCH_VERSAL
 	select CLK
 	select DM
 	select DM_SERIAL
-	select EVENT if !XILINX_MINI
+	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select GICV3
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	select SOC_DEVICE
 	imply BOARD_LATE_INIT
 	imply ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -1231,7 +1253,8 @@ config ARCH_VERSAL2
 	select CLK
 	select DM
 	select DM_SERIAL
-	select EVENT if !XILINX_MINI
+	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	imply BOARD_LATE_INIT
@@ -1245,9 +1268,11 @@ config ARCH_VERSAL_NET
 	select CLK
 	select DM
 	select DM_SERIAL
-	select EVENT if !XILINX_MINI
+	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	imply BOARD_LATE_INIT
 	imply ENV_VARS_UBOOT_RUNTIME_CONFIG
 
@@ -1277,6 +1302,7 @@ config ARCH_ZYNQ
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select MTD
+	select OF_DRAM_BANKS if SYS_VENDOR != "bitmain" && SYS_VENDOR != "topic"
 	select SPI
 	select SPL_SOC_INIT if SPL
 	select SPL_CLK if SPL
@@ -1304,6 +1330,7 @@ config ARCH_ZYNQMP_R5
 	select EVENT if !XILINX_MINI
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
+	select OF_DRAM_BANKS
 	imply CMD_DM
 	imply DM_USB_GADGET
 
@@ -1316,7 +1343,8 @@ config ARCH_ZYNQMP
 	select DEBUG_UART_BOARD_INIT if SPL && DEBUG_UART
 	imply DM_MAILBOX
 	select DM_SERIAL
-	select EVENT if DISPLAY_BOARDINFO || !XILINX_MINI
+	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select MTD
 	select DM_SPI if SPI
@@ -1324,6 +1352,7 @@ config ARCH_ZYNQMP
 	imply FIRMWARE
 	select GICV2
 	select OF_CONTROL
+	select OF_DRAM_BANKS if !(XILINX_MINI && NAND_ARASAN)
 	select SPL_SOC_INIT if SPL
 	select SPL_CLK if SPL
 	select SPL_DM if SPL
@@ -1354,6 +1383,7 @@ config ARCH_ZYNQMP
 config ARCH_TEGRA
 	bool "NVIDIA Tegra"
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	select GPIO_EXTRA_HEADER
 	imply BOOTSTD_DEFAULTS
@@ -1384,6 +1414,7 @@ config TARGET_CORSTONE1000
 config TARGET_TOTAL_COMPUTE
 	bool "Support Total Compute Platform"
 	select ARM64
+	select OF_DRAM_BANKS
 	select PL01X_SERIAL
 	select DM
 	select DM_SERIAL
@@ -1531,6 +1562,7 @@ config TARGET_HIKEY
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -1558,6 +1590,7 @@ config TARGET_POPLAR
 	select ARM64
 	select DM
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select PL01X_SERIAL
@@ -1948,6 +1981,7 @@ config ARCH_UNIPHIER
 	select DM_MTD
 	select DM_RESET
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select MMC
 	select OF_BOARD_SETUP
 	select OF_CONTROL
@@ -2041,6 +2075,7 @@ config ARCH_ROCKCHIP
 	select DM_USB_GADGET if USB_DWC3_GADGET
 	select ENABLE_ARM_SOC_BOOT0_HOOK
 	select EVENT if RAM
+	select EVENT_DRAM_BANKS if RAM
 	select EVENT_RAM_TOP if RAM
 	select OF_CONTROL
 	select SPL_DM if SPL
@@ -2158,6 +2193,7 @@ config TARGET_PRESIDIO_ASIC
 config TARGET_XENGUEST_ARM64
 	bool "Xen guest ARM64"
 	select ARM64
+	select OF_DRAM_BANKS
 	select XEN
 	select OF_CONTROL
 	select LINUX_KERNEL_IMAGE_HEADER

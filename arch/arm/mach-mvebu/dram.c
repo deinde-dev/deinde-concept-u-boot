@@ -285,11 +285,7 @@ int dram_init(void)
 	return 0;
 }
 
-/*
- * If this function is not defined here,
- * board.c alters dram bank zero configuration defined above.
- */
-int dram_init_banksize(void)
+static int mvebu_set_dram_banks(void)
 {
 	u64 size = 0;
 	int i;
@@ -306,6 +302,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, mvebu_set_dram_banks);
 
 #if defined(CONFIG_ARCH_MVEBU)
 static int mvebu_show_ram_info(void)

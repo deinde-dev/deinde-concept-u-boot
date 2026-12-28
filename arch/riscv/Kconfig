@@ -10,9 +10,11 @@ choice
 
 config TARGET_ANDES_AE350
 	bool "Support Andes ae350"
+	select OF_DRAM_BANKS
 
 config TARGET_ANDES_VOYAGER
 	bool "Support Andes Voyager Board"
+	select OF_DRAM_BANKS
 
 config TARGET_BEAGLEBOARD_BEAGLEVFIRE
 	bool "Support BeagleBoard BeagleV-Fire Board (based on Microchip MPFS)"

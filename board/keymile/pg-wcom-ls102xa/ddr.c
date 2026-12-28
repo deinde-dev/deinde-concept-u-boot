@@ -81,11 +81,3 @@ int fsl_initdram(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
-	gd->dram[0].size = gd->ram_size;
-
-	return 0;
-}

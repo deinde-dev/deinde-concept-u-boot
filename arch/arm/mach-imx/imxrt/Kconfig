@@ -27,14 +27,17 @@ choice
 config TARGET_IMXRT1020_EVK
 	bool "Support imxrt1020 EVK board"
 	select IMXRT1020
+	select OF_DRAM_BANKS
 
 config TARGET_IMXRT1050_EVK
 	bool "Support imxrt1050 EVK board"
 	select IMXRT1050
+	select OF_DRAM_BANKS
 
 config TARGET_IMXRT1170_EVK
 	bool "Support imxrt1170 EVK board"
 	select IMXRT1170
+	select OF_DRAM_BANKS
 
 endchoice
 

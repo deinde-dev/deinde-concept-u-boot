@@ -52,18 +52,6 @@ const struct mbus_dram_target_info *mvebu_mbus_dram_info(void)
 	return NULL;
 }
 
-__weak int dram_init_banksize(void)
-{
-	if (IS_ENABLED(CONFIG_ARMADA_8K))
-		return a8k_dram_init_banksize();
-	else if (IS_ENABLED(CONFIG_ARMADA_3700))
-		return a3700_dram_init_banksize();
-	else if (IS_ENABLED(CONFIG_ALLEYCAT_5))
-		return alleycat5_dram_init_banksize();
-	else
-		return fdtdec_setup_memory_banksize();
-}
-
 __weak int dram_init(void)
 {
 	if (IS_ENABLED(CONFIG_ARMADA_8K)) {

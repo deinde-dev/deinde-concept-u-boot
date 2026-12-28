@@ -7,6 +7,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <memalign.h>
@@ -427,7 +428,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int imx9_set_dram_banks(void)
 {
 	int bank = 0;
 	int ret;
@@ -478,6 +479,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, imx9_set_dram_banks);
 
 phys_size_t get_effective_memsize(void)
 {

@@ -31,8 +31,10 @@ At board level:
 
 TODO:	move also dram initialization there on boards where it is possible.
 
-	Setup of the bd_info dram bank info is done in the new function
-	dram_init_banksize() called after bd is accessible.
+	The memory banks in gd->dram[] are set up by common code, after
+	dram_init(). By default there is a single bank. Select
+	CONFIG_OF_DRAM_BANKS to read the banks from the devicetree, or use a spy
+	for EVT_DRAM_BANKS to set them up another way.
 
 At lib level:
 
@@ -77,9 +79,6 @@ TODO
 
   on other boards if CONFIG_PPL_TEXT_BASE = relocation baseaddr, this saves
   one copying from u-boot code.
-
-- new function dram_init_banksize() is actual board specific. Maybe
-  we make a weak default function in arch/arm/lib/board.c ?
 
 -----------------------------------------------------------------------------
 

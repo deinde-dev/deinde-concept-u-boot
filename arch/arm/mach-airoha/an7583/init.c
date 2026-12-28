@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <linux/sizes.h>
@@ -21,7 +22,7 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int dram_init_banksize(void)
+static int an7583_set_dram_banks(void)
 {
 	gd->dram[0].start = gd->ram_base;
 	gd->dram[0].size = get_effective_memsize();
@@ -33,6 +34,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, an7583_set_dram_banks);
 
 void reset_cpu(void)
 {

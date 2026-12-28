@@ -36,6 +36,7 @@ config EFI_APP
 	select EVENT
 	select EVENT_BOOT_OS_ADDR
 	select EVENT_BOOTM_FINAL
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	select EVENT_RESERVE_BOARD
 	imply CONSOLE_MUX
@@ -49,6 +50,7 @@ config EFI_APP
 
 config EFI_STUB
 	depends on X86 || ARM || RISCV
+	select EVENT_DRAM_BANKS if X86
 	select POSITION_INDEPENDENT if ARM
 	bool "Support running as an EFI payload"
 

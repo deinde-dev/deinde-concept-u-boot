@@ -66,17 +66,17 @@ int arch_fsp_init_r(void);
 int dram_init(void);
 
 /**
- * dram_init_banksize() - Set up DRAM bank sizes
+ * dram_init_banksize() - Set up DRAM bank sizes in SPL
  *
  * This can be implemented by boards to set up the DRAM bank information in
- * gd->dram[] It is called just before relocation, after dram_init()
- * is called.
+ * gd->dram[] It is only used in SPL and is called after dram_init()
  *
- * If this is not provided, a default implementation will try to set up a
- * single bank. It will do this if CONFIG_NR_DRAM_BANKS and
- * CFG_SYS_SDRAM_BASE are set. The bank will have a start address of
- * CFG_SYS_SDRAM_BASE and the size will be determined by a call to
- * get_effective_memsize().
+ * If this is not provided, a default implementation reads the banks from the
+ * /memory node in the devicetree, if CONFIG_OF_DRAM_BANKS is enabled and SPL
+ * has a devicetree. Otherwise it does nothing.
+ *
+ * U-Boot proper sets up the banks itself, then sends EVT_DRAM_BANKS so that a
+ * spy can update them.
  *
  * Return: 0 if OK, -ve on error
  */

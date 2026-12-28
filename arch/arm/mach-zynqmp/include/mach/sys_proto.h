@@ -50,7 +50,6 @@ unsigned int zynqmp_get_silicon_version(void);
 
 int check_tcm_mode(enum tcm_mode mode);
 void initialize_tcm(enum tcm_mode mode);
-void mem_map_fill(void);
 #if defined(CONFIG_DEFINE_TCM_OCM_MMAP)
 void tcm_init(enum tcm_mode mode);
 #endif

@@ -6,6 +6,7 @@
  * Michal Simek <michal.simek@amd.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <malloc.h>
@@ -107,18 +108,19 @@ void mem_map_fill(struct mm_region *bank_info, u32 num_banks)
 }
 
 /**
- * fill_bd_mem_info() - Copy DRAM banks from mem_map to bd_info
+ * versal2_set_dram_banks() - Copy DRAM banks from mem_map to gd->dram[]
  *
  * Transfers DRAM bank information from the global versal2_mem_map[]
  * array to gd->dram[] for passing memory configuration to the
  * Linux kernel via boot parameters (ATAGS/FDT). Each bank's physical
  * address and size are copied.
  *
- * This is called during dram_init_banksize() after the memory map
- * has been populated by mem_map_fill() in dram_init(). Called after
- * dram_init() but before kernel handoff.
+ * This is called after dram_init(), which uses mem_map_fill() to populate the
+ * memory map.
+ *
+ * Return: 0 always
  */
-void fill_bd_mem_info(void)
+static int versal2_set_dram_banks(void)
 {
 	int banks = VERSAL2_MEM_MAP_USED;
 
@@ -130,7 +132,10 @@ void fill_bd_mem_info(void)
 		gd->dram[i].size = versal2_mem_map[banks].size;
 		banks++;
 	}
+
+	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, versal2_set_dram_banks);
 
 struct mm_region *mem_map = versal2_mem_map;
 

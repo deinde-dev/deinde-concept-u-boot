@@ -8,6 +8,7 @@
 
 #include <asm-generic/unaligned.h>
 #include <dm.h>
+#include <event.h>
 #include <log.h>
 #include <sort.h>
 #include <soc/qcom/smem.h>
@@ -59,12 +60,14 @@ static void qcom_configure_dram(void)
 	}
 }
 
-int dram_init_banksize(void)
+static int qcom_set_dram_banks(void)
 {
 	qcom_configure_dram();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS,
+		    qcom_set_dram_banks);
 
 #define entry_field(v, e, field) (v == 0 ? ((struct ram_partition_entry_v0 *)(e))->field : \
 				 (v == 1 ? ((struct ram_partition_entry_v1 *)(e))->field : \

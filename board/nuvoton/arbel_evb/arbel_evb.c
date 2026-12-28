@@ -69,7 +69,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int arbel_set_dram_banks(void)
 {
 	phys_size_t ram_size = gd->ram_size;
 
@@ -114,6 +114,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, arbel_set_dram_banks);
 
 static int last_stage_init(void)
 {

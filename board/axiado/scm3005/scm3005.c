@@ -92,16 +92,6 @@ int dram_init(void)
 }
 
 /*
- * the SOC uses single bank, non-interleaving
- */
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
-	gd->dram[0].size = CFG_SYS_SDRAM_SIZE;
-	return 0;
-}
-
-/*
  * timer_init - enable the AX3005 platform system timer
  *
  * CNTFRQ_EL0 is already set by arch/arm/cpu/armv8/start.S using

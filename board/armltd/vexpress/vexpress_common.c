@@ -18,6 +18,7 @@
 #include <config.h>
 #include <bootstage.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <errno.h>
@@ -77,7 +78,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int vexpress_set_dram_banks(void)
 {
 	gd->dram[0].start = PHYS_SDRAM_1;
 	gd->dram[0].size =
@@ -88,6 +89,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, vexpress_set_dram_banks);
 
 /*
  * Start timer:

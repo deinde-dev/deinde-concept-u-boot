@@ -16,11 +16,6 @@ int dram_init(void)
 	return fdtdec_setup_mem_size_base();
 }
 
-int dram_init_banksize(void)
-{
-	return fdtdec_setup_memory_banksize();
-}
-
 static int th1520_limit_ram_top(void)
 {
 	/*

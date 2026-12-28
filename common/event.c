@@ -44,6 +44,7 @@ const char *const type_name[] = {
 	"mach_cpu_init",
 	"show_ram_info",
 	"show_board_info",
+	"dram_banks",
 	"ram_top",
 	"reserve_board",
 	"settings_r",

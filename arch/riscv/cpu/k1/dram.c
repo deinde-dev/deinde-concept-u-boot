@@ -66,7 +66,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int k1_set_dram_banks(void)
 {
 	gd->dram[0].start = CFG_SYS_SDRAM_BASE;
 	gd->dram[0].size = min_t(phys_size_t, gd->ram_size, SZ_2G);
@@ -78,6 +78,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, k1_set_dram_banks);
 
 static int k1_limit_ram_top(void)
 {

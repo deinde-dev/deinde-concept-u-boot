@@ -443,7 +443,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int hikey_set_dram_banks(void)
 {
 	/*
 	 * Reserve regions below from DT memory node (which gets generated
@@ -478,6 +478,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, hikey_set_dram_banks);
 
 void reset_cpu(void)
 {

@@ -12,6 +12,7 @@
 #include <bootstage.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <i2c.h>
 #include <led.h>
@@ -392,7 +393,7 @@ int k3_limit_ram_top(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int iot2050_set_dram_banks(void)
 {
 	dram_init();
 
@@ -415,6 +416,14 @@ int dram_init_banksize(void)
 	}
 
 	return 0;
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS,
+		    iot2050_set_dram_banks);
+
+/* SPL calls this directly since it does not support this event */
+int dram_init_banksize(void)
+{
+	return iot2050_set_dram_banks();
 }
 
 #ifdef CONFIG_SPL_LOAD_FIT

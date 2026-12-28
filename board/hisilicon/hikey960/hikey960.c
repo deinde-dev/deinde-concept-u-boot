@@ -72,14 +72,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = PHYS_SDRAM_1;
-	gd->dram[0].size = gd->ram_size;
-
-	return 0;
-}
-
 void hikey960_sd_init(void)
 {
 	u32 data;

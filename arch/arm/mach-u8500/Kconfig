@@ -8,6 +8,7 @@ choice
 
 config TARGET_STEMMY
 	bool "Samsung (stemmy) board"
+	select EVENT_DRAM_BANKS
 	select MISC_INIT_R
 	help
 	  The Samsung "stemmy" board supports Samsung smartphones released with

@@ -7,6 +7,7 @@
 #include <bloblist.h>
 #include <cpu_func.h>
 #include <debug_uart.h>
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <log.h>
@@ -52,7 +53,7 @@ void board_debug_uart_init(void)
 {
 }
 
-int dram_init_banksize(void)
+static int broadwell_set_dram_banks(void)
 {
 	struct spl_handoff *ho;
 
@@ -63,3 +64,4 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, broadwell_set_dram_banks);

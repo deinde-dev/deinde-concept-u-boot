@@ -348,16 +348,11 @@ phys_size_t get_effective_memsize(void)
 	return discovered_ram_size;
 }
 
-#ifdef CONFIG_OF_BOARD
-int dram_init_banksize(void)
+static int rpi_set_ram_size(void)
 {
 	phys_addr_t total_size = 0;
 	int i;
 	int ret;
-
-	ret = fdtdec_setup_memory_banksize();
-	if (ret)
-		return ret;
 
 	ret = fdtdec_setup_mem_size_base();
 	if (ret)
@@ -373,7 +368,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS, rpi_set_ram_size);
 
 static void set_fdtfile(void)
 {

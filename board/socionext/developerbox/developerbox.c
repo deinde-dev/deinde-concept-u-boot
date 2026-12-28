@@ -168,7 +168,7 @@ static int developerbox_set_ram_top(void)
 }
 EVENT_SPY_SIMPLE(EVT_RAM_TOP, developerbox_set_ram_top);
 
-int dram_init_banksize(void)
+static int developerbox_set_dram_banks(void)
 {
 	struct draminfo *synquacer_draminfo = (void *)SQ_DRAMINFO_BASE;
 	struct draminfo_entry *ent = synquacer_draminfo->entry;
@@ -184,6 +184,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, developerbox_set_dram_banks);
 
 int print_cpuinfo(void)
 {

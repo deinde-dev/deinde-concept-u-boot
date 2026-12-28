@@ -8,6 +8,7 @@ config INTEL_BROADWELL
 	select CACHE_MRC_BIN
 	select DM_EVENT
 	select ARCH_EARLY_INIT_R
+	select EVENT_DRAM_BANKS
 	imply HAVE_INTEL_ME
 	imply ENABLE_MRC_CACHE
 	imply AHCI_PCI

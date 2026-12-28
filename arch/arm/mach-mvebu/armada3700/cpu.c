@@ -6,6 +6,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <fdt_support.h>
 #include <init.h>
@@ -215,7 +216,7 @@ static int dram_win_cmp(const void *a, const void *b)
 		return 0;
 }
 
-int a3700_dram_init_banksize(void)
+static int a3700_set_dram_banks(void)
 {
 	struct a3700_dram_window dram_wins[MVEBU_CPU_DEC_WINS];
 	int bank, win, ndram_wins;
@@ -282,6 +283,7 @@ int a3700_dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, a3700_set_dram_banks);
 
 static u32 find_pcie_window_base(void)
 {

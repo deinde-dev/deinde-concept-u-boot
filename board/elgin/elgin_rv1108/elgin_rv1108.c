@@ -65,11 +65,3 @@ int dram_init(void)
 
 	return 0;
 }
-
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = 0x60000000;
-	gd->dram[0].size = 0x8000000;
-
-	return 0;
-}

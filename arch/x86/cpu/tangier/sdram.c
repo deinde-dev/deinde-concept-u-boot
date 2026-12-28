@@ -243,11 +243,12 @@ static int tangier_set_ram_top(void)
 }
 EVENT_SPY_SIMPLE(EVT_RAM_TOP, tangier_set_ram_top);
 
-int dram_init_banksize(void)
+static int tangier_set_dram_banks(void)
 {
 	sfi_get_bank_size();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, tangier_set_dram_banks);
 
 int dram_init(void)
 {

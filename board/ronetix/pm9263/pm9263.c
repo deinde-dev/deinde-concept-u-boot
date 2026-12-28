@@ -96,14 +96,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = PHYS_SDRAM;
-	gd->dram[0].size = PHYS_SDRAM_SIZE;
-
-	return 0;
-}
-
 static int pm9263_show_board(void)
 {
 	ulong fb_base = video_get_fb();

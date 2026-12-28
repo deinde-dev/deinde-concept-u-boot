@@ -7,6 +7,7 @@ choice
 config TARGET_DEVELOPERBOX
 	bool "Socionext DeveloperBox"
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	select PCI
 	select PCIE_ECAM_SYNQUACER

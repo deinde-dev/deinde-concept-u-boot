@@ -140,14 +140,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = PHYS_SDRAM;
-	gd->dram[0].size = PHYS_SDRAM_SIZE;
-
-	return 0;
-}
-
 int board_eth_init(struct bd_info *bis)
 {
 	int rc = 0;

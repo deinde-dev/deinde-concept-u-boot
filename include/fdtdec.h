@@ -981,10 +981,9 @@ int fdtdec_setup_mem_size_base_lowest(void);
  * memory banks. Use this data to populate the global data board info with the
  * phys address and size of memory banks.
  *
- * This function should be called from a boards dram_init_banksize(). This
- * helper function allows for boards to query the device tree for memory bank
- * information instead of hard coding the information in cases where it cannot
- * be detected automatically.
+ * This is called automatically if CONFIG_OF_DRAM_BANKS is enabled. It allows
+ * boards to use the memory-bank information in the devicetree instead of hard
+ * coding it, in cases where it cannot be detected automatically.
  *
  * Return: 0 if OK, -EINVAL if the /memory node or reg property is missing or
  * invalid

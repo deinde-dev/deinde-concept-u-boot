@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <hang.h>
 #include <lmb.h>
@@ -1447,7 +1448,7 @@ static int tfa_dram_init_banksize(void)
 }
 #endif
 
-int dram_init_banksize(void)
+static int layerscape_set_dram_banks(void)
 {
 #ifdef CONFIG_SYS_DP_DDR_BASE_PHY
 	phys_size_t dp_ddr_size;
@@ -1561,6 +1562,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, layerscape_set_dram_banks);
 
 #if IS_ENABLED(CONFIG_LMB_ARCH_MEM_MAP)
 void lmb_arch_add_memory(void)

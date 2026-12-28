@@ -27,10 +27,11 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int efi_app_set_dram_banks(void)
 {
 	gd->dram[0].start = efi_get_ram_base();
 	gd->dram[0].size = CONFIG_EFI_RAM_SIZE;
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, efi_app_set_dram_banks);

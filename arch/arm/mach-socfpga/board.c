@@ -8,6 +8,7 @@
 #include <config.h>
 #include <errno.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <log.h>
 #include <init.h>
@@ -59,23 +60,19 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int socfpga_set_dram_banks(void)
 {
-#if IS_ENABLED(CONFIG_HANDOFF) && IS_ENABLED(CONFIG_ARCH_SOCFPGA_AGILEX5)
-#ifndef CONFIG_SPL_BUILD
 	struct spl_handoff *ho;
 
 	ho = bloblist_find(BLOBLISTT_U_BOOT_SPL_HANDOFF, sizeof(*ho));
 	if (!ho)
 		return log_msg_ret("Missing SPL hand-off info", -ENOENT);
 	handoff_load_dram_banks(ho);
-#endif
-#else
-	fdtdec_setup_memory_banksize();
-#endif /* HANDOFF && CONFIG_ARCH_SOCFPGA_AGILEX5 */
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS,
+		    socfpga_set_dram_banks);
 
 #ifdef CONFIG_USB_GADGET
 struct dwc2_plat_otg_data socfpga_otg_data = {

@@ -3,6 +3,7 @@
  * Copyright (C) 2014, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <log.h>
@@ -67,7 +68,7 @@ int fsp_scan_for_ram_size(void)
 	return 0;
 };
 
-int dram_init_banksize(void)
+static int fsp_set_dram_banks(void)
 {
 	efi_guid_t fsp = FSP_HOB_RESOURCE_OWNER_FSP_GUID;
 	const struct hob_header *hdr;
@@ -155,6 +156,14 @@ int dram_init_banksize(void)
 		add_bank_mtrr(0, mtrr_top);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS,
+		    fsp_set_dram_banks);
+
+/* SPL calls this directly since it does not support this event */
+int dram_init_banksize(void)
+{
+	return fsp_set_dram_banks();
 }
 
 unsigned int install_e820_map(unsigned int max_entries,

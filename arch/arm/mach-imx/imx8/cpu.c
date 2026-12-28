@@ -621,7 +621,7 @@ static void dram_bank_sort(int current_bank)
 	}
 }
 
-int dram_init_banksize(void)
+static int imx8_set_dram_banks(void)
 {
 	sc_rm_mr_t mr;
 	sc_faddr_t start, end, end1, end2;
@@ -678,6 +678,7 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, imx8_set_dram_banks);
 
 static u64 get_block_attrs(sc_faddr_t addr_start)
 {

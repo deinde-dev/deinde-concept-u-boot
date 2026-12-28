@@ -5,6 +5,7 @@
 config INTEL_TANGIER
 	bool
 	depends on INTEL_MID
+	select EVENT_DRAM_BANKS
 	imply INTEL_MID_SERIAL
 	imply MMC
 	imply MMC_SDHCI

@@ -10,6 +10,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -143,7 +144,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int omap3_set_dram_banks(void)
 {
 	unsigned int size0 = 0, size1 = 0;
 
@@ -156,6 +157,14 @@ int dram_init_banksize(void)
 	gd->dram[1].size = size1;
 
 	return 0;
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_DRAM_BANKS, EVT_DRAM_BANKS,
+		    omap3_set_dram_banks);
+
+/* SPL calls this directly since it does not support this event */
+int dram_init_banksize(void)
+{
+	return omap3_set_dram_banks();
 }
 
 /*

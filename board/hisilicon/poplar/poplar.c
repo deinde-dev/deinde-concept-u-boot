@@ -87,13 +87,14 @@ int dram_init(void)
  */
 #define KERNEL_TEXT_OFFSET	0x00080000
 
-int dram_init_banksize(void)
+static int poplar_set_dram_banks(void)
 {
 	gd->dram[0].start = KERNEL_TEXT_OFFSET;
 	gd->dram[0].size = gd->ram_size - gd->dram[0].start;
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, poplar_set_dram_banks);
 
 static void usb2_phy_config(void)
 {

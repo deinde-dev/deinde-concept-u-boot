@@ -10,6 +10,7 @@ config SPACEMIT_K1
 	select BINMAN
 	select ARCH_EARLY_INIT_R
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	select SYS_CACHE_SHIFT_6
 	select SUPPORT_SPL

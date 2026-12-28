@@ -171,6 +171,18 @@ enum event_t {
 	EVT_SHOW_BOARD_INFO,
 
 	/**
+	 * @EVT_DRAM_BANKS:
+	 * This event is triggered before relocation, once gd->dram[] holds the
+	 * memory banks. With CONFIG_OF_DRAM_BANKS these come from the /memory
+	 * node in the devicetree, otherwise there is a single bank covering
+	 * all of the memory. A spy can update gd->dram[] if this is not correct
+	 * or do anything which needs to know the banks.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_DRAM_BANKS,
+
+	/**
 	 * @EVT_RAM_TOP:
 	 * This event is triggered before relocation, once gd->ram_top holds the
 	 * top of the memory, i.e. the address of the byte after it, or 0 for
@@ -539,6 +551,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
 	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \
+	 _evt_if(_type, EVT_DRAM_BANKS, CONFIG_EVENT_DRAM_BANKS) && \
 	 _evt_if(_type, EVT_DTB_RESELECT, CONFIG_DTB_RESELECT) && \
 	 _evt_if(_type, EVT_FPGA_LOAD, CONFIG_EVENT_FPGA_LOAD) && \
 	 _evt_if(_type, EVT_FSP_INIT_F, CONFIG_HAVE_FSP) && \

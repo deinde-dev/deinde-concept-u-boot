@@ -4,6 +4,7 @@
  * Patrick Bruenn <p.bruenn@beckhoff.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 
@@ -33,7 +34,7 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
+static int mx53_set_dram_banks(void)
 {
 	gd->dram[0].start = PHYS_SDRAM_1;
 	gd->dram[0].size = get_ram_size((void *)PHYS_SDRAM_1, 1 << 30);
@@ -43,3 +44,4 @@ int dram_init_banksize(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, mx53_set_dram_banks);

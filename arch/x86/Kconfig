@@ -94,6 +94,7 @@ config ARCH_QEMU_X86
 	bool "emulation"
 	select MACH_QEMU
 	select ARCH_EARLY_INIT_R
+	select EVENT_DRAM_BANKS
 	imply AHCI_PCI
 	imply E1000
 	imply SCSI
@@ -411,6 +412,7 @@ config HAVE_FSP
 	select GETOPT
 	select USE_HOB
 	select HAS_ROM
+	select EVENT_DRAM_BANKS
 	help
 	  Select this option to add an Firmware Support Package binary to
 	  the resulting U-Boot image. It is a binary blob which U-Boot uses

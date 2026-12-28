@@ -35,6 +35,7 @@ config TARGET_KP_IMX53
 config TARGET_M53MENLO
 	bool "Support m53menlo"
 	select EVENT
+	select EVENT_DRAM_BANKS
 	select EVENT_RAM_TOP
 	select MX53
 	select SUPPORT_SPL
@@ -49,16 +50,19 @@ config TARGET_MX53CX9020
 	select BOARD_LATE_INIT
 	select DM
 	select DM_SERIAL
+	select EVENT_DRAM_BANKS
 	select MX53
 	imply CMD_DM
 
 config TARGET_MX53LOCO
 	bool "Support mx53loco"
 	select BOARD_LATE_INIT
+	select EVENT_DRAM_BANKS
 	select MX53
 
 config TARGET_MX53PPD
 	bool "Support mx53ppd"
+	select EVENT_DRAM_BANKS
 	select MX53
 	help
 	  Enable support for the GE Healthcare PPD.

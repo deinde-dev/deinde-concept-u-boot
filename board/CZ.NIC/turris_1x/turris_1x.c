@@ -37,7 +37,7 @@ DECLARE_GLOBAL_DATA_PTR;
 #define TURRIS_CPLD_LED_BRIGHTNESS_REG_LAST	((void *)CFG_SYS_CPLD_BASE + 0x1e)
 #define TURRIS_CPLD_LED_SW_OVERRIDE_REG		((void *)CFG_SYS_CPLD_BASE + 0x22)
 
-int dram_init_banksize(void)
+static int turris_1x_set_dram_banks(void)
 {
 	phys_size_t size = gd->ram_size;
 
@@ -85,6 +85,7 @@ int dram_init_banksize(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, turris_1x_set_dram_banks);
 
 static inline int fdt_setprop_inplace_u32_partial(void *blob, int node,
 						  const char *name,

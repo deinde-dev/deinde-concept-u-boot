@@ -84,14 +84,14 @@ static struct bd_info bdata __attribute__ ((section(".data")));
 __weak void show_boot_progress(int val) {}
 #endif
 
-#if defined(CONFIG_SPL_OS_BOOT) || IS_ENABLED(CONFIG_HANDOFF) || \
-	defined(CONFIG_SPL_ATF)
 /* weak, default platform-specific function to initialize dram banks */
 __weak int dram_init_banksize(void)
 {
+	if (IS_ENABLED(CONFIG_OF_DRAM_BANKS) && IS_ENABLED(CONFIG_OF_REAL))
+		return fdtdec_setup_memory_banksize();
+
 	return 0;
 }
-#endif
 
 /*
  * Default function to determine if u-boot or the OS should

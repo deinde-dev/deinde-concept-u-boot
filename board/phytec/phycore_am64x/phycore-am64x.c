@@ -62,6 +62,7 @@ int dram_init(void)
 	return 0;
 }
 
+/* This is only used by SPL; U-Boot proper sets up the banks itself */
 int dram_init_banksize(void)
 {
 	u8 ram_size;

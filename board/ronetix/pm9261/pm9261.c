@@ -102,14 +102,6 @@ int dram_init(void)
 	return 0;
 }
 
-int dram_init_banksize(void)
-{
-	gd->dram[0].start = PHYS_SDRAM;
-	gd->dram[0].size = PHYS_SDRAM_SIZE;
-
-	return 0;
-}
-
 static int pm9261_show_board(void)
 {
 	char buf[32];
