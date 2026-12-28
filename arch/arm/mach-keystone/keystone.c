@@ -41,7 +41,7 @@ static void turn_off_all_dsps(int num_dsps)
 	}
 }
 
-int misc_init_r(void)
+static int keystone_turn_off_dsps(void)
 {
 	char *env;
 	long ks2_debug = 0;
@@ -55,4 +55,9 @@ int misc_init_r(void)
 		turn_off_all_dsps(KS2_NUM_DSPS);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return keystone_turn_off_dsps();
 }
