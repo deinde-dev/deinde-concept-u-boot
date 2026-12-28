@@ -37,7 +37,7 @@ const char *const type_name[] = {
 
 	/* init hooks */
 	"misc_init_f",
-	"fsp_init_r",
+	"fsp_init_f",
 	"board_early_init_f",
 	"board_postclk_init",
 	"dtb_reselect",
@@ -75,7 +75,7 @@ const char *const type_name[] = {
 	"bootm_final",
 
 	/* livetree has been built */
-	"of_live_init",
+	"of_live_built",
 
 	/* rng-seed for the OS devicetree */
 	"rng_seed",
