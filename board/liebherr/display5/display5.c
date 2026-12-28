@@ -225,7 +225,7 @@ static void setup_boot_modes(void)
 static inline void setup_boot_modes(void) {}
 #endif
 
-int misc_init_r(void)
+static int display5_setup_boot_modes(void)
 {
 	struct gpio_desc em_pad;
 	int ret;
@@ -247,4 +247,9 @@ int misc_init_r(void)
 	dm_gpio_set_dir_flags(&em_pad, GPIOD_IS_IN);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return display5_setup_boot_modes();
 }

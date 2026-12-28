@@ -910,7 +910,7 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int misc_init_r(void)
+static int nitrogen6x_setup_keys_boot_modes(void)
 {
 #if defined(CONFIG_VIDEO_IPUV3)
 	gpio_request(RGB_BACKLIGHT_GP, "lvds backlight");
@@ -933,4 +933,9 @@ int misc_init_r(void)
 #endif
 	env_set_hex("reset_cause", get_imx_reset_cause());
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return nitrogen6x_setup_keys_boot_modes();
 }

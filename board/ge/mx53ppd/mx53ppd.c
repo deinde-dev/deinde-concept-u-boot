@@ -207,7 +207,7 @@ int board_init(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int mx53ppd_set_bootcause(void)
 {
 	const char *cause;
 
@@ -222,6 +222,11 @@ int misc_init_r(void)
 	env_set("bootcause", cause);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return mx53ppd_set_bootcause();
 }
 
 int board_late_init(void)

@@ -145,7 +145,7 @@ static void reset_device_by_gpio(const char *label, int pin, int delay_ms)
 	gpio_direction_output(pin, 1);
 }
 
-int misc_init_r(void)
+static int pitx_imx8m_reset_tpm_usb(void)
 {
 	/*
 	 * reset TPM chip (Infineon SLB9670) as required by datasheet
@@ -160,6 +160,11 @@ int misc_init_r(void)
 	reset_device_by_gpio("usbhub_reset", USBHUB_RESET, 10);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return pitx_imx8m_reset_tpm_usb();
 }
 #endif
 

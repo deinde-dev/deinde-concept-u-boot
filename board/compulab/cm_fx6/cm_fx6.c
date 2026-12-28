@@ -659,11 +659,16 @@ static int cm_fx6_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cm_fx6_show_board);
 
-int misc_init_r(void)
+static int cm_fx6_show_pcb_info(void)
 {
 	cl_print_pcb_info();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return cm_fx6_show_pcb_info();
 }
 
 static int cm_fx6_set_dram_banks(void)

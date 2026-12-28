@@ -138,7 +138,7 @@ struct novena_eeprom_data {
 	uint16_t	features;
 };
 
-int misc_init_r(void)
+static int novena_set_mac(void)
 {
 	struct novena_eeprom_data data;
 	uint8_t *datap = (uint8_t *)&data;
@@ -173,4 +173,9 @@ int misc_init_r(void)
 	eth_env_set_enetaddr("ethaddr", data.mac);
 
 	return ret;
+}
+
+int misc_init_r(void)
+{
+	return novena_set_mac();
 }

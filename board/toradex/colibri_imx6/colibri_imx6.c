@@ -694,12 +694,17 @@ static const struct boot_mode board_boot_modes[] = {
 };
 #endif
 
-int misc_init_r(void)
+static int colibri_imx6_add_boot_modes(void)
 {
 #ifdef CONFIG_CMD_BMODE
 	add_board_boot_modes(board_boot_modes);
 #endif
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return colibri_imx6_add_boot_modes();
 }
 
 #ifdef CONFIG_XPL_BUILD

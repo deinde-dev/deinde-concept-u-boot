@@ -292,11 +292,16 @@ static const struct boot_mode board_boot_modes[] = {
 	{ NULL, 0 },
 };
 
-int misc_init_r(void)
+static int tqma6_wru4_add_boot_modes(void)
 {
 	add_board_boot_modes(board_boot_modes);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return tqma6_wru4_add_boot_modes();
 }
 
 #define WRU4_USB_H1_PWR		IMX_GPIO_NR(1, 0)

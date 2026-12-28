@@ -557,11 +557,16 @@ static void init_bootcause(void)
 	env_set("bootcause", cause);
 }
 
-int misc_init_r(void)
+static int b1x5v2_set_bootcause(void)
 {
 	init_bootcause();
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return b1x5v2_set_bootcause();
 }
 
 #define M41T62_REG_FLAGS	0xf
