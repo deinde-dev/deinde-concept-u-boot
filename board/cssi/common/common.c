@@ -163,7 +163,7 @@ int checkboard_common(void)
 	return 0;
 }
 
-void misc_init_r_common(void)
+void cssi_setup_env(void)
 {
 	u8 tmp, far_id, addr;
 	int count = 3;

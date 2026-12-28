@@ -157,7 +157,7 @@ static int load_fpga(void)
 	return ret;
 }
 
-int misc_init_r(void)
+static int mcr3000_load_fpga(void)
 {
 	immap_t __iomem *immr = (immap_t __iomem *)CONFIG_SYS_IMMR;
 	iop8xx_t __iomem *iop = &immr->im_ioport;
@@ -183,6 +183,11 @@ int misc_init_r(void)
 		env_set("bootdelay", "60");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return mcr3000_load_fpga();
 }
 
 static int mcr3000_erase_fpga(void)

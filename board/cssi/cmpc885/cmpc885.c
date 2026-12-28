@@ -122,11 +122,11 @@ static int setup_mac(void)
 	return 0;
 }
 
-int misc_init_r(void)
+static int cmpc885_setup_env_flash(void)
 {
 	/* Verify mother board presence */
 	if (in_be16(ADDR_CPLD_R_ETAT) & R_ETAT_PRES_BASE) {
-		misc_init_r_common();
+		cssi_setup_env();
 	} else {
 		env_set("config", CFG_BOARD_CMPCXXX);
 		env_set("hostname", CFG_BOARD_CMPCXXX);
@@ -139,6 +139,11 @@ int misc_init_r(void)
 	flash_protect(FLAG_PROTECT_SET, CFG_SYS_FLASH_BASE, 0xffffffff, &flash_info[0]);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return cmpc885_setup_env_flash();
 }
 
 void iop_setup_mcr(void)
