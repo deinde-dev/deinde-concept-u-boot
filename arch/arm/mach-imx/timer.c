@@ -10,7 +10,6 @@
 #include <time.h>
 #include <asm/io.h>
 #include <div64.h>
-#include <asm/global_data.h>
 #include <asm/arch/imx-regs.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/sys_proto.h>
@@ -38,8 +37,6 @@ static struct mxc_gpt *cur_gpt = (struct mxc_gpt *)GPT1_BASE_ADDR;
 
 #define GPTPR_PRESCALER24M_SHIFT 12
 #define GPTPR_PRESCALER24M_MASK (0xF << GPTPR_PRESCALER24M_SHIFT)
-
-DECLARE_GLOBAL_DATA_PTR;
 
 static inline int gpt_has_clk_source_osc(void)
 {
@@ -101,9 +98,6 @@ int timer_init(void)
 	i |= GPTCR_CLKSOURCE_32 | GPTCR_TEN;
 #endif
 	__raw_writel(i, &cur_gpt->control);
-
-	gd->arch.tbl = __raw_readl(&cur_gpt->counter);
-	gd->arch.tbu = 0;
 
 	return 0;
 }
