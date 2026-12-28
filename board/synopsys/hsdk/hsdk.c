@@ -1255,7 +1255,7 @@ static int hsdk_flush_dcache(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_R, hsdk_flush_dcache);
 
-int board_late_init(void)
+static int hsdk_init_clocks(void)
 {
 	/*
 	 * Populate environment with clock frequency values -
@@ -1264,6 +1264,11 @@ int board_late_init(void)
 	do_hsdk_clock_get(NULL, 0, 0, NULL);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return hsdk_init_clocks();
 }
 
 static int hsdk_show_board(void)

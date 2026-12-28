@@ -30,7 +30,7 @@ int dram_init(void)
 	return 0;
 };
 
-int board_late_init(void)
+static int microblaze_setup_boot_env(void)
 {
 	ulong max_size;
 	u32 status = 0;
@@ -70,4 +70,9 @@ int board_late_init(void)
 		printf("%s: Saving run time variables FAILED\n", __func__);
 
 	return board_late_init_xilinx();
+}
+
+int board_late_init(void)
+{
+	return microblaze_setup_boot_env();
 }

@@ -41,7 +41,7 @@ static int qemu_xtensa_set_cpu_clock(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, qemu_xtensa_set_cpu_clock);
 
-int board_late_init(void)
+static int qemu_xtensa_init_devices(void)
 {
 	/* start usb so that usb keyboard can be used as input device */
 	if (IS_ENABLED(CONFIG_USB_KEYBOARD))
@@ -54,4 +54,9 @@ int board_late_init(void)
 	virtio_init();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return qemu_xtensa_init_devices();
 }
