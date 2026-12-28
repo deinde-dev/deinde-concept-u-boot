@@ -4,6 +4,7 @@
  */
 
 #include <command.h>
+#include <getopt.h>
 #include <log.h>
 #include <imx_sip.h>
 #include <vsprintf.h>
@@ -313,9 +314,10 @@ static int do_bootaux_cntr(struct cmd_tbl *cmdtp, int flag, int argc,
  * The TCMUL/IDTCM is mapped to (MCU_BOOTROM_BASE_ADDR) at A core side for
  * accessing the M4/M7 TCMUL/IDTCM.
  */
-static int do_bootaux(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_bootaux(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	ulong addr;
 	int ret, up;
 	u32 core = 0;
@@ -360,9 +362,10 @@ static int do_bootaux(struct cmd_tbl *cmdtp, int flag, int argc,
 }
 #endif
 
-static int do_stopaux(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_stopaux(struct getopt_state *gs)
 {
+	int argc = gs->argc;
+	char *const *argv = gs->argv;
 	int ret, up;
 	u32 core = 0;
 
@@ -385,7 +388,7 @@ static int do_stopaux(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	stopaux, CONFIG_SYS_MAXARGS, 1,	do_stopaux,
 	"Stop auxiliary core",
 	"<address> [<core>]\n"
@@ -398,16 +401,15 @@ U_BOOT_CMD(
 	"         8 - CM33 Sync"
 );
 
-static int do_prepaux(struct cmd_tbl *cmdtp, int flag, int argc,
-		      char *const argv[])
+static int do_prepaux(struct getopt_state *gs)
 {
 	int ret;
 	u32 core = 0;
 
-	if (argc != 2)
+	if (gs->argc != 2)
 		return CMD_RET_USAGE;
 
-	core = simple_strtoul(argv[1], NULL, 10);
+	core = simple_strtoul(gs->argv[1], NULL, 10);
 
 	ret = arch_auxiliary_core_prepare(core);
 	if (ret)
@@ -416,7 +418,7 @@ static int do_prepaux(struct cmd_tbl *cmdtp, int flag, int argc,
 	return CMD_RET_SUCCESS;
 }
 
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	prepaux, CONFIG_SYS_MAXARGS, 1,	do_prepaux,
 	"prepare auxiliary core",
 	"<core>\n"
@@ -442,7 +444,7 @@ U_BOOT_CMD(
 	"         8 - CM33 Sync"
 );
 #else
-U_BOOT_CMD(
+U_BOOT_CMD_NOOPTS(
 	bootaux, CONFIG_SYS_MAXARGS, 1,	do_bootaux,
 	"Start auxiliary core",
 	"<address> [<core>]\n"
