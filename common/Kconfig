@@ -852,13 +852,12 @@ config BOARD_POSTCLK_INIT
 
 config BOARD_LATE_INIT
 	bool "Execute Board late init"
+	select EVENT
 	help
-	  Sometimes board require some initialization code that might
-	  require once the actual init done, example saving board specific env,
-	  boot-modes etc. which eventually done at late.
-
-	  So this config enable the late init code with the help of board_late_init
-	  function which should defined on respective boards.
+	  Some boards need to perform setup once everything else is ready, such
+	  as recording the boot device in the environment. With this option, the
+	  board can provide a spy for EVT_BOARD_LATE_INIT, which U-Boot sends
+	  near the end of the post-relocation init sequence.
 
 config CLOCKS
 	bool "Call set_cpu_clk_info"
