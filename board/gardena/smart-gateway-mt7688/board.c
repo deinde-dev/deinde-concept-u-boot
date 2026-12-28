@@ -181,11 +181,16 @@ err_free:
 	free(buf);
 }
 
-int board_late_init(void)
+static int gardena_mt7688_setup_factory_env(void)
 {
 	factory_data_env_config();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return gardena_mt7688_setup_factory_env();
 }
 
 static void copy_or_generate_uuid(char *fd_ptr, const char *env_var_name)

@@ -747,9 +747,14 @@ static void board_configure_qlms(void)
 	dm_gpio_set_value(&desc, 1); /* Take RGMII PHY out of reset */
 }
 
-int board_late_init(void)
+static int ebb7304_setup_qlms(void)
 {
 	board_configure_qlms();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return ebb7304_setup_qlms();
 }
