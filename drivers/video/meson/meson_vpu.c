@@ -77,15 +77,13 @@ cvbs:
 	meson_fb.xsize = uc_priv->xsize;
 	meson_fb.ysize = uc_priv->ysize;
 
-	/* Move the framebuffer to the end of addressable ram */
+	/* Use the region which video_reserve() set aside */
 	meson_fb.fb_size = ALIGN(meson_fb.xsize * meson_fb.ysize *
 				 ((1 << VPU_MAX_LOG2_BPP) / 8) +
 				 MESON_VPU_OVERSCAN, EFI_PAGE_SIZE);
-	meson_fb.base = gd->dram[0].start +
-			gd->dram[0].size - meson_fb.fb_size;
-
-	/* Override the framebuffer address */
-	uc_plat->base = meson_fb.base;
+	if (meson_fb.fb_size > uc_plat->size)
+		return log_msg_ret("fbs", -ENOSPC);
+	meson_fb.base = uc_plat->base;
 
 	meson_vpu_setup_plane(dev, timing.flags & DISPLAY_FLAGS_INTERLACED);
 	meson_vpu_setup_venc(dev, &timing, is_cvbs);
@@ -140,8 +138,9 @@ static int meson_vpu_bind(struct udevice *dev)
 {
 	struct video_uc_plat *plat = dev_get_uclass_plat(dev);
 
-	plat->size = VPU_MAX_WIDTH * VPU_MAX_HEIGHT *
-		(1 << VPU_MAX_LOG2_BPP) / 8;
+	plat->size = ALIGN(VPU_MAX_WIDTH * VPU_MAX_HEIGHT *
+			   (1 << VPU_MAX_LOG2_BPP) / 8 + MESON_VPU_OVERSCAN,
+			   EFI_PAGE_SIZE);
 
 	return 0;
 }
@@ -150,8 +149,9 @@ static int meson_vpu_bind(struct udevice *dev)
 static void meson_vpu_setup_simplefb(void *fdt)
 {
 	const char *pipeline = NULL;
-	u64 mem_start, mem_size;
-	int offset, ret;
+	u64 mem_start[2], mem_size[2];
+	u64 fb_end, dram_end;
+	int offset, ret, banks;
 
 	if (meson_fb.is_cvbs)
 		pipeline = "vpu-cvbs";
@@ -171,13 +171,20 @@ static void meson_vpu_setup_simplefb(void *fdt)
 
 	/*
 	 * SimpleFB will try to iomap the framebuffer, so we can't use
-	 * fdt_add_mem_rsv on the memory area. Instead, the FB is stored
-	 * at the end of the RAM and we strip this portion from the kernel
-	 * allowed region
+	 * fdt_add_mem_rsv on the memory area. Instead, strip the framebuffer
+	 * from the kernel's memory, keeping the RAM on either side of it
 	 */
-	mem_start = gd->dram[0].start;
-	mem_size = gd->dram[0].size - meson_fb.fb_size;
-	ret = fdt_fixup_memory_banks(fdt, &mem_start, &mem_size, 1);
+	fb_end = meson_fb.base + meson_fb.fb_size;
+	dram_end = gd->dram[0].start + gd->dram[0].size;
+	mem_start[0] = gd->dram[0].start;
+	mem_size[0] = meson_fb.base - gd->dram[0].start;
+	banks = 1;
+	if (fb_end < dram_end) {
+		mem_start[1] = fb_end;
+		mem_size[1] = dram_end - fb_end;
+		banks++;
+	}
+	ret = fdt_fixup_memory_banks(fdt, mem_start, mem_size, banks);
 	if (ret) {
 		eprintf("Cannot setup simplefb: Error reserving memory\n");
 		return;
