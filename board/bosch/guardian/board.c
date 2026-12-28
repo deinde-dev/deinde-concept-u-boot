@@ -253,7 +253,7 @@ void lcdbacklight_en(void)
 			   brightness != 0 ? 0x0A : 0x02, 0xFF);
 }
 
-int board_late_init(void)
+static int guardian_setup_boot_display(void)
 {
 	int ret;
 	struct udevice *cdev;
@@ -273,5 +273,10 @@ int board_late_init(void)
 	lcdbacklight_en();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return guardian_setup_boot_display();
 }
 #endif /* CONFIG_BOARD_LATE_INIT */

@@ -459,7 +459,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int shc_check_button_set_mac(void)
 {
 	check_button_status();
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -469,6 +469,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return shc_check_button_set_mac();
 }
 #endif
 

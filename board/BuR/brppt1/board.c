@@ -163,7 +163,7 @@ static char *bootmodeascii[16] = {
 	"PME",		"reserved",	"reserved",	"DIAG",
 };
 
-int board_late_init(void)
+static int brppt1_set_boot_mode(void)
 {
 	unsigned char bmode = 0;
 	ulong bootcount = 0;
@@ -187,5 +187,10 @@ int board_late_init(void)
 	env_set_ulong("bootlimit", 0);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return brppt1_set_boot_mode();
 }
 #endif /* CONFIG_BOARD_LATE_INIT */

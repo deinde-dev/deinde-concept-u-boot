@@ -694,7 +694,7 @@ static int device_okay(const char *path)
 }
 #endif
 
-int board_late_init(void)
+static int am43xx_setup_env_usb(void)
 {
 	struct udevice *dev;
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -719,6 +719,11 @@ int board_late_init(void)
 	uclass_get_device_by_name(UCLASS_CLK, "cdce913@65", &dev);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return am43xx_setup_env_usb();
 }
 #endif
 

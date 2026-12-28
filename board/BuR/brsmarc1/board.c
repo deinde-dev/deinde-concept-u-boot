@@ -155,11 +155,16 @@ int board_init(void)
 
 #if defined(CONFIG_BOARD_LATE_INIT)
 
-int board_late_init(void)
+static int brsmarc1_reset_boot_mode(void)
 {
 	br_resetc_bmode();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return brsmarc1_reset_boot_mode();
 }
 
 #endif /* CONFIG_BOARD_LATE_INIT */

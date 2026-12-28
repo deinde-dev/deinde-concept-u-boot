@@ -210,7 +210,7 @@ void hw_watchdog_init(void)
 #endif /* defined(CONFIG_HW_WATCHDOG) */
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int rut_setup_nand_env(void)
 {
 	int ret;
 	char tmp[2 * MAX_STRING_LENGTH + 2];
@@ -228,5 +228,10 @@ int board_late_init(void)
 		printf("error setting board id\n");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return rut_setup_nand_env();
 }
 #endif

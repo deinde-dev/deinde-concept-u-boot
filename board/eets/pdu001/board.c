@@ -58,9 +58,9 @@ DECLARE_GLOBAL_DATA_PTR;
  * The boot device can be quired by 'spl_boot_device()' in
  * 'spl_board_init'. However it can't be saved in the u-boot
  * environment here. In turn 'spl_boot_device' can't be called in
- * 'board_late_init' which allows writing to u-boot environment.
+ * 'pdu001_setup_voltage_env' which allows writing to u-boot environment.
  * To get the boot device from 'spl_board_init' to
- * 'board_late_init' we therefore use a scratch register from the RTC.
+ * 'pdu001_setup_voltage_env' we therefore use a scratch register from the RTC.
  */
 #define CFG_SYS_RTC_SCRATCH0 0x60
 #define BOOT_DEVICE_SAVE_REGISTER (RTC_BASE + CFG_SYS_RTC_SCRATCH0)
@@ -205,7 +205,7 @@ void spl_board_init(void)
 	/* Set MPU Frequency to what we detected now that voltages are set */
 	do_setup_dpll(&dpll_mpu_regs, &dpll_mpu_opp100);
 
-	/* save boot device for later use by 'board_late_init' */
+	/* save boot device for later use by 'pdu001_setup_voltage_env' */
 	save_boot_device();
 }
 
@@ -291,7 +291,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int pdu001_setup_voltage_env(void)
 {
 	struct udevice *dev;
 
@@ -305,5 +305,10 @@ int board_late_init(void)
 		env_set_serial(dev);
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pdu001_setup_voltage_env();
 }
 #endif

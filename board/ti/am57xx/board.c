@@ -756,7 +756,7 @@ static int device_okay(const char *path)
 }
 #endif
 
-int board_late_init(void)
+static int am57xx_setup_env_power(void)
 {
 	setup_board_eeprom_env();
 	u8 val;
@@ -809,6 +809,11 @@ int board_late_init(void)
 		enable_usb_clocks(1);
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return am57xx_setup_env_power();
 }
 
 void set_muxconf_regs(void)

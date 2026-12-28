@@ -230,7 +230,7 @@ int board_eth_init(struct bd_info *bis)
 #endif /* #if defined(CONFIG_DRIVER_TI_CPSW) */
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int pxm2_setup_nand_env(void)
 {
 	int ret;
 
@@ -259,5 +259,10 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return pxm2_setup_nand_env();
 }
 #endif

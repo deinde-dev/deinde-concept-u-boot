@@ -236,7 +236,7 @@ void spl_draco_board_init(void)
 #endif /* if def CONFIG_XPL_BUILD */
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int draco_setup_nand_env(void)
 {
 	int ret;
 
@@ -263,6 +263,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return draco_setup_nand_env();
 }
 #endif
 

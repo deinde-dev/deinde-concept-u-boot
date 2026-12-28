@@ -684,7 +684,7 @@ static struct ti_fdt_map ti_omap_dra7_evm_fdt_map[] = {
 	{"dra76x_acd", "ti/omap/dra76-evm.dtb"},
 };
 
-int board_late_init(void)
+static int dra7xx_setup_env_power(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	char *name = "unknown";
@@ -731,6 +731,11 @@ int board_late_init(void)
 		enable_usb_clocks(1);
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return dra7xx_setup_env_power();
 }
 
 #ifdef CONFIG_XPL_BUILD

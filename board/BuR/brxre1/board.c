@@ -156,7 +156,7 @@ int board_boot_key(void)
 	return gpio_get_value(ESC_KEY);
 }
 
-int board_late_init(void)
+static int brxre1_setup_boot_args(void)
 {
 	char othbootargs[128];
 
@@ -178,5 +178,10 @@ int board_late_init(void)
 	__asm__("mcr p15, 0, r0, c12, c0, 0"); /* Set VBAR */
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return brxre1_setup_boot_args();
 }
 #endif /* CONFIG_BOARD_LATE_INIT */

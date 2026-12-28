@@ -193,7 +193,7 @@ int board_init(void)
 }
 
 #ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
+static int igep003x_set_board_name(void)
 {
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	switch (get_board_revision()) {
@@ -209,6 +209,11 @@ int board_late_init(void)
 	}
 #endif
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return igep003x_set_board_name();
 }
 #endif
 
