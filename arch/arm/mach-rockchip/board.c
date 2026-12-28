@@ -442,7 +442,7 @@ __weak int rockchip_early_misc_init_r(void)
 	return 0;
 }
 
-__weak int misc_init_r(void)
+static int rockchip_setup_cpuid_mac(void)
 {
 	const u32 cpuid_offset = CFG_CPUID_OFFSET;
 	const u32 cpuid_length = 0x10;
@@ -464,6 +464,11 @@ __weak int misc_init_r(void)
 	ret = rockchip_setup_macaddr();
 
 	return ret;
+}
+
+int misc_init_r(void)
+{
+	return rockchip_setup_cpuid_mac();
 }
 #endif
 
