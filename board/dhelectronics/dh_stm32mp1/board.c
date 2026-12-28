@@ -737,7 +737,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int dh_stm32mp1_set_board_name(void)
 {
 	char *boot_device;
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
@@ -766,6 +766,11 @@ int board_late_init(void)
 #endif
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return dh_stm32mp1_set_board_name();
 }
 
 void board_quiesce_devices(void)

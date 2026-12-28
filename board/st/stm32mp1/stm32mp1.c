@@ -646,7 +646,7 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
+static int stm32mp1_setup_env(void)
 {
 	const void *fdt_compat;
 	int fdt_compat_len;
@@ -694,6 +694,11 @@ int board_late_init(void)
 	board_check_usb_power();
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return stm32mp1_setup_env();
 }
 
 void board_quiesce_devices(void)

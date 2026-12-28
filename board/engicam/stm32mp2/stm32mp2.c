@@ -275,7 +275,7 @@ int board_fix_fdt(void *blob)
 }
 #endif
 
-int board_late_init(void)
+static int engicam_stm32mp2_set_board_name(void)
 {
 	const char *fdt_compat;
 	int fdt_compat_len;
@@ -291,6 +291,11 @@ int board_late_init(void)
 		env_set("fdtfile", CONFIG_DEFAULT_DEVICE_TREE ".dtb");
 
 	return 0;
+}
+
+int board_late_init(void)
+{
+	return engicam_stm32mp2_set_board_name();
 }
 
 /*
