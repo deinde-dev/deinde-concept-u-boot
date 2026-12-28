@@ -305,11 +305,8 @@ static int j721s2_setup_board_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return j721s2_setup_board_env();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    j721s2_setup_board_env);
 
 void spl_board_init(void)
 {

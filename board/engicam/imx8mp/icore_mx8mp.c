@@ -10,6 +10,7 @@
 
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -76,8 +77,4 @@ static int icore_mx8mp_set_boot_targets(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return icore_mx8mp_set_boot_targets();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, icore_mx8mp_set_boot_targets);

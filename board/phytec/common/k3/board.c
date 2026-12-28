@@ -6,6 +6,7 @@
 
 #include <efi_loader.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <dm/ofnode.h>
 #include <mtd.h>
@@ -120,7 +121,6 @@ enum env_location env_get_location(enum env_operation op, int prio)
 	};
 }
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 /**
  * Ensure the boot order favors the device we just booted from.
  * If boot_targets is still at its default value, move the current
@@ -214,12 +214,8 @@ static int phytec_k3_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return phytec_k3_setup_boot_env();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    phytec_k3_setup_boot_env);
 
 #if IS_ENABLED(CONFIG_OF_LIBFDT) && IS_ENABLED(CONFIG_OF_BOARD_SETUP)
 static int fdt_apply_overlay_from_fit(const char *overlay_path, void *fdt)

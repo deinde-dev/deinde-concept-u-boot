@@ -253,11 +253,7 @@ static int controlcenterdc_init_hydra(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return controlcenterdc_init_hydra();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, controlcenterdc_init_hydra);
 
 static int gdsys_fix_fdt(void *ctx, struct event *event)
 {

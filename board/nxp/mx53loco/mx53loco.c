@@ -239,11 +239,7 @@ static int mx53loco_init_power(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx53loco_init_power();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx53loco_init_power);
 
 static int mx53loco_show_board(void)
 {

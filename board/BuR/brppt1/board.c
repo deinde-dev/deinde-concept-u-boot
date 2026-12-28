@@ -13,6 +13,7 @@
 #include <bootcount.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <spl.h>
 #include <asm/arch/cpu.h>
@@ -155,7 +156,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static char *bootmodeascii[16] = {
 	"BOOT",		"reserved",	"reserved",	"reserved",
 	"RUN",		"reserved",	"reserved",	"reserved",
@@ -188,9 +188,4 @@ static int brppt1_set_boot_mode(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return brppt1_set_boot_mode();
-}
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, brppt1_set_boot_mode);

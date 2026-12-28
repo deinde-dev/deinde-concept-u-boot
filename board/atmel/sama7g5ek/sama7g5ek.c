@@ -25,11 +25,6 @@ static void board_leds_init(void)
 	atmel_pio4_set_pio_output(AT91_PIO_PORTD, 20, 1);	/* LED BLUE */
 }
 
-int board_late_init(void)
-{
-	return 0;
-}
-
 #if (IS_ENABLED(CONFIG_DEBUG_UART_BOARD_INIT))
 static void board_uart0_hw_init(void)
 {

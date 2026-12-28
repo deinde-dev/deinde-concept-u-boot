@@ -7,6 +7,7 @@
 
 #include <command.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <log.h>
@@ -172,11 +173,7 @@ static int engicam_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return engicam_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, engicam_setup_boot_env);
 
 int board_init(void)
 {

@@ -6,6 +6,7 @@
  */
 
 #include <debug_uart.h>
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/at91sam9_smc.h>
@@ -26,11 +27,7 @@ static int sam9x75_curiosity_set_cpu(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sam9x75_curiosity_set_cpu();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sam9x75_curiosity_set_cpu);
 
 #if (IS_ENABLED(CONFIG_DEBUG_UART_BOARD_INIT))
 static void board_dbgu0_hw_init(void)

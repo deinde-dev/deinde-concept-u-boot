@@ -395,11 +395,7 @@ splasherr:
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return m53menlo_show_splash();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, m53menlo_show_splash);
 
 static void setup_iomux_video(void)
 {

@@ -140,11 +140,7 @@ static int dh_imx8mp_setup_mac_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return dh_imx8mp_setup_mac_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dh_imx8mp_setup_mac_env);
 
 enum env_location env_get_location(enum env_operation op, int prio)
 {

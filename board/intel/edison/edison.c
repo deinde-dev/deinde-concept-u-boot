@@ -78,8 +78,4 @@ static int edison_assign_serial_id(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return edison_assign_serial_id();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, edison_assign_serial_id);

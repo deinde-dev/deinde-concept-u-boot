@@ -7,6 +7,7 @@
  */
 
 #include <efi_loader.h>
+#include <event.h>
 #include <image.h>
 #include <asm/arch/hardware.h>
 #include <asm/io.h>
@@ -71,15 +72,10 @@ void spl_perform_board_fixups(struct spl_image_info *spl_image)
 }
 #endif
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 static int am62px_set_fdtfile(void)
 {
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am62px_set_fdtfile();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am62px_set_fdtfile);

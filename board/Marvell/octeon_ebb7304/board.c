@@ -753,8 +753,4 @@ static int ebb7304_setup_qlms(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return ebb7304_setup_qlms();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, ebb7304_setup_qlms);

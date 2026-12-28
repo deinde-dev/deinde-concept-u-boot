@@ -10,6 +10,7 @@
 #include <asm/io.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <spl.h>
 #include <asm/arch/k3-ddr.h>
@@ -35,15 +36,10 @@ void spl_board_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int am62dx_set_fdtfile(void)
 {
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am62dx_set_fdtfile();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am62dx_set_fdtfile);

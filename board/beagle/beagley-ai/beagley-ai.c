@@ -9,6 +9,7 @@
 #include <asm/io.h>
 #include <dm/uclass.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <spl.h>
 #include <asm/arch/k3-ddr.h>
@@ -38,7 +39,6 @@ void spl_perform_board_fixups(struct spl_image_info *spl_image)
 }
 #endif
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 static int beagley_ai_set_fdtfile(void)
 {
 	char fdtfile[50];
@@ -49,9 +49,5 @@ static int beagley_ai_set_fdtfile(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return beagley_ai_set_fdtfile();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    beagley_ai_set_fdtfile);

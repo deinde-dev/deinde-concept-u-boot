@@ -877,11 +877,7 @@ static int sunxi_init_usb_ether(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sunxi_init_usb_ether();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sunxi_init_usb_ether);
 
 static void bluetooth_dt_fixup(void *blob)
 {

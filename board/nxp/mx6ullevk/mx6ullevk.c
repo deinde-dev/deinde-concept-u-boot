@@ -122,11 +122,7 @@ static int mx6ullevk_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6ullevk_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6ullevk_setup_boot_env);
 
 static int mx6ullevk_show_board(void)
 {

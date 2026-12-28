@@ -5,6 +5,7 @@
 #include <asm/arch/sys_proto.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <stdio.h>
@@ -48,11 +49,7 @@ static int verdin_imx95_select_dt(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return verdin_imx95_select_dt();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, verdin_imx95_select_dt);
 
 static const struct ram_alias_check ram_alias_checks[] = {
 	{ (void *)((uintptr_t)PHYS_SDRAM + SZ_8G), (void *)(PHYS_SDRAM), SZ_16G },

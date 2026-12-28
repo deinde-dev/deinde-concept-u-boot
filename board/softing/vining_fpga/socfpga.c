@@ -49,11 +49,7 @@ static int vining_fpga_setup_leds_usb(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return vining_fpga_setup_leds_usb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, vining_fpga_setup_leds_usb);
 
 #ifndef CONFIG_XPL_BUILD
 static int vining_fpga_set_mac_serial(void)

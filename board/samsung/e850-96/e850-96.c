@@ -213,11 +213,7 @@ static int e850_96_setup_env_firmware(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return e850_96_setup_env_firmware();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, e850_96_setup_env_firmware);
 
 static int e850_96_setup_pmic(void)
 {

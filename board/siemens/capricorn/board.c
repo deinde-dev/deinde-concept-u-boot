@@ -446,11 +446,7 @@ static int capricorn_setup_env_led(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return capricorn_setup_env_led();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, capricorn_setup_env_led);
 
 /* Service button */
 #define MAX_PIN_NUMBER			128

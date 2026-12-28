@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <malloc.h>
 #include <errno.h>
 #include <asm/io.h>
@@ -441,8 +442,4 @@ static int librem5_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return librem5_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, librem5_setup_env);

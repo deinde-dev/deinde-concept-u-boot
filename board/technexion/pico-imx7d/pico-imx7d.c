@@ -179,11 +179,7 @@ static int pico_imx7d_setup_wdog_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pico_imx7d_setup_wdog_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pico_imx7d_setup_wdog_env);
 
 static int pico_imx7d_show_board(void)
 {

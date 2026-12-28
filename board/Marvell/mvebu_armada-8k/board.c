@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -155,8 +156,4 @@ static int armada_8k_setup_xhci(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return armada_8k_setup_xhci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, armada_8k_setup_xhci);

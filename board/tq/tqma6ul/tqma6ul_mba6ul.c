@@ -123,11 +123,7 @@ static int tqma6ul_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return tqma6ul_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, tqma6ul_setup_env);
 
 int board_mmc_get_env_dev(int devno)
 {

@@ -12,6 +12,7 @@
 #include <dm.h>
 #include <env_internal.h>
 #include <errno.h>
+#include <event.h>
 #include <i2c.h>
 #include <led.h>
 #include <panel.h>
@@ -189,7 +190,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static void set_bootmode_env(void)
 {
 	char *boot_mode_gpio = "gpio@44e07000_14";
@@ -274,9 +274,4 @@ static int guardian_setup_boot_display(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return guardian_setup_boot_display();
-}
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, guardian_setup_boot_display);

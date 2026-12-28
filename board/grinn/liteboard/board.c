@@ -229,11 +229,7 @@ static int liteboard_setup_boot(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return liteboard_setup_boot();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, liteboard_setup_boot);
 
 static int liteboard_show_board(void)
 {

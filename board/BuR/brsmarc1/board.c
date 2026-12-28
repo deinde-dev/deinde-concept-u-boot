@@ -9,6 +9,7 @@
  *
  */
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <spl.h>
 #include <asm/arch/cpu.h>
@@ -153,19 +154,11 @@ int board_init(void)
 	return 0;
 }
 
-#if defined(CONFIG_BOARD_LATE_INIT)
-
 static int brsmarc1_reset_boot_mode(void)
 {
 	br_resetc_bmode();
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return brsmarc1_reset_boot_mode();
-}
-
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, brsmarc1_reset_boot_mode);
 #endif /* !CONFIG_XPL_BUILD */

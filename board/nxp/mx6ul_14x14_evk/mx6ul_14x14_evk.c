@@ -278,11 +278,7 @@ static int mx6ul_14x14_evk_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6ul_14x14_evk_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6ul_14x14_evk_setup_boot_env);
 
 static int mx6ul_14x14_evk_show_board(void)
 {

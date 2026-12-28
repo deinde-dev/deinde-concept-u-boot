@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <asm/gpio.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/imx8ulp-pins.h>
@@ -117,8 +118,4 @@ static int imx8ulp_evk_setup_mmc_fdt(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx8ulp_evk_setup_mmc_fdt();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8ulp_evk_setup_mmc_fdt);

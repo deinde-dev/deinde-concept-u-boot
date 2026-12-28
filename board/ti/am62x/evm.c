@@ -99,7 +99,6 @@ static int am62x_detect_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, am62x_detect_board);
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 static void setup_board_eeprom_env(void)
 {
 	char *name = "am62x_skevm";
@@ -123,9 +122,7 @@ invalid_eeprom:
 	set_board_info_env_am6(name);
 }
 #endif
-#endif
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 static int am62x_setup_board_env(void)
 {
 #if defined(CONFIG_TI_I2C_BOARD_DETECT) && !defined(CONFIG_XPL_BUILD)
@@ -136,12 +133,8 @@ static int am62x_setup_board_env(void)
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am62x_setup_board_env();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am62x_setup_board_env);
 
 int board_fit_config_name_match(const char *name)
 {

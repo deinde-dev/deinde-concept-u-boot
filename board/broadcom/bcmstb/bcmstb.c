@@ -124,11 +124,7 @@ static int bcmstb_show_boot_params(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return bcmstb_show_boot_params();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, bcmstb_show_boot_params);
 
 int board_fdt_blob_setup(void **fdtp)
 {

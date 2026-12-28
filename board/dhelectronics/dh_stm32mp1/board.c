@@ -767,11 +767,7 @@ static int dh_stm32mp1_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return dh_stm32mp1_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dh_stm32mp1_set_board_name);
 
 void board_quiesce_devices(void)
 {

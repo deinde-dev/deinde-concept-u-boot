@@ -9,6 +9,7 @@
 #include <dm.h>
 #include <dm/device-internal.h>
 #include <linux/bitfield.h>
+#include <event.h>
 #include <malloc.h>
 #include <spl.h>
 
@@ -28,11 +29,7 @@ static int dmo_imx8mm_setup_boot_mac_hub(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return dmo_imx8mm_setup_boot_mac_hub();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dmo_imx8mm_setup_boot_mac_hub);
 
 int fdtdec_board_setup(const void *fdt_blob)
 {

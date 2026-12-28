@@ -852,6 +852,7 @@ config BOARD_POSTCLK_INIT
 
 config BOARD_LATE_INIT
 	bool "Execute Board late init"
+	phases ppl
 	select EVENT
 	help
 	  Some boards need to perform setup once everything else is ready, such

@@ -241,11 +241,7 @@ static int mx6sxsabresd_set_board_rev(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6sxsabresd_set_board_rev();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6sxsabresd_set_board_rev);
 
 static int mx6sxsabresd_show_board(void)
 {

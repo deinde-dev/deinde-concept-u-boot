@@ -74,11 +74,7 @@ static int tqma7_setup_env(void)
 
 	return tq_bb_board_late_init();
 }
-
-int board_late_init(void)
-{
-	return tqma7_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, tqma7_setup_env);
 
 static u32 tqma7_get_board_rev(void)
 {

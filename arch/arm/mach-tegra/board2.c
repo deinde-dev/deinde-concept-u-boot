@@ -296,11 +296,8 @@ static int tegra_setup_fan_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return tegra_setup_fan_env();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    tegra_setup_fan_env);
 
 /*
  * In some SW environments, a memory carve-out exists to house a secure

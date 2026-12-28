@@ -3,6 +3,7 @@
  * Copyright 2025 NXP
  */
 
+#include <event.h>
 #include <asm/gpio.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/sys_proto.h>
@@ -22,11 +23,7 @@ static int imx95_evk_setup_mmc_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx95_evk_setup_mmc_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx95_evk_setup_mmc_env);
 
 #if IS_ENABLED(CONFIG_OF_BOARD_FIXUP)
 int board_fix_fdt(void *fdt)

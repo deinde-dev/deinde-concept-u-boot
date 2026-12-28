@@ -6,6 +6,7 @@
 #include <config.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/sys_proto.h>
@@ -63,8 +64,4 @@ static int imx8mn_evk_setup_env(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx8mn_evk_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8mn_evk_setup_env);

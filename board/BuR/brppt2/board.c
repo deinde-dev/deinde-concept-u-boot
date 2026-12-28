@@ -249,11 +249,7 @@ static int brppt2_set_boot_mode(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return brppt2_set_boot_mode();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, brppt2_set_boot_mode);
 
 int board_init(void)
 {

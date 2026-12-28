@@ -22,11 +22,12 @@ MAC addresses and three module identifiers, and is programmed on the
 production line; the command exists so that a board which left the line
 without it, or with it wrong, can be given values good enough to work with.
 
-The board reads the same area during start-up, in board_late_init(), and
-copies what it finds into the *wifiaddr*, *ethaddr*, *linuxmoduleid*,
-*linuxmodulehqvid* and *linuxmoduleunielecid* environment variables, saving
-the environment when any of them changes. Those messages, each starting
-``F-Data:``, are what shows whether the area is programmed at all.
+The board reads the same area during start-up, in
+gardena_mt7688_setup_factory_env(), and copies what it finds into the
+*wifiaddr*, *ethaddr*, *linuxmoduleid*, *linuxmodulehqvid* and
+*linuxmoduleunielecid* environment variables, saving the environment when any of
+them changes. Those messages, each starting ``F-Data:``, are what shows whether
+the area is programmed at all.
 
 The command reads the whole 64KB factory-data sector at 0xd0000 into memory,
 fills in the fields it owns, erases the sector and writes it back, so

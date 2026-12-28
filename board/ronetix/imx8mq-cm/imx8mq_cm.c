@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <miiphy.h>
 #include <asm-generic/gpio.h>
 #include <asm/arch/imx8mq_pins.h>
@@ -80,8 +81,4 @@ static int imx8mq_cm_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx8mq_cm_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8mq_cm_set_board_name);

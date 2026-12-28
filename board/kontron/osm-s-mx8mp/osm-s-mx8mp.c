@@ -11,6 +11,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <linux/errno.h>
@@ -110,11 +111,7 @@ static int osm_s_mx8mp_setup_usb_boot(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return osm_s_mx8mp_setup_usb_boot();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, osm_s_mx8mp_setup_usb_boot);
 
 #if IS_ENABLED(CONFIG_ENV_IS_IN_MMC)
 int board_mmc_get_env_dev(int devno)

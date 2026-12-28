@@ -8,6 +8,7 @@
 #include <asm/io.h>
 #include <asm/mach-imx/boot_mode.h>
 #include <env.h>
+#include <event.h>
 #include <miiphy.h>
 #include <init.h>
 #include <linux/string.h>
@@ -82,11 +83,7 @@ static int phycore_imx8mm_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return phycore_imx8mm_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, phycore_imx8mm_setup_boot_env);
 
 int board_phys_sdram_size(phys_size_t *size)
 {

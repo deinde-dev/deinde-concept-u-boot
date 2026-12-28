@@ -322,11 +322,7 @@ static int cl_som_imx7_setup_wdog_env(void)
 	cl_som_imx7_setup_wdog();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return cl_som_imx7_setup_wdog_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, cl_som_imx7_setup_wdog_env);
 
 static int cl_som_imx7_show_board(void)
 {

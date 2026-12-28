@@ -314,8 +314,5 @@ static int am65x_setup_board_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am65x_setup_board_env();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am65x_setup_board_env);

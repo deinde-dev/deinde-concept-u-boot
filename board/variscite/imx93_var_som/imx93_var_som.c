@@ -132,8 +132,4 @@ static int imx93_var_som_setup_eeprom_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx93_var_som_setup_eeprom_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx93_var_som_setup_eeprom_env);

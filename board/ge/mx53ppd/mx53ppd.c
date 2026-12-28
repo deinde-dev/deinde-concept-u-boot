@@ -247,11 +247,7 @@ static int mx53ppd_process_vpd(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx53ppd_process_vpd();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx53ppd_process_vpd);
 
 static int mx53ppd_show_board(void)
 {

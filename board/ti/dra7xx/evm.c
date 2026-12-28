@@ -732,11 +732,7 @@ static int dra7xx_setup_env_power(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return dra7xx_setup_env_power();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dra7xx_setup_env_power);
 
 #ifdef CONFIG_XPL_BUILD
 void do_board_detect(void)

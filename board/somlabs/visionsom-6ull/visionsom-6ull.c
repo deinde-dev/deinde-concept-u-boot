@@ -138,11 +138,7 @@ static int visionsom_6ull_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return visionsom_6ull_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, visionsom_6ull_setup_boot_env);
 
 static int visionsom_6ull_show_board(void)
 {

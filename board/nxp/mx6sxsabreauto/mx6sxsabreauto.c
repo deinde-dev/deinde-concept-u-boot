@@ -260,11 +260,7 @@ static int mx6sxsabreauto_add_boot_modes(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6sxsabreauto_add_boot_modes();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6sxsabreauto_add_boot_modes);
 
 static int mx6sxsabreauto_show_board(void)
 {

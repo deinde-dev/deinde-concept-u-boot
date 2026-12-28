@@ -202,11 +202,8 @@ static int rockchip_setup_boot_mode(void)
 
 	return rk_board_late_init();
 }
-
-int board_late_init(void)
-{
-	return rockchip_setup_boot_mode();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    rockchip_setup_boot_mode);
 
 int board_init(void)
 {

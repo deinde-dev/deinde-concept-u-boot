@@ -38,11 +38,7 @@ static int mccmon6_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mccmon6_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mccmon6_set_board_name);
 
 static int mccmon6_show_board(void)
 {

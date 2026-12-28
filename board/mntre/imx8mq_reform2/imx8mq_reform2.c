@@ -171,8 +171,4 @@ static int reform2_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return reform2_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, reform2_set_board_name);

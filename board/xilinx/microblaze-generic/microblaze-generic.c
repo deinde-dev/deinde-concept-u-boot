@@ -12,6 +12,7 @@
 
 #include <config.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -71,8 +72,4 @@ static int microblaze_setup_boot_env(void)
 
 	return board_late_init_xilinx();
 }
-
-int board_late_init(void)
-{
-	return microblaze_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, microblaze_setup_boot_env);

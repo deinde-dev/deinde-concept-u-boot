@@ -370,11 +370,7 @@ static int vining_2000_setup_leds_pins(void)
 
 	return ret;
 }
-
-int board_late_init(void)
-{
-	return vining_2000_setup_leds_pins();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, vining_2000_setup_leds_pins);
 
 static int vining_2000_setup_usb(void)
 {

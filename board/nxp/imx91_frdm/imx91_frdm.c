@@ -5,6 +5,7 @@
 
 #include <env.h>
 #include <asm/arch/sys_proto.h>
+#include <event.h>
 #include <i2c.h>
 #include <dm.h>
 
@@ -82,8 +83,4 @@ static int imx91_frdm_setup_env(void)
 	clear_pd_alert();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx91_frdm_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx91_frdm_setup_env);

@@ -148,8 +148,4 @@ static int pico_imx8mq_set_board_rev(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pico_imx8mq_set_board_rev();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pico_imx8mq_set_board_rev);

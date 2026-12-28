@@ -73,8 +73,4 @@ static int meerkat96_setup_wdog(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return meerkat96_setup_wdog();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, meerkat96_setup_wdog);

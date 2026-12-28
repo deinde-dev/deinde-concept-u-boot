@@ -382,11 +382,7 @@ static int mx6boards_setup_boot_enet(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6boards_setup_boot_enet();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6boards_setup_boot_enet);
 
 static int mx6boards_show_board(void)
 {

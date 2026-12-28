@@ -9,6 +9,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <env.h>
+#include <event.h>
 #include <fwu.h>
 #include <netdev.h>
 #include <nvmxip.h>
@@ -147,8 +148,4 @@ static int corstone1000_select_boot_bank(void)
 
 	return ret;
 }
-
-int board_late_init(void)
-{
-	return corstone1000_select_boot_bank();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, corstone1000_select_boot_bank);

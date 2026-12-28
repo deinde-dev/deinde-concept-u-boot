@@ -828,8 +828,8 @@ int fwu_platform_hook(struct udevice *dev, struct fwu_data *data)
 
 	/*
 	 * Generate the capsule DFU string from the FWU metadata. This has to
-	 * happen here, and not in configure_capsule_updates() called from
-	 * board_late_init(), because the FWU data is only populated by
+	 * happen here, and not in configure_capsule_updates() called at
+	 * EVT_BOARD_LATE_INIT, because the FWU data is only populated by
 	 * fwu_boottime_checks() at EVT_POST_PREBOOT.
 	 */
 	{

@@ -8,6 +8,7 @@
 #include <clock_legacy.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <fsl_immap.h>
 #include <fsl_ifc.h>
 #include <init.h>
@@ -926,7 +927,6 @@ int fsl_setenv_mcinitcmd(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 __weak int fsl_board_late_init(void)
 {
 	return 0;
@@ -991,9 +991,5 @@ static int layerscape_setup_env_flash(void)
 
 	return fsl_board_late_init();
 }
-
-int board_late_init(void)
-{
-	return layerscape_setup_env_flash();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    layerscape_setup_env_flash);

@@ -9,6 +9,7 @@
 
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <spl.h>
 
@@ -64,7 +65,6 @@ int k3_limit_ram_top(void)
 	return 0;
 }
 
-#if IS_ENABLED(CONFIG_BOARD_LATE_INIT)
 static int pocketbeagle2_set_fdtfile(void)
 {
 	char fdtfile[50];
@@ -76,9 +76,5 @@ static int pocketbeagle2_set_fdtfile(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pocketbeagle2_set_fdtfile();
-}
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    pocketbeagle2_set_fdtfile);

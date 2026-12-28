@@ -810,11 +810,7 @@ static int am57xx_setup_env_power(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am57xx_setup_env_power();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, am57xx_setup_env_power);
 
 void set_muxconf_regs(void)
 {

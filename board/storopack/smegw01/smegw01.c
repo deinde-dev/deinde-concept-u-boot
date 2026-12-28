@@ -102,11 +102,7 @@ static int smegw01_setup_wdog_mac(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return smegw01_setup_wdog_mac();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, smegw01_setup_wdog_mac);
 
 uint mmc_get_env_part(struct mmc *mmc)
 {

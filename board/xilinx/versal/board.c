@@ -253,11 +253,8 @@ static int versal_setup_boot_env(void)
 
 	return board_late_init_xilinx();
 }
-
-int board_late_init(void)
-{
-	return versal_setup_boot_env();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    versal_setup_boot_env);
 
 int dram_init(void)
 {

@@ -10,6 +10,7 @@
 #include <asm/mach-imx/boot_mode.h>
 #include <dwc3-uboot.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <fdt_support.h>
 #include <jffs2/load_kernel.h>
@@ -77,11 +78,7 @@ static int libra_fpsc_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return libra_fpsc_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, libra_fpsc_setup_boot_env);
 
 int board_phys_sdram_size(phys_size_t *size)
 {

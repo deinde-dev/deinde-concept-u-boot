@@ -3,6 +3,7 @@
  * Copyright (C) 2018-2019 Toradex AG
  */
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <linux/delay.h>
@@ -179,11 +180,7 @@ static int colibri_imx6ull_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return colibri_imx6ull_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, colibri_imx6ull_setup_env);
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
 int ft_board_setup(void *blob, struct bd_info *bd)

@@ -139,11 +139,6 @@ int board_init(void)
 	return 0;
 }
 
-int board_late_init(void)
-{
-	return 0;
-}
-
 static int pg_wcom_setup_devs_ivm(void)
 {
 	device_disable(devdis_tbl, ARRAY_SIZE(devdis_tbl));

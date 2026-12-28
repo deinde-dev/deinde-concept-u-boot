@@ -195,11 +195,7 @@ static int ds414_init_pci(void)
 	pci_init();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return ds414_init_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, ds414_init_pci);
 
 static int ds414_populate_env(void)
 {

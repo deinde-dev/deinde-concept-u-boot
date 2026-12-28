@@ -92,11 +92,7 @@ static int mx6sllevk_setup_wdog(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6sllevk_setup_wdog();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6sllevk_setup_wdog);
 
 static int mx6sllevk_show_board(void)
 {

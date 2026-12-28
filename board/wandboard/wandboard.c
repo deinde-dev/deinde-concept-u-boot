@@ -464,11 +464,7 @@ static int wandboard_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return wandboard_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, wandboard_setup_boot_env);
 
 int board_init(void)
 {

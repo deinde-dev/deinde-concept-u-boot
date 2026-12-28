@@ -55,8 +55,4 @@ static int qemu_xtensa_init_devices(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return qemu_xtensa_init_devices();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_xtensa_init_devices);

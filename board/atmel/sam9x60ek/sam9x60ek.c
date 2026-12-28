@@ -32,7 +32,6 @@ static void board_leds_init(void)
 	at91_set_pio_output(AT91_PIO_PORTB, 13, 1);	/* LED BLUE */
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int sam9x60ek_detect_pda(void)
 {
 	at91_prepare_cpu_var();
@@ -41,12 +40,7 @@ static int sam9x60ek_detect_pda(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sam9x60ek_detect_pda();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sam9x60ek_detect_pda);
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 void board_debug_uart_init(void)

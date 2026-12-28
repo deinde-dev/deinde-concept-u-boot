@@ -76,18 +76,12 @@ static void board_nand_hw_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int sama5d2_ptc_ek_detect_pda(void)
 {
 	at91_pda_detect();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sama5d2_ptc_ek_detect_pda();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d2_ptc_ek_detect_pda);
 
 #ifdef CONFIG_CMD_USB
 static void board_usb_hw_init(void)

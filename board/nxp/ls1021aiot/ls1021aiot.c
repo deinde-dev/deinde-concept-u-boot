@@ -167,13 +167,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-int board_late_init(void)
-{
-	return 0;
-}
-#endif
-
 static int ls1021aiot_disable_devs(void)
 {
 #ifdef CONFIG_FSL_DEVICE_DISABLE

@@ -111,8 +111,4 @@ static int iconnect_init_pci(void)
 	pci_init();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return iconnect_init_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, iconnect_init_pci);

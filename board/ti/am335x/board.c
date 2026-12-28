@@ -11,6 +11,7 @@
 #include <dm.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <hang.h>
 #include <image.h>
 #include <init.h>
@@ -813,7 +814,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int am335x_setup_env_mac(void)
 {
 	struct udevice *dev;
@@ -918,12 +918,7 @@ static int am335x_setup_env_mac(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am335x_setup_env_mac();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, am335x_setup_env_mac);
 
 /* CPSW plat */
 #if IS_ENABLED(CONFIG_NET) && \

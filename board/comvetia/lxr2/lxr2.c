@@ -139,11 +139,7 @@ static int lxr2_add_boot_modes(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return lxr2_add_boot_modes();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, lxr2_add_boot_modes);
 
 #ifdef CONFIG_XPL_BUILD
 #include <spl.h>

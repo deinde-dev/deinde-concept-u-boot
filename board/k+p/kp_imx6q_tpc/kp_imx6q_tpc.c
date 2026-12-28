@@ -142,11 +142,7 @@ static int kp_imx6q_tpc_setup_boot_env(void)
 	env_set("boardsoc", "imx6q");
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return kp_imx6q_tpc_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, kp_imx6q_tpc_setup_boot_env);
 
 static int kp_imx6q_tpc_show_board(void)
 {

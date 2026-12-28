@@ -640,7 +640,6 @@ static void __maybe_unused select_dt_from_module_version(void)
 		env_set("variant", "");
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int colibri_imx6_setup_env_recovery(void)
 {
 #if defined(CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG)
@@ -667,12 +666,7 @@ static int colibri_imx6_setup_env_recovery(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return colibri_imx6_setup_env_recovery();
-}
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, colibri_imx6_setup_env_recovery);
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
 int ft_board_setup(void *blob, struct bd_info *bd)

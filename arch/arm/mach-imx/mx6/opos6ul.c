@@ -3,6 +3,7 @@
  * Copyright (C) 2018 Armadeus Systems
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/arch/clock.h>
 #include <asm/arch/crm_regs.h>
@@ -71,11 +72,7 @@ static int opos6ul_setup_recovery(void)
 
 	return opos6ul_board_late_init();
 }
-
-int board_late_init(void)
-{
-	return opos6ul_setup_recovery();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, opos6ul_setup_recovery);
 
 int dram_init(void)
 {

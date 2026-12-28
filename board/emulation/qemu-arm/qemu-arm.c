@@ -8,6 +8,7 @@
 #include <dm.h>
 #include <efi.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <log.h>
@@ -121,11 +122,7 @@ static int qemu_arm_init_devices(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return qemu_arm_init_devices();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_arm_init_devices);
 
 int dram_init(void)
 {

@@ -6,6 +6,7 @@
  *
  */
 
+#include <event.h>
 #include <fdtdec.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -218,11 +219,7 @@ static int br_zynq_setup_boot_mode_pmic(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return br_zynq_setup_boot_mode_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, br_zynq_setup_boot_mode_pmic);
 #endif
 
 int dram_init(void)

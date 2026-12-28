@@ -7,6 +7,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <extension_board.h>
 #include <fdt_support.h>
 #include <hang.h>
@@ -652,8 +653,4 @@ static int cl_iot_gate_setup_mac_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return cl_iot_gate_setup_mac_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, cl_iot_gate_setup_mac_env);

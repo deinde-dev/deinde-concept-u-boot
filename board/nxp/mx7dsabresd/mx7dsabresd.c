@@ -314,11 +314,7 @@ static int mx7dsabresd_setup_wdog_mac(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx7dsabresd_setup_wdog_mac();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx7dsabresd_setup_wdog_mac);
 
 static int mx7dsabresd_show_board(void)
 {

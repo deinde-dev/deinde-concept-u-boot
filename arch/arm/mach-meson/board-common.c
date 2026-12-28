@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <fastboot.h>
 #include <init.h>
 #include <net.h>
@@ -154,11 +155,7 @@ static int meson_setup_boot_source(void)
 
 	return meson_board_late_init();
 }
-
-int board_late_init(void)
-{
-	return meson_setup_boot_source();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, meson_setup_boot_source);
 
 #if defined(CONFIG_XPL) || !IS_ENABLED(CONFIG_SYSRESET)
 void reset_cpu(void)

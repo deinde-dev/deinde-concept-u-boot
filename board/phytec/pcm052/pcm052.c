@@ -384,11 +384,8 @@ static int pcm052_setup_sd_boot(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pcm052_setup_sd_boot();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    pcm052_setup_sd_boot);
 
 /**
  * KSZ8081

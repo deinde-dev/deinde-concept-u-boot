@@ -9,6 +9,7 @@
 
 #include <dm.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <init.h>
 #include <spl.h>
 #include <asm/arch/k3-ddr.h>
@@ -51,18 +52,13 @@ void spl_perform_board_fixups(struct spl_image_info *spl_image)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int j784s4_set_fdtfile(void)
 {
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return j784s4_set_fdtfile();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    j784s4_set_fdtfile);
 
 void spl_board_init(void)
 {

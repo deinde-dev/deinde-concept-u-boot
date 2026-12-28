@@ -511,11 +511,7 @@ static int mx6sabresd_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6sabresd_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6sabresd_setup_boot_env);
 
 #ifdef CONFIG_XPL_BUILD
 #include <asm/arch/mx6-ddr.h>

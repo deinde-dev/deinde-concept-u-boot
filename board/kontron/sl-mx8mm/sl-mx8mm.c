@@ -12,6 +12,7 @@
 #include <efi.h>
 #include <efi_loader.h>
 #include <env_internal.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <linux/errno.h>
 #include <linux/kernel.h>
@@ -206,11 +207,7 @@ static int sl_mx8mm_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sl_mx8mm_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sl_mx8mm_setup_env);
 
 enum env_location env_get_location(enum env_operation op, int prio)
 {

@@ -338,7 +338,6 @@ int config_serdes_mux(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int ls1021aqds_set_chain_of_trust(void)
 {
 #ifdef CONFIG_CHAIN_OF_TRUST
@@ -347,12 +346,7 @@ static int ls1021aqds_set_chain_of_trust(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return ls1021aqds_set_chain_of_trust();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, ls1021aqds_set_chain_of_trust);
 
 static int ls1021aqds_setup_mux(void)
 {

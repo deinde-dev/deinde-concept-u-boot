@@ -98,11 +98,7 @@ static int beaglev_fire_set_serial_mac(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return beaglev_fire_set_serial_mac();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, beaglev_fire_set_serial_mac);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

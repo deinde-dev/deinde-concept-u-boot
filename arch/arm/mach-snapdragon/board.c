@@ -13,6 +13,7 @@
 #include <asm/psci.h>
 #include <dm/ofnode.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <linux/arm-smccc.h>
@@ -467,8 +468,4 @@ static int snapdragon_set_load_addrs(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return snapdragon_set_load_addrs();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, snapdragon_set_load_addrs);

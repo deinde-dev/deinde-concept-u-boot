@@ -438,11 +438,7 @@ static int aristainetos_setup_display_pmic(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return aristainetos_setup_display_pmic();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, aristainetos_setup_display_pmic);
 
 int dram_init(void)
 {

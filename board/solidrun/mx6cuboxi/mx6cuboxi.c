@@ -511,11 +511,7 @@ static int mx6cuboxi_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx6cuboxi_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx6cuboxi_set_board_name);
 
 /*
  * This is not a perfect match. Avoid dependency on the DM GPIO driver needed

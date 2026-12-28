@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <i2c.h>
 #include <malloc.h>
 #include <net-common.h>
@@ -83,8 +84,4 @@ static int s4sk_set_mac(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return s4sk_set_mac();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, s4sk_set_mac);

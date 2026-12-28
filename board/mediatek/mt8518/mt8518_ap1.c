@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -38,8 +39,4 @@ static int mt8518_ap1_init_usb(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mt8518_ap1_init_usb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mt8518_ap1_init_usb);

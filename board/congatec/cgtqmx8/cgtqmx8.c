@@ -446,11 +446,7 @@ static int cgtqmx8_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return cgtqmx8_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, cgtqmx8_setup_env);
 
 #ifdef CONFIG_FSL_FASTBOOT
 #ifdef CONFIG_ANDROID_RECOVERY

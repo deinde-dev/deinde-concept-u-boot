@@ -9,6 +9,7 @@
 #include <asm/arch/sys_proto.h>
 #include <asm/mach-imx/boot_mode.h>
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <dm/ofnode.h>
 
@@ -53,11 +54,7 @@ static int phycore_imx91_93_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return phycore_imx91_93_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, phycore_imx91_93_setup_boot_env);
 
 static void emmc_fixup(void *blob, struct phytec_eeprom_data *data)
 {

@@ -12,6 +12,7 @@
 #include <config.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <spl.h>
@@ -290,7 +291,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int pdu001_setup_voltage_env(void)
 {
 	struct udevice *dev;
@@ -306,9 +306,4 @@ static int pdu001_setup_voltage_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pdu001_setup_voltage_env();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pdu001_setup_voltage_env);

@@ -135,8 +135,4 @@ static int warp7_setup_wdog_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return warp7_setup_wdog_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, warp7_setup_wdog_env);

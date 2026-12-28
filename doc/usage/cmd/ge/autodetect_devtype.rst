@@ -35,7 +35,7 @@ to the board's name, *resolution* to the panel's size in pixels, and
 *fdtfile* to the devicetree for that board. They are not saved, so the
 command runs again on the next boot.
 
-The board code runs the same autodetection at boot, from board_late_init(),
+The board code runs the same autodetection at boot, from b1x5v2_process_vpd(),
 but only when the product id in the board's VPD is not one it knows. This
 command repeats it by hand, which is useful on a board whose VPD names the
 wrong product or whose touchscreen was not ready in time.

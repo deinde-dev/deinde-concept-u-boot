@@ -371,11 +371,7 @@ static int nic23_setup_sfp_qlms(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return nic23_setup_sfp_qlms();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, nic23_setup_sfp_qlms);
 
 static int last_stage_init(void)
 {

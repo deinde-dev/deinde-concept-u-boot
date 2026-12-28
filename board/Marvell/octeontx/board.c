@@ -143,11 +143,7 @@ static int octeontx_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return octeontx_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, octeontx_setup_env);
 
 /*
  * Invoked before relocation, so limit to stack variables.

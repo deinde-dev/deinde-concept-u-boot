@@ -42,11 +42,7 @@ static int sama5d29_curiosity_detect_pda(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sama5d29_curiosity_detect_pda();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sama5d29_curiosity_detect_pda);
 
 static void board_uart0_hw_init(void)
 {

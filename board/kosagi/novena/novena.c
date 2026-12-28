@@ -85,11 +85,7 @@ static int novena_show_banner(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return novena_show_banner();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, novena_show_banner);
 
 static int novena_show_board(void)
 {

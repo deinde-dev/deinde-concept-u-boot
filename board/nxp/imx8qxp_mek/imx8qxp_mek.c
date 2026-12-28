@@ -165,8 +165,4 @@ static int imx8qxp_mek_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx8qxp_mek_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8qxp_mek_setup_env);

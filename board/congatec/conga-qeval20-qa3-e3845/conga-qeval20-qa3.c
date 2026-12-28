@@ -67,8 +67,4 @@ static int conga_qeval20_setup_usb_hub(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return conga_qeval20_setup_usb_hub();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, conga_qeval20_setup_usb_hub);

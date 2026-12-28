@@ -103,11 +103,7 @@ static int pogo_v4_init_pci(void)
 	pci_init();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pogo_v4_init_pci();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pogo_v4_init_pci);
 
 int board_init(void)
 {

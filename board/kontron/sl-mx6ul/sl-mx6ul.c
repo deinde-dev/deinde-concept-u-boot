@@ -138,11 +138,7 @@ static int sl_mx6ul_setup_usb_boot(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return sl_mx6ul_setup_usb_boot();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, sl_mx6ul_setup_usb_boot);
 
 enum env_location env_get_location(enum env_operation op, int prio)
 {

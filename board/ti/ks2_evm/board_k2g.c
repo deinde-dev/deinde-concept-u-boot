@@ -345,7 +345,6 @@ static int k2g_select_dtb_and_pins(void)
 EVENT_SPY_SIMPLE(EVT_DTB_RESELECT, k2g_select_dtb_and_pins);
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int k2g_setup_board_env(void)
 {
 #if !defined(CONFIG_XPL_BUILD) && defined(CONFIG_TI_I2C_BOARD_DETECT)
@@ -371,12 +370,8 @@ static int k2g_setup_board_env(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return k2g_setup_board_env();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    k2g_setup_board_env);
 
 #ifdef CONFIG_BOARD_EARLY_INIT_F
 static int k2g_init_plls_pins(void)

@@ -10,6 +10,7 @@
  */
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <spl.h>
 #include <asm/arch/cpu.h>
@@ -149,8 +150,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
-
 int board_boot_key(void)
 {
 	return gpio_get_value(ESC_KEY);
@@ -179,9 +178,4 @@ static int brxre1_setup_boot_args(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return brxre1_setup_boot_args();
-}
-#endif /* CONFIG_BOARD_LATE_INIT */
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, brxre1_setup_boot_args);

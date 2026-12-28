@@ -933,7 +933,6 @@ static int mpc85xx_init_qe(void)
 }
 EVENT_SPY_SIMPLE_IF(CONFIG_QE, EVT_SETTINGS_R, mpc85xx_init_qe);
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int mpc85xx_set_chain_of_trust(void)
 {
 #ifdef CONFIG_CHAIN_OF_TRUST
@@ -942,9 +941,5 @@ static int mpc85xx_set_chain_of_trust(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mpc85xx_set_chain_of_trust();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    mpc85xx_set_chain_of_trust);

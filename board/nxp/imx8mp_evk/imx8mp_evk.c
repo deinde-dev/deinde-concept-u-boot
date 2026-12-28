@@ -6,6 +6,7 @@
 #include <config.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <asm/arch/sys_proto.h>
 
 #if IS_ENABLED(CONFIG_EFI_HAVE_CAPSULE_SUPPORT)
@@ -48,8 +49,4 @@ static int imx8mp_evk_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx8mp_evk_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8mp_evk_setup_env);

@@ -358,11 +358,7 @@ static int pico_imx6_set_board_rev(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pico_imx6_set_board_rev();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pico_imx6_set_board_rev);
 
 int board_init(void)
 {

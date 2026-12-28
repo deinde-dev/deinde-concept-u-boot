@@ -6,6 +6,7 @@
  *
  */
 
+#include <event.h>
 #include <image.h>
 #include <asm/arch/hardware.h>
 #include <asm/io.h>
@@ -41,15 +42,10 @@ void spl_board_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int am62ax_set_fdtfile(void)
 {
 	ti_set_fdt_env(NULL, NULL);
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am62ax_set_fdtfile();
-}
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    am62ax_set_fdtfile);

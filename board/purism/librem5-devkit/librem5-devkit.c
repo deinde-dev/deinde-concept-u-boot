@@ -13,6 +13,7 @@
 #include <linux/delay.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <miiphy.h>
 #include <netdev.h>
 
@@ -75,8 +76,4 @@ static int librem5_devkit_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return librem5_devkit_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, librem5_devkit_set_board_name);

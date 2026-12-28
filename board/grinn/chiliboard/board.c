@@ -5,6 +5,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/chilisom.h>
@@ -101,7 +102,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int chiliboard_set_mac(void)
 {
 #if !defined(CONFIG_XPL_BUILD)
@@ -142,9 +142,4 @@ static int chiliboard_set_mac(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return chiliboard_set_mac();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, chiliboard_set_mac);

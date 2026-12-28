@@ -93,11 +93,7 @@ static int qemu_sbsa_init_usb(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return qemu_sbsa_init_usb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_sbsa_init_usb);
 
 /**
  * dtb_dt_qemu - Return the address of the QEMU provided FDT.

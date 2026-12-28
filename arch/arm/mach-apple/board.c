@@ -7,6 +7,7 @@
 #include <dm/uclass-internal.h>
 #include <efi_loader.h>
 #include <env.h>
+#include <event.h>
 #include <lmb.h>
 
 #include <asm/armv8/mmu.h>
@@ -159,11 +160,7 @@ static int apple_set_load_addrs(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return apple_set_load_addrs();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, apple_set_load_addrs);
 
 int ft_board_setup(void *blob, struct bd_info *bd)
 {

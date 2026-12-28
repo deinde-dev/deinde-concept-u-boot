@@ -210,11 +210,7 @@ static int udoo_neo_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return udoo_neo_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, udoo_neo_set_board_name);
 
 #ifdef CONFIG_XPL_BUILD
 

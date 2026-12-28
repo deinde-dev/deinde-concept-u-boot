@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <dm/ofnode.h>
 #include <env.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <image.h>
 #include <log.h>
@@ -45,11 +46,7 @@ static int qemu_riscv_init_devices(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return qemu_riscv_init_devices();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, qemu_riscv_init_devices);
 
 #ifdef CONFIG_SPL
 u32 spl_boot_device(void)

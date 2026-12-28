@@ -5,6 +5,7 @@
 
 #include <asm/arch/sys_proto.h>
 #include <env.h>
+#include <event.h>
 
 static int imx8mn_smm_s2_setup_usb_boot(void)
 {
@@ -15,8 +16,4 @@ static int imx8mn_smm_s2_setup_usb_boot(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx8mn_smm_s2_setup_usb_boot();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx8mn_smm_s2_setup_usb_boot);

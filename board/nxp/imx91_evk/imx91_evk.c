@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/sys_proto.h>
 
@@ -24,8 +25,4 @@ static int imx91_evk_setup_env(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return imx91_evk_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, imx91_evk_setup_env);

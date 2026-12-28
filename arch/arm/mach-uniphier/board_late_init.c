@@ -6,6 +6,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <spl.h>
 #include <asm/global_data.h>
@@ -129,8 +130,4 @@ static int uniphier_setup_bootdev(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return uniphier_setup_bootdev();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, uniphier_setup_bootdev);

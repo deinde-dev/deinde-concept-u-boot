@@ -27,11 +27,7 @@ static int gardena_at91sam_set_cpu(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return gardena_at91sam_set_cpu();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, gardena_at91sam_set_cpu);
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 void board_debug_uart_init(void)

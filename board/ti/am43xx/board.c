@@ -680,7 +680,6 @@ int board_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_BOARD_LATE_INIT
 #if IS_ENABLED(CONFIG_DM_USB) && IS_ENABLED(CONFIG_OF_CONTROL)
 static int device_okay(const char *path)
 {
@@ -720,12 +719,7 @@ static int am43xx_setup_env_usb(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return am43xx_setup_env_usb();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, am43xx_setup_env_usb);
 
 #if !IS_ENABLED(CONFIG_DM_USB_GADGET)
 #ifdef CONFIG_USB_DWC3

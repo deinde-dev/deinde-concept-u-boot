@@ -6,6 +6,7 @@
 #include <asm/global_data.h>
 #include <asm/mach-imx/boot_mode.h>
 #include <env.h>
+#include <event.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -80,8 +81,4 @@ static int o4_imx6ull_nano_setup_boot_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return o4_imx6ull_nano_setup_boot_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, o4_imx6ull_nano_setup_boot_env);

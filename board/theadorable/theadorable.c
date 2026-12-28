@@ -3,6 +3,7 @@
  * Copyright (C) 2015-2019 Stefan Roese <sr@denx.de>
  */
 
+#include <bootcount.h>
 #include <command.h>
 #include <console.h>
 #include <dm.h>
@@ -11,9 +12,6 @@
 #include <init.h>
 #include <net.h>
 #include <pci.h>
-#if !defined(CONFIG_XPL_BUILD)
-#include <bootcount.h>
-#endif
 #include <asm/global_data.h>
 #include <asm/gpio.h>
 #include <asm/io.h>
@@ -261,7 +259,6 @@ int board_eth_init(struct bd_info *bis)
 }
 #endif
 
-#if !defined(CONFIG_XPL_BUILD) && defined(CONFIG_BOARD_LATE_INIT)
 static int theadorable_check_pex_switch(void)
 {
 	pci_dev_t bdf;
@@ -350,12 +347,7 @@ static int theadorable_check_pex_switch(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return theadorable_check_pex_switch();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, theadorable_check_pex_switch);
 
 #if !defined(CONFIG_XPL_BUILD) && defined(CONFIG_PCI)
 static int pcie_get_link_speed_width(pci_dev_t bdf, int *speed, int *width)

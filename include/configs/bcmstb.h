@@ -124,7 +124,7 @@ extern phys_addr_t prior_stage_fdt_address;
 	"bootm_size=0x7000000\0"
 
 /*
- * Set fdtaddr to prior stage-provided DTB in board_late_init, when
+ * Set fdtaddr to prior stage-provided DTB at EVT_BOARD_LATE_INIT, when
  * writeable environment is available.
  */
 

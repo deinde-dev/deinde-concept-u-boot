@@ -507,11 +507,7 @@ static int iot2050_setup_connectors_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return iot2050_setup_connectors_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, iot2050_setup_connectors_env);
 
 #if defined(CONFIG_OF_LIBFDT) && defined(CONFIG_OF_BOARD_SETUP)
 static void variants_fdt_fixup(void *blob)

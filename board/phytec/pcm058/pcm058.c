@@ -9,6 +9,7 @@
  * Both NAND and eMMC cannot be set because they share the
  * same pins (SD4)
  */
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/arch/crm_regs.h>
@@ -107,11 +108,7 @@ static int pcm058_add_boot_modes(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return pcm058_add_boot_modes();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, pcm058_add_boot_modes);
 
 #ifdef CONFIG_XPL_BUILD
 #include <spl.h>

@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -84,7 +85,6 @@ static void at91sam9x5ek_nand_hw_init(void)
 }
 #endif
 
-#ifdef CONFIG_BOARD_LATE_INIT
 static int at91sam9x5ek_show_info_set_cpu(void)
 {
 #ifdef CONFIG_VIDEO
@@ -93,12 +93,7 @@ static int at91sam9x5ek_show_info_set_cpu(void)
 	at91_prepare_cpu_var();
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return at91sam9x5ek_show_info_set_cpu();
-}
-#endif
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, at91sam9x5ek_show_info_set_cpu);
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT
 void board_debug_uart_init(void)

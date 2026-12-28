@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <fdt_support.h>
 #include <init.h>
 #include <led.h>
@@ -196,11 +197,7 @@ static int venice_setup_env(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return venice_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, venice_setup_env);
 
 int board_mmc_get_env_dev(int devno)
 {

@@ -8,6 +8,7 @@
 #include <debug_uart.h>
 #include <dfu.h>
 #include <efi_loader.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <dm/uclass.h>
@@ -110,11 +111,8 @@ static int zynq_setup_boot_env(void)
 
 	return board_late_init_xilinx();
 }
-
-int board_late_init(void)
-{
-	return zynq_setup_boot_env();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_BOARD_LATE_INIT, EVT_BOARD_LATE_INIT,
+		    zynq_setup_boot_env);
 
 #if !defined(CFG_SYS_SDRAM_BASE) && !defined(CFG_SYS_SDRAM_SIZE)
 

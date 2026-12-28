@@ -292,11 +292,7 @@ static int engicam_stm32mp2_set_board_name(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return engicam_stm32mp2_set_board_name();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, engicam_stm32mp2_set_board_name);
 
 /*
  * The display is described by the Linux devicetree overlay

@@ -1265,11 +1265,7 @@ static int hsdk_init_clocks(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return hsdk_init_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, hsdk_init_clocks);
 
 static int hsdk_show_board(void)
 {

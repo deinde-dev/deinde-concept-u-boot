@@ -190,11 +190,7 @@ static int mpc837xerdb_setup_usb(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mpc837xerdb_setup_usb();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mpc837xerdb_setup_usb);
 
 #if defined(CONFIG_OF_BOARD_SETUP)
 

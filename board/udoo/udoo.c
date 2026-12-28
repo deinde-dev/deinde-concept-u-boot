@@ -179,11 +179,7 @@ static int udoo_setup_board_rev_enet(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return udoo_setup_board_rev_enet();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, udoo_setup_board_rev_enet);
 
 static int udoo_show_board(void)
 {

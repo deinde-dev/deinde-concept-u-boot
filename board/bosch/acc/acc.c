@@ -12,6 +12,7 @@
 #include <dm/platform_data/serial_mxc.h>
 #include <dm/device-internal.h>
 #include <env.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <linux/delay.h>
@@ -253,11 +254,7 @@ static int acc_set_bootconf(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return acc_set_bootconf();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, acc_set_bootconf);
 
 int board_init(void)
 {

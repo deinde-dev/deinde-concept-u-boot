@@ -300,10 +300,10 @@ they are conventions:
   uclass and prints a one shot summary to the console. Useful
   for operator visibility on serial during bring up.
 
-* pre kernel rail trim (AVS). A board hook in
-  ``board_late_init`` or a custom event spy reads a fuse derived
-  target voltage and calls ``regulator_set_value_force()`` to
-  trim the SoC core rail before kernel handoff.
+* pre kernel rail trim (AVS). A spy for ``EVT_BOARD_LATE_INIT``
+  or some other event reads a fuse derived target voltage and
+  calls ``regulator_set_value_force()`` to trim the SoC core rail
+  before kernel handoff.
 
 * Linux handoff gate. A bootcmd reads the rail voltage
   through the regulator command and refuses to boot Linux if
@@ -408,7 +408,7 @@ without further setup.
 
 Pre kernel rail trim (AVS)::
 
-    int board_late_init(void)
+    static int my_board_trim_core(void)
     {
         struct udevice *reg;
         int target_uV = compute_avs_target();
@@ -417,6 +417,7 @@ Pre kernel rail trim (AVS)::
             return 0;
         return regulator_set_value_force(reg, target_uV);
     }
+    EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, my_board_trim_core);
 
 Use ``regulator_set_value_force()`` when the target may sit
 outside the DT declared ``regulator-min-microvolt`` /

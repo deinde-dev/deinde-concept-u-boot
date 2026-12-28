@@ -262,8 +262,4 @@ static int mx53cx9020_init_power_fpga(void)
 
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return mx53cx9020_init_power_fpga();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, mx53cx9020_init_power_fpga);

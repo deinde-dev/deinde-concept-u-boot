@@ -651,11 +651,7 @@ static int cm_fx6_setup_env(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return cm_fx6_setup_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, cm_fx6_setup_env);
 
 static int cm_fx6_show_board(void)
 {

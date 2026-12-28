@@ -202,11 +202,7 @@ static int dh_imx6_setup_mac_env(void)
 #endif
 	return 0;
 }
-
-int board_late_init(void)
-{
-	return dh_imx6_setup_mac_env();
-}
+EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, dh_imx6_setup_mac_env);
 
 static int dh_imx6_show_board(void)
 {
