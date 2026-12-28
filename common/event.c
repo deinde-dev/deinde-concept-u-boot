@@ -182,7 +182,7 @@ int _event_notify_null(enum event_t type)
 void _event_notify_init(enum event_t type)
 {
 	if (_event_notify_null(type)) {
-		printf("event %d/%s failed\n", type, event_type_name(type));
+		printf("event %x/%s failed\n", type, event_type_name(type));
 		hang();
 	}
 }
