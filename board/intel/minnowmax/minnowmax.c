@@ -12,7 +12,7 @@
 
 #define GPIO_BANKE_NAME		"gpioe"
 
-int misc_init_r(void)
+static int minnowmax_enable_usb_vbus(void)
 {
 	struct udevice *dev;
 	struct gpio_desc desc;
@@ -58,4 +58,9 @@ int misc_init_r(void)
 	dm_gpio_set_value(&desc, 1);
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return minnowmax_enable_usb_vbus();
 }

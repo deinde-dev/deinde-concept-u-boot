@@ -199,7 +199,7 @@ int dram_init(void)
 }
 
 /* Use this hook to save our SDRAM parameters */
-int misc_init_r(void)
+static int broadwell_save_mrc(void)
 {
 	int ret;
 
@@ -210,6 +210,11 @@ int misc_init_r(void)
 		debug("Saved MRC cache data\n");
 
 	return 0;
+}
+
+int misc_init_r(void)
+{
+	return broadwell_save_mrc();
 }
 
 static const struct udevice_id broadwell_syscon_ids[] = {
