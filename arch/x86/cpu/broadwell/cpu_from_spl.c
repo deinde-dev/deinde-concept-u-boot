@@ -15,11 +15,6 @@
 #include <asm/mtrr.h>
 #include <linux/errno.h>
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 int dram_init(void)
 {
 	struct spl_handoff *ho;

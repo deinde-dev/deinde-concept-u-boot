@@ -22,8 +22,3 @@ int checkcpu(void)
 void board_final_init(void)
 {
 }
-
-int misc_init_r(void)
-{
-	return 0;
-}

@@ -33,11 +33,6 @@ int print_cpuinfo(void)
 	return 0;
 }
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 int ft_board_setup(void *fdt, struct bd_info *bd)
 {
 	printf("Northstar board setup: DTB at 0x%08lx\n", (ulong)fdt);

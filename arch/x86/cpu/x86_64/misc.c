@@ -9,11 +9,6 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int misc_init_r(void)
-{
-	return 0;
-}
-
 #ifndef CONFIG_SYS_COREBOOT
 int checkcpu(void)
 {
