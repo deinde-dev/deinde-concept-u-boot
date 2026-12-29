@@ -9,6 +9,7 @@
 #include <asm/types.h>
 #include <event.h>
 #include <hang.h>
+#include <u-boot/schedule.h>
 
 _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
 
@@ -38,10 +39,12 @@ _Static_assert(EVT_COUNT < 256, "Can only support 256 event types with 8 bits");
 
 #define INITCALL_EVT(_evt)	event_notify_init(_evt)
 
-#if defined(CONFIG_WATCHDOG) || defined(CONFIG_HW_WATCHDOG)
-#define WATCHDOG_RESET() INITCALL(init_func_watchdog_reset)
-#else
-#define WATCHDOG_RESET()
-#endif
+/* Reset the watchdog, if there is one. This cannot fail */
+#define WATCHDOG_RESET() \
+	do { \
+		if (IS_ENABLED(CONFIG_WATCHDOG) || \
+		    IS_ENABLED(CONFIG_HW_WATCHDOG)) \
+			schedule(); \
+	} while (0)
 
 #endif

@@ -78,15 +78,6 @@ static int start_hw_watchdog(void)
 	return 0;
 }
 
-#if defined(CONFIG_WATCHDOG) || defined(CONFIG_HW_WATCHDOG)
-int init_func_watchdog_reset(void)
-{
-	schedule();
-
-	return 0;
-}
-#endif /* CONFIG_WATCHDOG */
-
 static int init_baud_rate(void)
 {
 	gd->baudrate = env_get_ulong("baudrate", 10, CONFIG_BAUDRATE);

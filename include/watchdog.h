@@ -12,14 +12,6 @@
 
 #include <u-boot/schedule.h> // to be removed later
 
-/*
- * Reset the watchdog timer, always returns 0
- *
- * This function is here since it is shared between board_f() and board_r(),
- * and the legacy arch/<arch>/board.c code.
- */
-int init_func_watchdog_reset(void);
-
 #if defined(CONFIG_HW_WATCHDOG) && defined(CONFIG_PPL_WATCHDOG)
 #  error "Configuration error: CONFIG_HW_WATCHDOG and CONFIG_WATCHDOG can't be used together."
 #endif
