@@ -382,7 +382,6 @@ static int initr_malloc_bootparams(void)
 	return 0;
 }
 
-#if IS_ENABLED(CONFIG_NET)
 static int initr_net(void)
 {
 	if (gd_ulib())
@@ -390,13 +389,13 @@ static int initr_net(void)
 
 	puts("Net:   ");
 	eth_initialize();
-#if defined(CONFIG_RESET_PHY_R)
-	debug("Reset Ethernet PHY\n");
-	reset_phy();
-#endif
+	if (IS_ENABLED(CONFIG_RESET_PHY_R)) {
+		debug("Reset Ethernet PHY\n");
+		reset_phy();
+	}
+
 	return 0;
 }
-#endif
 
 static int initr_post(void)
 {
@@ -560,10 +559,8 @@ static void initcall_run_r(void)
 	/* PPC has a udelay(20) here dating from 2002. Why? */
 	INITCALL_EVT(EVT_BOARD_LATE_INIT);
 	INITCALL_IF(CONFIG_PCI_ENDPOINT, pci_ep_init);
-#if IS_ENABLED(CONFIG_NET)
 	WATCHDOG_RESET();
-	INITCALL(initr_net);
-#endif
+	INITCALL_IF(CONFIG_NET, initr_net);
 	INITCALL_IF(CONFIG_POST, initr_post);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_LAST_STAGE_INIT);
