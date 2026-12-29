@@ -134,14 +134,6 @@ void cpu_init_f(void)
 	icache_enable();
 }
 
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return 0;
-}
-
 void uart_port_conf(int port)
 {
 }

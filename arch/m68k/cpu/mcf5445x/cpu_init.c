@@ -13,7 +13,6 @@
 #include <watchdog.h>
 #include <asm/immap.h>
 #include <asm/processor.h>
-#include <asm/rtc.h>
 #include <asm/io.h>
 #include <linux/compiler.h>
 
@@ -218,22 +217,6 @@ void cpu_init_f(void)
 #endif
 
 	icache_enable();
-}
-
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-#ifdef CONFIG_MCFRTC
-	rtc_t *rtc = (rtc_t *)(CONFIG_SYS_MCFRTC_BASE);
-	rtcex_t *rtcex = (rtcex_t *)&rtc->extended;
-
-	out_be32(&rtcex->gocu, (CONFIG_SYS_RTC_OSCILLATOR >> 16) & 0xffff);
-	out_be32(&rtcex->gocl, CONFIG_SYS_RTC_OSCILLATOR & 0xffff);
-#endif
-
-	return (0);
 }
 
 void uart_port_conf(int port)
