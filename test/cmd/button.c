@@ -38,6 +38,9 @@ static int check_usage(struct unit_test_state *uts)
 		ut_assert_nextline("Usage:");
 		ut_assert_nextline(HELP_STATE);
 		ut_assert_nextline("button list\t\tShow a list of buttons");
+		ut_assert_nextlinen("button monitor [timeout_ms]\t");
+		ut_assert_skip_to_line("                             \t"
+				       "0 = until Ctrl-C) or Ctrl-C");
 	}
 	ut_assert_console_end();
 
@@ -162,8 +165,8 @@ static int cmd_test_button_usage(struct unit_test_state *uts)
 	ut_asserteq(1, run_command("button", 0));
 	ut_assertok(check_usage(uts));
 
-	/* it takes only the one label */
-	ut_asserteq(1, run_command("button " BTN1 " extra", 0));
+	/* it takes at most two arguments, for 'button monitor' */
+	ut_asserteq(1, run_command("button " BTN1 " extra more", 0));
 	ut_assertok(check_usage(uts));
 
 	/*
