@@ -23,7 +23,8 @@ CFG_SYS_INIT_RAM_ADDR
 
 CFG_PRAM
     Number of KiB of 'protected RAM' to reserve at the top of memory, which
-    U-Boot does not overwrite. The ``pram`` environment variable overrides
+    U-Boot does not overwrite. The board must also select CONFIG_PRAM, as
+    otherwise this setting is ignored. The ``pram`` environment variable overrides
     this. The board-info structure still shows the full amount of RAM. When
     pRAM is reserved, U-Boot sets the ``mem`` environment variable to the
     remaining RAM, in a form which can be passed to Linux, for example::

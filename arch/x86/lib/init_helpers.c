@@ -17,6 +17,14 @@ int init_cache_f_r(void)
 	int ret;
 
 	/*
+	 * A 64-bit build which started in SPL has its caches on already, but
+	 * one which started in 64-bit mode does not
+	 */
+	if (IS_ENABLED(CONFIG_X86_64) &&
+	    !IS_ENABLED(CONFIG_X86_RUN_64BIT_NO_SPL))
+		return 0;
+
+	/*
 	 * Supported configurations:
 	 *
 	 * booting from slimbootloader - MTRRs are already set up

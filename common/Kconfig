@@ -892,6 +892,34 @@ config GET_CLOCKS
 	  Call get_clocks() in board_init_f() so that the SoC can work out its
 	  clock speeds, before the timer and the console are set up
 
+config BOARD_INIT_F_R
+	bool
+	phases ppl
+	default y if X86 || ARC
+	help
+	  With this, U-Boot copies itself to RAM, using C code, at the end of
+	  board_init_f(). It then switches to the new stack and calls
+	  board_init_f_r(), which can enable the caches before jumping to the
+	  copy in RAM.
+
+config JUMP_TO_COPY
+	bool
+	phases ppl
+	default y if !ARM && !SANDBOX && !EFI_APP
+	help
+	  With this, board_init_f() finishes by jumping to the copy of U-Boot in
+	  RAM. On ARM the assembly code does this, after board_init_f() returns.
+	  Sandbox and the EFI app do not relocate.
+
+config PRAM
+	bool
+	phases ppl
+	default y if OMAP54XX && TI_SECURE_DEVICE && TI_SECURE_EMIF_REGION_START = 0x0
+	help
+	  Reserve some 'protected RAM' at the top of memory, which U-Boot does
+	  not overwrite. The board must define CFG_PRAM to the size to use, in
+	  KiB. The 'pram' environment variable overrides this.
+
 config LAST_STAGE_INIT
 	bool "Call board-specific as last setup step"
 	select EVENT

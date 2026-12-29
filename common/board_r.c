@@ -51,6 +51,7 @@
 #include <nand.h>
 #include <of_live.h>
 #include <onenand_uboot.h>
+#include <pram.h>
 #include <pvblock.h>
 #include <scsi.h>
 #include <serial.h>
@@ -467,31 +468,11 @@ static int initr_net(void)
 }
 #endif
 
-#ifdef CONFIG_POST
 static int initr_post(void)
 {
 	post_run(NULL, POST_RAM | post_bootmode_get(0));
 	return 0;
 }
-#endif
-
-#if defined(CFG_PRAM)
-/*
- * Export available size of memory for Linux, taking into account the
- * protected RAM at top of memory
- */
-int initr_mem(void)
-{
-	ulong pram = 0;
-	char memsz[32];
-
-	pram = env_get_ulong("pram", 10, CFG_PRAM);
-	sprintf(memsz, "%ldk", (long int)((gd->ram_size / 1024) - pram));
-	env_set("mem", memsz);
-
-	return 0;
-}
-#endif
 
 static int initr_lmb(void)
 {
@@ -612,9 +593,7 @@ static void initcall_run_r(void)
 	INITCALL(arch_initr_trap);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_R);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(post_output_backlog);
-#endif
+	INITCALL_IF(CONFIG_POST, post_output_backlog);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_PCI_INIT_R) && IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
 	/*
@@ -664,7 +643,7 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_CMD_KGDB, kgdb_init);
 	INITCALL(interrupt_init);
-	INITCALL_IF(CONFIG_M68K, timer_init);
+	INITCALL_IF(CONFIG_MCFTMR, dma_timer_init);
 	/* PPC has a udelay(20) here dating from 2002. Why? */
 	INITCALL_EVT(EVT_BOARD_LATE_INIT);
 	INITCALL_IF(CONFIG_PCI_ENDPOINT, pci_ep_init);
@@ -672,14 +651,10 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL(initr_net);
 #endif
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(initr_post);
-#endif
+	INITCALL_IF(CONFIG_POST, initr_post);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_LAST_STAGE_INIT);
-#if defined(CFG_PRAM)
-	INITCALL(initr_mem);
-#endif
+	INITCALL_IF(CONFIG_PRAM, pram_set_env);
 	INITCALL(run_main_loop);
 }
 

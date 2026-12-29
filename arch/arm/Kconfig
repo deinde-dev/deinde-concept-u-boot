@@ -1763,6 +1763,7 @@ config TARGET_PG_WCOM_SELI8
 	select FSL_DDR_INTERACTIVE
 	select GPIO_EXTRA_HEADER
 	select VENDOR_KM
+	select PRAM
 	imply SCSI
 	help
 	  Support for Hitachi-Powergrids SELI8 service unit card.
@@ -1781,6 +1782,7 @@ config TARGET_PG_WCOM_EXPU1
 	select SYS_FSL_DDR
 	select FSL_DDR_INTERACTIVE
 	select VENDOR_KM
+	select PRAM
 	imply SCSI
 	help
 	  Support for Hitachi-Powergrids EXPU1 service unit card.

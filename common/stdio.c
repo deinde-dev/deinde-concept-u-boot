@@ -305,9 +305,8 @@ int stdio_add_devices(void)
 				       __func__, dev->name, ret);
 		}
 	}
-#if IS_ENABLED(CONFIG_SYS_I2C_LEGACY)
-	i2c_init_all();
-#endif
+	if (IS_ENABLED(CONFIG_SYS_I2C_LEGACY))
+		i2c_init_all();
 	if (IS_ENABLED(CONFIG_VIDEO)) {
 		/*
 		 * If the console setting is not in environment variables then

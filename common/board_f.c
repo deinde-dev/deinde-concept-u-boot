@@ -37,6 +37,7 @@
 #include <memtop.h>
 #include <os.h>
 #include <post.h>
+#include <pram.h>
 #include <relocate.h>
 #include <serial.h>
 #include <spl.h>
@@ -274,7 +275,6 @@ static int setup_dram_banks(void)
 	return 0;
 }
 
-#if IS_ENABLED(CONFIG_SYS_I2C_LEGACY)
 static int init_func_i2c(void)
 {
 	puts("I2C:   ");
@@ -282,7 +282,6 @@ static int init_func_i2c(void)
 	puts("ready\n");
 	return 0;
 }
-#endif
 
 static int setup_mon_len(void)
 {
@@ -411,20 +410,6 @@ static int setup_dest_addr(void)
 	gd->initial_relocaddr = gd->relocaddr;
 	return 0;
 }
-
-#ifdef CFG_PRAM
-/* reserve protected RAM */
-static int reserve_pram(void)
-{
-	ulong reg;
-
-	reg = env_get_ulong("pram", 10, CFG_PRAM);
-	gd->relocaddr -= (reg << 10);		/* size is in kB */
-	debug("Reserving %ldk for protected RAM at %08lx\n", reg,
-	      gd->relocaddr);
-	return 0;
-}
-#endif /* CFG_PRAM */
 
 /* Round memory pointer down to next 4 kB limit */
 static int reserve_round_4k(void)
@@ -719,7 +704,6 @@ int setup_bdinfo(void)
 	return arch_setup_bdinfo();
 }
 
-#ifdef CONFIG_POST
 static int init_post(void)
 {
 	post_bootmode_init();
@@ -727,7 +711,6 @@ static int init_post(void)
 
 	return 0;
 }
-#endif
 
 static int reloc_and_fix_fdt(void)
 {
@@ -829,13 +812,11 @@ static int setup_reloc(void)
 	return 0;
 }
 
-/* ARM calls relocate_code from its crt0.S */
-#if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX)
-
 static int jump_to_copy(void)
 {
-	if (IS_ENABLED(CONFIG_EFI_APP) || (gd->flags & GD_FLG_SKIP_RELOC))
+	if (gd->flags & GD_FLG_SKIP_RELOC)
 		return 0;
+
 	/*
 	 * x86 is special, but in a nice way. It uses a trampoline which
 	 * enables the dcache if possible.
@@ -844,26 +825,22 @@ static int jump_to_copy(void)
 	 * similarly for all archs. When we do generic relocation, hopefully
 	 * we can make all archs enable the dcache prior to relocation.
 	 */
-#if defined(CONFIG_X86) || defined(CONFIG_ARC)
-	/*
-	 * SDRAM and console are now initialised. The final stack can now
-	 * be setup in SDRAM. Code execution will continue in Flash, but
-	 * with the stack in SDRAM and Global Data in temporary memory
-	 * (CPU cache)
-	 */
-	arch_setup_gd(gd->new_gd);
-# if IS_ENABLED(CONFIG_X86_64)
-		board_init_f_r_trampoline64(gd->new_gd, gd->start_addr_sp);
-# else
+	if (IS_ENABLED(CONFIG_BOARD_INIT_F_R)) {
+		/*
+		 * SDRAM and console are now initialised. The final stack can
+		 * now be setup in SDRAM. Code execution will continue in Flash,
+		 * but with the stack in SDRAM and Global Data in temporary
+		 * memory (CPU cache)
+		 */
+		arch_setup_gd(gd->new_gd);
+		if (IS_ENABLED(CONFIG_X86_64))
+			board_init_f_r_trampoline64(gd->new_gd,
+						    gd->start_addr_sp);
 		board_init_f_r_trampoline(gd->start_addr_sp);
-# endif
-#else
-	relocate_code(gd->start_addr_sp, gd->new_gd, gd->relocaddr);
-#endif
+	}
 
-	return 0;
+	relocate_code(gd->start_addr_sp, gd->new_gd, gd->relocaddr);
 }
-#endif
 
 /* Record the board_init_f() bootstage (after arch_cpu_init()) */
 static int initf_bootstage(void)
@@ -992,9 +969,7 @@ static void initcall_run_f(void)
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);
 	INITCALL_IF(CONFIG_GET_CLOCKS, get_clocks); /* CPU and bus clocks */
-#if !IS_ENABLED(CONFIG_MCFTMR)
 	INITCALL(timer_init);		/* initialize timer */
-#endif
 	INITCALL_EVT(EVT_BOARD_POSTCLK_INIT);
 	INITCALL(env_init);		/* initialize environment */
 	INITCALL(init_baud_rate);	/* initialze baudrate settings */
@@ -1011,18 +986,12 @@ static void initcall_run_f(void)
 	WATCHDOG_INIT();
 	INITCALL_EVT(EVT_MISC_INIT_F);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_SYS_I2C_LEGACY)
-	INITCALL(init_func_i2c);
-#endif
+	INITCALL_IF(CONFIG_SYS_I2C_LEGACY, init_func_i2c);
 	INITCALL(announce_dram_init);
 	INITCALL(dram_init);		/* configure available RAM banks */
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(post_init_f);
-#endif
+	INITCALL_IF(CONFIG_POST, post_init_f);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(init_post);
-#endif
+	INITCALL_IF(CONFIG_POST, init_post);
 	WATCHDOG_RESET();
 	/*
 	 * Now that we have DRAM mapped and working, we can
@@ -1041,9 +1010,7 @@ static void initcall_run_f(void)
 	INITCALL_EVT(EVT_DRAM_BANKS);
 	INITCALL(setup_ram_config);
 	INITCALL(setup_dest_addr);
-#ifdef CFG_PRAM
-	INITCALL(reserve_pram);
-#endif
+	INITCALL_IF(CONFIG_PRAM, pram_reserve);
 	INITCALL(reserve_round_4k);
 	INITCALL(setup_relocaddr_from_bloblist);
 	INITCALL(arch_reserve_mmu);
@@ -1068,10 +1035,8 @@ static void initcall_run_f(void)
 	INITCALL(reloc_bootstage);
 	INITCALL(reloc_bloblist);
 	INITCALL(setup_reloc);
-#if IS_ENABLED(CONFIG_X86) || IS_ENABLED(CONFIG_ARC)
-	INITCALL(copy_uboot_to_ram);
-	INITCALL(do_elf_reloc_fixups);
-#endif
+	INITCALL_IF(CONFIG_BOARD_INIT_F_R, copy_uboot_to_ram);
+	INITCALL_IF(CONFIG_BOARD_INIT_F_R, do_elf_reloc_fixups);
 	INITCALL(clear_bss);
 	/*
 	 * Deregister all cyclic functions before relocation, so that
@@ -1083,9 +1048,7 @@ static void initcall_run_f(void)
 	 * watchdog device is not serviced is as small as possible.
 	 */
 	INITCALL(cyclic_unregister_all);
-#if !IS_ENABLED(CONFIG_ARM) && !IS_ENABLED(CONFIG_SANDBOX)
-	INITCALL(jump_to_copy);
-#endif
+	INITCALL_IF(CONFIG_JUMP_TO_COPY, jump_to_copy);
 }
 
 void board_init_f(ulong boot_flags)
@@ -1101,18 +1064,14 @@ void board_init_f(ulong boot_flags)
 
 	initcall_run_f();
 
-#if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \
-		!defined(CONFIG_EFI_APP) && !IS_ENABLED(CONFIG_X86_64) && \
-		!defined(CONFIG_ARC)
 	/* NOTREACHED - jump_to_copy() does not return */
-	hang();
-#endif
+	if (IS_ENABLED(CONFIG_JUMP_TO_COPY) && !IS_ENABLED(CONFIG_X86_64) &&
+	    !IS_ENABLED(CONFIG_ARC))
+		hang();
 }
 
-#if defined(CONFIG_X86) || defined(CONFIG_ARC)
+#if IS_ENABLED(CONFIG_BOARD_INIT_F_R)
 /*
- * For now this code is only used on x86.
- *
  * Run init functions which are run when U-Boot is executing from Flash with a
  * semi-limited 'C' environment.
  * The following limitations must be considered when implementing an
@@ -1124,18 +1083,12 @@ void board_init_f(ulong boot_flags)
  * supported).  It _should_, if possible, copy global data to RAM and
  * initialise the CPU caches (to speed up the relocation process)
  *
- * NOTE: At present only x86 uses this route, but it is intended that
+ * NOTE: At present only x86 and ARC use this route, but it is intended that
  * all archs will move to this when generic relocation is implemented.
  */
 static void initcall_run_f_r(void)
 {
-	/*
-	 * A 64-bit build which started in SPL has its caches on already, but
-	 * one which started in 64-bit mode does not
-	 */
-#if !IS_ENABLED(CONFIG_X86_64) || IS_ENABLED(CONFIG_X86_RUN_64BIT_NO_SPL)
 	INITCALL(init_cache_f_r);
-#endif
 }
 
 void board_init_f_r(void)
@@ -1164,4 +1117,4 @@ void board_init_f_r(void)
 	/* NOTREACHED - board_init_r() does not return */
 	hang();
 }
-#endif /* CONFIG_X86 */
+#endif /* CONFIG_BOARD_INIT_F_R */

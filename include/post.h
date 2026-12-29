@@ -56,8 +56,6 @@ extern void post_word_store(ulong value);
 #endif /* defined (CONFIG_POST) */
 #endif /* __ASSEMBLY__ */
 
-#ifdef CONFIG_POST
-
 #define POST_POWERON		0x01	/* test runs on power-on booting */
 #define POST_NORMAL		0x02	/* test runs on normal booting */
 #define POST_SLOWTEST		0x04	/* test is slow, enabled by key press */
@@ -162,7 +160,5 @@ extern int memory_post_test(int flags);
 #define CFG_SYS_POST_COPROC		0x00400000
 #define CFG_SYS_POST_FLASH		0x00800000
 #define CFG_SYS_POST_MEM_REGIONS	0x01000000
-
-#endif /* CONFIG_POST */
 
 #endif /* _POST_H */
