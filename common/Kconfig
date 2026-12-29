@@ -892,6 +892,16 @@ config GET_CLOCKS
 	  Call get_clocks() in board_init_f() so that the SoC can work out its
 	  clock speeds, before the timer and the console are set up
 
+config BOARD_INIT_F_R
+	bool
+	phases ppl
+	default y if X86 || ARC
+	help
+	  With this, U-Boot copies itself to RAM, using C code, at the end of
+	  board_init_f(). It then switches to the new stack and calls
+	  board_init_f_r(), which can enable the caches before jumping to the
+	  copy in RAM.
+
 config PRAM
 	bool
 	phases ppl

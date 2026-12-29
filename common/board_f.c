@@ -1041,10 +1041,8 @@ static void initcall_run_f(void)
 	INITCALL(reloc_bootstage);
 	INITCALL(reloc_bloblist);
 	INITCALL(setup_reloc);
-#if IS_ENABLED(CONFIG_X86) || IS_ENABLED(CONFIG_ARC)
-	INITCALL(copy_uboot_to_ram);
-	INITCALL(do_elf_reloc_fixups);
-#endif
+	INITCALL_IF(CONFIG_BOARD_INIT_F_R, copy_uboot_to_ram);
+	INITCALL_IF(CONFIG_BOARD_INIT_F_R, do_elf_reloc_fixups);
 	INITCALL(clear_bss);
 	/*
 	 * Deregister all cyclic functions before relocation, so that
@@ -1082,10 +1080,8 @@ void board_init_f(ulong boot_flags)
 #endif
 }
 
-#if defined(CONFIG_X86) || defined(CONFIG_ARC)
+#if IS_ENABLED(CONFIG_BOARD_INIT_F_R)
 /*
- * For now this code is only used on x86.
- *
  * Run init functions which are run when U-Boot is executing from Flash with a
  * semi-limited 'C' environment.
  * The following limitations must be considered when implementing an
@@ -1097,7 +1093,7 @@ void board_init_f(ulong boot_flags)
  * supported).  It _should_, if possible, copy global data to RAM and
  * initialise the CPU caches (to speed up the relocation process)
  *
- * NOTE: At present only x86 uses this route, but it is intended that
+ * NOTE: At present only x86 and ARC use this route, but it is intended that
  * all archs will move to this when generic relocation is implemented.
  */
 static void initcall_run_f_r(void)
@@ -1137,4 +1133,4 @@ void board_init_f_r(void)
 	/* NOTREACHED - board_init_r() does not return */
 	hang();
 }
-#endif /* CONFIG_X86 */
+#endif /* CONFIG_BOARD_INIT_F_R */
