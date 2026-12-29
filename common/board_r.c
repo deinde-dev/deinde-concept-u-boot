@@ -505,9 +505,7 @@ static void initcall_run_r(void)
 	INITCALL(initr_of_live);
 	INITCALL_IF(CONFIG_DM, initr_dm);
 	INITCALL_IF(CONFIG_ADDR_MAP, init_addr_map);
-#if IS_ENABLED(CONFIG_BOARD_INIT)
-	INITCALL(board_init);	/* Setup chipselects */
-#endif
+	INITCALL_IF(CONFIG_BOARD_INIT, board_init);	/* Setup chipselects */
 	/*
 	 * TODO: printing of the clock inforamtion of the board is now
 	 * implemented as part of bdinfo command. Currently only support for

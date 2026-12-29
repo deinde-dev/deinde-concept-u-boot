@@ -7,7 +7,6 @@
 #define __ASM_MICROBLAZE_PROCESSOR_H
 
 /* Microblaze board initialization function */
-void board_init(void);
 
 /* Watchdog functions */
 extern void hw_watchdog_disable(void);

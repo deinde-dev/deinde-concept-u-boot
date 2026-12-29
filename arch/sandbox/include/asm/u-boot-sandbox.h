@@ -19,7 +19,6 @@
 struct global_data;
 
 /* board/.../... */
-int board_init(void);
 
 /* start.c */
 int sandbox_early_getopt_check(void);

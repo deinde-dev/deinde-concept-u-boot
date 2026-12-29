@@ -29,7 +29,6 @@ void s_init(void);
 void	cpu_init_cp15(void);
 
 /* board/.../... */
-int	board_init(void);
 
 /* calls to c from vectors.S */
 struct pt_regs;

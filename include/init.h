@@ -271,6 +271,16 @@ void board_init_r(struct global_data *id, ulong dest_addr)
 	__attribute__ ((noreturn));
 #endif
 
+/**
+ * board_init() - Set up the board
+ *
+ * This is called just after driver model is ready. It is only available with
+ * CONFIG_BOARD_INIT
+ *
+ * Return: 0 if OK, other value on error, in which case booting stops
+ */
+int board_init(void);
+
 int cpu_init_r(void);
 
 /**

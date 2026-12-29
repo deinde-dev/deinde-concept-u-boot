@@ -12,7 +12,6 @@
 #define _U_BOOT_RISCV_H_	1
 
 /* board/.../... */
-int board_init(void);
 int riscv_board_reserved_mem_fixup(void *fdt);
 int riscv_fdt_copy_resv_mem_node(const void *src_fdt, void *dest_fdt);
 
