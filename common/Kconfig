@@ -971,8 +971,7 @@ config SYS_MALLOC_BOOTPARAMS
 	  bi_boot_params portion of gd we need to allocate it from our malloc pool.
 
 config SYS_BOOTPARAMS_LEN
-	hex "Size of the bootparam buffer to malloc in bytes"
-	depends on SYS_MALLOC_BOOTPARAMS
+	hex "Size of the bootparam buffer to malloc in bytes" if SYS_MALLOC_BOOTPARAMS
 	default 0x20000 if MIPS || RCAR_64
 	default 0x10000
 

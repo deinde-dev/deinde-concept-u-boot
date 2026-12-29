@@ -372,7 +372,6 @@ static int initr_env(void)
 	return 0;
 }
 
-#ifdef CONFIG_SYS_MALLOC_BOOTPARAMS
 static int initr_malloc_bootparams(void)
 {
 	gd->bd->bi_boot_params = (ulong)malloc(CONFIG_SYS_BOOTPARAMS_LEN);
@@ -382,7 +381,6 @@ static int initr_malloc_bootparams(void)
 	}
 	return 0;
 }
-#endif
 
 #if IS_ENABLED(CONFIG_NET)
 static int initr_net(void)
@@ -540,9 +538,7 @@ static void initcall_run_r(void)
 	INITCALL_IF(CONFIG_XEN, xen_init);
 	INITCALL_IF(CONFIG_PVBLOCK_XEN, initr_pvblock);
 	INITCALL(initr_env);
-#if IS_ENABLED(CONFIG_SYS_MALLOC_BOOTPARAMS)
-	INITCALL(initr_malloc_bootparams);
-#endif
+	INITCALL_IF(CONFIG_SYS_MALLOC_BOOTPARAMS, initr_malloc_bootparams);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
