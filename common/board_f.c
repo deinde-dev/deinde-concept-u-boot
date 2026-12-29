@@ -70,22 +70,15 @@ DECLARE_GLOBAL_DATA_PTR;
  * a structure...
  */
 
-#if defined(CONFIG_WATCHDOG) || defined(CONFIG_HW_WATCHDOG)
-static int init_func_watchdog_init(void)
+static int start_hw_watchdog(void)
 {
-# if defined(CONFIG_HW_WATCHDOG) && \
-	(defined(CONFIG_M68K) || defined(CONFIG_MICROBLAZE) || \
-	defined(CONFIG_SH) || \
-	defined(CONFIG_DESIGNWARE_WATCHDOG) || \
-	defined(CONFIG_IMX_WATCHDOG))
 	hw_watchdog_init();
 	puts("       Watchdog enabled\n");
-# endif
-	schedule();
 
 	return 0;
 }
 
+#if defined(CONFIG_WATCHDOG) || defined(CONFIG_HW_WATCHDOG)
 int init_func_watchdog_reset(void)
 {
 	schedule();
@@ -983,7 +976,7 @@ static void initcall_run_f(void)
 	INITCALL_IF(CONFIG_DISPLAY_CPUINFO, print_cpuinfo);
 	INITCALL_EVT(EVT_DTB_RESELECT);
 	INITCALL_IF(CONFIG_DISPLAY_BOARDINFO, show_board_info);
-	WATCHDOG_INIT();
+	INITCALL_IF(CONFIG_HW_WATCHDOG_INIT, start_hw_watchdog);
 	INITCALL_EVT(EVT_MISC_INIT_F);
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_SYS_I2C_LEGACY, init_func_i2c);

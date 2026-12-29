@@ -150,6 +150,7 @@ config TARGET_EB_CPU5282
 	bool "Support eb_cpu5282"
 	select M5282
 	select HW_WATCHDOG
+	select HW_WATCHDOG_INIT
 
 config TARGET_M5208EVBE
 	bool "Support M5208EVBE"
