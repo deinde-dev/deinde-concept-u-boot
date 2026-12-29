@@ -274,7 +274,6 @@ static int setup_dram_banks(void)
 	return 0;
 }
 
-#if IS_ENABLED(CONFIG_SYS_I2C_LEGACY)
 static int init_func_i2c(void)
 {
 	puts("I2C:   ");
@@ -282,7 +281,6 @@ static int init_func_i2c(void)
 	puts("ready\n");
 	return 0;
 }
-#endif
 
 static int setup_mon_len(void)
 {
@@ -1009,9 +1007,7 @@ static void initcall_run_f(void)
 	WATCHDOG_INIT();
 	INITCALL_EVT(EVT_MISC_INIT_F);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_SYS_I2C_LEGACY)
-	INITCALL(init_func_i2c);
-#endif
+	INITCALL_IF(CONFIG_SYS_I2C_LEGACY, init_func_i2c);
 	INITCALL(announce_dram_init);
 	INITCALL(dram_init);		/* configure available RAM banks */
 #if IS_ENABLED(CONFIG_POST)

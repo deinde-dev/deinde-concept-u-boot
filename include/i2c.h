@@ -613,6 +613,15 @@ int acpi_i2c_of_to_plat(struct udevice *dev);
 void i2c_early_init_f(void);
 #endif
 
+/**
+ * i2c_init_all() - Set up all the I2C adapters in the system
+ *
+ * All i2c_adap structures must be set up beforehand with function pointers and
+ * data, including speed and slaveaddr. This is only available with
+ * CONFIG_SYS_I2C_LEGACY
+ */
+void i2c_init_all(void);
+
 #if !IS_ENABLED(CONFIG_DM_I2C)
 
 /*
@@ -722,15 +731,6 @@ unsigned int i2c_get_bus_num(void);
  *
  */
 int i2c_set_bus_num(unsigned int bus);
-
-/*
- * i2c_init_all():
- *
- * Initializes all I2C adapters in the system. All i2c_adap structures must
- * be initialized beforehead with function pointers and data, including
- * speed and slaveaddr. Returns 0 on success, non-0 on failure.
- */
-void i2c_init_all(void);
 
 /*
  * Probe the given I2C chip address.  Returns 0 if a chip responded,
