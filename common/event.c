@@ -9,6 +9,11 @@
 
 #define LOG_CATEGORY	LOGC_EVENT
 
+/* Show all the log_debug() messages in this file */
+#if IS_ENABLED(CONFIG_EVENT_TRACE)
+#define LOG_DEBUG
+#endif
+
 #include <event.h>
 #include <event_internal.h>
 #include <hang.h>
@@ -37,7 +42,7 @@ const char *const type_name[] = {
 
 	/* init hooks */
 	"misc_init_f",
-	"fsp_init_r",
+	"fsp_init_f",
 	"board_early_init_f",
 	"board_postclk_init",
 	"dtb_reselect",
@@ -75,7 +80,7 @@ const char *const type_name[] = {
 	"bootm_final",
 
 	/* livetree has been built */
-	"of_live_init",
+	"of_live_built",
 
 	/* rng-seed for the OS devicetree */
 	"rng_seed",
@@ -92,6 +97,23 @@ const char *event_type_name(enum event_t type)
 }
 #endif
 
+/**
+ * spy_failed() - Report the spy which returned an error
+ *
+ * This shows nothing unless CONFIG_EVENT_DEBUG is enabled, since otherwise the
+ * names are not available
+ *
+ * @ev: Event which was sent
+ * @id: ID of the spy which failed
+ * @err: Error returned by the spy
+ */
+static void spy_failed(struct event *ev, const char *id, int err)
+{
+	if (IS_ENABLED(CONFIG_EVENT_DEBUG))
+		printf("event %x/%s: spy '%s' failed (err=%dE)\n", ev->type,
+		       event_type_name(ev->type), id, err);
+}
+
 static int notify_static(struct event *ev)
 {
 	struct evspy_info *spy = ll_entry_start(struct evspy_info, evspy_info);
@@ -101,8 +123,7 @@ static int notify_static(struct event *ev)
 		if (spy->type == ev->type) {
 			int ret;
 
-			log_debug("Sending event %x/%s to spy '%s'\n", ev->type,
-				  event_type_name(ev->type), event_spy_id(spy));
+			log_debug("- spy '%s'\n", event_spy_id(spy));
 			if (spy->flags & EVSPYF_SIMPLE) {
 				const struct evspy_info_simple *simple;
 
@@ -118,8 +139,10 @@ static int notify_static(struct event *ev)
 			 * - claim an event (no others will see it)
 			 * - return an error from the event
 			 */
-			if (ret)
+			if (ret) {
+				spy_failed(ev, event_spy_id(spy), ret);
 				return log_msg_ret("spy", ret);
+			}
 		}
 	}
 
@@ -135,8 +158,7 @@ static int notify_dynamic(struct event *ev)
 		if (spy->type == ev->type) {
 			int ret;
 
-			log_debug("Sending event %x/%s to spy '%s'\n", ev->type,
-				  event_type_name(ev->type), spy->id);
+			log_debug("- spy '%s'\n", spy->id);
 			ret = spy->func(spy->ctx, ev);
 
 			/*
@@ -145,8 +167,10 @@ static int notify_dynamic(struct event *ev)
 			 * - claim an event (no others will see it)
 			 * - return an error from the event
 			 */
-			if (ret)
+			if (ret) {
+				spy_failed(ev, spy->id, ret);
 				return log_msg_ret("spy", ret);
+			}
 		}
 	}
 
@@ -161,6 +185,7 @@ int _event_notify(enum event_t type, void *data)
 	};
 	int ret;
 
+	log_debug("event %x/%s\n", type, event_type_name(type));
 	ret = notify_static(&event);
 	if (ret)
 		return log_msg_ret("sta", ret);
@@ -182,7 +207,7 @@ int _event_notify_null(enum event_t type)
 void _event_notify_init(enum event_t type)
 {
 	if (_event_notify_null(type)) {
-		printf("event %d/%s failed\n", type, event_type_name(type));
+		printf("event %x/%s failed\n", type, event_type_name(type));
 		hang();
 	}
 }

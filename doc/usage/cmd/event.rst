@@ -52,28 +52,29 @@ type and so run one after another::
 
     => event list
     Seq  Type                              Function  ID
-      0  14  boot_os_prep              619d995a8c61  vbe_req_os_prep
-      1  5   dm_post_probe             619d9975e5be  efi_disk_probe
-      2  6   dm_pre_remove             619d998175b1  dm_mdio_mux_parent_pre_remove
-      3  6   dm_pre_remove             619d9975e812  efi_disk_remove
-      4  f   ft_fixup                  619d995ac47f  abrec_ft_fixup
-      5  f   ft_fixup                  619d995a8cf5  bootmeth_vbe_ft_fixup
-      6  f   ft_fixup                  619d995a9cd8  bootmeth_vbe_simple_ft_fixup
-      7  c   last_stage_init           619d99799c7a  alloc_write_acpi_tables
-      8  c   last_stage_init           619d996bbd8c  debug_announce
-      9  c   last_stage_init           619d99743085  efi_block_device_create
-      a  c   last_stage_init           619d997420a5  efi_sandbox_init
-      b  c   last_stage_init           619d99761d48  install_smbios_table
-      c  c   last_stage_init           619d99575d5f  last_stage_init
-      d  c   last_stage_init           619d9979284f  tpm_evt_autostart
-      e  c   last_stage_init           619d996d29d2  vfs_init
-      f  8   misc_init_f               619d995759e2  sandbox_early_getopt_check
-     10  17  rng_seed                  619d9988c268  h_rng_seed
-     11  b   settings_r                619d9957b499  sandbox_settings
-     12  1   test                      619d99b3f68b  h_adder_simple
+      0  17  board_late_init           5fa966e55499  sandbox_check_ec_setup_acpi
+      1  20  boot_os_prep              5fa966e82c61  vbe_req_os_prep
+      2  5   dm_post_probe             5fa96703856e  efi_disk_probe
+      3  6   dm_pre_remove             5fa9670f1531  dm_mdio_mux_parent_pre_remove
+      4  6   dm_pre_remove             5fa9670387c2  efi_disk_remove
+      5  1b  ft_fixup                  5fa966e8647f  abrec_ft_fixup
+      6  1b  ft_fixup                  5fa966e82cf5  bootmeth_vbe_ft_fixup
+      7  1b  ft_fixup                  5fa966e83cd8  bootmeth_vbe_simple_ft_fixup
+      8  18  last_stage_init           5fa967073c2a  alloc_write_acpi_tables
+      9  18  last_stage_init           5fa966f95d3e  debug_announce
+      a  18  last_stage_init           5fa96701d035  efi_block_device_create
+      b  18  last_stage_init           5fa96701c055  efi_sandbox_init
+      c  18  last_stage_init           5fa96703bcf8  install_smbios_table
+      d  18  last_stage_init           5fa966e4fd5f  last_stage_init
+      e  18  last_stage_init           5fa96706c7ff  tpm_evt_autostart
+      f  18  last_stage_init           5fa966fac971  vfs_init
+     10  8   misc_init_f               5fa966e4f9e2  sandbox_early_getopt_check
+     11  23  rng_seed                  5fa9671661fa  h_rng_seed
+     12  15  settings_r                5fa966e55556  sandbox_settings
+     13  1   test                      5fa96741961d  h_adder_simple
 
 Both the sequence number and the type are shown in hex, so the last two spies
-above are numbers 17 and 18 in the list, and the rng_seed type is 23.
+above are numbers 18 and 19 in the list, and the rng_seed type is 35.
 
 Return value
 ------------
