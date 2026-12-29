@@ -523,13 +523,11 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_POST, post_output_backlog);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_PCI_INIT_R) && IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
 	/*
 	 * Do early PCI configuration _before_ the flash gets initialised,
 	 * because PCU resources are crucial for flash access on some boards.
 	 */
-	INITCALL(pci_init);
-#endif
+	INITCALL_IF(CONFIG_SYS_EARLY_PCI_INIT, pci_init);
 	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
 	INITCALL_EVT(EVT_POWER_INIT);
 	INITCALL_IF(CONFIG_MTD_NOR_FLASH, flash_setup);
@@ -548,12 +546,7 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_PCI_INIT_R) && !IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
-	/*
-	 * Do pci configuration
-	 */
-	INITCALL(pci_init);
-#endif
+	INITCALL_IF(CONFIG_PCI_INIT_LATE, pci_init);
 	INITCALL(stdio_add_devices);
 	INITCALL(jumptable_init);
 	INITCALL_IF(CONFIG_LEGACY_API, legacy_api_init);
