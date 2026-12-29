@@ -51,6 +51,7 @@
 #include <nand.h>
 #include <of_live.h>
 #include <onenand_uboot.h>
+#include <pram.h>
 #include <pvblock.h>
 #include <scsi.h>
 #include <serial.h>
@@ -473,24 +474,6 @@ static int initr_post(void)
 	return 0;
 }
 
-#if defined(CFG_PRAM)
-/*
- * Export available size of memory for Linux, taking into account the
- * protected RAM at top of memory
- */
-int initr_mem(void)
-{
-	ulong pram = 0;
-	char memsz[32];
-
-	pram = env_get_ulong("pram", 10, CFG_PRAM);
-	sprintf(memsz, "%ldk", (long int)((gd->ram_size / 1024) - pram));
-	env_set("mem", memsz);
-
-	return 0;
-}
-#endif
-
 static int initr_lmb(void)
 {
 	if (IS_ENABLED(CONFIG_LMB))
@@ -671,9 +654,7 @@ static void initcall_run_r(void)
 	INITCALL_IF(CONFIG_POST, initr_post);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_LAST_STAGE_INIT);
-#if defined(CFG_PRAM)
-	INITCALL(initr_mem);
-#endif
+	INITCALL_IF(CONFIG_PRAM, pram_set_env);
 	INITCALL(run_main_loop);
 }
 

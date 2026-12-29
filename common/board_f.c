@@ -37,6 +37,7 @@
 #include <memtop.h>
 #include <os.h>
 #include <post.h>
+#include <pram.h>
 #include <relocate.h>
 #include <serial.h>
 #include <spl.h>
@@ -409,20 +410,6 @@ static int setup_dest_addr(void)
 	gd->initial_relocaddr = gd->relocaddr;
 	return 0;
 }
-
-#ifdef CFG_PRAM
-/* reserve protected RAM */
-static int reserve_pram(void)
-{
-	ulong reg;
-
-	reg = env_get_ulong("pram", 10, CFG_PRAM);
-	gd->relocaddr -= (reg << 10);		/* size is in kB */
-	debug("Reserving %ldk for protected RAM at %08lx\n", reg,
-	      gd->relocaddr);
-	return 0;
-}
-#endif /* CFG_PRAM */
 
 /* Round memory pointer down to next 4 kB limit */
 static int reserve_round_4k(void)
@@ -1029,9 +1016,7 @@ static void initcall_run_f(void)
 	INITCALL_EVT(EVT_DRAM_BANKS);
 	INITCALL(setup_ram_config);
 	INITCALL(setup_dest_addr);
-#ifdef CFG_PRAM
-	INITCALL(reserve_pram);
-#endif
+	INITCALL_IF(CONFIG_PRAM, pram_reserve);
 	INITCALL(reserve_round_4k);
 	INITCALL(setup_relocaddr_from_bloblist);
 	INITCALL(arch_reserve_mmu);

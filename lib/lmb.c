@@ -7,15 +7,14 @@
  */
 
 #include <alist.h>
-#include <config.h>
 #include <efi_loader.h>
-#include <env.h>
 #include <event.h>
 #include <image.h>
 #include <mapmem.h>
 #include <lmb.h>
 #include <log.h>
 #include <malloc.h>
+#include <pram.h>
 #include <spl.h>
 
 #include <asm/global_data.h>
@@ -593,10 +592,8 @@ static void lmb_reserve_uboot_region(void)
 	 */
 	debug("## Current stack ends at 0x%08lx\n", (ulong)rsv_start);
 
-#ifdef CFG_PRAM
-	pram = env_get_ulong("pram", 10, CFG_PRAM);
-	pram = pram << 10; /* size is in kB */
-#endif
+	if (IS_ENABLED(CONFIG_PRAM))
+		pram = pram_get_size() << 10;
 
 	for (bank = 0; bank < CONFIG_NR_DRAM_BANKS; bank++) {
 		if (!gd->dram[bank].size ||

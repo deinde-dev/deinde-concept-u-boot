@@ -210,6 +210,7 @@ config SYS_CONFIG_NAME
 	default "tegra"
 
 config TEGRA_PRAM
+	select PRAM
 	select TEGRA_SUPPORT_NON_SECURE if TEGRA114 || TEGRA124
 	bool "Support reservation of the protected RAM"
 	help

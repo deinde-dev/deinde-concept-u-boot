@@ -140,6 +140,7 @@ choice
 config TARGET_M5235EVB
 	bool "Support M5235EVB"
 	select M5235
+	select PRAM
 
 config TARGET_COBRA5272
 	bool "Support cobra5272"
@@ -153,6 +154,7 @@ config TARGET_EB_CPU5282
 config TARGET_M5208EVBE
 	bool "Support M5208EVBE"
 	select M5208
+	select PRAM
 
 config TARGET_M5249EVB
 	bool "Support M5249EVB"
@@ -177,14 +179,17 @@ config TARGET_M5282EVB
 config TARGET_M53017EVB
 	bool "Support M53017EVB"
 	select M53015
+	select PRAM
 
 config TARGET_M5329EVB
 	bool "Support M5329EVB"
 	select M5329
+	select PRAM
 
 config TARGET_M5373EVB
 	bool "Support M5373EVB"
 	select M5373
+	select PRAM
 
 config TARGET_AMCORE
 	bool "Support AMCORE"
@@ -194,6 +199,7 @@ config TARGET_STMARK2
 	bool "Support stmark2"
 	select CF_DSPI
 	select M54418
+	select PRAM
 
 config TARGET_QEMU_M68K
 	bool "Support QEMU m68k virt"

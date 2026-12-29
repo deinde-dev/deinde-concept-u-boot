@@ -208,6 +208,7 @@ config TARGET_KMCENT2
 	select VENDOR_KM
 	select EVENT
 	select FSL_CORENET
+	select PRAM
 	select SYS_DPAA_FMAN
 	select SYS_DPAA_PME
 	select SYS_L3_SIZE_256KB

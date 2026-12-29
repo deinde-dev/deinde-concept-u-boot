@@ -892,6 +892,15 @@ config GET_CLOCKS
 	  Call get_clocks() in board_init_f() so that the SoC can work out its
 	  clock speeds, before the timer and the console are set up
 
+config PRAM
+	bool
+	phases ppl
+	default y if OMAP54XX && TI_SECURE_DEVICE && TI_SECURE_EMIF_REGION_START = 0x0
+	help
+	  Reserve some 'protected RAM' at the top of memory, which U-Boot does
+	  not overwrite. The board must define CFG_PRAM to the size to use, in
+	  KiB. The 'pram' environment variable overrides this.
+
 config LAST_STAGE_INIT
 	bool "Call board-specific as last setup step"
 	select EVENT
