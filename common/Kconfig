@@ -914,7 +914,7 @@ config JUMP_TO_COPY
 config CPU_INIT_R
 	bool
 	phases ppl
-	default y if PPC || MCF5301x || X86
+	default y if MPC85xx || (MPC83xx && QE) || MCF5301x || X86
 	help
 	  Call cpu_init_r() after relocation, once the flash is ready, so that
 	  the architecture can set up the higher-level parts of the CPU, such as
