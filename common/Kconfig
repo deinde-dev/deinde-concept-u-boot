@@ -911,6 +911,15 @@ config JUMP_TO_COPY
 	  RAM. On ARM the assembly code does this, after board_init_f() returns.
 	  Sandbox and the EFI app do not relocate.
 
+config CPU_INIT_R
+	bool
+	phases ppl
+	default y if PPC || M68K || X86
+	help
+	  Call cpu_init_r() after relocation, once the flash is ready, so that
+	  the architecture can set up the higher-level parts of the CPU, such as
+	  its other cores.
+
 config PRAM
 	bool
 	phases ppl

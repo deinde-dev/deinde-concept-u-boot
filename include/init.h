@@ -281,6 +281,14 @@ void board_init_r(struct global_data *id, ulong dest_addr)
  */
 int board_init(void);
 
+/**
+ * cpu_init_r() - Set up the higher-level parts of the CPU
+ *
+ * This is called after relocation, once the flash is ready. It is only
+ * available with CONFIG_CPU_INIT_R
+ *
+ * Return: 0 if OK, other value on error, in which case booting stops
+ */
 int cpu_init_r(void);
 
 /**

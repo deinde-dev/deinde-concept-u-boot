@@ -540,10 +540,8 @@ static void initcall_run_r(void)
 	INITCALL_EVT(EVT_POWER_INIT);
 	INITCALL_IF(CONFIG_MTD_NOR_FLASH, flash_setup);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_PPC) || IS_ENABLED(CONFIG_M68K) || IS_ENABLED(CONFIG_X86)
 	/* initialize higher level parts of CPU like time base and timers */
-	INITCALL(cpu_init_r);
-#endif
+	INITCALL_IF(CONFIG_CPU_INIT_R, cpu_init_r);
 	INITCALL_IF(CONFIG_EFI_LOADER, efi_init_early);
 	INITCALL_IF(CONFIG_CMD_NAND, initr_nand);
 	INITCALL_IF(CONFIG_CMD_ONENAND, initr_onenand);
