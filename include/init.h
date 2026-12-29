@@ -272,6 +272,18 @@ void board_init_r(struct global_data *id, ulong dest_addr)
 #endif
 
 int cpu_init_r(void);
+
+/**
+ * flash_setup() - Set up the NOR flash
+ *
+ * This probes the flash, shows its size and records its details in the board
+ * info. It does nothing if is_flash_available() says that the flash cannot be
+ * used. It is only available with CONFIG_MTD_NOR_FLASH
+ *
+ * Return: 0 (always)
+ */
+int flash_setup(void);
+
 int mac_read_from_eeprom(void);
 
 /**

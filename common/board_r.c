@@ -18,9 +18,6 @@
 #include <cyclic.h>
 #include <display_options.h>
 #include <exports.h>
-#ifdef CONFIG_MTD_NOR_FLASH
-#include <flash.h>
-#endif
 #include <hang.h>
 #include <image.h>
 #include <irq_func.h>
@@ -29,7 +26,6 @@
 #include <net.h>
 #include <asm/cache.h>
 #include <asm/global_data.h>
-#include <u-boot/crc.h>
 #include <binman.h>
 #include <command.h>
 #include <console.h>
@@ -303,58 +299,6 @@ static int initr_binman(void)
 	return ret;
 }
 
-#if defined(CONFIG_MTD_NOR_FLASH)
-__weak int is_flash_available(void)
-{
-	return 1;
-}
-
-static int initr_flash(void)
-{
-	ulong flash_size = 0;
-	struct bd_info *bd = gd->bd;
-
-	if (gd_ulib())
-		return 0;
-
-	if (!is_flash_available())
-		return 0;
-
-	puts("Flash: ");
-
-	flash_size = flash_init();
-
-	print_size(flash_size, "");
-#ifdef CONFIG_SYS_FLASH_CHECKSUM
-	/*
-	 * Compute and print flash CRC if flashchecksum is set to 'y'
-	 *
-	 * NOTE: Maybe we should add some schedule()? XXX
-	 */
-	if (env_get_yesno("flashchecksum") == 1) {
-		const uchar *flash_base = (const uchar *)CFG_SYS_FLASH_BASE;
-
-		printf("  CRC: %08X", crc32(0,
-					    flash_base,
-					    flash_size));
-	}
-#endif /* CONFIG_SYS_FLASH_CHECKSUM */
-	putc('\n');
-
-	/* update start of FLASH memory    */
-#ifdef CFG_SYS_FLASH_BASE
-	bd->bi_flashstart = CFG_SYS_FLASH_BASE;
-#endif
-	/* size of FLASH memory (final value) */
-	bd->bi_flashsize = flash_size;
-
-#if CONFIG_SYS_MONITOR_BASE == CFG_SYS_FLASH_BASE
-	bd->bi_flashoffset = monitor_flash_len;	/* reserved area for monitor */
-#endif
-	return 0;
-}
-#endif
-
 /* go init the NAND */
 static int initr_nand(void)
 {
@@ -596,9 +540,7 @@ static void initcall_run_r(void)
 #endif
 	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
 	INITCALL_EVT(EVT_POWER_INIT);
-#if IS_ENABLED(CONFIG_MTD_NOR_FLASH)
-	INITCALL(initr_flash);
-#endif
+	INITCALL_IF(CONFIG_MTD_NOR_FLASH, flash_setup);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_PPC) || IS_ENABLED(CONFIG_M68K) || IS_ENABLED(CONFIG_X86)
 	/* initialize higher level parts of CPU like time base and timers */

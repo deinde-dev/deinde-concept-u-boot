@@ -6,12 +6,71 @@
 
 /* #define DEBUG */
 
+#include <config.h>
+#include <display_options.h>
+#include <env.h>
 #include <flash.h>
+#include <init.h>
 #include <log.h>
+#include <stdio.h>
+#include <asm/global_data.h>
+#include <u-boot/crc.h>
 #include <u-boot/uuid.h>
 #include <linux/string.h>
 
 #include <mtd/cfi_flash.h>
+
+DECLARE_GLOBAL_DATA_PTR;
+
+__weak int is_flash_available(void)
+{
+	return 1;
+}
+
+int flash_setup(void)
+{
+	ulong flash_size = 0;
+	struct bd_info *bd = gd->bd;
+
+	if (gd_ulib())
+		return 0;
+
+	if (!is_flash_available())
+		return 0;
+
+	puts("Flash: ");
+
+	flash_size = flash_init();
+
+	print_size(flash_size, "");
+#ifdef CONFIG_SYS_FLASH_CHECKSUM
+	/*
+	 * Compute and print flash CRC if flashchecksum is set to 'y'
+	 *
+	 * NOTE: Maybe we should add some schedule()? XXX
+	 */
+	if (env_get_yesno("flashchecksum") == 1) {
+		const uchar *flash_base = (const uchar *)CFG_SYS_FLASH_BASE;
+
+		printf("  CRC: %08X", crc32(0,
+					    flash_base,
+					    flash_size));
+	}
+#endif /* CONFIG_SYS_FLASH_CHECKSUM */
+	putc('\n');
+
+	/* update start of FLASH memory    */
+#ifdef CFG_SYS_FLASH_BASE
+	bd->bi_flashstart = CFG_SYS_FLASH_BASE;
+#endif
+	/* size of FLASH memory (final value) */
+	bd->bi_flashsize = flash_size;
+
+#if CONFIG_SYS_MONITOR_BASE == CFG_SYS_FLASH_BASE
+	bd->bi_flashoffset = monitor_flash_len;	/* reserved area for monitor */
+#endif
+	return 0;
+}
 
 /*-----------------------------------------------------------------------
  * Functions
