@@ -7,6 +7,7 @@
  */
 
 #include <alist.h>
+#include <config.h>
 #include <efi_loader.h>
 #include <env.h>
 #include <event.h>
