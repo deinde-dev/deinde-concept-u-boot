@@ -911,6 +911,16 @@ config JUMP_TO_COPY
 	  RAM. On ARM the assembly code does this, after board_init_f() returns.
 	  Sandbox and the EFI app do not relocate.
 
+config ENABLE_CACHES
+	bool
+	phases ppl
+	default y if ARM || RISCV
+	help
+	  Call enable_caches() at the start of board_init_r(), so that the rest
+	  of the init sequence runs with the caches on. Other architectures
+	  enable their caches in assembly code, or when jumping to the copy of
+	  U-Boot in RAM.
+
 config CPU_INIT_R
 	bool
 	phases ppl

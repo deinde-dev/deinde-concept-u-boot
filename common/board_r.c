@@ -86,7 +86,6 @@ static int initr_reloc(void)
 	return 0;
 }
 
-#if defined(CONFIG_ARM) || defined(CONFIG_RISCV)
 /*
  * Some of these functions are needed purely because the functions they
  * call return void. If we change them to return 0, these stubs can go away.
@@ -98,7 +97,6 @@ static int initr_caches(void)
 
 	return 0;
 }
-#endif
 
 __weak int fixup_cpu(void)
 {
@@ -480,16 +478,16 @@ static void initcall_run_r(void)
 	INITCALL(initr_trace);
 	INITCALL(initr_reloc);
 	INITCALL(event_init);
-	/* TODO: could x86/PPC have this also perhaps? */
-#if IS_ENABLED(CONFIG_ARM) || IS_ENABLED(CONFIG_RISCV)
-	INITCALL(initr_caches);
-	/* Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
+	/*
+	 * TODO: could x86/PPC have this also perhaps?
+	 *
+	 * Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
 	 *	 A temporary mapping of IFC high region is since removed,
 	 *	 so environmental variables in NOR flash is not available
 	 *	 until board_init() is called below to remap IFC to high
 	 *	 region.
 	 */
-#endif
+	INITCALL_IF(CONFIG_ENABLE_CACHES, initr_caches);
 	INITCALL(initr_reloc_global_data);
 	/* the state is runtime data, relocated just above */
 	INITCALL(efi_state_init_default);
