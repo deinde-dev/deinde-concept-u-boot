@@ -334,13 +334,40 @@ int init_addr_map(void);
  */
 void main_loop(void);
 
-#if defined(CONFIG_ARM)
-void relocate_code(ulong addr_moni);
-#else
+/**
+ * relocate_code() - Copy U-Boot to RAM and jump to the copy
+ *
+ * This is not used with CONFIG_BOARD_INIT_F_R. On ARM it is only called from
+ * assembly code, where it takes just the relocation address and returns to an
+ * address set up by the caller
+ *
+ * @start_addr_sp: New stack pointer to use
+ * @new_gd: New global_data pointer to use
+ * @relocaddr: Address to copy U-Boot to
+ */
 void relocate_code(ulong start_addr_sp, struct global_data *new_gd,
 		   ulong relocaddr)
 	__attribute__ ((noreturn));
-#endif
+
+/**
+ * board_init_f_r_trampoline() - Switch to a new stack and run board_init_f_r()
+ *
+ * This is only available with CONFIG_BOARD_INIT_F_R
+ *
+ * @sp: New stack pointer to use
+ */
+void board_init_f_r_trampoline(ulong sp) __attribute__ ((noreturn));
+
+/**
+ * board_init_f_r_trampoline64() - Switch to a new stack, for 64-bit x86
+ *
+ * This is the 64-bit version of board_init_f_r_trampoline()
+ *
+ * @new_gd: New global_data pointer to use
+ * @sp: New stack pointer to use
+ */
+void board_init_f_r_trampoline64(struct global_data *new_gd, ulong sp)
+	__attribute__ ((noreturn));
 
 /* Show arch-specific information for the 'bd' command */
 void arch_print_bdinfo(void);

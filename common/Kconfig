@@ -902,6 +902,15 @@ config BOARD_INIT_F_R
 	  board_init_f_r(), which can enable the caches before jumping to the
 	  copy in RAM.
 
+config JUMP_TO_COPY
+	bool
+	phases ppl
+	default y if !ARM && !SANDBOX && !EFI_APP
+	help
+	  With this, board_init_f() finishes by jumping to the copy of U-Boot in
+	  RAM. On ARM the assembly code does this, after board_init_f() returns.
+	  Sandbox and the EFI app do not relocate.
+
 config PRAM
 	bool
 	phases ppl

@@ -812,13 +812,11 @@ static int setup_reloc(void)
 	return 0;
 }
 
-/* ARM calls relocate_code from its crt0.S */
-#if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX)
-
 static int jump_to_copy(void)
 {
-	if (IS_ENABLED(CONFIG_EFI_APP) || (gd->flags & GD_FLG_SKIP_RELOC))
+	if (gd->flags & GD_FLG_SKIP_RELOC)
 		return 0;
+
 	/*
 	 * x86 is special, but in a nice way. It uses a trampoline which
 	 * enables the dcache if possible.
@@ -827,26 +825,22 @@ static int jump_to_copy(void)
 	 * similarly for all archs. When we do generic relocation, hopefully
 	 * we can make all archs enable the dcache prior to relocation.
 	 */
-#if defined(CONFIG_X86) || defined(CONFIG_ARC)
-	/*
-	 * SDRAM and console are now initialised. The final stack can now
-	 * be setup in SDRAM. Code execution will continue in Flash, but
-	 * with the stack in SDRAM and Global Data in temporary memory
-	 * (CPU cache)
-	 */
-	arch_setup_gd(gd->new_gd);
-# if IS_ENABLED(CONFIG_X86_64)
-		board_init_f_r_trampoline64(gd->new_gd, gd->start_addr_sp);
-# else
+	if (IS_ENABLED(CONFIG_BOARD_INIT_F_R)) {
+		/*
+		 * SDRAM and console are now initialised. The final stack can
+		 * now be setup in SDRAM. Code execution will continue in Flash,
+		 * but with the stack in SDRAM and Global Data in temporary
+		 * memory (CPU cache)
+		 */
+		arch_setup_gd(gd->new_gd);
+		if (IS_ENABLED(CONFIG_X86_64))
+			board_init_f_r_trampoline64(gd->new_gd,
+						    gd->start_addr_sp);
 		board_init_f_r_trampoline(gd->start_addr_sp);
-# endif
-#else
-	relocate_code(gd->start_addr_sp, gd->new_gd, gd->relocaddr);
-#endif
+	}
 
-	return 0;
+	relocate_code(gd->start_addr_sp, gd->new_gd, gd->relocaddr);
 }
-#endif
 
 /* Record the board_init_f() bootstage (after arch_cpu_init()) */
 static int initf_bootstage(void)
@@ -1054,9 +1048,7 @@ static void initcall_run_f(void)
 	 * watchdog device is not serviced is as small as possible.
 	 */
 	INITCALL(cyclic_unregister_all);
-#if !IS_ENABLED(CONFIG_ARM) && !IS_ENABLED(CONFIG_SANDBOX)
-	INITCALL(jump_to_copy);
-#endif
+	INITCALL_IF(CONFIG_JUMP_TO_COPY, jump_to_copy);
 }
 
 void board_init_f(ulong boot_flags)
@@ -1072,12 +1064,10 @@ void board_init_f(ulong boot_flags)
 
 	initcall_run_f();
 
-#if !defined(CONFIG_ARM) && !defined(CONFIG_SANDBOX) && \
-		!defined(CONFIG_EFI_APP) && !IS_ENABLED(CONFIG_X86_64) && \
-		!defined(CONFIG_ARC)
 	/* NOTREACHED - jump_to_copy() does not return */
-	hang();
-#endif
+	if (IS_ENABLED(CONFIG_JUMP_TO_COPY) && !IS_ENABLED(CONFIG_X86_64) &&
+	    !IS_ENABLED(CONFIG_ARC))
+		hang();
 }
 
 #if IS_ENABLED(CONFIG_BOARD_INIT_F_R)
