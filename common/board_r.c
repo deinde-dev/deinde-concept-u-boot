@@ -177,13 +177,11 @@ __weak int arch_initr_trap(void)
 	return 0;
 }
 
-#if defined(CONFIG_SYS_INIT_RAM_LOCK) && defined(CONFIG_E500)
 static int initr_unlock_ram_in_cache(void)
 {
 	unlock_ram_in_cache();	/* it's time to unlock D-cache in e500 */
 	return 0;
 }
-#endif
 
 static int initr_barrier(void)
 {
@@ -491,9 +489,7 @@ static void initcall_run_r(void)
 	INITCALL(initr_reloc_global_data);
 	/* the state is runtime data, relocated just above */
 	INITCALL(efi_state_init_default);
-#if IS_ENABLED(CONFIG_SYS_INIT_RAM_LOCK) && IS_ENABLED(CONFIG_E500)
-	INITCALL(initr_unlock_ram_in_cache);
-#endif
+	INITCALL_IF(CONFIG_UNLOCK_INIT_RAM, initr_unlock_ram_in_cache);
 	INITCALL(initr_barrier);
 	INITCALL(initr_malloc);
 	INITCALL(log_init);

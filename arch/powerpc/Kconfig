@@ -52,6 +52,15 @@ config SYS_INIT_RAM_LOCK
 	phases ppl
 	depends on MPC83xx || MPC85xx
 
+config UNLOCK_INIT_RAM
+	bool
+	phases ppl
+	default y if SYS_INIT_RAM_LOCK && E500
+	help
+	  Unlock the L1 cache soon after relocation, since the initial RAM is no
+	  longer needed. Without this, the cache stays locked until an OS is
+	  booted.
+
 config SYS_SRIO
 	bool "Serial RapidIO support"
 

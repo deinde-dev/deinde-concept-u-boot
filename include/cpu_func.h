@@ -63,6 +63,14 @@ int mmu_status(void);
 
 /* arch/$(ARCH)/lib/cache.c */
 void enable_caches(void);
+
+/**
+ * unlock_ram_in_cache() - Stop using the L1 cache as RAM
+ *
+ * This is only available on PowerPC, with CONFIG_SYS_INIT_RAM_LOCK
+ */
+void unlock_ram_in_cache(void);
+
 void flush_cache(unsigned long addr, unsigned long size);
 void flush_dcache_all(void);
 void flush_dcache_range(unsigned long start, unsigned long stop);
