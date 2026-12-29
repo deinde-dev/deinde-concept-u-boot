@@ -213,6 +213,17 @@ int print_cpuinfo(void);
 #endif
 int timer_init(void);
 
+/**
+ * dma_timer_init() - Set up the ColdFire DMA timer
+ *
+ * This installs an interrupt handler and counts the ticks in a variable, so it
+ * must be called after relocation, once interrupts are set up. It is only
+ * available with CONFIG_MCFTMR
+ *
+ * Return: 0 (always succeeds)
+ */
+int dma_timer_init(void);
+
 /* common/init/board_init.c */
 extern ulong monitor_flash_len;
 

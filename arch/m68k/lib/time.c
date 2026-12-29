@@ -78,7 +78,7 @@ void dtimer_interrupt(void *not_used)
 	}
 }
 
-int timer_init(void)
+int dma_timer_init(void)
 {
 	volatile dtmr_t *timerp = (dtmr_t *) (CFG_SYS_TMR_BASE);
 

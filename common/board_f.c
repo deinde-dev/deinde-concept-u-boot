@@ -992,9 +992,7 @@ static void initcall_run_f(void)
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);
 	INITCALL_IF(CONFIG_GET_CLOCKS, get_clocks); /* CPU and bus clocks */
-#if !IS_ENABLED(CONFIG_MCFTMR)
 	INITCALL(timer_init);		/* initialize timer */
-#endif
 	INITCALL_EVT(EVT_BOARD_POSTCLK_INIT);
 	INITCALL(env_init);		/* initialize environment */
 	INITCALL(init_baud_rate);	/* initialze baudrate settings */

@@ -664,7 +664,7 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_CMD_KGDB, kgdb_init);
 	INITCALL(interrupt_init);
-	INITCALL_IF(CONFIG_M68K, timer_init);
+	INITCALL_IF(CONFIG_MCFTMR, dma_timer_init);
 	/* PPC has a udelay(20) here dating from 2002. Why? */
 	INITCALL_EVT(EVT_BOARD_LATE_INIT);
 	INITCALL_IF(CONFIG_PCI_ENDPOINT, pci_ep_init);
