@@ -717,7 +717,6 @@ int setup_bdinfo(void)
 	return arch_setup_bdinfo();
 }
 
-#ifdef CONFIG_POST
 static int init_post(void)
 {
 	post_bootmode_init();
@@ -725,7 +724,6 @@ static int init_post(void)
 
 	return 0;
 }
-#endif
 
 static int reloc_and_fix_fdt(void)
 {
@@ -1010,13 +1008,9 @@ static void initcall_run_f(void)
 	INITCALL_IF(CONFIG_SYS_I2C_LEGACY, init_func_i2c);
 	INITCALL(announce_dram_init);
 	INITCALL(dram_init);		/* configure available RAM banks */
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(post_init_f);
-#endif
+	INITCALL_IF(CONFIG_POST, post_init_f);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(init_post);
-#endif
+	INITCALL_IF(CONFIG_POST, init_post);
 	WATCHDOG_RESET();
 	/*
 	 * Now that we have DRAM mapped and working, we can

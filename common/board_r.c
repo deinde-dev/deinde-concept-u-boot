@@ -467,13 +467,11 @@ static int initr_net(void)
 }
 #endif
 
-#ifdef CONFIG_POST
 static int initr_post(void)
 {
 	post_run(NULL, POST_RAM | post_bootmode_get(0));
 	return 0;
 }
-#endif
 
 #if defined(CFG_PRAM)
 /*
@@ -612,9 +610,7 @@ static void initcall_run_r(void)
 	INITCALL(arch_initr_trap);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_R);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(post_output_backlog);
-#endif
+	INITCALL_IF(CONFIG_POST, post_output_backlog);
 	WATCHDOG_RESET();
 #if IS_ENABLED(CONFIG_PCI_INIT_R) && IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
 	/*
@@ -672,9 +668,7 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL(initr_net);
 #endif
-#if IS_ENABLED(CONFIG_POST)
-	INITCALL(initr_post);
-#endif
+	INITCALL_IF(CONFIG_POST, initr_post);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_LAST_STAGE_INIT);
 #if defined(CFG_PRAM)
