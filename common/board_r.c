@@ -71,9 +71,7 @@ ulong monitor_flash_len;
 
 static int initr_trace(void)
 {
-#ifdef CONFIG_TRACE
-	trace_init(gd->trace_buff, CONFIG_TRACE_BUFFER_SIZE);
-#endif
+	trace_init(gd_trace_buff(), gd_trace_size());
 
 	return 0;
 }
@@ -470,7 +468,7 @@ static void initcall_run_r(void)
 	 * Please do not add logic to this function (variables, if (), etc.).
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
-	INITCALL(initr_trace);
+	INITCALL_IF(CONFIG_TRACE, initr_trace);
 	INITCALL(initr_reloc);
 	INITCALL(event_init);
 	/*
