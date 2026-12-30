@@ -126,13 +126,13 @@ static int initr_reloc_global_data(void)
 	 */
 	fixup_cpu();
 #endif
-#ifdef CONFIG_ENV_RELOC_GD_ENV_ADDR
+
 	/*
 	 * Relocate the early env_addr pointer unless we know it is not inside
 	 * the binary. Some systems need this and for the rest, it doesn't hurt.
 	 */
-	gd->env_addr += gd->reloc_off;
-#endif
+	if (IS_ENABLED(CONFIG_ENV_RELOC_GD_ENV_ADDR))
+		gd->env_addr += gd->reloc_off;
 
 	/*
 	 * For CONFIG_OF_EMBED case the FDT is embedded into ELF, available by
@@ -142,11 +142,9 @@ static int initr_reloc_global_data(void)
 	if (IS_ENABLED(CONFIG_OF_EMBED))
 		fdtdec_setup_embed();
 
-#ifdef CONFIG_EFI_LOADER
-	if (!(gd->flags & GD_FLG_SKIP_RELOC))
+	if (IS_ENABLED(CONFIG_EFI_LOADER) && !(gd->flags & GD_FLG_SKIP_RELOC))
 		efi_runtime_relocate(gd->relocaddr, NULL);
 
-#endif
 	/*
 	 * We are done with all relocations change the permissions of the binary
 	 * NOTE: __start_rodata etc are defined in arm64 linker scripts and
@@ -194,10 +192,9 @@ static int initr_malloc(void)
 {
 	ulong start;
 
-#if IS_ENABLED(CONFIG_SYS_MALLOC_F)
-	debug("Pre-reloc malloc() used %#x bytes (%d KB)\n", gd->malloc_ptr,
-	      gd->malloc_ptr / 1024);
-#endif
+	debug("Pre-reloc malloc() used %#x bytes (%d KB)\n", gd_malloc_ptr(),
+	      gd_malloc_ptr() / 1024);
+
 	/* The malloc area is immediately below the monitor copy in DRAM */
 	/*
 	 * This value MUST match the value of gd->start_addr_sp in board_f.c:
