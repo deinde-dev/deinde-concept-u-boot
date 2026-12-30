@@ -55,7 +55,7 @@ int print_cpuinfo(void)
 	return 0;
 }
 
-int arch_cpu_init(void)
+static int npcm8xx_enable_icache(void)
 {
 	if (!IS_ENABLED(CONFIG_SYS_DCACHE_OFF)) {
 		/* Enable cache to speed up system running */
@@ -69,6 +69,11 @@ int arch_cpu_init(void)
 	}
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return npcm8xx_enable_icache();
 }
 
 static struct mm_region npcm_mem_map[] = {

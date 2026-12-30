@@ -257,7 +257,7 @@ void board_gpio_init(void)
 	return;
 }
 
-int arch_cpu_init(void)
+static int da850_init_lowlevel(void)
 {
 	/* Unlock kick registers */
 	writel(DV_SYSCFG_KICK0_UNLOCK, &davinci_syscfg_regs->kick0);
@@ -309,4 +309,9 @@ int arch_cpu_init(void)
 #endif
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return da850_init_lowlevel();
 }

@@ -33,7 +33,7 @@ void reset_cpu(void)
 }
 
 #if defined(CONFIG_ARCH_CPU_INIT)
-int arch_cpu_init(void)
+static int lpc32xx_flush_dcache(void)
 {
 	/*
 	 * It might be necessary to flush data cache, if U-Boot is loaded
@@ -42,6 +42,11 @@ int arch_cpu_init(void)
 	flush_dcache_all();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return lpc32xx_flush_dcache();
 }
 #else
 #error "You have to select CONFIG_ARCH_CPU_INIT"

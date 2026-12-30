@@ -151,7 +151,7 @@ static void msmc_k2g_setup(void)
 	msmc_share_all_segments(KS2_MSMC_SEGMENT_DEBUG);
 }
 
-int arch_cpu_init(void)
+static int keystone_init_msmc_and_pcie(void)
 {
 	chip_configuration_unlock();
 	icache_enable();
@@ -189,6 +189,11 @@ int arch_cpu_init(void)
 #endif
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return keystone_init_msmc_and_pcie();
 }
 
 void reset_cpu(void)

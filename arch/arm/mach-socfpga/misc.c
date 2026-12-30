@@ -167,7 +167,7 @@ void socfpga_fpga_add(void *fpga_desc)
 }
 #endif
 
-int arch_cpu_init(void)
+static int socfpga_init_managers_and_wdt(void)
 {
 	socfpga_get_managers_addr();
 
@@ -191,6 +191,11 @@ int arch_cpu_init(void)
 #endif
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return socfpga_init_managers_and_wdt();
 }
 
 #ifndef CONFIG_XPL_BUILD
