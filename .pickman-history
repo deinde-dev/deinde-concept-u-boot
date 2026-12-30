@@ -115362,3 +115362,66 @@ I fixed the allyesconfig build failure. The fix is on local branch `cherry-81cc0
 
 ---
 
+## 2026-12-29: us/next
+
+Branch: cherry-e57592cee3ba
+
+Commits:
+- e57592cee3ba spi: spi-mem: add spi-mem caps support
+- 0ea32fe2e1b7 spi: spi-mem: Transform the read operation template
+- a0452e0a41c6 spi: spi-mem: Create a secondary read operation
+- b5ac4a278384 spi: spi-mem: Add a no_cs_assertion capability
+- d2f5a9934b07 spi: spi-mem: sync code and behavior with linux
+- 0c20bd3c8f87 spi: cadence-qspi: Prevent SPI NAND continuous reads
+- 94bef872866b mtd: spinand: sync core code with linux-7.4-rc6 release
+- 83d2ae1b06a4 mtd: spinand: switch flash to SSDR mode just before OS start
+- 7ee3f6ea057c mtd: spinand: update flash drivers to match linux-7.4-rc6 release
+- 1f8da958b8a0 Merge patch series "mtd: spinand: sync with linux-7.4-rc6"
+
+### Conversation log
+The tree is clean and the branch name is free, so I'll create the branch and start with the first pick.
+
+The first commit is clean. I'll run the same steps on the rest one at a time, stopping at the first conflict, conversion, delta mismatch or build failure.
+
+The conflict is only the `CONFIG_IS_ENABLED` spelling. This tree has rearranged the SPI NOR code though, so I'll check for other `op_tmpl` users that the original commit doesn't cover.
+
+All `op_tmpl` users are covered. I'll keep the incoming logic with this tree's `IS_ENABLED(CONFIG_...)` spelling.
+
+The conflict is resolved, with line counts matching the original. On to the remaining commits.
+
+Now the merge commit.
+
+I'll replace the leftover conflict comment with a proper note, then run the final sandbox build plus some boards that compile the changed drivers.
+
+`-s` only summarises existing results, so that board run may not have built anything. I'll run it properly.
+
+The proper build turned up a real problem that the sandbox build missed: warnings in the spinand driver declaration.
+
+All 10 commits are on `cherry-e57592cee3ba`, based on `ci/master`, and the branch is ready to push. The final sandbox build passes with no warnings or errors.
+
+**Extra builds:** sandbox has `CONFIG_MTD_SPI_NAND` off, so it never compiles most of this series. I therefore built every commit on eight more boards covering TI, Airoha, i.MX, Aspeed, MediaTek and STM32. Nothing failed, and there are no warnings from the C drivers. Some boards still report missing firmware blobs, and evb-ast2600 gives device-tree warnings; this series changes no device-tree files. I haven't run anything on hardware or run any unit tests.
+
+| Source | Picked as | Result |
+|---|---|---|
+| e57592cee3ba | f579e13a378a | clean |
+| 0ea32fe2e1b7 | 88de3763a193 | conflict resolved |
+| a0452e0a41c6 | f56c5ad6aedb | clean |
+| b5ac4a278384 | fcc142a5dab6 | clean |
+| d2f5a9934b07 | 573216a2dcc4 | clean |
+| 0c20bd3c8f87 | 0882310a99a5 | clean |
+| 94bef872866b | 8fb1b1319473 | clean |
+| 83d2ae1b06a4 | fcdebbaf8a55 | one-line fix-up |
+| 7ee3f6ea057c | 6b2c20727ab0 | clean |
+| 1f8da958b8a0 (merge) | adad1688dff8 | conflict resolved, empty commit |
+
+**Fix-ups (each has a note in its commit message):**
+- **0ea32fe2e1b7:** `spi-nor-core.c` conflicted only because this tree writes `IS_ENABLED(CONFIG_SPI_DIRMAP)`. I kept that spelling and took the new logic.
+- **83d2ae1b06a4:** the driver now uses `.remove = dm_remove_ptr(spinand_remove)`. Without it, there were compiler warnings in `drivers/mtd/nand/spi/core.c`, because this tree drops the remove method when `CONFIG_DM_DEVICE_REMOVE` is off.
+- **1f8da958b8a0:** this hit the same spelling conflict. The series was already applied, so the commit is empty as expected.
+
+I found the `dm_remove_ptr()` problem after all the picks were done. To put the fix in the right commit, I amended it and replayed the two commits above it, on this unpushed branch only.
+
+**Deltas:** there are no concerning ones. Changed files and line counts match the originals for every regular commit. `split-check` found nothing to convert.
+
+---
+
