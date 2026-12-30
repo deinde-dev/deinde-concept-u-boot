@@ -15,12 +15,9 @@
 #include <legacy_api.h>
 #include <bootstage.h>
 #include <cpu_func.h>
-#include <cyclic.h>
-#include <display_options.h>
 #include <exports.h>
 #include <hang.h>
 #include <image.h>
-#include <irq_func.h>
 #include <lmb.h>
 #include <log.h>
 #include <net.h>
@@ -38,23 +35,18 @@
 #include <initcall.h>
 #include <kgdb.h>
 #include <irq_func.h>
-#include <led.h>
 #include <malloc.h>
 #include <mapmem.h>
-#include <miiphy.h>
-#include <mmc.h>
 #include <mux.h>
 #include <nand.h>
 #include <of_live.h>
 #include <onenand_uboot.h>
 #include <pram.h>
 #include <pvblock.h>
-#include <scsi.h>
 #include <serial.h>
 #include <stdio_dev.h>
 #include <timer.h>
 #include <trace.h>
-#include <watchdog.h>
 #include <xen.h>
 #include <asm/sections.h>
 #include <dm/root.h>
@@ -62,8 +54,6 @@
 #include <linux/compiler.h>
 #include <linux/err.h>
 #include <wdt.h>
-#include <asm-generic/gpio.h>
-#include <relocate.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
