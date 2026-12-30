@@ -50,6 +50,16 @@ static inline uint get_svr(void)
 	return mfspr(SVR);
 }
 
+/**
+ * t4080_disable_cores() - Disable the parts of a T4240 which T4080 lacks
+ *
+ * This turns off the second cluster of cores, along with some peripherals. It
+ * does nothing on other SoCs.
+ *
+ * Return: 0 (always)
+ */
+int t4080_disable_cores(void);
+
 #if defined(CONFIG_MPC85xx) || defined(CONFIG_MPC83xx)
 unsigned char	in8(unsigned int);
 void		out8(unsigned int, unsigned char);
