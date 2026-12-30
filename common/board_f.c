@@ -893,11 +893,6 @@ __weak int reserve_arch(void)
 	return 0;
 }
 
-__weak int checkcpu(void)
-{
-	return 0;
-}
-
 __weak int clear_bss(void)
 {
 	return 0;
@@ -924,9 +919,6 @@ static int initf_upl(void)
 
 	return 0;
 }
-
-/* SoCs still provide this as a function */
-EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY, checkcpu);
 
 static void initcall_run_f(void)
 {

@@ -7,7 +7,6 @@
 
 #include <dm.h>
 #include <cpu.h>
-#include <cpu_func.h>
 #include <event.h>
 #include <init.h>
 #include <log.h>
@@ -88,11 +87,8 @@ static int broadwell_prepare_ram_init(void)
 
 	return 0;
 }
-
-int checkcpu(void)
-{
-	return broadwell_prepare_ram_init();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY,
+		    broadwell_prepare_ram_init);
 
 void board_debug_uart_init(void)
 {

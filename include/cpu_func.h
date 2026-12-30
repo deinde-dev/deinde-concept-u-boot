@@ -39,16 +39,6 @@ u32 cpu_mask(void);
 u32 cpu_dsp_mask(void);
 int is_core_valid(unsigned int core);
 
-/**
- * checkcpu() - perform an early check of the CPU
- *
- * This is used on PowerPC, SH and X86 machines as a CPU init mechanism. It is
- * called during the pre-relocation init sequence in board_init_f().
- *
- * Return: 0 if oK, -ve on error
- */
-int checkcpu(void);
-
 void smp_set_core_boot_addr(unsigned long addr, int corenr);
 void smp_kick_all_cpus(void);
 

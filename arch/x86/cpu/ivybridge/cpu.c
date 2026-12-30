@@ -181,11 +181,8 @@ static int ivybridge_prepare_ram_init(void)
 
 	return 0;
 }
-
-int checkcpu(void)
-{
-	return ivybridge_prepare_ram_init();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY,
+		    ivybridge_prepare_ram_init);
 
 void board_debug_uart_init(void)
 {

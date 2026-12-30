@@ -7,6 +7,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <asm/io.h>
 #include <asm/ppc.h>
 #include <asm/processor.h>
@@ -48,8 +49,5 @@ static int t4080_disable_cores(void)
 
 	return 0;
 }
-
-int checkcpu(void)
-{
-	return t4080_disable_cores();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY,
+		    t4080_disable_cores);

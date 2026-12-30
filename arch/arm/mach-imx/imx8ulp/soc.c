@@ -798,11 +798,8 @@ static int imx8ulp_check_m33_sync(void)
 	}
 	return 0;
 }
-
-int checkcpu(void)
-{
-	return imx8ulp_check_m33_sync();
-}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY,
+		    imx8ulp_check_m33_sync);
 
 int imx8ulp_dm_post_init(void)
 {

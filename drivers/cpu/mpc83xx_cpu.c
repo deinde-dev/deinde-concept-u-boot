@@ -8,6 +8,7 @@
 #include <clk.h>
 #include <cpu.h>
 #include <dm.h>
+#include <event.h>
 #include <log.h>
 #include <stdio.h>
 #include <linux/bitops.h>
@@ -41,11 +42,7 @@ static int mpc83xx_probe_cpus(void)
 {
 	return cpu_probe_all();
 }
-
-int checkcpu(void)
-{
-	return mpc83xx_probe_cpus();
-}
+EVENT_SPY_SIMPLE(EVT_CONSOLE_READY, mpc83xx_probe_cpus);
 
 /**
  * get_spridr() - Read SPRIDR (System Part and Revision ID Register) of CPU
