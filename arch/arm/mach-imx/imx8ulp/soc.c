@@ -734,56 +734,68 @@ void set_lpav_qos(void)
 	writel(0xf, 0x2e447100);
 }
 
-int arch_cpu_init(void)
+static void imx8ulp_init_xpl(void)
 {
-	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
-		/* Enable System Reset Interrupt using WDOG_AD */
-		setbits_le32(CMC1_BASE_ADDR + 0x8C, BIT(13));
-		/* Clear AD_PERIPH Power switch domain out of reset interrupt flag */
-		setbits_le32(CMC1_BASE_ADDR + 0x70, BIT(4));
+	/* Enable System Reset Interrupt using WDOG_AD */
+	setbits_le32(CMC1_BASE_ADDR + 0x8C, BIT(13));
+	/* Clear AD_PERIPH Power switch domain out of reset interrupt flag */
+	setbits_le32(CMC1_BASE_ADDR + 0x70, BIT(4));
 
-		if (readl(CMC1_BASE_ADDR + 0x90) & BIT(13)) {
-			/* Clear System Reset Interrupt Flag Register of WDOG_AD */
-			setbits_le32(CMC1_BASE_ADDR + 0x90, BIT(13));
-			/* Reset WDOG to clear reset request */
-			pcc_reset_peripheral(3, WDOG3_PCC3_SLOT, true);
-			pcc_reset_peripheral(3, WDOG3_PCC3_SLOT, false);
-		}
+	if (readl(CMC1_BASE_ADDR + 0x90) & BIT(13)) {
+		/* Clear System Reset Interrupt Flag Register of WDOG_AD */
+		setbits_le32(CMC1_BASE_ADDR + 0x90, BIT(13));
+		/* Reset WDOG to clear reset request */
+		pcc_reset_peripheral(3, WDOG3_PCC3_SLOT, true);
+		pcc_reset_peripheral(3, WDOG3_PCC3_SLOT, false);
+	}
 
-		/* Disable wdog */
-		init_wdog();
+	/* Disable wdog */
+	init_wdog();
 
-		if (get_boot_mode() == SINGLE_BOOT)
-			lpav_configure(false);
+	if (get_boot_mode() == SINGLE_BOOT)
+		lpav_configure(false);
+	else
+		lpav_configure(true);
+
+	/* Release xrdc, then allow A35 to write SRAM2 */
+	if (rdc_enabled_in_boot())
+		release_rdc(RDC_XRDC);
+
+	xrdc_mrc_region_set_access(2, CONFIG_SPL_TEXT_BASE, 0xE00);
+
+	clock_init_early();
+
+	spl_pass_boot_info();
+}
+
+static int imx8ulp_handshake_m33(void)
+{
+	int ret;
+
+	/* reconfigure core0 reset vector to ROM */
+	set_core0_reset_vector(0x1000);
+
+	if (is_m33_handshake_necessary()) {
+		/* Start handshake with M33 to ensure TRDC configuration completed */
+		ret = m33_image_handshake(1000);
+		if (!ret)
+			gd->arch.m33_handshake_done = true;
 		else
-			lpav_configure(true);
-
-		/* Release xrdc, then allow A35 to write SRAM2 */
-		if (rdc_enabled_in_boot())
-			release_rdc(RDC_XRDC);
-
-		xrdc_mrc_region_set_access(2, CONFIG_SPL_TEXT_BASE, 0xE00);
-
-		clock_init_early();
-
-		spl_pass_boot_info();
-	} else {
-		int ret;
-		/* reconfigure core0 reset vector to ROM */
-		set_core0_reset_vector(0x1000);
-
-		if (is_m33_handshake_necessary()) {
-			/* Start handshake with M33 to ensure TRDC configuration completed */
-			ret = m33_image_handshake(1000);
-			if (!ret)
-				gd->arch.m33_handshake_done = true;
-			else
-				/* imx8ulp_check_m33_sync() reports this later */
-				gd->arch.m33_handshake_done = false;
-		}
+			/* imx8ulp_check_m33_sync() reports this later */
+			gd->arch.m33_handshake_done = false;
 	}
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
+		imx8ulp_init_xpl();
+		return 0;
+	}
+
+	return imx8ulp_handshake_m33();
 }
 
 static int imx8ulp_check_m33_sync(void)

@@ -649,7 +649,7 @@ static void early_enable_caches(void)
 	dcache_enable();
 }
 
-int arch_cpu_init(void)
+static int imx8m_init_soc(void)
 {
 	struct ocotp_regs *ocotp = (struct ocotp_regs *)OCOTP_BASE_ADDR;
 
@@ -705,6 +705,11 @@ int arch_cpu_init(void)
 	imx8m_setup_csu_tzasc();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return imx8m_init_soc();
 }
 
 #if IS_ENABLED(CONFIG_IMX8MN) || IS_ENABLED(CONFIG_IMX8MP)
