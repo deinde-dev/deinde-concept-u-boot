@@ -8,6 +8,7 @@
 #include <config.h>
 #include <command.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <tsec.h>
@@ -301,7 +302,9 @@ static int mpc8xxx_identify_cpu(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mpc8xxx_identify_cpu);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return mpc8xxx_identify_cpu();

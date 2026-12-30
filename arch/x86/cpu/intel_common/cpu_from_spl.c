@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <asm/cpu_common.h>
@@ -32,8 +33,4 @@ static int x86_reinit_cpu_from_spl(void)
 
 	return ret;
 }
-
-int arch_cpu_init(void)
-{
-	return x86_reinit_cpu_from_spl();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_reinit_cpu_from_spl);

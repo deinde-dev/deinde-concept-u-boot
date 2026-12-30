@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <asm/io.h>
 #include <asm/system.h>
 #include <asm/arch/gcr.h>
@@ -70,11 +71,7 @@ static int npcm8xx_enable_icache(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return npcm8xx_enable_icache();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, npcm8xx_enable_icache);
 
 static struct mm_region npcm_mem_map[] = {
 	{

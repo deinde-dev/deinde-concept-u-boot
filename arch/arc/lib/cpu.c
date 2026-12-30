@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <clock_legacy.h>
+#include <event.h>
 #include <init.h>
 #include <malloc.h>
 #include <stdio.h>
@@ -26,11 +27,7 @@ static int arc_init_clock_and_cache(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return arc_init_clock_and_cache();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, arc_init_clock_and_cache);
 
 /* This is a dummy function on arc */
 int dram_init(void)

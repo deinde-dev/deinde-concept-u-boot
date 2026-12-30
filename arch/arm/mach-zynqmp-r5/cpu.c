@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <asm/armv7_mpu.h>
 #include <asm/global_data.h>
@@ -25,11 +26,7 @@ static int zynqmp_r5_init_clock_and_mpu(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return zynqmp_r5_init_clock_and_mpu();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, zynqmp_r5_init_clock_and_mpu);
 
 /*
  * Perform the low-level reset.

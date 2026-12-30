@@ -11,6 +11,7 @@
 
 #include <command.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <net.h>
@@ -133,11 +134,7 @@ static int mxs_init_gpmi_gpio_and_dma(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return mxs_init_gpmi_gpio_and_dma();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mxs_init_gpmi_gpio_and_dma);
 
 u32 get_cpu_rev(void)
 {

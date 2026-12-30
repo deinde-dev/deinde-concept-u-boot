@@ -5,6 +5,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <vsprintf.h>
@@ -339,11 +340,7 @@ static int ls102xa_init_cache_and_power(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return ls102xa_init_cache_and_power();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, ls102xa_init_cache_and_power);
 
 #ifdef CONFIG_ARMV7_NONSEC
 /* Set the address at which the secondary core starts from.*/

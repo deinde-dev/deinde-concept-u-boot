@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <env.h>
 #include <clk.h>
+#include <event.h>
 #include <getopt.h>
 #include <init.h>
 #include <malloc.h>
@@ -85,16 +86,14 @@ static int rk3288_init_pwm_jtag_and_qos(void)
 
 	return rk3288_qos_init();
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rk3288_init_pwm_jtag_and_qos);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
-	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
-		configure_l2ctlr();
+	configure_l2ctlr();
 
-		return 0;
-	}
-
-	return rk3288_init_pwm_jtag_and_qos();
+	return 0;
 }
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT

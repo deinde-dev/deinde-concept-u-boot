@@ -4,6 +4,7 @@
  * Author(s): Giulio Benetti <giulio.benetti@benettiengineering.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/armv7_mpu.h>
@@ -35,7 +36,9 @@ static int imxrt_setup_mpu(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imxrt_setup_mpu);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return imxrt_setup_mpu();

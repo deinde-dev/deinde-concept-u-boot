@@ -6,6 +6,7 @@
 
 #include <cpu_func.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <linux/compiler.h>
 #include <asm/cache.h>
@@ -39,8 +40,4 @@ static int mips_probe_caches(void)
 	mips_cache_probe();
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return mips_probe_caches();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mips_probe_caches);

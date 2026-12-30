@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <ns16550.h>
 #include <asm/cache.h>
@@ -190,11 +191,7 @@ static int keystone_init_msmc_and_pcie(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return keystone_init_msmc_and_pcie();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, keystone_init_msmc_and_pcie);
 
 void reset_cpu(void)
 {

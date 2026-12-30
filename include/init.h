@@ -41,12 +41,13 @@ struct ram_alias_check {
 void board_init_f(ulong dummy);
 
 /**
- * arch_cpu_init() - basic cpu-dependent setup for an architecture
+ * arch_cpu_init() - basic CPU-dependent setup for SPL
  *
- * This is called after early malloc is available. It should handle any
- * CPU- or SoC- specific init needed to continue the init sequence. See
- * board_f.c for where it is called. If this is not provided, a default
- * version (which does nothing) will be used.
+ * SoCs or boards which need this call it from their own SPL code. It should
+ * handle any CPU- or SoC-specific init needed to continue the init sequence.
+ *
+ * U-Boot proper does not call this function. Use a spy for EVT_MACH_CPU_INIT
+ * there.
  *
  * Return: 0 on success, otherwise error
  */

@@ -11,6 +11,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/hardware.h>
@@ -24,8 +25,4 @@ static int at91_init_clocks(void)
 {
 	return at91_clock_init(CFG_SYS_AT91_MAIN_CLOCK);
 }
-
-int arch_cpu_init(void)
-{
-	return at91_init_clocks();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, at91_init_clocks);

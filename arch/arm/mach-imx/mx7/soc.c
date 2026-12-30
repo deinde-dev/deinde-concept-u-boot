@@ -4,6 +4,7 @@
  * Copyright 2021 NXP
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/imx-regs.h>
@@ -343,7 +344,9 @@ static int mx7_init_soc(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mx7_init_soc);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return mx7_init_soc();
@@ -355,7 +358,9 @@ static int mx7_init_soc(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mx7_init_soc);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return mx7_init_soc();

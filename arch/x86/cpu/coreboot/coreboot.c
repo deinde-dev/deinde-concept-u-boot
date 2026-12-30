@@ -37,7 +37,9 @@ static int coreboot_init_cpu_and_sysinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, coreboot_init_cpu_and_sysinfo);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return coreboot_init_cpu_and_sysinfo();

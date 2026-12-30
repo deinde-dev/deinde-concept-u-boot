@@ -1231,7 +1231,9 @@ static int imx9_enable_early_caches(void)
 #endif
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imx9_enable_early_caches);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return imx9_enable_early_caches();

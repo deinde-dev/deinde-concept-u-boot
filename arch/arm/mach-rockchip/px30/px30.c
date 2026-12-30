@@ -264,10 +264,11 @@ static int px30_init_power_and_resets(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, px30_init_power_and_resets);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
-#ifdef CONFIG_XPL_BUILD
 	static struct px30_grf * const grf = (void *)GRF_BASE;
 
 	/* We do some SoC one time setting here. */
@@ -304,8 +305,6 @@ int arch_cpu_init(void)
 		     GPIO1A4_SFC_CSN0 << GPIO1A4_SHIFT);
 	rk_clrsetreg(&grf->gpio1bl_iomux, GPIO1B1_MASK,
 		     GPIO1B1_SFC_CLK << GPIO1B1_SHIFT);
-#endif
-
 #endif
 
 	return px30_init_power_and_resets();

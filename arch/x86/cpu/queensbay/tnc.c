@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <dm/device-internal.h>
 #include <pci.h>
@@ -88,10 +89,7 @@ static int __maybe_unused disable_igd(void)
 	return 0;
 }
 
-int arch_cpu_init(void)
-{
-	return x86_cpu_start();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
 
 static void tnc_irq_init(void)
 {

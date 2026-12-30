@@ -639,11 +639,7 @@ static int layerscape_enable_early_mmu(void)
 	set_sctlr(get_sctlr() | CR_C);
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return layerscape_enable_early_mmu();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, layerscape_enable_early_mmu);
 
 void mmu_setup(void)
 {

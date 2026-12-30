@@ -10,6 +10,7 @@
 
 #include <config.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <vsprintf.h>
 #include <linux/stringify.h>
@@ -48,8 +49,4 @@ static int xtensa_set_ram_size(void)
 	gd->ram_size = CFG_SYS_SDRAM_SIZE;
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return xtensa_set_ram_size();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, xtensa_set_ram_size);

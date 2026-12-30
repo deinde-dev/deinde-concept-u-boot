@@ -73,7 +73,9 @@ static int broadwell_start_cpu(void)
 	else
 		return x86_cpu_init_f();
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, broadwell_start_cpu);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return broadwell_start_cpu();

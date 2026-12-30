@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <netdev.h>
@@ -32,7 +33,6 @@ void reset_cpu(void)
 		/* NOP */;
 }
 
-#if defined(CONFIG_ARCH_CPU_INIT)
 static int lpc32xx_flush_dcache(void)
 {
 	/*
@@ -43,14 +43,7 @@ static int lpc32xx_flush_dcache(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return lpc32xx_flush_dcache();
-}
-#else
-#error "You have to select CONFIG_ARCH_CPU_INIT"
-#endif
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, lpc32xx_flush_dcache);
 
 #if defined(CONFIG_DISPLAY_CPUINFO)
 int print_cpuinfo(void)

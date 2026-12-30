@@ -2,6 +2,7 @@
 // Copyright (c) 2024 Rockchip Electronics Co., Ltd
 
 #include <dm.h>
+#include <event.h>
 #include <spl.h>
 #include <asm/io.h>
 #include <image.h>
@@ -96,7 +97,9 @@ static int rv1103b_stop_watchdog(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rv1103b_stop_watchdog);
 
+/* SPL calls this directly */
 #ifndef CONFIG_TPL_BUILD
 int arch_cpu_init(void)
 {

@@ -499,7 +499,9 @@ static int mx6_init_soc(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mx6_init_soc);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return mx6_init_soc();

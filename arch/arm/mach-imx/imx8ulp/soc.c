@@ -734,7 +734,8 @@ void set_lpav_qos(void)
 	writel(0xf, 0x2e447100);
 }
 
-static void imx8ulp_init_xpl(void)
+/* SPL calls this directly */
+int arch_cpu_init(void)
 {
 	/* Enable System Reset Interrupt using WDOG_AD */
 	setbits_le32(CMC1_BASE_ADDR + 0x8C, BIT(13));
@@ -766,6 +767,8 @@ static void imx8ulp_init_xpl(void)
 	clock_init_early();
 
 	spl_pass_boot_info();
+
+	return 0;
 }
 
 static int imx8ulp_handshake_m33(void)
@@ -787,16 +790,7 @@ static int imx8ulp_handshake_m33(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
-		imx8ulp_init_xpl();
-		return 0;
-	}
-
-	return imx8ulp_handshake_m33();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imx8ulp_handshake_m33);
 
 static int imx8ulp_check_m33_sync(void)
 {

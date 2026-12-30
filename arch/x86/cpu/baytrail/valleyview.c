@@ -3,6 +3,7 @@
  * Copyright (C) 2014, Bin Meng <bmeng.cn@gmail.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <mmc.h>
 #include <pci_ids.h>
@@ -19,10 +20,7 @@
 #define BYT_TRIG_LVL		BIT(24)
 #define BYT_TRIG_POS		BIT(25)
 
-int arch_cpu_init(void)
-{
-	return x86_cpu_start();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
 
 int arch_misc_init(void)
 {

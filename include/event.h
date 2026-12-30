@@ -143,7 +143,9 @@ enum event_t {
 	 * @EVT_MACH_CPU_INIT:
 	 * This event is triggered before relocation, just before driver model
 	 * is set up, so that the SoC or board can do any CPU setup which is
-	 * needed to continue the init sequence.
+	 * needed to continue the init sequence, such as enabling the caches or
+	 * setting up clocks. Early malloc is available. SPL does not send this
+	 * event, but may call arch_cpu_init() for the same purpose.
 	 * Its parameter is NULL. A non-zero return code from the event spy
 	 * causes the boot process to fail.
 	 */

@@ -12,8 +12,6 @@ struct global_data;
 extern char gdt_rom[];
 
 /* cpu/.../cpu.c */
-int arch_cpu_init(void);
-
 /**
  * x86_cpu_init_f() - Set up basic features of the x86 CPU
  *

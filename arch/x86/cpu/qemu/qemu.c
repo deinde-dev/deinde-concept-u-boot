@@ -107,6 +107,9 @@ void qemu_chipset_init(void)
 }
 
 #if IS_ENABLED(CONFIG_X86_32BIT_INIT) || IS_ENABLED(CONFIG_X86_16BIT_INIT)
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
+
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return x86_cpu_start();

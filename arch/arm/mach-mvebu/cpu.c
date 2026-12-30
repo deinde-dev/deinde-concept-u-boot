@@ -7,6 +7,7 @@
 #include <ahci.h>
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <linux/bitops.h>
 #include <linux/delay.h>
@@ -435,7 +436,6 @@ static void update_sdram_window_sizes(void)
 	}
 }
 
-#ifdef CONFIG_ARCH_CPU_INIT
 #define MV_USB_PHY_BASE			(MVEBU_AXP_USB_BASE + 0x800)
 #define MV_USB_PHY_PLL_REG(reg)		(MV_USB_PHY_BASE | (((reg) & 0xF) << 2))
 #define MV_USB_X3_BASE(addr)		(MVEBU_AXP_USB_BASE | BIT(11) | \
@@ -477,9 +477,6 @@ static void setup_usb_phys(void)
 	}
 }
 
-/*
- * This function is not called from the SPL U-Boot version
- */
 static int mvebu_init_windows_and_phys(void)
 {
 	/*
@@ -533,12 +530,7 @@ static int mvebu_init_windows_and_phys(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return mvebu_init_windows_and_phys();
-}
-#endif /* CONFIG_ARCH_CPU_INIT */
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mvebu_init_windows_and_phys);
 
 u32 mvebu_get_nand_clock(void)
 {

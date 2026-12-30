@@ -731,7 +731,7 @@ config EVENT_MACH_CPU_INIT
 	default y if SANDBOX
 	help
 	  Send EVT_MACH_CPU_INIT just before setting up driver model, so that
-	  a spy can do any setup needed by the SoC.
+	  a spy can do any setup needed by the SoC, e.g. enabling the caches.
 
 config EVENT_MAIN_LOOP
 	bool

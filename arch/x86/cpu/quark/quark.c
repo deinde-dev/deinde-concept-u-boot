@@ -249,11 +249,7 @@ static int quark_init_cpu_and_bars(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return quark_init_cpu_and_bars();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, quark_init_cpu_and_bars);
 
 /*
  * Initialize PCIe controller

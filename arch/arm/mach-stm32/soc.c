@@ -4,6 +4,7 @@
  * Author(s): Patrice Chotard, <patrice.chotard@foss.st.com> for STMicroelectronics.
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/armv7_mpu.h>
@@ -37,7 +38,9 @@ static int stm32_setup_mpu(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, stm32_setup_mpu);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return stm32_setup_mpu();

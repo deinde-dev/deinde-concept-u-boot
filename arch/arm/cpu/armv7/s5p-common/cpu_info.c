@@ -4,6 +4,7 @@
  * Minkyu Kang <mk7.kang@samsung.com>
  */
 #include <display_options.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <asm/global_data.h>
@@ -17,19 +18,20 @@ unsigned int s5p_cpu_id = 0xC100;
 /* Default is EVT1 */
 unsigned int s5p_cpu_rev = 1;
 
-#ifdef CONFIG_ARCH_CPU_INIT
 static int s5p_read_cpu_id(void)
 {
 	s5p_set_cpu_id();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MACH_CPU_INIT, EVT_MACH_CPU_INIT,
+		    s5p_read_cpu_id);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return s5p_read_cpu_id();
 }
-#endif
 
 u32 get_device_type(void)
 {

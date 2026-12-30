@@ -69,11 +69,6 @@
 /* decrementer freq: 1ms ticks */
 
 /*-----------------------------------------------------------------------
- *  System initialize options (board_init_f)
- */
-/* board_init_f->init_sequence, call arch_cpu_init */
-
-/*-----------------------------------------------------------------------
  * serial console configuration
  */
 

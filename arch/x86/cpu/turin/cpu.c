@@ -461,7 +461,9 @@ static int turin_init_cpu(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, turin_init_cpu);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 	return turin_init_cpu();

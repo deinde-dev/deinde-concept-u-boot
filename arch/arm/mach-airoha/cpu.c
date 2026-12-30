@@ -2,6 +2,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <wdt.h>
 #include <dm/uclass-internal.h>
@@ -12,11 +13,7 @@ static int airoha_enable_icache(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return airoha_enable_icache();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, airoha_enable_icache);
 
 void enable_caches(void)
 {

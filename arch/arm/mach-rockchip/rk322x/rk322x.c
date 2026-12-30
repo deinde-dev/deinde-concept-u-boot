@@ -2,6 +2,7 @@
 /*
  * (C) Copyright 2019 Rockchip Electronics Co., Ltd
  */
+#include <event.h>
 #include <init.h>
 #include <asm/arch-rockchip/bootrom.h>
 #include <asm/arch-rockchip/grf_rk322x.h>
@@ -64,21 +65,16 @@ static int rk322x_disable_macphy(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rk322x_disable_macphy);
 
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
 #define SGRF_BASE	0x10150000
 	static struct rk322x_sgrf * const sgrf = (void *)SGRF_BASE;
 
-	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
-		/*
-		 * Disable the ddr secure region setting to make it
-		 * non-secure
-		 */
-		rk_clrreg(&sgrf->soc_con[0], 0x4000);
+	/* Disable the ddr secure region setting to make it non-secure */
+	rk_clrreg(&sgrf->soc_con[0], 0x4000);
 
-		return 0;
-	}
-
-	return rk322x_disable_macphy();
+	return 0;
 }

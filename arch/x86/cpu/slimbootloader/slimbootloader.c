@@ -3,6 +3,7 @@
  * Copyright (C) 2019 Intel Corporation <www.intel.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/arch/slimbootloader.h>
@@ -48,8 +49,4 @@ static int slimbootloader_init_tsc_and_cpu(void)
 
 	return x86_cpu_init_f();
 }
-
-int arch_cpu_init(void)
-{
-	return slimbootloader_init_tsc_and_cpu();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, slimbootloader_init_tsc_and_cpu);

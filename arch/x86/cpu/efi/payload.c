@@ -104,10 +104,7 @@ static int efi_payload_set_dram_banks(void)
 }
 EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, efi_payload_set_dram_banks);
 
-int arch_cpu_init(void)
-{
-	return x86_cpu_start();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
 
 /* Find any available tables and copy them to a safe place */
 int reserve_arch(void)

@@ -5,6 +5,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <wdt.h>
 #include <dm/uclass-internal.h>
@@ -23,11 +24,7 @@ static int mtk_enable_early_caches(void)
 
 	return 0;
 }
-
-int arch_cpu_init(void)
-{
-	return mtk_enable_early_caches();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mtk_enable_early_caches);
 
 void enable_caches(void)
 {
