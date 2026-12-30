@@ -67,8 +67,6 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-ulong monitor_flash_len;
-
 static int initr_trace(void)
 {
 	trace_init(gd_trace_buff(), gd_trace_size());
@@ -103,15 +101,6 @@ __weak int fixup_cpu(void)
 
 static int initr_reloc_global_data(void)
 {
-#if defined(CONFIG_EFI_APP)
-	monitor_flash_len = (ulong)_end - (ulong)image_base;
-#elif defined __ARM__
-	monitor_flash_len = _end - __image_copy_start;
-#elif defined(CONFIG_RISCV)
-	monitor_flash_len = (ulong)_end - (ulong)_start;
-#elif !defined(CONFIG_SANDBOX) && !defined(CONFIG_NIOS2)
-	monitor_flash_len = (ulong)__init_end - gd->relocaddr;
-#endif
 #if defined(CONFIG_MPC85xx)
 	/*
 	 * The gd->cpu pointer is set to an address in flash before relocation.

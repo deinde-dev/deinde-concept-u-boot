@@ -227,9 +227,6 @@ int timer_init(void);
  */
 int dma_timer_init(void);
 
-/* common/init/board_init.c */
-extern ulong monitor_flash_len;
-
 /**
  * ulong board_init_f_alloc_reserve - allocate reserved area
  * @top: top of the reserve area, growing down.
