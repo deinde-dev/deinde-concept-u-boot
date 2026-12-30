@@ -517,22 +517,6 @@ static void initcall_run_r(void)
 	INITCALL(run_main_loop);
 }
 
-__weak bool ulib_has_main(void)
-{
-	return false;
-}
-
-#ifdef CONFIG_ULIB
-__weak int main(void)
-{
-	/* No example linked -- fall through to normal command loop */
-	for (;;)
-		main_loop();
-
-	return 0;
-}
-#endif
-
 void board_init_r(gd_t *new_gd, ulong dest_addr)
 {
 	/*
@@ -563,14 +547,15 @@ void board_init_r(gd_t *new_gd, ulong dest_addr)
 
 	initcall_run_r();
 
-	if (gd_ulib()) {
-#ifdef CONFIG_ULIB	/* handle __noreturn attribute */
-		if (!ulib_has_main())
-			return;
-#endif
+	/* run_main_loop() returns only when U-Boot is used as a library */
+	if (gd_ulib() && ulib_has_main())
 		main();
-	}
 
-	/* NOTREACHED - run_main_loop() does not return */
-	hang();
+	/*
+	 * If the library is started by an external program, return to it. The
+	 * compiler can see that this never happens without CONFIG_ULIB, where
+	 * this function is marked as noreturn
+	 */
+	if (!gd_ulib() || ulib_has_main())
+		hang();
 }

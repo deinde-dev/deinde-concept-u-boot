@@ -440,6 +440,8 @@ int ulib_init_with_data(char *progname, struct global_data *data);
  * to return true so that U-Boot can set GD_FLG_ULIB and jump to main() after
  * initialisation.
  *
+ * This is only available with CONFIG_ULIB
+ *
  * Return: true if an example main() is present, false otherwise
  */
 bool ulib_has_main(void);

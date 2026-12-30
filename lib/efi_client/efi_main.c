@@ -15,7 +15,8 @@ efi_status_t EFIAPI efi_main(efi_handle_t image,
 {
 	efi_status_t ret;
 
-	ret = efi_startup(image, sys_table, ulib_has_main());
+	ret = efi_startup(image, sys_table,
+			  IS_ENABLED(CONFIG_ULIB) && ulib_has_main());
 	if (ret)
 		return ret;
 

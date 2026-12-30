@@ -6,6 +6,7 @@
  * Written by Simon Glass <simon.glass@canonical.com>
  */
 
+#include <cli.h>
 #include <stdio.h>
 #include <string.h>
 #include <version.h>
@@ -16,6 +17,20 @@
 
 /* Static storage for global data when using simplified API */
 static struct global_data static_gd;
+
+__weak bool ulib_has_main(void)
+{
+	return false;
+}
+
+__weak int main(void)
+{
+	/* No example linked -- fall through to normal command loop */
+	for (;;)
+		main_loop();
+
+	return 0;
+}
 
 int ulib_init(char *progname)
 {

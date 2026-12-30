@@ -1041,7 +1041,7 @@ void board_init_f(ulong boot_flags)
 
 	gd->flags = boot_flags;
 	gd->flags &= ~GD_FLG_HAVE_CONSOLE;
-	if (ulib_has_main())
+	if (IS_ENABLED(CONFIG_ULIB) && ulib_has_main())
 		gd->flags |= GD_FLG_ULIB;
 
 	gd->boardf = &boardf;
