@@ -7,6 +7,7 @@
 
 #include <dm.h>
 #include <cpu.h>
+#include <cpu_func.h>
 #include <event.h>
 #include <init.h>
 #include <log.h>
@@ -74,7 +75,7 @@ int arch_cpu_init(void)
 		return x86_cpu_init_f();
 }
 
-int checkcpu(void)
+static int broadwell_prepare_ram_init(void)
 {
 	int ret;
 
@@ -86,6 +87,11 @@ int checkcpu(void)
 	gd->arch.pei_boot_mode = PEI_BOOT_NONE;
 
 	return 0;
+}
+
+int checkcpu(void)
+{
+	return broadwell_prepare_ram_init();
 }
 
 void board_debug_uart_init(void)
