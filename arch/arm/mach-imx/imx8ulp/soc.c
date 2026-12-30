@@ -777,7 +777,8 @@ int arch_cpu_init(void)
 			ret = m33_image_handshake(1000);
 			if (!ret)
 				gd->arch.m33_handshake_done = true;
-			else /* Skip and go through to panic in checkcpu as console is ready then */
+			else
+				/* imx8ulp_check_m33_sync() reports this later */
 				gd->arch.m33_handshake_done = false;
 		}
 	}
@@ -785,7 +786,7 @@ int arch_cpu_init(void)
 	return 0;
 }
 
-int checkcpu(void)
+static int imx8ulp_check_m33_sync(void)
 {
 	if (is_m33_handshake_necessary()) {
 		if (!gd->arch.m33_handshake_done) {
@@ -796,6 +797,11 @@ int checkcpu(void)
 		}
 	}
 	return 0;
+}
+
+int checkcpu(void)
+{
+	return imx8ulp_check_m33_sync();
 }
 
 int imx8ulp_dm_post_init(void)
