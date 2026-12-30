@@ -300,7 +300,7 @@ int cpu_mmc_init(struct bd_info *bis)
 }
 #endif
 
-int arch_cpu_init(void)
+static int ls102xa_init_cache_and_power(void)
 {
 	void *epu_base = (void *)(CFG_SYS_DCSRBAR + EPU_BLOCK_OFFSET);
 	void *rcpm2_base =
@@ -338,6 +338,11 @@ int arch_cpu_init(void)
 	setbits_be32(&scfg->snpcnfgcr, SCFG_SNPCNFGCR_SEC_RD_WR);
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return ls102xa_init_cache_and_power();
 }
 
 #ifdef CONFIG_ARMV7_NONSEC

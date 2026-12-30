@@ -622,7 +622,7 @@ u64 get_page_table_size(void)
 	return 0x10000;
 }
 
-int arch_cpu_init(void)
+static int layerscape_enable_early_mmu(void)
 {
 	/*
 	 * This function is called before U-Boot relocates itself to speed up
@@ -638,6 +638,11 @@ int arch_cpu_init(void)
 	early_mmu_setup();
 	set_sctlr(get_sctlr() | CR_C);
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return layerscape_enable_early_mmu();
 }
 
 void mmu_setup(void)
