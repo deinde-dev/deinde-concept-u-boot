@@ -422,12 +422,6 @@ config ARCH_VERY_EARLY_INIT
 	bool
 	phases ppl spl
 
-config ARCH_CPU_INIT
-	bool "Enable ARCH_CPU_INIT"
-	help
-	  Some architectures require a call to arch_cpu_init().
-	  Say Y here to enable it
-
 config SYS_ARCH_TIMER
 	bool "ARM Generic Timer support"
 	depends on CPU_V7A || CPU_V7M_V8M || ARM64
