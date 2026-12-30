@@ -54,9 +54,6 @@ int arch_cpu_init(void)
 {
 	u32 val;
 
-	if (!IS_ENABLED(CONFIG_SPL_BUILD))
-		return 0;
-
 	/* Set the emmc to access ddr memory */
 	val = readl(FIREWALL_DDR_BASE + FW_DDR_MST6_REG);
 	writel(val & 0x0000ffff, FIREWALL_DDR_BASE + FW_DDR_MST6_REG);
