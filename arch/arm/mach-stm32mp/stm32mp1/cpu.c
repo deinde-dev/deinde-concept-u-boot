@@ -113,19 +113,6 @@ static void early_enable_caches(void)
 #endif
 }
 
-/*
- * Early system init
- */
-int arch_cpu_init(void)
-{
-	early_enable_caches();
-
-	/* early armv7 timer init: needed for polling */
-	timer_init();
-
-	return 0;
-}
-
 /* weak function for SOC specific initialization */
 __weak void stm32mp_cpu_init(void)
 {
@@ -134,6 +121,11 @@ __weak void stm32mp_cpu_init(void)
 int stm32mp1_init_cpu(void)
 {
 	u32 boot_mode;
+
+	early_enable_caches();
+
+	/* early armv7 timer init: needed for polling */
+	timer_init();
 
 	stm32mp_cpu_init();
 
@@ -157,7 +149,7 @@ void enable_caches(void)
 
 int arch_early_init_r(void)
 {
-	/* deactivate the data cache, early enabled in arch_cpu_init() */
+	/* deactivate the data cache, early enabled in stm32mp1_init_cpu() */
 	dcache_disable();
 	/*
 	 * update MMU after relocation and enable the data cache
