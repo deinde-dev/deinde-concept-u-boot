@@ -230,16 +230,17 @@ void cpu_init_f (volatile immap_t * im)
 #endif
 }
 
-int cpu_init_r (void)
-{
 #ifdef CONFIG_QE
+int cpu_init_r(void)
+{
 	uint qe_base = CONFIG_SYS_IMMR + 0x00100000; /* QE immr base */
 
 	qe_init(qe_base);
 	qe_reset();
-#endif
+
 	return 0;
 }
+#endif
 
 /*
  * Print out the bus arbiter event

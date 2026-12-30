@@ -84,6 +84,17 @@ typedef unsigned long flash_sect_t;
 /* Prototypes */
 
 unsigned long flash_init(void);
+
+/**
+ * is_flash_available() - Check whether the NOR flash can be used
+ *
+ * Boards can override this, if the flash is not always accessible. The default
+ * version returns 1
+ *
+ * Return: 1 if the flash can be used, 0 if not
+ */
+int is_flash_available(void);
+
 void flash_print_info(flash_info_t *info);
 int flash_erase(flash_info_t *info, int s_first, int s_last);
 int flash_sect_erase(ulong addr_first, ulong addr_last);

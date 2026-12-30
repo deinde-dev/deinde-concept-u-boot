@@ -41,11 +41,6 @@ int get_clocks(void)
 	return 0;
 }
 
-int cpu_init_r(void)
-{
-	return 0;
-}
-
 /*
  * Relocation Stub
  * We skip actual relocation for this QEMU bring-up and jump directly

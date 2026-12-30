@@ -186,11 +186,3 @@ void cpu_init_f(immap_t __iomem *immr)
 	while (in_be16(&immr->im_cpm.cp_cpcr) & CPM_CR_FLG)
 		;
 }
-
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return 0;
-}

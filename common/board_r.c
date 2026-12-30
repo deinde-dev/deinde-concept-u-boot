@@ -18,9 +18,6 @@
 #include <cyclic.h>
 #include <display_options.h>
 #include <exports.h>
-#ifdef CONFIG_MTD_NOR_FLASH
-#include <flash.h>
-#endif
 #include <hang.h>
 #include <image.h>
 #include <irq_func.h>
@@ -29,7 +26,6 @@
 #include <net.h>
 #include <asm/cache.h>
 #include <asm/global_data.h>
-#include <u-boot/crc.h>
 #include <binman.h>
 #include <command.h>
 #include <console.h>
@@ -90,7 +86,6 @@ static int initr_reloc(void)
 	return 0;
 }
 
-#if defined(CONFIG_ARM) || defined(CONFIG_RISCV)
 /*
  * Some of these functions are needed purely because the functions they
  * call return void. If we change them to return 0, these stubs can go away.
@@ -102,7 +97,6 @@ static int initr_caches(void)
 
 	return 0;
 }
-#endif
 
 __weak int fixup_cpu(void)
 {
@@ -183,13 +177,11 @@ __weak int arch_initr_trap(void)
 	return 0;
 }
 
-#if defined(CONFIG_SYS_INIT_RAM_LOCK) && defined(CONFIG_E500)
 static int initr_unlock_ram_in_cache(void)
 {
 	unlock_ram_in_cache();	/* it's time to unlock D-cache in e500 */
 	return 0;
 }
-#endif
 
 static int initr_barrier(void)
 {
@@ -303,66 +295,6 @@ static int initr_binman(void)
 	return ret;
 }
 
-#if defined(CONFIG_MTD_NOR_FLASH)
-__weak int is_flash_available(void)
-{
-	return 1;
-}
-
-static int initr_flash(void)
-{
-	ulong flash_size = 0;
-	struct bd_info *bd = gd->bd;
-
-	if (gd_ulib())
-		return 0;
-
-	if (!is_flash_available())
-		return 0;
-
-	puts("Flash: ");
-
-	flash_size = flash_init();
-
-	print_size(flash_size, "");
-#ifdef CONFIG_SYS_FLASH_CHECKSUM
-	/*
-	 * Compute and print flash CRC if flashchecksum is set to 'y'
-	 *
-	 * NOTE: Maybe we should add some schedule()? XXX
-	 */
-	if (env_get_yesno("flashchecksum") == 1) {
-		const uchar *flash_base = (const uchar *)CFG_SYS_FLASH_BASE;
-
-		printf("  CRC: %08X", crc32(0,
-					    flash_base,
-					    flash_size));
-	}
-#endif /* CONFIG_SYS_FLASH_CHECKSUM */
-	putc('\n');
-
-	/* update start of FLASH memory    */
-#ifdef CFG_SYS_FLASH_BASE
-	bd->bi_flashstart = CFG_SYS_FLASH_BASE;
-#endif
-	/* size of FLASH memory (final value) */
-	bd->bi_flashsize = flash_size;
-
-#if defined(CONFIG_SYS_UPDATE_FLASH_SIZE)
-	/* Make a update of the Memctrl. */
-	update_flash_size(flash_size);
-#endif
-
-#if defined(CONFIG_OXC) || defined(CONFIG_RMU)
-	/* flash mapped at end of memory map */
-	bd->bi_flashoffset = CONFIG_PPL_TEXT_BASE + flash_size;
-#elif CONFIG_SYS_MONITOR_BASE == CFG_SYS_FLASH_BASE
-	bd->bi_flashoffset = monitor_flash_len;	/* reserved area for monitor */
-#endif
-	return 0;
-}
-#endif
-
 /* go init the NAND */
 static int initr_nand(void)
 {
@@ -440,7 +372,6 @@ static int initr_env(void)
 	return 0;
 }
 
-#ifdef CONFIG_SYS_MALLOC_BOOTPARAMS
 static int initr_malloc_bootparams(void)
 {
 	gd->bd->bi_boot_params = (ulong)malloc(CONFIG_SYS_BOOTPARAMS_LEN);
@@ -450,9 +381,7 @@ static int initr_malloc_bootparams(void)
 	}
 	return 0;
 }
-#endif
 
-#if IS_ENABLED(CONFIG_NET)
 static int initr_net(void)
 {
 	if (gd_ulib())
@@ -460,13 +389,13 @@ static int initr_net(void)
 
 	puts("Net:   ");
 	eth_initialize();
-#if defined(CONFIG_RESET_PHY_R)
-	debug("Reset Ethernet PHY\n");
-	reset_phy();
-#endif
+	if (IS_ENABLED(CONFIG_RESET_PHY_R)) {
+		debug("Reset Ethernet PHY\n");
+		reset_phy();
+	}
+
 	return 0;
 }
-#endif
 
 static int initr_post(void)
 {
@@ -544,22 +473,20 @@ static void initcall_run_r(void)
 	INITCALL(initr_trace);
 	INITCALL(initr_reloc);
 	INITCALL(event_init);
-	/* TODO: could x86/PPC have this also perhaps? */
-#if IS_ENABLED(CONFIG_ARM) || IS_ENABLED(CONFIG_RISCV)
-	INITCALL(initr_caches);
-	/* Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
+	/*
+	 * TODO: could x86/PPC have this also perhaps?
+	 *
+	 * Note: For Freescale LS2 SoCs, new MMU table is created in DDR.
 	 *	 A temporary mapping of IFC high region is since removed,
 	 *	 so environmental variables in NOR flash is not available
 	 *	 until board_init() is called below to remap IFC to high
 	 *	 region.
 	 */
-#endif
+	INITCALL_IF(CONFIG_ENABLE_CACHES, initr_caches);
 	INITCALL(initr_reloc_global_data);
 	/* the state is runtime data, relocated just above */
 	INITCALL(efi_state_init_default);
-#if IS_ENABLED(CONFIG_SYS_INIT_RAM_LOCK) && IS_ENABLED(CONFIG_E500)
-	INITCALL(initr_unlock_ram_in_cache);
-#endif
+	INITCALL_IF(CONFIG_UNLOCK_INIT_RAM, initr_unlock_ram_in_cache);
 	INITCALL(initr_barrier);
 	INITCALL(initr_malloc);
 	INITCALL(log_init);
@@ -569,9 +496,7 @@ static void initcall_run_r(void)
 	INITCALL(initr_of_live);
 	INITCALL_IF(CONFIG_DM, initr_dm);
 	INITCALL_IF(CONFIG_ADDR_MAP, init_addr_map);
-#if IS_ENABLED(CONFIG_BOARD_INIT)
-	INITCALL(board_init);	/* Setup chipselects */
-#endif
+	INITCALL_IF(CONFIG_BOARD_INIT, board_init);	/* Setup chipselects */
 	/*
 	 * TODO: printing of the clock inforamtion of the board is now
 	 * implemented as part of bdinfo command. Currently only support for
@@ -595,41 +520,28 @@ static void initcall_run_r(void)
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_POST, post_output_backlog);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_PCI_INIT_R) && IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
 	/*
 	 * Do early PCI configuration _before_ the flash gets initialised,
 	 * because PCU resources are crucial for flash access on some boards.
 	 */
-	INITCALL(pci_init);
-#endif
+	INITCALL_IF(CONFIG_SYS_EARLY_PCI_INIT, pci_init);
 	INITCALL_IF(CONFIG_ARCH_EARLY_INIT_R, arch_early_init_r);
 	INITCALL_EVT(EVT_POWER_INIT);
-#if IS_ENABLED(CONFIG_MTD_NOR_FLASH)
-	INITCALL(initr_flash);
-#endif
+	INITCALL_IF(CONFIG_MTD_NOR_FLASH, flash_setup);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_PPC) || IS_ENABLED(CONFIG_M68K) || IS_ENABLED(CONFIG_X86)
 	/* initialize higher level parts of CPU like time base and timers */
-	INITCALL(cpu_init_r);
-#endif
+	INITCALL_IF(CONFIG_CPU_INIT_R, cpu_init_r);
 	INITCALL_IF(CONFIG_EFI_LOADER, efi_init_early);
 	INITCALL_IF(CONFIG_CMD_NAND, initr_nand);
 	INITCALL_IF(CONFIG_CMD_ONENAND, initr_onenand);
 	INITCALL_IF(CONFIG_XEN, xen_init);
 	INITCALL_IF(CONFIG_PVBLOCK_XEN, initr_pvblock);
 	INITCALL(initr_env);
-#if IS_ENABLED(CONFIG_SYS_MALLOC_BOOTPARAMS)
-	INITCALL(initr_malloc_bootparams);
-#endif
+	INITCALL_IF(CONFIG_SYS_MALLOC_BOOTPARAMS, initr_malloc_bootparams);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_SETTINGS_R);
 	WATCHDOG_RESET();
-#if IS_ENABLED(CONFIG_PCI_INIT_R) && !IS_ENABLED(CONFIG_SYS_EARLY_PCI_INIT)
-	/*
-	 * Do pci configuration
-	 */
-	INITCALL(pci_init);
-#endif
+	INITCALL_IF(CONFIG_PCI_INIT_LATE, pci_init);
 	INITCALL(stdio_add_devices);
 	INITCALL(jumptable_init);
 	INITCALL_IF(CONFIG_LEGACY_API, legacy_api_init);
@@ -647,10 +559,8 @@ static void initcall_run_r(void)
 	/* PPC has a udelay(20) here dating from 2002. Why? */
 	INITCALL_EVT(EVT_BOARD_LATE_INIT);
 	INITCALL_IF(CONFIG_PCI_ENDPOINT, pci_ep_init);
-#if IS_ENABLED(CONFIG_NET)
 	WATCHDOG_RESET();
-	INITCALL(initr_net);
-#endif
+	INITCALL_IF(CONFIG_NET, initr_net);
 	INITCALL_IF(CONFIG_POST, initr_post);
 	WATCHDOG_RESET();
 	INITCALL_EVT(EVT_LAST_STAGE_INIT);

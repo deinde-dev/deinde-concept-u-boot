@@ -114,12 +114,6 @@ void cpu_init_f(void)
 	icache_enable();
 }
 
-/* initialize higher level parts of CPU like timers */
-int cpu_init_r(void)
-{
-	return (0);
-}
-
 void uart_port_conf(int port)
 {
 	gpio_t *gpio = (gpio_t *) MMAP_GPIO;
@@ -226,12 +220,6 @@ void cpu_init_f(void)
 	icache_enable();
 }
 
-/*initialize higher level parts of CPU like timers */
-int cpu_init_r(void)
-{
-	return (0);
-}
-
 void uart_port_conf(int port)
 {
 	u32 *par = (u32 *) MMAP_PAR;
@@ -270,14 +258,6 @@ void cpu_init_f(void)
 			MCF_FMPLL_SYNCR_MFD(0) | MCF_FMPLL_SYNCR_RFD(0));
 #endif
 	while (!(mbar_readByte(MCF_FMPLL_SYNSR) & MCF_FMPLL_SYNSR_LOCK)) ;
-}
-
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return (0);
 }
 
 void uart_port_conf(int port)
@@ -396,14 +376,6 @@ void cpu_init_f(void)
 
 }
 
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return (0);
-}
-
 void uart_port_conf(int port)
 {
 	gpio_t *gpio = (gpio_t *) MMAP_GPIO;
@@ -477,14 +449,6 @@ void cpu_init_f(void)
 
 	/* enable instruction cache now */
 	icache_enable();
-}
-
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return (0);
 }
 
 void uart_port_conf(int port)
@@ -619,14 +583,6 @@ void cpu_init_f(void)
 	/* icache_enable(); */
 }
 
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return (0);
-}
-
 void uart_port_conf(int port)
 {
 	/* Setup Ports: */
@@ -725,14 +681,6 @@ void cpu_init_f(void)
 
 	/* enable instruction cache now */
 	icache_enable();
-}
-
-/*
- * initialize higher level parts of CPU like timers
- */
-int cpu_init_r(void)
-{
-	return (0);
 }
 
 void uart_port_conf(int port)

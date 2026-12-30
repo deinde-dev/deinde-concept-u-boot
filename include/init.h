@@ -271,7 +271,37 @@ void board_init_r(struct global_data *id, ulong dest_addr)
 	__attribute__ ((noreturn));
 #endif
 
+/**
+ * board_init() - Set up the board
+ *
+ * This is called just after driver model is ready. It is only available with
+ * CONFIG_BOARD_INIT
+ *
+ * Return: 0 if OK, other value on error, in which case booting stops
+ */
+int board_init(void);
+
+/**
+ * cpu_init_r() - Set up the higher-level parts of the CPU
+ *
+ * This is called after relocation, once the flash is ready. It is only
+ * available with CONFIG_CPU_INIT_R
+ *
+ * Return: 0 if OK, other value on error, in which case booting stops
+ */
 int cpu_init_r(void);
+
+/**
+ * flash_setup() - Set up the NOR flash
+ *
+ * This probes the flash, shows its size and records its details in the board
+ * info. It does nothing if is_flash_available() says that the flash cannot be
+ * used. It is only available with CONFIG_MTD_NOR_FLASH
+ *
+ * Return: 0 (always)
+ */
+int flash_setup(void);
+
 int mac_read_from_eeprom(void);
 
 /**
@@ -288,7 +318,6 @@ int mac_read_from_eeprom(void);
  */
 int serial_read_from_eeprom(int devnum);
 int set_cpu_clk_info(void);
-int update_flash_size(int flash_size);
 int arch_early_init_r(void);
 int arch_misc_init(void);
 
