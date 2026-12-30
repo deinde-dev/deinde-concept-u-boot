@@ -302,11 +302,19 @@ int arch_cpu_init(void)
 	return 0;
 }
 
-/* Once in memory, compute mask & # cores once and save them off */
 int fixup_cpu(void)
 {
-	struct cpu_type *cpu = gd->arch.cpu;
+	struct cpu_type *cpu;
 
+	/*
+	 * The gd->arch.cpu pointer is set to an address in flash before
+	 * relocation. Update it to point to the same CPU entry in RAM.
+	 * TODO: why not just add gd->reloc_off?
+	 */
+	gd->arch.cpu += gd->relocaddr - CONFIG_SYS_MONITOR_BASE;
+	cpu = gd->arch.cpu;
+
+	/* Once in memory, compute mask & # cores once and save them off */
 	if (cpu->num_cores == 0) {
 		cpu->mask = cpu_mask();
 		cpu->num_cores = cpu_numcores();

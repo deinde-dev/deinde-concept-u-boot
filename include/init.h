@@ -292,6 +292,17 @@ int board_init(void);
 int cpu_init_r(void);
 
 /**
+ * fixup_cpu() - Update the CPU information after relocation
+ *
+ * Point to the copy of the CPU information in RAM and fill in the number of
+ * cores, if not already known, to save reading it each time. This is only
+ * available with CONFIG_MPC85xx
+ *
+ * Return: 0 (always succeeds)
+ */
+int fixup_cpu(void);
+
+/**
  * flash_setup() - Set up the NOR flash
  *
  * This probes the flash, shows its size and records its details in the board

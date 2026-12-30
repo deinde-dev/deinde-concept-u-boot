@@ -94,28 +94,8 @@ static int initr_caches(void)
 	return 0;
 }
 
-__weak int fixup_cpu(void)
-{
-	return 0;
-}
-
 static int initr_reloc_global_data(void)
 {
-#if defined(CONFIG_MPC85xx)
-	/*
-	 * The gd->cpu pointer is set to an address in flash before relocation.
-	 * We need to update it to point to the same CPU entry in RAM.
-	 * TODO: why not just add gd->reloc_ofs?
-	 */
-	gd->arch.cpu += gd->relocaddr - CONFIG_SYS_MONITOR_BASE;
-
-	/*
-	 * If we didn't know the cpu mask & # cores, we can save them of
-	 * now rather than 'computing' them constantly
-	 */
-	fixup_cpu();
-#endif
-
 	/*
 	 * Relocate the early env_addr pointer unless we know it is not inside
 	 * the binary. Some systems need this and for the rest, it doesn't hurt.
@@ -464,6 +444,7 @@ static void initcall_run_r(void)
 	 *	 region.
 	 */
 	INITCALL_IF(CONFIG_ENABLE_CACHES, initr_caches);
+	INITCALL_IF(CONFIG_MPC85xx, fixup_cpu);
 	INITCALL(initr_reloc_global_data);
 	/* the state is runtime data, relocated just above */
 	INITCALL(efi_state_init_default);
