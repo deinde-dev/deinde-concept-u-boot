@@ -500,12 +500,16 @@ choice
 config ARCH_AIROHA
 	bool "Airoha SoCs"
 	select DM
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_CONTROL
 	help
 	  Support for the Airoha soc.
 
 config ARCH_AT91
 	bool "Atmel AT91"
+	select EVENT if CPU_ARM926EJS || !(CLK_CCF || CLK_SCMI)
+	select EVENT_MACH_CPU_INIT if CPU_ARM926EJS || !(CLK_CCF || CLK_SCMI)
 	select GPIO_EXTRA_HEADER
 	select SPL_BOARD_INIT if SPL && !TARGET_SMARTWEB
 	select SPL_SEPARATE_BSS if SPL
@@ -514,6 +518,8 @@ config ARCH_AT91
 config ARCH_DAVINCI
 	bool "TI DaVinci"
 	select CPU_ARM926EJS
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select SPL_DM_SPI if SPL_SPI
 	imply CMD_SAVES
@@ -536,7 +542,9 @@ config ARCH_KIRKWOOD
 	select ARCH_MISC_INIT
 	select BOARD_EARLY_INIT_F
 	select CPU_ARM926EJS
+	select EVENT
 	select EVENT_DRAM_BANKS
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select TIMER
 
@@ -662,6 +670,8 @@ config ARCH_S5PC1XX
 	select DM_GPIO
 	select DM_I2C
 	select DM_SERIAL
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	imply CMD_DM
 
@@ -711,6 +721,8 @@ config ARCH_KEYSTONE
 	select CMD_POWEROFF
 	select CPU_V7A
 	select DDR_SPD
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SPL_BOARD_INIT if SPL
 	select SUPPORT_SPL
 	select SYS_ARCH_TIMER
@@ -770,6 +782,8 @@ config ARCH_MESON
 config ARCH_MEDIATEK
 	bool "MediaTek SoCs"
 	select DM
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_CONTROL
 	select SPL_DM if SPL
 	select SPL_LIBCOMMON_SUPPORT if SPL
@@ -796,6 +810,8 @@ config ARCH_LPC32XX
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select SPL_DM if SPL
 	select SUPPORT_SPL
@@ -820,6 +836,8 @@ config ARCH_IMX8M
 	bool "NXP i.MX8M platform"
 	select ARCH_MISC_INIT if FSL_CAAM
 	select ARM64
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
 	select SYS_FSL_HAS_SEC
@@ -836,6 +854,8 @@ config ARCH_IMX8ULP
 	select ARM64
 	select DM
 	select DM_EVENT
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select MACH_IMX
 	select OF_CONTROL
 	select SUPPORT_SPL
@@ -862,6 +882,8 @@ config ARCH_IMXRT
 	select CPU_V7M
 	select DM
 	select DM_SERIAL
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
 	select SUPPORT_SPL
@@ -871,6 +893,8 @@ config ARCH_MX23
 	bool "NXP i.MX23 family"
 	select ARCH_MISC_INIT
 	select CPU_ARM926EJS
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select LTO
 	select MACH_IMX
@@ -880,6 +904,8 @@ config ARCH_MX28
 	bool "NXP i.MX28 family"
 	select ARCH_MISC_INIT
 	select CPU_ARM926EJS
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select LTO
 	select MACH_IMX
@@ -888,6 +914,8 @@ config ARCH_MX28
 config ARCH_MX7ULP
 	bool "NXP MX7ULP"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
 	select SYS_FSL_HAS_SEC
@@ -901,6 +929,8 @@ config ARCH_MX7
 	bool "Freescale MX7"
 	select ARCH_MISC_INIT
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
 	select MXC_GPT_HCLK
@@ -915,6 +945,8 @@ config ARCH_MX6
 	bool "Freescale MX6"
 	select BOARD_POSTCLK_INIT
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select MACH_IMX
 	select MXC_GPT_HCLK
@@ -938,6 +970,8 @@ config ARCH_NEXELL
 	bool "Nexell S5P4418/S5P6818 SoC"
 	select ENABLE_ARM_SOC_BOOT0_HOOK
 	select DM
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 
 config ARCH_NPCM
@@ -1027,6 +1061,8 @@ config ARCH_RENESAS
 	select ARCH_MISC_INIT if DISPLAY_CPUINFO && !(RZA1 || RZN1)
 	select DM
 	select DM_SERIAL
+	select EVENT if !RZN1
+	select EVENT_MACH_CPU_INIT if !RZN1
 	select GPIO_EXTRA_HEADER
 	select LTO
 	imply BOARD_EARLY_INIT_F
@@ -1102,8 +1138,9 @@ config ARCH_SOCFPGA
 	select CPU_V7A if ARCH_SOCFPGA_GEN5 || ARCH_SOCFPGA_ARRIA10
 	select DM
 	select DM_SERIAL
-	select EVENT if ARCH_SOCFPGA_AGILEX5 && HANDOFF
+	select EVENT
 	select EVENT_DRAM_BANKS if ARCH_SOCFPGA_AGILEX5 && HANDOFF
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select ENABLE_ARM_SOC_BOOT0_HOOK if ARCH_SOCFPGA_GEN5 || ARCH_SOCFPGA_ARRIA10
 	select LMB_ARCH_MEM_MAP if ARCH_SOCFPGA_SOC64
@@ -1281,6 +1318,8 @@ config ARCH_VERSAL_NET
 config ARCH_VF610
 	bool "Freescale Vybrid"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GPIO_EXTRA_HEADER
 	select IOMUX_SHARE_CONF_REG
 	select MACH_IMX
@@ -1300,7 +1339,8 @@ config ARCH_ZYNQ
 	select DM_SERIAL
 	select DM_SPI
 	select DM_SPI_FLASH
-	select EVENT if !XILINX_MINI
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select MTD
@@ -1329,7 +1369,8 @@ config ARCH_ZYNQMP_R5
 	select CPU_V7R
 	select DM
 	select DM_SERIAL
-	select EVENT if !XILINX_MINI
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select OF_DRAM_BANKS
@@ -2024,6 +2065,8 @@ config ARCH_STM32
 	select CPU_V7M
 	select DM
 	select DM_SERIAL
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	imply CMD_DM
 
 config ARCH_STI

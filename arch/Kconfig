@@ -124,6 +124,8 @@ config ARC
 	select ARC_TIMER
 	select CLK
 	select DM
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select HAVE_PRIVATE_LIBGCC
 	select SUPPORT_OF_CONTROL
 	select SYS_CACHE_SHIFT_7
@@ -167,6 +169,8 @@ config MICROBLAZE
 
 config MIPS
 	bool "MIPS architecture"
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select HAVE_ARCH_IOREMAP
 	select HAVE_PRIVATE_LIBGCC
 	select SUPPORT_OF_CONTROL
@@ -343,6 +347,7 @@ config X86
 	select CREATE_ARCH_SYMLINK
 	select DM
 	select EVENT_BOOTM_FINAL
+	select EVENT_MACH_CPU_INIT
 	select GETOPT
 	select HAVE_ARCH_IOMAP
 	select HAVE_PRIVATE_LIBGCC
@@ -424,6 +429,8 @@ config X86
 config XTENSA
 	bool "Xtensa architecture"
 	select CREATE_ARCH_SYMLINK
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SUPPORT_LITTLE_ENDIAN
 	select SUPPORT_OF_CONTROL
 

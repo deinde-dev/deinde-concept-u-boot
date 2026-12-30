@@ -206,7 +206,6 @@ config TARGET_KMP204X
 config TARGET_KMCENT2
 	bool "Support kmcent2"
 	select VENDOR_KM
-	select EVENT
 	select FSL_CORENET
 	select PRAM
 	select SYS_DPAA_FMAN
@@ -580,7 +579,6 @@ config ARCH_T4240
 	bool
 	select E500MC
 	select E6500
-	select EVENT
 	select EVENT_CONSOLE_READY
 	select FSL_CORENET
 	select FSL_LAW

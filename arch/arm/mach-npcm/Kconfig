@@ -24,6 +24,8 @@ config ARCH_NPCM7xx
 config ARCH_NPCM8XX
 	bool "Support Nuvoton NPCM8xx SoC"
 	select ARM64
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	help
 	  General support for NPCM8xx BMC (Arbel).
 	  Nuvoton NPCM8xx BMC is based on the Cortex A35.

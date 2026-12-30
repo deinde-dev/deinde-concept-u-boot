@@ -35,6 +35,8 @@ config IMX95_A0
 config IMX95
 	bool
 	select ARMV8_SPL_EXCEPTION_VECTORS
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select IMX9
 	select DM_MAILBOX
 	select SCMI_FIRMWARE
@@ -45,6 +47,8 @@ config IMX94
 	bool
 	select ARMV8_SPL_EXCEPTION_VECTORS
 	select DM_MAILBOX
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select IMX9
 	select IMX_PQC_SUPPORT
 	select SCMI_FIRMWARE
@@ -54,6 +58,8 @@ config IMX952
 	bool
 	select ARMV8_SPL_EXCEPTION_VECTORS
 	select DM_MAILBOX
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select IMX9
 	select IMX_PQC_SUPPORT
 	select SCMI_FIRMWARE

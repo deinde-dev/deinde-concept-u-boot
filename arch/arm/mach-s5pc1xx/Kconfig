@@ -13,7 +13,6 @@ config TARGET_S5P_GONI
 
 config TARGET_SMDKC100
 	bool "Support smdkc100 board"
-	select EVENT
 	select OF_CONTROL
 
 endchoice
