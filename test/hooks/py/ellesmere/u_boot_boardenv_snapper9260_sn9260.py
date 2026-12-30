@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0+
 # Network settings for the Snapper 9260 in the lab, used by test_net.py
 #
-# The lab's DHCP server hands out an address but no server, so the tests use
-# kea (192.168.4.12), which runs the TFTP server. The lab sets the board's MAC
-# address, since it has none stored.
+# The boards are on their own network, where kea (192.168.5.2) is both the DHCP
+# server and the TFTP server. The lab sets the board's MAC address, since it has
+# none stored.
 
 env__net_dhcp_server = True
 
 env__net_static_env_vars = [
-    ('serverip', '192.168.4.12'),
+    ('serverip', '192.168.5.2'),
 ]
 
 # A 1 MiB file of random data on kea, in /srv/tftp
