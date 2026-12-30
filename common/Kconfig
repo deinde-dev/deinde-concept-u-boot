@@ -693,6 +693,15 @@ config EVENT_BOOT_OS_PREP
 	  Send EVT_BOOT_OS_PREP once an OS is loaded, before preparing to jump
 	  to it.
 
+config EVENT_CONSOLE_READY
+	bool
+	phases ppl
+	default y if SANDBOX
+	help
+	  Send EVT_CONSOLE_READY once the console is available, before
+	  relocation, so that a spy can do setup which needs to report
+	  progress or errors.
+
 config EVENT_DRAM_BANKS
 	bool
 	phases ppl

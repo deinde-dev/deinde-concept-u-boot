@@ -47,6 +47,7 @@ const char *const type_name[] = {
 	"board_postclk_init",
 	"dtb_reselect",
 	"mach_cpu_init",
+	"console_ready",
 	"show_ram_info",
 	"show_board_info",
 	"dram_banks",

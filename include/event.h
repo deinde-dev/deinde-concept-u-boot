@@ -150,6 +150,17 @@ enum event_t {
 	EVT_MACH_CPU_INIT,
 
 	/**
+	 * @EVT_CONSOLE_READY:
+	 * This event is triggered before relocation, once the console is
+	 * available and the U-Boot banner is shown, but before the CPU and
+	 * board information. It can be used for setup which needs to report
+	 * progress or errors.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_CONSOLE_READY,
+
+	/**
 	 * @EVT_SHOW_RAM_INFO:
 	 * This event is triggered before relocation, just after showing the
 	 * size of the memory, so that the SoC can add more information to the
@@ -600,6 +611,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_BOOTM_FINAL, CONFIG_EVENT_BOOTM_FINAL) && \
 	 _evt_if(_type, EVT_BOOT_OS_ADDR, CONFIG_EVENT_BOOT_OS_ADDR) && \
 	 _evt_if(_type, EVT_BOOT_OS_PREP, CONFIG_EVENT_BOOT_OS_PREP) && \
+	 _evt_if(_type, EVT_CONSOLE_READY, CONFIG_EVENT_CONSOLE_READY) && \
 	 _evt_if(_type, EVT_DRAM_BANKS, CONFIG_EVENT_DRAM_BANKS) && \
 	 _evt_if(_type, EVT_DTB_RESELECT, CONFIG_DTB_RESELECT) && \
 	 _evt_if(_type, EVT_FPGA_LOAD, CONFIG_EVENT_FPGA_LOAD) && \
