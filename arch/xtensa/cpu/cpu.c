@@ -43,8 +43,13 @@ int print_cpuinfo(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int xtensa_set_ram_size(void)
 {
 	gd->ram_size = CFG_SYS_SDRAM_SIZE;
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return xtensa_set_ram_size();
 }
