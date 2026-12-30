@@ -529,20 +529,13 @@ void board_init_r(gd_t *new_gd, ulong dest_addr)
 	gd->flags &= ~(GD_FLG_SERIAL_READY | GD_FLG_LOG_READY);
 
 	/*
-	 * Set up the new global data pointer. So far only x86 does this
-	 * here.
+	 * Set up the new global data pointer
 	 * TODO(sjg@chromium.org): Consider doing this for all archs, or
 	 * dropping the new_gd parameter.
 	 */
-	if (IS_ENABLED(CONFIG_X86_64) && !IS_ENABLED(CONFIG_EFI_APP))
+	if (IS_ENABLED(CONFIG_SETUP_GD_R))
 		arch_setup_gd(new_gd);
 
-#if defined(CONFIG_RISCV)
-	if (!IS_ENABLED(CONFIG_EFI_APP))
-		set_gd(new_gd);
-#elif !defined(CONFIG_X86) && !defined(CONFIG_ARM) && !defined(CONFIG_ARM64)
-	gd = new_gd;
-#endif
 	gd->flags &= ~GD_FLG_LOG_READY;
 
 	initcall_run_r();

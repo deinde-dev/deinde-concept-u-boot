@@ -911,6 +911,15 @@ config JUMP_TO_COPY
 	  RAM. On ARM the assembly code does this, after board_init_f() returns.
 	  Sandbox and the EFI app do not relocate.
 
+config SETUP_GD_R
+	bool
+	phases ppl
+	default y if !ARM && !EFI_APP && (!X86 || X86_64)
+	help
+	  Call arch_setup_gd() at the start of board_init_r(), to switch to the
+	  copy of global_data in RAM. On ARM and 32-bit x86, this is done before
+	  board_init_r() is called. The EFI app does not relocate global_data.
+
 config ENABLE_CACHES
 	bool
 	phases ppl
