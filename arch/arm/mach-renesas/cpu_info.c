@@ -12,10 +12,15 @@
 #include <linux/ctype.h>
 
 #ifdef CONFIG_ARCH_CPU_INIT
-int arch_cpu_init(void)
+static int renesas_enable_icache(void)
 {
 	icache_enable();
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return renesas_enable_icache();
 }
 #endif
 
