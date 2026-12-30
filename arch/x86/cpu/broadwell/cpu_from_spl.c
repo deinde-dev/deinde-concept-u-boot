@@ -5,7 +5,6 @@
  */
 
 #include <bloblist.h>
-#include <cpu_func.h>
 #include <debug_uart.h>
 #include <event.h>
 #include <handoff.h>
@@ -31,16 +30,6 @@ int dram_init(void)
 	mtrr_commit(true);
 #endif
 
-	return 0;
-}
-
-int checkcpu(void)
-{
-	return 0;
-}
-
-int print_cpuinfo(void)
-{
 	return 0;
 }
 

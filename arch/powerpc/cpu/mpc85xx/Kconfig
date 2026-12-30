@@ -580,6 +580,8 @@ config ARCH_T4240
 	bool
 	select E500MC
 	select E6500
+	select EVENT
+	select EVENT_CONSOLE_READY
 	select FSL_CORENET
 	select FSL_LAW
 	select SYS_CACHE_SHIFT_6

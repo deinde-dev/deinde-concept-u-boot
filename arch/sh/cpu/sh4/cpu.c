@@ -8,6 +8,7 @@
 #include <command.h>
 #include <irq_func.h>
 #include <cpu_func.h>
+#include <init.h>
 #include <net.h>
 #include <netdev.h>
 #include <asm/processor.h>
@@ -22,7 +23,7 @@ void reset_cpu(void)
 		;
 }
 
-int checkcpu(void)
+int print_cpuinfo(void)
 {
 	puts("CPU: SH4\n");
 	return 0;

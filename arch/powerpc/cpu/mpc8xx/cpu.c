@@ -18,6 +18,7 @@
 
 #include <cpu_func.h>
 #include <display_options.h>
+#include <init.h>
 #include <net.h>
 #include <time.h>
 #include <vsprintf.h>
@@ -167,7 +168,7 @@ static int check_CPU(long clock, uint pvr, uint immr)
 
 /* ------------------------------------------------------------------------- */
 
-int checkcpu(void)
+int print_cpuinfo(void)
 {
 	ulong clock = gd->cpu_clk;
 	uint immr = get_immr();	/* Return full IMMR contents */

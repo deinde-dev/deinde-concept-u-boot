@@ -10,6 +10,7 @@
  */
 
 #include <cpu_func.h>
+#include <init.h>
 #include <irq_func.h>
 #include <net.h>
 #include <time.h>
@@ -32,7 +33,7 @@
 DECLARE_GLOBAL_DATA_PTR;
 
 #ifndef CONFIG_CPU_MPC83XX
-int checkcpu(void)
+int print_cpuinfo(void)
 {
 	volatile immap_t *immr;
 	ulong clock = gd->cpu_clk;

@@ -3,7 +3,6 @@
  * Copyright (C) 2015, Bin Meng <bmeng.cn@gmail.com>
  */
 
-#include <cpu_func.h>
 #include <env.h>
 #include <errno.h>
 #include <event.h>
@@ -114,13 +113,6 @@ int arch_cpu_init(void)
 	post_code(POST_CPU_INIT);
 
 	return x86_cpu_init_f();
-}
-#endif
-
-#if IS_ENABLED(CONFIG_X86_32BIT_INIT)
-int checkcpu(void)
-{
-	return 0;
 }
 #endif
 

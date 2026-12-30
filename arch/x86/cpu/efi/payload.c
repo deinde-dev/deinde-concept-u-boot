@@ -4,7 +4,6 @@
  * Written by Simon Glass <sjg@chromium.org>
  */
 
-#include <cpu_func.h>
 #include <display_options.h>
 #include <efi.h>
 #include <efi_api.h>
@@ -111,11 +110,6 @@ int arch_cpu_init(void)
 	post_code(POST_CPU_INIT);
 
 	return x86_cpu_init_f();
-}
-
-int checkcpu(void)
-{
-	return 0;
 }
 
 /* Find any available tables and copy them to a safe place */

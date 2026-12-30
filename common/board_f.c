@@ -893,11 +893,6 @@ __weak int reserve_arch(void)
 	return 0;
 }
 
-__weak int checkcpu(void)
-{
-	return 0;
-}
-
 __weak int clear_bss(void)
 {
 	return 0;
@@ -961,7 +956,7 @@ static void initcall_run_f(void)
 	INITCALL(console_init_f);	/* stage 1 init of console */
 	INITCALL(display_options);	/* say that we are here */
 	INITCALL(display_text_info);	/* show debugging info if required */
-	INITCALL(checkcpu);
+	INITCALL_EVT(EVT_CONSOLE_READY);
 	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
 	INITCALL_IF(CONFIG_DISPLAY_CPUINFO, print_cpuinfo);

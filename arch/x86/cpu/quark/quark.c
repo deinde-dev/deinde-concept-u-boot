@@ -261,11 +261,6 @@ int arch_cpu_init(void)
  */
 EVENT_SPY_SIMPLE(EVT_DM_POST_INIT_F, quark_pcie_early_init);
 
-int checkcpu(void)
-{
-	return 0;
-}
-
 static void quark_pcie_init(void)
 {
 	u32 val;

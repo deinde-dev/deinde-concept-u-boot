@@ -72,7 +72,7 @@ static int ivybridge_cpu_init(void)
 	/*
 	 * We should do as little as possible before the serial console is
 	 * up. Perhaps this should move to later. Our next lot of init
-	 * happens in checkcpu() when we have a console
+	 * happens in ivybridge_prepare_ram_init() when we have a console
 	 */
 	ret = set_flex_ratio_to_tdp_nominal();
 	if (ret)
@@ -124,7 +124,7 @@ static void enable_usb_bar(struct udevice *bus)
 	pci_bus_write_config(bus, usb3, PCI_COMMAND, cmd, PCI_SIZE_32);
 }
 
-int checkcpu(void)
+static int ivybridge_prepare_ram_init(void)
 {
 	enum pei_boot_mode_t boot_mode = PEI_BOOT_NONE;
 	struct udevice *dev, *lpc;
@@ -181,6 +181,8 @@ int checkcpu(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY,
+		    ivybridge_prepare_ram_init);
 
 void board_debug_uart_init(void)
 {

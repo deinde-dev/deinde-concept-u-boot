@@ -74,7 +74,7 @@ int arch_cpu_init(void)
 		return x86_cpu_init_f();
 }
 
-int checkcpu(void)
+static int broadwell_prepare_ram_init(void)
 {
 	int ret;
 
@@ -87,6 +87,8 @@ int checkcpu(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_CONSOLE_READY, EVT_CONSOLE_READY,
+		    broadwell_prepare_ram_init);
 
 void board_debug_uart_init(void)
 {

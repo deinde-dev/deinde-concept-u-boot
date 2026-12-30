@@ -47,7 +47,7 @@ void board_reset_prepare(void) __attribute__((weak, alias("__board_reset")));
 void board_reset(void) __attribute__((weak, alias("__board_reset")));
 void board_reset_last(void) __attribute__((weak, alias("__board_reset")));
 
-int checkcpu (void)
+int print_cpuinfo(void)
 {
 	sys_info_t sysinfo;
 	uint pvr, svr;
@@ -93,30 +93,6 @@ int checkcpu (void)
 	svr = get_svr();
 	major = SVR_MAJ(svr);
 	minor = SVR_MIN(svr);
-
-#if defined(CONFIG_SYS_FSL_QORIQ_CHASSIS2) && defined(CONFIG_E6500)
-	if (SVR_SOC_VER(svr) == SVR_T4080) {
-		ccsr_rcpm_t *rcpm =
-			(void __iomem *)(CFG_SYS_FSL_CORENET_RCPM_ADDR);
-
-		setbits_be32(&gur->devdisr2, FSL_CORENET_DEVDISR2_DTSEC1_6 ||
-			     FSL_CORENET_DEVDISR2_DTSEC1_9);
-		setbits_be32(&gur->devdisr3, FSL_CORENET_DEVDISR3_PCIE3);
-		setbits_be32(&gur->devdisr5, FSL_CORENET_DEVDISR5_DDR3);
-
-		/* It needs SW to disable core4~7 as HW design sake on T4080 */
-		for (i = 4; i < 8; i++)
-			cpu_disable(i);
-
-		/* request core4~7 into PH20 state, prior to entering PCL10
-		 * state, all cores in cluster should be placed in PH20 state.
-		 */
-		setbits_be32(&rcpm->pcph20setr, 0xf0);
-
-		/* put the 2nd cluster into PCL10 state */
-		setbits_be32(&rcpm->clpcl10setr, 1 << 1);
-	}
-#endif
 
 	if (cpu_numcores() > 1) {
 #ifndef CONFIG_MP
