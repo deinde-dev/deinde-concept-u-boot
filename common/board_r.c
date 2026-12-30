@@ -148,15 +148,6 @@ static int initr_unlock_ram_in_cache(void)
 	return 0;
 }
 
-static int initr_barrier(void)
-{
-#ifdef CONFIG_PPC
-	/* TODO: Can we not use dmb() macros for this? */
-	asm("sync ; isync");
-#endif
-	return 0;
-}
-
 static int initr_malloc(void)
 {
 	ulong start;
@@ -449,7 +440,7 @@ static void initcall_run_r(void)
 	/* the state is runtime data, relocated just above */
 	INITCALL(efi_state_init_default);
 	INITCALL_IF(CONFIG_UNLOCK_INIT_RAM, initr_unlock_ram_in_cache);
-	INITCALL(initr_barrier);
+	INITCALL_IF(CONFIG_PPC, cpu_sync);
 	INITCALL(initr_malloc);
 	INITCALL(log_init);
 	INITCALL(initr_bootstage); /* Needs malloc() but has its own timer */
