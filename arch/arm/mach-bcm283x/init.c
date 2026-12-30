@@ -160,17 +160,12 @@ unsigned long rpi_sdhci_base = 0x3f300000;
 unsigned long rpi_wdog_base  = 0x3f100000;
 unsigned long rpi_timer_base = 0x3f003000;
 
-int arch_cpu_init(void)
-{
-	icache_enable();
-
-	return 0;
-}
-
 static int rpi_setup_address_map(void)
 {
 	int ret, soc, offset;
 	u64 io_base, size;
+
+	icache_enable();
 
 	rpi_update_mem_map();
 
