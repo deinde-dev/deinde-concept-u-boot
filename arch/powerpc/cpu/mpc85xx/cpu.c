@@ -47,7 +47,7 @@ void board_reset_prepare(void) __attribute__((weak, alias("__board_reset")));
 void board_reset(void) __attribute__((weak, alias("__board_reset")));
 void board_reset_last(void) __attribute__((weak, alias("__board_reset")));
 
-int checkcpu (void)
+int print_cpuinfo(void)
 {
 	sys_info_t sysinfo;
 	uint pvr, svr;
@@ -93,9 +93,6 @@ int checkcpu (void)
 	svr = get_svr();
 	major = SVR_MAJ(svr);
 	minor = SVR_MIN(svr);
-
-	if (IS_ENABLED(CONFIG_ARCH_T4240))
-		t4080_disable_cores();
 
 	if (cpu_numcores() > 1) {
 #ifndef CONFIG_MP

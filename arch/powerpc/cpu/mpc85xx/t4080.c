@@ -11,7 +11,15 @@
 #include <asm/ppc.h>
 #include <asm/processor.h>
 
-int t4080_disable_cores(void)
+/**
+ * t4080_disable_cores() - Disable the parts of a T4240 which T4080 lacks
+ *
+ * This turns off the second cluster of cores, along with some peripherals. It
+ * does nothing on other SoCs.
+ *
+ * Return: 0 (always)
+ */
+static int t4080_disable_cores(void)
 {
 	ccsr_rcpm_t *rcpm = (void __iomem *)(CFG_SYS_FSL_CORENET_RCPM_ADDR);
 	ccsr_gur_t __iomem *gur = (void __iomem *)(CFG_SYS_MPC85xx_GUTS_ADDR);
@@ -39,4 +47,9 @@ int t4080_disable_cores(void)
 	setbits_be32(&rcpm->clpcl10setr, 1 << 1);
 
 	return 0;
+}
+
+int checkcpu(void)
+{
+	return t4080_disable_cores();
 }
