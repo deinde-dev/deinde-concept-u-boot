@@ -17,13 +17,18 @@ struct mpu_region_config region_config[] = {
 	  O_I_WB_RD_WR_ALLOC, REGION_1GB },
 };
 
-int arch_cpu_init(void)
+static int zynqmp_r5_init_clock_and_mpu(void)
 {
 	gd->cpu_clk = CONFIG_CPU_FREQ_HZ;
 
 	setup_mpu_regions(region_config, ARRAY_SIZE(region_config));
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return zynqmp_r5_init_clock_and_mpu();
 }
 
 /*

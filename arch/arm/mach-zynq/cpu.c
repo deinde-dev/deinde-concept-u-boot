@@ -49,7 +49,7 @@ static const struct {
 	{ /* Sentinel */ },
 };
 
-int arch_cpu_init(void)
+static int zynq_init_slcr(void)
 {
 	zynq_slcr_unlock();
 #ifndef CONFIG_XPL_BUILD
@@ -74,6 +74,11 @@ int arch_cpu_init(void)
 	zynq_slcr_lock();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return zynq_init_slcr();
 }
 
 unsigned int zynq_get_silicon_version(void)
