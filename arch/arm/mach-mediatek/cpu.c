@@ -15,13 +15,18 @@
 #define MTK_SIP_PLAT_BINFO ARM_SMCCC_CALL_VAL(ARM_SMCCC_FAST_CALL, ARM_SMCCC_SMC_64, \
 					      ARM_SMCCC_OWNER_SIP, 0x529)
 
-int arch_cpu_init(void)
+static int mtk_enable_early_caches(void)
 {
 	icache_enable();
 	if (IS_ENABLED(CONFIG_MTK_EARLY_DCACHE))
 		mtk_early_enable_dcache();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return mtk_enable_early_caches();
 }
 
 void enable_caches(void)

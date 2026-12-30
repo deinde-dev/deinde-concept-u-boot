@@ -6,11 +6,16 @@
 #include <wdt.h>
 #include <dm/uclass-internal.h>
 
-int arch_cpu_init(void)
+static int airoha_enable_icache(void)
 {
 	icache_enable();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return airoha_enable_icache();
 }
 
 void enable_caches(void)
