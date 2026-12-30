@@ -72,12 +72,6 @@ __weak int dram_init(void)
 	return 0;
 }
 
-int arch_cpu_init(void)
-{
-	/* Nothing to do (yet) */
-	return 0;
-}
-
 int arch_early_init_r(void)
 {
 	struct udevice *dev;
