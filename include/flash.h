@@ -81,6 +81,17 @@ typedef unsigned long flash_sect_t;
 /* convert between bit value and numeric value */
 #define CFI_FLASH_SHIFT_WIDTH	3
 
+/*
+ * Number of bytes of flash used by U-Boot, for boards which boot from it. This
+ * is set by flash_setup() before it calls flash_init(), so is only valid after
+ * that. It exists only with CONFIG_MTD_NOR_FLASH and stays at 0 if
+ * is_flash_available() returns 0. This is safe since flash_init() is not called
+ * in that case, so there is nothing to protect.
+ *
+ * This is separate from gd->mon_len, which is set up on boards without flash
+ */
+extern ulong monitor_flash_len;
+
 /* Prototypes */
 
 unsigned long flash_init(void);

@@ -14,6 +14,7 @@
 #include <log.h>
 #include <stdio.h>
 #include <asm/global_data.h>
+#include <asm/sections.h>
 #include <u-boot/crc.h>
 #include <u-boot/uuid.h>
 #include <linux/string.h>
@@ -22,9 +23,24 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+ulong monitor_flash_len;
+
 __weak int is_flash_available(void)
 {
 	return 1;
+}
+
+/* Work out the number of bytes of flash which U-Boot uses */
+static ulong calc_monitor_len(void)
+{
+	if (IS_ENABLED(CONFIG_SANDBOX) || IS_ENABLED(CONFIG_NIOS2))
+		return 0;
+	if (IS_ENABLED(CONFIG_ARM))
+		return _end - __image_copy_start;
+	if (IS_ENABLED(CONFIG_RISCV))
+		return (ulong)_end - (ulong)_start;
+
+	return (ulong)__init_end - gd->relocaddr;
 }
 
 int flash_setup(void)
@@ -40,6 +56,7 @@ int flash_setup(void)
 
 	puts("Flash: ");
 
+	monitor_flash_len = calc_monitor_len();
 	flash_size = flash_init();
 
 	print_size(flash_size, "");

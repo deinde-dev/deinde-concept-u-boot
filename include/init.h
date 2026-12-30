@@ -151,18 +151,21 @@ int arch_setup_bdinfo(void);
  */
 int setup_bdinfo(void);
 
-#if defined(CONFIG_SAVE_PREV_BL_INITRAMFS_START_ADDR) || \
-defined(CONFIG_SAVE_PREV_BL_FDT_ADDR)
 /**
  * save_prev_bl_data - Save prev bl data in env vars.
  *
  * When u-boot is chain-loaded, save previous bootloader data,
  * like initramfs address to environment variables.
  *
+ * This is only available if CONFIG_SAVE_PREV_BL_FDT_ADDR or
+ * CONFIG_SAVE_PREV_BL_INITRAMFS_START_ADDR is enabled
+ *
  * Return: 0 if ok; -ENODATA on error
  */
 int save_prev_bl_data(void);
 
+#if defined(CONFIG_SAVE_PREV_BL_INITRAMFS_START_ADDR) || \
+defined(CONFIG_SAVE_PREV_BL_FDT_ADDR)
 /**
  * get_prev_bl_fdt_addr - When u-boot is chainloaded, get the address
  * of the FDT passed by the previous bootloader.
@@ -223,9 +226,6 @@ int timer_init(void);
  * Return: 0 (always succeeds)
  */
 int dma_timer_init(void);
-
-/* common/init/board_init.c */
-extern ulong monitor_flash_len;
 
 /**
  * ulong board_init_f_alloc_reserve - allocate reserved area
@@ -290,6 +290,17 @@ int board_init(void);
  * Return: 0 if OK, other value on error, in which case booting stops
  */
 int cpu_init_r(void);
+
+/**
+ * fixup_cpu() - Update the CPU information after relocation
+ *
+ * Point to the copy of the CPU information in RAM and fill in the number of
+ * cores, if not already known, to save reading it each time. This is only
+ * available with CONFIG_MPC85xx
+ *
+ * Return: 0 (always succeeds)
+ */
+int fixup_cpu(void);
 
 /**
  * flash_setup() - Set up the NOR flash
@@ -428,6 +439,8 @@ int ulib_init_with_data(char *progname, struct global_data *data);
  * This weak function returns false by default.  Example programs override it
  * to return true so that U-Boot can set GD_FLG_ULIB and jump to main() after
  * initialisation.
+ *
+ * This is only available with CONFIG_ULIB
  *
  * Return: true if an example main() is present, false otherwise
  */

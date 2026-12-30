@@ -15,12 +15,9 @@
 #include <legacy_api.h>
 #include <bootstage.h>
 #include <cpu_func.h>
-#include <cyclic.h>
-#include <display_options.h>
 #include <exports.h>
 #include <hang.h>
 #include <image.h>
-#include <irq_func.h>
 #include <lmb.h>
 #include <log.h>
 #include <net.h>
@@ -38,23 +35,18 @@
 #include <initcall.h>
 #include <kgdb.h>
 #include <irq_func.h>
-#include <led.h>
 #include <malloc.h>
 #include <mapmem.h>
-#include <miiphy.h>
-#include <mmc.h>
 #include <mux.h>
 #include <nand.h>
 #include <of_live.h>
 #include <onenand_uboot.h>
 #include <pram.h>
 #include <pvblock.h>
-#include <scsi.h>
 #include <serial.h>
 #include <stdio_dev.h>
 #include <timer.h>
 #include <trace.h>
-#include <watchdog.h>
 #include <xen.h>
 #include <asm/sections.h>
 #include <dm/root.h>
@@ -62,18 +54,12 @@
 #include <linux/compiler.h>
 #include <linux/err.h>
 #include <wdt.h>
-#include <asm-generic/gpio.h>
-#include <relocate.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
-ulong monitor_flash_len;
-
 static int initr_trace(void)
 {
-#ifdef CONFIG_TRACE
-	trace_init(gd->trace_buff, CONFIG_TRACE_BUFFER_SIZE);
-#endif
+	trace_init(gd_trace_buff(), gd_trace_size());
 
 	return 0;
 }
@@ -98,43 +84,14 @@ static int initr_caches(void)
 	return 0;
 }
 
-__weak int fixup_cpu(void)
-{
-	return 0;
-}
-
 static int initr_reloc_global_data(void)
 {
-#if defined(CONFIG_EFI_APP)
-	monitor_flash_len = (ulong)_end - (ulong)image_base;
-#elif defined __ARM__
-	monitor_flash_len = _end - __image_copy_start;
-#elif defined(CONFIG_RISCV)
-	monitor_flash_len = (ulong)_end - (ulong)_start;
-#elif !defined(CONFIG_SANDBOX) && !defined(CONFIG_NIOS2)
-	monitor_flash_len = (ulong)__init_end - gd->relocaddr;
-#endif
-#if defined(CONFIG_MPC85xx)
-	/*
-	 * The gd->cpu pointer is set to an address in flash before relocation.
-	 * We need to update it to point to the same CPU entry in RAM.
-	 * TODO: why not just add gd->reloc_ofs?
-	 */
-	gd->arch.cpu += gd->relocaddr - CONFIG_SYS_MONITOR_BASE;
-
-	/*
-	 * If we didn't know the cpu mask & # cores, we can save them of
-	 * now rather than 'computing' them constantly
-	 */
-	fixup_cpu();
-#endif
-#ifdef CONFIG_ENV_RELOC_GD_ENV_ADDR
 	/*
 	 * Relocate the early env_addr pointer unless we know it is not inside
 	 * the binary. Some systems need this and for the rest, it doesn't hurt.
 	 */
-	gd->env_addr += gd->reloc_off;
-#endif
+	if (IS_ENABLED(CONFIG_ENV_RELOC_GD_ENV_ADDR))
+		gd->env_addr += gd->reloc_off;
 
 	/*
 	 * For CONFIG_OF_EMBED case the FDT is embedded into ELF, available by
@@ -144,11 +101,9 @@ static int initr_reloc_global_data(void)
 	if (IS_ENABLED(CONFIG_OF_EMBED))
 		fdtdec_setup_embed();
 
-#ifdef CONFIG_EFI_LOADER
-	if (!(gd->flags & GD_FLG_SKIP_RELOC))
+	if (IS_ENABLED(CONFIG_EFI_LOADER) && !(gd->flags & GD_FLG_SKIP_RELOC))
 		efi_runtime_relocate(gd->relocaddr, NULL);
 
-#endif
 	/*
 	 * We are done with all relocations change the permissions of the binary
 	 * NOTE: __start_rodata etc are defined in arm64 linker scripts and
@@ -183,23 +138,13 @@ static int initr_unlock_ram_in_cache(void)
 	return 0;
 }
 
-static int initr_barrier(void)
-{
-#ifdef CONFIG_PPC
-	/* TODO: Can we not use dmb() macros for this? */
-	asm("sync ; isync");
-#endif
-	return 0;
-}
-
 static int initr_malloc(void)
 {
 	ulong start;
 
-#if IS_ENABLED(CONFIG_SYS_MALLOC_F)
-	debug("Pre-reloc malloc() used %#x bytes (%d KB)\n", gd->malloc_ptr,
-	      gd->malloc_ptr / 1024);
-#endif
+	debug("Pre-reloc malloc() used %#x bytes (%d KB)\n", gd_malloc_ptr(),
+	      gd_malloc_ptr() / 1024);
+
 	/* The malloc area is immediately below the monitor copy in DRAM */
 	/*
 	 * This value MUST match the value of gd->start_addr_sp in board_f.c:
@@ -235,9 +180,7 @@ static int initr_dm(void)
 
 	/* Drop the pre-reloc driver model and start a new one */
 	gd->dm_root = NULL;
-#ifdef CONFIG_TIMER
-	gd->timer = NULL;
-#endif
+	gd_set_timer(NULL);
 	bootstage_start(BOOTSTAGE_ID_ACCUM_DM_R, "dm_r");
 	ret = dm_init_and_scan(false);
 	bootstage_accum(BOOTSTAGE_ID_ACCUM_DM_R);
@@ -361,10 +304,9 @@ static int initr_env(void)
 		env_set_hex("fdtcontroladdr",
 			    (unsigned long)map_to_sysmem(gd->fdt_blob));
 
-	#if (IS_ENABLED(CONFIG_SAVE_PREV_BL_INITRAMFS_START_ADDR) || \
-						IS_ENABLED(CONFIG_SAVE_PREV_BL_FDT_ADDR))
+	if (IS_ENABLED(CONFIG_SAVE_PREV_BL_INITRAMFS_START_ADDR) ||
+	    IS_ENABLED(CONFIG_SAVE_PREV_BL_FDT_ADDR))
 		save_prev_bl_data();
-	#endif
 
 	/* Initialize from environment */
 	image_load_addr = env_get_ulong("loadaddr", 16, image_load_addr);
@@ -443,10 +385,6 @@ static int run_main_loop(void)
 	if (gd_ulib())
 		return 0;
 
-#ifdef CONFIG_SANDBOX
-	sandbox_main_loop_init();
-#endif
-
 	ret = event_notify_null(EVT_MAIN_LOOP);
 	if (ret)
 		return ret;
@@ -470,7 +408,7 @@ static void initcall_run_r(void)
 	 * Please do not add logic to this function (variables, if (), etc.).
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
-	INITCALL(initr_trace);
+	INITCALL_IF(CONFIG_TRACE, initr_trace);
 	INITCALL(initr_reloc);
 	INITCALL(event_init);
 	/*
@@ -483,11 +421,12 @@ static void initcall_run_r(void)
 	 *	 region.
 	 */
 	INITCALL_IF(CONFIG_ENABLE_CACHES, initr_caches);
+	INITCALL_IF(CONFIG_MPC85xx, fixup_cpu);
 	INITCALL(initr_reloc_global_data);
 	/* the state is runtime data, relocated just above */
 	INITCALL(efi_state_init_default);
 	INITCALL_IF(CONFIG_UNLOCK_INIT_RAM, initr_unlock_ram_in_cache);
-	INITCALL(initr_barrier);
+	INITCALL_IF(CONFIG_PPC, cpu_sync);
 	INITCALL(initr_malloc);
 	INITCALL(log_init);
 	INITCALL(initr_bootstage); /* Needs malloc() but has its own timer */
@@ -568,22 +507,6 @@ static void initcall_run_r(void)
 	INITCALL(run_main_loop);
 }
 
-__weak bool ulib_has_main(void)
-{
-	return false;
-}
-
-#ifdef CONFIG_ULIB
-__weak int main(void)
-{
-	/* No example linked -- fall through to normal command loop */
-	for (;;)
-		main_loop();
-
-	return 0;
-}
-#endif
-
 void board_init_r(gd_t *new_gd, ulong dest_addr)
 {
 	/*
@@ -596,32 +519,26 @@ void board_init_r(gd_t *new_gd, ulong dest_addr)
 	gd->flags &= ~(GD_FLG_SERIAL_READY | GD_FLG_LOG_READY);
 
 	/*
-	 * Set up the new global data pointer. So far only x86 does this
-	 * here.
+	 * Set up the new global data pointer
 	 * TODO(sjg@chromium.org): Consider doing this for all archs, or
 	 * dropping the new_gd parameter.
 	 */
-	if (IS_ENABLED(CONFIG_X86_64) && !IS_ENABLED(CONFIG_EFI_APP))
+	if (IS_ENABLED(CONFIG_SETUP_GD_R))
 		arch_setup_gd(new_gd);
 
-#if defined(CONFIG_RISCV)
-	if (!IS_ENABLED(CONFIG_EFI_APP))
-		set_gd(new_gd);
-#elif !defined(CONFIG_X86) && !defined(CONFIG_ARM) && !defined(CONFIG_ARM64)
-	gd = new_gd;
-#endif
 	gd->flags &= ~GD_FLG_LOG_READY;
 
 	initcall_run_r();
 
-	if (gd_ulib()) {
-#ifdef CONFIG_ULIB	/* handle __noreturn attribute */
-		if (!ulib_has_main())
-			return;
-#endif
+	/* run_main_loop() returns only when U-Boot is used as a library */
+	if (gd_ulib() && ulib_has_main())
 		main();
-	}
 
-	/* NOTREACHED - run_main_loop() does not return */
-	hang();
+	/*
+	 * If the library is started by an external program, return to it. The
+	 * compiler can see that this never happens without CONFIG_ULIB, where
+	 * this function is marked as noreturn
+	 */
+	if (!gd_ulib() || ulib_has_main())
+		hang();
 }

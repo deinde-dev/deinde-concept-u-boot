@@ -1119,7 +1119,6 @@ struct cpu_type {
 };
 
 struct cpu_type *identify_cpu(u32 ver);
-int fixup_cpu(void);
 
 int fsl_qoriq_core_to_cluster(unsigned int core);
 int fsl_qoriq_dsp_core_to_cluster(unsigned int core);

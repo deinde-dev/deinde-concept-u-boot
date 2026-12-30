@@ -71,6 +71,15 @@ void enable_caches(void);
  */
 void unlock_ram_in_cache(void);
 
+/**
+ * cpu_sync() - Wait for memory accesses to finish and discard prefetched code
+ *
+ * This is only available on PowerPC
+ *
+ * Return: 0 (always succeeds)
+ */
+int cpu_sync(void);
+
 void flush_cache(unsigned long addr, unsigned long size);
 void flush_dcache_all(void);
 void flush_dcache_range(unsigned long start, unsigned long stop);

@@ -529,6 +529,12 @@ static_assert(sizeof(struct global_data) == GD_SIZE);
 #endif
 
 /* These macros help avoid #ifdefs in the code */
+#ifdef CONFIG_TIMER
+#define gd_set_timer(_val)	gd->timer = (_val)
+#else
+#define gd_set_timer(_val)
+#endif
+
 #if IS_ENABLED(CONFIG_OF_LIVE)
 #define gd_of_root()		gd->of_root
 #define gd_of_root_ptr()	&gd->of_root
