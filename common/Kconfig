@@ -539,7 +539,7 @@ config BOARD_TYPES
 
 config DISPLAY_CPUINFO
 	bool "Display information about the CPU during start up"
-	default y if ARC || ARM || M68K || NIOS2 || X86 || XTENSA
+	default y if ARC || ARM || M68K || NIOS2 || SH || X86 || XTENSA
 	default y if PPC && !CPU_MPC83XX
 	help
 	  Display information about the CPU that U-Boot is running on
