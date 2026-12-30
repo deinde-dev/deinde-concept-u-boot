@@ -8,7 +8,7 @@
 #include <asm/io.h>
 #include <asm/armv7_mpu.h>
 
-int arch_cpu_init(void)
+static int stm32_setup_mpu(void)
 {
 	int i;
 
@@ -36,4 +36,9 @@ int arch_cpu_init(void)
 	enable_mpu();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return stm32_setup_mpu();
 }
