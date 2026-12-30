@@ -33,11 +33,6 @@ int dram_init(void)
 	return 0;
 }
 
-int print_cpuinfo(void)
-{
-	return 0;
-}
-
 void board_debug_uart_init(void)
 {
 }
