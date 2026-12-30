@@ -22,13 +22,18 @@
 #define CFG_SYS_AT91_MAIN_CLOCK 0
 #endif
 
-int arch_cpu_init(void)
+static int at91_init_clocks(void)
 {
 #if defined(CONFIG_CLK_CCF) || defined(CONFIG_CLK_SCMI)
 	return 0;
 #else
 	return at91_clock_init(CFG_SYS_AT91_MAIN_CLOCK);
 #endif
+}
+
+int arch_cpu_init(void)
+{
+	return at91_init_clocks();
 }
 
 void arch_preboot_os(void)

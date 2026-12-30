@@ -19,9 +19,14 @@
 #define CFG_SYS_AT91_MAIN_CLOCK 0
 #endif
 
-int arch_cpu_init(void)
+static int at91_init_clocks(void)
 {
 	return at91_clock_init(CFG_SYS_AT91_MAIN_CLOCK);
+}
+
+int arch_cpu_init(void)
+{
+	return at91_init_clocks();
 }
 
 void arch_preboot_os(void)
