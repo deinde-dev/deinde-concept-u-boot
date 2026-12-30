@@ -18,11 +18,16 @@ unsigned int s5p_cpu_id = 0xC100;
 unsigned int s5p_cpu_rev = 1;
 
 #ifdef CONFIG_ARCH_CPU_INIT
-int arch_cpu_init(void)
+static int s5p_read_cpu_id(void)
 {
 	s5p_set_cpu_id();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return s5p_read_cpu_id();
 }
 #endif
 

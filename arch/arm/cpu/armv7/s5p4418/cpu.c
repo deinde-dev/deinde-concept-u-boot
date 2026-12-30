@@ -39,13 +39,18 @@ static void cpu_soc_init(void)
 	nx_tieoff_set(NX_TIEOFF_CORTEXA9MP_TOP_QUADL2C_L2RET1N_1, 1);
 }
 
-int arch_cpu_init(void)
+static int s5p4418_init_soc_and_clocks(void)
 {
 	flush_dcache_all();
 	cpu_soc_init();
 	clk_init();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return s5p4418_init_soc_and_clocks();
 }
 
 #if defined(CONFIG_DISPLAY_CPUINFO)
