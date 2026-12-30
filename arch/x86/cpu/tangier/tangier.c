@@ -3,7 +3,6 @@
  * Copyright (c) 2017 Intel Corporation
  */
 
-#include <cpu_func.h>
 #include <init.h>
 #include <asm/u-boot-x86.h>
 
@@ -13,9 +12,4 @@
 int arch_cpu_init(void)
 {
 	return x86_cpu_init_f();
-}
-
-int checkcpu(void)
-{
-	return 0;
 }

@@ -3,7 +3,6 @@
  * Copyright (C) 2014, Bin Meng <bmeng.cn@gmail.com>
  */
 
-#include <cpu_func.h>
 #include <dm.h>
 #include <errno.h>
 #include <init.h>
@@ -20,11 +19,6 @@
 #include <asm/fsp/fsp_support.h>
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int checkcpu(void)
-{
-	return 0;
-}
 
 int fsp_init_phase_pci(void)
 {

@@ -3,7 +3,6 @@
  * Copyright (c) 2015 Google, Inc
  */
 
-#include <cpu_func.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <netdev.h>
@@ -12,11 +11,6 @@
 int arch_cpu_init(void)
 {
 	return x86_cpu_init_f();
-}
-
-int checkcpu(void)
-{
-	return 0;
 }
 
 void board_final_init(void)

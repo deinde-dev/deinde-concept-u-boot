@@ -3,7 +3,6 @@
  * Copyright (C) 2019 Intel Corporation <www.intel.com>
  */
 
-#include <cpu_func.h>
 #include <init.h>
 #include <log.h>
 #include <asm/arch/slimbootloader.h>
@@ -48,9 +47,4 @@ int arch_cpu_init(void)
 	tsc_init();
 
 	return x86_cpu_init_f();
-}
-
-int checkcpu(void)
-{
-	return 0;
 }
