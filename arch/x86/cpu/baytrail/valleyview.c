@@ -6,9 +6,9 @@
 #include <init.h>
 #include <mmc.h>
 #include <pci_ids.h>
+#include <asm/io.h>
 #include <asm/irq.h>
 #include <asm/mrccache.h>
-#include <asm/post.h>
 #include <asm/arch/iomap.h>
 #include <asm/u-boot-x86.h>
 #include <linux/bitops.h>
@@ -21,9 +21,7 @@
 
 int arch_cpu_init(void)
 {
-	post_code(POST_CPU_INIT);
-
-	return x86_cpu_init_f();
+	return x86_cpu_start();
 }
 
 int arch_misc_init(void)

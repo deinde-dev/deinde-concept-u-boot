@@ -22,6 +22,15 @@ int arch_cpu_init(void);
 int x86_cpu_init_f(void);
 
 /**
+ * x86_cpu_start() - Write the CPU-init POST code and set up the CPU
+ *
+ * This is for platforms which need nothing more than x86_cpu_init_f()
+ *
+ * Return: 0 on success, -ve on error
+ */
+int x86_cpu_start(void);
+
+/**
  * x86_cpu_reinit_f() - Set up the CPU a second time
  *
  * Once cpu_init_f() has been called (e.g. in SPL) we should not call it

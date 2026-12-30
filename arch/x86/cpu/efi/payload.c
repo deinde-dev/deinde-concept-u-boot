@@ -16,7 +16,6 @@
 #include <asm/bootparam.h>
 #include <asm/e820.h>
 #include <asm/global_data.h>
-#include <asm/post.h>
 #include <asm/u-boot-x86.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -107,9 +106,7 @@ EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, efi_payload_set_dram_banks);
 
 int arch_cpu_init(void)
 {
-	post_code(POST_CPU_INIT);
-
-	return x86_cpu_init_f();
+	return x86_cpu_start();
 }
 
 /* Find any available tables and copy them to a safe place */

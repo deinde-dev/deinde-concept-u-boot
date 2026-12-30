@@ -48,9 +48,7 @@ static int set_flex_ratio_to_tdp_nominal(void)
 
 int arch_cpu_init(void)
 {
-	post_code(POST_CPU_INIT);
-
-	return x86_cpu_init_f();
+	return x86_cpu_start();
 }
 
 static int ivybridge_cpu_init(void)
