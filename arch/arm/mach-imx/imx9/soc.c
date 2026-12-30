@@ -727,17 +727,15 @@ static void save_reset_cause(void)
 
 int arch_cpu_init(void)
 {
-	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
-		/* Disable wdog */
-		init_wdog();
+	/* Disable wdog */
+	init_wdog();
 
-		clock_init_early();
+	clock_init_early();
 
-		trdc_early_init();
+	trdc_early_init();
 
-		/* Save SRC SRSR to GPR1 and clear it */
-		save_reset_cause();
-	}
+	/* Save SRC SRSR to GPR1 and clear it */
+	save_reset_cause();
 
 	return 0;
 }
