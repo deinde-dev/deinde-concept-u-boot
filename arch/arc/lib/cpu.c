@@ -15,14 +15,21 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_cpu_init(void)
+static int arc_init_clock_and_cache(void)
 {
-	gd->cpu_clk = get_board_sys_clk();
+	/* Leave the clock alone if the board has already worked it out */
+	if (!gd->cpu_clk)
+		gd->cpu_clk = get_board_sys_clk();
 	gd->ram_size = CFG_SYS_SDRAM_SIZE;
 
 	cache_init();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return arc_init_clock_and_cache();
 }
 
 /* This is a dummy function on arc */
