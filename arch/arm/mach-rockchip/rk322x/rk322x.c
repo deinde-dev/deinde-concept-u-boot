@@ -49,17 +49,11 @@ void board_debug_uart_init(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int rk322x_disable_macphy(void)
 {
-#ifdef CONFIG_XPL_BUILD
-#define SGRF_BASE	0x10150000
-	static struct rk322x_sgrf * const sgrf = (void *)SGRF_BASE;
-
-	/* Disable the ddr secure region setting to make it non-secure */
-	rk_clrreg(&sgrf->soc_con[0], 0x4000);
-#else
 #define GRF_BASE	0x11000000
 	static struct rk322x_grf * const grf = (void *)GRF_BASE;
+
 	/*
 	 * The integrated macphy is enabled by default, disable it
 	 * for saving power consuming.
@@ -68,6 +62,23 @@ int arch_cpu_init(void)
 		     MACPHY_CFG_ENABLE_MASK,
 		     0 << MACPHY_CFG_ENABLE_SHIFT);
 
-#endif
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+#define SGRF_BASE	0x10150000
+	static struct rk322x_sgrf * const sgrf = (void *)SGRF_BASE;
+
+	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
+		/*
+		 * Disable the ddr secure region setting to make it
+		 * non-secure
+		 */
+		rk_clrreg(&sgrf->soc_con[0], 0x4000);
+
+		return 0;
+	}
+
+	return rk322x_disable_macphy();
 }

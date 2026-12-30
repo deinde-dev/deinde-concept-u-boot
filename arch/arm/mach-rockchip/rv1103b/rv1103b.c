@@ -89,11 +89,18 @@ void rockchip_stimer_init(void)
 }
 #endif
 
-#ifndef CONFIG_TPL_BUILD
-int arch_cpu_init(void)
+static int rv1103b_stop_watchdog(void)
 {
 	/* Stop any watchdog left running by BootROM/Boot1. */
 	writel(0, RV1103B_WDT_BASE + RV1103B_WDT_CR);
+
+	return 0;
+}
+
+#ifndef CONFIG_TPL_BUILD
+int arch_cpu_init(void)
+{
+	rv1103b_stop_watchdog();
 
 #if defined(CONFIG_SPL_BUILD)
 	/* Set all devices to Non-secure */
