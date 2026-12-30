@@ -98,7 +98,7 @@ int arch_misc_init(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int mxs_init_gpmi_gpio_and_dma(void)
 {
 	struct mxs_clkctrl_regs *clkctrl_regs =
 		(struct mxs_clkctrl_regs *)MXS_CLKCTRL_BASE;
@@ -132,6 +132,11 @@ int arch_cpu_init(void)
 #endif
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return mxs_init_gpmi_gpio_and_dma();
 }
 
 u32 get_cpu_rev(void)

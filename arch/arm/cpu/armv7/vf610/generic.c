@@ -318,7 +318,7 @@ int print_cpuinfo(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int vf610_read_soc_type(void)
 {
 	struct mscm *mscm = (struct mscm *)MSCM_BASE_ADDR;
 
@@ -326,6 +326,11 @@ int arch_cpu_init(void)
 	soc_type[1] = mscm->cpxcfg1 ? '1' : '0'; /* L2 Cache => VFx10 */
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return vf610_read_soc_type();
 }
 
 #ifdef CONFIG_ARCH_MISC_INIT

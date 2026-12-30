@@ -413,7 +413,7 @@ static void noc_setup(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int mx6_init_soc(void)
 {
 	struct mxc_ccm_reg *ccm = (struct mxc_ccm_reg *)CCM_BASE_ADDR;
 
@@ -498,6 +498,11 @@ int arch_cpu_init(void)
 	enable_ca7_smp();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return mx6_init_soc();
 }
 
 #ifdef CONFIG_ENV_IS_IN_MMC

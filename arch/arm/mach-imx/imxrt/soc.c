@@ -10,7 +10,7 @@
 #include <asm/mach-imx/sys_proto.h>
 #include <linux/bitops.h>
 
-int arch_cpu_init(void)
+static int imxrt_setup_mpu(void)
 {
 	int i;
 
@@ -34,6 +34,11 @@ int arch_cpu_init(void)
 	enable_mpu();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return imxrt_setup_mpu();
 }
 
 u32 get_cpu_rev(void)

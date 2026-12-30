@@ -84,13 +84,18 @@ enum bt_mode get_boot_mode(void)
 }
 
 static void init_wdog(void);
-int arch_cpu_init(void)
+static int mx7ulp_init_wdog_and_smp(void)
 {
 	/* Disable wdog */
 	init_wdog();
 
 	enable_ca7_smp();
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return mx7ulp_init_wdog_and_smp();
 }
 
 #if defined(CONFIG_ARCH_MISC_INIT)
