@@ -115425,3 +115425,29 @@ I found the `dm_remove_ptr()` problem after all the picks were done. To put the 
 
 ---
 
+## 2026-12-30: us/next
+
+Branch: cherry-795bab282cd6
+
+Commits:
+- 795bab282cd6 Makefile: tune LZMA compression parameters for smaller binary
+
+### Conversation log
+The delta matches the original exactly. Next are split-check and the build.
+
+The round-trip failure came from my check: `lzma` rejected the file suffix. I'll redo it through stdin and run the requested final build.
+
+The commit cherry-picked cleanly onto `cherry-795bab282cd6` (based on `ci/master`), and the branch is ready to push.
+
+| Original | New | Subject |
+|---|---|---|
+| 795bab282cd6 | aee8bfce836e | Makefile: tune LZMA compression parameters for smaller binary |
+
+- **Build result:** OK. The sandbox build passed after the pick and again as the final check, with no warnings or errors.
+- **Fix-ups:** none. There were no conflicts, and `split-check` found nothing to convert, so the commit wasn't amended.
+- **Delta:** same as the original, with 4 lines added to `Makefile`. The version lines at the top of the `Makefile` are unchanged.
+
+The sandbox build doesn't necessarily use the changed LZMA rule, so I also ran the new `xz` options by hand on this machine. The file they produced decompressed correctly with `lzma`. I didn't build a board that uses LZMA, such as `gardena-smart-gateway-mt7688`, so the size saving claimed in the commit message is unconfirmed here.
+
+---
+
