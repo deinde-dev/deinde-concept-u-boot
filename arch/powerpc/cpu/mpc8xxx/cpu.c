@@ -289,7 +289,7 @@ int is_core_valid(unsigned int core)
 	return !!((1 << core) & cpu_mask());
 }
 
-int arch_cpu_init(void)
+static int mpc8xxx_identify_cpu(void)
 {
 	uint svr;
 	uint ver;
@@ -300,6 +300,11 @@ int arch_cpu_init(void)
 	gd->arch.cpu = identify_cpu(ver);
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return mpc8xxx_identify_cpu();
 }
 
 int fixup_cpu(void)
