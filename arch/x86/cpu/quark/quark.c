@@ -215,7 +215,7 @@ static void quark_enable_legacy_seg(void)
 			 HMISC2_SEGE | HMISC2_SEGF | HMISC2_SEGAB);
 }
 
-int arch_cpu_init(void)
+static int quark_init_cpu_and_bars(void)
 {
 	int ret;
 
@@ -248,6 +248,11 @@ int arch_cpu_init(void)
 	quark_enable_legacy_seg();
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return quark_init_cpu_and_bars();
 }
 
 /*

@@ -19,7 +19,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_cpu_init(void)
+static int x86_reinit_cpu_from_spl(void)
 {
 	int ret;
 
@@ -31,4 +31,9 @@ int arch_cpu_init(void)
 	ret = x86_cpu_reinit_f();
 
 	return ret;
+}
+
+int arch_cpu_init(void)
+{
+	return x86_reinit_cpu_from_spl();
 }

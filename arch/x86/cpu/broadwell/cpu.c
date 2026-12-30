@@ -63,7 +63,7 @@ void set_max_freq(void)
 	      ((perf_ctl.lo >> 8) & 0xff) * INTEL_BCLK_MHZ);
 }
 
-int arch_cpu_init(void)
+static int broadwell_start_cpu(void)
 {
 	post_code(POST_CPU_INIT);
 
@@ -72,6 +72,11 @@ int arch_cpu_init(void)
 		return x86_cpu_reinit_f();
 	else
 		return x86_cpu_init_f();
+}
+
+int arch_cpu_init(void)
+{
+	return broadwell_start_cpu();
 }
 
 static int broadwell_prepare_ram_init(void)

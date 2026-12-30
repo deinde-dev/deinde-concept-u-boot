@@ -42,9 +42,14 @@ static void tsc_init(void)
 	debug("freq=0x%lx\n", gd->arch.clock_rate);
 }
 
-int arch_cpu_init(void)
+static int slimbootloader_init_tsc_and_cpu(void)
 {
 	tsc_init();
 
 	return x86_cpu_init_f();
+}
+
+int arch_cpu_init(void)
+{
+	return slimbootloader_init_tsc_and_cpu();
 }
