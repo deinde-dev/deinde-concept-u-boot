@@ -182,7 +182,7 @@ int print_cpuinfo(void)
 #endif /* CONFIG_DISPLAY_CPUINFO */
 
 #ifdef CONFIG_ARCH_CPU_INIT
-int arch_cpu_init(void)
+static int kirkwood_init_cache_and_pads(void)
 {
 	u32 reg;
 	struct kwcpu_registers *cpureg =
@@ -225,6 +225,11 @@ int arch_cpu_init(void)
 	writel(reg, &cpureg->ctrl_stat);
 #endif
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return kirkwood_init_cache_and_pads();
 }
 #endif /* CONFIG_ARCH_CPU_INIT */
 

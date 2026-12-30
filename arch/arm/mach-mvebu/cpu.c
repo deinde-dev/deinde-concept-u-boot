@@ -480,7 +480,7 @@ static void setup_usb_phys(void)
 /*
  * This function is not called from the SPL U-Boot version
  */
-int arch_cpu_init(void)
+static int mvebu_init_windows_and_phys(void)
 {
 	/*
 	 * We need to call mvebu_mbus_probe() before calling
@@ -532,6 +532,11 @@ int arch_cpu_init(void)
 	clrsetbits_le32(SOC_COHERENCY_FABRIC_CTRL_REG, MBUS_ERR_PROP_EN, 0);
 
 	return 0;
+}
+
+int arch_cpu_init(void)
+{
+	return mvebu_init_windows_and_phys();
 }
 #endif /* CONFIG_ARCH_CPU_INIT */
 
