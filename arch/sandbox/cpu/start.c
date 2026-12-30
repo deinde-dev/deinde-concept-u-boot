@@ -134,8 +134,8 @@ static int sandbox_cmdline_cb_help(struct sandbox_state *state, const char *arg)
 }
 SANDBOX_CMDLINE_OPT_SHORT(help, 'h', 0, "Display help");
 
-#ifndef CONFIG_XPL_BUILD
-int sandbox_main_loop_init(void)
+/* Handle a command given on the command line, before the prompt appears */
+static int sandbox_run_cmdline(void)
 {
 	struct sandbox_state *state = state_get_current();
 
@@ -163,7 +163,7 @@ int sandbox_main_loop_init(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MAIN_LOOP, EVT_MAIN_LOOP, sandbox_run_cmdline);
 
 static int sandbox_cmdline_cb_boot(struct sandbox_state *state,
 				      const char *arg)

@@ -395,10 +395,6 @@ static int run_main_loop(void)
 	if (gd_ulib())
 		return 0;
 
-#ifdef CONFIG_SANDBOX
-	sandbox_main_loop_init();
-#endif
-
 	ret = event_notify_null(EVT_MAIN_LOOP);
 	if (ret)
 		return ret;

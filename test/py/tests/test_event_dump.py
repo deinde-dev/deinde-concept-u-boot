@@ -31,6 +31,7 @@ EVT_LAST_STAGE_INIT   install_smbios_table            .*lib/efi_loader/efi_smbio
 EVT_LAST_STAGE_INIT   last_stage_init                 .*arch/sandbox/cpu/start.c:.*
 EVT_LAST_STAGE_INIT   tpm_evt_autostart               .*lib/tpm_autostart.c:.*
 EVT_LAST_STAGE_INIT   vfs_init                        .*fs/vfs.c:.*
+EVT_MAIN_LOOP         sandbox_run_cmdline             .*arch/sandbox/cpu/start.c:.*
 EVT_MISC_INIT_F       sandbox_early_getopt_check      .*arch/sandbox/cpu/start.c:.*
 EVT_RNG_SEED          h_rng_seed                      .*test/cmd/fdt.c:.*
 EVT_SETTINGS_R        sandbox_settings                .*board/sandbox/sandbox.c:.*

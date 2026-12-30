@@ -33,17 +33,18 @@ This shows the stack for a command given on sandbox's command line, with the
 deepest frames left out::
 
     => backtrace
-    backtrace: 15 addresses
+    backtrace: 16 addresses
       backtrace_show() at lib/backtrace.c:34
       do_backtrace() at cmd/backtrace.c:18
-      cmd_invoke_rep() at common/command.c:542
-      cmd_process() at common/command.c:688
+      cmd_invoke_rep() at common/command.c:578
+      cmd_process() at common/command.c:724
       run_list_real() at common/cli_hush.c:1869
       parse_stream_outer() at common/cli_hush.c:3208
       parse_string_outer() at common/cli_hush.c:3258
-      run_command_list() at common/cli.c:167
-      sandbox_main_loop_init() at arch/sandbox/cpu/start.c:154
-      board_init_r() at common/board_r.c:807
+      run_command_list() at common/cli.c:149
+      sandbox_run_cmdline() at arch/sandbox/cpu/start.c:154
+      _event_notify() at common/event.c:189
+      board_init_r() at common/board_r.c:541
       ...
 
 The frames below the command itself show how it is reached, so typing it at
