@@ -37,10 +37,14 @@ struct mpc83xx_cpu_priv {
 	} revid;
 };
 
+static int mpc83xx_probe_cpus(void)
+{
+	return cpu_probe_all();
+}
+
 int checkcpu(void)
 {
-	/* Activate all CPUs  from board_f.c */
-	return cpu_probe_all();
+	return mpc83xx_probe_cpus();
 }
 
 /**
