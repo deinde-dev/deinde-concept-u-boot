@@ -6,6 +6,7 @@
 #include <altera.h>
 #include <config.h>
 #include <errno.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <miiphy.h>
@@ -110,8 +111,7 @@ int arch_early_init_r(void)
 /*
  * Print CPU information
  */
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int arria10_show_cpu(void)
 {
 	const u32 bootinfo = readl(socfpga_get_sysmgr_addr() +
 				   SYSMGR_A10_BOOTINFO);
@@ -122,7 +122,8 @@ int print_cpuinfo(void)
 	printf("BOOT:  %s\n", bsel_str[bsel].name);
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    arria10_show_cpu);
 
 void do_bridge_reset(int enable, unsigned int mask)
 {
