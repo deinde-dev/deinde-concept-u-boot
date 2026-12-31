@@ -259,8 +259,7 @@ void reset_cpu(void)
 }
 #endif
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int mx7ulp_show_cpu(void)
 {
 	u32 cpurev;
 	char cause[18];
@@ -294,7 +293,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mx7ulp_show_cpu);
 
 #define CMC_SRS_TAMPER                    (1 << 31)
 #define CMC_SRS_SECURITY                  (1 << 30)

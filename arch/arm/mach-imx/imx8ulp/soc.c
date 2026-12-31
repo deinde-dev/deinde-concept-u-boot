@@ -253,8 +253,7 @@ static char *get_reset_cause(char *ret)
 	return ret;
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int imx8ulp_show_cpu(void)
 {
 	u32 cpurev;
 	char cause[18];
@@ -299,7 +298,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    imx8ulp_show_cpu);
 
 #define UNLOCK_WORD0 0xC520 /* 1st unlock word */
 #define UNLOCK_WORD1 0xD928 /* 2nd unlock word */
