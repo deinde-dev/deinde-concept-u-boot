@@ -302,16 +302,14 @@ static int setup_ram_config(void)
 		}
 	} else {
 		gd->ram_top = gd->ram_base + get_effective_memsize();
-#if defined(CFG_SYS_SDRAM_BASE) && CFG_SYS_SDRAM_BASE > 0
 		/*
 		 * Detect whether we have so much RAM that it goes past the end
 		 * of our 32-bit address space. If so, clip the usable RAM so it
 		 * doesn't. This will wrap back to top of 32-bit space when
 		 * reservations are made.
 		 */
-		if (gd->ram_top < CFG_SYS_SDRAM_BASE)
+		if (gd->ram_top < gd->ram_base)
 			gd->ram_top = 0;
-#endif
 	}
 
 	ret = event_notify_null(EVT_RAM_TOP);
