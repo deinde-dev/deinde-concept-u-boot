@@ -284,7 +284,6 @@ u32 get_cpu_rev(void)
 	return MXC_CPU_VF610 << 12;
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
 static char *get_reset_cause(void)
 {
 	u32 cause;
@@ -309,7 +308,7 @@ static char *get_reset_cause(void)
 		return "unknown reset";
 }
 
-int print_cpuinfo(void)
+static int vf610_show_cpu(void)
 {
 	printf("CPU: Freescale Vybrid VF%s at %d MHz\n",
 	       soc_type, mxc_get_clock(MXC_ARM_CLK) / 1000000);
@@ -317,7 +316,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    vf610_show_cpu);
 
 static int vf610_read_soc_type(void)
 {
