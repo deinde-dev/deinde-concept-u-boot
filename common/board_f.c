@@ -528,7 +528,6 @@ static int reserve_fdt(void)
 
 static int reserve_bootstage(void)
 {
-#ifdef CONFIG_BOOTSTAGE
 	int size = bootstage_get_size(true);
 
 	gd->start_addr_sp = reserve_stack_aligned(size);
@@ -536,7 +535,6 @@ static int reserve_bootstage(void)
 	gd->boardf->bootstage_size = size;
 	debug("Reserving %#x Bytes for bootstage at: %08lx\n", size,
 	      gd->start_addr_sp);
-#endif
 
 	return 0;
 }
@@ -603,13 +601,11 @@ static int reloc_and_fix_fdt(void)
 
 static int reloc_bootstage(void)
 {
-#ifdef CONFIG_BOOTSTAGE
 	if (gd->flags & GD_FLG_SKIP_RELOC)
 		return 0;
 	if (gd->boardf->new_bootstage)
 		bootstage_relocate(gd->boardf->new_bootstage,
 				   gd->boardf->bootstage_size);
-#endif
 
 	return 0;
 }
@@ -865,7 +861,7 @@ static void initcall_run_f(void)
 	INITCALL(reserve_board);
 	INITCALL(reserve_global_data);
 	INITCALL(reserve_fdt);
-	INITCALL(reserve_bootstage);
+	INITCALL_IF(CONFIG_BOOTSTAGE, reserve_bootstage);
 	INITCALL(reserve_bloblist);
 	INITCALL_IF(CONFIG_X86, x86_reserve_mem);
 	INITCALL(reserve_stacks);
@@ -876,7 +872,7 @@ static void initcall_run_f(void)
 	INITCALL(display_new_sp);
 	WATCHDOG_RESET();
 	INITCALL(reloc_and_fix_fdt);
-	INITCALL(reloc_bootstage);
+	INITCALL_IF(CONFIG_BOOTSTAGE, reloc_bootstage);
 	INITCALL(reloc_bloblist);
 	INITCALL(setup_reloc);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, copy_uboot_to_ram);
