@@ -397,11 +397,6 @@ static int reserve_round_4k(void)
 	return 0;
 }
 
-__weak int arch_reserve_mmu(void)
-{
-	return 0;
-}
-
 static int reserve_video_from_videoblob(void)
 {
 	if (IS_ENABLED(CONFIG_SPL_VIDEO_HANDOFF) && not_xpl()) {
@@ -986,7 +981,7 @@ static void initcall_run_f(void)
 	INITCALL_IF(CONFIG_PRAM, pram_reserve);
 	INITCALL(reserve_round_4k);
 	INITCALL(setup_relocaddr_from_bloblist);
-	INITCALL(arch_reserve_mmu);
+	INITCALL_IF(CONFIG_ARM, arm_reserve_mmu);
 	INITCALL(reserve_video);
 	INITCALL(reserve_trace);
 	INITCALL(reserve_uboot);

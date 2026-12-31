@@ -119,16 +119,15 @@ int arch_setup_dest_addr(void);
 int arch_reserve_stacks(void);
 
 /**
- * arch_reserve_mmu() - Reserve memory for MMU TLB table
+ * arm_reserve_mmu() - Reserve memory for the MMU translation table
  *
- * Architecture-specific routine for reserving memory for the MMU TLB table.
- * This is used in generic board init sequence in common/board_f.c.
+ * This moves gd->relocaddr down to make space for the table and records its
+ * position in gd->arch. SoCs and boards can override the default version if
+ * they need something else. It is only available on ARM.
  *
- * If an implementation is not provided, it will just be a nop stub.
- *
- * Return: 0 if OK
+ * Return: 0 if OK, -ve on error
  */
-int arch_reserve_mmu(void);
+int arm_reserve_mmu(void);
 
 /**
  * arch_setup_bdinfo() - Architecture dependent boardinfo setup

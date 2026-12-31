@@ -22,7 +22,7 @@ void mtk_early_enable_dcache(void)
 
 /*
  * Turn the data cache off and clear tlb_fillptr, so that the next
- * dcache_enable() sets up the page tables reserved by arch_reserve_mmu()
+ * dcache_enable() sets up the page tables reserved by arm_reserve_mmu()
  */
 void mtk_early_disable_dcache(void)
 {

@@ -134,11 +134,6 @@ void invalidate_l2_cache(void)
 }
 #endif
 
-int arch_reserve_mmu(void)
-{
-	return arm_reserve_mmu();
-}
-
 __weak int arm_reserve_mmu(void)
 {
 	if (!ll_boot_init())

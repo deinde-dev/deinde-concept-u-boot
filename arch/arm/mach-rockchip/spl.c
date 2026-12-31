@@ -143,7 +143,7 @@ void board_init_f(ulong dummy)
 
 	if (IS_ENABLED(CONFIG_ARM64) && !IS_ENABLED(CONFIG_SYS_DCACHE_OFF)) {
 		gd->relocaddr = gd->ram_top;
-		arch_reserve_mmu();
+		arm_reserve_mmu();
 		enable_caches();
 	}
 #endif
