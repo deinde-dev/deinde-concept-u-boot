@@ -12,8 +12,6 @@
 #include <env_internal.h>
 #include <init.h>
 
-DECLARE_GLOBAL_DATA_PTR;
-
 static const iomux_v3_cfg_t nfc_pads[] = {
 	MX6_PAD_NANDF_CLE__NAND_CLE		| MUX_PAD_CTRL(NO_PAD_CTRL),
 	MX6_PAD_NANDF_ALE__NAND_ALE		| MUX_PAD_CTRL(NO_PAD_CTRL),
@@ -35,12 +33,6 @@ static const iomux_v3_cfg_t nfc_pads[] = {
 	MX6_PAD_NANDF_D7__NAND_DATA07		| MUX_PAD_CTRL(NO_PAD_CTRL),
 	MX6_PAD_SD4_DAT0__NAND_DQS		| MUX_PAD_CTRL(NO_PAD_CTRL),
 };
-
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size((void *)PHYS_SDRAM, PHYS_SDRAM_SIZE);
-	return 0;
-}
 
 static void setup_gpmi_nand(void)
 {

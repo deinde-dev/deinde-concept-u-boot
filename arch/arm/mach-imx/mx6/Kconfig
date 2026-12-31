@@ -174,6 +174,7 @@ config TARGET_COLIBRI_IMX6ULL
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select IOMUX_LPSR
 	imply OF_UPSTREAM
 
@@ -218,6 +219,7 @@ config TARGET_DISPLAY5
 config TARGET_EMBESTMX6BOARDS
 	bool "embestmx6boards"
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 
 config TARGET_GE_BX50V3
@@ -368,6 +370,7 @@ config TARGET_MX6S_SIELAFF
 	select BINMAN
 	select DM
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -515,6 +518,7 @@ config TARGET_MYS_6ULX
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -599,6 +603,7 @@ config TARGET_PCL063
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -610,6 +615,7 @@ config TARGET_PCL063_ULL
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select MMC
 	select SUPPORT_SPL
 

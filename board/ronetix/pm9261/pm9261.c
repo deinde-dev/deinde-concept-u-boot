@@ -94,14 +94,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	/* dram_init must store complete ramsize in gd->ram_size */
-	gd->ram_size = get_ram_size((void *)PHYS_SDRAM,
-				PHYS_SDRAM_SIZE);
-	return 0;
-}
-
 static int pm9261_show_board(void)
 {
 	char buf[32];

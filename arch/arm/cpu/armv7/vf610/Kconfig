@@ -13,6 +13,7 @@ config TARGET_VF610TWR
 config TARGET_COLIBRI_VF
 	bool "Colibri VF50/61"
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 
 config TARGET_PCM052
 	bool "PCM-052"
