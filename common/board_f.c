@@ -651,16 +651,6 @@ static int display_new_sp(void)
 	return 0;
 }
 
-__weak int arch_setup_bdinfo(void)
-{
-	return 0;
-}
-
-int setup_bdinfo(void)
-{
-	return arch_setup_bdinfo();
-}
-
 static int init_post(void)
 {
 	post_bootmode_init();
@@ -974,7 +964,7 @@ static void initcall_run_f(void)
 	INITCALL_IF(CONFIG_RESERVE_IRQ_STACK, reserve_irq_stack);
 	INITCALL(show_dram_config);
 	WATCHDOG_RESET();
-	INITCALL(setup_bdinfo);
+	INITCALL_IF(CONFIG_SETUP_BDINFO, setup_bdinfo);
 	INITCALL(display_new_sp);
 	WATCHDOG_RESET();
 	INITCALL(reloc_and_fix_fdt);

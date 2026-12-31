@@ -911,6 +911,15 @@ config RESERVE_IRQ_STACK
 	  reserve any space which the architecture needs for handling
 	  exceptions.
 
+config SETUP_BDINFO
+	bool
+	phases ppl
+	default y if ARCH_COLDFIRE || PPC || STATIC_MACH_TYPE
+	help
+	  Call setup_bdinfo() in board_init_f() to set up the fields of struct
+	  bd_info which are specific to the architecture, such as the clock
+	  speeds or the ARM machine-number.
+
 config BOARD_INIT_F_R
 	bool
 	phases ppl

@@ -136,22 +136,10 @@ int arm_reserve_mmu(void);
 int x86_reserve_mem(void);
 
 /**
- * arch_setup_bdinfo() - Architecture dependent boardinfo setup
+ * setup_bdinfo() - Set up architecture-specific board information
  *
- * Architecture-specific routine for populating various boardinfo fields of
- * gd->bd. It is called during the generic board init sequence.
- *
- * If an implementation is not provided, it will just be a nop stub.
- *
- * Return: 0 if OK
- */
-int arch_setup_bdinfo(void);
-
-/**
- * setup_bdinfo() - Generic boardinfo setup
- *
- * Routine for populating various generic boardinfo fields of
- * gd->bd. It is called during the generic board init sequence.
+ * This fills in the architecture-specific fields of gd->bd. It is only called
+ * if CONFIG_SETUP_BDINFO is enabled.
  *
  * Return: 0 if OK
  */

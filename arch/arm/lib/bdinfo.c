@@ -15,13 +15,11 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_setup_bdinfo(void)
+int setup_bdinfo(void)
 {
-#ifdef CONFIG_MACH_TYPE
-	struct bd_info *bd = gd->bd;
-
-	bd->bi_arch_number = CONFIG_MACH_TYPE; /* board id for Linux */
-#endif
+	/* board id for Linux */
+	gd->bd->bi_arch_number = IF_ENABLED_INT(CONFIG_STATIC_MACH_TYPE,
+						CONFIG_MACH_TYPE);
 
 	return 0;
 }
