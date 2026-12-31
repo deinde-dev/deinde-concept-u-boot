@@ -27,6 +27,8 @@ obj-y += fdt.o
 endif
 endif
 
+obj-$(CONFIG_IMX_DRAM_SIZE) += dram_init.o
+
 ifeq ($(SOC),$(filter $(SOC),mx5 mx6))
 obj-y	+= cpu.o speed.o
 ifneq ($(CONFIG_MX51),y)

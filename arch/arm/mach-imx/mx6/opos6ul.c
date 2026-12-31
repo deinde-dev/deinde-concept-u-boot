@@ -74,13 +74,6 @@ static int opos6ul_setup_recovery(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, opos6ul_setup_recovery);
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 #ifdef CONFIG_XPL_BUILD
 #include <asm/arch/mx6-ddr.h>
 #include <linux/libfdt.h>

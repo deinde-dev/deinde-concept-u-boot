@@ -74,6 +74,7 @@ config MX6UL_LITESOM
 	bool
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -83,6 +84,7 @@ config MX6UL_OPOS6UL
 	select DM
 	select DM_GPIO
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select MMC
 	select SPL_DM if SPL
 	select SPL_OF_CONTROL if SPL
