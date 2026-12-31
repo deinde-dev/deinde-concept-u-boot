@@ -61,11 +61,6 @@ static int mx28evk_setup_clocks_gpio(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx28evk_setup_clocks_gpio);
 
-int dram_init(void)
-{
-	return mxs_dram_init();
-}
-
 int board_init(void)
 {
 	/* Adress of boot parameters */

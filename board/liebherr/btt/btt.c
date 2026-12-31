@@ -361,11 +361,6 @@ static int btt_show_board(void)
 EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
 		    btt_show_board);
 
-int dram_init(void)
-{
-	return mxs_dram_init();
-}
-
 #if defined(CONFIG_OF_BOARD)
 int board_fdt_blob_setup(void **fdtp)
 {

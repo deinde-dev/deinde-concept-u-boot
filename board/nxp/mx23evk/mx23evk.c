@@ -43,11 +43,6 @@ static int mx23evk_setup_clocks_lcd(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, mx23evk_setup_clocks_lcd);
 
-int dram_init(void)
-{
-	return mxs_dram_init();
-}
-
 int board_init(void)
 {
 	/* Adress of boot parameters */
