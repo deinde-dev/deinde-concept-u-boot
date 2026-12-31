@@ -850,11 +850,6 @@ static int initf_dm(void)
 	return 0;
 }
 
-__weak int clear_bss(void)
-{
-	return 0;
-}
-
 static int initf_upl(void)
 {
 	struct upl *upl;
@@ -973,7 +968,7 @@ static void initcall_run_f(void)
 	INITCALL(setup_reloc);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, copy_uboot_to_ram);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, do_elf_reloc_fixups);
-	INITCALL(clear_bss);
+	INITCALL_IF(CONFIG_CLEAR_BSS, clear_bss);
 	/*
 	 * Deregister all cyclic functions before relocation, so that
 	 * gd->cyclic_list does not contain any references to pre-relocation

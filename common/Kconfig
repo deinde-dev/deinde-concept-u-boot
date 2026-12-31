@@ -930,6 +930,15 @@ config BOARD_INIT_F_R
 	  board_init_f_r(), which can enable the caches before jumping to the
 	  copy in RAM.
 
+config CLEAR_BSS
+	bool
+	phases ppl
+	default y if BOARD_INIT_F_R || XTENSA
+	help
+	  Call clear_bss() near the end of board_init_f(). Other architectures
+	  clear the BSS in assembly code, when jumping to the copy of U-Boot in
+	  RAM.
+
 config JUMP_TO_COPY
 	bool
 	phases ppl

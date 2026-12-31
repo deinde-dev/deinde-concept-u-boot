@@ -21,7 +21,8 @@ int copy_uboot_to_ram(void);
 /**
  * clear_bss() - Clear the BSS (Blocked Start by Symbol) segment
  *
- * This clears the memory used by global variables
+ * This clears the memory used by global variables. It is only called if
+ * CONFIG_CLEAR_BSS is enabled.
  *
  * Return: 0 if OK, -ve on error
  */
