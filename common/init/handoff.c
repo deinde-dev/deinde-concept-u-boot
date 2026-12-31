@@ -5,10 +5,21 @@
  * Copyright 2018 Google, Inc
  */
 
+#include <bloblist.h>
 #include <handoff.h>
+#include <log.h>
 #include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
+
+int handoff_init(void)
+{
+	gd->spl_handoff = bloblist_find(BLOBLISTT_U_BOOT_SPL_HANDOFF,
+					sizeof(struct spl_handoff));
+	log_debug("Found SPL hand-off info %p\n", gd->spl_handoff);
+
+	return 0;
+}
 
 void handoff_save_dram(struct spl_handoff *ho)
 {

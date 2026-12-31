@@ -26,6 +26,7 @@
 #include <event.h>
 #include <fdtdec.h>
 #include <fs_legacy.h>
+#include <handoff.h>
 #include <hang.h>
 #include <i2c.h>
 #include <init.h>
@@ -259,17 +260,6 @@ static int setup_mon_len(void)
 		gd->mon_len = CONFIG_SYS_MONITOR_LEN;
 	else
 		gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
-
-	return 0;
-}
-
-static int setup_spl_handoff(void)
-{
-#if IS_ENABLED(CONFIG_HANDOFF)
-	gd->spl_handoff = bloblist_find(BLOBLISTT_U_BOOT_SPL_HANDOFF,
-					sizeof(struct spl_handoff));
-	debug("Found SPL hand-off info %p\n", gd->spl_handoff);
-#endif
 
 	return 0;
 }
@@ -850,7 +840,7 @@ static void initcall_run_f(void)
 	INITCALL(initf_bootstage); /* uses its own timer, so does not need DM */
 	INITCALL(event_init);
 	INITCALL_IF(CONFIG_OF_CONTROL, fdtdec_apply_bloblist_dtos);
-	INITCALL(setup_spl_handoff);
+	INITCALL_IF(CONFIG_HANDOFF, handoff_init);
 	INITCALL_IF(CONFIG_CONSOLE_RECORD_INIT_F, console_record_init);
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL_EVT(EVT_MACH_CPU_INIT);
