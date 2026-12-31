@@ -163,6 +163,16 @@ enum event_t {
 	EVT_CONSOLE_READY,
 
 	/**
+	 * @EVT_SHOW_CPU_INFO:
+	 * This event is triggered before relocation, so that the CPU driver or
+	 * the SoC can show information about the CPU, such as its name and clock
+	 * rate. A board can send it again if it changes the clock.
+	 * Its parameter is NULL. A non-zero return code from the event spy
+	 * causes the boot process to fail.
+	 */
+	EVT_SHOW_CPU_INFO,
+
+	/**
 	 * @EVT_SHOW_RAM_INFO:
 	 * This event is triggered before relocation, just after showing the
 	 * size of the memory, so that the SoC can add more information to the
@@ -629,6 +639,7 @@ struct evspy_info_simple {
 	 _evt_if(_type, EVT_RESERVE_BOARD, CONFIG_EVENT_RESERVE_BOARD) && \
 	 _evt_if(_type, EVT_RNG_SEED, CONFIG_EVENT_RNG_SEED) && \
 	 _evt_if(_type, EVT_SHOW_BOARD_INFO, CONFIG_EVENT_SHOW_BOARD_INFO) && \
+	 _evt_if(_type, EVT_SHOW_CPU_INFO, CONFIG_EVENT_SHOW_CPU_INFO) && \
 	 _evt_if(_type, EVT_SHOW_RAM_INFO, CONFIG_EVENT_SHOW_RAM_INFO))
 
 /* Declare a new event spy */

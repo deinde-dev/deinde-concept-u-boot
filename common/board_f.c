@@ -158,6 +158,10 @@ static int print_cpuinfo(void)
 }
 #endif
 
+/* SoCs and boards still provide this as a function */
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_CPU_INFO, EVT_SHOW_CPU_INFO,
+		    print_cpuinfo);
+
 static int announce_dram_init(void)
 {
 	if (!gd_ulib())
@@ -813,7 +817,7 @@ static void initcall_run_f(void)
 	INITCALL_EVT(EVT_CONSOLE_READY);
 	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
-	INITCALL_IF(CONFIG_DISPLAY_CPUINFO, print_cpuinfo);
+	INITCALL_EVT(EVT_SHOW_CPU_INFO);
 	INITCALL_EVT(EVT_DTB_RESELECT);
 	INITCALL_IF(CONFIG_DISPLAY_BOARDINFO, show_board_info);
 	INITCALL_IF(CONFIG_HW_WATCHDOG_INIT, start_hw_watchdog);
