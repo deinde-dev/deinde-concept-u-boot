@@ -16,7 +16,6 @@
 #include <bootstage.h>
 #include <clock_legacy.h>
 #include <console.h>
-#include <cpu.h>
 #include <cpu_func.h>
 #include <cyclic.h>
 #include <display_options.h>
@@ -127,39 +126,12 @@ static int print_resetinfo(void)
 	return 0;
 }
 
-#if IS_ENABLED(CONFIG_CPU)
-static int print_cpuinfo(void)
+/* SoCs and boards still provide this as a function */
+__weak int print_cpuinfo(void)
 {
-	struct udevice *dev;
-	char desc[512];
-	int ret;
-
-	/* Skip CPU info when running as a library */
-	if (gd_ulib())
-		return 0;
-
-	dev = cpu_get_current_dev();
-	if (!dev) {
-		debug("%s: Could not get CPU device\n",
-		      __func__);
-		return -ENODEV;
-	}
-
-	ret = cpu_get_desc(dev, desc, sizeof(desc));
-	if (ret) {
-		debug("%s: Could not get CPU description (err = %d)\n",
-		      dev->name, ret);
-		return ret;
-	}
-
-	printf("CPU:   %s\n", desc);
-
 	return 0;
 }
-#endif
-
-/* SoCs and boards still provide this as a function */
-EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_CPU_INFO, EVT_SHOW_CPU_INFO,
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
 		    print_cpuinfo);
 
 static int announce_dram_init(void)

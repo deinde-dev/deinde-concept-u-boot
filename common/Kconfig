@@ -548,6 +548,15 @@ config DISPLAY_CPUINFO
 	  when U-Boot starts up. This sends EVT_SHOW_CPU_INFO so that the CPU
 	  driver or the SoC can show the information.
 
+config DISPLAY_CPUINFO_SOC
+	bool
+	phases ppl
+	default y if DISPLAY_CPUINFO && !CPU
+	help
+	  Show the information about the CPU with a spy in the SoC or board
+	  code. If CONFIG_CPU is enabled then the CPU driver provides the
+	  information instead.
+
 config DISPLAY_BOARDINFO
 	bool "Display information about the board during early start up"
 	default y if ARC || ARM || M68K || MIPS || PPC || SANDBOX || XTENSA
