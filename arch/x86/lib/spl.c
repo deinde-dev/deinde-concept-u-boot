@@ -108,13 +108,8 @@ static int x86_spl_init(void)
 	 */
 	if (!IS_ENABLED(CONFIG_SPL_BOARD_INIT))
 		preloader_console_init();
-#if !defined(CONFIG_TPL) && !IS_ENABLED(CONFIG_CPU)
-	ret = print_cpuinfo();
-	if (ret) {
-		log_debug("print_cpuinfo() failed (err=%d)\n", ret);
-		return ret;
-	}
-#endif
+	if (!IS_ENABLED(CONFIG_TPL) && !IS_ENABLED(CONFIG_CPU))
+		x86_show_cpu();
 	/* probe the LPC so we get the GPIO_BASE set up correctly */
 	ret = uclass_first_device_err(UCLASS_LPC, &dev);
 	if (ret && ret != -ENODEV) {

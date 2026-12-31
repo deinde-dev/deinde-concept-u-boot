@@ -275,8 +275,7 @@ char *cpu_get_name(char *name)
 	return ptr;
 }
 
-#if !IS_ENABLED(CONFIG_CPU)
-int print_cpuinfo(void)
+int x86_show_cpu(void)
 {
 	post_code(POST_CPU_INFO);
 
@@ -295,7 +294,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    x86_show_cpu);
 
 #if IS_ENABLED(CONFIG_SHOW_BOOT_PROGRESS)
 void show_boot_progress(int val)
