@@ -9,9 +9,12 @@
 #include <cpu_func.h>
 #include <log.h>
 #include <malloc.h>
+#include <asm/global_data.h>
 #include <asm/system.h>
 #include <linux/kernel.h>
 #include <linux/types.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 /* Region which is reserved below the malloc() area, as a cached address */
 static ulong noncached_start;
@@ -21,6 +24,32 @@ static ulong noncached_size;
 static phys_addr_t noncached_next;
 static phys_addr_t noncached_end;
 
+/**
+ * noncached_base() - Work out the start of the region
+ *
+ * @malloc_start: Start of the malloc() area
+ * Return: start address of the region
+ */
+static ulong noncached_base(ulong malloc_start)
+{
+	return ALIGN(malloc_start, MMU_SECTION_SIZE) - MMU_SECTION_SIZE -
+		ALIGN(CONFIG_SYS_NONCACHED_MEMORY, MMU_SECTION_SIZE);
+}
+
+int noncached_reserve(void)
+{
+	/*
+	 * This is called just after reserve_malloc(), so gd->start_addr_sp has
+	 * the value which mem_malloc_start has after relocation, when
+	 * noncached_init() is called
+	 */
+	gd->start_addr_sp = noncached_base(gd->start_addr_sp);
+	debug("Reserving %dM for noncached_alloc() at: %08lx\n",
+	      CONFIG_SYS_NONCACHED_MEMORY >> 20, gd->start_addr_sp);
+
+	return 0;
+}
+
 void noncached_set_region(void)
 {
 	noncached_map(noncached_start, noncached_size);
@@ -28,14 +57,11 @@ void noncached_set_region(void)
 
 int noncached_init(void)
 {
-	ulong end;
-
-	/* If this calculation changes, update board_f.c:reserve_noncached() */
-	end = ALIGN(mem_malloc_start, MMU_SECTION_SIZE) - MMU_SECTION_SIZE;
+	noncached_start = noncached_base(mem_malloc_start);
 	noncached_size = ALIGN(CONFIG_SYS_NONCACHED_MEMORY, MMU_SECTION_SIZE);
-	noncached_start = end - noncached_size;
 
-	debug("mapping memory %lx-%lx non-cached\n", noncached_start, end);
+	debug("mapping memory %lx-%lx non-cached\n", noncached_start,
+	      noncached_start + noncached_size);
 
 	noncached_next = noncached_map(noncached_start, noncached_size);
 	noncached_end = noncached_next + noncached_size;

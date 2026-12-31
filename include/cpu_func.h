@@ -94,6 +94,16 @@ enum pgprot_attrs {
 int pgprot_set_attrs(phys_addr_t addr, size_t size, enum pgprot_attrs perm);
 
 /**
+ * noncached_reserve() - Reserve space for the non-cached memory region
+ *
+ * This is called before relocation, immediately after space is reserved for the
+ * malloc() area. It moves gd->start_addr_sp down.
+ *
+ * Return: 0 (always)
+ */
+int noncached_reserve(void);
+
+/**
  * noncached_init() - Initialize non-cached memory region
  *
  * Initialize non-cached memory area. This memory region will be typically

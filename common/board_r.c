@@ -143,7 +143,7 @@ static int initr_malloc(void)
 	/* The malloc area is immediately below the monitor copy in DRAM */
 	/*
 	 * This value MUST match the value of gd->start_addr_sp in board_f.c:
-	 * reserve_noncached().
+	 * noncached_reserve().
 	 */
 	start = gd->relocaddr - TOTAL_MALLOC_LEN;
 	gd_set_malloc_start(start);

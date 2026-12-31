@@ -441,37 +441,12 @@ static unsigned long reserve_stack_aligned(size_t size)
 	return ALIGN_DOWN(gd->start_addr_sp - size, 16);
 }
 
-#ifdef CONFIG_SYS_NONCACHED_MEMORY
-static int reserve_noncached(void)
-{
-	/*
-	 * The value of gd->start_addr_sp must match the value of
-	 * mem_malloc_start calculated in board_r.c:initr_malloc(), which is
-	 * passed to dlmalloc.c:mem_malloc_init() and then used by
-	 * noncached.c:noncached_init()
-	 *
-	 * These calculations must match the code in noncached_init()
-	 */
-	gd->start_addr_sp = ALIGN(gd->start_addr_sp, MMU_SECTION_SIZE) -
-		MMU_SECTION_SIZE;
-	gd->start_addr_sp -= ALIGN(CONFIG_SYS_NONCACHED_MEMORY,
-				   MMU_SECTION_SIZE);
-	debug("Reserving %dM for noncached_alloc() at: %08lx\n",
-	      CONFIG_SYS_NONCACHED_MEMORY >> 20, gd->start_addr_sp);
-
-	return 0;
-}
-#endif
-
 /* reserve memory for malloc() area */
 static int reserve_malloc(void)
 {
 	gd->start_addr_sp = reserve_stack_aligned(TOTAL_MALLOC_LEN);
 	debug("Reserving %dk for malloc() at: %08lx\n",
 	      TOTAL_MALLOC_LEN >> 10, gd->start_addr_sp);
-#ifdef CONFIG_SYS_NONCACHED_MEMORY
-	reserve_noncached();
-#endif
 
 	return 0;
 }
@@ -884,6 +859,8 @@ static void initcall_run_f(void)
 	INITCALL_IF(CONFIG_TRACE, trace_reserve);
 	INITCALL(reserve_uboot);
 	INITCALL(reserve_malloc);
+	/* this must come immediately after reserve_malloc() */
+	INITCALL_IF(CONFIG_SYS_HAS_NONCACHED_MEMORY, noncached_reserve);
 	INITCALL(reserve_help);
 	INITCALL(reserve_board);
 	INITCALL(reserve_global_data);
