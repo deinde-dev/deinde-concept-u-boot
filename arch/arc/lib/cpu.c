@@ -35,8 +35,7 @@ int dram_init(void)
 	return 0;
 }
 
-#ifdef CONFIG_DISPLAY_CPUINFO
-const char *arc_700_version(int arcver, char *name, int name_len)
+static const char *arc_700_version(int arcver, char *name, int name_len)
 {
 	const char *arc_ver;
 
@@ -78,7 +77,7 @@ static const struct em_template_t em_versions[] = {
 	{true,	true,	true,	"EM11D"},
 };
 
-const char *arc_em_version(int arcver, char *name, int name_len)
+static const char *arc_em_version(int arcver, char *name, int name_len)
 {
 	const char *arc_name = "EM";
 	const char *arc_ver;
@@ -137,7 +136,7 @@ static const struct hs_template_t hs_versions[] = {
 	{true,	false,	true,	true,	"HS47D"},
 };
 
-const char *arc_hs_version(int arcver, char *name, int name_len)
+static const char *arc_hs_version(int arcver, char *name, int name_len)
 {
 	const char *arc_name = "HS";
 	const char *arc_ver;
@@ -182,7 +181,7 @@ const char *arc_hs_version(int arcver, char *name, int name_len)
 	return name;
 }
 
-const char *decode_identity(void)
+static const char *decode_identity(void)
 {
 #define MAX_CPU_NAME_LEN	64
 
@@ -199,7 +198,7 @@ const char *decode_identity(void)
 		return "Unknown ARC core";
 }
 
-const char *decode_subsystem(void)
+static const char *decode_subsystem(void)
 {
 	int subsys_type = read_aux_reg(ARC_AUX_SUBSYS_BUILD) & GENMASK(3, 0);
 
@@ -212,7 +211,7 @@ const char *decode_subsystem(void)
 	};
 }
 
-__weak int print_cpuinfo(void)
+static int arc_show_cpu(void)
 {
 	const char *subsys_name = decode_subsystem();
 	char mhz[8];
@@ -225,4 +224,5 @@ __weak int print_cpuinfo(void)
 
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    arc_show_cpu);
