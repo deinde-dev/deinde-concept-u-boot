@@ -331,6 +331,7 @@ config SANDBOX
 
 config SH
 	bool "SuperH architecture"
+	select DRAM_PROBE_SIZE
 	select SUPPORT_LITTLE_ENDIAN
 	select HAVE_PRIVATE_LIBGCC
 	select SUPPORT_OF_CONTROL

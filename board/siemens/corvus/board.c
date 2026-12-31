@@ -265,13 +265,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size((void *)CFG_SYS_SDRAM_BASE,
-				    CFG_SYS_SDRAM_SIZE);
-	return 0;
-}
-
 #ifndef CONFIG_DM_ETH
 int board_eth_init(struct bd_info *bis)
 {

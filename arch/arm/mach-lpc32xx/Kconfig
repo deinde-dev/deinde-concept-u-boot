@@ -8,6 +8,7 @@ choice
 
 config TARGET_WORK_92105
 	bool "Work Microwave Work_92105"
+	select DRAM_PROBE_SIZE
 
 config TARGET_EA_LPC3250DEVKITV2
 	bool "Embedded Artists LPC3250 Developer's Kit v2"

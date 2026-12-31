@@ -121,6 +121,7 @@ config TARGET_USB_A9263
 	bool "Caloa USB A9260 board"
 	select AT91SAM9263
 	select AT91_WANTS_COMMON_PHY
+	select DRAM_PROBE_SIZE
 
 config TARGET_PM9263
 	bool "Ronetix pm9263 board"
@@ -135,6 +136,7 @@ config TARGET_AT91SAM9M10G45EK
 config TARGET_PM9G45
 	bool "Ronetix pm9g45 board"
 	select AT91SAM9G45
+	select DRAM_PROBE_SIZE
 
 config TARGET_AT91SAM9N12EK
 	bool "Atmel AT91SAM9N12-EK board"
@@ -159,6 +161,7 @@ config TARGET_GARDENA_SMART_GATEWAY_AT91SAM
 	select AT91SAM9X5
 	select BOARD_EARLY_INIT_F
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 
 config TARGET_SAM9X60EK
@@ -231,6 +234,7 @@ config TARGET_SAMA5D27_WLSOM1_EK
 config TARGET_KSTR_SAMA5D27
 	bool "Conclusive KSTR-SAMA5D27 board"
 	select BOARD_EARLY_INIT_F
+	select DRAM_PROBE_SIZE
 	select SAMA5D2
 	help
 	  The KSTR-SAMA5D27 embeds SAMA5D27 SoC, together with
@@ -302,6 +306,7 @@ config TARGET_CORVUS
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -339,6 +344,7 @@ config TARGET_TAURUS
 	select DM_GPIO
 	select DM_SERIAL
 	select DM_SPI
+	select DRAM_PROBE_SIZE
 	select MTD
 	select SPI
 	select SUPPORT_SPL
@@ -351,6 +357,7 @@ config TARGET_SMARTWEB
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -358,6 +365,7 @@ config TARGET_VINCO
 	bool "Support VINCO"
 	select DM
 	select DM_SPI
+	select DRAM_PROBE_SIZE
 	select MTD
 	select SAMA5D4
 	select SPI
