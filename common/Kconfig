@@ -984,6 +984,16 @@ config INITR_TRAP
 	  Call initr_trap() after relocation, to point the exception vectors at
 	  the copy of U-Boot in RAM.
 
+config HAVE_IMAGE_SYMS
+	bool
+	phases ppl
+	default y if !SANDBOX
+	help
+	  The linker script provides the __image_copy_start, __bss_start and
+	  __bss_end symbols, used to work out the size of U-Boot and how far it
+	  is relocated. Without this, the architecture must set gd->mon_len
+	  itself, before calling board_init_f()
+
 config PRAM
 	bool
 	phases ppl

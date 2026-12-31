@@ -275,14 +275,6 @@ static int setup_mon_len(void)
 	gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
 #elif defined(__ARM__) || defined(__MICROBLAZE__)
 	gd->mon_len = (ulong)__bss_end - (ulong)_start;
-#elif defined(CONFIG_SANDBOX) && !defined(__riscv) && !defined(__wasm__)
-	gd->mon_len = gd_ulib() ? 0 : (ulong)_end - (ulong)_init;
-#elif defined(CONFIG_SANDBOX)
-	/*
-	 * gcc does not provide _init in crti.o on RISC-V and WebAssembly has
-	 * no such symbols
-	 */
-	gd->mon_len = 0;
 #elif defined(CONFIG_NIOS2) || defined(CONFIG_XTENSA)
 	gd->mon_len = CONFIG_SYS_MONITOR_LEN;
 #elif defined(CONFIG_SH) || defined(CONFIG_RISCV)
@@ -878,7 +870,7 @@ static void initcall_run_f(void)
 	 * Please do not add logic to this function (variables, if (), etc.).
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
-	INITCALL(setup_mon_len);
+	INITCALL_IF(CONFIG_HAVE_IMAGE_SYMS, setup_mon_len);
 	INITCALL(initf_malloc);
 	INITCALL_IF(CONFIG_OF_CONTROL, fdtdec_setup);
 	INITCALL_IF(CONFIG_TRACE_EARLY, trace_early_init);
