@@ -4,9 +4,11 @@
  * NVIDIA Corporation <www.nvidia.com>
  */
 
-#include <init.h>
+#include <event.h>
+#include <stdio.h>
 #include <linux/ctype.h>
 #if defined(CONFIG_TEGRA124) || defined(CONFIG_TEGRA30)
+#include <asm/arch/tegra.h>
 #include <asm/arch-tegra/pmc.h>
 
 static char *get_reset_cause(void)
@@ -30,7 +32,7 @@ static char *get_reset_cause(void)
 #endif
 
 /* Print CPU information */
-int print_cpuinfo(void)
+static int tegra_show_cpu(void)
 {
 	printf("SoC: %s\n", CONFIG_SYS_SOC);
 #if defined(CONFIG_TEGRA124) || defined(CONFIG_TEGRA30)
@@ -40,3 +42,5 @@ int print_cpuinfo(void)
 	/* TBD: Add printf of major/minor rev info, stepping, etc. */
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    tegra_show_cpu);
