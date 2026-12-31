@@ -280,6 +280,7 @@ config TARGET_MX6CUBOXI
 config TARGET_MX6MEMCAL
 	bool "mx6memcal"
 	depends on MX6QDL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	help
 	  The mx6memcal board is a virtual board that can be used to validate
@@ -365,6 +366,7 @@ config TARGET_MX6SABREAUTO
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -378,6 +380,7 @@ config TARGET_MX6SABRESD
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -387,6 +390,7 @@ config TARGET_MX6SLEVK
 	bool "mx6slevk"
 	depends on MX6SL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply OF_UPSTREAM
 
@@ -397,6 +401,7 @@ config TARGET_MX6SLLEVK
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select IOMUX_LPSR
 	imply CMD_DM
 
@@ -408,6 +413,7 @@ config TARGET_MX6SXSABRESD
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	select FSL_CAAM
 	select ARCH_MISC_INIT
@@ -419,6 +425,7 @@ config TARGET_MX6SXSABREAUTO
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	imply CMD_DM
 
 config TARGET_MX6UL_9X9_EVK
@@ -428,6 +435,7 @@ config TARGET_MX6UL_9X9_EVK
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -440,6 +448,7 @@ config TARGET_MX6UL_14X14_EVK
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -468,6 +477,7 @@ config TARGET_MX6ULL_14X14_EVK
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select IOMUX_LPSR
 	imply CMD_DM
 
