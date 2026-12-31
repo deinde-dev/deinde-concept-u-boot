@@ -511,3 +511,10 @@ int cpu_phys_address_size(void)
 
 	return 32;
 }
+
+int x86_cpu_start(void)
+{
+	post_code(POST_CPU_INIT);
+
+	return x86_cpu_init_f();
+}

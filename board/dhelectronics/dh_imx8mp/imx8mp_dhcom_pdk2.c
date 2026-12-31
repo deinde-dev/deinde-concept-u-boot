@@ -21,13 +21,6 @@
 #include "../common/dh_common.h"
 #include "../common/dh_imx.h"
 
-static int imx8mp_dhcom_enable_icache(void)
-{
-	icache_enable();
-	return 0;
-}
-EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imx8mp_dhcom_enable_icache);
-
 int board_phys_sdram_size(phys_size_t *size)
 {
 	const u8 ecc = readl(DDRC_ECCCFG0(0)) & DDRC_ECCCFG0_ECC_MODE_MASK;

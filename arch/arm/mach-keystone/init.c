@@ -7,6 +7,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <ns16550.h>
 #include <asm/cache.h>
@@ -151,7 +152,7 @@ static void msmc_k2g_setup(void)
 	msmc_share_all_segments(KS2_MSMC_SEGMENT_DEBUG);
 }
 
-int arch_cpu_init(void)
+static int keystone_init_msmc_and_pcie(void)
 {
 	chip_configuration_unlock();
 	icache_enable();
@@ -190,6 +191,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, keystone_init_msmc_and_pcie);
 
 void reset_cpu(void)
 {

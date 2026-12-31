@@ -178,7 +178,6 @@ void rockchip_stimer_init(void)
 #ifndef CONFIG_TPL_BUILD
 int arch_cpu_init(void)
 {
-#ifdef CONFIG_XPL_BUILD
 #ifdef CONFIG_ROCKCHIP_DISABLE_FORCE_JTAG
 	static struct rk3588_sysgrf * const sys_grf = (void *)SYS_GRF_BASE;
 #endif
@@ -225,7 +224,6 @@ int arch_cpu_init(void)
 	/* Disable USB3OTG U3 ports, later enabled by USBDP PHY driver */
 	writel(0xffff0188, USB_GRF_BASE + USB3OTG0_CON1);
 	writel(0xffff0188, USB_GRF_BASE + USB3OTG1_CON1);
-#endif
 
 	return 0;
 }

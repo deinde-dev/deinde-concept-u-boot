@@ -6,6 +6,8 @@ config ROCKCHIP_PX30
 	imply TPL_SYS_DCACHE_OFF
 	select ARM64
 	imply OF_UPSTREAM
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SUPPORT_SPL
 	select SUPPORT_TPL
 	select SPL
@@ -101,6 +103,8 @@ config ROCKCHIP_RK3188
 config ROCKCHIP_RK322X
 	bool "Support Rockchip RK3228/RK3229"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SUPPORT_SPL
 	select SUPPORT_TPL
 	select SPL
@@ -129,6 +133,8 @@ config ROCKCHIP_RK322X
 config ROCKCHIP_RK3288
 	bool "Support Rockchip RK3288"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select GETOPT
 	select OF_SYSTEM_SETUP
 	select SKIP_LOWLEVEL_INIT_ONLY
@@ -549,6 +555,8 @@ config ROCKCHIP_RK3588
 config ROCKCHIP_RV1103B
 	bool "Support Rockchip RV1103B"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SPL_ARMV7_SET_CORTEX_SMPEN
 	select SUPPORT_SPL
 	select SPL
@@ -561,6 +569,8 @@ config ROCKCHIP_RV1103B
 config ROCKCHIP_RV1106
 	bool "Support Rockchip RV1106"
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select SPL_ARMV7_SET_CORTEX_SMPEN
 	select SUPPORT_SPL
 	select SPL

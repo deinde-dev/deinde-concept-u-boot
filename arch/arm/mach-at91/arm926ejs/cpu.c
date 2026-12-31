@@ -7,6 +7,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <vsprintf.h>
 #include <asm/io.h>
@@ -19,10 +20,11 @@
 #define CFG_SYS_AT91_MAIN_CLOCK 0
 #endif
 
-int arch_cpu_init(void)
+static int at91_init_clocks(void)
 {
 	return at91_clock_init(CFG_SYS_AT91_MAIN_CLOCK);
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, at91_init_clocks);
 
 void arch_preboot_os(void)
 {

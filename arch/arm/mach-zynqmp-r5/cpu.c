@@ -4,6 +4,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <asm/armv7_mpu.h>
 #include <asm/global_data.h>
@@ -17,7 +18,7 @@ struct mpu_region_config region_config[] = {
 	  O_I_WB_RD_WR_ALLOC, REGION_1GB },
 };
 
-int arch_cpu_init(void)
+static int zynqmp_r5_init_clock_and_mpu(void)
 {
 	gd->cpu_clk = CONFIG_CPU_FREQ_HZ;
 
@@ -25,6 +26,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, zynqmp_r5_init_clock_and_mpu);
 
 /*
  * Perform the low-level reset.

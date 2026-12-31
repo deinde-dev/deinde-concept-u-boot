@@ -6,6 +6,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/io.h>
@@ -84,13 +85,20 @@ enum bt_mode get_boot_mode(void)
 }
 
 static void init_wdog(void);
-int arch_cpu_init(void)
+static int mx7ulp_init_wdog_and_smp(void)
 {
 	/* Disable wdog */
 	init_wdog();
 
 	enable_ca7_smp();
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mx7ulp_init_wdog_and_smp);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return mx7ulp_init_wdog_and_smp();
 }
 
 #if defined(CONFIG_ARCH_MISC_INIT)

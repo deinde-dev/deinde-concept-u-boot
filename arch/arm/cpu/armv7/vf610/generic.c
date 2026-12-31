@@ -6,6 +6,7 @@
 #include <clock_legacy.h>
 #include <command.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <asm/cache.h>
@@ -318,7 +319,7 @@ int print_cpuinfo(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int vf610_read_soc_type(void)
 {
 	struct mscm *mscm = (struct mscm *)MSCM_BASE_ADDR;
 
@@ -327,6 +328,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, vf610_read_soc_type);
 
 #ifdef CONFIG_ARCH_MISC_INIT
 int arch_misc_init(void)

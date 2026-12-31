@@ -8,6 +8,7 @@
 #include <command.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <net.h>
@@ -181,8 +182,7 @@ int print_cpuinfo(void)
 }
 #endif /* CONFIG_DISPLAY_CPUINFO */
 
-#ifdef CONFIG_ARCH_CPU_INIT
-int arch_cpu_init(void)
+static int kirkwood_init_cache_and_pads(void)
 {
 	u32 reg;
 	struct kwcpu_registers *cpureg =
@@ -226,7 +226,7 @@ int arch_cpu_init(void)
 #endif
 	return 0;
 }
-#endif /* CONFIG_ARCH_CPU_INIT */
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, kirkwood_init_cache_and_pads);
 
 /*
  * SOC specific misc init

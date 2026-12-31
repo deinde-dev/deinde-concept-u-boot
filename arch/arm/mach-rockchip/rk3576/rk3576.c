@@ -147,9 +147,6 @@ int arch_cpu_init(void)
 {
 	u32 val;
 
-	if (!IS_ENABLED(CONFIG_SPL_BUILD))
-		return 0;
-
 	/* Allow pmu sram access for non-secure masters */
 	writel(0xffff3fff, FW_PMU1SGRF_BASE + PMU1SGRF_SLV_LOOKUP0);
 

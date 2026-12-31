@@ -223,7 +223,7 @@ def test_cbsysinfo_tstamp(ubman):
     """Check that 'cbsysinfo -t' adds the timestamps and nothing else
 
     The timestamps are coreboot's own, bar the one U-Boot records in
-    arch_cpu_init(), so there is nothing here to check their values against.
+    its CPU init, so there is nothing here to check their values against.
     The listing is another matter: it must be the plain listing with the
     timestamp block inserted after the pointer to the table and nothing else,
     which is what shows that the console buffer is left out.

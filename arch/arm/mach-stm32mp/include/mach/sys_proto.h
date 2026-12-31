@@ -160,6 +160,8 @@ void stm32mp_cpu_init(void);
 /**
  * stm32mp1_init_cpu() - Set up the CPU and silence the console if needed
  *
+ * This enables the caches and starts the timer, before any SoC-specific setup
+ *
  * The console is silenced when booting from the UART, since the serial protocol
  * needs it. This is called from SPL as well as U-Boot proper
  *

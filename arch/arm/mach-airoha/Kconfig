@@ -22,7 +22,6 @@ config TARGET_EN7523
 config TARGET_AN7581
 	bool "Airoha AN7581 SoC"
 	select ARM64
-	select EVENT
 	select EVENT_DRAM_BANKS
 	help
 	  The Airoha EN7581 is a ARM-based SoC with a quad-core Cortex-A7
@@ -35,7 +34,6 @@ config TARGET_AN7581
 config TARGET_AN7583
 	bool "Airoha AN7583 SoC"
 	select ARM64
-	select EVENT
 	select EVENT_DRAM_BANKS
 	help
 	  The Airoha AN7583 is a ARM-based SoC with a quad-core Cortex-A7

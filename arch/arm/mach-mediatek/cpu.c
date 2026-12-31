@@ -5,6 +5,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <wdt.h>
 #include <dm/uclass-internal.h>
@@ -15,7 +16,7 @@
 #define MTK_SIP_PLAT_BINFO ARM_SMCCC_CALL_VAL(ARM_SMCCC_FAST_CALL, ARM_SMCCC_SMC_64, \
 					      ARM_SMCCC_OWNER_SIP, 0x529)
 
-int arch_cpu_init(void)
+static int mtk_enable_early_caches(void)
 {
 	icache_enable();
 	if (IS_ENABLED(CONFIG_MTK_EARLY_DCACHE))
@@ -23,6 +24,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mtk_enable_early_caches);
 
 void enable_caches(void)
 {

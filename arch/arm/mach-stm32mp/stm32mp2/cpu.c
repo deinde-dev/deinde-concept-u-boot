@@ -46,20 +46,12 @@ static void early_enable_caches(void)
 	dcache_enable();
 }
 
-/*
- * Early system init
- */
-int arch_cpu_init(void)
-{
-	icache_enable();
-	early_enable_caches();
-
-	return 0;
-}
-
-static int stm32mp2_silence_serial_boot(void)
+static int stm32mp2_init_cpu(void)
 {
 	u32 boot_mode;
+
+	icache_enable();
+	early_enable_caches();
 
 	boot_mode = get_bootmode();
 
@@ -69,13 +61,13 @@ static int stm32mp2_silence_serial_boot(void)
 
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, stm32mp2_silence_serial_boot);
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, stm32mp2_init_cpu);
 
 void enable_caches(void)
 {
 	struct mm_region *mem = mem_map;
 
-	/* deactivate the data cache, early enabled in arch_cpu_init() */
+	/* deactivate the data cache, early enabled in stm32mp2_init_cpu() */
 	dcache_disable();
 
 	/* Parse mem_map and find DDR entry */

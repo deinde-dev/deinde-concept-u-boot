@@ -211,7 +211,7 @@ void enable_caches(void)
 	int entry = imx8m_find_dram_entry_in_mem_map();
 	u64 attrs = imx8m_mem_map[entry].attrs;
 
-	/* Deactivate the data cache, possibly enabled in arch_cpu_init() */
+	/* Deactivate the data cache, possibly enabled in imx8m_init_soc() */
 	dcache_disable();
 	/*
 	 * Force the call of setup_all_pgtables() in mmu_setup() by clearing tlb_fillptr
@@ -649,7 +649,7 @@ static void early_enable_caches(void)
 	dcache_enable();
 }
 
-int arch_cpu_init(void)
+static int imx8m_init_soc(void)
 {
 	struct ocotp_regs *ocotp = (struct ocotp_regs *)OCOTP_BASE_ADDR;
 
@@ -705,6 +705,13 @@ int arch_cpu_init(void)
 	imx8m_setup_csu_tzasc();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imx8m_init_soc);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return imx8m_init_soc();
 }
 
 #if IS_ENABLED(CONFIG_IMX8MN) || IS_ENABLED(CONFIG_IMX8MP)

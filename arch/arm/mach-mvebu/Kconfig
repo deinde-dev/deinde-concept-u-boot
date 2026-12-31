@@ -8,6 +8,7 @@ config ARMADA_32BIT
 	select BOARD_EARLY_INIT_F
 	select CPU_V7A
 	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select EVENT_SHOW_RAM_INFO
 	select SPL_DM if SPL
 	select SPL_DM_SEQ_ALIAS if SPL

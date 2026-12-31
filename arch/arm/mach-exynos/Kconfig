@@ -18,6 +18,8 @@ config ARCH_EXYNOS4
 	bool "Exynos4 SoC family"
 	select BOARD_EARLY_INIT_F
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select EVENT_POWER_INIT
 	select MMC
 	help
@@ -29,6 +31,8 @@ config ARCH_EXYNOS5
 	bool "Exynos5 SoC family"
 	select BOARD_EARLY_INIT_F
 	select CPU_V7A
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select EVENT_POWER_INIT
 	select SHA_HW_ACCEL
 	select SPI_BOOTING if EXYNOS5_DT
@@ -60,6 +64,8 @@ config ARCH_EXYNOS7
 config ARCH_EXYNOS9
 	bool "Exynos9 SoC family"
 	select ARM64
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select MMC
 	help
 	  Samsung Exynos9 SoC family are based on ARMv8 Cortex CPU. There are
@@ -203,6 +209,8 @@ config TARGET_ESPRESSO7420
 	select ARM64
 	select ARMV8_MULTIENTRY
 	select CLK_EXYNOS
+	select EVENT
+	select EVENT_MACH_CPU_INIT
 	select OF_CONTROL
 	select PINCTRL
 	select PINCTRL_EXYNOS7420

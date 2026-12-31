@@ -5,6 +5,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <vsprintf.h>
@@ -300,7 +301,7 @@ int cpu_mmc_init(struct bd_info *bis)
 }
 #endif
 
-int arch_cpu_init(void)
+static int ls102xa_init_cache_and_power(void)
 {
 	void *epu_base = (void *)(CFG_SYS_DCSRBAR + EPU_BLOCK_OFFSET);
 	void *rcpm2_base =
@@ -339,6 +340,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, ls102xa_init_cache_and_power);
 
 #ifdef CONFIG_ARMV7_NONSEC
 /* Set the address at which the secondary core starts from.*/

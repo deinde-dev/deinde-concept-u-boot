@@ -18,7 +18,7 @@
 #include <asm/arch/timestamp.h>
 #include <dm/ofnode.h>
 
-int arch_cpu_init(void)
+static int coreboot_init_cpu_and_sysinfo(void)
 {
 	int ret;
 
@@ -36,6 +36,13 @@ int arch_cpu_init(void)
 	timestamp_init();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, coreboot_init_cpu_and_sysinfo);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return coreboot_init_cpu_and_sysinfo();
 }
 
 static void board_final_init(void)

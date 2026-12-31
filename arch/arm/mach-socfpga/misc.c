@@ -6,6 +6,7 @@
 #include <config.h>
 #include <command.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <handoff.h>
 #include <hang.h>
@@ -167,7 +168,7 @@ void socfpga_fpga_add(void *fpga_desc)
 }
 #endif
 
-int arch_cpu_init(void)
+static int socfpga_init_managers_and_wdt(void)
 {
 	socfpga_get_managers_addr();
 
@@ -192,6 +193,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, socfpga_init_managers_and_wdt);
 
 #ifndef CONFIG_XPL_BUILD
 static int do_bridge(struct cmd_tbl *cmdtp, int flag, int argc,

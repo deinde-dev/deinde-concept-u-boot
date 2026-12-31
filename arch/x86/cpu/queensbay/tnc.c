@@ -4,12 +4,12 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <dm/device-internal.h>
 #include <pci.h>
 #include <asm/io.h>
 #include <asm/irq.h>
-#include <asm/post.h>
 #include <asm/arch/device.h>
 #include <asm/arch/tnc.h>
 #include <asm/fsp1/fsp_support.h>
@@ -89,12 +89,7 @@ static int __maybe_unused disable_igd(void)
 	return 0;
 }
 
-int arch_cpu_init(void)
-{
-	post_code(POST_CPU_INIT);
-
-	return x86_cpu_init_f();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
 
 static void tnc_irq_init(void)
 {

@@ -1223,13 +1223,20 @@ static int gpio_available(const char *nodes_path)
 	return true;
 }
 
-int arch_cpu_init(void)
+static int imx9_enable_early_caches(void)
 {
 #if !IS_ENABLED(CONFIG_SYS_ICACHE_OFF)
 	icache_enable();
 	early_enable_dcache();
 #endif
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imx9_enable_early_caches);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return imx9_enable_early_caches();
 }
 
 /* arch init which depends on DM init completion */

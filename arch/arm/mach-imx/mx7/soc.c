@@ -4,6 +4,7 @@
  * Copyright 2021 NXP
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/imx-regs.h>
@@ -315,7 +316,7 @@ static void imx_gpcv2_init(void)
 	udelay(65);
 }
 
-int arch_cpu_init(void)
+static int mx7_init_soc(void)
 {
 	init_aips();
 
@@ -343,12 +344,26 @@ int arch_cpu_init(void)
 
 	return 0;
 }
-#else
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mx7_init_soc);
+
+/* SPL calls this directly */
 int arch_cpu_init(void)
+{
+	return mx7_init_soc();
+}
+#else
+static int mx7_init_soc(void)
 {
 	init_cpu_basic();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mx7_init_soc);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return mx7_init_soc();
 }
 #endif
 

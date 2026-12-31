@@ -4,6 +4,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <spl.h>
 #include <asm/io.h>
 #include <linux/delay.h>
@@ -104,15 +105,21 @@ static void rv1106_xpl_init(void)
 	udelay(2);
 }
 
-int arch_cpu_init(void)
+static int rv1106_reset_sdmmc0(void)
 {
-	if (is_xpl())
-		rv1106_xpl_init();
-
 	/* Reset the sdmmc0 to prevent a power leak */
 	writel(0x30003000, VICRU_BASE + VICRU_VISOFTRST_CON01);
 	udelay(1);
 	writel(0x30000000, VICRU_BASE + VICRU_VISOFTRST_CON01);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rv1106_reset_sdmmc0);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	rv1106_xpl_init();
+
+	return rv1106_reset_sdmmc0();
 }

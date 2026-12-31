@@ -305,11 +305,6 @@ static int setup_spl_handoff(void)
 	return 0;
 }
 
-__weak int arch_cpu_init(void)
-{
-	return 0;
-}
-
 __weak int arch_setup_dest_addr(void)
 {
 	return 0;
@@ -826,7 +821,7 @@ static int jump_to_copy(void)
 	relocate_code(gd->start_addr_sp, gd->new_gd, gd->relocaddr);
 }
 
-/* Record the board_init_f() bootstage (after arch_cpu_init()) */
+/* Record the board_init_f() bootstage (before the CPU init) */
 static int initf_bootstage(void)
 {
 	bool from_spl = IS_ENABLED(CONFIG_SPL_BOOTSTAGE) &&
@@ -943,7 +938,6 @@ static void initcall_run_f(void)
 	INITCALL(setup_spl_handoff);
 	INITCALL_IF(CONFIG_CONSOLE_RECORD_INIT_F, console_record_init);
 	INITCALL_EVT(EVT_FSP_INIT_F);
-	INITCALL(arch_cpu_init);	/* basic arch cpu dependent setup */
 	INITCALL_EVT(EVT_MACH_CPU_INIT);
 	INITCALL(initf_dm);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_F);

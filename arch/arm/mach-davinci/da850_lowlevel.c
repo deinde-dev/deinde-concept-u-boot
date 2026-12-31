@@ -6,6 +6,7 @@
  * Heiko Schocher, DENX Software Engineering, hs@denx.de.
  */
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <nand.h>
 #include <ns16550.h>
@@ -257,7 +258,7 @@ void board_gpio_init(void)
 	return;
 }
 
-int arch_cpu_init(void)
+static int da850_init_lowlevel(void)
 {
 	/* Unlock kick registers */
 	writel(DV_SYSCFG_KICK0_UNLOCK, &davinci_syscfg_regs->kick0);
@@ -309,4 +310,11 @@ int arch_cpu_init(void)
 #endif
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, da850_init_lowlevel);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return da850_init_lowlevel();
 }

@@ -13,10 +13,7 @@
 #include <asm/arch/clk.h>
 #include <asm/arch/tieoff.h>
 #include <cpu_func.h>
-
-#ifndef	CONFIG_ARCH_CPU_INIT
-#error must be define the macro "CONFIG_ARCH_CPU_INIT"
-#endif
+#include <event.h>
 
 void s_init(void)
 {
@@ -39,7 +36,7 @@ static void cpu_soc_init(void)
 	nx_tieoff_set(NX_TIEOFF_CORTEXA9MP_TOP_QUADL2C_L2RET1N_1, 1);
 }
 
-int arch_cpu_init(void)
+static int s5p4418_init_soc_and_clocks(void)
 {
 	flush_dcache_all();
 	cpu_soc_init();
@@ -47,6 +44,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, s5p4418_init_soc_and_clocks);
 
 #if defined(CONFIG_DISPLAY_CPUINFO)
 int print_cpuinfo(void)

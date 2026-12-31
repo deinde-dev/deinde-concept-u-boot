@@ -11,6 +11,7 @@
 
 #include <command.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <hang.h>
 #include <init.h>
 #include <net.h>
@@ -98,7 +99,7 @@ int arch_misc_init(void)
 }
 #endif
 
-int arch_cpu_init(void)
+static int mxs_init_gpmi_gpio_and_dma(void)
 {
 	struct mxs_clkctrl_regs *clkctrl_regs =
 		(struct mxs_clkctrl_regs *)MXS_CLKCTRL_BASE;
@@ -133,6 +134,7 @@ int arch_cpu_init(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mxs_init_gpmi_gpio_and_dma);
 
 u32 get_cpu_rev(void)
 {

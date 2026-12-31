@@ -29,9 +29,6 @@ int arch_cpu_init(void)
 {
 	u32 val;
 
-	if (!IS_ENABLED(CONFIG_SPL_BUILD))
-		return 0;
-
 	/* Select non-secure OTPC */
 	rk_clrreg(SGRF_BASE + 0x100, BIT(1));
 

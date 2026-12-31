@@ -49,8 +49,6 @@ config RCAR_GEN3
 
 config RCAR_GEN4
 	bool "Renesas ARM SoCs R-Car Gen4 (64bit)"
-	select EVENT
-	select EVENT_MACH_CPU_INIT
 	select RCAR_64
 	select PINCTRL_PFC
 

@@ -5,6 +5,7 @@
 
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <handoff.h>
 #include <init.h>
 #include <asm/cpu_common.h>
@@ -19,7 +20,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_cpu_init(void)
+static int x86_reinit_cpu_from_spl(void)
 {
 	int ret;
 
@@ -32,3 +33,4 @@ int arch_cpu_init(void)
 
 	return ret;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_reinit_cpu_from_spl);

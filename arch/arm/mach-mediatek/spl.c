@@ -23,7 +23,7 @@ void board_init_f(ulong dummy)
 	int ret;
 
 	if (IS_ENABLED(CONFIG_MTK_EARLY_DCACHE)) {
-		/* SPL skips arch_cpu_init(), which enables the I-cache */
+		/* SPL has no CPU-init event, which enables the I-cache */
 		icache_enable();
 		mtk_early_enable_dcache();
 	}

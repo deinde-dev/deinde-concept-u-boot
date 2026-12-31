@@ -6,18 +6,19 @@
 
 #include <cpu_func.h>
 #include <asm/cache.h>
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <env.h>
 #include <linux/ctype.h>
 
-#ifdef CONFIG_ARCH_CPU_INIT
-int arch_cpu_init(void)
+static int renesas_enable_icache(void)
 {
 	icache_enable();
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_MACH_CPU_INIT, EVT_MACH_CPU_INIT,
+		    renesas_enable_icache);
 
 /* R-Car Gen3 and Gen4 D-cache is enabled in memmap-gen3.c */
 #ifndef CONFIG_RCAR_64

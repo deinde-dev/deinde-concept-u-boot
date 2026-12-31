@@ -244,13 +244,33 @@ enum {
 	GPIO0C0_PMU_DEBUG3,
 };
 
-int arch_cpu_init(void)
+static int px30_init_power_and_resets(void)
 {
 	static struct px30_grf * const grf = (void *)GRF_BASE;
 	static struct px30_cru * const cru = (void *)CRU_BASE;
-	u32 __maybe_unused val;
 
-#ifdef CONFIG_XPL_BUILD
+	/* Enable PD_VO (default disable at reset) */
+	rk_clrreg(PMU_PWRDN_CON, 1 << 13);
+
+	/* Disable video phy bandgap by default */
+	writel(0x82, VIDEO_PHY_BASE + 0x0000);
+	writel(0x05, VIDEO_PHY_BASE + 0x03ac);
+
+	/* Clear the force_jtag */
+	rk_clrreg(&grf->cpu_con[1], 1 << 7);
+
+	/* Make TSADC and WDT trigger a first global reset */
+	clrsetbits_le32(&cru->glb_rst_con, 0x3, 0x3);
+
+	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, px30_init_power_and_resets);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	static struct px30_grf * const grf = (void *)GRF_BASE;
+
 	/* We do some SoC one time setting here. */
 	/* Disable the ddr secure region setting to make it non-secure */
 	writel(0x0, DDR_FW_BASE + FW_DDR_CON);
@@ -287,22 +307,7 @@ int arch_cpu_init(void)
 		     GPIO1B1_SFC_CLK << GPIO1B1_SHIFT);
 #endif
 
-#endif
-
-	/* Enable PD_VO (default disable at reset) */
-	rk_clrreg(PMU_PWRDN_CON, 1 << 13);
-
-	/* Disable video phy bandgap by default */
-	writel(0x82, VIDEO_PHY_BASE + 0x0000);
-	writel(0x05, VIDEO_PHY_BASE + 0x03ac);
-
-	/* Clear the force_jtag */
-	rk_clrreg(&grf->cpu_con[1], 1 << 7);
-
-	/* Make TSADC and WDT trigger a first global reset */
-	clrsetbits_le32(&cru->glb_rst_con, 0x3, 0x3);
-
-	return 0;
+	return px30_init_power_and_resets();
 }
 
 #ifdef CONFIG_DEBUG_UART_BOARD_INIT

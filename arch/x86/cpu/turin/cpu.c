@@ -439,7 +439,7 @@ static u64 top_mem_high(void)
 	return msr_read64(MSR_TOP_MEM2);
 }
 
-int arch_cpu_init(void)
+static int turin_init_cpu(void)
 {
 	int ret;
 
@@ -460,6 +460,13 @@ int arch_cpu_init(void)
 		lapic_setup();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, turin_init_cpu);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return turin_init_cpu();
 }
 
 static u8 cmos1_read(u8 index)

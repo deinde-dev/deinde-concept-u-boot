@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <env.h>
 #include <clk.h>
+#include <event.h>
 #include <getopt.h>
 #include <init.h>
 #include <malloc.h>
@@ -32,7 +33,6 @@ const char * const boot_devices[BROM_LAST_BOOTSOURCE + 1] = {
 	[BROM_BOOTSOURCE_SD] = "/mmc@ff0c0000",
 };
 
-#ifdef CONFIG_XPL_BUILD
 static void configure_l2ctlr(void)
 {
 	u32 l2ctlr;
@@ -51,7 +51,6 @@ static void configure_l2ctlr(void)
 	l2ctlr |= (1 << 3 | 1 << 0);
 	write_l2ctlr(l2ctlr);
 }
-#endif
 
 int rk3288_qos_init(void)
 {
@@ -71,11 +70,8 @@ int rk3288_qos_init(void)
 	return 0;
 }
 
-int arch_cpu_init(void)
+static int rk3288_init_pwm_jtag_and_qos(void)
 {
-#ifdef CONFIG_XPL_BUILD
-	configure_l2ctlr();
-#else
 	/* We do some SoC one time setting here. */
 	struct rk3288_grf * const grf = (void *)GRF_BASE;
 
@@ -88,8 +84,14 @@ int arch_cpu_init(void)
 	 */
 	rk_clrreg(&grf->soc_con0, 1 << 12);
 
-	rk3288_qos_init();
-#endif
+	return rk3288_qos_init();
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rk3288_init_pwm_jtag_and_qos);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	configure_l2ctlr();
 
 	return 0;
 }

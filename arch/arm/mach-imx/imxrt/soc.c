@@ -4,13 +4,14 @@
  * Author(s): Giulio Benetti <giulio.benetti@benettiengineering.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/armv7_mpu.h>
 #include <asm/mach-imx/sys_proto.h>
 #include <linux/bitops.h>
 
-int arch_cpu_init(void)
+static int imxrt_setup_mpu(void)
 {
 	int i;
 
@@ -34,6 +35,13 @@ int arch_cpu_init(void)
 	enable_mpu();
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, imxrt_setup_mpu);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return imxrt_setup_mpu();
 }
 
 u32 get_cpu_rev(void)

@@ -3,13 +3,11 @@
  * Copyright (c) 2017 Intel Corporation
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/u-boot-x86.h>
 
 /*
  * Miscellaneous platform dependent initializations
  */
-int arch_cpu_init(void)
-{
-	return x86_cpu_init_f();
-}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_init_f);

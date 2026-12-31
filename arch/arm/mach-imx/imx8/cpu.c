@@ -87,14 +87,13 @@ __weak void reset_cpu(void)
 {
 }
 
+#ifdef CONFIG_XPL_BUILD
 int arch_cpu_init(void)
 {
-#if defined(CONFIG_XPL_BUILD) && defined(CONFIG_SPL_RECOVER_DATA_SECTION)
-	spl_save_restore_data();
-#endif
-
-#ifdef CONFIG_XPL_BUILD
 	struct pass_over_info_t *pass_over;
+
+	if (IS_ENABLED(CONFIG_SPL_RECOVER_DATA_SECTION))
+		spl_save_restore_data();
 
 	if (is_soc_rev(CHIP_REV_A)) {
 		pass_over = get_pass_over_info();
@@ -106,10 +105,10 @@ int arch_cpu_init(void)
 			sc_misc_boot_status(-1, SC_MISC_BOOT_STATUS_SUCCESS);
 		}
 	}
-#endif
 
 	return 0;
 }
+#endif
 
 static int imx8_init_mu(void)
 {

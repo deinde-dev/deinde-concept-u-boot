@@ -11,7 +11,6 @@
 #include <qfw.h>
 #include <dm/platdata.h>
 #include <asm/irq.h>
-#include <asm/post.h>
 #include <asm/processor.h>
 #include <asm/arch/device.h>
 #include <asm/arch/qemu.h>
@@ -108,11 +107,12 @@ void qemu_chipset_init(void)
 }
 
 #if IS_ENABLED(CONFIG_X86_32BIT_INIT) || IS_ENABLED(CONFIG_X86_16BIT_INIT)
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
+
+/* SPL calls this directly */
 int arch_cpu_init(void)
 {
-	post_code(POST_CPU_INIT);
-
-	return x86_cpu_init_f();
+	return x86_cpu_start();
 }
 #endif
 

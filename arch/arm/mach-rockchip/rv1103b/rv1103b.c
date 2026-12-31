@@ -2,6 +2,7 @@
 // Copyright (c) 2024 Rockchip Electronics Co., Ltd
 
 #include <dm.h>
+#include <event.h>
 #include <spl.h>
 #include <asm/io.h>
 #include <image.h>
@@ -89,11 +90,20 @@ void rockchip_stimer_init(void)
 }
 #endif
 
-#ifndef CONFIG_TPL_BUILD
-int arch_cpu_init(void)
+static int rv1103b_stop_watchdog(void)
 {
 	/* Stop any watchdog left running by BootROM/Boot1. */
 	writel(0, RV1103B_WDT_BASE + RV1103B_WDT_CR);
+
+	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rv1103b_stop_watchdog);
+
+/* SPL calls this directly */
+#ifndef CONFIG_TPL_BUILD
+int arch_cpu_init(void)
+{
+	rv1103b_stop_watchdog();
 
 #if defined(CONFIG_SPL_BUILD)
 	/* Set all devices to Non-secure */

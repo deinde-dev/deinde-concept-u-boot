@@ -2,16 +2,18 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <wdt.h>
 #include <dm/uclass-internal.h>
 
-int arch_cpu_init(void)
+static int airoha_enable_icache(void)
 {
 	icache_enable();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, airoha_enable_icache);
 
 void enable_caches(void)
 {

@@ -8,6 +8,7 @@
 #include <config.h>
 #include <command.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <tsec.h>
@@ -289,7 +290,7 @@ int is_core_valid(unsigned int core)
 	return !!((1 << core) & cpu_mask());
 }
 
-int arch_cpu_init(void)
+static int mpc8xxx_identify_cpu(void)
 {
 	uint svr;
 	uint ver;
@@ -300,6 +301,13 @@ int arch_cpu_init(void)
 	gd->arch.cpu = identify_cpu(ver);
 
 	return 0;
+}
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mpc8xxx_identify_cpu);
+
+/* SPL calls this directly */
+int arch_cpu_init(void)
+{
+	return mpc8xxx_identify_cpu();
 }
 
 int fixup_cpu(void)

@@ -123,8 +123,6 @@ void rockchip_stimer_init(void)
 
 int arch_cpu_init(void)
 {
-
-#ifdef CONFIG_XPL_BUILD
 	struct rk3399_pmusgrf_regs *sgrf;
 	struct rk3399_grf_regs *grf;
 
@@ -144,7 +142,6 @@ int arch_cpu_init(void)
 	/*  eMMC clock generator: disable the clock multipilier */
 	grf = syscon_get_first_range(ROCKCHIP_SYSCON_GRF);
 	rk_clrreg(&grf->emmccore_con[11], 0x0ff);
-#endif
 
 	return 0;
 }

@@ -6,6 +6,7 @@
 
 #include <cpu_func.h>
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <linux/compiler.h>
 #include <asm/cache.h>
@@ -34,8 +35,9 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 }
 #endif
 
-int arch_cpu_init(void)
+static int mips_probe_caches(void)
 {
 	mips_cache_probe();
 	return 0;
 }
+EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, mips_probe_caches);
