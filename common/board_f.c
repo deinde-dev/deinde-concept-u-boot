@@ -195,10 +195,8 @@ static void show_dram_config_verbose(void)
 {
 	int i;
 
-#ifndef DEBUG
-	if (!IS_ENABLED(CONFIG_DISPLAY_DRAM_CONFIG_VERBOSE))
+	if (!_DEBUG && !IS_ENABLED(CONFIG_DISPLAY_DRAM_CONFIG_VERBOSE))
 		return;
-#endif
 
 	printf("RAM Configuration:\n");
 	for (i = 0; i < CONFIG_NR_DRAM_BANKS; i++) {
@@ -330,10 +328,8 @@ static int setup_ram_config(void)
 	 * memory size from the SDRAM controller setup will have to
 	 * get fixed.
 	 */
-#if CONFIG_SYS_MEM_TOP_HIDE
 	gd->ram_top -= CONFIG_SYS_MEM_TOP_HIDE;
 	gd->ram_size -= CONFIG_SYS_MEM_TOP_HIDE;
-#endif
 
 	debug("Ram top: %08llx\n", (unsigned long long)gd->ram_top);
 	debug("Ram size: %08llx\n", (unsigned long long)gd->ram_size);
@@ -444,10 +440,10 @@ static int reserve_uboot(void)
 		 */
 		gd->relocaddr -= gd->mon_len;
 		gd->relocaddr &= ~(4096 - 1);
-	#if defined(CONFIG_E500) || defined(CONFIG_MIPS)
+
 		/* round down to next 64 kB limit so that IVPR stays aligned */
-		gd->relocaddr &= ~(65536 - 1);
-	#endif
+		if (IS_ENABLED(CONFIG_E500) || IS_ENABLED(CONFIG_MIPS))
+			gd->relocaddr &= ~(65536 - 1);
 
 		debug("Reserving %dk for U-Boot at: %08lx\n",
 		      gd->mon_len >> 10, gd->relocaddr);
