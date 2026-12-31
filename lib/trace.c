@@ -359,6 +359,16 @@ static int get_func_count(void)
 	return gd->mon_len / FUNC_SITE_SIZE;
 }
 
+int notrace trace_reserve(void)
+{
+	gd->relocaddr -= CONFIG_TRACE_BUFFER_SIZE;
+	gd->trace_buff = map_sysmem(gd->relocaddr, CONFIG_TRACE_BUFFER_SIZE);
+	debug("Reserving %luk for trace data at: %08lx\n",
+	      (ulong)CONFIG_TRACE_BUFFER_SIZE >> 10, gd->relocaddr);
+
+	return 0;
+}
+
 static int notrace trace_init_(void *buff, size_t buff_size, bool copy_early,
 			       bool enable)
 {

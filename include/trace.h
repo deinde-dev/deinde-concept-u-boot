@@ -103,6 +103,15 @@ int trace_early_init(void);
 int trace_wipe(void);
 
 /**
+ * trace_reserve() - Reserve memory for the trace buffer, before relocation
+ *
+ * This moves gd->relocaddr down and sets gd->trace_buff
+ *
+ * Return: 0 (always)
+ */
+int trace_reserve(void);
+
+/**
  * Init the trace system
  *
  * This should be called after relocation with a suitably large buffer

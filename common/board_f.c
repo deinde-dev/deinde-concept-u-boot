@@ -400,18 +400,6 @@ static int reserve_video(void)
 	return 0;
 }
 
-static int reserve_trace(void)
-{
-#ifdef CONFIG_TRACE
-	gd->relocaddr -= CONFIG_TRACE_BUFFER_SIZE;
-	gd->trace_buff = map_sysmem(gd->relocaddr, CONFIG_TRACE_BUFFER_SIZE);
-	debug("Reserving %luk for trace data at: %08lx\n",
-	      (unsigned long)CONFIG_TRACE_BUFFER_SIZE >> 10, gd->relocaddr);
-#endif
-
-	return 0;
-}
-
 static int reserve_uboot(void)
 {
 	/*
@@ -893,7 +881,7 @@ static void initcall_run_f(void)
 	INITCALL(setup_relocaddr_from_bloblist);
 	INITCALL_IF(CONFIG_ARM, arm_reserve_mmu);
 	INITCALL(reserve_video);
-	INITCALL(reserve_trace);
+	INITCALL_IF(CONFIG_TRACE, trace_reserve);
 	INITCALL(reserve_uboot);
 	INITCALL(reserve_malloc);
 	INITCALL(reserve_help);
