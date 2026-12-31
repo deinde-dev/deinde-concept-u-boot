@@ -57,7 +57,7 @@ struct mrc_data_container *mrccache_find_current(struct mrc_region *entry);
  * stack with length gd->arch.mrc_output_len, and updates gd->arch.mrc_output
  * to point to the new place once the migration is done.
  *
- * This routine should be called by reserve_arch() before U-Boot is relocated
+ * This routine should be called by x86_reserve_mem() before U-Boot is relocated
  * when MRC cache is enabled.
  *
  * Return: 0 always

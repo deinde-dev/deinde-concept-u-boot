@@ -130,6 +130,20 @@ int arch_reserve_stacks(void);
 int arm_reserve_mmu(void);
 
 /**
+ * x86_reserve_mem() - Reserve memory for x86-specific tables
+ *
+ * This reserves space for tables which must survive relocation, such as the
+ * MRC cache, the ACPI tables or the information provided by EFI. It is only
+ * available on x86.
+ *
+ * On entry gd->start_addr_sp points to the lowest address in use. This function
+ * moves it down as needed.
+ *
+ * Return: 0 if OK, -ve on error
+ */
+int x86_reserve_mem(void);
+
+/**
  * arch_setup_bdinfo() - Architecture dependent boardinfo setup
  *
  * Architecture-specific routine for populating various boardinfo fields of

@@ -268,7 +268,7 @@ up by TPL is still active until relocation.
 
 As per usual, U-Boot allocates memory at the top of available RAM (a bit below
 2GB in this case) and copies things there ready to relocate itself. Notably
-reserve_arch() does not reserve space for the HOB list returned by FSP-M since
+x86_reserve_mem() does not reserve space for the HOB list returned by FSP-M since
 this is already located in RAM.
 
 U-Boot then shuts down CAR and jumps to its relocated version.

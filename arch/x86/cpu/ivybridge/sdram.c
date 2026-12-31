@@ -557,7 +557,7 @@ int dram_init(void)
 		struct mrc_output *mrc = &gd->arch.mrc[MRC_TYPE_NORMAL];
 
 		/*
-		 * This will be copied to SDRAM in reserve_arch(), then written
+		 * This will be copied to SDRAM in x86_reserve_mem(), then written
 		 * to SPI flash in mrccache_save()
 		 */
 		mrc->buf = (char *)pei_data->mrc_output;

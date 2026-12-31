@@ -203,7 +203,7 @@ int arch_fsp_init_r(void)
 
 	/*
 	 * Restore GPIO IRQ polarities back to previous settings. This was
-	 * stored in reserve_arch() - see X86_IRQT_ITSS
+	 * stored in x86_reserve_mem() - see X86_IRQT_ITSS
 	 */
 	irq_restore_polarities(itss);
 

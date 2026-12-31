@@ -125,7 +125,7 @@ void acpi_resume(struct acpi_fadt *fadt);
  * This copies memory where real mode interrupt handler stubs reside to the
  * reserved place on the stack.
  *
- * This routine should be called by reserve_arch() before U-Boot is relocated
+ * This routine should be called by x86_reserve_mem() before U-Boot is relocated
  * when ACPI S3 resume is enabled.
  *
  * @return:	0 always

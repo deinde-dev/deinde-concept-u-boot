@@ -309,8 +309,4 @@ void board_final_init(void);
  */
 void board_final_cleanup(void);
 
-#ifndef CONFIG_EFI_STUB
-int reserve_arch(void);
-#endif
-
 #endif

@@ -877,12 +877,6 @@ static int initf_dm(void)
 	return 0;
 }
 
-/* Architecture-specific memory reservation */
-__weak int reserve_arch(void)
-{
-	return 0;
-}
-
 __weak int clear_bss(void)
 {
 	return 0;
@@ -992,7 +986,7 @@ static void initcall_run_f(void)
 	INITCALL(reserve_fdt);
 	INITCALL(reserve_bootstage);
 	INITCALL(reserve_bloblist);
-	INITCALL(reserve_arch);
+	INITCALL_IF(CONFIG_X86, x86_reserve_mem);
 	INITCALL(reserve_stacks);
 	INITCALL(show_dram_config);
 	WATCHDOG_RESET();
