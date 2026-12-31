@@ -27,6 +27,7 @@ SECTIONS
 {
 	. = CONFIG_PPL_TEXT_BASE;
 	reloc_dst = .;
+	__image_copy_start = .;
 
 	PROVIDE (_ftext = .);
 	PROVIDE (_fcode = .);

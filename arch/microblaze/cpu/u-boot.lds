@@ -13,6 +13,7 @@ SECTIONS
 	.text ALIGN(0x4):
 	{
 		__text_start = .;
+		__image_copy_start = .;
 		arch/microblaze/cpu/start.o (.text)
 		*(.text*)
 		__text_end = .;

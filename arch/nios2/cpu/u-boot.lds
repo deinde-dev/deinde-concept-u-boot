@@ -13,6 +13,7 @@ ENTRY(_start)
 SECTIONS
 {
 	. = CONFIG_SYS_MONITOR_BASE;
+	__image_copy_start = .;
 	.text :
 	{
 	  arch/nios2/cpu/start.o (.text)

@@ -13,6 +13,7 @@ SECTIONS
 {
 	. = CONFIG_PPL_TEXT_BASE;	/* Location of bootcode in flash */
 	__text_start = .;
+	__image_copy_start = .;
 
 	.text.start : { *(.text.start); }
 

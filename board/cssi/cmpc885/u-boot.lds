@@ -16,6 +16,7 @@ SECTIONS
 	. = + SIZEOF_HEADERS;
 	.text          :
 	{
+		__image_copy_start = .;
 		arch/powerpc/cpu/mpc8xx/start.o	(.text)
 		arch/powerpc/cpu/mpc8xx/traps.o	(.text*)
 		arch/powerpc/lib/built-in.a		(.text*)
