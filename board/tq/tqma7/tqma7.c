@@ -22,12 +22,6 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 #if (!IS_ENABLED(CONFIG_SPL_BUILD))
 
 int board_init(void)

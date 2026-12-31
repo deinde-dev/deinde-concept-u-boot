@@ -122,13 +122,6 @@ int board_early_init_f(void)
 
 #if !IS_ENABLED(CONFIG_SPL_BUILD)
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 int board_init(void)
 {
 	struct mmc *mmc = find_mmc_device(0);

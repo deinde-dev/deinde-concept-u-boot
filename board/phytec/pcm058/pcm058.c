@@ -24,12 +24,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define IMX6Q_DRIVE_STRENGTH	0x30
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 int board_mmc_get_env_dev(int devno)
 {
 	return devno - 1;

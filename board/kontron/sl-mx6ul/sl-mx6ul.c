@@ -46,13 +46,6 @@ struct uid_otp_loc uid_otp_locations[] = {
 
 #endif /* CONFIG_KONTRON_HW_UID */
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 int ft_board_setup(void *blob, struct bd_info *bd)
 {
 	/*

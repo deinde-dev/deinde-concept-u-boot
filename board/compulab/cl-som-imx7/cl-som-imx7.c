@@ -66,13 +66,6 @@ static void cl_som_imx7_setup_i2c(void)
 static void cl_som_imx7_setup_i2c(void) {}
 #endif /* CONFIG_SYS_I2C_MXC */
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 #ifdef CONFIG_FSL_ESDHC_IMX
 
 #define CL_SOM_IMX7_GPIO_USDHC3_PWR	IMX_GPIO_NR(6, 11)

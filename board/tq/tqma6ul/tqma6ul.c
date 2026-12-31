@@ -101,13 +101,6 @@ enum tqma6ul_som_type set_tqma6ul_dt_name(char *dt, size_t dtsize, const char *m
 }
 
 #if !IS_ENABLED(CONFIG_SPL_BUILD)
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 const char *tq_som_get_modulename(void)
 {
 	if (is_mx6ul()) {

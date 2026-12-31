@@ -72,11 +72,6 @@ enum product_type {
 	PRODUCT_TYPE_INVALID = 0,
 };
 
-int dram_init(void) {
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 static int disable_phy_hibernation(struct phy_device *phydev)
 {
 	unsigned short val;

@@ -41,12 +41,6 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 /*
  * Do not overwrite the console
  * Use always serial for U-Boot console

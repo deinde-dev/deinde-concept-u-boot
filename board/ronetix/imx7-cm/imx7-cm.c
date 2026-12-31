@@ -23,12 +23,6 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 static int imx7_cm_setup_pmic(void)
 {
 	struct udevice *dev;
