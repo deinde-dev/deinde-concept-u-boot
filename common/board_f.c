@@ -269,9 +269,7 @@ static int init_func_i2c(void)
 
 static int setup_mon_len(void)
 {
-#if defined(CONFIG_EFI_APP)
-	gd->mon_len = (ulong)_end - (ulong)image_base;
-#elif defined(CONFIG_ARCH_NEXELL)
+#if defined(CONFIG_ARCH_NEXELL)
 	gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
 #elif defined(__ARM__) || defined(__MICROBLAZE__)
 	gd->mon_len = (ulong)__bss_end - (ulong)_start;

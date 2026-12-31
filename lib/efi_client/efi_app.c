@@ -26,6 +26,7 @@
 #include <sysreset.h>
 #include <u-boot/uuid.h>
 #include <asm/global_data.h>
+#include <asm/sections.h>
 #include <linux/err.h>
 #include <linux/types.h>
 #include <dm/device-internal.h>
@@ -96,6 +97,7 @@ static efi_status_t setup_memory(struct efi_priv *priv, bool verbose)
 	}
 	gd->ram_base = addr;
 	gd->ram_size = pages << 12;
+	gd->mon_len = (ulong)_end - (ulong)image_base;
 
 	return 0;
 }

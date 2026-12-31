@@ -987,7 +987,7 @@ config INITR_TRAP
 config HAVE_IMAGE_SYMS
 	bool
 	phases ppl
-	default y if !SANDBOX
+	default y if !SANDBOX && !EFI_APP
 	help
 	  The linker script provides the __image_copy_start, __bss_start and
 	  __bss_end symbols, used to work out the size of U-Boot and how far it
