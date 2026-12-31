@@ -38,7 +38,10 @@ obj-$(CONFIG_ROCKCHIP_COMMON_BOARD) += board.o
 endif
 
 ifeq ($(CONFIG_TPL_BUILD),)
-obj-$(CONFIG_DISPLAY_CPUINFO) += cpu-info.o
+# roc-pc-rk3399 uses get_reset_cause() in SPL
+ifneq ($(CONFIG_DISPLAY_CPUINFO)$(CONFIG_TARGET_ROC_PC_RK3399),)
+obj-y += cpu-info.o
+endif
 endif
 
 obj-$(CONFIG_RAM) += sdram.o
