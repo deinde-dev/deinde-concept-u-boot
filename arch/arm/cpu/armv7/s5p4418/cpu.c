@@ -46,13 +46,6 @@ static int s5p4418_init_soc_and_clocks(void)
 }
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, s5p4418_init_soc_and_clocks);
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
-{
-	return 0;
-}
-#endif
-
 void reset_cpu(void)
 {
 	void *clkpwr_reg = (void *)PHY_BASEADDR_CLKPWR;
