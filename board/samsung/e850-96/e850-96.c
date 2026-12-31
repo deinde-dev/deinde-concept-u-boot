@@ -4,10 +4,10 @@
  * Author: Sam Protsenko <semen.protsenko@linaro.org>
  */
 
+#include <config.h>
 #include <efi_loader.h>
 #include <env.h>
 #include <event.h>
-#include <init.h>
 #include <mapmem.h>
 #include <net.h>
 #include <usb.h>
@@ -188,11 +188,6 @@ static void load_firmware_blk(void)
 	err = init_ldfw(LDFW_NWD_ADDR);
 	if (err)
 		printf("ERROR: LDFW init failed (%d)\n", err);
-}
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }
 
 static int e850_96_setup_env_firmware(void)

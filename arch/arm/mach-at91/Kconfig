@@ -99,6 +99,7 @@ config TARGET_SNAPPER9260
 	select DM
 	select DM_GPIO
 	select DM_SERIAL
+	select OF_DRAM_SIZE
 	imply CMD_DM
 
 config TARGET_AT91SAM9261EK

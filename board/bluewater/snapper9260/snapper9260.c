@@ -10,7 +10,6 @@
 #include <config.h>
 #include <debug_uart.h>
 #include <dm.h>
-#include <fdtdec.h>
 #include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
@@ -89,9 +88,4 @@ int board_init(void)
 	eth_phy_init();
 
 	return 0;
-}
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }

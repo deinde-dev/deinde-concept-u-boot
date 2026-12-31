@@ -9,7 +9,6 @@
 #include <event.h>
 #include <fdtdec.h>
 #include <fdt_support.h>
-#include <init.h>
 #include <log.h>
 #include <usb.h>
 #include <asm/armv8/mmu.h>
@@ -263,9 +262,4 @@ EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, qemu_sbsa_set_fdt_addr);
 
 void reset_cpu(void)
 {
-}
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }

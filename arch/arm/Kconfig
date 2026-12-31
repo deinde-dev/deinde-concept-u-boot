@@ -526,6 +526,7 @@ config ARCH_HISTB
 	select DM_SERIAL
 	select OF_CONTROL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select PL01X_SERIAL
 	imply CMD_DM
 	help
@@ -589,6 +590,7 @@ config ARCH_BCMSTB
 	select GPIO_EXTRA_HEADER
 	select OF_CONTROL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	imply CMD_DM
 	imply OF_HAS_PRIOR_STAGE
 	help
@@ -616,6 +618,7 @@ config TARGET_BCMNS
 	select DM_SERIAL
 	select OF_CONTROL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select TIMER
 	select SYS_NS16550
 	select ARM_GLOBAL_TIMER
@@ -673,6 +676,7 @@ config ARCH_HIGHBANK
 	bool "Calxeda Highbank"
 	select CPU_V7A
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select PL01X_SERIAL
 	select DM
 	select DM_SERIAL
@@ -989,6 +993,7 @@ config ARCH_APPLE
 	select DM_SPI
 	select DM_USB
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select VIDEO
 	select IOMMU
 	select LINUX_KERNEL_IMAGE_HEADER
@@ -1368,6 +1373,7 @@ config ARCH_ZYNQMP_R5
 	select EVENT_RAM_TOP if !XILINX_MINI
 	select OF_CONTROL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	imply CMD_DM
 	imply DM_USB_GADGET
 
@@ -1432,6 +1438,7 @@ config ARCH_VEXPRESS64
 	select ARM64
 	select DM
 	select DM_SERIAL
+	select OF_DRAM_SIZE
 	select PL01X_SERIAL
 	select OF_CONTROL
 	select CLK
@@ -1452,6 +1459,7 @@ config TARGET_TOTAL_COMPUTE
 	bool "Support Total Compute Platform"
 	select ARM64
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select PL01X_SERIAL
 	select DM
 	select DM_SERIAL

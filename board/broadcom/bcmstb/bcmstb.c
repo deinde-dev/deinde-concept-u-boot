@@ -18,7 +18,6 @@
 #include <asm/bootm.h>
 #include <mach/timer.h>
 #include <mmc.h>
-#include <fdtdec.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -35,14 +34,6 @@ union reg_value_union {
 
 void reset_cpu(void)
 {
-}
-
-int dram_init(void)
-{
-	if (fdtdec_setup_mem_size_base() != 0)
-		return -EINVAL;
-
-	return 0;
 }
 
 static int bcmstb_set_relocaddr(void)
