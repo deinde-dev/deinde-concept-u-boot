@@ -11,11 +11,13 @@ config TARGET_AM62X_A53_POCKETBEAGLE2
 	bool "BeagleBoard.org AM62X PocketBeagle 2 running on A53"
 	select ARM64
 	select BINMAN
+	select OF_DRAM_SIZE
 	select OF_SYSTEM_SETUP
 
 config TARGET_AM62X_R5_POCKETBEAGLE2
 	bool "BeagleBoard.org AM62X PocketBeagle 2 running on R5"
 	select CPU_V7R
+	select OF_DRAM_SIZE
 	select SYS_THUMB_BUILD
 	select K3_LOAD_SYSFW
 	select RAM

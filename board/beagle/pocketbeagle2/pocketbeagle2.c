@@ -46,11 +46,6 @@ struct efi_capsule_update_info update_info = {
 	.images = fw_images,
 };
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 /*
  * The U-Boot stack can collide with some dt reservations in the 512MB
  * configuration. Because of this, we need to relocate to just below our dt

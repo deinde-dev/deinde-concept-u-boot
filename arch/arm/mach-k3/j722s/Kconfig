@@ -30,11 +30,13 @@ config TARGET_J722S_A53_BEAGLEY_AI
 	bool "BeagleBoard.org BeagleY-AI running on A53"
 	select ARM64
 	select BINMAN
+	select OF_DRAM_SIZE
 	select OF_SYSTEM_SETUP
 
 config TARGET_J722S_R5_BEAGLEY_AI
 	bool "BeagleBoard.org BeagleY-AI running on R5"
 	select CPU_V7R
+	select OF_DRAM_SIZE
 	select SYS_THUMB_BUILD
 	select K3_LOAD_SYSFW
 	select RAM
