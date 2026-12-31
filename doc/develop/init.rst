@@ -49,8 +49,20 @@ board_init_f()
 
 Non-xPL-specific notes:
 
-    - dram_init() is called to set up DRAM. If already done in xPL this
-      can do nothing
+    - dram_init() is called to set up DRAM and record its size in
+      gd->ram_size. If the DRAM is already set up in xPL, only the size is
+      needed. There are shared versions of this function, for boards where
+      this is all that is needed. To use one of these, select it from the
+      Kconfig entry for the board or SoC:
+
+      - CONFIG_OF_DRAM_SIZE reads the size from the /memory node in the
+        devicetree
+      - CONFIG_RAM_DRAM_INIT does the same, but probes the RAM device first
+      - CONFIG_IMX_DRAM_SIZE reads the size from the DRAM controller (i.MX6,
+        i.MX7 and i.MX7ULP)
+      - CONFIG_DRAM_PROBE_SIZE checks how much of the address space responds
+
+      Otherwise, the board or SoC must provide its own dram_init()
 
 xPL-specific notes:
 

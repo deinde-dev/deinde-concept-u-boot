@@ -64,6 +64,20 @@ int arch_cpu_init(void);
  */
 int arch_fsp_init_r(void);
 
+/**
+ * dram_init() - Set up the DRAM and record its size
+ *
+ * This is called before relocation. If the DRAM is not already set up (e.g. by
+ * SPL) then this function must do so. It must also set gd->ram_size to the
+ * amount of contiguous DRAM starting at the base address. It can set
+ * gd->ram_base too, but CFG_SYS_SDRAM_BASE overrides this, if defined.
+ *
+ * Boards which only need to find the size can select one of the shared versions
+ * of this function: CONFIG_OF_DRAM_SIZE, CONFIG_RAM_DRAM_INIT,
+ * CONFIG_IMX_DRAM_SIZE or CONFIG_DRAM_PROBE_SIZE
+ *
+ * Return: 0 on success, -ve on error
+ */
 int dram_init(void);
 
 /**
