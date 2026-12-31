@@ -696,19 +696,15 @@ static int reloc_bloblist(void)
 static int setup_reloc(void)
 {
 	if (!(gd->flags & GD_FLG_SKIP_RELOC)) {
-#ifdef CONFIG_PPL_TEXT_BASE
-#if defined(CONFIG_MICROBLAZE)
-		gd->reloc_off = gd->relocaddr - (u32)_start;
-#elif defined(CONFIG_M68K)
-		/*
-		 * On all ColdFire arch cpu, monitor code starts always
-		 * just after the default vector table location, so at 0x400
-		 */
-		gd->reloc_off = gd->relocaddr - (CONFIG_PPL_TEXT_BASE + 0x400);
-#elif !defined(CONFIG_SANDBOX)
-		gd->reloc_off = gd->relocaddr - CONFIG_PPL_TEXT_BASE;
-#endif
-#endif
+		/* sandbox sets this up before calling board_init_f() */
+		if (IS_ENABLED(CONFIG_M68K) || IS_ENABLED(CONFIG_MICROBLAZE))
+			gd->reloc_off = gd->relocaddr -
+				(ulong)__image_copy_start;
+		else if (IS_ENABLED(CONFIG_HAVE_TEXT_BASE) &&
+			 !IS_ENABLED(CONFIG_SANDBOX))
+			gd->reloc_off = gd->relocaddr -
+				IF_ENABLED_INT(CONFIG_HAVE_TEXT_BASE,
+					       CONFIG_PPL_TEXT_BASE);
 	}
 
 	memcpy(gd->new_gd, (char *)gd, sizeof(gd_t));
@@ -716,9 +712,8 @@ static int setup_reloc(void)
 	if (gd->flags & GD_FLG_SKIP_RELOC) {
 		debug("Skipping relocation due to flag\n");
 	} else {
-#ifdef CONFIG_MCHECK_HEAP_PROTECTION
-		mcheck_on_ramrelocation(gd->reloc_off);
-#endif
+		if (IS_ENABLED(CONFIG_MCHECK_HEAP_PROTECTION))
+			mcheck_on_ramrelocation(gd->reloc_off);
 		debug("Relocation Offset is: %08lx\n", gd->reloc_off);
 		debug("Relocating to %08lx, new gd at %08lx, sp at %08lx\n",
 		      gd->relocaddr, (ulong)map_to_sysmem(gd->new_gd),
