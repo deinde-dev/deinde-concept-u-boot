@@ -23,12 +23,10 @@ DECLARE_GLOBAL_DATA_PTR;
 
 gd_t *gd __section(".data");
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
 /*
  * Print information about the CPU.
  */
-
-int print_cpuinfo(void)
+static int xtensa_show_cpu(void)
 {
 	char buf[120], mhz[8];
 	uint32_t id0, id1;
@@ -42,7 +40,8 @@ int print_cpuinfo(void)
 	puts(buf);
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    xtensa_show_cpu);
 
 static int xtensa_set_ram_size(void)
 {
