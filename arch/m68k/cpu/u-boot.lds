@@ -17,6 +17,9 @@ ENTRY(_start)
 
 SECTIONS
 {
+	/* relocate_code() leaves out the vector table, which comes first */
+	__image_copy_start = CONFIG_SYS_MONITOR_BASE;
+
 	.text :
 	{
 		CPUDIR/start.o (.text*)
