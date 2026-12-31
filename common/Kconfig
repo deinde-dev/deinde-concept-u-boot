@@ -923,7 +923,7 @@ config SETUP_BDINFO
 config BOARD_INIT_F_R
 	bool
 	phases ppl
-	default y if X86 || ARC
+	default y if (X86 && !EFI_APP) || ARC
 	help
 	  With this, U-Boot copies itself to RAM, using C code, at the end of
 	  board_init_f(). It then switches to the new stack and calls
