@@ -3,13 +3,14 @@
  * Copyright (C) 2019 Stephan Gerhold <stephan@gerhold.net>
  */
 
-#include <init.h>
+#include <event.h>
+#include <stdio.h>
 #include <asm/io.h>
 
 #define U8500_BOOTROM_BASE	0x90000000
 #define U8500_ASIC_ID_LOC_V2	(U8500_BOOTROM_BASE + 0x1DBF4)
 
-int print_cpuinfo(void)
+static int u8500_show_cpu(void)
 {
 	/* Convert ASIC ID to display string, e.g. 0x8520A0 => DB8520 V1.0 */
 	u32 asicid = readl(U8500_ASIC_ID_LOC_V2);
@@ -23,3 +24,5 @@ int print_cpuinfo(void)
 	printf("CPU: ST-Ericsson DB%x V%d.%d\n", cpu, rev >> 4, rev & 0xf);
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    u8500_show_cpu);
