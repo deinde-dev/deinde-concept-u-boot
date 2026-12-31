@@ -74,11 +74,6 @@ static int sama5d27_wlsom1_ek_set_mac(void)
 }
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, sama5d27_wlsom1_ek_set_mac);
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 /* SPL */
 #ifdef CONFIG_XPL_BUILD
 
