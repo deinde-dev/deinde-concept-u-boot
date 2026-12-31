@@ -342,14 +342,13 @@ int show_board_info(void);
 int board_early_init_f(void);
 
 /**
- * arch_initr_trap() - Init traps
+ * initr_trap() - Set up the exception vectors after relocation
  *
- * Arch specific routine for initializing traps. It is called during the
- * generic board init sequence, after relocation.
+ * This is only called if CONFIG_INITR_TRAP is enabled.
  *
  * Return: 0 if OK
  */
-int arch_initr_trap(void);
+int initr_trap(void);
 
 /**
  * init_addr_map()

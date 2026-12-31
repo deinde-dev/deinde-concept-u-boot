@@ -976,6 +976,14 @@ config CPU_INIT_R
 	  the architecture can set up the higher-level parts of the CPU, such as
 	  its other cores.
 
+config INITR_TRAP
+	bool
+	phases ppl
+	default y if ARCH_COLDFIRE || MIPS || PPC
+	help
+	  Call initr_trap() after relocation, to point the exception vectors at
+	  the copy of U-Boot in RAM.
+
 config PRAM
 	bool
 	phases ppl

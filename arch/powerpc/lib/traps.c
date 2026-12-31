@@ -13,7 +13,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 void trap_init(unsigned long reloc_addr);
 
-int arch_initr_trap(void)
+int initr_trap(void)
 {
 	trap_init(gd->relocaddr);
 

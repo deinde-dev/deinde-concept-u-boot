@@ -133,7 +133,7 @@ void trap_restore(void)
 	execution_hazard_barrier();
 }
 
-int arch_initr_trap(void)
+int initr_trap(void)
 {
 	trap_init(CFG_SYS_SDRAM_BASE);
 
