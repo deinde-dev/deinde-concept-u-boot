@@ -19,6 +19,7 @@ obj-y += version.o
 
 # # boards
 obj-y += board_f.o
+obj-$(CONFIG_BOARD_INIT_F_R) += board_f_r.o
 obj-y += board_r.o
 ifdef CONFIG_SYS_THUMB_BUILD
 ifneq ($(CONFIG_SYS_ARM_ARCH),7)
