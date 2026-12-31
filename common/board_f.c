@@ -126,14 +126,6 @@ static int print_resetinfo(void)
 	return 0;
 }
 
-/* SoCs and boards still provide this as a function */
-__weak int print_cpuinfo(void)
-{
-	return 0;
-}
-EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
-		    print_cpuinfo);
-
 static int announce_dram_init(void)
 {
 	if (!gd_ulib())

@@ -200,12 +200,6 @@ int pci_init(void);
  */
 int init_cache_f_r(void);
 
-/**
- * print_cpuinfo() - Display information about the CPU
- *
- * Return: 0 if OK, -ve on error
- */
-int print_cpuinfo(void);
 int timer_init(void);
 
 /**
