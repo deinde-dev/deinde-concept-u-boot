@@ -104,12 +104,14 @@ static int cavm_octeon_num_cores(void)
 	return fls64(ioread64(ciu_fuse) & 0xffffffffffff);
 }
 
-int print_cpuinfo(void)
+static int octeon_show_cpu(void)
 {
 	printf("SoC:   Octeon CN73xx (%d cores)\n", cavm_octeon_num_cores());
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    octeon_show_cpu);
 
 static int octeon_bootmem_init(void)
 {

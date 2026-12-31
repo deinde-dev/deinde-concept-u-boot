@@ -103,7 +103,7 @@ static int ath79_detect_soc(void)
 }
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, ath79_detect_soc);
 
-int print_cpuinfo(void)
+static int ath79_show_cpu(void)
 {
 	enum ath79_soc_type soc = ATH79_SOC_UNKNOWN;
 	const char *chip = "????";
@@ -142,3 +142,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    ath79_show_cpu);

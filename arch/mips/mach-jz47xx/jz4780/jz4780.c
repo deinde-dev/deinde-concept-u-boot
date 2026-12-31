@@ -85,8 +85,10 @@ static int jz4780_set_ram_top(void)
 }
 EVENT_SPY_SIMPLE(EVT_RAM_TOP, jz4780_set_ram_top);
 
-int print_cpuinfo(void)
+static int jz4780_show_cpu(void)
 {
 	printf("CPU:   Ingenic JZ4780\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    jz4780_show_cpu);
