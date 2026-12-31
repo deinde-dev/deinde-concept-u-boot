@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
 #include <event.h>
-#include <fdtdec.h>
 #include <init.h>
 #include <linux/sizes.h>
 #include <sysreset.h>
@@ -18,11 +17,6 @@ static int an7581_show_cpu(void)
 }
 EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
 		    an7581_show_cpu);
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 static int an7581_set_dram_banks(void)
 {
