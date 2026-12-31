@@ -19,13 +19,13 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-#ifdef CONFIG_DISPLAY_CPUINFO
-int print_cpuinfo(void)
+static int nios2_show_cpu(void)
 {
 	printf("CPU:   Nios-II\n");
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    nios2_show_cpu);
 
 static int nios2_show_sysid(void)
 {
