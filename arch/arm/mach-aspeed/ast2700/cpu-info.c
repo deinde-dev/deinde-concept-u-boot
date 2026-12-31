@@ -5,6 +5,7 @@
  */
 
 #include <command.h>
+#include <event.h>
 #include <asm/io.h>
 #include <asm/arch/platform.h>
 #include <asm/arch/scu_ast2700.h>
@@ -105,10 +106,12 @@ void ast2700_print_sysrst_info(void)
 	}
 }
 
-int print_cpuinfo(void)
+static int ast2700_show_cpu(void)
 {
 	ast2700_print_soc_id();
 	ast2700_print_sysrst_info();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    ast2700_show_cpu);
