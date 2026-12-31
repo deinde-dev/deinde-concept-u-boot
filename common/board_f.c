@@ -269,18 +269,12 @@ static int init_func_i2c(void)
 
 static int setup_mon_len(void)
 {
-#if defined(CONFIG_ARCH_NEXELL)
-	gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
-#elif defined(__ARM__) || defined(__MICROBLAZE__)
-	gd->mon_len = (ulong)__bss_end - (ulong)_start;
-#elif defined(CONFIG_NIOS2) || defined(CONFIG_XTENSA)
-	gd->mon_len = CONFIG_SYS_MONITOR_LEN;
-#elif defined(CONFIG_SH) || defined(CONFIG_RISCV)
-	gd->mon_len = (ulong)(__bss_end) - (ulong)(_start);
-#elif defined(CONFIG_SYS_MONITOR_BASE)
-	/* TODO: use (ulong)__bss_end - (ulong)__text_start; ? */
-	gd->mon_len = (ulong)__bss_end - CONFIG_SYS_MONITOR_BASE;
-#endif
+	/* these reserve a fixed amount of space for U-Boot */
+	if (IS_ENABLED(CONFIG_NIOS2) || IS_ENABLED(CONFIG_XTENSA))
+		gd->mon_len = CONFIG_SYS_MONITOR_LEN;
+	else
+		gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
+
 	return 0;
 }
 
