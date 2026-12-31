@@ -7,28 +7,10 @@
 #include <dm.h>
 #include <env.h>
 #include <event.h>
-#include <init.h>
 #include <log.h>
 
 #include <asm/io.h>
 #include <asm/arch/stm32.h>
-
-int dram_init(void)
-{
-	int rv;
-	struct udevice *dev;
-
-	rv = uclass_get_device(UCLASS_RAM, 0, &dev);
-	if (rv) {
-		debug("DRAM init failed: %d\n", rv);
-		return rv;
-	}
-
-	if (fdtdec_setup_mem_size_base() != 0)
-		rv = -EINVAL;
-
-	return rv;
-}
 
 static int stm32f469_discovery_set_serial(void)
 {

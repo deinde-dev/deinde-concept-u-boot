@@ -22,21 +22,6 @@
 #include <asm/gpio.h>
 #include <linux/delay.h>
 
-int dram_init(void)
-{
-#ifndef CONFIG_XPL_BUILD
-	int rv;
-	struct udevice *dev;
-	rv = uclass_get_device(UCLASS_RAM, 0, &dev);
-	if (rv) {
-		debug("DRAM init failed: %d\n", rv);
-		return rv;
-	}
-
-#endif
-	return fdtdec_setup_mem_size_base();
-}
-
 #ifdef CONFIG_XPL_BUILD
 #ifdef CONFIG_SPL_OS_BOOT
 int spl_start_uboot(void)
