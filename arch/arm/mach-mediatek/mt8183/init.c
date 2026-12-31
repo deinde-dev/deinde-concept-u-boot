@@ -7,6 +7,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <ram.h>
 #include <asm/arch/misc.h>
@@ -28,8 +29,10 @@ void reset_cpu(void)
 	psci_system_reset();
 }
 
-int print_cpuinfo(void)
+static int mt8183_show_cpu(void)
 {
 	printf("CPU:   MediaTek MT8183\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt8183_show_cpu);

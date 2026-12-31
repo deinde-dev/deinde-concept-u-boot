@@ -5,6 +5,7 @@
  */
 
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <ram.h>
@@ -21,11 +22,13 @@ void reset_cpu(void)
 {
 }
 
-int print_cpuinfo(void)
+static int bcmns_show_cpu(void)
 {
 	printf("BCMNS Northstar SoC\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    bcmns_show_cpu);
 
 int ft_board_setup(void *fdt, struct bd_info *bd)
 {

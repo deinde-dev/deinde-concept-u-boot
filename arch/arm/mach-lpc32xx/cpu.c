@@ -45,8 +45,7 @@ static int lpc32xx_flush_dcache(void)
 }
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, lpc32xx_flush_dcache);
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int lpc32xx_show_cpu(void)
 {
 	printf("CPU:   NXP LPC32XX\n");
 	printf("CPU clock:        %uMHz\n", get_hclk_pll_rate() / 1000000);
@@ -55,4 +54,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    lpc32xx_show_cpu);

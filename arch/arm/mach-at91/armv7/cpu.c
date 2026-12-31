@@ -47,8 +47,7 @@ void arch_preboot_os(void)
 #endif
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int at91_armv7_show_cpu(void)
 {
 	char buf[32];
 
@@ -62,7 +61,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    at91_armv7_show_cpu);
 
 void enable_caches(void)
 {

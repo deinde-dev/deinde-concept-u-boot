@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <linux/libfdt.h>
 #include <asm/io.h>
@@ -103,13 +104,15 @@ void reset_cpu(void)
 {
 }
 
-int print_cpuinfo(void)
+static int alleycat5_show_cpu(void)
 {
 	soc_print_device_info();
 	soc_print_clock_info();
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    alleycat5_show_cpu);
 
 int alleycat5_dram_init(void)
 {

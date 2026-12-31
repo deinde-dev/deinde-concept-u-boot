@@ -62,11 +62,13 @@ static struct mm_region durian_mem_map[] = {
 
 struct mm_region *mem_map = durian_mem_map;
 
-int print_cpuinfo(void)
+static int durian_show_cpu(void)
 {
 	printf("CPU: Phytium ft2004 %ld MHz\n", gd->cpu_clk);
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    durian_show_cpu);
 
 int __asm_flush_l3_dcache(void)
 {

@@ -127,8 +127,6 @@ u32 get_boot_device(void)
 	return BOOT_DEVICE_BOOTROM;
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-
 #if defined(CONFIG_ARMADA_375)
 /* SAR frequency values for Armada 375 */
 static const struct sar_freq_modes sar_freq_tab[] = {
@@ -248,7 +246,7 @@ void get_sar_freq(struct sar_freq_modes *sar_freq)
 	*sar_freq = sar_freq_tab[i - 1];
 }
 
-int print_cpuinfo(void)
+static int mvebu_show_cpu(void)
 {
 	u16 devid = (readl(MVEBU_REG_PCIE_DEVID) >> 16) & 0xffff;
 	u8 revid = readl(MVEBU_REG_PCIE_REVID) & 0xff;
@@ -389,7 +387,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mvebu_show_cpu);
 
 /*
  * This function initialize Controller DRAM Fastpath windows.

@@ -7,6 +7,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <dm/uclass.h>
 #include <dt-bindings/clock/mt7621-clk.h>
 #include <asm/global_data.h>
@@ -25,7 +26,7 @@ static const char *const boot_mode[(CHIP_MODE_M >> CHIP_MODE_S) + 1] = {
 	[12] = "NAND 4K+256",
 };
 
-int print_cpuinfo(void)
+static int mt7621_show_cpu(void)
 {
 	void __iomem *sysc = ioremap_nocache(SYSCTL_BASE, SYSCTL_SIZE);
 	u32 val, ver, eco, pkg, core, dram, chipmode;
@@ -83,6 +84,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt7621_show_cpu);
 
 unsigned long get_xtal_mhz(void)
 {

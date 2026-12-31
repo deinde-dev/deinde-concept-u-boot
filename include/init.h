@@ -200,14 +200,6 @@ int pci_init(void);
  */
 int init_cache_f_r(void);
 
-#if !IS_ENABLED(CONFIG_CPU)
-/**
- * print_cpuinfo() - Display information about the CPU
- *
- * Return: 0 if OK, -ve on error
- */
-int print_cpuinfo(void);
-#endif
 int timer_init(void);
 
 /**

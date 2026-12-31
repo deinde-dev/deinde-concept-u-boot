@@ -5,6 +5,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch-rockchip/clock.h>
 #include <asm/arch-rockchip/cru.h>
@@ -42,8 +43,7 @@ char *get_reset_cause(void)
 	return cause;
 }
 
-#if IS_ENABLED(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int rockchip_show_cpu(void)
 {
 	char *cause = get_reset_cause();
 
@@ -60,4 +60,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    rockchip_show_cpu);

@@ -4,6 +4,7 @@
  * Author: Sam Shih <sam.shih@mediatek.com>
  */
 
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <asm/armv8/mmu.h>
@@ -13,11 +14,13 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int print_cpuinfo(void)
+static int mt7622_show_cpu(void)
 {
 	printf("CPU:   MediaTek MT7622\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt7622_show_cpu);
 
 int dram_init(void)
 {

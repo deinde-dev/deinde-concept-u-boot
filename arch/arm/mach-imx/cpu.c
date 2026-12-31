@@ -8,6 +8,7 @@
 
 #include <bootm.h>
 #include <dm.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <net.h>
@@ -47,7 +48,6 @@ u32 get_imx_reset_cause(void)
 	return reset_cause;
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO) && !defined(CONFIG_XPL_BUILD) && !IS_ENABLED(CONFIG_CPU)
 static char *get_reset_cause(void)
 {
 	switch (get_imx_reset_cause()) {
@@ -126,7 +126,7 @@ const char *get_imx_type(u32 imxtype)
 	}
 }
 
-int print_cpuinfo(void)
+static int imx_show_cpu(void)
 {
 	u32 cpurev;
 	__maybe_unused u32 max_freq;
@@ -191,7 +191,8 @@ int print_cpuinfo(void)
 	printf("Reset cause: %s\n", get_reset_cause());
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    imx_show_cpu);
 
 int cpu_eth_init(struct bd_info *bis)
 {

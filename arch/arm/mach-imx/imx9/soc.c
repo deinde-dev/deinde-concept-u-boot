@@ -565,7 +565,7 @@ err:
 	printf("%s: fuse read err: %d\n", __func__, ret);
 }
 
-int print_cpuinfo(void)
+static int imx9_show_cpu(void)
 {
 	u32 cpurev;
 
@@ -576,6 +576,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    imx9_show_cpu);
 
 void build_info(void)
 {

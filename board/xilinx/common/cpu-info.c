@@ -4,10 +4,11 @@
  * Michal Simek <michal.simek@amd.com>
  */
 
-#include <init.h>
+#include <event.h>
 #include <soc.h>
+#include <stdio.h>
 
-int print_cpuinfo(void)
+static int xilinx_show_cpu(void)
 {
 	struct udevice *soc;
 	char name[SOC_MAX_STR_SIZE];
@@ -33,3 +34,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    xilinx_show_cpu);

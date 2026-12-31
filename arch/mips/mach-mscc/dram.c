@@ -3,6 +3,7 @@
  * Copyright (c) 2018 Microsemi Corporation
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 
@@ -57,12 +58,14 @@ int vcoreiii_ddr_init(void)
 	return res;
 }
 
-int print_cpuinfo(void)
+static int mscc_show_cpu(void)
 {
 	printf("MSCC VCore-III MIPS 24Kec\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mscc_show_cpu);
 
 int dram_init(void)
 {

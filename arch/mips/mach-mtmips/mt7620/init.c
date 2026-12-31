@@ -6,6 +6,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <asm/global_data.h>
 #include <linux/io.h>
 #include "mt7620.h"
@@ -143,7 +144,7 @@ void mt7620_get_clks(u32 *cpu_clk, u32 *sys_clk, u32 *xtal_clk)
 		*xtal_clk = xtal_freq;
 }
 
-int print_cpuinfo(void)
+static int mt7620_show_cpu(void)
 {
 	void __iomem *sysc = ioremap_nocache(SYSCTL_BASE, SYSCTL_SIZE);
 	u32 cpu_clk, bus_clk, xtal_clk;
@@ -178,6 +179,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt7620_show_cpu);
 
 ulong notrace get_tbclk(void)
 {

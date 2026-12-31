@@ -9,11 +9,15 @@
 #include <cpu.h>
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <log.h>
+#include <asm/global_data.h>
 #include <dm/lists.h>
 #include <dm/root.h>
 #include <linux/err.h>
 #include <relocate.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 int cpu_probe_all(void)
 {
@@ -133,6 +137,37 @@ static int uclass_cpu_init(struct uclass *uc)
 
 	return ret;
 }
+
+static int show_current_cpu(void)
+{
+	struct udevice *dev;
+	char desc[512];
+	int ret;
+
+	/* Skip CPU info when running as a library */
+	if (gd_ulib())
+		return 0;
+
+	dev = cpu_get_current_dev();
+	if (!dev) {
+		debug("%s: Could not get CPU device\n",
+		      __func__);
+		return -ENODEV;
+	}
+
+	ret = cpu_get_desc(dev, desc, sizeof(desc));
+	if (ret) {
+		debug("%s: Could not get CPU description (err = %d)\n",
+		      dev->name, ret);
+		return ret;
+	}
+
+	printf("CPU:   %s\n", desc);
+
+	return 0;
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_CPU_INFO, EVT_SHOW_CPU_INFO,
+		    show_current_cpu);
 
 UCLASS_DRIVER(cpu) = {
 	.id		= UCLASS_CPU,

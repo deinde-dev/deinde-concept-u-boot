@@ -18,6 +18,7 @@
 
 #include <cpu_func.h>
 #include <display_options.h>
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <time.h>
@@ -168,7 +169,7 @@ static int check_CPU(long clock, uint pvr, uint immr)
 
 /* ------------------------------------------------------------------------- */
 
-int print_cpuinfo(void)
+static int mpc8xx_show_cpu(void)
 {
 	ulong clock = gd->cpu_clk;
 	uint immr = get_immr();	/* Return full IMMR contents */
@@ -178,6 +179,8 @@ int print_cpuinfo(void)
 
 	return check_CPU(clock, pvr, immr);
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mpc8xx_show_cpu);
 
 /* ------------------------------------------------------------------------- */
 

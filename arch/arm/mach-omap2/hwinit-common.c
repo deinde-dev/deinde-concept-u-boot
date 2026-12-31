@@ -335,15 +335,15 @@ static int omap2_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, omap2_show_board);
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
 /*
  * Print CPU information
  */
-int print_cpuinfo(void)
+static int omap2_show_cpu(void)
 {
 	puts("CPU  : ");
 	omap_rev_string();
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    omap2_show_cpu);

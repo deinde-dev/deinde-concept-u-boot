@@ -97,8 +97,17 @@ struct post_test {
 	void (*reloc) (void);
 	unsigned long testid;
 };
-int post_init_f (void);
-void post_bootmode_init (void);
+
+/**
+ * post_init_f() - Set up the power-on self-test and run the early tests
+ *
+ * This calls the init_f() method of each test, sets up the boot mode and then
+ * runs the tests which are marked with POST_ROM
+ *
+ * Return: 0 if OK, -1 if the init_f() method of any test failed
+ */
+int post_init_f(void);
+
 int post_bootmode_get (unsigned int * last_test);
 void post_bootmode_clear (void);
 int post_run (char *name, int flags);

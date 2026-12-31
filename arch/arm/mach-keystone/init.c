@@ -215,8 +215,7 @@ void enable_caches(void)
 #endif
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int keystone_show_cpu(void)
 {
 	u16 cpu = get_part_number();
 	u8 rev = cpu_revision();
@@ -261,4 +260,5 @@ int print_cpuinfo(void)
 		puts("1.0\n");
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    keystone_show_cpu);

@@ -19,13 +19,13 @@
 #include <asm/bootm.h>
 #include <asm/omap_common.h>
 
+#include <event.h>
 #include <i2c.h>
 #include <linux/compiler.h>
 
 extern omap3_sysinfo sysinfo;
 static struct ctrl *ctrl_base = (struct ctrl *)OMAP34XX_CTRL_BASE;
 
-#ifdef CONFIG_DISPLAY_CPUINFO
 static char *rev_s[CPU_3XX_MAX_REV] = {
 				"1.0",
 				"2.0",
@@ -41,7 +41,6 @@ static char *rev_s_37xx[CPU_37XX_MAX_REV] = {
 				"1.0",
 				"1.1",
 				"1.2"};
-#endif /* CONFIG_DISPLAY_CPUINFO */
 
 void omap_die_id(unsigned int *die_id)
 {
@@ -208,11 +207,10 @@ u32 get_boot_type(void)
 	return (readl(&ctrl_base->status) & SYSBOOT_MASK);
 }
 
-#ifdef CONFIG_DISPLAY_CPUINFO
 /**
  * Print CPU information
  */
-int print_cpuinfo (void)
+static int omap3_show_cpu(void)
 {
 	char *cpu_family_s, *cpu_s, *sec_s, *max_clk;
 
@@ -342,4 +340,5 @@ int print_cpuinfo (void)
 
 	return 0;
 }
-#endif	/* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    omap3_show_cpu);

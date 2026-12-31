@@ -208,13 +208,13 @@ static int rpi_setup_address_map(void)
 }
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, rpi_setup_address_map);
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int bcm283x_show_cpu(void)
 {
 	printf("CPU: BCM283x\n");
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    bcm283x_show_cpu);
 
 #ifdef CONFIG_ARMV7_LPAE
 #ifdef CONFIG_TARGET_RPI_4_32B

@@ -7,6 +7,7 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <event.h>
 #include <asm/global_data.h>
 #include <dm/uclass.h>
 #include <dt-bindings/clock/mt7628-clk.h>
@@ -44,7 +45,7 @@ void mt7628_init(void)
 	mt7628_ddr_init();
 }
 
-int print_cpuinfo(void)
+static int mt7628_show_cpu(void)
 {
 	void __iomem *sysc;
 	struct udevice *clkdev;
@@ -105,6 +106,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt7628_show_cpu);
 
 ulong notrace get_tbclk(void)
 {

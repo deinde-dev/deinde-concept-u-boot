@@ -229,7 +229,6 @@ int k3_fit_config_match_security_state(const char *name)
 	return strncmp(name + name_len - suffix_len, suffix, suffix_len);
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
 static const char *get_device_type_name(void)
 {
 	enum k3_device_type type = get_device_type();
@@ -255,7 +254,7 @@ __weak const char *get_reset_reason(void)
 	return NULL;
 }
 
-int print_cpuinfo(void)
+static int k3_show_cpu(void)
 {
 	struct udevice *soc;
 	char name[64];
@@ -288,7 +287,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    k3_show_cpu);
 
 #ifdef CONFIG_ARM64
 void board_prep_linux(struct bootm_headers *images)

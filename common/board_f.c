@@ -16,7 +16,6 @@
 #include <bootstage.h>
 #include <clock_legacy.h>
 #include <console.h>
-#include <cpu.h>
 #include <cpu_func.h>
 #include <cyclic.h>
 #include <display_options.h>
@@ -42,7 +41,6 @@
 #include <relocate.h>
 #include <serial.h>
 #include <spl.h>
-#include <sysreset.h>
 #include <time.h>
 #include <timer.h>
 #include <trace.h>
@@ -96,67 +94,6 @@ static int display_text_info(void)
 
 	return 0;
 }
-
-static int print_resetinfo(void)
-{
-	struct udevice *dev;
-	char status[256];
-	bool status_printed = false;
-	int ret;
-
-	/*
-	 * Not all boards have sysreset drivers available during early
-	 * boot, so don't fail if one can't be found.
-	 */
-	for (ret = uclass_first_device_check(UCLASS_SYSRESET, &dev); dev;
-	     ret = uclass_next_device_check(&dev)) {
-		if (ret) {
-			debug("%s: %s sysreset device (error: %d)\n",
-			      __func__, dev->name, ret);
-			continue;
-		}
-
-		if (!sysreset_get_status(dev, status, sizeof(status))) {
-			printf("%s%s", status_printed ? " " : "", status);
-			status_printed = true;
-		}
-	}
-	if (status_printed)
-		printf("\n");
-
-	return 0;
-}
-
-#if IS_ENABLED(CONFIG_CPU)
-static int print_cpuinfo(void)
-{
-	struct udevice *dev;
-	char desc[512];
-	int ret;
-
-	/* Skip CPU info when running as a library */
-	if (gd_ulib())
-		return 0;
-
-	dev = cpu_get_current_dev();
-	if (!dev) {
-		debug("%s: Could not get CPU device\n",
-		      __func__);
-		return -ENODEV;
-	}
-
-	ret = cpu_get_desc(dev, desc, sizeof(desc));
-	if (ret) {
-		debug("%s: Could not get CPU description (err = %d)\n",
-		      dev->name, ret);
-		return ret;
-	}
-
-	printf("CPU:   %s\n", desc);
-
-	return 0;
-}
-#endif
 
 static int announce_dram_init(void)
 {
@@ -569,14 +506,6 @@ static int display_new_sp(void)
 	return 0;
 }
 
-static int init_post(void)
-{
-	post_bootmode_init();
-	post_run(NULL, POST_ROM | post_bootmode_get(0));
-
-	return 0;
-}
-
 static int reloc_and_fix_fdt(void)
 {
 	if (!IS_ENABLED(CONFIG_OF_EMBED)) {
@@ -811,9 +740,8 @@ static void initcall_run_f(void)
 	INITCALL(display_options);	/* say that we are here */
 	INITCALL_IF(CONFIG_HAVE_IMAGE_SYMS, display_text_info);
 	INITCALL_EVT(EVT_CONSOLE_READY);
-	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
-	INITCALL_IF(CONFIG_DISPLAY_CPUINFO, print_cpuinfo);
+	INITCALL_EVT(EVT_SHOW_CPU_INFO);
 	INITCALL_EVT(EVT_DTB_RESELECT);
 	INITCALL_IF(CONFIG_DISPLAY_BOARDINFO, show_board_info);
 	INITCALL_IF(CONFIG_HW_WATCHDOG_INIT, start_hw_watchdog);
@@ -823,8 +751,6 @@ static void initcall_run_f(void)
 	INITCALL(announce_dram_init);
 	INITCALL(dram_init);		/* configure available RAM banks */
 	INITCALL_IF(CONFIG_POST, post_init_f);
-	WATCHDOG_RESET();
-	INITCALL_IF(CONFIG_POST, init_post);
 	WATCHDOG_RESET();
 	/*
 	 * Now that we have DRAM mapped and working, we can

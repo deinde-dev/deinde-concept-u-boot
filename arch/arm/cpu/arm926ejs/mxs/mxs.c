@@ -166,7 +166,6 @@ u32 get_cpu_rev(void)
 	}
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
 const char *get_imx_type(u32 imxtype)
 {
 	switch (imxtype) {
@@ -179,7 +178,7 @@ const char *get_imx_type(u32 imxtype)
 	}
 }
 
-int print_cpuinfo(void)
+static int mxs_show_cpu(void)
 {
 	u32 cpurev;
 	struct mxs_spl_data *data = MXS_SPL_DATA;
@@ -193,7 +192,8 @@ int print_cpuinfo(void)
 	printf("BOOT:  %s\n", mxs_boot_modes[data->boot_mode_idx].mode);
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mxs_show_cpu);
 
 int do_mx28_showclocks(struct cmd_tbl *cmdtp, int flag, int argc,
 		       char *const argv[])

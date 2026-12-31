@@ -11,6 +11,7 @@
  *      Syed Mohammed Khasim <khasim@ti.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/sys_proto.h>
@@ -74,7 +75,6 @@ u32 get_sys_clk_index(void)
 			CTRL_SYSBOOT_15_14_SHIFT);
 }
 
-#ifdef CONFIG_DISPLAY_CPUINFO
 static char *cpu_revs[] = {
 		"1.0",
 		"2.0",
@@ -94,7 +94,7 @@ static char *dev_types[] = {
 /**
  * Print CPU information
  */
-int print_cpuinfo(void)
+static int am33xx_show_cpu(void)
 {
 	char *cpu_s, *sec_s, *rev_s;
 	char **cpu_rev_arr = cpu_revs;
@@ -129,7 +129,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif	/* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    am33xx_show_cpu);
 
 #ifdef CONFIG_AM33XX
 int am335x_get_efuse_mpu_max_freq(struct ctrl_dev *cdev)

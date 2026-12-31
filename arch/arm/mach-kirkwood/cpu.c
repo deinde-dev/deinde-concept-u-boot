@@ -145,8 +145,7 @@ static void kw_sysrst_check(void)
 		kw_sysrst_action();
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int kirkwood_show_cpu(void)
 {
 	char *rev = "??";
 	u16 devid = (readl(KW_REG_PCIE_DEVID) >> 16) & 0xffff;
@@ -180,7 +179,8 @@ int print_cpuinfo(void)
 	printf("SoC:   Kirkwood 88F%04x_%s\n", devid, rev);
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    kirkwood_show_cpu);
 
 static int kirkwood_init_cache_and_pads(void)
 {

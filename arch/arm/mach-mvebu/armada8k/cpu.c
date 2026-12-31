@@ -5,6 +5,7 @@
 
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <lmb.h>
 #include <log.h>
@@ -203,12 +204,11 @@ int mmc_get_env_dev(void)
 	return CONFIG_ENV_MMC_DEVICE_INDEX;
 }
 
-int print_cpuinfo(void)
+static int armada8k_show_cpu(void)
 {
-	if (!IS_ENABLED(CONFIG_DISPLAY_CPUINFO))
-		return 0;
-
 	soc_print_clock_info();
 	soc_print_soc_info();
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    armada8k_show_cpu);

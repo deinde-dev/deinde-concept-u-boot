@@ -5,6 +5,7 @@
  */
 
 #include <div64.h>
+#include <event.h>
 #include <init.h>
 #include <asm/arch/imx-regs.h>
 #include <asm/arch/clock.h>
@@ -203,8 +204,7 @@ static char *get_reset_cause(void)
 	}
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int mx31_show_cpu(void)
 {
 	u32 srev = get_cpu_rev();
 
@@ -215,4 +215,5 @@ int print_cpuinfo(void)
 	printf("Reset cause: %s\n", get_reset_cause());
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mx31_show_cpu);

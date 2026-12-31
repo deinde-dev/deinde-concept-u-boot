@@ -37,11 +37,6 @@ void reset_cpu(void)
 {
 }
 
-int print_cpuinfo(void)
-{
-	return 0;
-}
-
 int dram_init(void)
 {
 	if (fdtdec_setup_mem_size_base() != 0)

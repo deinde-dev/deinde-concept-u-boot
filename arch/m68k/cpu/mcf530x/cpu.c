@@ -5,6 +5,7 @@
  */
 
 #include <command.h>
+#include <event.h>
 #include <init.h>
 #include <vsprintf.h>
 #include <asm/immap.h>
@@ -26,8 +27,7 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5307_show_cpu(void)
 {
 	char buf[32];
 
@@ -35,5 +35,6 @@ int print_cpuinfo(void)
 	       strmhz(buf, CFG_SYS_CPU_CLK));
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5307_show_cpu);
 #endif

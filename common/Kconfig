@@ -539,12 +539,23 @@ config BOARD_TYPES
 
 config DISPLAY_CPUINFO
 	bool "Display information about the CPU during start up"
+	phases ppl
 	default y if ARC || ARM || M68K || NIOS2 || SH || X86 || XTENSA
 	default y if PPC && !CPU_MPC83XX
+	select EVENT
 	help
 	  Display information about the CPU that U-Boot is running on
-	  when U-Boot starts up. The function print_cpuinfo() is called
-	  to do this.
+	  when U-Boot starts up. This sends EVT_SHOW_CPU_INFO so that the CPU
+	  driver or the SoC can show the information.
+
+config DISPLAY_CPUINFO_SOC
+	bool
+	phases ppl
+	default y if DISPLAY_CPUINFO && !CPU
+	help
+	  Show the information about the CPU with a spy in the SoC or board
+	  code. If CONFIG_CPU is enabled then the CPU driver provides the
+	  information instead.
 
 config DISPLAY_BOARDINFO
 	bool "Display information about the board during early start up"
@@ -794,6 +805,14 @@ config EVENT_SHOW_BOARD_INFO
 	help
 	  Send EVT_SHOW_BOARD_INFO when showing information about the board, so
 	  that a spy can add to it.
+
+config EVENT_SHOW_CPU_INFO
+	bool
+	phases ppl
+	default y if DISPLAY_CPUINFO
+	help
+	  Send EVT_SHOW_CPU_INFO when showing information about the CPU, so that
+	  a spy can provide it.
 
 config EVENT_SHOW_RAM_INFO
 	bool

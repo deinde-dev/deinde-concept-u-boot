@@ -18,7 +18,8 @@ static int cobra5272_show_board(void)
 	puts ("senTec COBRA5272 Board\n");
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, cobra5272_show_board);
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    cobra5272_show_board);
 
 int dram_init(void)
 {

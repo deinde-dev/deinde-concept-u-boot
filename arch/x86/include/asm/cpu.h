@@ -198,6 +198,15 @@ const char *cpu_vendor_name(int vendor);
 #define CPU_MAX_NAME_LEN	49
 
 /**
+ * x86_show_cpu() - Show basic information about the CPU
+ *
+ * This is used when there is no CPU driver to provide the information
+ *
+ * Return: 0 (always)
+ */
+int x86_show_cpu(void);
+
+/**
  * cpu_get_name() - Get the name of the current cpu
  *
  * @name: Place to put name, which must be CPU_MAX_NAME_LEN bytes including

@@ -10,6 +10,7 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <irq_func.h>
 #include <net.h>
@@ -33,7 +34,7 @@
 DECLARE_GLOBAL_DATA_PTR;
 
 #ifndef CONFIG_CPU_MPC83XX
-int print_cpuinfo(void)
+static int mpc83xx_show_cpu(void)
 {
 	volatile immap_t *immr;
 	ulong clock = gd->cpu_clk;
@@ -122,6 +123,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mpc83xx_show_cpu);
 #endif
 
 #ifndef CONFIG_SYSRESET

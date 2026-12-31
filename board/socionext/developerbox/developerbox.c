@@ -186,8 +186,10 @@ static int developerbox_set_dram_banks(void)
 }
 EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, developerbox_set_dram_banks);
 
-int print_cpuinfo(void)
+static int developerbox_show_cpu(void)
 {
 	printf("CPU:   SC2A11:Cortex-A53 MPCore 24cores\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    developerbox_show_cpu);

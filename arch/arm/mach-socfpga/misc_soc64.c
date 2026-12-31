@@ -8,6 +8,7 @@
 #include <altera.h>
 #include <env.h>
 #include <errno.h>
+#include <event.h>
 #include <init.h>
 #include <log.h>
 #include <asm/arch/board.h>
@@ -87,15 +88,15 @@ void save_boot_params(unsigned long r0, unsigned long r1, unsigned long r2,
 /*
  * Print CPU information
  */
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int soc64_show_cpu(void)
 {
 	printf("CPU: Altera FPGA SoCFPGA Platform (ARMv8 64bit Cortex-%s)\n",
 	       IS_ENABLED(CONFIG_ARCH_SOCFPGA_AGILEX5) ? "A55/A76" : "A53");
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    soc64_show_cpu);
 
 #ifdef CONFIG_ARCH_MISC_INIT
 int arch_misc_init(void)

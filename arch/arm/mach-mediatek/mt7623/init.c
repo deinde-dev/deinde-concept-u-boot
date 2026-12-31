@@ -4,6 +4,7 @@
  */
 
 #include <config.h>
+#include <event.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <linux/io.h>
@@ -37,7 +38,7 @@ int dram_init(void)
 	return 0;
 }
 
-int print_cpuinfo(void)
+static int mt7623_show_cpu(void)
 {
 	void __iomem *chipid;
 	u32 swver;
@@ -49,3 +50,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt7623_show_cpu);

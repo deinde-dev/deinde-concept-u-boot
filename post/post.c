@@ -26,7 +26,7 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define BOOTMODE_MAGIC	0xDEAD0000
 
-int post_init_f(void)
+static int post_test_init_f(void)
 {
 	int res = 0;
 	unsigned int i;
@@ -75,7 +75,7 @@ __weak int post_hotkeys_pressed(void)
 	return 0;	/* No hotkeys supported */
 }
 
-void post_bootmode_init(void)
+static void post_bootmode_init(void)
 {
 	int bootmode = post_bootmode_get(0);
 	int newword;
@@ -432,4 +432,19 @@ __weak unsigned long post_time_ms(unsigned long base)
 #else
 	return 0;
 #endif
+}
+
+int post_init_f(void)
+{
+	int ret;
+
+	ret = post_test_init_f();
+	if (ret)
+		return ret;
+	schedule();
+
+	post_bootmode_init();
+	post_run(NULL, POST_ROM | post_bootmode_get(0));
+
+	return 0;
 }

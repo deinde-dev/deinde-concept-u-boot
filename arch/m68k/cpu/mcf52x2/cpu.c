@@ -13,6 +13,7 @@
  * Copyright (C) 2012 Freescale Semiconductor, Inc. All Rights Reserved.
  */
 
+#include <event.h>
 #include <init.h>
 #include <net.h>
 #include <vsprintf.h>
@@ -39,8 +40,7 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 };
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5208_show_cpu(void)
 {
 	char buf1[32], buf2[32];
 
@@ -49,18 +49,18 @@ int print_cpuinfo(void)
 	       strmhz(buf1, gd->cpu_clk),
 	       strmhz(buf2, gd->bus_clk));
 	return 0;
-};
-#endif /* CONFIG_DISPLAY_CPUINFO */
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5208_show_cpu);
 #endif /* #ifdef CONFIG_M5208 */
 
 #ifdef  CONFIG_M5271
-#if defined(CONFIG_DISPLAY_CPUINFO)
 /*
  * Both MCF5270 and MCF5271 are members of the MPC5271 family. Try to
  * determine which one we are running on, based on the Chip Identification
  * Register (CIR).
  */
-int print_cpuinfo(void)
+static int m5271_show_cpu(void)
 {
 	char buf[32];
 	unsigned short cir;	/* Chip Identification Register */
@@ -94,7 +94,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5271_show_cpu);
 
 int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
@@ -126,8 +127,7 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 };
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5272_show_cpu(void)
 {
 	sysctrl_t *sysctrl = (sysctrl_t *) (MMAP_CFG);
 	uchar msk;
@@ -151,8 +151,9 @@ int print_cpuinfo(void)
 	if (suf)
 		printf("Freescale MCF5272 %s\n", suf);
 	return 0;
-};
-#endif /* CONFIG_DISPLAY_CPUINFO */
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5272_show_cpu);
 
 #endif				/* #ifdef CONFIG_M5272 */
 
@@ -169,22 +170,21 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 	return 0;
 };
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5275_show_cpu(void)
 {
 	char buf[32];
 
 	printf("CPU:   Freescale Coldfire MCF5275 at %s MHz\n",
 			strmhz(buf, CFG_SYS_CLK));
 	return 0;
-};
-#endif /* CONFIG_DISPLAY_CPUINFO */
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5275_show_cpu);
 
 #endif				/* #ifdef CONFIG_M5275 */
 
 #ifdef	CONFIG_M5282
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5282_show_cpu(void)
 {
 	unsigned char resetsource = MCFRESET_RSR;
 
@@ -200,7 +200,8 @@ int print_cpuinfo(void)
 	       (resetsource & MCFRESET_RSR_LVD) ? " Low Voltage" : "");
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5282_show_cpu);
 
 int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
@@ -210,8 +211,7 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 #endif
 
 #ifdef CONFIG_M5249
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5249_show_cpu(void)
 {
 	char buf[32];
 
@@ -219,7 +219,8 @@ int print_cpuinfo(void)
 	       strmhz(buf, CFG_SYS_CLK));
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5249_show_cpu);
 
 int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
@@ -233,8 +234,7 @@ int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 #endif
 
 #ifdef CONFIG_M5253
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int m5253_show_cpu(void)
 {
 	char buf[32];
 
@@ -251,7 +251,8 @@ int print_cpuinfo(void)
 	}
 	return 0;
 }
-#endif /* CONFIG_DISPLAY_CPUINFO */
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m5253_show_cpu);
 
 int do_reset(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {

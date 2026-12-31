@@ -5,6 +5,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <env.h>
@@ -116,8 +117,7 @@ static int socfpga_fpga_id(const bool print_id)
 /*
  * Print CPU information
  */
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int socfpga_gen5_show_cpu(void)
 {
 	const u32 bootinfo = readl(socfpga_get_sysmgr_addr() +
 				   SYSMGR_GEN5_BOOTINFO);
@@ -129,7 +129,8 @@ int print_cpuinfo(void)
 	printf("BOOT:  %s\n", bsel_str[bsel].name);
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    socfpga_gen5_show_cpu);
 
 #ifdef CONFIG_ARCH_MISC_INIT
 int arch_misc_init(void)

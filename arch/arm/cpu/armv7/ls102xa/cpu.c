@@ -232,8 +232,7 @@ uint get_svr(void)
 	return in_be32(&gur->svr);
 }
 
-#if defined(CONFIG_DISPLAY_CPUINFO)
-int print_cpuinfo(void)
+static int ls102xa_show_cpu(void)
 {
 	char buf1[32], buf2[32];
 	struct ccsr_gur __iomem *gur = (void *)(CFG_SYS_FSL_GUTS_ADDR);
@@ -292,7 +291,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    ls102xa_show_cpu);
 
 #ifdef CONFIG_FSL_ESDHC
 int cpu_mmc_init(struct bd_info *bis)

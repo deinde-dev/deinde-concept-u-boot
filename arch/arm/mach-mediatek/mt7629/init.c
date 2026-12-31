@@ -122,7 +122,7 @@ int dram_init(void)
 	return 0;
 }
 
-int print_cpuinfo(void)
+static int mt7629_show_cpu(void)
 {
 	void __iomem *chipid;
 	u32 hwcode, swver;
@@ -135,3 +135,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt7629_show_cpu);

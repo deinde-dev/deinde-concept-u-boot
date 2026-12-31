@@ -38,8 +38,7 @@ u32 get_device_type(void)
 	return s5p_cpu_id;
 }
 
-#ifdef CONFIG_DISPLAY_CPUINFO
-int print_cpuinfo(void)
+static int s5p_show_cpu(void)
 {
 	const char *cpu_model;
 	int len;
@@ -55,4 +54,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    s5p_show_cpu);

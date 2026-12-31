@@ -9,11 +9,6 @@
 #include <event.h>
 #include <init.h>
 
-int print_cpuinfo(void)
-{
-	return 0;
-}
-
 int board_init(void)
 {
 	return 0;
