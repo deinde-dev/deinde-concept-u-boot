@@ -15,20 +15,14 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_reserve_stacks(void)
+int reserve_irq_stack(void)
 {
-#ifdef CONFIG_XPL_BUILD
-	gd->start_addr_sp -= 128;	/* leave 32 words for abort-stack */
-	gd->irq_sp = gd->start_addr_sp;
-#else
 	/* setup stack pointer for exceptions */
 	gd->irq_sp = gd->start_addr_sp;
 
-# if !defined(CONFIG_ARM64)
 	/* leave 3 words for abort-stack, plus 1 for alignment */
-	gd->start_addr_sp -= 16;
-# endif
-#endif
+	if (!IS_ENABLED(CONFIG_ARM64))
+		gd->start_addr_sp -= 16;
 
 	return 0;
 }

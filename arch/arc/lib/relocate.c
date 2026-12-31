@@ -96,7 +96,8 @@ int do_elf_reloc_fixups(void)
 				 *
 				 * For some reason GCC might generate
 				 * fake relocation even for LD/SC of constant
-				 * inderectly. See an example below:
+				 * inderectly. See the example below, from an
+				 * earlier version of setup_mon_len():
 				 * ----------------------->8--------------------
 				 * static int setup_mon_len(void)
 				 * {

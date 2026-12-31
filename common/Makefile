@@ -19,6 +19,7 @@ obj-y += version.o
 
 # # boards
 obj-y += board_f.o
+obj-$(CONFIG_BOARD_INIT_F_R) += board_f_r.o
 obj-y += board_r.o
 ifdef CONFIG_SYS_THUMB_BUILD
 ifneq ($(CONFIG_SYS_ARM_ARCH),7)
@@ -46,6 +47,7 @@ obj-$(CONFIG_MTD_NOR_FLASH) += flash.o
 obj-$(CONFIG_CMD_KGDB) += kgdb.o kgdb_stubs.o
 obj-$(CONFIG_I2C_EDID) += edid.o
 obj-$(CONFIG_KALLSYMS) += kallsyms.o
+obj-$(CONFIG_SYS_HAS_NONCACHED_MEMORY) += noncached.o
 obj-$(CONFIG_PRAM) += pram.o
 obj-y += splash.o
 obj-$(CONFIG_SPLASH_SOURCE) += splash_source.o

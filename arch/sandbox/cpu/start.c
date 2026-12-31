@@ -769,6 +769,15 @@ int sandbox_init(int argc, char *argv[], struct global_data *data)
 	 */
 	gd->reloc_off = (ulong)gd->arch.text_base;
 
+	/*
+	 * gcc does not provide _init in crti.o on RISC-V and WebAssembly has
+	 * no such symbols
+	 */
+#if !defined(__riscv) && !defined(__wasm__)
+	if (!gd_ulib())
+		gd->mon_len = (ulong)_end - (ulong)_init;
+#endif
+
 	/* sandbox test: log functions called before log_init in board_init_f */
 	log_debug("debug: %s\n", __func__);
 

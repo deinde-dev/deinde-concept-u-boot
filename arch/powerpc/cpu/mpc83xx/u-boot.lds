@@ -10,6 +10,7 @@ SECTIONS
   /* Read-only sections, merged into text segment: */
   .text      :
   {
+    __image_copy_start = .;
     arch/powerpc/cpu/mpc83xx/start.o	(.text*)
     *(.text*)
     . = ALIGN(16);

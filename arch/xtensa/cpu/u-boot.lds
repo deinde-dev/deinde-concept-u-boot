@@ -74,6 +74,7 @@ SECTIONS
 		 FOLLOWING(.DoubleExceptionVector.literal))
 
   __monitor_start = XTENSA_SYS_TEXT_ADDR;
+  __image_copy_start = XTENSA_SYS_TEXT_ADDR;
 
   SECTION_text(XTENSA_SYS_TEXT_ADDR, FOLLOWING(.DoubleExceptionVector.text))
   SECTION_rodata(ALIGN(16), FOLLOWING(.text))

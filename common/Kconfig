@@ -902,15 +902,42 @@ config GET_CLOCKS
 	  Call get_clocks() in board_init_f() so that the SoC can work out its
 	  clock speeds, before the timer and the console are set up
 
+config RESERVE_IRQ_STACK
+	bool
+	phases ppl
+	default y if ARM || MIPS || PPC
+	help
+	  Call reserve_irq_stack() in board_init_f() to set up gd->irq_sp and
+	  reserve any space which the architecture needs for handling
+	  exceptions.
+
+config SETUP_BDINFO
+	bool
+	phases ppl
+	default y if ARCH_COLDFIRE || PPC || STATIC_MACH_TYPE
+	help
+	  Call setup_bdinfo() in board_init_f() to set up the fields of struct
+	  bd_info which are specific to the architecture, such as the clock
+	  speeds or the ARM machine-number.
+
 config BOARD_INIT_F_R
 	bool
 	phases ppl
-	default y if X86 || ARC
+	default y if (X86 && !EFI_APP) || ARC
 	help
 	  With this, U-Boot copies itself to RAM, using C code, at the end of
 	  board_init_f(). It then switches to the new stack and calls
 	  board_init_f_r(), which can enable the caches before jumping to the
 	  copy in RAM.
+
+config CLEAR_BSS
+	bool
+	phases ppl
+	default y if BOARD_INIT_F_R || XTENSA
+	help
+	  Call clear_bss() near the end of board_init_f(). Other architectures
+	  clear the BSS in assembly code, when jumping to the copy of U-Boot in
+	  RAM.
 
 config JUMP_TO_COPY
 	bool
@@ -948,6 +975,24 @@ config CPU_INIT_R
 	  Call cpu_init_r() after relocation, once the flash is ready, so that
 	  the architecture can set up the higher-level parts of the CPU, such as
 	  its other cores.
+
+config INITR_TRAP
+	bool
+	phases ppl
+	default y if ARCH_COLDFIRE || MIPS || PPC
+	help
+	  Call initr_trap() after relocation, to point the exception vectors at
+	  the copy of U-Boot in RAM.
+
+config HAVE_IMAGE_SYMS
+	bool
+	phases ppl
+	default y if !SANDBOX && !EFI_APP
+	help
+	  The linker script provides the __image_copy_start, __bss_start and
+	  __bss_end symbols, used to work out the size of U-Boot and how far it
+	  is relocated. Without this, the architecture must set gd->mon_len
+	  itself, before calling board_init_f()
 
 config PRAM
 	bool

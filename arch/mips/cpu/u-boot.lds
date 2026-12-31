@@ -13,6 +13,7 @@ SECTIONS
 	. = ALIGN(4);
 	.text : {
 		__text_start = .;
+		__image_copy_start = .;
 		*(.text*)
 		__text_end = .;
 	}

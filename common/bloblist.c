@@ -610,6 +610,8 @@ int bloblist_reloc(void *to, uint to_size)
 	if (to_size < gd->bloblist->total_size)
 		return -ENOSPC;
 
+	log_debug("Copying bloblist from %p to %p, size %x\n", gd->bloblist, to,
+		  gd->bloblist->total_size);
 	memcpy(to, gd->bloblist, gd->bloblist->total_size);
 	hdr = to;
 	hdr->total_size = to_size;

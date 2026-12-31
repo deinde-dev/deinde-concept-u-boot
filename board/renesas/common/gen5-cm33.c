@@ -13,6 +13,7 @@
 #include <dm/uclass.h>
 #include <event.h>
 #include <hang.h>
+#include <init.h>
 #include <linux/bitfield.h>
 #include <linux/errno.h>
 #include <linux/iopoll.h>

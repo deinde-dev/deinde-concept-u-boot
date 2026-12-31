@@ -427,7 +427,7 @@ int cpu_init_r(void)
 }
 
 #ifndef CONFIG_EFI_STUB
-int reserve_arch(void)
+int x86_reserve_mem(void)
 {
 	struct udevice *itss;
 	int ret;

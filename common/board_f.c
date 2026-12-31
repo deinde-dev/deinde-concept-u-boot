@@ -26,6 +26,7 @@
 #include <event.h>
 #include <fdtdec.h>
 #include <fs_legacy.h>
+#include <handoff.h>
 #include <hang.h>
 #include <i2c.h>
 #include <init.h>
@@ -59,6 +60,10 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+/* This is only used if there is a bloblist */
+#define BLOBLIST_RELOC_SIZE \
+	IF_ENABLED_INT(CONFIG_BLOBLIST, CONFIG_BLOBLIST_SIZE_RELOC)
+
 /*
  * Why is gd allocated a register? Prior to reloc it might be better to
  * just pass it around to each function in this file?
@@ -86,21 +91,8 @@ static int init_baud_rate(void)
 
 static int display_text_info(void)
 {
-#if !defined(CONFIG_SANDBOX) && !defined(CONFIG_EFI_APP)
-	ulong bss_start, bss_end, text_base;
-
-	bss_start = (ulong)__bss_start;
-	bss_end = (ulong)__bss_end;
-
-#ifdef CONFIG_PPL_TEXT_BASE
-	text_base = CONFIG_PPL_TEXT_BASE;
-#else
-	text_base = CONFIG_SYS_MONITOR_BASE;
-#endif
-
-	debug("U-Boot code: %08lX -> %08lX  BSS: -> %08lX\n",
-	      text_base, bss_start, bss_end);
-#endif
+	debug("U-Boot code: %08lx -> %08lx  BSS: -> %08lx\n",
+	      (ulong)__image_copy_start, (ulong)__bss_start, (ulong)__bss_end);
 
 	return 0;
 }
@@ -208,10 +200,8 @@ static void show_dram_config_verbose(void)
 {
 	int i;
 
-#ifndef DEBUG
-	if (!IS_ENABLED(CONFIG_DISPLAY_DRAM_CONFIG_VERBOSE))
+	if (!_DEBUG && !IS_ENABLED(CONFIG_DISPLAY_DRAM_CONFIG_VERBOSE))
 		return;
-#endif
 
 	printf("RAM Configuration:\n");
 	for (i = 0; i < CONFIG_NR_DRAM_BANKS; i++) {
@@ -269,44 +259,12 @@ static int init_func_i2c(void)
 
 static int setup_mon_len(void)
 {
-#if defined(CONFIG_EFI_APP)
-	gd->mon_len = (ulong)_end - (ulong)image_base;
-#elif defined(CONFIG_ARCH_NEXELL)
-	gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
-#elif defined(__ARM__) || defined(__MICROBLAZE__)
-	gd->mon_len = (ulong)__bss_end - (ulong)_start;
-#elif defined(CONFIG_SANDBOX) && !defined(__riscv) && !defined(__wasm__)
-	gd->mon_len = gd_ulib() ? 0 : (ulong)_end - (ulong)_init;
-#elif defined(CONFIG_SANDBOX)
-	/*
-	 * gcc does not provide _init in crti.o on RISC-V and WebAssembly has
-	 * no such symbols
-	 */
-	gd->mon_len = 0;
-#elif defined(CONFIG_NIOS2) || defined(CONFIG_XTENSA)
-	gd->mon_len = CONFIG_SYS_MONITOR_LEN;
-#elif defined(CONFIG_SH) || defined(CONFIG_RISCV)
-	gd->mon_len = (ulong)(__bss_end) - (ulong)(_start);
-#elif defined(CONFIG_SYS_MONITOR_BASE)
-	/* TODO: use (ulong)__bss_end - (ulong)__text_start; ? */
-	gd->mon_len = (ulong)__bss_end - CONFIG_SYS_MONITOR_BASE;
-#endif
-	return 0;
-}
+	/* these reserve a fixed amount of space for U-Boot */
+	if (IS_ENABLED(CONFIG_NIOS2) || IS_ENABLED(CONFIG_XTENSA))
+		gd->mon_len = CONFIG_SYS_MONITOR_LEN;
+	else
+		gd->mon_len = (ulong)__bss_end - (ulong)__image_copy_start;
 
-static int setup_spl_handoff(void)
-{
-#if IS_ENABLED(CONFIG_HANDOFF)
-	gd->spl_handoff = bloblist_find(BLOBLISTT_U_BOOT_SPL_HANDOFF,
-					sizeof(struct spl_handoff));
-	debug("Found SPL hand-off info %p\n", gd->spl_handoff);
-#endif
-
-	return 0;
-}
-
-__weak int arch_setup_dest_addr(void)
-{
 	return 0;
 }
 
@@ -338,16 +296,14 @@ static int setup_ram_config(void)
 		}
 	} else {
 		gd->ram_top = gd->ram_base + get_effective_memsize();
-#if defined(CFG_SYS_SDRAM_BASE) && CFG_SYS_SDRAM_BASE > 0
 		/*
 		 * Detect whether we have so much RAM that it goes past the end
 		 * of our 32-bit address space. If so, clip the usable RAM so it
 		 * doesn't. This will wrap back to top of 32-bit space when
 		 * reservations are made.
 		 */
-		if (gd->ram_top < CFG_SYS_SDRAM_BASE)
+		if (gd->ram_top < gd->ram_base)
 			gd->ram_top = 0;
-#endif
 	}
 
 	ret = event_notify_null(EVT_RAM_TOP);
@@ -364,10 +320,8 @@ static int setup_ram_config(void)
 	 * memory size from the SDRAM controller setup will have to
 	 * get fixed.
 	 */
-#if CONFIG_SYS_MEM_TOP_HIDE
 	gd->ram_top -= CONFIG_SYS_MEM_TOP_HIDE;
 	gd->ram_size -= CONFIG_SYS_MEM_TOP_HIDE;
-#endif
 
 	debug("Ram top: %08llx\n", (unsigned long long)gd->ram_top);
 	debug("Ram size: %08llx\n", (unsigned long long)gd->ram_size);
@@ -377,14 +331,11 @@ static int setup_ram_config(void)
 
 static int setup_dest_addr(void)
 {
-	int ret;
-
 	gd->relocaddr = gd->ram_top;
 	debug("Reloc addr: %08llX\n", (unsigned long long)gd->relocaddr);
 
-	ret = arch_setup_dest_addr();
-	if (ret)
-		return ret;
+	if (IS_ENABLED(CONFIG_E500) && IS_ENABLED(CONFIG_MP))
+		reserve_mp_bootpg();
 
 	gd->initial_relocaddr = gd->relocaddr;
 	return 0;
@@ -394,11 +345,6 @@ static int setup_dest_addr(void)
 static int reserve_round_4k(void)
 {
 	gd->relocaddr &= ~(4096 - 1);
-	return 0;
-}
-
-__weak int arch_reserve_mmu(void)
-{
 	return 0;
 }
 
@@ -458,18 +404,6 @@ static int reserve_video(void)
 	return 0;
 }
 
-static int reserve_trace(void)
-{
-#ifdef CONFIG_TRACE
-	gd->relocaddr -= CONFIG_TRACE_BUFFER_SIZE;
-	gd->trace_buff = map_sysmem(gd->relocaddr, CONFIG_TRACE_BUFFER_SIZE);
-	debug("Reserving %luk for trace data at: %08lx\n",
-	      (unsigned long)CONFIG_TRACE_BUFFER_SIZE >> 10, gd->relocaddr);
-#endif
-
-	return 0;
-}
-
 static int reserve_uboot(void)
 {
 	/*
@@ -486,10 +420,10 @@ static int reserve_uboot(void)
 		 */
 		gd->relocaddr -= gd->mon_len;
 		gd->relocaddr &= ~(4096 - 1);
-	#if defined(CONFIG_E500) || defined(CONFIG_MIPS)
+
 		/* round down to next 64 kB limit so that IVPR stays aligned */
-		gd->relocaddr &= ~(65536 - 1);
-	#endif
+		if (IS_ENABLED(CONFIG_E500) || IS_ENABLED(CONFIG_MIPS))
+			gd->relocaddr &= ~(65536 - 1);
 
 		debug("Reserving %dk for U-Boot at: %08lx\n",
 		      gd->mon_len >> 10, gd->relocaddr);
@@ -511,37 +445,12 @@ static unsigned long reserve_stack_aligned(size_t size)
 	return ALIGN_DOWN(gd->start_addr_sp - size, 16);
 }
 
-#ifdef CONFIG_SYS_NONCACHED_MEMORY
-static int reserve_noncached(void)
-{
-	/*
-	 * The value of gd->start_addr_sp must match the value of
-	 * mem_malloc_start calculated in board_r.c:initr_malloc(), which is
-	 * passed to dlmalloc.c:mem_malloc_init() and then used by
-	 * cache.c:noncached_init()
-	 *
-	 * These calculations must match the code in cache.c:noncached_init()
-	 */
-	gd->start_addr_sp = ALIGN(gd->start_addr_sp, MMU_SECTION_SIZE) -
-		MMU_SECTION_SIZE;
-	gd->start_addr_sp -= ALIGN(CONFIG_SYS_NONCACHED_MEMORY,
-				   MMU_SECTION_SIZE);
-	debug("Reserving %dM for noncached_alloc() at: %08lx\n",
-	      CONFIG_SYS_NONCACHED_MEMORY >> 20, gd->start_addr_sp);
-
-	return 0;
-}
-#endif
-
 /* reserve memory for malloc() area */
 static int reserve_malloc(void)
 {
 	gd->start_addr_sp = reserve_stack_aligned(TOTAL_MALLOC_LEN);
 	debug("Reserving %dk for malloc() at: %08lx\n",
 	      TOTAL_MALLOC_LEN >> 10, gd->start_addr_sp);
-#ifdef CONFIG_SYS_NONCACHED_MEMORY
-	reserve_noncached();
-#endif
 
 	return 0;
 }
@@ -623,7 +532,6 @@ static int reserve_fdt(void)
 
 static int reserve_bootstage(void)
 {
-#ifdef CONFIG_BOOTSTAGE
 	int size = bootstage_get_size(true);
 
 	gd->start_addr_sp = reserve_stack_aligned(size);
@@ -631,13 +539,7 @@ static int reserve_bootstage(void)
 	gd->boardf->bootstage_size = size;
 	debug("Reserving %#x Bytes for bootstage at: %08lx\n", size,
 	      gd->start_addr_sp);
-#endif
 
-	return 0;
-}
-
-__weak int arch_reserve_stacks(void)
-{
 	return 0;
 }
 
@@ -646,22 +548,16 @@ static int reserve_stacks(void)
 	/* make stack pointer 16-byte aligned */
 	gd->start_addr_sp = reserve_stack_aligned(16);
 
-	/*
-	 * let the architecture-specific code tailor gd->start_addr_sp and
-	 * gd->irq_sp
-	 */
-	return arch_reserve_stacks();
+	return 0;
 }
 
 static int reserve_bloblist(void)
 {
-#ifdef CONFIG_BLOBLIST
 	/* Align to a 4KB boundary for easier reading of addresses */
-	gd->start_addr_sp = ALIGN_DOWN(gd->start_addr_sp -
-				       CONFIG_BLOBLIST_SIZE_RELOC, 0x1000);
+	gd->start_addr_sp = ALIGN_DOWN(gd->start_addr_sp - BLOBLIST_RELOC_SIZE,
+				       0x1000);
 	gd->boardf->new_bloblist = map_sysmem(gd->start_addr_sp,
-					      CONFIG_BLOBLIST_SIZE_RELOC);
-#endif
+					      BLOBLIST_RELOC_SIZE);
 
 	return 0;
 }
@@ -671,16 +567,6 @@ static int display_new_sp(void)
 	debug("New Stack Pointer is: %08lx\n", gd->start_addr_sp);
 
 	return 0;
-}
-
-__weak int arch_setup_bdinfo(void)
-{
-	return 0;
-}
-
-int setup_bdinfo(void)
-{
-	return arch_setup_bdinfo();
 }
 
 static int init_post(void)
@@ -717,22 +603,19 @@ static int reloc_and_fix_fdt(void)
 
 static int reloc_bootstage(void)
 {
-#ifdef CONFIG_BOOTSTAGE
 	if (gd->flags & GD_FLG_SKIP_RELOC)
 		return 0;
 	if (gd->boardf->new_bootstage)
 		bootstage_relocate(gd->boardf->new_bootstage,
 				   gd->boardf->bootstage_size);
-#endif
 
 	return 0;
 }
 
 static int reloc_bloblist(void)
 {
-#ifdef CONFIG_BLOBLIST
 	int size = bloblist_get_size();
-	int new_size = CONFIG_BLOBLIST_SIZE_RELOC;
+	int new_size = BLOBLIST_RELOC_SIZE;
 
 	if (!new_size)
 		new_size = size;
@@ -742,14 +625,9 @@ static int reloc_bloblist(void)
 		debug("Not relocating bloblist\n");
 		return 0;
 	}
-	if (gd->boardf->new_bloblist) {
-		debug("Copying bloblist from %p to %p, size %x\n",
-		      gd->bloblist, gd->boardf->new_bloblist,
-	gd->bloblist->total_size);
+	if (gd->boardf->new_bloblist)
 		return bloblist_reloc(gd->boardf->new_bloblist,
-				      CONFIG_BLOBLIST_SIZE_RELOC);
-	}
-#endif
+				      BLOBLIST_RELOC_SIZE);
 
 	return 0;
 }
@@ -757,21 +635,15 @@ static int reloc_bloblist(void)
 static int setup_reloc(void)
 {
 	if (!(gd->flags & GD_FLG_SKIP_RELOC)) {
-#ifdef CONFIG_PPL_TEXT_BASE
-#ifdef ARM
-		gd->reloc_off = gd->relocaddr - (unsigned long)__image_copy_start;
-#elif defined(CONFIG_MICROBLAZE)
-		gd->reloc_off = gd->relocaddr - (u32)_start;
-#elif defined(CONFIG_M68K)
-		/*
-		 * On all ColdFire arch cpu, monitor code starts always
-		 * just after the default vector table location, so at 0x400
-		 */
-		gd->reloc_off = gd->relocaddr - (CONFIG_PPL_TEXT_BASE + 0x400);
-#elif !defined(CONFIG_SANDBOX)
-		gd->reloc_off = gd->relocaddr - CONFIG_PPL_TEXT_BASE;
-#endif
-#endif
+		/* sandbox sets this up before calling board_init_f() */
+		if (IS_ENABLED(CONFIG_M68K) || IS_ENABLED(CONFIG_MICROBLAZE))
+			gd->reloc_off = gd->relocaddr -
+				(ulong)__image_copy_start;
+		else if (IS_ENABLED(CONFIG_HAVE_TEXT_BASE) &&
+			 !IS_ENABLED(CONFIG_SANDBOX))
+			gd->reloc_off = gd->relocaddr -
+				IF_ENABLED_INT(CONFIG_HAVE_TEXT_BASE,
+					       CONFIG_PPL_TEXT_BASE);
 	}
 
 	memcpy(gd->new_gd, (char *)gd, sizeof(gd_t));
@@ -779,9 +651,8 @@ static int setup_reloc(void)
 	if (gd->flags & GD_FLG_SKIP_RELOC) {
 		debug("Skipping relocation due to flag\n");
 	} else {
-#ifdef CONFIG_MCHECK_HEAP_PROTECTION
-		mcheck_on_ramrelocation(gd->reloc_off);
-#endif
+		if (IS_ENABLED(CONFIG_MCHECK_HEAP_PROTECTION))
+			mcheck_on_ramrelocation(gd->reloc_off);
 		debug("Relocation Offset is: %08lx\n", gd->reloc_off);
 		debug("Relocating to %08lx, new gd at %08lx, sp at %08lx\n",
 		      gd->relocaddr, (ulong)map_to_sysmem(gd->new_gd),
@@ -882,17 +753,6 @@ static int initf_dm(void)
 	return 0;
 }
 
-/* Architecture-specific memory reservation */
-__weak int reserve_arch(void)
-{
-	return 0;
-}
-
-__weak int clear_bss(void)
-{
-	return 0;
-}
-
 static int initf_upl(void)
 {
 	struct upl *upl;
@@ -921,7 +781,7 @@ static void initcall_run_f(void)
 	 * Please do not add logic to this function (variables, if (), etc.).
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
-	INITCALL(setup_mon_len);
+	INITCALL_IF(CONFIG_HAVE_IMAGE_SYMS, setup_mon_len);
 	INITCALL(initf_malloc);
 	INITCALL_IF(CONFIG_OF_CONTROL, fdtdec_setup);
 	INITCALL_IF(CONFIG_TRACE_EARLY, trace_early_init);
@@ -935,7 +795,7 @@ static void initcall_run_f(void)
 	INITCALL(initf_bootstage); /* uses its own timer, so does not need DM */
 	INITCALL(event_init);
 	INITCALL_IF(CONFIG_OF_CONTROL, fdtdec_apply_bloblist_dtos);
-	INITCALL(setup_spl_handoff);
+	INITCALL_IF(CONFIG_HANDOFF, handoff_init);
 	INITCALL_IF(CONFIG_CONSOLE_RECORD_INIT_F, console_record_init);
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL_EVT(EVT_MACH_CPU_INIT);
@@ -949,7 +809,7 @@ static void initcall_run_f(void)
 	INITCALL(serial_init);		/* serial communications setup */
 	INITCALL(console_init_f);	/* stage 1 init of console */
 	INITCALL(display_options);	/* say that we are here */
-	INITCALL(display_text_info);	/* show debugging info if required */
+	INITCALL_IF(CONFIG_HAVE_IMAGE_SYMS, display_text_info);
 	INITCALL_EVT(EVT_CONSOLE_READY);
 	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
@@ -986,31 +846,34 @@ static void initcall_run_f(void)
 	INITCALL_IF(CONFIG_PRAM, pram_reserve);
 	INITCALL(reserve_round_4k);
 	INITCALL(setup_relocaddr_from_bloblist);
-	INITCALL(arch_reserve_mmu);
+	INITCALL_IF(CONFIG_ARM, arm_reserve_mmu);
 	INITCALL(reserve_video);
-	INITCALL(reserve_trace);
+	INITCALL_IF(CONFIG_TRACE, trace_reserve);
 	INITCALL(reserve_uboot);
 	INITCALL(reserve_malloc);
+	/* this must come immediately after reserve_malloc() */
+	INITCALL_IF(CONFIG_SYS_HAS_NONCACHED_MEMORY, noncached_reserve);
 	INITCALL(reserve_help);
 	INITCALL(reserve_board);
 	INITCALL(reserve_global_data);
 	INITCALL(reserve_fdt);
-	INITCALL(reserve_bootstage);
-	INITCALL(reserve_bloblist);
-	INITCALL(reserve_arch);
+	INITCALL_IF(CONFIG_BOOTSTAGE, reserve_bootstage);
+	INITCALL_IF(CONFIG_BLOBLIST, reserve_bloblist);
+	INITCALL_IF(CONFIG_X86, x86_reserve_mem);
 	INITCALL(reserve_stacks);
+	INITCALL_IF(CONFIG_RESERVE_IRQ_STACK, reserve_irq_stack);
 	INITCALL(show_dram_config);
 	WATCHDOG_RESET();
-	INITCALL(setup_bdinfo);
+	INITCALL_IF(CONFIG_SETUP_BDINFO, setup_bdinfo);
 	INITCALL(display_new_sp);
 	WATCHDOG_RESET();
 	INITCALL(reloc_and_fix_fdt);
-	INITCALL(reloc_bootstage);
-	INITCALL(reloc_bloblist);
+	INITCALL_IF(CONFIG_BOOTSTAGE, reloc_bootstage);
+	INITCALL_IF(CONFIG_BLOBLIST, reloc_bloblist);
 	INITCALL(setup_reloc);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, copy_uboot_to_ram);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, do_elf_reloc_fixups);
-	INITCALL(clear_bss);
+	INITCALL_IF(CONFIG_CLEAR_BSS, clear_bss);
 	/*
 	 * Deregister all cyclic functions before relocation, so that
 	 * gd->cyclic_list does not contain any references to pre-relocation
@@ -1042,50 +905,3 @@ void board_init_f(ulong boot_flags)
 	    !IS_ENABLED(CONFIG_ARC))
 		hang();
 }
-
-#if IS_ENABLED(CONFIG_BOARD_INIT_F_R)
-/*
- * Run init functions which are run when U-Boot is executing from Flash with a
- * semi-limited 'C' environment.
- * The following limitations must be considered when implementing an
- * '_f_r' function:
- *  - 'static' variables are read-only
- *  - Global Data (gd->xxx) is read/write
- *
- * The '_f_r' sequence must, as a minimum, copy U-Boot to RAM (if
- * supported).  It _should_, if possible, copy global data to RAM and
- * initialise the CPU caches (to speed up the relocation process)
- *
- * NOTE: At present only x86 and ARC use this route, but it is intended that
- * all archs will move to this when generic relocation is implemented.
- */
-static void initcall_run_f_r(void)
-{
-	INITCALL(init_cache_f_r);
-}
-
-void board_init_f_r(void)
-{
-	initcall_run_f_r();
-
-	/*
-	 * The pre-relocation drivers may be using memory that has now gone
-	 * away. Mark serial as unavailable - this will fall back to the debug
-	 * UART if available.
-	 *
-	 * Do the same with log drivers since the memory may not be available.
-	 */
-	gd->flags &= ~(GD_FLG_SERIAL_READY | GD_FLG_LOG_READY);
-	gd_set_timer(NULL);
-
-	/*
-	 * U-Boot has been copied into SDRAM, the BSS has been cleared etc.
-	 * Transfer execution from Flash to RAM by calculating the address
-	 * of the in-RAM copy of board_init_r() and calling it
-	 */
-	(board_init_r + gd->reloc_off)((gd_t *)gd, gd->relocaddr);
-
-	/* NOTREACHED - board_init_r() does not return */
-	hang();
-}
-#endif /* CONFIG_BOARD_INIT_F_R */

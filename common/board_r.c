@@ -127,11 +127,6 @@ static int initr_reloc_global_data(void)
 	return 0;
 }
 
-__weak int arch_initr_trap(void)
-{
-	return 0;
-}
-
 static int initr_unlock_ram_in_cache(void)
 {
 	unlock_ram_in_cache();	/* it's time to unlock D-cache in e500 */
@@ -148,7 +143,7 @@ static int initr_malloc(void)
 	/* The malloc area is immediately below the monitor copy in DRAM */
 	/*
 	 * This value MUST match the value of gd->start_addr_sp in board_f.c:
-	 * reserve_noncached().
+	 * noncached_reserve().
 	 */
 	start = gd->relocaddr - TOTAL_MALLOC_LEN;
 	gd_set_malloc_start(start);
@@ -454,7 +449,7 @@ static void initcall_run_r(void)
 	INITCALL(dm_announce);
 	INITCALL_IF(CONFIG_WDT, initr_watchdog);
 	WATCHDOG_RESET();
-	INITCALL(arch_initr_trap);
+	INITCALL_IF(CONFIG_INITR_TRAP, initr_trap);
 	INITCALL_EVT(EVT_BOARD_EARLY_INIT_R);
 	WATCHDOG_RESET();
 	INITCALL_IF(CONFIG_POST, post_output_backlog);

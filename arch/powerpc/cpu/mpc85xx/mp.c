@@ -6,6 +6,7 @@
 #include <config.h>
 #include <cpu_func.h>
 #include <env.h>
+#include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
 #include <asm/processor.h>
@@ -243,6 +244,18 @@ u32 determine_mp_bootpg(unsigned int *pagesize)
 #endif /* CONFIG_SYS_FSL_ERRATUM_A004468 */
 
 	return bootpg;
+}
+
+void reserve_mp_bootpg(void)
+{
+	/*
+	 * We need to make sure the location we intend to put secondary core
+	 * boot code is reserved and not used by any part of u-boot
+	 */
+	if (gd->relocaddr > determine_mp_bootpg(NULL)) {
+		gd->relocaddr = determine_mp_bootpg(NULL);
+		debug("Reserving MP boot page to %08lx\n", gd->relocaddr);
+	}
 }
 
 phys_addr_t get_spin_phys_addr(void)

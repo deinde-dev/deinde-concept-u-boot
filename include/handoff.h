@@ -33,6 +33,16 @@ struct spl_handoff {
 	} ram_bank[CONFIG_NR_DRAM_BANKS];
 };
 
+/**
+ * handoff_init() - Find the information passed from SPL
+ *
+ * This is called before relocation, once the bloblist is ready. It sets
+ * gd->spl_handoff to the information, or NULL if there is none
+ *
+ * Return: 0 (always)
+ */
+int handoff_init(void);
+
 void handoff_save_dram(struct spl_handoff *ho);
 void handoff_load_dram_size(struct spl_handoff *ho);
 void handoff_load_dram_banks(struct spl_handoff *ho);

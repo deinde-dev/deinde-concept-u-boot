@@ -107,7 +107,7 @@ EVENT_SPY_SIMPLE(EVT_DRAM_BANKS, efi_payload_set_dram_banks);
 EVENT_SPY_SIMPLE(EVT_MACH_CPU_INIT, x86_cpu_start);
 
 /* Find any available tables and copy them to a safe place */
-int reserve_arch(void)
+int x86_reserve_mem(void)
 {
 	struct efi_info_hdr *hdr;
 

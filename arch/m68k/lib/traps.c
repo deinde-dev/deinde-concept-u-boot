@@ -60,7 +60,7 @@ static void trap_init(ulong value) {
 	setvbr(value);		/* set vector base register to new table */
 }
 
-int arch_initr_trap(void)
+int initr_trap(void)
 {
 	trap_init(CFG_SYS_SDRAM_BASE);
 

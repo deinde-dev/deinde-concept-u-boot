@@ -13,7 +13,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_setup_bdinfo(void)
+int setup_bdinfo(void)
 {
 	struct bd_info *bd = gd->bd;
 

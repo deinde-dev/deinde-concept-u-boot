@@ -15,6 +15,7 @@ SECTIONS
 
 	.text :
 	{
+		__image_copy_start = .;
 		arch/m68k/cpu/m680x0/start.o (.text*)
 		*(.text*)
 	}

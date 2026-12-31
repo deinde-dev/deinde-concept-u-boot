@@ -27,6 +27,7 @@ SECTIONS
   /* Read-only sections, merged into text segment: */
   .text      :
   {
+    __image_copy_start = .;
 #if IS_ENABLED(CONFIG_SYS_MPC85XX_NO_RESETVEC)
     KEEP(arch/powerpc/cpu/mpc85xx/start.o (.bootpg))
 #endif

@@ -88,65 +88,58 @@ long probe_ram_size_by_alias(const struct ram_alias_check *checks);
 phys_size_t get_effective_memsize(void);
 
 /**
- * arch_setup_dest_addr() - Fix up initial reloc address
+ * reserve_mp_bootpg() - Reserve the boot page for secondary cores
  *
- * This is called in generic board init sequence in common/board_f.c at the end
- * of the setup_dest_addr() initcall. Each architecture could provide this
- * function to make adjustments to the initial reloc address.
- *
- * If an implementation is not provided, it will just be a nop stub.
- *
- * Return: 0 if OK
+ * This moves gd->relocaddr down, if necessary, so that it does not overlap the
+ * code which starts the other cores. It is only available on e500 with
+ * CONFIG_MP enabled.
  */
-int arch_setup_dest_addr(void);
+void reserve_mp_bootpg(void);
 
 /**
- * arch_reserve_stacks() - Reserve all necessary stacks
+ * reserve_irq_stack() - Reserve space for handling exceptions
  *
- * This is used in generic board init sequence in common/board_f.c. Each
- * architecture could provide this function to tailor the required stacks.
+ * On entry gd->start_addr_sp points to the top of the stack, aligned to 16
+ * bytes. This function sets gd->irq_sp to the stack to use for exceptions, or
+ * to the exception vectors on MIPS. It moves gd->start_addr_sp down if that
+ * needs its own space, keeping it aligned.
  *
- * On entry gd->start_addr_sp is pointing to the suggested top of the stack.
- * The callee ensures gd->start_add_sp is 16-byte aligned, so architectures
- * require only this can leave it untouched.
+ * This is only available with CONFIG_RESERVE_IRQ_STACK
  *
- * On exit gd->start_addr_sp and gd->irq_sp should be set to the respective
- * positions of the stack. The stack pointer(s) will be set to this later.
- * gd->irq_sp is only required, if the architecture needs it.
- *
- * Return: 0 if no error
+ * Return: 0 (always succeeds)
  */
-int arch_reserve_stacks(void);
+int reserve_irq_stack(void);
 
 /**
- * arch_reserve_mmu() - Reserve memory for MMU TLB table
+ * arm_reserve_mmu() - Reserve memory for the MMU translation table
  *
- * Architecture-specific routine for reserving memory for the MMU TLB table.
- * This is used in generic board init sequence in common/board_f.c.
+ * This moves gd->relocaddr down to make space for the table and records its
+ * position in gd->arch. SoCs and boards can override the default version if
+ * they need something else. It is only available on ARM.
  *
- * If an implementation is not provided, it will just be a nop stub.
- *
- * Return: 0 if OK
+ * Return: 0 if OK, -ve on error
  */
-int arch_reserve_mmu(void);
+int arm_reserve_mmu(void);
 
 /**
- * arch_setup_bdinfo() - Architecture dependent boardinfo setup
+ * x86_reserve_mem() - Reserve memory for x86-specific tables
  *
- * Architecture-specific routine for populating various boardinfo fields of
- * gd->bd. It is called during the generic board init sequence.
+ * This reserves space for tables which must survive relocation, such as the
+ * MRC cache, the ACPI tables or the information provided by EFI. It is only
+ * available on x86.
  *
- * If an implementation is not provided, it will just be a nop stub.
+ * On entry gd->start_addr_sp points to the lowest address in use. This function
+ * moves it down as needed.
  *
- * Return: 0 if OK
+ * Return: 0 if OK, -ve on error
  */
-int arch_setup_bdinfo(void);
+int x86_reserve_mem(void);
 
 /**
- * setup_bdinfo() - Generic boardinfo setup
+ * setup_bdinfo() - Set up architecture-specific board information
  *
- * Routine for populating various generic boardinfo fields of
- * gd->bd. It is called during the generic board init sequence.
+ * This fills in the architecture-specific fields of gd->bd. It is only called
+ * if CONFIG_SETUP_BDINFO is enabled.
  *
  * Return: 0 if OK
  */
@@ -349,14 +342,13 @@ int show_board_info(void);
 int board_early_init_f(void);
 
 /**
- * arch_initr_trap() - Init traps
+ * initr_trap() - Set up the exception vectors after relocation
  *
- * Arch specific routine for initializing traps. It is called during the
- * generic board init sequence, after relocation.
+ * This is only called if CONFIG_INITR_TRAP is enabled.
  *
  * Return: 0 if OK
  */
-int arch_initr_trap(void);
+int initr_trap(void);
 
 /**
  * init_addr_map()

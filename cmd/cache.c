@@ -53,9 +53,8 @@ static int do_dcache(struct getopt_state *gs)
 			break;
 		case 1:
 			dcache_enable();
-#ifdef CONFIG_SYS_NONCACHED_MEMORY
-			noncached_set_region();
-#endif
+			if (IS_ENABLED(CONFIG_SYS_HAS_NONCACHED_MEMORY))
+				noncached_set_region();
 			break;
 		case 2:
 			flush_dcache_all();
