@@ -6,3 +6,4 @@
 
 obj-y += board_init.o
 obj-$(CONFIG_HANDOFF) += handoff.o
+obj-$(CONFIG_OF_DRAM_SIZE) += dram_of.o

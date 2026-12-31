@@ -243,6 +243,14 @@ config OF_DRAM_BANKS
 	  /memory node in the devicetree. Without this, U-Boot sets up a single
 	  bank which covers all of the memory.
 
+config OF_DRAM_SIZE
+	bool
+	help
+	  Provide a dram_init() function which sets gd->ram_size and
+	  gd->ram_base from the first entry in the 'reg' property of the /memory
+	  node in the devicetree. Select this for a board which has nothing else
+	  to do in dram_init()
+
 config OF_HAS_PRIOR_STAGE
 	bool
 	help
