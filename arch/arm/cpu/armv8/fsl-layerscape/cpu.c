@@ -1009,8 +1009,7 @@ u32 get_cpu_temp_grade(int *minc, int *maxc)
 	return 0; /* commercial */
 }
 
-#ifdef CONFIG_DISPLAY_CPUINFO
-int print_cpuinfo(void)
+static int layerscape_show_cpu(void)
 {
 	struct ccsr_gur __iomem *gur = (void *)(CFG_SYS_FSL_GUTS_ADDR);
 	struct sys_info sysinfo;
@@ -1066,7 +1065,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    layerscape_show_cpu);
 
 #ifdef CONFIG_FSL_ESDHC
 int cpu_mmc_init(struct bd_info *bis)
