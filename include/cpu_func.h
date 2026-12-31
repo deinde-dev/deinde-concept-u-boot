@@ -104,8 +104,35 @@ int pgprot_set_attrs(phys_addr_t addr, size_t size, enum pgprot_attrs perm);
  * Return: 0 if OK
  */
 int noncached_init(void);
+
+/**
+ * noncached_map() - Map a region of memory as non-cached
+ *
+ * This is provided by each architecture which supports
+ * CONFIG_SYS_HAS_NONCACHED_MEMORY
+ *
+ * @start: Start address of the region, aligned to MMU_SECTION_SIZE
+ * @size: Size of the region, a multiple of MMU_SECTION_SIZE
+ * Return: Address to use for accessing the region without the cache
+ */
+phys_addr_t noncached_map(ulong start, ulong size);
+
+/**
+ * noncached_set_region() - Map the non-cached memory region again
+ *
+ * This is needed when the data cache is turned on after noncached_init()
+ */
 void noncached_set_region(void);
 
+/**
+ * noncached_alloc() - Allocate memory from the non-cached region
+ *
+ * There is no way to free this memory
+ *
+ * @size: Number of bytes to allocate
+ * @align: Required alignment, a power of two
+ * Return: Address of the memory, or 0 if there is not enough space
+ */
 phys_addr_t noncached_alloc(size_t size, size_t align);
 
 enum {
