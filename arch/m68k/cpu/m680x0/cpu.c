@@ -7,6 +7,7 @@
 
 #include <config.h>
 #include <cpu_func.h>
+#include <event.h>
 #include <init.h>
 #include <stdio.h>
 #include <asm/global_data.h>
@@ -29,12 +30,14 @@ void m68k_virt_init_reserve(ulong base)
 	gd->malloc_base = base + sizeof(*gd_ptr);
 }
 
-int print_cpuinfo(void)
+static int m680x0_show_cpu(void)
 {
 	puts("CPU:   M68040 (QEMU Virt)\n");
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    m680x0_show_cpu);
 
 int get_clocks(void)
 {
