@@ -7,6 +7,7 @@
  * (C) 2020 EPAM Systems Inc
  */
 
+#include <event.h>
 #include <log.h>
 #include <cpu_func.h>
 #include <dm.h>
@@ -300,11 +301,13 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 	return 0;
 }
 
-int print_cpuinfo(void)
+static int xenguest_show_cpu(void)
 {
 	printf("Xen virtual CPU\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    xenguest_show_cpu);
 
 void board_cleanup_before_linux(void)
 {

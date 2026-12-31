@@ -30,11 +30,13 @@ DECLARE_GLOBAL_DATA_PTR;
 #define CA_DMA_SEC_SSP_BAUDRATE_CTRL    0xf7001b94
 #define CA_DMA_SEC_SSP_ID               0xf7001b80
 
-int print_cpuinfo(void)
+static int presidio_show_cpu(void)
 {
 	printf("CPU:   Cortina Presidio G3\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    presidio_show_cpu);
 
 static struct mm_region presidio_mem_map[] = {
 	{
