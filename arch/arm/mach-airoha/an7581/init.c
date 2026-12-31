@@ -11,11 +11,13 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int print_cpuinfo(void)
+static int an7581_show_cpu(void)
 {
 	printf("CPU:   Airoha AN7581\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    an7581_show_cpu);
 
 int dram_init(void)
 {
