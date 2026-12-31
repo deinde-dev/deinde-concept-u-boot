@@ -30,7 +30,6 @@ void enable_caches(void)
 #endif
 #endif
 
-#ifdef CONFIG_DISPLAY_CPUINFO
 #if !defined(CONFIG_RZA1) && !defined(CONFIG_RZN1)
 __weak const u8 *rzg_get_cpu_name(void)
 {
@@ -113,7 +112,7 @@ int arch_misc_init(void)
 }
 #endif
 
-int print_cpuinfo(void)
+static int renesas_show_cpu(void)
 {
 	const uintptr_t pfc_base = 0xe6060000;
 	void __iomem *rcar_m3nm3l_ident = (void __iomem *)pfc_base + 0x800;
@@ -143,17 +142,22 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    renesas_show_cpu);
 #elif defined(CONFIG_RZA1)
-int print_cpuinfo(void)
+static int rza1_show_cpu(void)
 {
 	printf("CPU: Renesas Electronics RZ/A1\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    rza1_show_cpu);
 #else /* CONFIG_RZN1 */
-int print_cpuinfo(void)
+static int rzn1_show_cpu(void)
 {
 	printf("CPU: Renesas Electronics RZ/N1\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    rzn1_show_cpu);
 #endif
-#endif /* CONFIG_DISPLAY_CPUINFO */
