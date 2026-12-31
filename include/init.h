@@ -88,17 +88,13 @@ long probe_ram_size_by_alias(const struct ram_alias_check *checks);
 phys_size_t get_effective_memsize(void);
 
 /**
- * arch_setup_dest_addr() - Fix up initial reloc address
+ * reserve_mp_bootpg() - Reserve the boot page for secondary cores
  *
- * This is called in generic board init sequence in common/board_f.c at the end
- * of the setup_dest_addr() initcall. Each architecture could provide this
- * function to make adjustments to the initial reloc address.
- *
- * If an implementation is not provided, it will just be a nop stub.
- *
- * Return: 0 if OK
+ * This moves gd->relocaddr down, if necessary, so that it does not overlap the
+ * code which starts the other cores. It is only available on e500 with
+ * CONFIG_MP enabled.
  */
-int arch_setup_dest_addr(void);
+void reserve_mp_bootpg(void);
 
 /**
  * reserve_irq_stack() - Reserve space for handling exceptions

@@ -305,11 +305,6 @@ static int setup_spl_handoff(void)
 	return 0;
 }
 
-__weak int arch_setup_dest_addr(void)
-{
-	return 0;
-}
-
 static int setup_ram_base(void)
 {
 #ifdef CFG_SYS_SDRAM_BASE
@@ -377,14 +372,11 @@ static int setup_ram_config(void)
 
 static int setup_dest_addr(void)
 {
-	int ret;
-
 	gd->relocaddr = gd->ram_top;
 	debug("Reloc addr: %08llX\n", (unsigned long long)gd->relocaddr);
 
-	ret = arch_setup_dest_addr();
-	if (ret)
-		return ret;
+	if (IS_ENABLED(CONFIG_E500) && IS_ENABLED(CONFIG_MP))
+		reserve_mp_bootpg();
 
 	gd->initial_relocaddr = gd->relocaddr;
 	return 0;
