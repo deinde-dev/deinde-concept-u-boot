@@ -16,7 +16,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-int arch_reserve_stacks(void)
+int reserve_irq_stack(void)
 {
 	ulong *s;
 

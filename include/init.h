@@ -101,22 +101,18 @@ phys_size_t get_effective_memsize(void);
 int arch_setup_dest_addr(void);
 
 /**
- * arch_reserve_stacks() - Reserve all necessary stacks
+ * reserve_irq_stack() - Reserve space for handling exceptions
  *
- * This is used in generic board init sequence in common/board_f.c. Each
- * architecture could provide this function to tailor the required stacks.
+ * On entry gd->start_addr_sp points to the top of the stack, aligned to 16
+ * bytes. This function sets gd->irq_sp to the stack to use for exceptions, or
+ * to the exception vectors on MIPS. It moves gd->start_addr_sp down if that
+ * needs its own space, keeping it aligned.
  *
- * On entry gd->start_addr_sp is pointing to the suggested top of the stack.
- * The callee ensures gd->start_add_sp is 16-byte aligned, so architectures
- * require only this can leave it untouched.
+ * This is only available with CONFIG_RESERVE_IRQ_STACK
  *
- * On exit gd->start_addr_sp and gd->irq_sp should be set to the respective
- * positions of the stack. The stack pointer(s) will be set to this later.
- * gd->irq_sp is only required, if the architecture needs it.
- *
- * Return: 0 if no error
+ * Return: 0 (always succeeds)
  */
-int arch_reserve_stacks(void);
+int reserve_irq_stack(void);
 
 /**
  * arm_reserve_mmu() - Reserve memory for the MMU translation table

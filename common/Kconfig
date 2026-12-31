@@ -902,6 +902,15 @@ config GET_CLOCKS
 	  Call get_clocks() in board_init_f() so that the SoC can work out its
 	  clock speeds, before the timer and the console are set up
 
+config RESERVE_IRQ_STACK
+	bool
+	phases ppl
+	default y if ARM || MIPS || PPC
+	help
+	  Call reserve_irq_stack() in board_init_f() to set up gd->irq_sp and
+	  reserve any space which the architecture needs for handling
+	  exceptions.
+
 config BOARD_INIT_F_R
 	bool
 	phases ppl

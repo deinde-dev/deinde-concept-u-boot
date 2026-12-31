@@ -631,21 +631,12 @@ static int reserve_bootstage(void)
 	return 0;
 }
 
-__weak int arch_reserve_stacks(void)
-{
-	return 0;
-}
-
 static int reserve_stacks(void)
 {
 	/* make stack pointer 16-byte aligned */
 	gd->start_addr_sp = reserve_stack_aligned(16);
 
-	/*
-	 * let the architecture-specific code tailor gd->start_addr_sp and
-	 * gd->irq_sp
-	 */
-	return arch_reserve_stacks();
+	return 0;
 }
 
 static int reserve_bloblist(void)
@@ -988,6 +979,7 @@ static void initcall_run_f(void)
 	INITCALL(reserve_bloblist);
 	INITCALL_IF(CONFIG_X86, x86_reserve_mem);
 	INITCALL(reserve_stacks);
+	INITCALL_IF(CONFIG_RESERVE_IRQ_STACK, reserve_irq_stack);
 	INITCALL(show_dram_config);
 	WATCHDOG_RESET();
 	INITCALL(setup_bdinfo);
