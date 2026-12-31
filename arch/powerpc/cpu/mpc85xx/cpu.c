@@ -12,6 +12,7 @@
 #include <cpu_func.h>
 #include <clock_legacy.h>
 #include <display_options.h>
+#include <event.h>
 #include <init.h>
 #include <irq_func.h>
 #include <log.h>
@@ -47,7 +48,7 @@ void board_reset_prepare(void) __attribute__((weak, alias("__board_reset")));
 void board_reset(void) __attribute__((weak, alias("__board_reset")));
 void board_reset_last(void) __attribute__((weak, alias("__board_reset")));
 
-int print_cpuinfo(void)
+static int mpc85xx_show_cpu(void)
 {
 	sys_info_t sysinfo;
 	uint pvr, svr;
@@ -272,6 +273,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mpc85xx_show_cpu);
 
 /* ------------------------------------------------------------------------- */
 
