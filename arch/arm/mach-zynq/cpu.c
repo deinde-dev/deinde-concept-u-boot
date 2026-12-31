@@ -137,8 +137,7 @@ int arch_early_init_r(void)
 }
 #endif
 
-#ifdef CONFIG_DISPLAY_CPUINFO
-int print_cpuinfo(void)
+static int zynq_show_cpu(void)
 {
 	u32 version;
 	int cpu_id = cpu_desc_id();
@@ -154,4 +153,5 @@ int print_cpuinfo(void)
 	printf("Silicon: v%d.%d\n", version >> 1, version & 1);
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    zynq_show_cpu);
