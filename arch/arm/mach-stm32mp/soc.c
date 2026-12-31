@@ -4,6 +4,7 @@
  */
 
 #include <env.h>
+#include <event.h>
 #include <misc.h>
 #include <net.h>
 #include <asm/arch/sys_proto.h>
@@ -13,8 +14,7 @@
 /* max: 8 OTP for 5 mac address on stm32mp2*/
 #define MAX_NB_OTP	8
 
-/* used when CONFIG_DISPLAY_CPUINFO is activated */
-int print_cpuinfo(void)
+static int stm32mp_show_cpu(void)
 {
 	char name[SOC_NAME_SIZE];
 
@@ -23,6 +23,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    stm32mp_show_cpu);
 
 int setup_serial_number(void)
 {
