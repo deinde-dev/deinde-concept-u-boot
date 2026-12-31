@@ -60,6 +60,10 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+/* This is only used if there is a bloblist */
+#define BLOBLIST_RELOC_SIZE \
+	IF_ENABLED_INT(CONFIG_BLOBLIST, CONFIG_BLOBLIST_SIZE_RELOC)
+
 /*
  * Why is gd allocated a register? Prior to reloc it might be better to
  * just pass it around to each function in this file?
@@ -549,13 +553,11 @@ static int reserve_stacks(void)
 
 static int reserve_bloblist(void)
 {
-#ifdef CONFIG_BLOBLIST
 	/* Align to a 4KB boundary for easier reading of addresses */
-	gd->start_addr_sp = ALIGN_DOWN(gd->start_addr_sp -
-				       CONFIG_BLOBLIST_SIZE_RELOC, 0x1000);
+	gd->start_addr_sp = ALIGN_DOWN(gd->start_addr_sp - BLOBLIST_RELOC_SIZE,
+				       0x1000);
 	gd->boardf->new_bloblist = map_sysmem(gd->start_addr_sp,
-					      CONFIG_BLOBLIST_SIZE_RELOC);
-#endif
+					      BLOBLIST_RELOC_SIZE);
 
 	return 0;
 }
@@ -612,9 +614,8 @@ static int reloc_bootstage(void)
 
 static int reloc_bloblist(void)
 {
-#ifdef CONFIG_BLOBLIST
 	int size = bloblist_get_size();
-	int new_size = CONFIG_BLOBLIST_SIZE_RELOC;
+	int new_size = BLOBLIST_RELOC_SIZE;
 
 	if (!new_size)
 		new_size = size;
@@ -624,14 +625,9 @@ static int reloc_bloblist(void)
 		debug("Not relocating bloblist\n");
 		return 0;
 	}
-	if (gd->boardf->new_bloblist) {
-		debug("Copying bloblist from %p to %p, size %x\n",
-		      gd->bloblist, gd->boardf->new_bloblist,
-	gd->bloblist->total_size);
+	if (gd->boardf->new_bloblist)
 		return bloblist_reloc(gd->boardf->new_bloblist,
-				      CONFIG_BLOBLIST_SIZE_RELOC);
-	}
-#endif
+				      BLOBLIST_RELOC_SIZE);
 
 	return 0;
 }
@@ -862,7 +858,7 @@ static void initcall_run_f(void)
 	INITCALL(reserve_global_data);
 	INITCALL(reserve_fdt);
 	INITCALL_IF(CONFIG_BOOTSTAGE, reserve_bootstage);
-	INITCALL(reserve_bloblist);
+	INITCALL_IF(CONFIG_BLOBLIST, reserve_bloblist);
 	INITCALL_IF(CONFIG_X86, x86_reserve_mem);
 	INITCALL(reserve_stacks);
 	INITCALL_IF(CONFIG_RESERVE_IRQ_STACK, reserve_irq_stack);
@@ -873,7 +869,7 @@ static void initcall_run_f(void)
 	WATCHDOG_RESET();
 	INITCALL(reloc_and_fix_fdt);
 	INITCALL_IF(CONFIG_BOOTSTAGE, reloc_bootstage);
-	INITCALL(reloc_bloblist);
+	INITCALL_IF(CONFIG_BLOBLIST, reloc_bloblist);
 	INITCALL(setup_reloc);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, copy_uboot_to_ram);
 	INITCALL_IF(CONFIG_BOARD_INIT_F_R, do_elf_reloc_fixups);
