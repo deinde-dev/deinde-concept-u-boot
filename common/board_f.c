@@ -506,14 +506,6 @@ static int display_new_sp(void)
 	return 0;
 }
 
-static int init_post(void)
-{
-	post_bootmode_init();
-	post_run(NULL, POST_ROM | post_bootmode_get(0));
-
-	return 0;
-}
-
 static int reloc_and_fix_fdt(void)
 {
 	if (!IS_ENABLED(CONFIG_OF_EMBED)) {
@@ -759,8 +751,6 @@ static void initcall_run_f(void)
 	INITCALL(announce_dram_init);
 	INITCALL(dram_init);		/* configure available RAM banks */
 	INITCALL_IF(CONFIG_POST, post_init_f);
-	WATCHDOG_RESET();
-	INITCALL_IF(CONFIG_POST, init_post);
 	WATCHDOG_RESET();
 	/*
 	 * Now that we have DRAM mapped and working, we can
