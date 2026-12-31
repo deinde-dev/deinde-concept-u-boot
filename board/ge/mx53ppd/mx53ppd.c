@@ -227,8 +227,8 @@ EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, mx53ppd_set_bootcause);
 
 static int mx53ppd_process_vpd(void)
 {
-	int res;
 	struct vpd_cache vpd;
+	int res;
 
 	memset(&vpd, 0, sizeof(vpd));
 	res = read_i2c_vpd(&vpd, vpd_callback);
@@ -241,7 +241,9 @@ static int mx53ppd_process_vpd(void)
 	if (res != 0)
 		return res;
 
-	print_cpuinfo();
+	res = event_notify_null(EVT_SHOW_CPU_INFO);
+	if (res)
+		return res;
 
 	check_time();
 
