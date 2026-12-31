@@ -5,6 +5,7 @@
  * Tom Cubie <tangliang@allwinnertech.com>
  */
 
+#include <event.h>
 #include <init.h>
 #include <asm/io.h>
 #include <asm/arch/cpu.h>
@@ -51,8 +52,7 @@ uint sunxi_get_sram_id(void)
 }
 #endif
 
-#ifdef CONFIG_DISPLAY_CPUINFO
-int print_cpuinfo(void)
+static int sunxi_show_cpu(void)
 {
 #ifdef CONFIG_MACH_SUN4I
 	puts("CPU:   Allwinner A10 (SUN4I)\n");
@@ -114,7 +114,8 @@ int print_cpuinfo(void)
 #endif
 	return 0;
 }
-#endif
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    sunxi_show_cpu);
 
 #ifdef CONFIG_MACH_SUN8I_H3
 
