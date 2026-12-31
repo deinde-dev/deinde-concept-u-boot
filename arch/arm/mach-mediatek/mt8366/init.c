@@ -6,7 +6,6 @@
  */
 
 #include <event.h>
-#include <fdtdec.h>
 #include <stdio.h>
 #include <wdt.h>
 #include <asm/global_data.h>
@@ -18,11 +17,6 @@
 #include "../cpu.h"
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 static int mt8366_limit_ram_top(void)
 {

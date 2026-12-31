@@ -6,18 +6,10 @@
  * Author: Fabien Parent <fparent@baylibre.com>
  */
 
-#include <asm/global_data.h>
 #include <asm/system.h>
 #include <dm/uclass.h>
 #include <event.h>
 #include <wdt.h>
-
-DECLARE_GLOBAL_DATA_PTR;
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 void reset_cpu(void)
 {
