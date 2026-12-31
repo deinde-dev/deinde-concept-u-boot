@@ -53,6 +53,7 @@ config TARGET_BLANCHE
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	imply CMD_DM
 
 config TARGET_GOSE
@@ -60,6 +61,7 @@ config TARGET_GOSE
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF
@@ -70,6 +72,7 @@ config TARGET_KOELSCH
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF
@@ -80,6 +83,7 @@ config TARGET_LAGER
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF
@@ -90,6 +94,7 @@ config TARGET_ALT
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF
@@ -100,6 +105,7 @@ config TARGET_SILK
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF
@@ -110,6 +116,7 @@ config TARGET_PORTER
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF
@@ -120,6 +127,7 @@ config TARGET_STOUT
 	select DM
 	select DM_SERIAL
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SPL_TINY_MEMSET
 	select SUPPORT_SPL
 	select SPL_USE_TINY_PRINTF

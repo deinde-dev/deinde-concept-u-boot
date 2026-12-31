@@ -344,14 +344,6 @@ int board_eth_init(struct bd_info *bis)
 }
 #endif
 
-int dram_init(void)
-{
-	if (fdtdec_setup_mem_size_base() != 0)
-		return -EINVAL;
-
-	return 0;
-}
-
 void reset_cpu(void)
 {
 	struct udevice *dev;
