@@ -5,7 +5,7 @@
  *   Author: Masahiro Yamada <yamada.masahiro@socionext.com>
  */
 
-#include <init.h>
+#include <event.h>
 #include <stdio.h>
 #include <linux/errno.h>
 #include <linux/io.h>
@@ -14,7 +14,7 @@
 #include "base-address.h"
 #include "soc-info.h"
 
-int print_cpuinfo(void)
+static int uniphier_show_cpu(void)
 {
 	unsigned int id, model, rev, required_model = 1, required_rev = 1;
 	int ret;
@@ -77,3 +77,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    uniphier_show_cpu);
