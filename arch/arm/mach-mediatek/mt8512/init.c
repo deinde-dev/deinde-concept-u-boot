@@ -50,8 +50,10 @@ void reset_cpu(void)
 	wdt_expire_now(watchdog_dev, 0);
 }
 
-int print_cpuinfo(void)
+static int mt8512_show_cpu(void)
 {
 	debug("CPU:   MediaTek MT8512\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt8512_show_cpu);

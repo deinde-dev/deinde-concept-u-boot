@@ -69,7 +69,7 @@ static const char *mediatek_get_segment_name_string(void)
 	}
 }
 
-int print_cpuinfo(void)
+static int mt8189_show_cpu(void)
 {
 	const char *seg_name = mediatek_get_segment_name_string();
 	u32 part = mediatek_sip_part_name();
@@ -83,3 +83,5 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt8189_show_cpu);

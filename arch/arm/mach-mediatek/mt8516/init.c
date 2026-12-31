@@ -8,6 +8,7 @@
 #include <clk.h>
 #include <cpu_func.h>
 #include <dm.h>
+#include <event.h>
 #include <fdtdec.h>
 #include <init.h>
 #include <ram.h>
@@ -85,8 +86,10 @@ void reset_cpu(void)
 	psci_system_reset();
 }
 
-int print_cpuinfo(void)
+static int mt8516_show_cpu(void)
 {
 	printf("CPU:   MediaTek MT8516\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt8516_show_cpu);

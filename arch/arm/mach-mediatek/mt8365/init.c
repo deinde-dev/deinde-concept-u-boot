@@ -9,6 +9,7 @@
 #include <asm/global_data.h>
 #include <asm/system.h>
 #include <dm/uclass.h>
+#include <event.h>
 #include <wdt.h>
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -31,8 +32,10 @@ void reset_cpu(void)
 	}
 }
 
-int print_cpuinfo(void)
+static int mt8365_show_cpu(void)
 {
 	printf("CPU:   MediaTek MT8365\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    mt8365_show_cpu);
