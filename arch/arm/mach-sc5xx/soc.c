@@ -11,6 +11,7 @@
 #include <asm/global_data.h>
 #include <asm/io.h>
 #include <cpu_func.h>
+#include <event.h>
 
 #ifdef CONFIG_SC58X
 	#define RCU0_CTL                0x3108B000
@@ -126,7 +127,7 @@ void print_cpu_id(void)
 	}
 }
 
-int print_cpuinfo(void)
+static int sc5xx_show_cpu(void)
 {
 	u32 bmode;
 
@@ -135,6 +136,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    sc5xx_show_cpu);
 
 void fixup_dp83867_phy(struct phy_device *phydev)
 {
