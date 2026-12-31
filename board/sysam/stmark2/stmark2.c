@@ -27,7 +27,8 @@ static int stmark2_show_board(void)
 	puts("Sysam stmark2\n");
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, stmark2_show_board);
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    stmark2_show_board);
 
 int dram_init(void)
 {

@@ -38,7 +38,8 @@ static int amcore_show_board(void)
 
 	return 0;
 }
-EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, amcore_show_board);
+EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
+		    amcore_show_board);
 
 /*
  * in dram_init we are here executing from flash
