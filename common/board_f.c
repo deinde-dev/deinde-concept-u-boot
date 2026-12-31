@@ -86,21 +86,8 @@ static int init_baud_rate(void)
 
 static int display_text_info(void)
 {
-#if !defined(CONFIG_SANDBOX) && !defined(CONFIG_EFI_APP)
-	ulong bss_start, bss_end, text_base;
-
-	bss_start = (ulong)__bss_start;
-	bss_end = (ulong)__bss_end;
-
-#ifdef CONFIG_PPL_TEXT_BASE
-	text_base = CONFIG_PPL_TEXT_BASE;
-#else
-	text_base = CONFIG_SYS_MONITOR_BASE;
-#endif
-
-	debug("U-Boot code: %08lX -> %08lX  BSS: -> %08lX\n",
-	      text_base, bss_start, bss_end);
-#endif
+	debug("U-Boot code: %08lx -> %08lx  BSS: -> %08lx\n",
+	      (ulong)__image_copy_start, (ulong)__bss_start, (ulong)__bss_end);
 
 	return 0;
 }
@@ -890,7 +877,7 @@ static void initcall_run_f(void)
 	INITCALL(serial_init);		/* serial communications setup */
 	INITCALL(console_init_f);	/* stage 1 init of console */
 	INITCALL(display_options);	/* say that we are here */
-	INITCALL(display_text_info);	/* show debugging info if required */
+	INITCALL_IF(CONFIG_HAVE_IMAGE_SYMS, display_text_info);
 	INITCALL_EVT(EVT_CONSOLE_READY);
 	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
