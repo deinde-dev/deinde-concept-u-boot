@@ -6,6 +6,7 @@
 
 #include <bootm.h>
 #include <command.h>
+#include <event.h>
 #include <irq_func.h>
 #include <cpu_func.h>
 #include <init.h>
@@ -23,11 +24,13 @@ void reset_cpu(void)
 		;
 }
 
-int print_cpuinfo(void)
+static int sh4_show_cpu(void)
 {
 	puts("CPU: SH4\n");
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    sh4_show_cpu);
 
 int cpu_init (void)
 {
