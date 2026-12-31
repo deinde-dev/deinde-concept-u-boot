@@ -17,6 +17,7 @@ def test_event_dump(ubman):
 --------------------  ------------------------------  ------------------------------
 EVT_BOARD_LATE_INIT   sandbox_check_ec_setup_acpi     .*board/sandbox/sandbox.c:.*
 EVT_BOOT_OS_PREP      vbe_req_os_prep                 .*boot/vbe_request.c:.*
+EVT_CONSOLE_READY     sysreset_show_status            .*drivers/sysreset/sysreset-uclass.c:.*
 EVT_DM_POST_PROBE     efi_disk_probe                  .*lib/efi_loader/efi_disk.c:.*
 EVT_DM_PRE_REMOVE     dm_mdio_mux_parent_pre_remove   .*net/mdio-mux-uclass.c:.*
 EVT_DM_PRE_REMOVE     efi_disk_remove                 .*lib/efi_loader/efi_disk.c:.*

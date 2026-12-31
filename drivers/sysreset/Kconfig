@@ -26,10 +26,13 @@ if SYSRESET
 
 config SYSRESET_PRINT_RESETINFO
 	bool "Print reset information during boot"
+	phases ppl
 	default y if SANDBOX
 	default y if SYSRESET_MPC83XX
 	default y if SYSRESET_PSCI && ARCH_IMX9
 	default y if DM_PMIC_PCA9450
+	select EVENT
+	select EVENT_CONSOLE_READY
 	help
 	  Print information about the cause of the last reset during early
 	  boot, as reported by the get_status() method of the sysreset

@@ -41,7 +41,6 @@
 #include <relocate.h>
 #include <serial.h>
 #include <spl.h>
-#include <sysreset.h>
 #include <time.h>
 #include <timer.h>
 #include <trace.h>
@@ -92,36 +91,6 @@ static int display_text_info(void)
 {
 	debug("U-Boot code: %08lx -> %08lx  BSS: -> %08lx\n",
 	      (ulong)__image_copy_start, (ulong)__bss_start, (ulong)__bss_end);
-
-	return 0;
-}
-
-static int print_resetinfo(void)
-{
-	struct udevice *dev;
-	char status[256];
-	bool status_printed = false;
-	int ret;
-
-	/*
-	 * Not all boards have sysreset drivers available during early
-	 * boot, so don't fail if one can't be found.
-	 */
-	for (ret = uclass_first_device_check(UCLASS_SYSRESET, &dev); dev;
-	     ret = uclass_next_device_check(&dev)) {
-		if (ret) {
-			debug("%s: %s sysreset device (error: %d)\n",
-			      __func__, dev->name, ret);
-			continue;
-		}
-
-		if (!sysreset_get_status(dev, status, sizeof(status))) {
-			printf("%s%s", status_printed ? " " : "", status);
-			status_printed = true;
-		}
-	}
-	if (status_printed)
-		printf("\n");
 
 	return 0;
 }
@@ -779,7 +748,6 @@ static void initcall_run_f(void)
 	INITCALL(display_options);	/* say that we are here */
 	INITCALL_IF(CONFIG_HAVE_IMAGE_SYMS, display_text_info);
 	INITCALL_EVT(EVT_CONSOLE_READY);
-	INITCALL_IF(CONFIG_SYSRESET_PRINT_RESETINFO, print_resetinfo);
 	/* display cpu info (and speed) */
 	INITCALL_EVT(EVT_SHOW_CPU_INFO);
 	INITCALL_EVT(EVT_DTB_RESELECT);

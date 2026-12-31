@@ -10,6 +10,7 @@
 #include <cpu_func.h>
 #include <dm.h>
 #include <errno.h>
+#include <event.h>
 #include <hang.h>
 #include <log.h>
 #include <regmap.h>
@@ -169,6 +170,39 @@ int do_poweroff(void)
 	return CMD_RET_FAILURE;
 }
 #endif
+
+/* Show the cause of the last reset, as reported by each driver */
+static int sysreset_show_status(void)
+{
+	bool shown = false;
+	struct udevice *dev;
+	char status[256];
+	int ret;
+
+	/*
+	 * Not all boards have sysreset drivers available during early
+	 * boot, so don't fail if one can't be found.
+	 */
+	for (ret = uclass_first_device_check(UCLASS_SYSRESET, &dev); dev;
+	     ret = uclass_next_device_check(&dev)) {
+		if (ret) {
+			debug("%s: %s sysreset device (error: %d)\n",
+			      __func__, dev->name, ret);
+			continue;
+		}
+
+		if (!sysreset_get_status(dev, status, sizeof(status))) {
+			printf("%s%s", shown ? " " : "", status);
+			shown = true;
+		}
+	}
+	if (shown)
+		printf("\n");
+
+	return 0;
+}
+EVENT_SPY_SIMPLE_IF(CONFIG_SYSRESET_PRINT_RESETINFO, EVT_CONSOLE_READY,
+		    sysreset_show_status);
 
 UCLASS_DRIVER(sysreset) = {
 	.id		= UCLASS_SYSRESET,
