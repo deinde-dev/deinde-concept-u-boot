@@ -8,10 +8,8 @@
  */
 
 #include <cpu.h>
-#include <display_options.h>
 #include <dm.h>
 #include <errno.h>
-#include <init.h>
 #include <asm/io.h>
 #include <linux/bitops.h>
 
@@ -493,30 +491,3 @@ U_BOOT_DRIVER(bmips_cpu_drv) = {
 	.ops = &bmips_cpu_ops,
 	.flags = DM_FLAG_PRE_RELOC,
 };
-
-#ifdef CONFIG_DISPLAY_CPUINFO
-int print_cpuinfo(void)
-{
-	struct cpu_info cpu;
-	struct udevice *dev;
-	int err;
-	char desc[100];
-
-	err = uclass_get_device(UCLASS_CPU, 0, &dev);
-	if (err)
-		return 0;
-
-	err = cpu_get_info(dev, &cpu);
-	if (err)
-		return 0;
-
-	err = cpu_get_desc(dev, desc, sizeof(desc));
-	if (err)
-		return 0;
-
-	printf("Chip ID: %s, MIPS: ", desc);
-	print_freq(cpu.cpu_freq, "\n");
-
-	return 0;
-}
-#endif
