@@ -912,6 +912,14 @@ config HWCONFIG
 	bool "hwconfig infrastructure"
 	default y if PPC || ARCH_LS1021A || FSL_LSCH2 || FSL_LSCH3
 
+config DRAM_PROBE_SIZE
+	bool
+	help
+	  Provide a dram_init() function which finds the size of the DRAM using
+	  get_ram_size(), starting at CFG_SYS_SDRAM_BASE and checking up to
+	  CFG_SYS_SDRAM_SIZE bytes. Select this for a board which has nothing
+	  else to do in dram_init()
+
 config GET_CLOCKS
 	bool
 	default y if PPC || M68K

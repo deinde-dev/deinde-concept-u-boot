@@ -78,6 +78,7 @@ choice
 config TARGET_AT91SAM9260EK
 	bool "Atmel at91sam9260 reference board"
 	select AT91SAM9260
+	select DRAM_PROBE_SIZE
 
 config TARGET_GURNARD
 	bool "Support gurnard"
@@ -105,6 +106,7 @@ config TARGET_SNAPPER9260
 config TARGET_AT91SAM9261EK
 	bool "Atmel at91sam9261 reference board"
 	select AT91SAM9261
+	select DRAM_PROBE_SIZE
 
 config TARGET_PM9261
 	bool "Ronetix pm9261 board"
@@ -113,6 +115,7 @@ config TARGET_PM9261
 config TARGET_AT91SAM9263EK
 	bool "Atmel at91sam9263 reference board"
 	select AT91SAM9263
+	select DRAM_PROBE_SIZE
 
 config TARGET_USB_A9263
 	bool "Caloa USB A9260 board"
@@ -126,6 +129,7 @@ config TARGET_PM9263
 config TARGET_AT91SAM9M10G45EK
 	bool "Atmel AT91SAM9M10G45-EK board"
 	select AT91SAM9M10G45
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 
 config TARGET_PM9G45
@@ -135,16 +139,19 @@ config TARGET_PM9G45
 config TARGET_AT91SAM9N12EK
 	bool "Atmel AT91SAM9N12-EK board"
 	select AT91SAM9N12
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 
 config TARGET_AT91SAM9RLEK
 	bool "Atmel at91sam9rl reference board"
 	select AT91SAM9RL
+	select DRAM_PROBE_SIZE
 
 config TARGET_AT91SAM9X5EK
 	bool "Atmel AT91SAM9X5-EK board"
 	select AT91SAM9X5
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 
 config TARGET_GARDENA_SMART_GATEWAY_AT91SAM
@@ -158,6 +165,7 @@ config TARGET_SAM9X60EK
 	bool "SAM9X60-EK board"
 	select SAM9X60
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 
 config TARGET_SAM9X60_CURIOSITY
 	bool "SAM9X60 CURIOSITY board"
@@ -178,6 +186,7 @@ config TARGET_SAMA5D2_PTC_EK
 	bool "SAMA5D2 PTC EK board"
 	select SAMA5D2
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 
 config TARGET_SAMA5D2_XPLAINED
 	bool "SAMA5D2 Xplained board"
@@ -235,6 +244,7 @@ config TARGET_SAMA5D2_ICP
 	select SAMA5D2
 	select SUPPORT_SPL
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	help
 	  The SAMA5D2 ICP embeds SAMA5D27 rev. C SoC, together with
 	  a 64Mbit QSPI flash, 3xMikrobus connectors, 4xUSB ,
@@ -258,22 +268,26 @@ config TARGET_SAMA5D3_XPLAINED
 	select SAMA5D3
 	select SUPPORT_SPL
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 
 config TARGET_SAMA5D3XEK
 	bool "SAMA5D3X-EK board"
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SAMA5D3
 	select SUPPORT_SPL
 
 config TARGET_SAMA5D4_XPLAINED
 	bool "SAMA5D4 Xplained board"
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SAMA5D4
 	select SUPPORT_SPL
 
 config TARGET_SAMA5D4EK
 	bool "SAMA5D4 Evaluation Kit"
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SAMA5D4
 	select SUPPORT_SPL
 
@@ -295,6 +309,7 @@ config TARGET_SAMA7G5EK
 	bool "SAMA7G5 EK board"
 	select SAMA7G5
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 
 config TARGET_SAMA7G54_CURIOSITY
 	bool "SAMA7G54 CURIOSITY board"

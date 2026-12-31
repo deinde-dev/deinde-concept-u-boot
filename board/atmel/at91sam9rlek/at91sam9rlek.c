@@ -93,11 +93,3 @@ int board_init(void)
 #endif
 	return 0;
 }
-
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size(
-		(void *)CFG_SYS_SDRAM_BASE,
-		CFG_SYS_SDRAM_SIZE);
-	return 0;
-}
