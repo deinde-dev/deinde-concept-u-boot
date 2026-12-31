@@ -10,7 +10,7 @@
 #include <asm/arch/gcr.h>
 #include <asm/armv8/mmu.h>
 
-int print_cpuinfo(void)
+static int npcm8xx_show_cpu(void)
 {
 	struct npcm_gcr *gcr = (struct npcm_gcr *)NPCM_GCR_BA;
 	unsigned int val;
@@ -55,6 +55,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    npcm8xx_show_cpu);
 
 static int npcm8xx_enable_icache(void)
 {

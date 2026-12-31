@@ -4,11 +4,12 @@
  */
 
 #include <cpu_func.h>
+#include <event.h>
 #include <asm/armv7.h>
 #include <asm/io.h>
 #include <asm/arch/gcr.h>
 
-int print_cpuinfo(void)
+static int npcm7xx_show_cpu(void)
 {
 	struct npcm_gcr *gcr = (struct npcm_gcr *)NPCM_GCR_BA;
 	unsigned int id, mdlr;
@@ -47,6 +48,8 @@ int print_cpuinfo(void)
 
 	return 0;
 }
+EVENT_SPY_SIMPLE_IF(CONFIG_DISPLAY_CPUINFO_SOC, EVT_SHOW_CPU_INFO,
+		    npcm7xx_show_cpu);
 
 void s_init(void)
 {
