@@ -3,5 +3,4 @@
 # Copyright (C) 2018, Bin Meng <bmeng.cn@gmail.com>
 
 ifndef CONFIG_EFI_APP
-obj-y += dram.o
 endif

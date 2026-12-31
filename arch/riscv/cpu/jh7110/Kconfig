@@ -11,6 +11,7 @@ config STARFIVE_JH7110
 	select EVENT
 	select EVENT_RAM_TOP
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select RAM
 	select RESET_JH7110
 	select SUPPORT_SPL

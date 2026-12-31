@@ -9,6 +9,7 @@ config THEAD_TH1520
 	select EVENT
 	select EVENT_RAM_TOP
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SYS_CACHE_SHIFT_6
 	select SUPPORT_SPL
 	select BINMAN if SPL

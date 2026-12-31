@@ -8,6 +8,7 @@ config SIFIVE_FU540
 	select EVENT
 	select EVENT_RAM_TOP
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select SUPPORT_SPL
 	select RAM
 	select SPL_RAM if SPL
