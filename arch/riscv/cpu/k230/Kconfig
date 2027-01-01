@@ -7,6 +7,7 @@ config CANAAN_K230
 	select ARCH_EARLY_INIT_R
 	select BINMAN
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	imply CPU
 	imply CPU_RISCV
 	imply RISCV_TIMER

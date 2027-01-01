@@ -8,7 +8,6 @@
 #include <clk.h>
 #include <dm.h>
 #include <event.h>
-#include <fdtdec.h>
 #include <ram.h>
 #include <asm/arch/misc.h>
 #include <asm/armv8/mmu.h>
@@ -16,13 +15,6 @@
 #include <asm/system.h>
 #include <dm/uclass.h>
 #include <dt-bindings/clock/mt8516-clk.h>
-
-DECLARE_GLOBAL_DATA_PTR;
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 void reset_cpu(void)
 {

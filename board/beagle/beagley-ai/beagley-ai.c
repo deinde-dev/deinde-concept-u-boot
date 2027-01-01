@@ -22,11 +22,6 @@ void set_dfu_alt_info(char *interface, char *devstr)
 }
 #endif
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 #if defined(CONFIG_XPL_BUILD)
 void spl_perform_board_fixups(struct spl_image_info *spl_image)
 {

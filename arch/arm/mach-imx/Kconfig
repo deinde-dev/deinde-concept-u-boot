@@ -233,6 +233,14 @@ config IMX_DCD_ADDR
 	  This information is shared with the user via mkimage -l just so the
 	  image can be signed.
 
+config IMX_DRAM_SIZE
+	bool
+	help
+	  Provide a dram_init() function which sets gd->ram_size by reading back
+	  the configuration of the DRAM controller, using imx_ddr_size(). Select
+	  this for an i.MX6, i.MX7 or i.MX7ULP board which has nothing else to
+	  do in dram_init()
+
 config IOMUX_LPSR
 	bool
 

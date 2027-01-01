@@ -5,18 +5,12 @@
  * (C) Copyright 2023 Yang Xiwen <forbidden405@outlook.com>
  */
 
-#include <fdtdec.h>
 #include <init.h>
 #include <asm/system.h>
 
 int __weak board_init(void)
 {
 	return 0;
-}
-
-int __weak dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }
 
 void __weak reset_cpu(void)

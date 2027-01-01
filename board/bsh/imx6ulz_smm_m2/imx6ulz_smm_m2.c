@@ -25,13 +25,6 @@ static void setup_gpmi_nand(void)
 			   MXC_CCM_CS2CDR_ENFC_CLK_SEL(3)));
 };
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 int board_init(void)
 {
 	/* Address of boot parameters */

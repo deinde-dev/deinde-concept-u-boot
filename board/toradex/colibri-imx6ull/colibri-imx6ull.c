@@ -48,13 +48,6 @@ static const iomux_v3_cfg_t flash_detection_pads[] = {
 
 static bool is_emmc;
 
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size((void *)PHYS_SDRAM, PHYS_SDRAM_SIZE);
-
-	return 0;
-}
-
 #ifdef CONFIG_VIDEO
 static const iomux_v3_cfg_t backlight_pads[] = {
 	/* Backlight On */

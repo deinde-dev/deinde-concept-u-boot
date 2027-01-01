@@ -94,12 +94,6 @@ static int novena_show_board(void)
 }
 EVENT_SPY_SIMPLE(EVT_SHOW_BOARD_INFO, novena_show_board);
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 /* setup board specific PMIC */
 static int novena_setup_pmic(void)
 {

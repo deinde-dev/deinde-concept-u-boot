@@ -33,11 +33,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 extern long fw_dtb_pointer;
 
 int board_fdt_blob_setup(void **fdtp)

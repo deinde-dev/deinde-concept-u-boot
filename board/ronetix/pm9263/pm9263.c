@@ -88,14 +88,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	/* dram_init must store complete RAM size in gd->ram_size */
-	gd->ram_size = get_ram_size((void *)PHYS_SDRAM,
-				PHYS_SDRAM_SIZE);
-	return 0;
-}
-
 static int pm9263_show_board(void)
 {
 	ulong fb_base = video_get_fb();

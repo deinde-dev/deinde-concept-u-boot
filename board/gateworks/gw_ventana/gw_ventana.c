@@ -456,12 +456,6 @@ static int gw_ventana_setup_display(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, gw_ventana_setup_display);
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 int board_init(void)
 {
 	struct iomuxc *const iomuxc_regs = (struct iomuxc *)IOMUXC_BASE_ADDR;

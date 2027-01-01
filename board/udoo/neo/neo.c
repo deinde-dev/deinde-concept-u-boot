@@ -66,12 +66,6 @@ enum {
 
 #define OCRAM_START	0x8f8000
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-	return 0;
-}
-
 static int udoo_neo_setup_pmic(void)
 {
 	struct udevice *dev;

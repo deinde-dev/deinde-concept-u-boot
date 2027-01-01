@@ -82,16 +82,6 @@ int ft_board_setup(void *blob, struct bd_info *bd)
 }
 
 /*
- * dram_init - DDR is initialized by firmware, just setting size
- */
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size((void *)CFG_SYS_SDRAM_BASE,
-				    CFG_SYS_SDRAM_SIZE);
-	return 0;
-}
-
-/*
  * timer_init - enable the AX3005 platform system timer
  *
  * CNTFRQ_EL0 is already set by arch/arm/cpu/armv8/start.S using

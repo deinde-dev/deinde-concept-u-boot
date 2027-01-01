@@ -50,11 +50,6 @@ int board_ehci_hcd_exit(int port)
 }
 #endif
 
-int dram_init(void)
-{
-	return mxs_dram_init();
-}
-
 int board_init(void)
 {
 	/* Adress of boot parameters */

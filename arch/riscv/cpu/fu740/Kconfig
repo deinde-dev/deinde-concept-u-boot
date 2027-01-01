@@ -9,6 +9,7 @@ config SIFIVE_FU740
 	select EVENT
 	select EVENT_RAM_TOP
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 	select RAM
 	select SPL_RAM if SPL
 	imply CPU

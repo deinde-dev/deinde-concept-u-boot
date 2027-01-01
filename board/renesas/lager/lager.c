@@ -99,14 +99,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	if (fdtdec_setup_mem_size_base() != 0)
-		return -EINVAL;
-
-	return 0;
-}
-
 /* KSZ8041NL/RNL */
 #define PHY_CONTROL1		0x1E
 #define PHY_LED_MODE		0xC000

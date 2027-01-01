@@ -20,6 +20,7 @@ config TARGET_GENMAI
 config TARGET_GRPEACH
 	bool "GR-PEACH board"
 	select OF_DRAM_BANKS
+	select OF_DRAM_SIZE
 
 endchoice
 

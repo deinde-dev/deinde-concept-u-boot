@@ -34,6 +34,7 @@ config TARGET_PHYCORE_AM62AX_A53
 	bool "PHYTEC phyCORE-AM62Ax running on A53"
 	select ARM64
 	select BINMAN
+	select OF_DRAM_SIZE
 	select OF_SYSTEM_SETUP
 	imply OF_UPSTREAM
 	imply BOARD
@@ -42,6 +43,7 @@ config TARGET_PHYCORE_AM62AX_A53
 config TARGET_PHYCORE_AM62AX_R5
 	bool "PHYTEC phyCORE-AM62Ax running on R5"
 	select CPU_V7R
+	select OF_DRAM_SIZE
 	select SYS_THUMB_BUILD
 	select K3_LOAD_SYSFW
 	select RAM

@@ -27,7 +27,8 @@ At board level:
 
 	dram_init(): bd pointer is now at this point not accessible, so only
 	detect the real dramsize, and store it in gd->ram_size. Bst detected
-	with get_ram_size().
+	with get_ram_size(). Select CONFIG_DRAM_PROBE_SIZE to use a shared
+	version which does this, or see doc/develop/init.rst for the others.
 
 TODO:	move also dram initialization there on boards where it is possible.
 

@@ -279,7 +279,7 @@ void imx_get_mac_from_fuse(int dev_id, unsigned char *mac)
 }
 #endif
 
-int mxs_dram_init(void)
+int dram_init(void)
 {
 	struct mxs_spl_data *data = MXS_SPL_DATA;
 

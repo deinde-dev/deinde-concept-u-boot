@@ -112,8 +112,3 @@ void enable_caches(void)
 
 	dcache_enable();
 }
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}

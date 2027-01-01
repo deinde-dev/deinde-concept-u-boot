@@ -7,21 +7,16 @@
 #include <cpu.h>
 #include <event.h>
 #include <log.h>
-#include <init.h>
 #include <usb.h>
 #include <virtio_types.h>
 #include <virtio.h>
+#include <asm/global_data.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
 unsigned long get_board_sys_clk(void)
 {
 	return gd->cpu_clk ? gd->cpu_clk : 40000000;
-}
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }
 
 static int qemu_xtensa_set_cpu_clock(void)

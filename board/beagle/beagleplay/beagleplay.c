@@ -40,11 +40,6 @@ struct efi_capsule_update_info update_info = {
 	.images = fw_images,
 };
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 static int beagleplay_set_fdtfile(void)
 {
 	char fdtfile[50];

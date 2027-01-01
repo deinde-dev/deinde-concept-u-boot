@@ -132,14 +132,6 @@ static void meesc_ethercat_hw_init(void)
 	at91_set_b_periph(AT91_PIO_PORTE, 20, 0);	/* EBI1_NWAIT */
 }
 
-int dram_init(void)
-{
-	/* dram_init must store complete ramsize in gd->ram_size */
-	gd->ram_size = get_ram_size((void *)PHYS_SDRAM,
-				PHYS_SDRAM_SIZE);
-	return 0;
-}
-
 int board_eth_init(struct bd_info *bis)
 {
 	int rc = 0;

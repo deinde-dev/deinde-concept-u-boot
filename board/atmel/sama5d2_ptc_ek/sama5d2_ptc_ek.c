@@ -121,13 +121,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size((void *)CFG_SYS_SDRAM_BASE,
-				    CFG_SYS_SDRAM_SIZE);
-	return 0;
-}
-
 #define AT24MAC_MAC_OFFSET	0xfa
 
 static int sama5d2_ptc_ek_set_mac(void)

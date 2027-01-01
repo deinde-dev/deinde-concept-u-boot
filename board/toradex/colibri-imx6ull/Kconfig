@@ -6,6 +6,7 @@ choice
 
 config TARGET_COLIBRI_IMX6ULL_NAND
 	bool "Support Colibri iMX6ULL 256MB / 512MB (raw NAND) modules"
+	select DRAM_PROBE_SIZE
 	imply NAND_MXS
 	help
 	  Choose this option if you build for a Toradex Colibri iMX6ULL
@@ -13,6 +14,7 @@ config TARGET_COLIBRI_IMX6ULL_NAND
 
 config TARGET_COLIBRI_IMX6ULL_EMMC
 	bool "Support Colibri iMX6ULL 1GB (eMMC) modules"
+	select DRAM_PROBE_SIZE
 	help
 	  Choose this option if you build for a Toradex Colibri iMX6ULL
 	  1GB module which does have eMMC on-module.

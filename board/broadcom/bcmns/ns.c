@@ -6,17 +6,11 @@
 
 #include <dm.h>
 #include <event.h>
-#include <init.h>
 #include <log.h>
 #include <ram.h>
 #include <serial.h>
 #include <asm/io.h>
 #include <asm/armv7m.h>
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 void reset_cpu(void)
 {

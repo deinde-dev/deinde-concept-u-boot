@@ -7,7 +7,6 @@
 
 #include <debug_uart.h>
 #include <event.h>
-#include <fdtdec.h>
 #include <init.h>
 #include <led.h>
 #include <asm/arch/at91_common.h>
@@ -72,9 +71,4 @@ int board_init(void)
 	board_leds_init();
 
 	return 0;
-}
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }

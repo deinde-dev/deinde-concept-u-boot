@@ -11,18 +11,11 @@
 #include <dm.h>
 #include <env.h>
 #include <event.h>
-#include <fdtdec.h>
 #include <flash.h>
 #include <image.h>
-#include <init.h>
 #include <linux/io.h>
 #include <net.h>
 #include <spl.h>
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 #ifdef CONFIG_SPL_BOARD_INIT
 void spl_board_init(void)

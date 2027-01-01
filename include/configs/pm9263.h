@@ -180,5 +180,6 @@
 	""
 
 #define CFG_SYS_SDRAM_BASE	PHYS_SDRAM
+#define CFG_SYS_SDRAM_SIZE	PHYS_SDRAM_SIZE
 
 #endif

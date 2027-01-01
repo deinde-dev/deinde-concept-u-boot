@@ -74,6 +74,7 @@ config MX6UL_LITESOM
 	bool
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -83,6 +84,7 @@ config MX6UL_OPOS6UL
 	select DM
 	select DM_GPIO
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select MMC
 	select SPL_DM if SPL
 	select SPL_OF_CONTROL if SPL
@@ -126,6 +128,7 @@ config TARGET_ARISTAINETOS2C
 	bool "Support aristainetos2-revC"
 	depends on MX6DL
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 	select SYS_I2C_MXC
 	select MXC_UART
 	select FEC_MXC
@@ -137,6 +140,7 @@ config TARGET_ARISTAINETOS2CCSLB
 	bool "Support aristainetos2-revC CSL"
 	depends on MX6DL
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 	select SYS_I2C_MXC
 	select MXC_UART
 	select FEC_MXC
@@ -170,6 +174,7 @@ config TARGET_COLIBRI_IMX6ULL
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select IOMUX_LPSR
 	imply OF_UPSTREAM
 
@@ -181,6 +186,7 @@ config TARGET_DART_6UL
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -191,6 +197,7 @@ config TARGET_DHCOMIMX6
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	imply CMD_SPL
@@ -203,6 +210,7 @@ config TARGET_DISPLAY5
 	select DM_SPI
 	select DM_GPIO
 	select DM_SERIAL
+	select IMX_DRAM_SIZE
 	select MMC
 	select MTD
 	select SUPPORT_SPL
@@ -211,12 +219,14 @@ config TARGET_DISPLAY5
 config TARGET_EMBESTMX6BOARDS
 	bool "embestmx6boards"
 	select BOARD_LATE_INIT
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 
 config TARGET_GE_BX50V3
 	bool "General Electric Bx50v3"
 	depends on MX6Q
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 
 config TARGET_GE_B1X5V2
 	bool "General Electric B1x5v2"
@@ -224,6 +234,7 @@ config TARGET_GE_B1X5V2
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 
 config TARGET_GW_VENTANA
@@ -231,6 +242,7 @@ config TARGET_GW_VENTANA
 	depends on MX6QDL
 	select SUPPORT_SPL
 	select GATEWORKS_SC
+	select IMX_DRAM_SIZE
 	select MISC
 	imply SATA
 	imply CMD_SPL
@@ -241,6 +253,7 @@ config TARGET_KONTRON_MX6UL
 	select BINMAN
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -249,6 +262,7 @@ config TARGET_KOSAGI_NOVENA
 	select BOARD_LATE_INIT
 	select DM_GPIO
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select MMC
 	select PCI
 	select SCSI
@@ -266,6 +280,7 @@ config TARGET_MCCMON6
 	select DM_SERIAL
 	select DM_I2C
 	select DM_SPI
+	select IMX_DRAM_SIZE
 	select MTD
 	imply CMD_DM
 
@@ -278,6 +293,7 @@ config TARGET_MX6CUBOXI
 config TARGET_MX6MEMCAL
 	bool "mx6memcal"
 	depends on MX6QDL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	help
 	  The mx6memcal board is a virtual board that can be used to validate
@@ -293,6 +309,7 @@ config TARGET_MX6DL_MAMOJ
 	select DM_PMIC
 	select DM_PMIC_PFUZE100
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select MMC
 	select OF_CONTROL
 	select PINCTRL
@@ -337,6 +354,7 @@ config TARGET_MX6Q_ACC
 	bool "Support for Bosch ACC board"
 	depends on MX6QDL
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 	select OF_CONTROL
 	select SPL_OF_LIBFDT
 	select DM
@@ -352,6 +370,7 @@ config TARGET_MX6S_SIELAFF
 	select BINMAN
 	select DM
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -363,6 +382,7 @@ config TARGET_MX6SABREAUTO
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -376,6 +396,7 @@ config TARGET_MX6SABRESD
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -385,6 +406,7 @@ config TARGET_MX6SLEVK
 	bool "mx6slevk"
 	depends on MX6SL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply OF_UPSTREAM
 
@@ -395,6 +417,7 @@ config TARGET_MX6SLLEVK
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select IOMUX_LPSR
 	imply CMD_DM
 
@@ -406,6 +429,7 @@ config TARGET_MX6SXSABRESD
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	select FSL_CAAM
 	select ARCH_MISC_INIT
@@ -417,6 +441,7 @@ config TARGET_MX6SXSABREAUTO
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	imply CMD_DM
 
 config TARGET_MX6UL_9X9_EVK
@@ -426,6 +451,7 @@ config TARGET_MX6UL_9X9_EVK
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -438,6 +464,7 @@ config TARGET_MX6UL_14X14_EVK
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	select FSL_CAAM
@@ -466,6 +493,7 @@ config TARGET_MX6ULL_14X14_EVK
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select IOMUX_LPSR
 	imply CMD_DM
 
@@ -478,6 +506,7 @@ config TARGET_MX6ULZ_SMM_M2
 	select DM_SERIAL
 	select DM_MTD
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply OF_UPSTREAM
 
@@ -489,6 +518,7 @@ config TARGET_MYS_6ULX
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -507,6 +537,7 @@ config TARGET_NPI_IMX6ULL
 	select DM_GPIO
 	select DM_SERIAL
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -522,6 +553,7 @@ config TARGET_PICO_IMX6
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -530,6 +562,7 @@ config TARGET_PICO_IMX6UL
 	depends on MX6UL
 	select DM
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -546,6 +579,7 @@ config TARGET_LXR2
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	imply OF_UPSTREAM
@@ -554,6 +588,7 @@ config TARGET_PCM058
 	bool "Phytec PCM058 i.MX6 Quad"
 	depends on MX6Q
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	select DM
 	select OF_CONTROL
@@ -568,6 +603,7 @@ config TARGET_PCL063
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -579,6 +615,7 @@ config TARGET_PCL063_ULL
 	select DM_I2C
 	select DM_SERIAL
 	select DM_THERMAL
+	select DRAM_PROBE_SIZE
 	select MMC
 	select SUPPORT_SPL
 
@@ -590,6 +627,7 @@ config TARGET_SOMLABS_VISIONSOM_6ULL
 	select DM_GPIO
 	select DM_SERIAL
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	select MMC
 	imply CMD_DM
 
@@ -603,6 +641,7 @@ config TARGET_KP_IMX6Q_TPC
 	select BOARD_EARLY_INIT_F
 	select BOARD_LATE_INIT
 	select DM
+	select IMX_DRAM_SIZE
 	select SPL_DM if SPL
 	select DM_THERMAL
 	select MMC
@@ -624,6 +663,7 @@ config TARGET_TQMA6
 	select BOARD_LATE_INIT
 	select EVENT_POWER_INIT
 	select I2C_EEPROM
+	select IMX_DRAM_SIZE
 	select MISC
 	select MXC_SPI
 	select SPI
@@ -649,6 +689,7 @@ config TARGET_TQMA6UL
 	select OF_SYSTEM_SETUP
 	select DM
 	select DM_I2C
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	select SPL_SEPARATE_BSS if SPL
 	imply DM_GPIO
@@ -664,6 +705,7 @@ config TARGET_UDOO
 	bool "udoo"
 	depends on MX6QDL
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -674,6 +716,7 @@ config TARGET_UDOO_NEO
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 	imply OF_UPSTREAM
@@ -685,6 +728,7 @@ config TARGET_SOFTING_VINING_2000
 	select DM
 	select DM_THERMAL
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 	imply CMD_DM
 
@@ -693,12 +737,14 @@ config TARGET_WANDBOARD
 	depends on MX6QDL
 	select BOARD_LATE_INIT
 	select EVENT_POWER_INIT
+	select IMX_DRAM_SIZE
 	select SUPPORT_SPL
 
 config TARGET_BRPPT2
 	bool "brppt2"
 	depends on MX6QDL
 	select BOARD_LATE_INIT
+	select IMX_DRAM_SIZE
 	select OF_CONTROL
 	select SPL_OF_LIBFDT
 	select DM
@@ -719,6 +765,7 @@ config TARGET_O4_IMX6ULL_NANO
 	select BOARD_LATE_INIT
 	select DM
 	select DM_THERMAL
+	select IMX_DRAM_SIZE
 	imply CMD_DM
 	help
 	  Support for www.out4.ru O4-iMX6UL-NANO platform

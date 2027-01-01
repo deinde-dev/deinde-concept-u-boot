@@ -72,11 +72,6 @@ static int total_compute_set_load_addrs(void)
 }
 EVENT_SPY_SIMPLE(EVT_MISC_INIT_R, total_compute_set_load_addrs);
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 void build_mem_map(void)
 {
 	int i;

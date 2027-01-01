@@ -286,12 +286,6 @@ static int brppt2_setup_pins_enet(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_EARLY_INIT_F, brppt2_setup_pins_enet);
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
 #else
 /* configure MX6SOLO/DUALLITE mmdc DDR io registers */
 static struct mx6sdl_iomux_ddr_regs ddr_iomux_s = {

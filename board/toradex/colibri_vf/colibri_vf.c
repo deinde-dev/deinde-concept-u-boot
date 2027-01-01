@@ -29,13 +29,6 @@ DECLARE_GLOBAL_DATA_PTR;
 
 #define PTC0_GPIO_45		45
 
-int dram_init(void)
-{
-	gd->ram_size = get_ram_size((void *)PHYS_SDRAM, PHYS_SDRAM_SIZE);
-
-	return 0;
-}
-
 #ifdef CONFIG_VYBRID_GPIO
 static void setup_iomux_gpio(void)
 {

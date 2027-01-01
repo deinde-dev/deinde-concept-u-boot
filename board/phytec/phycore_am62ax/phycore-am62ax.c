@@ -13,11 +13,6 @@
 
 #include "../common/am6_som_detection.h"
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 #define CTRLMMR_USB0_PHY_CTRL   0x43004008
 #define CTRLMMR_USB1_PHY_CTRL   0x43004018
 #define CORE_VOLTAGE            0x80000000

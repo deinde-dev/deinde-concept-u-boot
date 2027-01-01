@@ -5,16 +5,10 @@
  */
 
 #include <event.h>
-#include <fdtdec.h>
-#include <init.h>
+#include <asm/global_data.h>
 #include <linux/sizes.h>
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 static int jh7110_limit_ram_top(void)
 {

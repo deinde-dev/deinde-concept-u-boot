@@ -13,23 +13,13 @@
 #include <config.h>
 #include <env.h>
 #include <event.h>
-#include <init.h>
 #include <log.h>
 #include <asm/global_data.h>
 #include <dm/lists.h>
-#include <fdtdec.h>
 #include <linux/sizes.h>
 #include "../common/board.h"
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int dram_init(void)
-{
-	if (fdtdec_setup_mem_size_base() != 0)
-		return -EINVAL;
-
-	return 0;
-};
 
 static int microblaze_setup_boot_env(void)
 {

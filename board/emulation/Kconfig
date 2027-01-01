@@ -39,6 +39,7 @@ config TARGET_QEMU_ARM_SBSA
 	select BOARD_LATE_INIT
 	select ENABLE_ARM_SOC_BOOT0_HOOK
 	select MISC_INIT_R
+	select OF_DRAM_SIZE
 
 config TARGET_QEMU_ARM_64BIT_SPL
 	bool "ARMv8, 64bit with SPL"

@@ -41,6 +41,14 @@ config CLEAR_RAM_ON_INIT
 	  is lost. Clearing several GB of RAM can take a long time if that
 	  phase has no data cache, so check the cost on the board concerned.
 
+config RAM_DRAM_INIT
+	bool
+	select OF_DRAM_SIZE
+	help
+	  Probe the first RAM device in dram_init(), before reading the size of
+	  the DRAM from the devicetree. Select this for a board which relies on
+	  its RAM driver to set up the DRAM, when this is not done by SPL.
+
 config STM32_SDRAM
 	bool "Enable STM32 SDRAM support"
 	depends on RAM && ARCH_STM32

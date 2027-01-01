@@ -12,12 +12,14 @@ choice
 config TARGET_J721E_A72_BEAGLEBONEAI64
 	bool "BeagleBoard.org J721E BeagleBone AI-64 running on A72"
 	select ARM64
+	select OF_DRAM_SIZE
 	select SYS_DISABLE_DCACHE_OPS
 	select BINMAN
 
 config TARGET_J721E_R5_BEAGLEBONEAI64
 	bool "BeagleBoard.org J721E BeagleBone AI-64 running on R5"
 	select CPU_V7R
+	select OF_DRAM_SIZE
 	select SYS_THUMB_BUILD
 	select K3_LOAD_SYSFW
 	select RAM

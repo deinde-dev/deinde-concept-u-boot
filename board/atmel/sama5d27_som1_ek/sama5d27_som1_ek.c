@@ -6,7 +6,6 @@
 
 #include <debug_uart.h>
 #include <event.h>
-#include <fdtdec.h>
 #include <init.h>
 #include <asm/global_data.h>
 #include <asm/io.h>
@@ -73,11 +72,6 @@ int board_init(void)
 #endif
 
 	return 0;
-}
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
 }
 
 #define MAC24AA_MAC_OFFSET	0xfa

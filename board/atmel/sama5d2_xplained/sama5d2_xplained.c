@@ -74,11 +74,6 @@ int board_init(void)
 	return 0;
 }
 
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
-
 #define AT24MAC_MAC_OFFSET	0x9a
 
 static int sama5d2_xplained_set_mac(void)

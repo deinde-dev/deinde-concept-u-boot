@@ -43,13 +43,6 @@ DECLARE_GLOBAL_DATA_PTR;
 #define WDT_EN		IMX_GPIO_NR(5, 4)
 #define WDT_TRG		IMX_GPIO_NR(3, 19)
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 static iomux_v3_cfg_t const uart2_pads[] = {
 	IOMUX_PADS(PAD_EIM_D26__UART2_TX_DATA | MUX_PAD_CTRL(UART_PAD_CTRL)),
 	IOMUX_PADS(PAD_EIM_D27__UART2_RX_DATA | MUX_PAD_CTRL(UART_PAD_CTRL)),

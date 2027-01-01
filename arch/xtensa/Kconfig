@@ -17,6 +17,7 @@ config TARGET_XTFPGA
 config TARGET_QEMU_XTENSA
 	bool "Support QEMU Xtensa Virt Board"
 	select BOARD_LATE_INIT
+	select OF_DRAM_SIZE
 
 endchoice
 

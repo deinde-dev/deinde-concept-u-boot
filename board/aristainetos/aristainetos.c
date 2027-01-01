@@ -440,13 +440,6 @@ static int aristainetos_setup_display_pmic(void)
 }
 EVENT_SPY_SIMPLE(EVT_BOARD_LATE_INIT, aristainetos_setup_display_pmic);
 
-int dram_init(void)
-{
-	gd->ram_size = imx_ddr_size();
-
-	return 0;
-}
-
 struct display_info_t const displays[] = {
 	{
 		.bus	= -1,

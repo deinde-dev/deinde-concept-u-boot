@@ -9,8 +9,6 @@
 #include <clk.h>
 #include <dm.h>
 #include <event.h>
-#include <fdtdec.h>
-#include <init.h>
 #include <log.h>
 #include <ram.h>
 #include <wdt.h>
@@ -24,11 +22,6 @@
 #include <linux/sizes.h>
 
 DECLARE_GLOBAL_DATA_PTR;
-
-int dram_init(void)
-{
-	return fdtdec_setup_mem_size_base();
-}
 
 static int mt8512_limit_ram_top(void)
 {

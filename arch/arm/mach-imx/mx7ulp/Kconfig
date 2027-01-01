@@ -43,6 +43,7 @@ config TARGET_MX7ULP_EVK
 	select SYS_ARCH_TIMER
 	select FSL_CAAM
 	select ARCH_MISC_INIT
+	select IMX_DRAM_SIZE
 	imply OF_UPSTREAM
 
 endchoice

@@ -303,11 +303,6 @@ static int xea_show_board(void)
 EVENT_SPY_SIMPLE_IF(CONFIG_EVENT_SHOW_BOARD_INFO, EVT_SHOW_BOARD_INFO,
 		    xea_show_board);
 
-int dram_init(void)
-{
-	return mxs_dram_init();
-}
-
 #ifdef CONFIG_OF_BOARD_SETUP
 static int fdt_fixup_l2switch(void *blob)
 {

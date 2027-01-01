@@ -5,18 +5,12 @@
 
 #include <event.h>
 #include <asm/global_data.h>
-#include <fdtdec.h>
-#include <init.h>
 #include <linux/sizes.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
 #define MPFS_TOP_OF_CACHED (SZ_2G + SZ_1G)
 #define MPFS_HSS_RESERVATION (SZ_4M)
-
-int dram_init(void) {
-    return fdtdec_setup_mem_size_base();
-}
 
 static int mpfs_limit_ram_top(void)
 {
