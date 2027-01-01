@@ -115451,3 +115451,40 @@ The sandbox build doesn't necessarily use the changed LZMA rule, so I also ran t
 
 ---
 
+## 2027-01-01: us/next
+
+Branch: cherry-9816ba39af7a
+
+Commits:
+- 9816ba39af7a usb: onboard-hub: Add WCH-CH334(x)
+- 2f42a20dbe88 Merge branch 'next' of https://git.u-boot-project.org/u-boot/custodians/u-boot-usb into next
+
+### Conversation log
+`b5d277183696` is a different merge: it covers the DWC3 re-sync and has a different source hash. Neither commit has been applied, so I'll go ahead with both picks.
+
+The conflict is only about ordering: this tree puts the VL817 struct before the TUSB8020B one. I'll keep this tree's order and add the CH334 struct after them.
+
+The delta matches and the build is clean. Next, the merge.
+
+Both commits are now on `cherry-9816ba39af7a` (based on `ci/master`), and the branch is ready to push. The builds are clean and the working tree has no leftover changes.
+
+| Original | New | Delta |
+|---|---|---|
+| `9816ba39af7a` usb: onboard-hub: Add WCH-CH334(x) | `3923c1972af8` | Same: 1 file, 9 insertions |
+| `2f42a20dbe88` Merge branch 'next' of …/u-boot-usb into next | `f6f9cc01a0a6` | Empty: the original's 9 lines are already in the commit above |
+
+**Already-applied check:** `b5d277183696` is not the same commit as `2f42a20dbe88`. It has the same subject, but it was picked from `357b2ed9f1ea` and covers the DWC3 re-sync. I found no earlier copy of the CH334 commit in `ci/master` either, so I picked both.
+
+**Builds**
+- **Sandbox:** OK after each pick, with no warnings or errors. The second build also serves as the final one, as nothing changed after it.
+- **`stm32mp15` (extra):** OK. Sandbox doesn't compile `common/usb_onboard_hub.c`, so I also built a board that does, and the new `usb1a86,8091` entry is in the object file.
+
+**Fix-ups**
+- **CH334 commit:** there was a conflict in `common/usb_onboard_hub.c` because this tree has the VL817 and TUSB8020B structs in the opposite order. I kept this tree's order and added the CH334 struct after them.
+- **Merge commit:** it hit the same conflict, so I kept this branch's version.
+- Both commit messages have a note about this at the end.
+
+`split-check` had nothing to convert in either commit, and neither delta is a concern.
+
+---
+
